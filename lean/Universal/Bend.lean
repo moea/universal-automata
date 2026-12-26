@@ -333,13 +333,15 @@ theorem pieces_independent {r : Rule} {c d d' : Config Bool} (hr : Corner r) (b0
     simp only [Int.sub_eq_add_neg]
     rw [same a (b + -1) (Piece.vstep (-1) (Or.inr rfl) p), same (a + 1) b (Piece.hstep 1 (Or.inl rfl) p), same a (b + 1) (Piece.vstep 1 (Or.inl rfl) p), same (a + -1) b (Piece.hstep (-1) (Or.inr rfl) p)]
 
-/-- The eight rules of Theorem B satisfy the hypotheses of wires_are_straight (part 1) and pieces_independent (part 2). -/
-theorem eight_rules : ∀ n ∈ [3764, 3772, 3828, 3836, 3732, 3740, 3796, 3804],
+/-- The twelve rules of Theorem B satisfy the hypotheses of wires_are_straight (part 1) and pieces_independent (part 2).
+The first four carry Banks' signal on wires of every width from three on, the next four only on wires four or more cells wide, and the last four carry the two-phase signal. -/
+theorem twelve_rules : ∀ n ∈ [3764, 3772, 3828, 3836, 3252, 3260, 3316, 3324, 3732, 3740, 3796, 3804],
     Corner (Rule.ofNat n) ∧ (Rule.ofNat n).born 0 = false ∧ (Rule.ofNat n).born 1 = false := by
   intro n hn
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hn
-  rcases hn with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> exact ⟨⟨by decide, by decide, by decide⟩, by decide, by decide⟩
+  rcases hn with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> exact ⟨⟨by decide, by decide, by decide⟩, by decide, by decide⟩
 
 #print axioms wires_are_straight
 #print axioms pieces_independent
+#print axioms twelve_rules
 end CA

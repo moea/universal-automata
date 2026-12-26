@@ -120,15 +120,17 @@ theorem two_phase_rules : ∀ n, n < 4096 → (CarriesTwoPhase (Rule.ofNat n) �
     split64 (by decide +kernel)
   intro n hn; rw [carriesTwoPhase_iff]; exact h n hn
 
-/-- **Theorem B, part 1.** Of the sixteen rules that carry a signal on a wire three cells wide, the eight with birth in case 2a have only straight, endless wires. -/
-theorem theorem_B (n : Nat) (h : CarriesBanks (Rule.ofNat n) ∨ CarriesTwoPhase (Rule.ofNat n)) (b2a : (Rule.ofNat n).born 2 = true)
-    (c : Config Bool) (still : (Rule.ofNat n).ca.step c = c) (x y : Int)
+/-- **Theorem B, part 1.** Take a rule that carries one of the two signals on a wire three cells wide, or Banks' signal on a wider wire.
+If it has birth in case 2a, it has only straight, endless wires. By the lemmas above these are twelve rules; `twelve_rules` lists them. -/
+theorem theorem_B (n : Nat) (h : CarriesBanks (Rule.ofNat n) ∨ CarriesTwoPhase (Rule.ofNat n) ∨ ∃ w, 4 ≤ w ∧ CarriesWide w (Rule.ofNat n))
+    (b2a : (Rule.ofNat n).born 2 = true) (c : Config Bool) (still : (Rule.ofNat n).ca.step c = c) (x y : Int)
     (h00 : Solid c x y) (h10 : Solid c (x + 1) y) (h01 : Solid c x (y + 1)) (h11 : Solid c (x + 1) (y + 1)) :
     (∀ a b, Piece c x y a b → ∀ i, Piece c x y i b) ∨ (∀ a b, Piece c x y a b → ∀ j, Piece c x y a j) := by
   have e : (Rule.ofNat n).born 4 = true ∧ (Rule.ofNat n).surv 2 = false := by
-    rcases h with h | h
+    rcases h with h | h | ⟨w, hw, h⟩
     · obtain ⟨_, _, a, _, _, b, _⟩ := (carriesBanks_iff _).1 h; exact ⟨a, b⟩
     · obtain ⟨_, _, a, _, _, b, _⟩ := (carriesTwoPhase_iff _).1 h; exact ⟨a, b⟩
+    · obtain ⟨_, _, a, _, _, b, _⟩ := (carriesWide_iff w hw _).1 h; exact ⟨a, b⟩
   exact wires_are_straight ⟨b2a, e.1, e.2⟩ still x y h00 h10 h01 h11
 
 #print axioms banks_signal_rules
