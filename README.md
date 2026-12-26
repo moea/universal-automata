@@ -1,0 +1,56 @@
+# Thirty-Two Universal Cellular Automata with Two States and Four Neighbours
+
+This repository contains the paper, its proofs in Lean 4, and the patterns it uses.
+
+| | |
+|---|---|
+| [`paper/PAPER.md`](paper/PAPER.md) | the paper, with its figures in `paper/figures/` |
+| [`lean/`](lean) | the proofs |
+| [`data/`](data/README.md) | the patterns as text, for reading and for use in other programs |
+
+## What is proved
+
+| result | statement in Lean | in the file |
+|---|---|---|
+| **Theorem A**: seven rules, and their exchanges of live and dead, are intrinsically universal | `CA.theorem_A` | [`lean/TheoremA.lean`](lean/TheoremA.lean) |
+| **Theorem B**, parts 1 and 2: which rules carry the two signals | `CA.banks_signal_rules`, `CA.two_phase_rules` | [`lean/Universal/Signals.lean`](lean/Universal/Signals.lean) |
+| **Theorem B**, part 3: in eight of them wires cannot bend | `CA.theorem_B` | [`lean/Universal/Signals.lean`](lean/Universal/Signals.lean) |
+| **Theorem B**, part 4: separate pieces do not influence one another | `CA.pieces_independent`, `CA.eight_rules` | [`lean/Universal/Bend.lean`](lean/Universal/Bend.lean) |
+| **Proposition 2**: four of the rules of Theorem D are not intrinsically universal | `CA.proposition_2` | [`lean/Universal/Freezing.lean`](lean/Universal/Freezing.lean) |
+| **Theorem C**: the street automaton U is intrinsically universal | `CA.planar_universal` | [`lean/Universal/Crossing.lean`](lean/Universal/Crossing.lean) |
+| **Theorem D**: 25 further rules, and their exchanges, run Rule 110 for ever | `CA.theorem_D` | [`lean/TheoremD.lean`](lean/TheoremD.lean) |
+
+That Rule 110 is computationally universal is Cook's theorem. It is quoted, not proved here.
+
+## Checking the proofs
+
+Install Lean with [elan](https://github.com/leanprover/elan). It fetches the right version by itself (see `lean/lean-toolchain`). No other library is used, not even Mathlib. Then:
+
+```
+cd lean
+lake build              # the general theory, with Theorems B and C
+lake build TheoremA
+lake build TheoremD
+```
+
+| command | time | memory |
+|---|---|---|
+| `lake build` and `lake build TheoremA` together | 1 to 2 minutes | about 12 GB |
+| `lake build TheoremD` | about 12 minutes | about 6 GB |
+
+(Measured on a computer with 18 cores.) Each theorem prints the axioms it uses. These should be `propext`, `Classical.choice` and `Quot.sound`, the three standard axioms of Lean, and nothing else; `sorryAx` in such a list would mean a gap.
+
+## What to read
+
+Lean guarantees the proofs, not that the statements mean what the paper says. To check that for Theorem A, read:
+
+1. [`Universal/Basic.lean`](lean/Universal/Basic.lean): cellular automata, `Simulates` and `IntrinsicallyUniversal` (Definition 1);
+2. [`Universal/Rules.lean`](lean/Universal/Rules.lean): the 4,096 rules, their numbers, and the exchange of live and dead;
+3. [`TheoremA.lean`](lean/TheoremA.lean): the statement.
+
+For Theorem D read `RunsRule110` in [`Universal/Rule110.lean`](lean/Universal/Rule110.lean), and the statement in `TheoremD.lean`. Section 10 of the paper lists the file for every lemma.
+
+## Licence
+
+- **The paper**, that is, everything in `paper/` including the figures: © 2026 Moe Aboulkheir, licensed under [Creative Commons Attribution 4.0 International (CC BY 4.0)](paper/LICENSE).
+- **Everything else**, including the proofs in `lean/` and the patterns in `data/`: dedicated to the public domain under [CC0 1.0 Universal](LICENSE).
