@@ -1,4 +1,4 @@
-# Thirty-Two Universal Cellular Automata with Two States and Four Neighbours
+# Thirty-Three Universal Cellular Automata with Two States and Four Neighbours
 
 This repository contains the paper, its proofs in Lean 4, and the patterns it uses.
 
@@ -12,7 +12,7 @@ This repository contains the paper, its proofs in Lean 4, and the patterns it us
 
 | result | statement in Lean | in the file |
 |---|---|---|
-| **Theorem A**: seven rules, and their exchanges of live and dead, are intrinsically universal | `CA.theorem_A` | [`lean/TheoremA.lean`](lean/TheoremA.lean) |
+| **Theorem A**: eight rules, and their exchanges of live and dead, are intrinsically universal | `CA.theorem_A` | [`lean/TheoremA.lean`](lean/TheoremA.lean) |
 | **Lemmas 1 and 2**: which rules carry the two signals | `CA.banks_signal_rules`, `CA.two_phase_rules` | [`lean/Universal/Signals.lean`](lean/Universal/Signals.lean) |
 | **Theorem B**, part 1: in eight of them wires cannot bend | `CA.theorem_B` | [`lean/Universal/Signals.lean`](lean/Universal/Signals.lean) |
 | **Theorem B**, part 2: separate pieces do not influence one another | `CA.pieces_independent`, `CA.eight_rules` | [`lean/Universal/Bend.lean`](lean/Universal/Bend.lean) |
