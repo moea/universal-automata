@@ -25,7 +25,8 @@ theorem live_before {r : Rule} (h : ∀ k, r.born k = false) (n : Nat) (c : Conf
 def encRect {S T : Type} (W H : Int) (φ : T → Int → Int → S) (c : Config T) : Config S :=
   fun x y => φ (c (x / W) (y / H)) (x % W) (y % H)
 
-/-- Simulation in the usual, wider sense: the blocks may be rectangles, and the picture may have moved by (z, w) after G steps. -/
+/-- Simulation in the usual, wider sense: the blocks may be rectangles, and the picture may have moved by (z, w) after G steps.
+G = 0 is not excluded; this only makes the negative results below stronger. -/
 def SimulatesShifted {S T : Type} (A : Automaton S) (B : Automaton T) : Prop :=
   ∃ (W H z w : Int) (G : Nat) (φ : T → Int → Int → S), 0 < W ∧ 0 < H ∧
     (∀ s t, (∀ i j, 0 ≤ i → i < W → 0 ≤ j → j < H → φ s i j = φ t i j) → s = t) ∧

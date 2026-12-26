@@ -10,7 +10,7 @@ theorem Rule.step_eq (r : Rule) (c : Config Bool) (a b : Int) :
   show r.next (c (a + 0) (b + 0)) (c (a + 0) (b + -1)) (c (a + 1) (b + 0)) (c (a + 0) (b + 1)) (c (a + -1) (b + 0)) = _
   simp only [Int.add_zero, Int.sub_eq_add_neg]
 
-/-- The set X of the paper: live cells, and holes (dead cells with four live neighbours). -/
+/-- The set K of the paper: live cells, and holes (dead cells with four live neighbours). -/
 def Solid (c : Config Bool) (a b : Int) : Prop :=
   c a b = true ∨ (c a (b - 1) = true ∧ c (a + 1) b = true ∧ c a (b + 1) = true ∧ c (a - 1) b = true)
 
@@ -203,7 +203,7 @@ theorem next_col (x s : Int) (hs : s = 1 ∨ s = -1) (full : ∀ j, Solid c x j)
   · have := down (j₀ - j).toNat; rwa [show j₀ - (((j₀ - j).toNat : Nat) : Int) = j by omega] at this
 end global_facts
 
-/-- The connected piece of X that contains (x, y): cells reached from it by steps between neighbours, inside X. -/
+/-- The connected piece of K that contains (x, y): cells reached from it by steps between neighbours, inside K. -/
 inductive Piece (c : Config Bool) (x y : Int) : Int → Int → Prop
   | start : Solid c x y → Piece c x y x y
   | hstep {a b : Int} (s : Int) : s = 1 ∨ s = -1 → Piece c x y a b → Solid c (a + s) b → Piece c x y (a + s) b
@@ -263,7 +263,7 @@ theorem wires_are_straight {r : Rule} {c : Config Bool} (hr : Corner r) (still :
       | vstep t ht _ _ ih => exact ih
     exact fun a b p => colIn a b p (full a b p)
 
-/-- Nothing is ever born outside X: if d lies inside X, so do all its later states. -/
+/-- Nothing is ever born outside K: if d lies inside K, so do all its later states. -/
 theorem stays_inside {r : Rule} {c d : Config Bool} (hr : Corner r) (b0 : r.born 0 = false) (b1 : r.born 1 = false) (still : r.ca.step c = c)
     (hd : ∀ a b, d a b = true → Solid c a b) : ∀ n a b, iter r.ca.step n d a b = true → Solid c a b := by
   have one : ∀ d : Config Bool, (∀ a b, d a b = true → Solid c a b) → ∀ a b, r.ca.step d a b = true → Solid c a b := by
@@ -309,7 +309,7 @@ theorem stays_inside {r : Rule} {c d : Config Bool} (hr : Corner r) (b0 : r.born
   | zero => exact hd
   | succ n ih => exact ih (one d hd)
 
-/-- **Separate pieces do not influence one another.** If two starting states inside X agree on a piece, they agree on it forever. -/
+/-- **Separate pieces do not influence one another.** If two starting states inside K agree on a piece, they agree on it forever. -/
 theorem pieces_independent {r : Rule} {c d d' : Config Bool} (hr : Corner r) (b0 : r.born 0 = false) (b1 : r.born 1 = false) (still : r.ca.step c = c)
     (hd : ∀ a b, d a b = true → Solid c a b) (hd' : ∀ a b, d' a b = true → Solid c a b) (x y : Int)
     (agree : ∀ a b, Piece c x y a b → d a b = d' a b) : ∀ n a b, Piece c x y a b → iter r.ca.step n d a b = iter r.ca.step n d' a b := by
