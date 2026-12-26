@@ -71,7 +71,7 @@ Two is the only number of live neighbours that gives two classes. The two can be
 
 We say that a cell is *in class 2a* if exactly two of its neighbours are live and these are adjacent, and similarly for the other classes. The class describes the neighbours only; the cell itself may be live or dead. The class and the cell's own state together give twelve cases, and a rule is a free choice of outcome in each:
 
-![The twelve cases](figures/fig-neighbourhoods.png)
+![The twelve cases](figures/fig-neighbourhoods.svg)
 
 **Figure 1.** The twelve cases, with one arrangement drawn for each class. Top row: the centre cell is dead, does it become live? Bottom row: the centre is live, does it stay live? The bit numbers are used in Section 2.3.
 
@@ -138,7 +138,7 @@ A **signal** is a small group of dead cells in a wire that travels along it. A s
 
 **Definition 3 (Banks' signal).** *Banks' signal* is the group of two dead cells consisting of a centre and the cell on the side edge one step ahead of it. A rule *carries* it if the group moves one cell per step with unchanged shape and leaves the wire intact behind it.
 
-![Banks' signal at three moments](figures/fig-def3.png)
+![Banks' signal at three moments](figures/fig-def3.svg)
 
 **Figure 2.** Banks' signal at three moments, moving right. The marked cells are dead; the marks only show their roles. Its side is left, seen in the direction of travel.
 
@@ -148,7 +148,7 @@ Banks draws exactly this wire and writes: "The gap in the wire is the signal" [4
 
 **Definition 4 (two-phase signal).** The *two-phase signal* alternates between two shapes: the *plain* shape, which is that of Banks' signal, and the *trailing* shape, which has one more dead cell directly behind the centre. The centre moves one cell per step. A rule *carries* it if the two shapes follow each other in this way and the wire is intact again behind the signal.
 
-![The two-phase signal at three moments](figures/fig-def4.png)
+![The two-phase signal at three moments](figures/fig-def4.svg)
 
 **Figure 3.** The two-phase signal at three moments, moving right, with its side on the left.
 
@@ -231,7 +231,7 @@ Each label names the entry that applies to its cell, not the outcome. For exampl
 
 **Lemma 1 (Banks' signal).** A rule carries Banks' signal if and only if it has B0, B1, S2a *off* and B3, B4, S1, S2o, S3, S4 *on*. These are the eight rules 3760, 3764, 3768, 3772, 3824, 3828, 3832, 3836.
 
-![One step of Banks' signal](figures/fig-signal-1.png)
+![One step of Banks' signal](figures/fig-signal-1.svg)
 
 **Figure 4.** One step of Banks' signal, moving right. Left: each cell is labelled with the entry that decides its next state. Right: the wanted result.
 
@@ -239,7 +239,7 @@ Each label names the entry that applies to its cell, not the outcome. For exampl
 
 **Lemma 2 (two-phase signal).** A rule carries the two-phase signal if and only if it has B0, B1, B4, S2a *off* and B3, S1, S2o, S3, S4 *on*. These are the eight rules 3728, 3732, 3736, 3740, 3792, 3796, 3800, 3804.
 
-![Two steps of the two-phase signal](figures/fig-signal-2.png)
+![Two steps of the two-phase signal](figures/fig-signal-2.svg)
 
 **Figure 5.** The two steps of the two-phase signal, moving right: from the plain to the trailing shape, and from the trailing to the plain shape.
 
@@ -249,7 +249,7 @@ Each label names the entry that applies to its cell, not the outcome. For exampl
 
 Take the plane divided into square **tiles**, in columns x and rows y, with y counted downwards. Every row and every column is a one-way street: even rows run east and odd rows west, even columns run south and odd columns north.
 
-![The streets and the four kinds of tile](figures/fig-streets.png)
+![The streets and the four kinds of tile](figures/fig-streets.svg)
 
 **Figure 6.** Left: the streets. Right: the four kinds of tile, drawn where a comes from the west and b from the north.
 
@@ -293,7 +293,7 @@ Let U⁺ be the street automaton with the following eleven kinds of tile instead
 
 **Lemma 3.** U simulates U⁺. Every tile becomes a square of 9 x 9 tiles, and every step 17 steps.
 
-![A crossing made of 9 x 9 tiles](figures/fig-crossing.png)
+![A crossing made of 9 x 9 tiles](figures/fig-crossing.svg)
 
 **Figure 7.** A crossing built from the four kinds of U. The large arrows are the inputs and outputs of the whole square. Inside a tile, blue is its own main input a, red its other input b, purple a gate. Yellow dots: bits that are 1 at rest.
 
@@ -317,7 +317,7 @@ The state of a cell is stored as a **moment**: the time at which a pulse passes.
 **A state is a moment.** Each square has one pulse for its state. It runs east on a certain row H, and for state z, where z = 0, 1, ..., n − 1, it starts in column 12 + 12n + 4z. (For n = 2 this is row 86, counted from 0, and columns 36 and 40.) So the pulse for state z + 1 is always 4 tiles ahead of the pulse for state z: it passes every later point 4 steps earlier.
 The pulse is forked, and four copies go to the neighbouring squares. The square also receives a pulse from each of its four neighbours. Every copy makes a detour of fixed length, the same for all states, so its moment still tells the state.
 
-![State pulses and the strobe](figures/fig-moment.png)
+![State pulses and the strobe](figures/fig-moment.svg)
 
 **Figure 8.** Left: the same row with the pulses for three states. Right: a pulse running east (blue, violet or red, depending on the state) and the strobe running west (green). Downwards is later. They meet in the column that belongs to the state.
 
@@ -325,7 +325,7 @@ The pulse is forked, and four copies go to the neighbouring squares. The square 
 We therefore put one column for each state along this stretch, two tiles apart. An *and* tile at the top of each column lets a pulse in only if both arrive together. This happens in column z if the state is z, and in no other column. The strobe passes the columns of all five cells in turn, so five columns carry a pulse, one for each cell.
 (In the square the two pulses run on parallel streets, and the first sends a copy down every column to the street of the strobe. This delays all copies equally.)
 
-![A small table with one row getting through](figures/fig-table.png)
+![A small table with one row getting through](figures/fig-table.svg)
 
 **Figure 9.** The table, drawn for two cells with two states instead of five cells. Here the left neighbour is in state 1 and the cell itself in state 0. Green: the strobe, and the columns it has opened. Squares: *and* tiles, filled if their column carries a pulse. Blue: the pulses along the rows; only one gets through. Violet: *join* tiles.
 
@@ -335,7 +335,7 @@ The pulses that meet at an *and* tile do arrive together. Both come from the str
 **From the place back to a moment.** The pulse that got through runs on to the column of the new state, left of the table, turns down, and reaches row H, where it turns east and becomes the new state pulse. These columns are two tiles apart as well. In the column for state z + 1 the pulse is 2 tiles further east and gets there 2 steps earlier. Together this puts it 4 tiles ahead of the pulse for state z, as in the first step. Which row got through does not matter, again because the pulse only ran left and down.
 The delays are chosen so that after G steps the pulse for the new state z stands in column 12 + 12n + 4z. By then the strobe is back at its starting point, and all other pulses have been absorbed. So the square is ready for the next round.
 
-![Part of the square for n = 2](figures/fig-macrocell.png)
+![Part of the square for n = 2](figures/fig-macrocell.svg)
 
 **Figure 10.** The real square for n = 2, in part: 260 of its 348 columns and 98 of its 348 rows. Only streets that carry a pulse are drawn, for the case that all cells are in the same state. Green: the strobe; blue: the state pulse in row H. Red and small green squares: *and* tiles; purple squares: *join* tiles.
 
@@ -361,11 +361,11 @@ The delays are chosen so that after G steps the pulse for the new state z stands
 | 3792, 3800 | two-phase | 64 | 80 |
 | 3736 | two-phase | 89 | 130 |
 
-![The four tiles for Banks' signal](figures/fig-tiles.png)
+![The four tiles for Banks' signal](figures/fig-tiles.svg)
 
 **Figure 11.** The four kinds of tile for rules 3824, 3832, 3760 and 3768, with both bits 0. Blue: input a. Red: input b. The exits are not opposite the entrances, because the next tile is turned by a quarter turn.
 
-![The gates for the two-phase signal](figures/fig-gates.png)
+![The gates for the two-phase signal](figures/fig-gates.svg)
 
 **Figure 12.** The gate for rules 3792, 3800 and 3736. The first two differ in a few cells only. The other three kinds are in the data files.
 
@@ -374,7 +374,7 @@ The delays are chosen so that after G steps the pulse for the new state z stands
 **The pictures.** For each rule there are sixteen still patterns, one for each kind of tile in each of the four orientations. Thick lines are wires, three cells wide; the small patterns between them turn, split or stop the signals. An absorbed input runs into a dead end, and an output that is always 0 starts from one.
 A tile that shows the bit 1 has a signal in the wire just before the exit, where two or three cells are changed. The first four rules share one set of patterns. The rules 3792 and 3800 have two sets that differ in a few cells.
 
-![The gate for Banks' signal at work](figures/fig-gate-run.png)
+![The gate for Banks' signal at work](figures/fig-gate-run.svg)
 
 **Figure 13.** The gate for Banks' signal at work, cut out of the gate tile of Figure 11, in three runs. Orange: every cell that differs from the pattern at rest.
 
@@ -451,7 +451,7 @@ All twenty-five rules use this circuit. They differ in where the new value leave
 
 *It is right.* The value new(j+1) is 1 if exactly one of c(j), c(j+1) is 1, or if both are 1 and c(j+2) is 0. That is: c(j) or c(j+1) is 1, and not all three are 1, which is Rule 110 with left and right exchanged. At both merges the two inputs exclude each other: P(j) needs c(j+1) = 0; and Y(j+1) needs c(j) = c(j+1) = 1, while X(j+1) needs them different. ∎
 
-![The circuit of one block with all wires named, above the same block in rule 3744](figures/fig-rule110.png)
+![The circuit of one block with all wires named, above the same block in rule 3744](figures/fig-rule110.svg)
 
 **Figure 14.** Above: the circuit of one block, with P, Q, R, X, T and Y as defined above. Below: the same block in rule 3744, at the same scale. Both are turned by a quarter turn: here the calculation runs from left to right, in the text upwards. The wires that end at the top and bottom edges lead to the neighbouring blocks. The zigzags are detours, which delay a signal so that it arrives at the right time.
 
