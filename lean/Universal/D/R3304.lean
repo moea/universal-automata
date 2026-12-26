@@ -138,7 +138,7 @@ theorem later_blocks : (rowsOver tower.later tower.K).all (tower.blockOk (Rule.o
   | 14, _ => later_blocks_14
   | 15, _ => later_blocks_15
   | n + 16, h => absurd (show n + 16 < 16 from h) (by omega)
-/-- Rule 3304 runs Rule 110, for ever, from every starting row. -/
-theorem runs : RunsRule110 (Rule.ofNat 3304) :=
+/-- Rule 3304 runs Rule 110, forever, from every starting row. -/
+theorem runs : RunsRule110With (Rule.ofNat 3304) 200 1120 1825 199 (0) 10 true :=
   runs110_of_tower _ tower (by decide) (Shape.box_ok _ _ (by decide) (by decide)) near caps blocks later_blocks
 end CA.R3304

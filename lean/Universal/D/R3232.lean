@@ -100,7 +100,7 @@ theorem blocks : (rowsOver tower.first tower.K).all (tower.blockOk (Rule.ofNat 3
   | 14, _ => blocks_14
   | 15, _ => blocks_15
   | n + 16, h => absurd (show n + 16 < 16 from h) (by omega)
-/-- Rule 3232 runs Rule 110, for ever, from every starting row. -/
-theorem runs : RunsRule110 (Rule.ofNat 3232) :=
+/-- Rule 3232 runs Rule 110, forever, from every starting row. -/
+theorem runs : RunsRule110With (Rule.ofNat 3232) 180 918 1512 199 (0) 9 true :=
   runs110_of_tower _ tower (by decide) (Shape.box_ok _ _ (by decide) (by decide)) near caps blocks blocks
 end CA.R3232

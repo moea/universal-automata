@@ -66,7 +66,7 @@ theorem blocks : (rowsOver tower.first tower.K).all (tower.blockOk (Rule.ofNat 3
   | 6, _ => blocks_6
   | 7, _ => blocks_7
   | n + 8, h => absurd (show n + 8 < 8 from h) (by omega)
-/-- Rule 3720 runs Rule 110, for ever, from every starting row. -/
-theorem runs : RunsRule110 (Rule.ofNat 3720) :=
+/-- Rule 3720 runs Rule 110, forever, from every starting row. -/
+theorem runs : RunsRule110With (Rule.ofNat 3720) 180 864 1450 199 (-1) 8 true :=
   runs110_of_tower _ tower (by decide) (Shape.box_ok _ _ (by decide) (by decide)) near caps blocks blocks
 end CA.R3720

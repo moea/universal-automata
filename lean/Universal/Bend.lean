@@ -309,7 +309,7 @@ theorem stays_inside {r : Rule} {c d : Config Bool} (hr : Corner r) (b0 : r.born
   | zero => exact hd
   | succ n ih => exact ih (one d hd)
 
-/-- **Separate pieces do not influence one another.** If two starting states inside X agree on a piece, they agree on it for ever. -/
+/-- **Separate pieces do not influence one another.** If two starting states inside X agree on a piece, they agree on it forever. -/
 theorem pieces_independent {r : Rule} {c d d' : Config Bool} (hr : Corner r) (b0 : r.born 0 = false) (b1 : r.born 1 = false) (still : r.ca.step c = c)
     (hd : ∀ a b, d a b = true → Solid c a b) (hd' : ∀ a b, d' a b = true → Solid c a b) (x y : Int)
     (agree : ∀ a b, Piece c x y a b → d a b = d' a b) : ∀ n a b, Piece c x y a b → iter r.ca.step n d a b = iter r.ca.step n d' a b := by

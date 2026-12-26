@@ -33,4 +33,28 @@ theorem block_blinks :
     (blockAt (fun _ => 1) 1839 ^^^ blockAt (fun _ => 1) 1840) =
     2 ^ ((1116 + 1) * 202 + 9 + 1) := by decide +kernel
 #print axioms block_blinks
+
+/-- the block for the all-ones row passes the check, so it repeats every two steps from step 1839 on -/
+theorem ones_ok : tower.blockOk (Rule.ofNat 3272) (fun _ => 1) = true := by decide +kernel
+
+/-- if a sequence repeats every two steps from m on, neighbouring terms always differ in the same way -/
+theorem alternates (A : Nat → Nat) (m : Nat) (h : ∀ j, A (m + j + 2) = A (m + j)) (j : Nat) : (A (m + j) ^^^ A (m + j + 1)) = (A m ^^^ A (m + 1)) := by
+  induction j with
+  | zero => rfl
+  | succ j ih => rw [show m + (j + 1) = m + j + 1 by omega, show m + j + 1 + 1 = m + j + 2 by omega, h, Nat.xor_comm]; exact ih
+
+theorem settled : tower.L = 1839 := rfl
+
+/-- **It blinks forever**: at every later step the picture differs from the next one in exactly that cell. -/
+theorem blinks_forever (j : Nat) :
+    (blockAt (fun _ => 1) (1839 + j) ^^^ blockAt (fun _ => 1) (1839 + j + 1)) = 2 ^ ((1116 + 1) * 202 + 9 + 1) := by
+  have p : ∀ j, blockAt (fun _ => 1) (tower.L + j + 2) = blockAt (fun _ => 1) (tower.L + j) := by
+    intro j
+    unfold blockAt
+    exact tower.block_period (Rule.ofNat 3272) (fun _ => 1) (by decide) ones_ok j
+  rw [settled] at p
+  have q := alternates (blockAt fun _ => 1) 1839 p j
+  rw [show (1839 + 1 : Nat) = 1840 from rfl] at q
+  exact q.trans block_blinks
+#print axioms blinks_forever
 end CA.R3272

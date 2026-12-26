@@ -286,21 +286,21 @@ def startH (n z : Int) : StRow → Int → Prop
   | .b, x => x = 12 * n - 10
   | _, _ => False
 
-theorem h_start (ok : e.Ok) (hn : 0 < e.n) (r : StRow) (x y : Int) (hr : r.At e y) (x0 : 0 ≤ x) (x1 : x < e.B) : hb e r x 0 ↔ startH e.n e.zO r x := by
+theorem h_start (ok : e.Ok) (_hn : 0 < e.n) (r : StRow) (x y : Int) (hr : r.At e y) (x0 : 0 ≤ x) (x1 : x < e.B) : hb e r x 0 ↔ startH e.n e.zO r x := by
   obtain ⟨⟨a1, a2⟩, ⟨b1, b2⟩, ⟨c1, c2⟩, ⟨d1, d2⟩, ⟨e1, e2⟩, ⟨f1, f2⟩⟩ := ok.states
   have q0 := ok.rho0
   have q1 := ok.rho1
   clear ok
   cases r <;> simp only [startH] <;> tiles
 
-theorem h_end (ok : e.Ok) (hn : 0 < e.n) (r : StRow) (x y : Int) (hr : r.At e y) (x0 : 0 ≤ x) (x1 : x < e.B) : hb e r x e.G ↔ startH e.n e.z' r x := by
+theorem h_end (ok : e.Ok) (_hn : 0 < e.n) (r : StRow) (x y : Int) (hr : r.At e y) (x0 : 0 ≤ x) (x1 : x < e.B) : hb e r x e.G ↔ startH e.n e.z' r x := by
   obtain ⟨⟨a1, a2⟩, ⟨b1, b2⟩, ⟨c1, c2⟩, ⟨d1, d2⟩, ⟨e1, e2⟩, ⟨f1, f2⟩⟩ := ok.states
   have q0 := ok.rho0
   have q1 := ok.rho1
   clear ok
   cases r <;> simp only [startH] <;> tiles
 
-theorem v_start (ok : e.Ok) (hn : 0 < e.n) (c : StCol) (x y : Int) (hc : c.At e x) (y0 : 0 ≤ y) (y1 : y < e.B) : ¬ vb e c y 0 := by
+theorem v_start (ok : e.Ok) (_hn : 0 < e.n) (c : StCol) (x y : Int) (hc : c.At e x) (y0 : 0 ≤ y) (y1 : y < e.B) : ¬ vb e c y 0 := by
   obtain ⟨⟨a1, a2⟩, ⟨b1, b2⟩, ⟨c1, c2⟩, ⟨d1, d2⟩, ⟨e1, e2⟩, ⟨f1, f2⟩⟩ := ok.states
   have q0 := ok.rho0
   have q1 := ok.rho1

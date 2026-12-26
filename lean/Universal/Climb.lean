@@ -1,5 +1,5 @@
 /-
-The checker for Theorem D: a finite computation that proves "this rule runs Rule 110 for ever, from every starting row".
+The checker for Theorem D: a finite computation that proves "this rule runs Rule 110 forever, from every starting row".
 Blocks are stacked in rows, one row for each generation. A block rests until the signals of its generation arrive; what happens then depends on a few nearby symbols, and it ends in a picture that stays, or alternates between two forms.
 A symbol says whether, and in which form, a signal enters a block: 0 is no signal, any other symbol is a 1 (it may arrive a few steps earlier or later, or leave the wire changed in another way).
 -/
@@ -107,6 +107,30 @@ theorem Shape.settles_sound (b : Shape) (r : Rule) (q : Seams) (s0 : Nat) : ∀ 
     · subst e; exact h.1
     · exact ih (t + 1) (by rw [show t + 1 + n = t + (n + 1) by omega]; exact o) h.2 k (by omega)
 
+/-- from the settling time on, the picture repeats every two steps -/
+theorem Shape.settles_period (b : Shape) (r : Rule) (q : Seams) (s0 : Nat) : ∀ n t, q.Over (t + n) → b.settles r q n t (b.state r q s0 t) = true →
+    ∀ j, b.state r q s0 (t + n + j + 2) = b.state r q s0 (t + n + j) := by
+  intro n
+  induction n with
+  | zero =>
+    intro t o h
+    simp only [Shape.settles, Bool.and_eq_true, beq_iff_eq] at h
+    rw [Nat.add_zero] at o ⊢
+    have nx : ∀ j s, b.next r q (t + j) s = b.next r q t s := by
+      intro j s; simp only [Shape.next]; rw [b.frame_over o (t + j + 1) (by omega), b.frame_over o (t + 1) (by omega)]
+    intro j
+    induction j with
+    | zero => exact h.2
+    | succ j ih =>
+      have e1 : b.state r q s0 (t + (j + 1) + 2) = b.next r q (t + (j + 2)) (b.state r q s0 (t + j + 2)) := rfl
+      have e2 : b.state r q s0 (t + (j + 1)) = b.next r q (t + j) (b.state r q s0 (t + j)) := rfl
+      rw [e1, e2, ih, nx, nx]
+  | succ n ih =>
+    intro t o h
+    simp only [Shape.settles, Bool.and_eq_true] at h
+    have := ih (t + 1) (by rw [show t + 1 + n = t + (n + 1) by omega]; exact o) h.2
+    rwa [show t + 1 + n = t + (n + 1) by omega] at this
+
 /-! ### Towers -/
 
 structure Tower where
@@ -153,6 +177,17 @@ def Tower.blockOk (T : Tower) (r : Rule) (c : Row) : Bool :=
   ((r.packedStep T.b.w T.b.full (T.start c) &&& T.b.inner) ||| T.b.frame (T.seams c) 0) == T.start c &&
   T.later.contains (T.N.at c) && (T.N.at c != 0) == T.bitOf c && ((T.D.at c).at T.d).testBit (T.px + 1) == (T.v ^^ (c 0 != 0)) &&
   T.b.settles r (T.seams c) T.L 0 (T.start c)
+
+/-- a block that has passed the check stays as it is after step L, or alternates between two pictures -/
+theorem Tower.block_period (T : Tower) (r : Rule) (c : Row) (hGL : T.G ≤ T.L) (h : T.blockOk r c = true) (j : Nat) :
+    T.b.state r (T.seams c) (T.start c) (T.L + j + 2) = T.b.state r (T.seams c) (T.start c) (T.L + j) := by
+  simp only [Tower.blockOk, Bool.and_eq_true] at h
+  obtain ⟨⟨⟨⟨⟨⟨⟨⟨o1, o2⟩, o3⟩, o4⟩, _⟩, _⟩, _⟩, _⟩, q5⟩ := h
+  have := T.b.settles_period r (T.seams c) (T.start c) T.L 0 ?_ q5 j
+  · rwa [Nat.zero_add] at this
+  · intro k hk
+    rw [Nat.zero_add] at hk ⊢
+    exact ⟨Film.at_over _ o1 k hk, Film.at_over _ o2 k hk, Film.at_over _ o3 (k - T.G) (by omega), Film.at_over _ o4 k hk⟩
 
 /-- the check of an end cap -/
 def Tower.capOk (T : Tower) (r : Rule) (c : Row) : Bool :=
@@ -212,7 +247,8 @@ def Tower.ev (T : Tower) (r : Rule) (c : Row) (i j : Int) (t : Nat) (x y : Int) 
 
 /-- **The checker for Theorem D.** -/
 theorem runs110_of_tower (r : Rule) (T : Tower) (r0 : r.born 0 = false) (hb : T.b.ok = true) (hn : T.near = true)
-    (h1 : (rowsOver T.first T.K).all (T.capOk r) = true) (h2 : (rowsOver T.first T.K).all (T.blockOk r) = true) (h3 : (rowsOver T.later T.K).all (T.blockOk r) = true) : RunsRule110 r := by
+    (h1 : (rowsOver T.first T.K).all (T.capOk r) = true) (h2 : (rowsOver T.first T.K).all (T.blockOk r) = true) (h3 : (rowsOver T.later T.K).all (T.blockOk r) = true) :
+    RunsRule110With r T.b.W T.b.H T.G T.d T.s T.px T.v := by
   obtain ⟨pW, pH⟩ := T.b.ok_pos hb
   simp only [Tower.near, Bool.and_eq_true, List.all_eq_true, List.contains_iff_mem, beq_iff_eq, decide_eq_true_eq] at hn
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨k0, k1⟩, k2⟩, k3⟩, nV⟩, nC⟩, nN⟩, nD⟩, hGL⟩, hG⟩, hpx⟩, f0⟩, f1⟩ := hn
@@ -390,7 +426,7 @@ theorem runs110_of_tower (r : Rule) (T : Tower) (r0 : r.born 0 = false) (hb : T.
     if y / (T.b.H : Int) ≤ 0 then T.b.cell T.rest x (y % T.b.H) else if y / (T.b.H : Int) = 1 then T.b.cell (T.cap u) x (y % T.b.H) else false
   have hH : (0 : Int) < T.b.H := by omega
   have hW : (0 : Int) < T.b.W := by omega
-  refine ⟨T.b.W, T.b.H, T.G, T.d, T.s, T.px, T.b.H - 1, T.v, false, pic, pW, pH, hG, ?_, ?_, ?_⟩
+  refine ⟨pW, pH, hG, hpx, false, pic, ?_, ?_, ?_⟩
   · intro x y hy
     have h : y / (T.b.H : Int) ≤ 0 := by have := Int.ediv_lt_of_lt_mul hH (show y < 1 * (T.b.H : Int) by omega); omega
     have e1 : (y - T.b.H) / (T.b.H : Int) = y / T.b.H - 1 := by

@@ -272,7 +272,7 @@ theorem later_blocks : (rowsOver tower.later tower.K).all (tower.blockOk (Rule.o
   | 79, _ => later_blocks_79
   | 80, _ => later_blocks_80
   | n + 81, h => absurd (show n + 81 < 81 from h) (by omega)
-/-- Rule 3272 runs Rule 110, for ever, from every starting row. -/
-theorem runs : RunsRule110 (Rule.ofNat 3272) :=
+/-- Rule 3272 runs Rule 110, forever, from every starting row. -/
+theorem runs : RunsRule110With (Rule.ofNat 3272) 200 1120 1823 14 (0) 10 true :=
   runs110_of_tower _ tower (by decide) (Shape.box_ok _ _ (by decide) (by decide)) near caps blocks later_blocks
 end CA.R3272

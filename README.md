@@ -4,7 +4,7 @@ This repository contains the paper, its proofs in Lean 4, and the patterns it us
 
 | | |
 |---|---|
-| [`paper/paper.pdf`](paper/paper.pdf) | the paper, typeset from [`paper/paper.tex`](paper/paper.tex) (`cd paper && latexmk -pdf paper.tex`) |
+| [`paper/paper.pdf`](paper/paper.pdf) | the paper, typeset from [`paper/paper.tex`](paper/paper.tex) (`cd paper && make`) |
 | [`lean/`](lean) | the proofs |
 | [`data/`](data/README.md) | the patterns as text, for reading and for use in other programs |
 
@@ -18,7 +18,7 @@ This repository contains the paper, its proofs in Lean 4, and the patterns it us
 | **Theorem B**, part 4: separate pieces do not influence one another | `CA.pieces_independent`, `CA.eight_rules` | [`lean/Universal/Bend.lean`](lean/Universal/Bend.lean) |
 | **Proposition 2**: four of the rules of Theorem D are not intrinsically universal | `CA.proposition_2` | [`lean/Universal/Freezing.lean`](lean/Universal/Freezing.lean) |
 | **Theorem C**: the street automaton U is intrinsically universal | `CA.planar_universal` | [`lean/Universal/Crossing.lean`](lean/Universal/Crossing.lean) |
-| **Theorem D**: 25 further rules, and their exchanges, run Rule 110 for ever | `CA.theorem_D` | [`lean/TheoremD.lean`](lean/TheoremD.lean) |
+| **Theorem D**: 25 further rules, and their exchanges, run Rule 110 forever | `CA.theorem_D`; with the numbers of the table in Section 9: `CA.table_D` | [`lean/TheoremD.lean`](lean/TheoremD.lean) |
 
 That Rule 110 is computationally universal is Cook's theorem. It is quoted, not proved here.
 
@@ -48,7 +48,7 @@ Lean guarantees the proofs, not that the statements mean what the paper says. To
 2. [`Universal/Rules.lean`](lean/Universal/Rules.lean): the 4,096 rules, their numbers, and the exchange of live and dead;
 3. [`TheoremA.lean`](lean/TheoremA.lean): the statement.
 
-For Theorem D read `RunsRule110` in [`Universal/Rule110.lean`](lean/Universal/Rule110.lean), and the statement in `TheoremD.lean`. Section 10 of the paper lists the file for every lemma.
+For Theorem D read `RunsRule110With` in [`Universal/Rule110.lean`](lean/Universal/Rule110.lean), and the statement in `TheoremD.lean`. Section 10 of the paper lists the file for every lemma.
 
 ## Licence
 
