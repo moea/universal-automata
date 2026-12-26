@@ -1,6 +1,7 @@
 /-
 Section 4 of the paper: which of the 4,096 rules carry Banks' signal (Lemma 1) and the two-phase signal (Lemma 2).
 The wire is endless and horizontal, rows -1 (top), 0 (middle), 1 (bottom). The signal moves right with its side at the top.
+Lemma 1, part 2, is about wires with w rows, -1 (top) to w - 2 (bottom), for any w from 4 on. The centre of the signal is still in row 0.
 -/
 import Universal.Bend
 namespace CA
@@ -59,11 +60,59 @@ theorem split64 {Q : Nat → Prop} (h : ∀ a, a < 64 → ∀ b, b < 64 → Q (6
   have := h (n / 64) (by omega) (n % 64) (by omega)
   rwa [show 64 * (n / 64) + n % 64 = n by omega] at this
 
-/-- **Lemma 1.** Exactly eight rules carry Banks' signal. -/
+/-- **Lemma 1, part 1.** Exactly eight rules carry Banks' signal on a wire three cells wide. -/
 theorem banks_signal_rules : ∀ n, n < 4096 → (CarriesBanks (Rule.ofNat n) ↔ n ∈ [3760, 3764, 3768, 3772, 3824, 3828, 3832, 3836]) := by
   have h : ∀ n, n < 4096 → (Entries (Rule.ofNat n) true ↔ n ∈ [3760, 3764, 3768, 3772, 3824, 3828, 3832, 3836]) :=
     split64 (by decide +kernel)
   intro n hn; rw [carriesBanks_iff]; exact h n hn
+
+/-- Banks' signal on a wire with w rows, -1 to w - 2. -/
+def plainWide (w i : Int) : Config Bool := fun x y => decide (-1 ≤ y ∧ y ≤ w - 2 ∧ ¬ (x = i ∧ y = 0) ∧ ¬ (x = i + 1 ∧ y = -1))
+
+def CarriesWide (w : Int) (r : Rule) : Prop := ∀ i, r.ca.step (plainWide w i) = plainWide w (i + 1)
+
+/-- The eight table entries that Banks' signal fixes on a wider wire: survival between two opposite live cells is free. -/
+def WideEntries (r : Rule) : Prop :=
+  r.born 0 = false ∧ r.born 1 = false ∧ r.born 4 = true ∧ r.born 5 = true ∧ r.surv 1 = true ∧ r.surv 2 = false ∧ r.surv 4 = true ∧ r.surv 5 = true
+
+instance (r : Rule) : Decidable (WideEntries r) := by unfold WideEntries; infer_instance
+
+theorem plainWide_three (i : Int) : plainWide 3 i = plain i := rfl
+
+theorem wideRows (w y : Int) (_hw : 4 ≤ w) : y ≤ -3 ∨ y = -2 ∨ y = -1 ∨ y = 0 ∨ y = 1 ∨ (2 ≤ y ∧ y ≤ w - 3) ∨ y = w - 2 ∨ y = w - 1 ∨ w ≤ y := by omega
+
+theorem carriesWide_iff (w : Int) (hw : 4 ≤ w) (r : Rule) : CarriesWide w r ↔ WideEntries r := by
+  constructor
+  · intro h
+    have g : ∀ x y, r.ca.step (plainWide w 0) x y = plainWide w 1 x y := fun x y => by rw [h 0]; rfl
+    have v1 := g 0 0
+    have v2 := g 1 (-1)
+    have v3 := g 1 0
+    have v4 := g 0 (-1)
+    have v5 := g 5 (-1)
+    have v6 := g 5 0
+    have v7 := g 5 (-5)
+    have v8 := g 5 (-2)
+    rw [r.step_eq] at v1 v2 v3 v4 v5 v6 v7 v8
+    have b1 : (1 : Int) ≤ w - 2 := by omega
+    have b2 : (2 : Int) ≤ w := by omega
+    have b3 : (-1 : Int) ≤ w - 2 := by omega
+    simp [plainWide, Rule.next, cls, b1, b2, b3] at v1 v2 v3 v4 v5 v6 v7 v8
+    exact ⟨v7, v8, v2, v1, v4, v3, v5, v6⟩
+  · rintro ⟨h1, h2, h3, h4, h5, h6, h8, h9⟩ i
+    have a1 : i + 2 - 1 = i + 1 := by omega
+    have a2 : i + 2 = i + 1 + 1 := by omega
+    funext x y
+    rw [r.step_eq]; unfold plainWide
+    rcases wideRows w y hw with hy | rfl | rfl | rfl | rfl | hy | rfl | rfl | hy <;> rcases cols x i with hx | rfl | rfl | rfl | rfl | rfl | rfl | hx <;>
+      simp (discharger := omega) only [decide_eq_true, decide_eq_false] <;> simp [Rule.next, cls, *]
+
+/-- **Lemma 1, part 2.** On a wire of any width from 4 on, exactly sixteen rules carry Banks' signal: the eight of part 1 and those with 512 less. -/
+theorem wide_signal_rules (w : Int) (hw : 4 ≤ w) : ∀ n, n < 4096 → (CarriesWide w (Rule.ofNat n) ↔
+    n ∈ [3248, 3252, 3256, 3260, 3312, 3316, 3320, 3324, 3760, 3764, 3768, 3772, 3824, 3828, 3832, 3836]) := by
+  have h : ∀ n, n < 4096 → (WideEntries (Rule.ofNat n) ↔ n ∈ [3248, 3252, 3256, 3260, 3312, 3316, 3320, 3324, 3760, 3764, 3768, 3772, 3824, 3828, 3832, 3836]) :=
+    split64 (by decide +kernel)
+  intro n hn; rw [carriesWide_iff w hw]; exact h n hn
 
 /-- **Lemma 2.** Exactly eight rules carry the two-phase signal. -/
 theorem two_phase_rules : ∀ n, n < 4096 → (CarriesTwoPhase (Rule.ofNat n) ↔ n ∈ [3728, 3732, 3736, 3740, 3792, 3796, 3800, 3804]) := by
@@ -71,7 +120,7 @@ theorem two_phase_rules : ∀ n, n < 4096 → (CarriesTwoPhase (Rule.ofNat n) �
     split64 (by decide +kernel)
   intro n hn; rw [carriesTwoPhase_iff]; exact h n hn
 
-/-- **Theorem B, part 1.** Of the sixteen rules that carry a signal, the eight with birth in case 2a have only straight, endless wires. -/
+/-- **Theorem B, part 1.** Of the sixteen rules that carry a signal on a wire three cells wide, the eight with birth in case 2a have only straight, endless wires. -/
 theorem theorem_B (n : Nat) (h : CarriesBanks (Rule.ofNat n) ∨ CarriesTwoPhase (Rule.ofNat n)) (b2a : (Rule.ofNat n).born 2 = true)
     (c : Config Bool) (still : (Rule.ofNat n).ca.step c = c) (x y : Int)
     (h00 : Solid c x y) (h10 : Solid c (x + 1) y) (h01 : Solid c x (y + 1)) (h11 : Solid c (x + 1) (y + 1)) :
@@ -83,6 +132,7 @@ theorem theorem_B (n : Nat) (h : CarriesBanks (Rule.ofNat n) ∨ CarriesTwoPhase
   exact wires_are_straight ⟨b2a, e.1, e.2⟩ still x y h00 h10 h01 h11
 
 #print axioms banks_signal_rules
+#print axioms wide_signal_rules
 #print axioms two_phase_rules
 #print axioms theorem_B
 end CA

@@ -67,8 +67,8 @@ theorem IntrinsicallyUniversal.exch {r : Rule} (h : IntrinsicallyUniversal r.ca)
   fun n B => (h n B).exch
 
 /-- The exchange numbers in the table of Theorem A. -/
-theorem exchange_numbers : [3824, 3832, 3760, 3768, 3792, 3800, 3736, 3728].map (fun n => (Rule.ofNat n).exch.number)
-    = [3844, 3332, 3876, 3364, 3908, 3396, 3428, 3940] := by decide
+theorem exchange_numbers : [3824, 3832, 3760, 3768, 3792, 3800, 3736, 3728, 3312, 3320].map (fun n => (Rule.ofNat n).exch.number)
+    = [3844, 3332, 3876, 3364, 3908, 3396, 3428, 3940, 3852, 3340] := by decide
 
 /-- A check that the numbering says what it should: Banks' rule as a list of outcomes. -/
 theorem banks_table : (List.finRange 6).map (Rule.ofNat 3824).born = [false, false, false, false, true, true] ∧

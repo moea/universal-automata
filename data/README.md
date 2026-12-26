@@ -6,6 +6,7 @@ The Lean files contain all patterns they need. These files hold the same pattern
 |---|---|
 | `tiles/tiles_3824.json` | Section 7: rules 3824, 3832, 3760 and 3768 |
 | `tiles/tiles_3792.json`, `tiles_3800.json`, `tiles_3736.json`, `tiles_3728.json` | Section 7: the rule in the name |
+| `tiles/tiles_3312.json` | Section 7: rules 3312 and 3320 |
 | `rule110.json` | Section 9: the 25 rules of Theorem D |
 | `not-proved/` | Section 12: examples that no theorem depends on |
 
@@ -19,4 +20,4 @@ The Lean files contain all patterns they need. These files hold the same pattern
 
 ## More on the open questions of Section 12
 
-**Candidates for computational universality (question 3).** For these sixteen rules, up to exchange, we found a working set of single-use parts in our own tests, but did not assemble a complete circuit: 1412, 1492, 1508, 1664, 1728, 1800, 1832, 1864, 1896, 1956, 2020, 2500, 3224, 3288, 3312 and 3460. For 3312 a complete Rule 110 construction has been reported by others; see Section 11 of the paper.
+**Candidates for computational universality (question 3).** For these fifteen rules, up to exchange, we found a working set of single-use parts in our own tests, but did not assemble a complete circuit: 1412, 1492, 1508, 1664, 1728, 1800, 1832, 1864, 1896, 1956, 2020, 2500, 3224, 3288 and 3460.
