@@ -3,7 +3,7 @@ The street automata. A plane of tiles: even rows run east, odd rows west; even c
 Every tile has a kind, which never changes, and shows two bits: h to the next tile along its row, v to the next tile along its column.
 In one step it reads the h of the tile before it in the row and the v of the tile before it in the column, and applies the function of its kind.
 The directions repeat every two tiles, so as a cellular automaton a cell is a square of 2 x 2 tiles.
-Plan: each of our rules simulates Street Planar.out (small patterns, one for each kind); Street Planar.out simulates a street automaton with crossings; that one simulates everything.
+Plan: each of our rules simulates U = Street Planar.out, which has two kinds (small patterns, one for each kind); U simulates a street automaton with crossings; that one simulates everything.
 -/
 import Universal.Basic
 namespace CA
@@ -47,22 +47,16 @@ theorem quads_step {K : Type} (f : Kinds K) (c : Config (Tile K)) : (Street f).s
   · rw [show ((2 * x + 1 + (2 * y + 0)) % 2 == 0) = false by simp, ite_eq_left (by omega), ite_eq_right (by omega)]; congr 3 <;> omega
   · rw [show ((2 * x + 1 + (2 * y + 1)) % 2 == 0) = true by simp; omega, ite_eq_right (by omega), ite_eq_right (by omega)]; congr 3 <;> omega
 
-/-- The four planar kinds. No wires cross in any of them. -/
+/-- The two kinds of U. No wires cross in either of them. -/
 inductive Planar where
-  /-- two turns side by side: each input leaves where the other would have gone -/
-  | bounce
-  /-- the main input goes straight on, the other is absorbed -/
-  | mainOn
-  /-- the other input goes straight on, the main one is absorbed -/
-  | otherOn
+  /-- the other input passes straight on, the main one is absorbed -/
+  | pass
   /-- main and not other, sent both ways -/
   | gate
 deriving DecidableEq
 
 def Planar.out : Kinds Planar
-  | .bounce, a, b => (b, a)
-  | .mainOn, a, _ => (a, false)
-  | .otherOn, _, b => (false, b)
+  | .pass, _, b => (false, b)
   | .gate, a, b => (a && !b, a && !b)
 
 #print axioms quads_step

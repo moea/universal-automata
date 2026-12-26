@@ -78,13 +78,13 @@ By ``transition rules'' Banks means the twelve entries of a rule table (Section~
 The proof has two halves:
 
 \begin{enumerate}
-\item \emph{Each of the ten rules simulates $U$} (Section~\ref{sec:7}). $U$ has only four kinds of tile, so for each rule we need only four small patterns of live and dead cells, in four orientations.
+\item \emph{Each of the ten rules simulates $U$} (Section~\ref{sec:7}). $U$ has only two kinds of tile, so for each rule we need only two small patterns of live and dead cells, in four orientations.
 \item \emph{$U$ simulates every cellular automaton} (Section~\ref{sec:6}). This has to be done only once, for all ten rules together.
 \end{enumerate}
 
 Simulations can be composed, so the two halves give the theorem. Lean checks both, and also the weaker result (Section~\ref{sec:10}). Section~\ref{sec:11} says why we do not go through Conway's Game of Life instead.
 
-The second half can be used again. It turns $U$ into a test for universality: whoever finds the four small patterns, in four orientations, for another of the 4,096 rules has only to check 256 finite runs, and that the sixteen pictures in each orientation are different, to know that this rule is intrinsically universal.
+The second half can be used again. It turns $U$ into a test for universality: whoever finds the two small patterns, in four orientations, for another of the 4,096 rules has only to check 128 finite runs, and that the eight pictures in each orientation are different, to know that this rule is intrinsically universal.
 
 \section{Definitions}\label{sec:2}
 
@@ -343,8 +343,8 @@ Take the plane divided into square \textbf{tiles}, in columns $x$ and rows $y$, 
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=\textwidth]{figures/fig-streets.pdf}
-\caption{Left: the streets. Right: the four kinds of tile, drawn where $a$ comes from the west and $b$ from the north.}\label{fig:6}
+\includegraphics[width=0.9\textwidth]{figures/fig-streets.pdf}
+\caption{Left: the streets. Right: the two kinds of tile, drawn where $a$ comes from the west and $b$ from the north.}\label{fig:6}
 \end{figure}
 
 Every tile has a \textbf{kind}, which never changes, and shows two bits: one to the next tile along its row, one to the next tile along its column. In one step every tile reads the bit shown by the tile before it in its row and the bit shown by the tile before it in its column, and computes its own two bits from them.
@@ -352,24 +352,22 @@ Every tile has a \textbf{kind}, which never changes, and shows two bits: one to 
 Of the two inputs, one has the other on its left, as seen when travelling along. This is the \emph{main} input, called $a$; the other is called $b$. The main input comes along the row if $x + y$ is even and along the column if $x + y$ is odd, so the four orientations of a tile are quarter turns of one another.
 
 \begin{definition}[the automaton $U$]\label{def:5}
-There are four kinds of tile:
+There are two kinds of tile:
 
 \begin{center}\normalfont
 \begin{tabular}{@{}l>{\raggedright\arraybackslash}p{.19\textwidth}>{\raggedright\arraybackslash}p{.19\textwidth}>{\raggedright\arraybackslash}p{.4\textwidth}@{}}
 \toprule
 kind & goes on in the direction of $a$ & goes on in the direction of $b$ & in words \\\midrule
-\textbf{bounce} & $b$ & $a$ & both signals turn, side by side \\
-\textbf{main on} & $a$ & 0 & $a$ goes straight on, $b$ is absorbed \\
-\textbf{other on} & 0 & $b$ & $b$ goes straight on, $a$ is absorbed \\
+\textbf{pass} & 0 & $b$ & $b$ passes straight on, $a$ is absorbed \\
 \textbf{gate} & $a$ \textsc{and not} $b$ & $a$ \textsc{and not} $b$ & $a$ passes unless $b$ is there, and leaves both ways \\
 \bottomrule
 \end{tabular}
 \end{center}
 \end{definition}
 
-The directions of the streets repeat every two tiles. So, as a cellular automaton in the sense of Section~\ref{sec:2.1}, a cell of $U$ is a square of $2 \times  2$ tiles. (Below we count in tiles.) A tile has 4 kinds and 2 bits, that is 16 possibilities, so $U$ has $16^{4} = 65{,}536$ states, and its neighbourhood is that of von Neumann.
+The directions of the streets repeat every two tiles. So, as a cellular automaton in the sense of Section~\ref{sec:2.1}, a cell of $U$ is a square of $2 \times  2$ tiles. (Below we count in tiles.) A tile has 2 kinds and 2 bits, that is 8 possibilities, so $U$ has $8^{4} = 4{,}096$ states, and its neighbourhood is that of von Neumann.
 
-We chose these four kinds because \textbf{in none of them does one signal cross another}, which makes them easier to build in a two-state rule. The next section shows how to make crossings from them.
+\textbf{In neither kind does one signal cross another}, which makes them easier to build in a two-state rule. Nor does a signal ever turn alone: what leaves a tile sideways is one of the two copies that a gate sends out. The next section shows how to make turns and crossings from these two kinds.
 
 \begin{lettered}{C}[proved in Lean]\label{thm:C}
 $U$ is intrinsically universal.
@@ -378,12 +376,12 @@ $U$ is intrinsically universal.
 \section{$U$ is intrinsically universal}\label{sec:6}
 
 Simulations compose: if $F$ simulates $g$ and $g$ simulates $f$, then $F$ simulates $f$. The block sizes multiply, and so do the numbers of steps. The whole proof is this chain:
-\[r\;\xrightarrow[\;G\;]{\;2W\;}\;U\;\xrightarrow[\;17\;]{\;9\;}\;U^{+}\;\xrightarrow[\;M\;]{\;L/2\;}\;f_1\;\xrightarrow[\;2^{m}\;]{\;1\;}\;f\]
+\[r\;\xrightarrow[\;G\;]{\;2W\;}\;U\;\xrightarrow[\;21\;]{\;13\;}\;U^{+}\;\xrightarrow[\;2L\;]{\;L/2\;}\;f_1\;\xrightarrow[\;2^{m}\;]{\;1\;}\;f\]
 An arrow leads from an automaton to one that it simulates. Above it is the side of a block, counted in cells, and below it the number of steps that do one step. Here $r$ is one of the ten rules (Section~\ref{sec:7}), $f$ is any automaton, $f_1$ is one with the von Neumann neighbourhood, and $m$ says how often Lemma~\ref{lem:5} is used. This section proves the part from $U$ on.
 
 \subsection{Crossings}\label{sec:6.1}
 
-Let $U^{+}$ be the street automaton with the following eleven kinds of tile instead of four; again a cell is $2 \times  2$ tiles. In all of them the inputs are $a$ and $b$ as before, and the pair gives what goes on in the direction of $a$ and in the direction of $b$.
+Let $U^{+}$ be the street automaton with the following eleven kinds of tile instead of two; again a cell is $2 \times  2$ tiles. In all of them the inputs are $a$ and $b$ as before, and the pair gives what goes on in the direction of $a$ and in the direction of $b$.
 
 \begin{center}\normalfont
 \begin{tabular}{@{}ll@{\qquad\qquad}ll@{}}
@@ -400,59 +398,78 @@ kind & output & kind & output \\\midrule
 \end{center}
 
 \begin{lemma}\label{lem:3}
-$U$ simulates $U^{+}$. Every tile becomes a square of $9 \times  9$ tiles, and every step 17 steps.
+$U$ simulates $U^{+}$. Every tile becomes a square of $13 \times  13$ tiles, and every step 21 steps.
 \end{lemma}
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.68\textwidth]{figures/fig-crossing.pdf}
-\caption{A crossing built from the four kinds of $U$. The large arrows are the inputs and outputs of the whole square. Inside a tile, blue is its own main input $a$, red its other input $b$, purple a gate. Yellow dots: bits that are 1 at rest.}\label{fig:7}
+\includegraphics[width=0.8\textwidth]{figures/fig-crossing.pdf}
+\caption{A crossing built from the two kinds of $U$. The large arrows are the inputs and outputs of the whole square. Inside a tile, blue is its own main input $a$, red its other input $b$, purple a gate with its two outputs. Yellow dots: bits that are 1 at rest. Pale: inputs and gates that never carry a 1, whatever the square reads and shows.}\label{fig:7}
 \end{figure}
 
 \begin{proof}
-For each of the eleven kinds, and for each of its four orientations, there is a square of $9 \times  9$ tiles of $U$ with some bits set to 1 at rest. (The four squares of a kind are separate patterns, not always quarter turns of one another.) Figure~\ref{fig:7} shows the one for \emph{cross}, at rest. The two inputs enter along the middle row and the middle column. The middle street of the square in column $x$ is street $9x + 4$, which is even exactly if $x$ is even, so it runs in the same direction as street $x$ of $U^{+}$. The same holds for rows. The square works if, for each of the four combinations of inputs, nothing leaves it before step 17, and at step 17 it is again as it was at the start, except that the two output bits stand at the exits. Then all squares of the plane can be run separately: they exchange nothing except these bits. The output bits of the previous round need no cases of their own. At the start of a round they stand at the exits, the neighbouring squares read them in the first step, and they have no other effect. The encoding is injective: the kinds of the tiles in a square show which of the eleven kinds it stands for, and its two exits show the two bits. Lean runs the eleven squares in the four orientations with four combinations of inputs, 176 runs in all.
+For each of the eleven kinds, and for each of its four orientations, there is a square of $13 \times  13$ tiles of $U$ with some bits set to 1 at rest. (The four squares of a kind are separate patterns, not always quarter turns of one another.) Figure~\ref{fig:7} shows the one for \emph{cross}, at rest. The two inputs enter along the middle row and the middle column. The middle street of the square in column $x$ is street $13x + 6$, which is even exactly if $x$ is even, so it runs in the same direction as street $x$ of $U^{+}$. The same holds for rows.
+
+A square shows its two output bits on its \emph{exit tiles}, the last tiles of the middle row and of the middle column. One of the two needs care. An exit tile is turned like the tile that the square stands for. In $U$, what leaves a tile in the direction of its main input can only come from a gate, and a gate sends its result both ways. So the output in the main direction is shown by both bits of its exit tile. One of them leaves the square. The other is read inside the square in the first step of the next round. A round therefore starts from the picture the square shows, not from the square at rest, and the bits shown at the start have to be taken into the cases.
+
+The square works if the following holds for each of the four pairs of bits it can show and each of the four combinations of inputs. At the start it shows nothing on its edge but the two bits. The inputs arrive in the first step. Nothing leaves the square during the next 20 steps, and at step 21 it is as at rest again, except that it shows the two new output bits. Then all squares of the plane can be run separately: they exchange nothing except these bits. The encoding is injective: the kinds of the tiles in a square show which of the eleven kinds it stands for, and its two exit tiles show the two bits. Lean runs the eleven squares in the four orientations with these sixteen cases each, 704 runs in all.
 \end{proof}
 
 \subsection{A cell made of tiles}\label{sec:6.2}
 
 \begin{lemma}\label{lem:4}
-Let $f$ be an automaton with $n \ge  1$ states and the von Neumann neighbourhood, and let $N = n^{5}$ be the number of entries in its table. Then $U^{+}$ simulates $f$. Every cell becomes a square of $L \times  L$ tiles and every step $M$ steps, where
-
-\[L = 124+48n+4N,\qquad M = 200+96n+8N.\]
+Let $f$ be an automaton with $n \ge 1$ states and the von Neumann neighbourhood, and let $N = n^{5}$ be the number of entries in its table. Then $U^{+}$ simulates $f$. Every cell becomes a square of $L \times L$ tiles and every step $2L$ steps, where
+\[L = 4+16n+4n^{3}+4N.\]
 \end{lemma}
 
 \begin{proof}
-Almost all tiles of the square are of kind \emph{cross}, so a bit 1, called a \emph{pulse}, runs straight along its street, one tile per step. A few other tiles fork, join or combine pulses. $L$ is even, so the square consists of whole cells of $U^{+}$, and the streets run in the same directions in every square.
+Almost all tiles of the square are of kind \emph{cross}, so a bit 1, called a \emph{pulse}, runs straight along its street, one tile per step. A few other tiles fork, turn, join, combine or end pulses. $L$ is even, so the square consists of whole cells of $U^{+}$, and the streets run in the same directions in every square.
 
-The state of a cell is stored as a \textbf{moment}: the time at which a pulse passes. A table needs a \textbf{place}: one column for each state. So in every round the square turns moments into places, looks up the new state, and turns its place back into a moment.
+\runin{A state is a place.}The square has $n$ \emph{state tiles}, one for each state. The tile for state $z$, where $z = 0, 1, \dots, n-1$, is in column $4n-1-2z$ and row $L/2+2+2z$, counted from 0. (For $n = 2$ these are columns 7 and 5 and rows 100 and 102.) At the start of a round one state tile shows both its bits, and all other bits of the square are 0. So squares for different states differ, and nothing but the state is kept from one round to the next. We have to show that $2L$ steps later the state tile of the new state shows both its bits, and again nothing else.
 
-\runin{A state is a moment.}Each square has one pulse for its state. It runs east on a certain row, the \emph{state row}, and for state $z$, where $z = 0, 1, \dots, n - 1$, it starts in column $12 + 12n + 4z$. (For $n = 2$ this is row 86, counted from 0, and columns 36 and 40.) So the pulse for state $z + 1$ is always 4 tiles ahead of the pulse for state $z$: it passes every later point 4 steps earlier. The pulse is forked, and four copies go to the neighbouring squares. The square also receives a pulse from each of its four neighbours. Every copy makes a detour of fixed length, the same for all states, so its moment still tells the state.
+\runin{Two waves.}Number the columns and rows of the whole plane, and for the tile in column $x$ and row $y$ write $u = x + y$. A pulse that runs east or south comes to a tile whose number $u$ is larger by one at every step. So if it is on a tile with number $u$ at step $t$, the difference $t - u$ stays the same for as long as it runs east and south, whichever way it takes. We call $t - u$ the \emph{lag} of the pulse. Two such pulses with the same lag reach every tile at the same step (Figure~\ref{fig:waves}, left). The pulses that run east or south are the \emph{first wave}.
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\textwidth]{figures/fig-moment.pdf}
-\caption{Left: the same row with the pulses for three states. Right: a pulse running east (blue, violet or red, depending on the state) and the strobe running west (green). Downwards is later. They meet in the column that belongs to the state.}\label{fig:8}
-\end{figure}
+In the same way the sum $t + u$ stays the same for a pulse that runs west or north. These pulses are the \emph{second wave}, and their lag is $t + u$. A pulse changes from the first wave to the second when it turns from east to north or from south to west. If it does so on a tile with number $u$, its lag grows by $2u$.
 
-\runin{From moments to places.}A second pulse, the \emph{strobe}, runs round a loop that is exactly $M$ tiles long, so it comes by at the same time in every round. It runs towards the pulse that is to be read. If that pulse is 4 steps earlier, the two meet 2 tiles further along. So the meeting place tells the state. We therefore put one column for each state along this stretch, two tiles apart. An \emph{and} tile at the top of each column lets a pulse in only if both arrive together. This happens in column $z$ if the state is $z$, and in no other column. The strobe passes the columns of all five cells in turn, so five columns carry a pulse, one for each cell. (In the square the two pulses run on parallel streets, and the first sends a copy down every column to the street of the strobe. This delays all copies equally.) For example, let $z$ be the cell's own state, count the steps from the start of the round, and write $\tau = 186+74n+6N$. The pulse for $z$ reaches the \emph{and} tile of column $w$ at step $\tau+2w-4z$, and the strobe reaches it at step $\tau-2w$. These are equal exactly if $w = z$.
+So pulses of one wave arrive together wherever they meet, if only their lags are equal. This has to be looked after at three points, marked (1), (2) and (3) below. All state tiles of one square have the same number; call it $u_0$. Then the state tiles of the squares to the west and north have the number $u_0 - L$, and those of the squares to the east and south $u_0 + L$. Figure~\ref{fig:waves} (right) shows a whole round in this way, by the number of the tile and the step, with the three points.
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.95\textwidth]{figures/fig-table.pdf}
-\caption{The table, drawn for two cells with two states instead of five cells. Here the left neighbour is in state 1 and the cell itself in state 0. Green: the strobe, and the columns it has opened. Squares: \emph{and} tiles, filled if their column carries a pulse. Blue: the pulses along the rows; only one gets through. Violet: \emph{join} tiles.}\label{fig:9}
+\includegraphics[width=\textwidth]{figures/fig-waves.pdf}
+\caption{Left: some tiles, and in them the steps at which a pulse is there. The two blue pulses belong to the first wave and have the same lag, here 0: the step is always the column plus the row. So they meet (circle), whichever way they take. In the last row one of them has turned west (broken circle) and belongs to the second wave: now the step plus the column plus the row stays the same, here 18. Right: a whole round. Across is the number $u$ of the tile a pulse is on; downwards is later. Blue: first wave. Red: second wave. Thick: the pulses that make the new state of one cell; thin: those of its neighbours, which do the same. At (1) the cell's own copy joins the pulses of the west and north neighbours, at (2) the row of the first table turns and joins the pulses of the east and south neighbours, and at (3) the new state reaches its state tile. Broken lines: the tiles on which pulses turn.}\label{fig:waves}
 \end{figure}
-
-\runin{The table.}It has $N$ rows, one for each combination of five states. At the top right corner of the table the strobe forks, and the second copy runs down the right edge and sends a pulse into every row. A row has five \emph{and} tiles, one in the column of each state it stands for. Its pulse gets through if all five columns carry a pulse, that is, if the row stands for exactly the states that are present. There is one such row. The pulses that meet at an \emph{and} tile do arrive together. Both come from the strobe at the top right corner, one along the top and then down, the other down and then along the row. From the corner they only run left and down, and all such ways to the same tile are equally long.
-
-\runin{From the place back to a moment.}The pulse that got through runs on to the column of the new state, left of the table, turns down, and reaches the state row, where it turns east and becomes the new state pulse. These columns are two tiles apart as well. In the column for state $z + 1$ the pulse is 2 tiles further east and gets there 2 steps earlier. Together this puts it 4 tiles ahead of the pulse for state $z$, as in the first step. Which row got through does not matter, again because the pulse only ran left and down. The delays are chosen so that after $M$ steps the pulse for the new state $z$ stands in column $12 + 12n + 4z$. By then the strobe is back at its starting point, and all other pulses have been absorbed. So the square is ready for the next round.
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=\textwidth]{figures/fig-macrocell.pdf}
-\caption{The real square for $n = 2$, in part: 260 of its 348 columns and 98 of its 348 rows. As an example, $f$ is the automaton in which a cell becomes 1 exactly if an odd number of the five cells are 1. The streets drawn are those that carry a pulse if all cells are in state 0, or all in state 1. Green: the strobe; blue: the state pulse in the state row. Red and green squares: \emph{and} tiles; purple: \emph{join} tiles. Right: the framed part enlarged, with all cells in state 0 and colours as in Figure~\ref{fig:9}. Only the pulse of the first row gets through.}\label{fig:10}
+\includegraphics[width=\textwidth]{figures/fig-cell.pdf}
+\caption{The real square for $n = 2$, whole. As an example, $f$ is the automaton in which a cell becomes 1 exactly if an odd number of the five cells are 1. The cell and its east and south neighbours are in state 1, its west and north neighbours in state 0. Blue: pulses of the first wave, which run east and south. Red: pulses of the second wave, which run west and north. Thick: pulses that lead to the new state of some cell; thin: pulses that end on the way. Black dots: \emph{fork} tiles; squares: \emph{and} tiles; circles: \emph{turn} tiles; violet: \emph{join} tiles; short bars: tiles that end a column. Yellow: the state tile that shows its bits at the start. Broken line: here pulses change from the first wave to the second. The larger dotted frame is Figure~\ref{fig:table}; the smaller one, on the bottom edge, is enlarged at the top right. The right half of the square holds only streets that pulses pass along.}\label{fig:cell}
 \end{figure}
 
-\runin{The check.}All places and times are linear expressions in $n$, $N$ and the states. The Lean proof states, for every street, where a pulse is at which time, for all $n$ together, and shows that these statements agree with every tile, at every step, inside the squares and across their edges. These checks are linear arithmetic, which Lean can do automatically.
+\runin{The first wave.}Figure~\ref{fig:cell} shows the whole square. One bit of the state tile runs east along its row. On the way a \emph{fork} tile sends a copy south, and near the middle of the square another sends a copy north. The pulse itself runs on into the square to the east. There it arrives on the same row, as the state of the west neighbour, and turns south in one of $n$ columns, the one for its state. The copy that went south passes the two tables, steps a little to the east below them, and leaves the square. It arrives in the square to the south from above, as the state of the north neighbour, again in one of $n$ columns.
+
+The other bit of the state tile is the cell's own copy. It runs north for $L/2$ tiles, turns east and a few tiles later south, and comes down a third group of $n$ columns.
+
+(1) These three pulses have the same lag. Those of the west and north neighbours started at step 0 on tiles with number $u_0 - L$ and belong to the first wave ever since, so their lag is $L - u_0$. The cell's own copy started at step 0 on a tile with number $u_0$. After its way north it is on a tile with number $u_0 - L/2$ at step $L/2$, and from there on its lag is $L - u_0$ as well.
+
+\runin{The first table.}It has $n^{3}$ rows (Figure~\ref{fig:table}), one for each combination of three states: those of the west neighbour, the cell itself and the north neighbour. The three groups of columns run down through it. Where the column for a state of the west neighbour crosses a row that stands for this state, there is a \emph{fork} tile, so the pulse that comes down the column sends a copy east into each of these rows. Where a column of one of the other two groups crosses a row that stands for its state, there is an \emph{and} tile, which lets the pulse in the row pass only if the column carries a pulse too. So a pulse gets through one row, the row that stands for the three states that are present. The two pulses at an \emph{and} tile do arrive together, because their lags are equal. Below the table every column ends.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig-table.pdf}
+\caption{The first table of the real square for $n = 2$, enlarged: the part in the larger dotted frame of Figure~\ref{fig:cell}. At the right end of each row are the three states it stands for. Here the west neighbour is in state 0, the cell in state 1 and the north neighbour in state 0, so pulses come down the columns \emph{west}~0, \emph{own}~1 and \emph{north}~0. Black dots: \emph{fork} tiles, which send the pulse of the west neighbour into four rows. Squares: \emph{and} tiles. Circles: \emph{turn} tiles. Short bars: tiles that end a column. Thick: pulses that lead to the new state of some cell; thin: pulses that end on the way. Only the row for 0,~1,~0 gets through. The columns marked \emph{copy} carry the cell's copy for the south and west neighbours past the table.}\label{fig:table}
+\end{figure}
+
+\runin{The second wave.}At its end each row of the first table has a tile that turns the pulse north. The copy that left the state row to the north runs on into the square to the north and arrives there from below, as the state of the south neighbour. The copy that ran south forks once more below the tables. This last copy runs west into the square to the west, arrives there as the state of the east neighbour, and turns north in the column for its state.
+
+(2) These three pulses have the same lag too. All tiles on which a pulse changes from the first wave to the second lie on one line of the square, the broken line in the figure. It lies half a square beyond the state tiles: its tiles have the number $s = u_0 + L/2$ in the cell's own square. The pulse from the first table changes with lag $L - u_0$ and gets the lag $L - u_0 + 2s$. The pulses of the east and south neighbours started on tiles with number $u_0 + L$, so their lag was $-u_0 - L$; but they changed in their own squares, where the line has the number $s + L$. This gives $-u_0 - L + 2(s + L)$, which is the same.
+
+\runin{The second table.}It works like the first, and its rows run west. It has $N$ rows, one for each combination of a row of the first table with a state of the east neighbour and a state of the south neighbour, that is, for each combination of five states. The column of the south neighbour's state sends a pulse into its rows, and \emph{and} tiles let it pass only where the column of the east neighbour's state and the column from the first table carry a pulse. One row gets through, and it stands for the five states that are present. It runs on to the column of the new state, left of the table. There a \emph{join} tile turns it north, and it runs up this column to the state tile of the new state. The state tile is a \emph{fork}, so it then shows both its bits.
+
+(3) This happens at step $2L$. The pulse has the lag $L - u_0 + 2s$ in the second wave, so it is on the state tile, which has the number $u_0$, at step $L - 2u_0 + 2s = 2L$.
+
+\runin{Nothing else is left.}A row of a table that does not get through ends at an \emph{and} tile. The columns that run through a table end just beyond it, and the pulse that arrives from the south ends at the fork on the state row. All this has happened before step $2L$. So after $2L$ steps the square shows the state tile of the new state and nothing else, and the next round begins.
+
+\runin{The check.}All places and times are linear expressions in $n$, $n^{3}$, $N$ and the states. The Lean proof states, for every street, where a pulse is at which time, for all $n$ together. It shows that a pulse runs straight on except at a few tiles of its street, and that the statements agree with each of these tiles, at every step, inside the squares and across their edges. These checks are linear arithmetic, which Lean can do automatically.
 \end{proof}
 
 \subsection{Any neighbourhood}\label{sec:6.3}
@@ -491,16 +508,16 @@ rules & signal & $W$ & $G$ \\\midrule
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.72\textwidth]{figures/fig-tiles.pdf}
-\caption{The four kinds of tile for rules~3824, 3832, 3760 and 3768, with both bits 0. Blue: input $a$. Red: input $b$. The exits are not opposite the entrances, because the next tile is turned by a quarter turn.}\label{fig:11}
+\caption{The two kinds of tile for rules~3824, 3832, 3760 and 3768, with both bits 0. Blue: input $a$. Red: input $b$. The exits are not opposite the entrances, because the next tile is turned by a quarter turn.}\label{fig:11}
 \end{figure}
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.72\textwidth]{figures/fig-gates.pdf}
-\caption{Above: the gate for rules~3792 and 3800, which is the same for both, and the gate for rule~3736. Below: the tile \emph{main on} for rules~3792 and 3800; the two patterns differ in 55 cells. The other kinds are in the data files.}\label{fig:12}
+\caption{Above: the gate for rules~3792 and 3800, which is the same for both, and the gate for rule~3736. Below: the tile \emph{pass} for rules~3792 and 3800; the two patterns differ in 55 cells. The other patterns are in the data files.}\label{fig:12}
 \end{figure}
 
-\runin{The pictures.}For each rule there are sixteen still patterns, one for each kind of tile in each of the four orientations. Thick lines are wires, three cells wide in the first eight rules and four in the last two; the small patterns between them turn, split or stop the signals. An absorbed input runs into a dead end, and an output that is always 0 starts from one. A tile that shows the bit 1 has a signal in the wire just before the exit, where two or three cells are changed. The first four rules share one set of patterns, and so do the last two. The rules~3792 and 3800 share the gate, but not the other three kinds: \emph{main on} and \emph{other on} differ in 55 of the $64 \times 64$ cells, and \emph{bounce} in 118.
+\runin{The pictures.}For each rule there are eight still patterns, one for each kind of tile in each of the four orientations. Thick lines are wires, three cells wide in the first eight rules and four in the last two; the small patterns between them turn, split or stop the signals. An absorbed input runs into a dead end, and an output that is always 0 starts from one. A tile that shows the bit 1 has a signal in the wire just before the exit, where two or three cells are changed. The first four rules share one set of patterns, and so do the last two. The rules~3792 and 3800 share the gate, but not the other kind: their patterns for \emph{pass} differ in 55 of the $64 \times 64$ cells.
 
 \begin{figure}[htbp]
 \centering
@@ -529,21 +546,21 @@ rules & signal & $W$ & $G$ \\\midrule
 \runin{What the extra entries are for.}None of B4, B2o and S0 is needed for intrinsic universality: the core rule has none of them. Nor is S2o, as 3312 shows. But the sets of patterns make use of these entries. The first four rules differ only in B2o and S0, and the same patterns work in all of them. So these patterns need neither entry, but their signal needs B4. The other four rules of the family lack B4. In the patterns for 3792 and 3800, isolated live cells help to hold the turns, splitters and gates still, and they survive only because S0 is on. The patterns for 3736 have no isolated live cells at rest; there B2o is used instead, in a few births while a signal passes. None of these four sets of patterns works in the core rule. Nor do the patterns of the core rule work in 3736, 3792 or 3800. The patterns for 3312 and 3320 contain isolated live cells too, and fail in 3248 and 3256, the same two rules without S0. They also need S2o to be off, for they fail in the first four rules.
 
 \begin{proof}
-Consider a square of $W \times  W$ cells during $G$ steps. What happens in it depends only on its kind, its orientation, the two bits it shows at the start, and the two bits it reads. These are $4 \times  4 \times  4 \times  4 = 256$ cases. For each rule and each case Lean runs the square alone, with a frame one cell wide that shows what the neighbours are expected to show, and checks:
+Consider a square of $W \times  W$ cells during $G$ steps. What happens in it depends only on its kind, its orientation, the two bits it shows at the start, and the two bits it reads. These are $2 \times  4 \times  4 \times  4 = 128$ cases. For each rule and each case Lean runs the square alone, with a frame one cell wide that shows what the neighbours are expected to show, and checks:
 
 \begin{itemize}
 \item \emph{at the seams}: at every step, the two lines of cells on either side of each edge of the square are exactly as expected. What is expected at an edge depends only on its orientation and on the one bit that passes through it;
 \item \emph{at the end}: the square shows the same tile again, with the two new bits that $U$ prescribes.
 \end{itemize}
 
-Two neighbouring squares therefore expect the same thing at their common edge, and each delivers what the other expects. So all squares together obey the rule everywhere, and form the true evolution of the plane. After $G$ steps this shows the next configuration of $U$. For each orientation, the 4 kinds with their 4 possible pairs of bits have sixteen different pictures, which Lean checks as well, so the encoding is injective.
+Two neighbouring squares therefore expect the same thing at their common edge, and each delivers what the other expects. So all squares together obey the rule everywhere, and form the true evolution of the plane. After $G$ steps this shows the next configuration of $U$. For each orientation, the 2 kinds with their 4 possible pairs of bits have eight different pictures, which Lean checks as well, so the encoding is injective.
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:A}]
 By Lemma~\ref{lem:6} each of the ten rules simulates $U$, and by Theorem~\ref{thm:C}, $U$ simulates every automaton. Simulations compose. For the exchanged rules, exchange live and dead throughout.
 \end{proof}
 
-\runin{Sizes.}The proof gives explicit numbers. For an automaton with $n$ states and the von Neumann neighbourhood, one cell becomes a square of side $9W(124 + 48n + 4n^{5})$, and one step takes $17G(200 + 96n + 8n^{5})$ steps, with $W$ and $G$ from the table. For two states and rule~3824, one cell becomes a square of side $69 \times  9 \times  348 = 216{,}108$, and one step takes $87 \times  17 \times  648 = 958{,}392$ steps. (In the chain of Section~\ref{sec:6}, which counts in cells, the product $2W\cdot 9\cdot L/2$ is the same.) We made no attempt to keep them small; $U$ was designed for a short proof.
+\runin{Sizes.}The proof gives explicit numbers. For an automaton with $n$ states and the von Neumann neighbourhood, one cell becomes a square of side $13WL$, and one step takes $21G\cdot 2L$ steps, with $L = 4 + 16n + 4n^{3} + 4n^{5}$ from Lemma~\ref{lem:4} and $W$ and $G$ from the table. For two states and rule~3824, one cell becomes a square of side $69 \times  13 \times  196 = 175{,}812$, and one step takes $87 \times  21 \times  392 = 716{,}184$ steps. (In the chain of Section~\ref{sec:6}, which counts in cells, the product $2W\cdot 13\cdot L/2$ is the same.) We made no attempt to keep them small; $U$ was designed for a short proof.
 
 \section{The twelve rules whose wires cannot bend}\label{sec:8}
 
@@ -745,7 +762,7 @@ the cell that blinks forever in rule~3272 & \code{Universal/\allowbreak Blink.le
 
 \runin{What is new.}We know of no earlier claim of intrinsic universality for 3832, 3760, 3768, 3792, 3800, 3736, 3728, 3312 or 3320 (a machine for Rule~110 in 3312 was reported before, see below), of no earlier claim of any universality for twenty-three of the twenty-five rules of Theorem~\ref{thm:D}, and of no earlier machine-checked proof that a cellular automaton is intrinsically universal. All this is to the best of our knowledge; we searched until December 2026, and not every source could be consulted. On the side of method, the next paragraph says what is ours and what is not.
 
-\runin{Gates and intrinsic universality.}Goles, Montealegre, Perrot and Theyssier~\cite{signed} proved a general theorem: a two-dimensional automaton is intrinsically universal, in a sense wider than Definition~\ref{def:1}, exactly if it can simulate \textsc{and} and \textsc{or} gates by square blocks that can be used again and again (Proposition~11 there). The circuits are laid out in the plane, and short wires zigzag until all signals arrive together (Lemma~8 there). No crossing has to be supplied, because one can be made from the other gates by timing (Theorem~4 there). They distinguish this from gates that work only once, and show that an automaton can have such gates, with a crossing, without being intrinsically universal (Theorem~19 there). Theyssier~\cite{mirage} gives a short survey. So three ideas used in this paper are already in theirs: a test for intrinsic universality by a few blocks, doing without a crossing, and the contrast between wires used once and wires used again. What we add is the automaton $U$, in which the layout is done once for all rules, with lengths that are explicit and linear in $n$ and $N$ (Lemma~\ref{lem:4}); a test that consists of 256 finite runs (Lemma~\ref{lem:6}); and a proof of all of it in Lean.
+\runin{Gates and intrinsic universality.}Goles, Montealegre, Perrot and Theyssier~\cite{signed} proved a general theorem: a two-dimensional automaton is intrinsically universal, in a sense wider than Definition~\ref{def:1}, exactly if it can simulate \textsc{and} and \textsc{or} gates by square blocks that can be used again and again (Proposition~11 there). The circuits are laid out in the plane, and short wires zigzag until all signals arrive together (Lemma~8 there). No crossing has to be supplied, because one can be made from the other gates by timing (Theorem~4 there). They distinguish this from gates that work only once, and show that an automaton can have such gates, with a crossing, without being intrinsically universal (Theorem~19 there). Theyssier~\cite{mirage} gives a short survey. So three ideas used in this paper are already in theirs: a test for intrinsic universality by a few blocks, doing without a crossing, and the contrast between wires used once and wires used again. What we add is the automaton $U$, in which the layout is done once for all rules, with lengths that are explicit and linear in $n$, $n^{3}$ and $N$ (Lemma~\ref{lem:4}); a test that consists of 128 finite runs (Lemma~\ref{lem:6}); and a proof of all of it in Lean.
 
 The two notions differ in one point that matters here. In theirs, several different blocks may stand for the same state, because a block may keep traces of what happened in it before. Whether this freedom is needed is an open problem, as they note. Definition~\ref{def:1} allows only one block for each state. So it would not be enough to build the gates in our ten rules and cite their theorem: that would prove less than Theorem~\ref{thm:A}. In our tiles every trace is gone at the end of a round, and Lean checks this.
 

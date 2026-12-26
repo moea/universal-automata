@@ -1,6 +1,6 @@
 /-
 From patterns of cells to the street automaton U: every tile becomes a W x W square of cells, every step G steps of the rule.
-A square is run alone, with its four seams given in advance. If all runs pass (four orientations, four kinds, two old bits, two inputs: 256 runs), the rule simulates U.
+A square is run alone, with its four seams given in advance. If all runs pass (four orientations, two kinds, the two bits shown, two inputs: 128 runs), the rule simulates U.
 -/
 import Universal.Blocks
 import Universal.Street
@@ -23,9 +23,9 @@ structure TileSet where
   /-- the two rows at the upper seam -/
   U0 : Bool → Bool → Nat
   U1 : Bool → Bool → List Nat
-  /-- four cells from which the tile can be read off, and how to read the kind from the last two -/
+  /-- three cells from which the tile can be read off: cells 0 and 1 give the bits h and v, and name tells how to read the kind from cell 2 -/
   mark : Bool → Bool → Nat → Nat × Nat
-  name : Bool → Bool → Bool → Bool → Planar
+  name : Bool → Bool → Bool → Planar
 
 namespace TileSet
 variable (T : TileSet)
@@ -45,7 +45,7 @@ def run (r : Rule) (k : Planar) (ox oy h v a b : Bool) : Bool :=
 
 /-- read a tile off its picture -/
 def scan (ox oy : Bool) (g : Nat → Nat → Bool) : Tile Planar :=
-  ⟨T.name ox oy (g (T.mark ox oy 2).1 (T.mark ox oy 2).2) (g (T.mark ox oy 3).1 (T.mark ox oy 3).2), !g (T.mark ox oy 0).1 (T.mark ox oy 0).2, !g (T.mark ox oy 1).1 (T.mark ox oy 1).2⟩
+  ⟨T.name ox oy (g (T.mark ox oy 2).1 (T.mark ox oy 2).2), !g (T.mark ox oy 0).1 (T.mark ox oy 0).2, !g (T.mark ox oy 1).1 (T.mark ox oy 1).2⟩
 
 def scans (k : Planar) (ox oy h v : Bool) : Bool :=
   let t := T.scan ox oy fun x y => cellAt T.box.w (T.pic ox oy ⟨k, h, v⟩) (x + 1) (y + 1)
@@ -83,7 +83,7 @@ theorem half_split (x W : Int) (hW : 0 < W) :
 /-- **The tile checker.** -/
 theorem TileSet.simulates (T : TileSet) (r : Rule) (hW : 0 < T.W) (hG : 0 < T.G)
     (runs : ∀ k ox oy h v a b, T.run r k ox oy h v a b = true)
-    (marks : ∀ ox oy i, i < 4 → (T.mark ox oy i).1 < T.W ∧ (T.mark ox oy i).2 < T.W)
+    (marks : ∀ ox oy i, i < 3 → (T.mark ox oy i).1 < T.W ∧ (T.mark ox oy i).2 < T.W)
     (reads : ∀ k ox oy h v, T.scans k ox oy h v = true) : Simulates r.ca (Street Planar.out) := by
   have hb : T.box.ok = true := Shape.box_ok T.W T.W hW hW
   have bW : T.box.W = T.W := rfl
@@ -219,7 +219,7 @@ theorem TileSet.simulates (T : TileSet) (r : Rule) (hW : 0 < T.W) (hG : 0 < T.G)
     rw [← rd (s ox oy), ← rd (t ox oy)]
     have m := marks ox oy
     simp only [TileSet.scan, same _ _ (m 0 (by omega)).1 (m 0 (by omega)).2, same _ _ (m 1 (by omega)).1 (m 1 (by omega)).2,
-      same _ _ (m 2 (by omega)).1 (m 2 (by omega)).2, same _ _ (m 3 (by omega)).1 (m 3 (by omega)).2]
+      same _ _ (m 2 (by omega)).1 (m 2 (by omega)).2]
   · intro q
     let d : Config (Tile Planar) := fun x y => q (x / 2) (y / 2) (odd' x) (odd' y)
     have hd : quads d = q := by

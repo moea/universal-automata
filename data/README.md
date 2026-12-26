@@ -10,7 +10,7 @@ The Lean files contain all patterns they need. These files hold the same pattern
 | `rule110.json` | Section 9: the 25 rules of Theorem D |
 | `not-proved/` | Section 12: examples that no theorem depends on |
 
-**`tiles/`.** `W` is the side of a tile in cells and `G` the number of steps. `tiles` has four entries, one for each orientation; the key `"10"` means odd column, even row. In each, `rest` gives the pattern of each kind (`bounce`, `mainOn`, `otherOn`, `gate`) with both bits 0. `h` and `v` list the cells (row, column) that change when the bit shown along the row, or along the column, is 1.
+**`tiles/`.** `W` is the side of a tile in cells and `G` the number of steps. `tiles` has four entries, one for each orientation; the key `"10"` means odd column, even row. In each, `rest` gives the pattern of each of the two kinds (`pass`, `gate`) with both bits 0. `h` and `v` list the cells (row, column) that change when the bit shown along the row, or along the column, is 1.
 
 **`rule110.json`.** One entry for each rule: `block` is the repeating block, `foot` the end cap below the lowest block, `steps` the number of steps per generation. `signal` lists the cells (row, column, value) to set for a 1 in the first generation, with rows counted from the top of the lowest block. `shift` says how far the row moves sideways in each generation, and `probe` (first and last row, first and last column, ends excluded) where a generation can be read. The Lean files cut the same pattern 5 rows higher (10 rows for rule 3208), so there the block appears moved down by that many rows, and the lowest rows come in again at the top. The coordinates of Section 9 are those of the Lean files; for this file subtract 5 (or 10) from y.
 
