@@ -4,7 +4,7 @@ This repository contains the paper, its proofs in Lean 4, and the patterns it us
 
 | | |
 |---|---|
-| [`paper/PAPER.md`](paper/PAPER.md) | the paper, with its figures in `paper/figures/` |
+| [`paper/paper.pdf`](paper/paper.pdf) | the paper, typeset from [`paper/paper.tex`](paper/paper.tex) (`cd paper && latexmk -pdf paper.tex`) |
 | [`lean/`](lean) | the proofs |
 | [`data/`](data/README.md) | the patterns as text, for reading and for use in other programs |
 
