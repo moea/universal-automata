@@ -333,7 +333,7 @@ theorem pieces_independent {r : Rule} {c d d' : Config Bool} (hr : Corner r) (b0
     simp only [Int.sub_eq_add_neg]
     rw [same a (b + -1) (Piece.vstep (-1) (Or.inr rfl) p), same (a + 1) b (Piece.hstep 1 (Or.inl rfl) p), same a (b + 1) (Piece.vstep 1 (Or.inl rfl) p), same (a + -1) b (Piece.hstep (-1) (Or.inr rfl) p)]
 
-/-- The eight rules of Section 8 satisfy the hypotheses. -/
+/-- The eight rules of Theorem B satisfy the hypotheses of wires_are_straight (part 1) and pieces_independent (part 2). -/
 theorem eight_rules : ∀ n ∈ [3764, 3772, 3828, 3836, 3732, 3740, 3796, 3804],
     Corner (Rule.ofNat n) ∧ (Rule.ofNat n).born 0 = false ∧ (Rule.ofNat n).born 1 = false := by
   intro n hn

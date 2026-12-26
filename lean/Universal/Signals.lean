@@ -71,7 +71,7 @@ theorem two_phase_rules : ∀ n, n < 4096 → (CarriesTwoPhase (Rule.ofNat n) �
     split64 (by decide +kernel)
   intro n hn; rw [carriesTwoPhase_iff]; exact h n hn
 
-/-- **Theorem B.** Of the sixteen rules that carry a signal, the eight with birth in case 2a have only straight, endless wires. -/
+/-- **Theorem B, part 1.** Of the sixteen rules that carry a signal, the eight with birth in case 2a have only straight, endless wires. -/
 theorem theorem_B (n : Nat) (h : CarriesBanks (Rule.ofNat n) ∨ CarriesTwoPhase (Rule.ofNat n)) (b2a : (Rule.ofNat n).born 2 = true)
     (c : Config Bool) (still : (Rule.ofNat n).ca.step c = c) (x y : Int)
     (h00 : Solid c x y) (h10 : Solid c (x + 1) y) (h01 : Solid c x (y + 1)) (h11 : Solid c (x + 1) (y + 1)) :

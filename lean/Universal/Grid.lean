@@ -2,7 +2,7 @@
 A fast simulator that Lean's kernel can run: a w-wide patch is one natural number, bit y * w + x being the cell in column x and row y.
 Theorem: away from the edge, one step of the packed simulator is one step of the automaton.
 -/
-import Universal.Glue
+import Universal.Bend
 namespace CA
 
 def pick (b : Bool) (s : Nat) : Nat := if b then s else 0
@@ -43,20 +43,5 @@ theorem Rule.cellAt_packedStep (r : Rule) (w h s x y : Nat) (hx : 1 ≤ x) (hx' 
   rw [r.testBit_packedStep w (w * h) s (y * w + x) (by omega) (by omega) (by omega)]
   rw [show y * w + x - w = (y - 1) * w + x by omega, show y * w + x + 1 = y * w + (x + 1) by omega, show y * w + x + w = (y + 1) * w + x by omega, show y * w + x - 1 = y * w + (x - 1) by omega]
 
-/-- Read rows of text, '#' live, into a packed patch. -/
-def packRow (row : List Char) : Nat := row.foldr (fun ch s => 2 * s + (if ch = '#' then 1 else 0)) 0
-def pack (w : Nat) (rows : List String) : Nat := rows.foldr (fun row s => s <<< w + packRow row.toList) 0
-
-/-- Speed test, by the kernel: Banks' signal in a patch 40 wide moves 20 cells in 20 steps. -/
-def wire40 (dead : List (Nat × Nat)) : Nat := dead.foldl (fun s q => s ^^^ (1 <<< (q.2 * 40 + q.1))) (((2 ^ 40 - 1) <<< 80) ||| ((2 ^ 40 - 1) <<< 120) ||| ((2 ^ 40 - 1) <<< 160))
-/-- keep the two outer columns live, as the wire goes on outside the patch -/
-def hold40 (s : Nat) : Nat := let ends := 1 ||| (1 <<< 39); s ||| (ends <<< 80) ||| (ends <<< 120) ||| (ends <<< 160)
-def run40 : Nat → Nat → Nat
-  | 0, s => s
-  | n + 1, s => run40 n (hold40 ((Rule.ofNat 3824).packedStep 40 (2 ^ 280 - 1) s) &&& (2 ^ 280 - 1))
-
-theorem signal_runs : run40 20 (wire40 [(5, 3), (6, 2)]) = wire40 [(25, 3), (26, 2)] := by decide +kernel
-
 #print axioms Rule.cellAt_packedStep
-#print axioms signal_runs
 end CA

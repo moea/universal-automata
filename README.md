@@ -13,10 +13,10 @@ This repository contains the paper, its proofs in Lean 4, and the patterns it us
 | result | statement in Lean | in the file |
 |---|---|---|
 | **Theorem A**: seven rules, and their exchanges of live and dead, are intrinsically universal | `CA.theorem_A` | [`lean/TheoremA.lean`](lean/TheoremA.lean) |
-| **Theorem B**, parts 1 and 2: which rules carry the two signals | `CA.banks_signal_rules`, `CA.two_phase_rules` | [`lean/Universal/Signals.lean`](lean/Universal/Signals.lean) |
-| **Theorem B**, part 3: in eight of them wires cannot bend | `CA.theorem_B` | [`lean/Universal/Signals.lean`](lean/Universal/Signals.lean) |
-| **Theorem B**, part 4: separate pieces do not influence one another | `CA.pieces_independent`, `CA.eight_rules` | [`lean/Universal/Bend.lean`](lean/Universal/Bend.lean) |
-| **Proposition 2**: four of the rules of Theorem D are not intrinsically universal | `CA.proposition_2` | [`lean/Universal/Freezing.lean`](lean/Universal/Freezing.lean) |
+| **Lemmas 1 and 2**: which rules carry the two signals | `CA.banks_signal_rules`, `CA.two_phase_rules` | [`lean/Universal/Signals.lean`](lean/Universal/Signals.lean) |
+| **Theorem B**, part 1: in eight of them wires cannot bend | `CA.theorem_B` | [`lean/Universal/Signals.lean`](lean/Universal/Signals.lean) |
+| **Theorem B**, part 2: separate pieces do not influence one another | `CA.pieces_independent`, `CA.eight_rules` | [`lean/Universal/Bend.lean`](lean/Universal/Bend.lean) |
+| **Proposition 2**: four of the rules of Theorem D, and their exchanges, are not intrinsically universal, even with rectangular blocks and a shift | `CA.proposition_2`, `CA.proposition_2_definition_1` | [`lean/Universal/Freezing.lean`](lean/Universal/Freezing.lean) |
 | **Theorem C**: the street automaton U is intrinsically universal | `CA.planar_universal` | [`lean/Universal/Crossing.lean`](lean/Universal/Crossing.lean) |
 | **Theorem D**: 25 further rules, and their exchanges, run Rule 110 forever | `CA.theorem_D`; with the numbers of the table in Section 9: `CA.table_D` | [`lean/TheoremD.lean`](lean/TheoremD.lean) |
 

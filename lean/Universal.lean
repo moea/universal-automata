@@ -4,7 +4,6 @@ import Universal.Bend
 import Universal.Signals
 import Universal.Freezing
 import Universal.Absorber
-import Universal.Glue
 import Universal.Grid
 import Universal.Blocks
 import Universal.Rule110
