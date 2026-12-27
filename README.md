@@ -2,7 +2,7 @@
 
 This repository contains the paper, its proofs in Lean 4, and the patterns it uses.
 
-Lean proves weak computational universality for **307 exchange classes (594 numbered rules) unconditionally**. All 307 run Rule 54, eleven by intrinsic simulation and 296 by direct column encodings. [Cook’s compiler theorem](lean/Rule54/Reduction.lean) for Rule 110 adds 25 further classes, bringing the lower bound to **332 of 2,080 classes** or **644 of 4,096 numbered rules**. Rule 3312 simplifies Banks’ intrinsically universal rule by counting live neighbours without regard to their arrangement. Rule 990 counts all five cells alike and runs Rule 54.
+Lean proves weak computational universality for **308 exchange classes (596 numbered rules) unconditionally**. All 308 run Rule 54, twelve by intrinsic simulation and 296 by direct column encodings. [Cook’s compiler theorem](lean/Rule54/Reduction.lean) for Rule 110 adds 25 further classes, bringing the lower bound to **333 of 2,080 classes** or **646 of 4,096 numbered rules**. Rule 3312 simplifies Banks’ intrinsically universal rule by counting live neighbours without regard to their arrangement. Rule 990 counts all five cells alike and runs Rule 54.
 
 | | |
 |---|---|
@@ -17,8 +17,8 @@ Run Lake commands in [`lean/`](lean) and the Python command from the repository 
 
 | Result | Lean statements and files | Command |
 |---|---|---|
-| **Lower bound**. 332 classes and 644 numbered rules assuming Cook, 307 and 594 unconditionally | `CA.Weak.lower_bound` in [UniversalCount.lean](lean/Rule54/UniversalCount.lean) and `CA.Weak.unconditional_bound` in [LowerBound.lean](lean/Rule54/LowerBound.lean). [How to read the hypotheses](lean/Rule54/README.md#the-combined-lower-bound) | `python3 lean/Rule54/check.py --jobs 3` |
-| **Theorem A**. Eleven rules and their exchanges are intrinsically universal | `CA.theorem_A_all` in [Theorem461.lean](lean/Theorem461.lean) combines the ten [wire constructions](lean/TheoremA.lean) and Rule 461 | `lake build Theorem461` |
+| **Lower bound**. 333 classes and 646 numbered rules assuming Cook, 308 and 596 unconditionally | `CA.Weak.lower_bound` in [UniversalCount.lean](lean/Rule54/UniversalCount.lean) and `CA.Weak.unconditional_bound` in [LowerBound.lean](lean/Rule54/LowerBound.lean). [How to read the hypotheses](lean/Rule54/README.md#the-combined-lower-bound) | `python3 lean/Rule54/check.py --jobs 3` |
+| **Theorem A**. Twelve rules and their exchanges are intrinsically universal | `CA.theorem_A_all` in [TheoremA.lean](lean/TheoremA.lean) combines ten wire and two particle constructions | `lake build TheoremA` |
 | Definition 1. Simulations compose and survive exchange of live and dead | `CA.Runs`, `CA.Sim`, `CA.Simulates` in [Basic.lean](lean/Universal/Basic.lean), `CA.Simulates.trans` in [Composition.lean](lean/Universal/Composition.lean) and `CA.Simulates.exch` in [Rules.lean](lean/Universal/Rules.lean) | `lake build TheoremA` |
 | Lemma 1. Which rules carry the two signals | `CA.banks_signal_rules`, `CA.wide_signal_rules` and `CA.two_phase_rules` in [Signals.lean](lean/Universal/Signals.lean) | `lake build Universal.Signals` |
 | **Theorem B**. In the twelve rules with B2a on that carry either signal, thick still wires cannot bend. Pieces evolve independently if all initial live cells lie in the filled support | `CA.theorem_B` and `CA.theorem_B_independent` in [Signals.lean](lean/Universal/Signals.lean), using [Bend.lean](lean/Universal/Bend.lean) | `lake build Universal.Signals` |
@@ -38,7 +38,7 @@ Run Lake commands in [`lean/`](lean) and the Python command from the repository 
 | Section 9. A cell in every lowest block of rule 3272 blinks forever on the all-ones input | `CA.R3272.blinks_forever`, `lowest_block` and `plane_blinks` in [Blink.lean](lean/Universal/Blink.lean) | `lake build TheoremD` |
 | **Proposition 3**. Four rules of Theorem D and their exchanges are not intrinsically universal, even with rectangular blocks and a shift | `CA.proposition_2` and `CA.proposition_2_definition_1` in [Freezing.lean](lean/Universal/Freezing.lean) | `lake build` |
 
-Both builds use the [catalogue](lean/Universal/Catalogue.lean) for the ten wire constructions and the 25 Rule 110 constructions. [Theorem461.lean](lean/Theorem461.lean) adds the blinking class 461/1227 to the intrinsic list. The combined proof checks distinctness up to exchange, including all 167 [staggered encodings](data/staggered.csv).
+Both builds use the [catalogue](lean/Universal/Catalogue.lean) for the ten wire constructions and the 25 Rule 110 constructions. The blinking classes [453/1739](lean/Theorem453.lean) and [461/1227](lean/Theorem461.lean) complete the intrinsic list. [`CA.table_A`](lean/TheoremA.lean) checks all twelve exchange numbers and the 24 distinct rule numbers. The combined proof checks distinctness up to exchange, including all 167 [staggered encodings](data/staggered.csv).
 
 The two parts of Theorem B share the [local observation in Bend.lean](lean/Universal/Bend.lean). `CA.Piece.rectangle` gives the geometry of each connected component. `CA.wires_are_straight` uses just B2a and B3 on and S2a off, leaving 512 numbered rules. With B0 and B1 off as well, `CA.stays_inside` and `CA.pieces_independent` apply to 128 numbered rules. Theorem B specialises these results to the twelve signal rules with B2a on. [Strip54.lean](lean/Rule54/Strip54.lean) checks the counts and confirms that the nine one-bit strips and the strip for 3156 satisfy both sets of conditions.
 
@@ -55,15 +55,15 @@ In [Climb.lean](lean/Universal/Climb.lean), `CA.Tower.Valid.checked_rows` extend
 
 Both use only **pass** and **gate** in U. The [intermediate operations](lean/Universal/Full.lean) have six families and eleven port orders in all. The clock uses four. In the second construction a wave of pulses gathers three inputs and a returning wave adds the remaining two. This [layout](lean/Universal/WaveKinds.lean) uses nine of the eleven operations, omitting `andB` and `joinA`. Its executable encoding `waveCode` and proof `waveRealizes` are in [Plane.lean](lean/Universal/Plane.lean). For any finite neighbourhood, [Radius.lean](lean/Universal/Radius.lean) routes one register along each offset path. With q symbols, m offsets and maximum Manhattan distance r (at least one), Section 6.3 gives q + (r − 1)qᵐ states and r ticks. Both U and V use this reduction.
 
-The [four-picture criterion](lean/Universal/SmallStreet.lean) proves that four different pictures in each orientation suffice for injectivity. The one-bit restriction V keeps the side and time of the two-wave construction. It needs 64 local runs with matching seams, exact reset and an injective code. Each existing certificate checks the full 128 runs for U. The [checkerboard projection](lean/Universal/Checker.lean) reduces the test further to 40 runs. The ten `runs_U` theorems and `CA.R461.runs` keep the factors `2 * W` and `G` explicit. [CA.banks_binary_exact](lean/TheoremA.lean) composes these for a binary cross in rule 3824, giving side 175,812 and time 716,184.
+The [four-picture criterion](lean/Universal/SmallStreet.lean) proves that four different pictures in each orientation suffice for injectivity. The one-bit restriction V keeps the side and time of the two-wave construction. It needs 64 local runs with matching seams, exact reset and an injective code. Each existing certificate checks the full 128 runs for U. The [checkerboard projection](lean/Universal/Checker.lean) reduces the test further to 40 runs. The ten `runs_U` theorems, `CA.R453.runs` and `CA.R461.runs` keep the factors `2 * W` and `G` explicit. [CA.banks_binary_exact](lean/TheoremA.lean) composes these for a binary cross in rule 3824, giving side 175,812 and time 716,184.
 
-## The blinking class
+## The blinking classes
 
-[Replay Rule 461](data/461.html) by opening the local file in a browser. A moving particle represents a bit on an alternating background. Period-four devices steer it, inhibit it, or split it. The [two tiles](data/tiles/461.txt) have side 176 and delay 868. Four rotated tiles give an exact block of side 352 for one street cell. The [time-dependent seam proof](lean/Universal/BlinkTiles.lean) and all 128 local computations use the Lean kernel.
+Open [the local replay](data/461.html) in a browser and select [Rule 453](data/461.html#453) or [Rule 461](data/461.html#461). A moving particle represents a bit on an alternating background. Period-four devices steer it, inhibit it, or split it. In 461 the [two tiles](data/tiles/461.txt) have side 176 and delay 868. Four rotated tiles give an exact block of side 352 for one street cell. Turning off birth at two opposite neighbours gives Rule 453. Its [two tiles](data/tiles/453.txt) use a five-cell intermediate particle in the gate. They have side 280 and delay 1,128, so a street cell has side 560. The [time-dependent seam proof](lean/Universal/BlinkTiles.lean) and all 128 local computations per rule use the Lean kernel.
 
 ## Using the patterns
 
-The [data README](data/README.md) describes the [seven sets of tiles](data/tiles/), the [Rule 110 blocks](data/rule110.json) and the [examples in Section 13](data/not-proved/). For Rule 110, see the [coordinate conversion and worked example for rule 3744](data/README.md#coordinates-in-section-9). Run [`python3 data/check_patterns.py`](data/check_patterns.py) from the repository root to [compare the patterns with their Lean definitions](data/README.md#checking-the-patterns).
+The [data README](data/README.md) describes the [eight sets of tiles](data/tiles/), the [Rule 110 blocks](data/rule110.json) and the [examples in Section 13](data/not-proved/). For Rule 110, see the [coordinate conversion and worked example for rule 3744](data/README.md#coordinates-in-section-9). Run [`python3 data/check_patterns.py`](data/check_patterns.py) from the repository root to [compare the patterns with their Lean definitions](data/README.md#checking-the-patterns).
 
 ## Checking the proofs
 
@@ -72,16 +72,16 @@ Install Lean with [elan](https://github.com/leanprover/elan). It fetches the ver
 ```
 cd lean
 lake build              # the general theory, with Theorems B and C
-lake build Theorem461    # includes TheoremA and the blinking case
+lake build TheoremA     # includes both blinking rules
 lake build TheoremD
 ```
 
 | command | time | memory |
 |---|---|---|
-| `lake build` and `lake build TheoremA` together | 1 to 2 minutes | about 12 GB (allow 16 GB) |
+| General theory and ten wire proofs, before adding the particle constructions | 1 to 2 minutes | about 12 GB (allow 16 GB) |
 | `lake build TheoremD` | about 12 minutes | about 6 GB |
 
-These earlier measurements on a computer with 18 cores exclude the four- and six-state proofs and Rule 461. The additional Rule 461 kernel checks took about three minutes with prerequisites cached. The 25 rule files for Theorem D form two import chains, starting at 452 and 1476 and ending at 3784 and 3808 respectively. This allows two large certificate checks at a time. Each check can require 1–4 GB of memory. The individual patterns and proofs are independent of this scheduling choice.
+These earlier measurements on a computer with 18 cores exclude the four- and six-state proofs and both particle constructions. With prerequisites cached, the additional kernel checks took about three minutes for 461 and five minutes for 453. The 25 rule files for Theorem D form two import chains, starting at 452 and 1476 and ending at 3784 and 3808 respectively. This allows two large certificate checks at a time. Each check can require 1–4 GB of memory. The individual patterns and proofs are independent of this scheduling choice.
 
 Each theorem prints the axioms it uses. These should be `propext`, `Classical.choice` and `Quot.sound`, the three standard axioms of Lean, and nothing else; `sorryAx` in such a list would mean a gap.
 
@@ -99,7 +99,7 @@ To compare the formal statements of Theorem A with the paper, start with these f
 
 1. [`Universal/Basic.lean`](lean/Universal/Basic.lean) defines `Runs` for given space and time costs. `Sim` hides the costs and `Simulates` applies it to the two global maps (Definition 1). [Composition.lean](lean/Universal/Composition.lean) proves the composition laws.
 2. [`Universal/Rules.lean`](lean/Universal/Rules.lean) defines the 4,096 rules, their numbers and exchange of live and dead.
-3. [`Theorem461.lean`](lean/Theorem461.lean) gives the full statement of Theorem A, including the [ten stationary constructions](lean/TheoremA.lean).
+3. [`TheoremA.lean`](lean/TheoremA.lean) combines the ten wire proofs with the two particle proofs in [`Theorem453.lean`](lean/Theorem453.lean) and [`Theorem461.lean`](lean/Theorem461.lean).
 
 For Theorem D read `RunsRule110With` in [`Universal/Rule110.lean`](lean/Universal/Rule110.lean), and the statement in [`TheoremD.lean`](lean/TheoremD.lean).
 

@@ -2,7 +2,7 @@ import CatalogueSize
 import CookTransfer
 import StaggeredCodes
 import StaggeredPairs
-import Theorem461
+import TheoremA
 
 /-! The direct Rule 54 encodings and the intrinsic rules give the
 unconditional bound. Only the Rule 110 circuits require Cook. -/
@@ -73,8 +73,8 @@ theorem staggered_counts :
   by decide +kernel
 
 private theorem direct_counts : counts extra 296 572 := by decide +kernel
-private theorem unconditional_counts : counts unconditional 307 594 := by decide +kernel
-private theorem combined_counts : counts allRules 332 644 := by decide +kernel
+private theorem unconditional_counts : counts unconditional 308 596 := by decide +kernel
+private theorem combined_counts : counts allRules 333 646 := by decide +kernel
 end
 
 theorem include_exchanges (xs : List Nat) (sub : ∀ n ∈ xs, n ∈ allRules)
@@ -119,10 +119,10 @@ theorem rule54_bound : Bound extra 296 572 :=
     (fun n h => sub_unconditional n (List.mem_append.mpr (.inr h))) extra_rules
 
 /-- Apply the fixed grid of Theorem E to both A and F. -/
-theorem unconditional_bound : Bound unconditional 307 594 :=
+theorem unconditional_bound : Bound unconditional 308 596 :=
   from_list unconditional_counts sub_unconditional unconditional_rules
 
-theorem combine (towers : CircuitFamily) (cook : Cook) : Bound allRules 332 644 :=
+theorem combine (towers : CircuitFamily) (cook : Cook) : Bound allRules 333 646 :=
   from_list combined_counts (fun _ h => h) (listed towers cook)
 
 end CA.Weak

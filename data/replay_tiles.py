@@ -8,6 +8,9 @@ from pathlib import Path
 import re
 
 
+PARTICLE_RULES = {453, 461}
+
+
 def crossing():
     """Even/even crossing, old outputs and arriving inputs both 11."""
     source = Path("lean/Universal/CrossingData.lean").read_text()
@@ -68,7 +71,7 @@ def read_certificate(file):
                               if data.startswith("bits ") else literal_eval(data))
         else:
             name = line.strip()
-    if rule == 461:
+    if rule in PARTICLE_RULES:
         for axis, field in [("V","cols"),("U","rows")]:
             body = source.split("def "+field+" : ")[1].split("\n\n")[0]
             for line in body.splitlines()[1:]:
@@ -90,7 +93,7 @@ def replay(file):
     def seam(axis, x, y, signal):
         base = tab.get((axis + '0', (x, y)), 0)
         moves = tab[axis + '1', (x, y)] if signal else []
-        if rule == 461:
+        if rule in PARTICLE_RULES:
             mask = vert if axis == 'V' else horiz
             return [(mask if i%2 else 0) ^ (moves[i] if i < len(moves) else 0)
                     for i in range(ticks+1)]
@@ -115,14 +118,19 @@ def replay(file):
                 print(t, changes[t])
         assert changes == {2: [(26, 0)], 3: [(26, 1), (27, 0)], 4: [(27, 1)]}
 
+    # Particle tiles rotate around a lattice site. Wire tiles rotate around the centre.
+    last = size if rule in PARTICLE_RULES else size - 1
     diffs = []
     for k in (0, 1):
         pic = points(0, 0, k)
         for i, j in [(0, 1), (1, 1), (1, 0)]:
-            pic = {(size-int(rule!=461)-y, x) for x, y in pic}
+            pic = {(last - y, x) for x, y in pic}
             diffs.append(len(pic ^ points(i, j, k)))
     if rule == 3792:
         assert diffs[0] == 234
+
+    if rule in PARTICLE_RULES:
+        assert not any(diffs)
 
     count = 0
     pictures = {(i, j): set() for i, j in product((0, 1), repeat=2)}
@@ -191,6 +199,6 @@ if __name__ == "__main__":
         raise SystemExit('Run without -O')
     crossing()
     files = sorted(Path('lean/Universal/Tiles').glob('T*.lean'))
-    assert len(files) == 11
+    assert len(files) == 12
     for file in files:
         replay(file)

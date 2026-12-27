@@ -80,9 +80,9 @@ def check(module, folder, out, env):
 
 
 def build_main(folder, env):
-    """Build A, its Rule 461 extension and D with the upstream kernel, independently of 4.37 oleans."""
+    """Build A (including both particle simulations) and D with the upstream kernel, independently of 4.37 oleans."""
     folder.mkdir(exist_ok=True)
-    for name in ("lakefile.toml", "TheoremA.lean", "Theorem461.lean", "TheoremD.lean"):
+    for name in ("lakefile.toml", "TheoremA.lean", "Theorem453.lean", "Theorem461.lean", "TheoremD.lean"):
         shutil.copyfile(PROJECT / name, folder / name)
     modules = folder / "Universal"
     shutil.copytree(PROJECT / "Universal", modules, dirs_exist_ok=True)
@@ -91,7 +91,7 @@ def build_main(folder, env):
     for name in ("Street.lean", "Blocks.lean"):
         path = modules / name
         path.write_text("import Universal.Legacy\n" + path.read_text())
-    subprocess.run(["lake", "build", "TheoremA", "Theorem461", "TheoremD"],
+    subprocess.run(["lake", "build", "TheoremA", "TheoremD"],
                    cwd=folder, env=env, check=True)
     return folder / ".lake/build/lib/lean"
 
@@ -179,8 +179,8 @@ def finish(out, certificate, upstream, main_lib, env, native=False):
         print("Joint axiom audit passed. Only standard axioms occur in the reported theorems.")
     print("Verified fixed-grid halting for Rule 54.")
     print("Verified 296 direct Rule 54 classes (572 numbered rules), including 167 staggered.")
-    print("Verified 307 classes (594 numbered rules) without Cook.")
-    print("Verified 332 classes (644 numbered rules) assuming CA.Weak.Cook.")
+    print("Verified 308 classes (596 numbered rules) without Cook.")
+    print("Verified 333 classes (646 numbered rules) assuming CA.Weak.Cook.")
 
 
 if __name__ == "__main__":

@@ -1,7 +1,6 @@
 import Universal.Tiles.T461
-import TheoremA
 
-/-! The blinking case of Theorem A. Check all 128 local trajectories in
+/-! Rule 461 and its exchange. Check all 128 local trajectories in
 the kernel. Splitting the goals by initial picture bounds the peak size
 of the packed reductions. -/
 
@@ -43,20 +42,3 @@ theorem universal1227 : IntrinsicallyUniversal (Rule.ofNat 1227).ca :=
 #print axioms universal461
 #print axioms universal1227
 end CA.R461
-
-namespace CA
-
-/-- Theorem A including the blinking class. -/
-def allIntrinsic : List Nat := 461 :: rulesA
-
-theorem theorem_A_all : ∀ r ∈ allIntrinsic, IntrinsicallyUniversal (Rule.ofNat r).ca ∧
-    IntrinsicallyUniversal (Rule.ofNat r).exch.ca := by
-  intro r hr
-  rcases List.mem_cons.mp hr with h | h
-  · subst r
-    exact ⟨R461.universal461, R461.universal461.exch⟩
-  · exact theorem_A r h
-
-#print axioms theorem_A_all
-
-end CA

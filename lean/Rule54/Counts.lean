@@ -22,7 +22,7 @@ theorem catalogue :
     (Weak.extra.filter outerTotalistic).length = 53 ∧
     Weak.allRules.filter totalistic = [990,206,2254,1841] ∧
     [990,206,2254,1841].map exchangeNumber = [2115,2255,2254,1841] ∧
-    (Weak.allRules.filter blinking).length = 28 ∧
+    (Weak.allRules.filter blinking).length = 29 ∧
     Weak.allRules.filter (fun n => exchangeNumber n == n) =
       [3164,931,2646,2614,1449,1481,2254,679,2726,1369,3416,1589,1621,1841,
        2474,2506,599,3496,315,3780] := by decide +kernel

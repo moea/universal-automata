@@ -1,8 +1,10 @@
-"""Compare the JSON and sparse patterns with the inputs used by Theorems A and D.
+"""Compare the patterns and browser replay with the inputs used by Theorems A and D.
 
 Run with Python 3 from any directory. This checks the literal representations.
 The Lean proofs check their dynamics.
 """
+from contextlib import redirect_stdout
+from io import StringIO
 import json
 import re
 from pathlib import Path
@@ -69,15 +71,24 @@ def check_tiles():
                     compare(["".join(row) for row in mask], width, width, literal,
                             f"{rule} {key} {axis} mask")
     check_rules("A", rules)
-    from contextlib import redirect_stdout
-    from io import StringIO
     from rule461 import generate
-    certificate = StringIO()
-    with redirect_stdout(certificate):
-        generate(DATA / "tiles" / "461.txt")
-    require(certificate.getvalue() == (LEAN / "Universal/Tiles/T461.lean").read_text(),
-            "Rule 461 pictures, readout or seam histories differ")
-    rules.append(461)
+    replay = (DATA / "461.html").read_text()
+    match = re.search(r"const layouts=(.*?);", replay, re.DOTALL)
+    require(match, "Missing embedded layouts in 461.html")
+    layouts = json.loads(match[1])
+    for rule in (453, 461):
+        path = DATA / "tiles" / f"{rule}.txt"
+        require(layouts.get(str(rule)) == list(map(int, path.read_text().split())),
+                f"Browser replay differs from {path.name}")
+        certificate = StringIO()
+        with redirect_stdout(certificate):
+            generate(path, rule)
+        source = LEAN / "Universal" / "Tiles" / f"T{rule}.lean"
+        require(certificate.getvalue() == source.read_text(),
+                f"Rule {rule} pictures, readout or seam histories differ")
+        rules.append(rule)
+    tile_rules = {int(p.stem[1:]) for p in (LEAN / "Universal" / "Tiles").glob("T*.lean")}
+    require(sorted(rules) == sorted(tile_rules), "Theorem A tile files and data differ")
     print(f"Theorem A passed for {len(rules)} rules, both tile kinds and both masks in all four orientations.")
 
 

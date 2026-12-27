@@ -11,7 +11,7 @@ theorem circuits : CircuitFamily := by
 
 /-- The lower bound in Section 3.4. Cook's compiler theorem is the
 only hypothesis. Only the Rule 110 circuits use it. -/
-theorem lower_bound (cook : Cook) : Bound allRules 332 644 :=
+theorem lower_bound (cook : Cook) : Bound allRules 333 646 :=
   combine circuits cook
 
 end CA.Weak

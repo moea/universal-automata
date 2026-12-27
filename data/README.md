@@ -4,6 +4,7 @@ This directory contains the patterns from [*Lower Bounds for Universality in Two
 
 | file | used in the paper for |
 |---|---|
+| [`tiles/453.txt`](tiles/453.txt) | Section 7, Rule 453 on the alternating plane. [Device coordinates and routes](search/layout453.py) · [Interactive local replay](461.html#453) |
 | [`tiles/461.txt`](tiles/461.txt) | Section 7, Rule 461 on the alternating plane. [Interactive local replay](461.html) |
 | [`staggered.csv`](staggered.csv) | Section 10, 146 alternating column witnesses and 21 paired witnesses |
 | [`tiles/tiles_3824.json`](tiles/tiles_3824.json) | Section 7, rules 3824, 3832, 3760 and 3768 |
@@ -15,13 +16,24 @@ This directory contains the patterns from [*Lower Bounds for Universality in Two
 | [`rule110.json`](rule110.json) | Section 9, the 25 rules of Theorem D |
 | [`not-proved/`](not-proved/) | Section 13, examples that no theorem depends on |
 
-**Rule 461.** The first line supplies half the tile width and the duration. Two lists follow, gate then pass. Each begins with a count of occupied sites at rest, followed by that many signed x,y pairs relative to the tile centre. The cells run from −88 through 87 on each axis. The rotation centre is the lattice point (0,0). [rule461.py](rule461.py) supplies the signals, marked readout coordinates and time-varying seam histories. Its standard output is [T461.lean](../lean/Universal/Tiles/T461.lean). The figure can be rebuilt with [draw461.py](draw461.py).
+**Particle tiles.** Rules 453 and 461 alternate between the empty and full backgrounds. Their files start with the half-width and duration. Two lists follow, gate then pass. Each starts with a count of occupied sites at rest, followed by that many signed x,y pairs. The origin (0,0) is the centre of rotation. Coordinates increase to the right and downwards.
 
-Open [461.html](461.html) locally to inspect the complete support at any tick. The replay assigns incoming particles to the receiving tile even while they are in a neighbouring square. The [independent plane checker](replay461.cpp) verifies that the radius-one update regions of different receivers are disjoint at each time, and checks the connectors, all eight pictures and all output cases. From the repository root run
+| Rule | Side | Coordinates on each axis | Ticks | Gate sites | Pass sites | Lean data |
+|---|---:|---|---:|---:|---:|---|
+| 453 | 280 | −140 through 139 | 1,128 | 479 | 135 | [T453.lean](../lean/Universal/Tiles/T453.lean) |
+| 461 | 176 | −88 through 87 | 868 | 440 | 132 | [T461.lean](../lean/Universal/Tiles/T461.lean) |
+
+[rule461.py](rule461.py) supplies the signals, marked readout coordinates and time-varying seam histories. It writes the Lean data to standard output. Use `--rule 453` or `--rule 461`. With no arguments it still generates Rule 461. The [Rule 453 layout](search/layout453.py) rebuilds the two lists from the individual devices and their timed connections. Use [draw461.py](draw461.py) to rebuild the Rule 461 figure.
+
+**Interactive replay.** Open [461.html](461.html) locally in a browser. The file works offline and starts on Rule 461. Use the rule buttons to switch, or append `#453` to the local URL to open [Rule 453](461.html#453) directly. Choose a tile and the west and north inputs. Play a round or drag the slider to inspect any tick. Switching rules keeps the chosen tile and inputs and resets the clock and zoom.
+
+The [independent plane checker](replay461.cpp) assigns incoming particles to the receiving tile even while they are in a neighbouring square. It verifies that the radius-one update regions of different receivers are disjoint at each time, and checks the connectors, all eight pictures and all output cases. Run these checks from the repository root.
 
 ```sh
+python3 -B data/search/layout453.py | cmp - data/tiles/453.txt
 c++ -std=c++17 -O3 data/replay461.cpp -o /tmp/replay461
-/tmp/replay461 < data/tiles/461.txt
+/tmp/replay461 453 < data/tiles/453.txt
+/tmp/replay461 461 < data/tiles/461.txt
 python3 -B lean/Rule54/staggered.py
 ```
 
@@ -35,7 +47,7 @@ Section 10 gives the Rule 54 column codes directly. See [the proof notes](../lea
 
 ## Checking the patterns
 
-Run `python3 data/check_patterns.py` from the repository root. The [checker](check_patterns.py) uses only the Python standard library and reads the Lean sources directly. It checks the [shared lists](../lean/Universal/Catalogue.lean) used by Theorems A and D and the Rule 54 count. For the [eleven tile simulators](../lean/Universal/Tiles/) it checks the side, time, both resting pictures and both output masks in every orientation. For the [25 Rule 110 simulators](../lean/Universal/D/) it checks the dimensions, steps, shift, repeating block and both caps after the coordinate conversion below.
+Run `python3 data/check_patterns.py` from the repository root. The [checker](check_patterns.py) uses only the Python standard library and reads the Lean sources directly. It checks the ten wire rules and 25 Rule 110 rules against the [shared lists](../lean/Universal/Catalogue.lean) and regenerates the two particle certificates. It also compares both layouts embedded in the browser replay with their text files. For the [twelve tile simulators](../lean/Universal/Tiles/) it checks the side, time, both resting pictures and both output masks in every orientation. For the [25 Rule 110 simulators](../lean/Universal/D/) it checks the dimensions, steps, shift, repeating block and both caps after the coordinate conversion below.
 
 Lean numbers the least significant bit zero. In a block of width `W` the cell at row `y`, column `x` has index `(y+1)*(W+2)+x+1`, leaving a one-cell border. The checker reports the first differing coordinate in the Lean layout. The Lean proofs separately check the dynamics and seam histories.
 

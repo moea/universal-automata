@@ -1,7 +1,9 @@
 /-
-Stationary part of Theorem A (see also Theorem461): ten rules with two states and four neighbours are intrinsically universal (Definition 1).
+Theorem A: twelve rules with two states and four neighbours are intrinsically universal (Definition 1).
 Each rule simulates the street automaton U (Universal/Tiles), U simulates the street automaton with crossings (Universal/Crossing), and that one simulates every cellular automaton of the plane (Universal/Macro, Plane, Radius).
 -/
+import Theorem453
+import Theorem461
 import Universal.Catalogue
 import Universal.Crossing
 import Universal.Rules
@@ -34,6 +36,26 @@ theorem theorem_A : ∀ r ∈ rulesA, IntrinsicallyUniversal (Rule.ofNat r).ca �
   · exact planar_universal.of_simulates T3824.simulates_U
   · exact planar_universal.of_simulates T3832.simulates_U
 
+/-- The ten wire constructions and the two particle constructions. -/
+def allIntrinsic : List Nat := 453 :: 461 :: rulesA
+
+/-- Extend the wire check `exchange_numbers` to the full list. Each class
+contributes two distinct rule numbers, with no overlap between classes. -/
+theorem table_A :
+    let exchanged := allIntrinsic.map (fun n => (Rule.ofNat n).exch.number)
+    let numbered := allIntrinsic ++ exchanged
+    exchanged = [1739, 1227, 3852, 3340, 3940, 3428, 3876, 3364, 3908, 3396, 3844, 3332] ∧
+    allIntrinsic.length = 12 ∧ numbered.length = 24 ∧ numbered.Nodup := by decide
+
+theorem theorem_A_all : ∀ r ∈ allIntrinsic, IntrinsicallyUniversal (Rule.ofNat r).ca ∧
+    IntrinsicallyUniversal (Rule.ofNat r).exch.ca := by
+  intro r hr
+  rcases List.mem_cons.mp hr with rfl | hr
+  · exact ⟨R453.universal453, R453.universal453.exch⟩
+  rcases List.mem_cons.mp hr with rfl | hr
+  · exact ⟨R461.universal461, R461.universal461.exch⟩
+  exact theorem_A r hr
+
 /-- Section 7, including the grouping factor of two in Banks' rule. -/
 theorem banks_binary_exact (f : Fin 2 → Fin 2 → Fin 2 → Fin 2 → Fin 2 → Fin 2) :
     Runs (Rule.ofNat 3824).ca.step (VN f).step 175812 716184 :=
@@ -41,4 +63,6 @@ theorem banks_binary_exact (f : Fin 2 → Fin 2 → Fin 2 → Fin 2 → Fin 2 �
 
 #print axioms banks_binary_exact
 #print axioms theorem_A
+#print axioms table_A
+#print axioms theorem_A_all
 end CA

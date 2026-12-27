@@ -1,6 +1,7 @@
-// Verify one Rule 461 tile set independently from the route search.
+// Verify the Rule 453 or 461 tiles independently from the route search.
 // Input: M G, then a count and x y pairs, first gate, then pass.
-// Compile with c++ -O3 -std=c++17 replay.cpp -o replay
+// Compile with c++ -O3 -std=c++17 data/replay461.cpp -o replay
+// Run ./replay 453 < data/tiles/453.txt. Without an argument use 461.
 //
 // Assembly argument. Give each receiver its catalysts and its two
 // INCOMING messages, even though the messages at time -32 are still
@@ -53,23 +54,23 @@ Shape combine(Shape p,const Shape &q){
 }
 // Centre, west, north, east, south. A set bit is a deviation from the
 // globally toggling plane. No references to any quiet catalyst frames.
-bool local(int z,int parity){
+bool local(int rule,int z,int parity){
     if(parity)z^=31;
     int v=z>>1;
     int count=__builtin_popcount(v);
     int code=(count<2?count:count>2?count+1:((v==5||v==10)?3:2));
-    return ((461>>(6*(z&1)+code))&1)^(1-parity);
+    return ((rule>>(6*(z&1)+code))&1)^(1-parity);
 }
 struct Box{
     int M,L,O;
     vector<uint8_t> marked;
     vector<int> touched,q;
     bool lut[2][32];
-    Box(int m):M(m),L(4*M+7),O(2*M+3),marked(size_t(L)*L){
+    Box(int m,int rule):M(m),L(4*M+7),O(2*M+3),marked(size_t(L)*L){
         for(int t=0;t<2;t++)for(int z=0;z<32;z++){
-            lut[t][z]=local(z,t);
+            lut[t][z]=local(rule,z,t);
             int v=z>>1;
-            require(local(z,t)==local((z&1)|(((2*v+v/8)&15)<<1),t),"rotation check");
+            require(lut[t][z]==local(rule,(z&1)|(((2*v+v/8)&15)<<1),t),"rotation check");
         }
         require(!lut[0][0]&&!lut[1][0],"background");
     }
@@ -111,8 +112,11 @@ struct Extent{
     }
 };
 
-int main(){
+int main(int argc,char **argv){
  try{
+    require(argc==1 || (argc==2 && (string(argv[1])=="453" || string(argv[1])=="461")),
+            "usage: replay [453|461] < tile-file");
+    const int rule = argc==1 ? 461 : stoi(argv[1]);
     int M,G;
     require(bool(cin>>M>>G)&&M>=32&&M<=4096&&G>0&&G<=1000000&&G%4==0,"M G");
     Shape cat[2],west,north,east,south;
@@ -141,7 +145,7 @@ int main(){
         require(rotate(i==j?south:east,r)==
             plusAt(rotate(i==j?west:north,vr),0,dy),"column connector");
     }
-    Box box(M);
+    Box box(M,rule);
     vector<Extent> env(G+1);
     for(int r=0;r<4;r++){
         set<Shape> pictures;

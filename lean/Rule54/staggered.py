@@ -169,7 +169,8 @@ def check(write=False):
     if not __debug__:
         raise RuntimeError('Run with assertions enabled')
     direct = previous()
-    intrinsic = [461] + A
+    intrinsic = [453, 461] + A
+    assert totals(intrinsic) == (12, 24) and DUAL[453] == 1739
     seen = classes(intrinsic + D + direct)
     new, batches, pairs = [], [], []
     csv_text = io.StringIO()
@@ -210,8 +211,8 @@ def check(write=False):
     direct += new
     assert len(new) == 167 and totals(new) == (167, 320)
     assert totals(direct) == (296, 572)
-    assert totals(intrinsic + direct) == (307, 594)
-    assert totals(intrinsic + direct + D) == (332, 644)
+    assert totals(intrinsic + direct) == (308, 596)
+    assert totals(intrinsic + direct + D) == (333, 646)
     assert not seen & classes([81, 1412, 1492, 1508, 1664, 1728, 1800, 1832, 1864,
                                1896, 1956, 2020, 2500, 3224, 3288, 3460])
     print('Staggered, all direct, without Cook, with Cook',

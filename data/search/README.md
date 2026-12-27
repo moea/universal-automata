@@ -36,6 +36,47 @@ checker](../replay461.cpp), [the 128 local runs](../replay_tiles.py), or
 the [Lean proof](../../lean/Theorem461.lean). The [browser replay](../461.html)
 uses the same final pictures.
 
+## Rule 453
+
+The local change from 461 to 453 turns off B2o. The seven-cell H
+particle and three steering devices still work. The veto and the
+splitter used in 461 leave debris. Some new splitters produced two H
+particles but left a different oscillator after the first hit.
+
+We widened the search to five incoming shapes. Deleting (2,3) and
+(3,4) from H gives the five-cell particle K. A 40-cell oscillator turns
+one K into two H particles. One exit runs back alongside the approach.
+Its offset and reflection let it pass the preceding H-to-K converter.
+The [layout program](layout453.py) gives the exact pictures and port
+coordinates for the selected devices.
+
+| Resting sites | Operation | Ticks in isolation |
+|---:|---|---:|
+| 21 | Two H inputs, output H for A AND NOT B | 48 |
+| 73 | H to K | 60 |
+| 10 | K to H | 60 |
+| 73 | H to K | 60 |
+| 40 | K to two H | 80 |
+
+The 73-cell converter changes both anchor coordinates modulo two
+relative to free flight. The other devices preserve both parities.
+Using that converter twice restores the original parities. Neighbouring
+tests share 14, 22, 18 and 22 diagonal steps of free flight, each taking
+two ticks. This reduces the total delay from 308 to 156 ticks. Joining
+the outgoing routes twelve diagonal steps earlier gives the 132-tick
+gate in the layout. The program checks this cut for all four inputs
+and adds the timed bends. The C++ replay tests all the pieces together.
+
+Run from this directory. The first command recovers the exact file
+used for the [Lean proof](../../lean/Theorem453.lean).
+
+```sh
+python3 -B layout453.py | cmp - ../tiles/453.txt
+out=$(mktemp -d)
+c++ -std=c++17 -O3 ../replay461.cpp -o "$out/replay"
+"$out/replay" 453 < ../tiles/453.txt
+```
+
 ## Periodic Rule 54 columns
 
 ```sh
