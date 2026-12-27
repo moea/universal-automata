@@ -8,26 +8,8 @@ All turns from the first wave to the second are on the line x + y = B + 4 n + 1,
 This file says where every pulse is at every time (hb, vb) and proves that this obeys the tiles, one tile and one step at a time (h_step, v_step).
 All positions are linear in n, A and N, so omega does the arithmetic.
 -/
-import Universal.Street
+import Universal.Full
 namespace CA
-
-/-- The kinds with a crossing. Written for inputs a, b; Full.sw exchanges the roles of a and b. -/
-inductive Full where
-  | cross | forkA | forkB | andA | andB | joinA | joinB | onlyA | onlyB | turnA | turnB
-deriving DecidableEq
-
-def Full.out : Kinds Full
-  | .cross, a, b => (a, b)
-  | .forkA, a, _ => (a, a)
-  | .forkB, _, b => (b, b)
-  | .andA, a, b => (a && b, b)
-  | .andB, a, b => (a, a && b)
-  | .joinA, a, b => (a || b, false)
-  | .joinB, a, b => (false, a || b)
-  | .onlyA, a, _ => (a, false)
-  | .onlyB, _, b => (false, b)
-  | .turnA, _, b => (b, false)
-  | .turnB, a, _ => (false, a)
 
 def Full.sw : Full → Full
   | .cross => .cross | .forkA => .forkB | .forkB => .forkA | .andA => .andB | .andB => .andA | .joinA => .joinB | .joinB => .joinA

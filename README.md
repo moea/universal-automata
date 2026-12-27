@@ -22,6 +22,13 @@ This repository contains the paper, its proofs in Lean 4, and the patterns it us
 
 That Rule 110 is computationally universal is Cook's theorem. It is quoted, not proved here.
 
+## The two constructions in Section 6
+
+[The clock construction](lean/Universal/Clock.lean) and [the two-wave construction](lean/Universal/Crossing.lean) share [the 13 by 13 blocks](lean/Universal/CrossingBlocks.lean). Both are included in the default build.
+
+- [CA.Clock.Compiled.bound](lean/Universal/Clock/Bound.lean) gives the exact simulation for a circuit with a valid schedule. Section 6 constructs such a schedule from an arbitrary local rule on paper. The Lean files check the routing, reset and cost, along with [parts of the circuit argument](lean/Universal/Clock/Logic.lean).
+- The complete Lean proof of Theorem C uses the more economical two-wave construction. `CA.planar_vn_exact` gives its costs for any nonempty finite alphabet with the von Neumann neighbourhood. For two states, `CA.planar_binary_exact` gives side 1,274 and time 8,232 in U.
+
 ## Checking the proofs
 
 Install Lean with [elan](https://github.com/leanprover/elan). It fetches the right version by itself (see `lean/lean-toolchain`). No other library is used, not even Mathlib. Then:

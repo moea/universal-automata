@@ -53,20 +53,31 @@ theorem emod_ediv_block (x a b : Int) (ha : 0 < a) : x % (a * b) / a = x / a % b
     rw [Int.emod_def, ediv_block x a b ha, Int.mul_neg, ← Int.mul_assoc]; rfl
   rw [h1, Int.add_mul_ediv_left _ _ (Int.ne_of_gt ha), Int.emod_def]; rfl
 
-theorem Simulates.trans {S T U : Type} {A : Automaton S} {B : Automaton T} {C : Automaton U}
-    (h₁ : Simulates A B) (h₂ : Simulates B C) : Simulates A C := by
-  obtain ⟨W₁, G₁, φ₁, hW₁, hG₁, inj₁, sim₁⟩ := h₁
-  obtain ⟨W₂, G₂, φ₂, hW₂, hG₂, inj₂, sim₂⟩ := h₂
+/-- Definition 1 for global maps, keeping the block side W and time T explicit. -/
+def Runs {A B : Type} (F : Config A → Config A) (G : Config B → Config B) (W : Int) (T : Nat) : Prop :=
+  ∃ φ : B → Int → Int → A, 0 < W ∧ 0 < T ∧ BlockInjective W φ ∧
+    ∀ c, iter F T (enc W φ c) = enc W φ (G c)
+
+theorem Runs.sim {S T : Type} {A : Automaton S} {B : Automaton T} {W G}
+    (r : Runs A.step B.step W G) : Simulates A B := by
+  obtain ⟨φ,h⟩ := r
+  exact ⟨W,G,φ,h⟩
+
+theorem Runs.trans {S T U : Type} {A : Config S → Config S} {B : Config T → Config T} {C : Config U → Config U}
+    {W₁ W₂ G₁ G₂} (h₁ : Runs A B W₁ G₁) (h₂ : Runs B C W₂ G₂) :
+    Runs A C (W₁ * W₂) (G₁ * G₂) := by
+  obtain ⟨φ₁, hW₁, hG₁, inj₁, sim₁⟩ := h₁
+  obtain ⟨φ₂, hW₂, hG₂, inj₂, sim₂⟩ := h₂
   let φ : U → Int → Int → S := fun u i j => φ₁ (φ₂ u (i / W₁) (j / W₁)) (i % W₁) (j % W₁)
   have henc : ∀ c, enc W₁ φ₁ (enc W₂ φ₂ c) = enc (W₁ * W₂) φ c := by
     intro c; funext x y
     simp only [enc, φ, ediv_block _ _ _ hW₁, emod_block, emod_ediv_block _ _ _ hW₁]
-  have hsim : ∀ n d, iter A.step (G₁ * n) (enc W₁ φ₁ d) = enc W₁ φ₁ (iter B.step n d) := by
+  have hsim : ∀ n d, iter A (G₁ * n) (enc W₁ φ₁ d) = enc W₁ φ₁ (iter B n d) := by
     intro n
     induction n with
     | zero => intro d; rfl
     | succ n ih => intro d; rw [Nat.mul_succ, Nat.add_comm, iter_add, sim₁, ih]; rfl
-  refine ⟨W₁ * W₂, G₁ * G₂, φ, Int.mul_pos hW₁ hW₂, Nat.mul_pos hG₁ hG₂, ?_, ?_⟩
+  refine ⟨φ, Int.mul_pos hW₁ hW₂, Nat.mul_pos hG₁ hG₂, ?_, ?_⟩
   · intro s t h
     apply inj₂; intro i j hi hi' hj hj'
     apply inj₁; intro i' j' hk hk' hl hl'
@@ -85,6 +96,13 @@ theorem Simulates.trans {S T U : Type} {A : Automaton S} {B : Automaton T} {C : 
     simpa only [φ, p3, p4, q3, q4] using this
   · intro c
     rw [← henc, hsim, sim₂, henc]
+
+theorem Simulates.trans {S T U : Type} {A : Automaton S} {B : Automaton T} {C : Automaton U}
+    (h₁ : Simulates A B) (h₂ : Simulates B C) : Simulates A C := by
+  obtain ⟨w,t,h⟩ := h₁
+  obtain ⟨u,s,k⟩ := h₂
+  exact (Runs.trans (W₁ := w) (G₁ := t) (W₂ := u) (G₂ := s)
+    (A := A.step) (B := B.step) (C := C.step) h k).sim
 
 /-- The shortcut: to prove a rule intrinsically universal, one block for one intrinsically universal automaton is enough. -/
 theorem IntrinsicallyUniversal.of_simulates {S T : Type} {A : Automaton S} {B : Automaton T}

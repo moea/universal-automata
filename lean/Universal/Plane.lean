@@ -296,7 +296,7 @@ theorem two_div (M x : Int) (hM : 0 < M) (a : Int) (h0 : 0 ≤ a) (h1 : a < 2) :
   omega
 
 include hn in
-theorem street_simulates_vn : Simulates (Street Full.out) (VN f) := by
+theorem street_vn_exact : Runs (Street Full.out).step (VN f).step (half n : Nat) (period n) := by
   let φ : Fin n → Int → Int → Quad Full := fun z i j a b => patT hn f z (2 * i + (if a then 1 else 0)) (2 * j + (if b then 1 else 0))
   have hM : (0 : Int) < (half n : Nat) := by simp only [half]; omega
   have key : ∀ (g : Int → Int → Tile Full) (c : Config (Fin n)), (∀ x y, g x y = patT hn f (c (x / side n) (y / side n)) (x % side n) (y % side n)) → quads g = enc (half n : Nat) φ c := by
@@ -307,7 +307,7 @@ theorem street_simulates_vn : Simulates (Street Full.out) (VN f) := by
     obtain ⟨a1, a2⟩ := two_div _ x hM _ A.1 A.2
     obtain ⟨b1, b2⟩ := two_div _ y hM _ B.1 B.2
     simp only [quads, h, enc, φ, side, a1, a2, b1, b2]
-  refine ⟨(half n : Nat), period n, φ, hM, by simp only [period]; omega, ?_, ?_⟩
+  refine ⟨φ, hM, by simp only [period]; omega, ?_, ?_⟩
   · intro s t h
     -- the state tile of s, in column 4 n - 1 - 2 s and row h + 2 + 2 s, shows its bit along the row
     obtain ⟨i, hi⟩ : ∃ i : Int, i = 2 * n - 1 - s.val := ⟨_, rfl⟩
@@ -332,6 +332,10 @@ theorem street_simulates_vn : Simulates (Street Full.out) (VN f) := by
     rw [← key (pic hn f c 0) c (pic_zero hn f c), ← key (pic hn f c (period n : Nat)) _ (pic_end hn f c)]
     have := pic_run hn f c (period n) 0 (by omega)
     simpa using this
+
+include hn in
+theorem street_simulates_vn : Simulates (Street Full.out) (VN f) :=
+  (street_vn_exact hn f).sim
 
 end
 #print axioms street_simulates_vn
