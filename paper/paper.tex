@@ -244,21 +244,19 @@ So the whole family of eight is intrinsically universal. Its rules agree in nine
 
 The last two rules are the nearest relatives of the family: 3312 differs from Banks' rule~3824, and 3320 from 3832, in the entry S2o alone. For Banks' signal they need a wider wire. When it passes along a wire three cells wide, one live cell, the one beside the centre on the far edge, has only two live neighbours, before and behind it. With S2o off it would die. On a wire four cells wide this cell has a third live neighbour, and S2o plays no part (Lemma~\ref{lem:1}).
 
-On a wire three cells wide, exactly eight of the 4,096 rules carry Banks' signal, and exactly eight others carry the two-phase signal. Lemmas~\ref{lem:1} and \ref{lem:2} in Section~\ref{sec:4} list them. In each of these two groups four rules have B2a off; they make up the family of eight. The other four have B2a on, that is, a dead cell in class 2a is born. On wider wires eight more rules carry Banks' signal (Lemma~\ref{lem:1}). Four of them have B2a off: 3312 and 3320, and the two rules 3248 and 3256 of question~2 in Section~\ref{sec:12}. The other four, 3252, 3260, 3316 and 3324, have B2a on. The next theorem is about the twelve rules with B2a on: eight for wires three cells wide, and these four for wider wires.
+Lemmas~\ref{lem:1} and~\ref{lem:2} give exactly 24 rules that carry Banks' signal on a wire at least three cells wide or the two-phase signal on a wire three cells wide. Twelve have B2a off, namely the ten of Theorem~\ref{thm:A} and the two open cases 3248 and 3256 (Section~\ref{sec:12}, question~2). The other twelve have a common geometric restriction.
 
-For a still pattern, let $K$ consist of its live cells and its \emph{holes}, the dead cells with four live neighbours.
+For a still pattern, let $K$ consist of its live cells and its \emph{holes}, the dead cells with four live neighbours. A \emph{piece} is a connected component of $K$, using steps across shared edges.
 
 \begin{lettered}{B}[proved in Lean]\label{thm:B}
-Take a rule with B2a on that carries one of the two signals on a wire three cells wide, or Banks' signal on a wider wire. There are twelve such rules. Take any still pattern of that rule.
+For each of the twelve rules with B2a on in Lemmas~\ref{lem:1} and~\ref{lem:2}, every still pattern has the following properties.
 \begin{enumerate}
-\item Every connected piece of $K$ that contains a $2 \times  2$ square contains in full every row it meets, or in full every column it meets.
+\item Every piece containing a $2\times2$ square consists of whole rows or of whole columns.
 \item Separate pieces do not influence one another: if two starting configurations have all their live cells in $K$ and agree on a piece, they agree on it forever.
 \end{enumerate}
 \end{lettered}
 
-A wire three or more cells wide contains $2 \times  2$ squares. So in these twelve rules a wire in a still pattern never bends, branches or ends: with its holes filled, it belongs to an endless straight band, a half-plane or the whole plane.
-
-This is a statement about the shape of wires, not about everything that can happen to a signal in them. For example, a missing cell in a wire can absorb a two-phase signal (Section~\ref{sec:8}). Nor does it make the twelve rules non-universal: they might compute with other signals, or with parts that never rest. About all other rules Theorem~\ref{thm:B} says nothing.
+Thus a wire at least three cells wide, with holes filled, belongs to an endless straight band, a half-plane or the whole plane. This leaves open what a signal can do within the band (Section~\ref{sec:8}) and whether these rules can compute with other signals or moving parts.
 
 \subsection{Computationally universal rules}\label{sec:3.2}
 
@@ -549,26 +547,16 @@ By Lemma~\ref{lem:6} each of the ten rules simulates $U$, and by Theorem~\ref{th
 \section{The twelve rules whose wires cannot bend}\label{sec:8}
 
 \begin{proof}[Proof of Theorem~\ref{thm:B}]
-By Lemmas~\ref{lem:1} and \ref{lem:2} the twelve rules are these: 3764, 3772, 3828 and 3836 carry Banks' signal on wires of every width from three on; 3252, 3260, 3316 and 3324 carry it on wires four or more cells wide; and 3732, 3740, 3796 and 3804 carry the two-phase signal.
+By Lemmas~\ref{lem:1} and~\ref{lem:2}, B2a and B3 are on, B0, B1 and S2a off. \emph{A cell outside $K$ has at most one neighbour in $K$, or two opposite ones with B2o off}. Indeed, it is dead, so no neighbour is a hole. With four live neighbours it would itself be a hole, and with three or two at right angles it would be born.
 
-In these rules, a dead cell with two live neighbours at right angles is born if it has exactly two or three live neighbours (B2a, B3). With four, it may stay dead; this happens in the last four rules, where B4 is off. A live cell with exactly two live neighbours at right angles dies (S2a off).
+\emph{Shape.} In a path in $K$ we can swap consecutive perpendicular steps, since the other corner must lie in $K$. Moving all horizontal steps first or last puts $(u,y)$ and $(x,v)$ in the same piece as the endpoints $(x,y),(u,v)$. The projections are intervals, and the piece is their product.
 
-Take a still pattern. Call a dead cell with four live neighbours a \emph{hole}, and let $K$ be the set of all live cells and holes.
+If both intervals have length at least two, a corner and its two neighbours inside would all be live, since each borders the exterior. The corner would die by S2a. Hence one interval is the whole line.
 
-\emph{Corners fill in.} A cell $x$ outside $K$ never has two neighbours in $K$ at right angles. Indeed $x$ is dead, so no neighbour of $x$ is a hole, and both neighbours are live. Then $x$ has two, three or four live neighbours, including two at right angles. With two or three it would be born; with four it would be a hole. Both are impossible. So if two diagonally touching cells are in $K$, both cells beside them are in $K$. Call cells \emph{connected} if they are linked by steps across edges. In a row, call an unbroken stretch of cells of $K$ that cannot be made longer an \emph{interval}; it may be infinite. Take an interval in one row and an interval in the next row that share a column. Then they have the same ends: otherwise a cell just beyond the end of one would have a neighbour in that interval and one in the other, at right angles, and would be in $K$. So every connected piece of $K$ is a full rectangle, possibly infinite.
-
-\emph{Corners wear away.} Suppose a rectangle at least two cells wide in both directions has a corner. A cell on the border of the rectangle has a neighbour outside $K$, so it is not a hole, and it is live. So the corner cell and its two neighbours in $K$ are live, and the corner has exactly two live neighbours, at right angles. It dies, which is a contradiction. So the rectangle has no corner: it is an endless straight band, a half-plane, or the whole plane.
-
-A wire three or more cells wide contains $2 \times  2$ squares, so its piece of $K$ is one of these. It cannot bend, branch or end.
-
-\emph{Separate pieces do not influence one another.} Let $x$ be a cell outside $K$. It is dead, so none of its neighbours is a hole, and those in $K$ are live. As shown above, there is at most one, or there are two opposite ones; in the second case B2o is off, because $x$ is not born. Now start from any configuration whose live cells all lie in $K$. Live cells of the still pattern may be missing, for example to start signals, and holes may be filled. The live neighbours of $x$ are among those just counted, so it has none, one, or two opposite ones with B2o off, and it is not born. So after one step all live cells lie in $K$ again, and by induction they do so forever.
-
-Now let two such configurations agree on a piece. A neighbour of a cell of this piece belongs to the piece, or lies outside $K$ and is dead in both. So the next states of the cells of the piece agree as well, and by induction they agree forever.
+\emph{Independence.} Outside $K$ no subset of the allowed neighbours can cause a birth, since B0 and B1 are off and an opposite pair requires B2o off. Thus the exterior stays dead whenever it starts dead. Each piece reads only itself and these dead cells, so agreement persists.
 \end{proof}
 
-\emph{What this does not say.} The set $K$ fills the holes, and a hole can matter to a signal. Take one of the eight rules that carry the two-phase signal. There B4 is off, so a hole stays open. Remove one cell from the middle row of an endless wire. The result is still. Send a signal towards the hole so that it is in its plain shape three cells before it. Two steps later the signal is gone and the wire is as before. In the four of these rules that have B2a on, 3732, 3740, 3796 and 3804, the wire is as straight and endless as Theorem~\ref{thm:B} says, but the signal has ended. The other four, 3728, 3736, 3792 and 3800, absorb it in the same way.
-
-All results of this section are proved in Lean, and so are Lemmas~\ref{lem:1} and \ref{lem:2}.
+\runin{An endless wire can stop a signal.}In all eight rules of Lemma~\ref{lem:2}, a wire three cells wide with one cell missing from its middle row is still. A signal in its plain phase centred three cells before the hole disappears in two steps, restoring the wire.
 
 \section{Rule~110 in twenty-five further rules}\label{sec:9}
 
@@ -720,8 +708,7 @@ Lemmas~\ref{lem:4} and \ref{lem:5} (clock and simulation costs) & \code{Universa
 \textbf{Theorem~\ref{thm:C}} (two waves, then arbitrary neighbourhoods) & \code{Universal/Macro.lean}, \code{Universal/Plane.lean}, \code{Universal/Radius.lean}, \code{Universal/Crossing.lean} & \code{lake build Universal.Crossing} \\
 Lemma~\ref{lem:6} (tiles) & \code{Universal/\allowbreak Tiles.lean} and \code{Universal/\allowbreak Tiles/\allowbreak } &  \\
 Lemmas~\ref{lem:1} and \ref{lem:2} (the rules that carry the signals) & \code{Universal/\allowbreak Signals.lean}: \code{banks\_signal\_rules}, \code{wide\_signal\_rules}, \code{two\_phase\_rules} & \code{lake build} \\
-\textbf{Theorem~\ref{thm:B}}, part 1 & \code{Universal/\allowbreak Signals.lean}: \code{theorem\_B} & \code{lake build} \\
-\textbf{Theorem~\ref{thm:B}}, part 2 & \code{Universal/\allowbreak Bend.lean}: \code{pieces\_independent}, \code{twelve\_rules} & \code{lake build} \\
+\textbf{Theorem~\ref{thm:B}}, both parts & \code{Universal/\allowbreak Bend.lean} and \code{Universal/\allowbreak Signals.lean} & \code{lake build Universal.Signals} \\
 Proposition~\ref{prop:2}, with and without a shift & \code{Universal/\allowbreak Freezing.lean}: \code{proposition\_2}, \code{proposition\_2\_\allowbreak definition\_1} & \code{lake build} \\
 the signal that ends at a missing cell (Section~\ref{sec:8}) & \code{Universal/\allowbreak Absorber.lean} & \code{lake build} \\
 \textbf{Theorem~\ref{thm:D}}, for all 25 rules and their exchanges & \code{TheoremD.lean}: \code{theorem\_D}; with the numbers of the table in Section~\ref{sec:9}: \code{table\_D} & \code{lake build TheoremD} (about 12 minutes, 6 GB) \\

@@ -120,21 +120,40 @@ theorem two_phase_rules : ∀ n, n < 4096 → (CarriesTwoPhase (Rule.ofNat n) �
     split64 (by decide +kernel)
   intro n hn; rw [carriesTwoPhase_iff]; exact h n hn
 
+/-- The five entries shared by all signal rules with B2a on. -/
+theorem signal_conditions {r : Rule}
+    (h : CarriesBanks r ∨ CarriesTwoPhase r ∨ ∃ w, 4 ≤ w ∧ CarriesWide w r)
+    (b2a : r.born 2 = true) : Corner r ∧ r.born 0 = false ∧ r.born 1 = false := by
+  rcases h with h | h | ⟨w, hw, h⟩
+  · obtain ⟨a,b,c,_,_,d,_⟩ := (carriesBanks_iff _).1 h
+    exact ⟨⟨b2a,c,d⟩,a,b⟩
+  · obtain ⟨a,b,c,_,_,d,_⟩ := (carriesTwoPhase_iff _).1 h
+    exact ⟨⟨b2a,c,d⟩,a,b⟩
+  · obtain ⟨a,b,c,_,_,d,_⟩ := (carriesWide_iff w hw _).1 h
+    exact ⟨⟨b2a,c,d⟩,a,b⟩
+
 /-- **Theorem B, part 1.** Take a rule that carries one of the two signals on a wire three cells wide, or Banks' signal on a wider wire.
 If it has birth in case 2a, it has only straight, endless wires. By the lemmas above these are twelve rules; `twelve_rules` lists them. -/
 theorem theorem_B (n : Nat) (h : CarriesBanks (Rule.ofNat n) ∨ CarriesTwoPhase (Rule.ofNat n) ∨ ∃ w, 4 ≤ w ∧ CarriesWide w (Rule.ofNat n))
     (b2a : (Rule.ofNat n).born 2 = true) (c : Config Bool) (still : (Rule.ofNat n).ca.step c = c) (x y : Int)
     (h00 : Solid c x y) (h10 : Solid c (x + 1) y) (h01 : Solid c x (y + 1)) (h11 : Solid c (x + 1) (y + 1)) :
     (∀ a b, Piece c x y a b → ∀ i, Piece c x y i b) ∨ (∀ a b, Piece c x y a b → ∀ j, Piece c x y a j) := by
-  have e : (Rule.ofNat n).born 4 = true ∧ (Rule.ofNat n).surv 2 = false := by
-    rcases h with h | h | ⟨w, hw, h⟩
-    · obtain ⟨_, _, a, _, _, b, _⟩ := (carriesBanks_iff _).1 h; exact ⟨a, b⟩
-    · obtain ⟨_, _, a, _, _, b, _⟩ := (carriesTwoPhase_iff _).1 h; exact ⟨a, b⟩
-    · obtain ⟨_, _, a, _, _, b, _⟩ := (carriesWide_iff w hw _).1 h; exact ⟨a, b⟩
-  exact wires_are_straight ⟨b2a, e.1, e.2⟩ still x y h00 h10 h01 h11
+  exact wires_are_straight (signal_conditions h b2a).1 still x y h00 h10 h01 h11
+
+/-- **Theorem B, part 2.** Agreement on any piece persists, even for a piece
+containing no 2 × 2 square. -/
+theorem theorem_B_independent {r : Rule}
+    (h : CarriesBanks r ∨ CarriesTwoPhase r ∨ ∃ w, 4 ≤ w ∧ CarriesWide w r)
+    (b2a : r.born 2 = true) {c d d' : Config Bool} (still : r.ca.step c = c)
+    (hd : ∀ a b, d a b = true → Solid c a b) (hd' : ∀ a b, d' a b = true → Solid c a b)
+    (x y : Int) (agree : ∀ a b, Piece c x y a b → d a b = d' a b) :
+    ∀ n a b, Piece c x y a b → iter r.ca.step n d a b = iter r.ca.step n d' a b := by
+  obtain ⟨corner,b0,b1⟩ := signal_conditions h b2a
+  exact pieces_independent corner b0 b1 still hd hd' x y agree
 
 #print axioms banks_signal_rules
 #print axioms wide_signal_rules
 #print axioms two_phase_rules
 #print axioms theorem_B
+#print axioms theorem_B_independent
 end CA

@@ -15,10 +15,12 @@ This repository contains the paper, its proofs in Lean 4, and the patterns it us
 | **Theorem A**: ten rules, and their exchanges of live and dead, are intrinsically universal | `CA.theorem_A` | [`lean/TheoremA.lean`](lean/TheoremA.lean) |
 | **Lemmas 1 and 2**: which rules carry the two signals | `CA.banks_signal_rules`, `CA.wide_signal_rules`, `CA.two_phase_rules` | [`lean/Universal/Signals.lean`](lean/Universal/Signals.lean) |
 | **Theorem B**, part 1: in the twelve rules that carry one of them and have B2a on, wires cannot bend | `CA.theorem_B` | [`lean/Universal/Signals.lean`](lean/Universal/Signals.lean) |
-| **Theorem B**, part 2: separate pieces do not influence one another | `CA.pieces_independent`, `CA.twelve_rules` | [`lean/Universal/Bend.lean`](lean/Universal/Bend.lean) |
+| **Theorem B**, part 2: separate pieces do not influence one another | `CA.theorem_B_independent` | [`lean/Universal/Signals.lean`](lean/Universal/Signals.lean) |
 | **Proposition 2**: four of the rules of Theorem D, and their exchanges, are not intrinsically universal, even with rectangular blocks and a shift | `CA.proposition_2`, `CA.proposition_2_definition_1` | [`lean/Universal/Freezing.lean`](lean/Universal/Freezing.lean) |
 | **Theorem C**: the street automaton U is intrinsically universal | `CA.planar_universal` | [`lean/Universal/Crossing.lean`](lean/Universal/Crossing.lean) |
 | **Theorem D**: 25 further rules, and their exchanges, run Rule 110 forever | `CA.theorem_D`; with the numbers of the table in Section 9: `CA.table_D` | [`lean/TheoremD.lean`](lean/TheoremD.lean) |
+
+The two parts of Theorem B share the [local observation in Bend.lean](lean/Universal/Bend.lean). `CA.Piece.rectangle` gives the geometry of each connected component. `CA.stays_inside` proves that no live cell can appear outside their union.
 
 That Rule 110 is computationally universal is Cook's theorem. It is quoted, not proved here.
 
