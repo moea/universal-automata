@@ -1,0 +1,136 @@
+# Three cells detect halting in Rule 54 and 94 planar rules
+
+[Complete.lean](Complete.lean) proves that a finite-state binary Turing machine halts exactly when three specified cells are simultaneously dead somewhere on a fixed spacetime grid in elementary Rule 54. The same grid and pattern work for every machine and input. We transfer this test to **94 distinct planar exchange classes**. The last twelve use two columns per bit and two ticks per generation.
+
+Together with the 35 classes of Theorems A and D, the lower bound for weak computational universality under Definition 2 is **129 of 2,080 exchange classes**. Counting live/dead exchanges gives **256 of 4,096 numbered rules**, one sixteenth of the catalogue. Rules 931 and 3164 are their own exchanges. [Pairs.lean](Pairs.lean) checks both counts. The arguments for the first 35 are those of Theorems A and D and their corollaries in the paper. Section 10 gives the proofs of Theorems E and F. The command below builds them separately from the main Lake project.
+
+| Where the lower bound comes from | Added classes | Cumulative total |
+|---|---:|---:|
+| Paper, Theorem A — intrinsic universality | 10 | 10 |
+| Paper, Theorem D — single-use Rule 110 circuits | 25 | 35 |
+| Rule 54 in finite strips with a dead exterior | 9 | 44 |
+| Rule 54 in constant columns | 64 | 108 |
+| Rule 54 in other static periodic columns | 4 | 112 |
+| Rule 54 in periodic columns with two alternating phases | 5 | 117 |
+| Rule 54 using two columns and two ticks | 12 | 129 |
+
+**Rule 110 status.** Theorem D still supplies all 25 classes counted via explicit Rule 110 circuits. The 94 additional classes come entirely from Rule 54. None overlaps the [15 candidates with single-use parts](../../data/README.md) or the separate report for rule 81, even after exchanging live and dead. Those cases remain outside this count.
+
+These are lower bounds. In particular the paper’s argument excluding strong universality uses rule entries that vary across the new classes. The twelve two-column classes are all outside the original 128-rule search.
+
+The default build checks the 28,314 collision fixtures with [kernel proof terms](kernel/README.md). The axiom audit covers the upstream universality theorems, the fixed-grid detector and the planar transfers. Only `propext`, `Classical.choice` and `Quot.sound` occur.
+
+## Main theorems
+
+| Name in `Detector` | Conclusion |
+|---|---|
+| `rule54_fixed_grid` | Fixed-pattern halting on the original Rule 54 input row. |
+| `nine_fixed_grid` | The same halting equivalence for every strip. |
+| `nine_weak` | Both the periodic starting geometry and the fixed-grid test for each of the nine rules. |
+| `exchanged` | The corresponding result with a live exterior and three live target cells. |
+| `grid_affine` | The horizontal grid stride has the magnitude of the left background period. |
+| `Periodic.additional` | Periodic starts and the halting equivalence for the 73 additional one-column rules. |
+| `Pairs.orbit` | Every source row and generation is reproduced at double the width and time. |
+| `Pairs.additional` | Periodic starts and the halting equivalence for the twelve two-column rules. |
+| `Pairs.total` | The combined list has 129 entries with distinct exchange representatives. |
+| `Pairs.numbered` | The list and its exchanges contain 256 distinct rule numbers. |
+
+Andrej Vukovic’s manuscript is [*Weak Turing universality of elementary cellular automaton Rule 54*](https://github.com/SpectralOP/rule54/blob/2be37e794e10230edf76c3546af7b595976b7c4c/Rule_54_Weak_Universality_Paper.pdf). The construction uses [the Rule 54 formalisation at revision 2be37e7](https://github.com/SpectralOP/rule54/tree/2be37e794e10230edf76c3546af7b595976b7c4c). Its [readout discussion](https://github.com/SpectralOP/rule54/blob/2be37e794e10230edf76c3546af7b595976b7c4c/manuscript/readout.tex) explains the difficulty of identifying a halt without reconstructing the synchronization schedule. The new proof uses a packet in flight as the signal. It excludes false detections throughout the orbit, including during collisions. [Geometry.md](Geometry.md) explains the argument.
+
+## Pattern and grid
+
+Let P be the station spacing in four-cell digits, C the number of stations in the fixed program, and D the number of stations before phase 98. All phases are numbered from zero. For every integer z and every natural t, put
+
+    P = 16,777,216       C = 56,897,671       D = 20,829,431
+    a = 4 P (−D − z C) + 3
+
+At time 4t inspect row zero at columns **a**, **a + 33,554,430** and **a + 33,594,414**. All three cells must be dead simultaneously. The theorem uses the exact symbolic lengths C and D. The displayed integers come from evaluating the verified station counter and agree with the independent [phase.py](phase.py) calculation. The numerical printout is not a proof premise.
+
+For the nine finite strips use a dead exterior and the following column codes, in order of increasing row index from zero.
+
+| Rules | Source 0 | Source 1 |
+|---|---|---|
+| 2708, 2716, 2740, 2748, 2772, 2780, 2804, 2812 | 010 | 111 |
+| 3164 | 0111 | 1011 |
+
+The input program computes a finite queue from the source transition table and input tape. The starting plane consists of two periodic half-strips, a finite intervening rectangle and a constant exterior. The code overwrites the same rows at each generation. The simulated machine still consumes fresh stations along the strip. The result concerns weak computational universality. Intrinsic universality remains open for these rules.
+
+### Vertically periodic columns
+
+For the 64 constant-column rules, copy every bit down its column. The vertical neighbours agree with the centre. A dead centre sees only B0, B1 and B2o, which must be 0, 1 and 1. A live centre sees only S2o, S3 and S4, which must be 1, 0 and 0. These are exactly the six constraints needed to compute `middle XOR (left OR right)`. The remaining six entries are free. The rule numbers satisfy `(n & 3595) == 522`.
+
+The other nine codes below repeat vertically. Each pair gives the column for 0 followed by the column for 1, starting at row zero. The left column of the table identifies the planar rules. For alternating codes the even phase is used for initialization and sampling.
+
+| Rules | Even phase | Odd phase |
+|---|---|---|
+| 2709, 2741, 2773, 2805 | 010010 / 111010 | 010010 / 111010 |
+| 157, 189, 221, 253 | 0100 / 1110 | 0001 / 1011 |
+| 931 | 011100 / 101100 | 100011 / 010011 |
+
+### Two columns and two ticks
+
+Each entry below gives the left and right columns of one block in increasing row order. Repeat the displayed rows vertically. The same code is restored after every two ticks.
+
+| Rules | Source 0 | Source 1 |
+|---|---|---|
+| 398, 430, 462, 494 | 101010 / 101010 | 001000 / 001000 |
+| 898, 914, 930, 946 | 11101 / 00000 | 00101 / 00000 |
+| 902, 934, 966, 998 | 111111 / 000000 | 000011 / 000000 |
+
+The left column at row zero is the complement of the source bit. At time **8t**, test for three **live** cells at twice the three horizontal coordinates above. In both periodic constructions the two tails give periodic half-planes. The finite middle word gives a finite number of vertically periodic, unbounded rectangles. These satisfy the starting condition of Definition 2.
+
+## Reproduce from the repository root
+
+Install the two toolchains in elan if needed. The default check requires Python 3, elan and Lake. Allow a few gigabytes of temporary disk space. The check was run on Apple silicon with macOS. Use `--jobs 1` to limit peak memory.
+
+```sh
+elan toolchain install leanprover/lean4:v4.23.0
+elan toolchain install leanprover/lean4:v4.37.1
+python3 lean/Rule54/check.py --jobs 2
+```
+
+[check.py](check.py) pins the Git commit `2be37e794e10230edf76c3546af7b595976b7c4c` in `REV`. It downloads the GitHub source tarball for that exact commit. A second pin, `DIGEST`, is the SHA-256 of the sorted relative filenames and file contents, each followed by a zero byte. Repacking the tarball does not change this digest. Upstream branch changes have no effect. Updating the dependency requires reviewing the new revision, updating both pins and rerunning the full check.
+
+To run offline, pass a local copy of that tarball or the upstream `lean/` directory as the positional argument. The checker verifies the digest of the 104 selected source, build, script and witness files before running any upstream code. It builds 92 upstream modules from source in a temporary directory, generates and checks 56 batches of proofs, checks the upstream theorem declarations and compiles our detector and embeddings. The witness database supplies hints for proof construction. The checker does not regenerate it.
+
+The main Lake project uses Lean 4.37.1. The checker first verifies the finite strip embedding against the paper's own project in that environment. For the combined result it uses the upstream project’s Lean 4.23.0. It copies the paper's Rules and Bend files unchanged and uses the beginning of Basic through the definition of intrinsic universality. This omits an unrelated composition proof using a division lemma unavailable in 4.23. The definitions of an automaton, a configuration, iteration and the planar rules are the same in both builds.
+
+### Repository footprint
+
+No upstream source, witness file or generated proof batch needs to be committed here. The 25 local Lean files occupy about 117 KB. The pinned input includes two witness files in `BulkData/` totalling 36,773,144 bytes. The generated jump proof modules occupy about 1.2 GiB during the run. The temporary directory is discarded at the end.
+
+### Trust boundary
+
+The default build substitutes a kernel-checked proof of `Manifest.TransportValid ∧ Manifest.WritersValid` at the original `Rule54Native` import. It retains the name `NativeReplay.all_collisions` for source compatibility. The native plugin and the two upstream `native_decide` proofs are excluded. [Audit.lean](kernel/Audit.lean) traverses the dependencies of the final theorems and rejects every axiom outside the standard three. See [kernel/README.md](kernel/README.md) for the construction and audit scope.
+
+For comparison, `python3 lean/Rule54/check.py --native` selects the original [upstream verifier](https://github.com/SpectralOP/rule54/blob/2be37e794e10230edf76c3546af7b595976b7c4c/lean/Rule54Native.lean). This path requires a working Lean native compiler and its final results also depend on `Lean.ofReduceBool` and `Lean.trustCompiler`.
+
+## Proof map
+
+| File | Role |
+|---|---|
+| [Strip54](Strip54.lean) | Exact orbit embedding at every time, readout, exchanges and count of distinct classes. |
+| [TagDetector](TagDetector.lean) | Distinguish a selected coloured halt marker from one discarded as a second letter. |
+| [QueueDetector](QueueDetector.lean) | Cover every bit deletion, including padding and discarded frames. |
+| [Halting](Halting.lean) | Equivalence of source halting and reading a one at phase 98. |
+| [Probe](Probe.lean) | Exclude collision interiors and other packets. Identify the exact alignment of a maximal train. |
+| [Orbit](Orbit.lean) | Recover the active station and program phase from the probes. |
+| [Program](Program.lean) | Construct and count stations and prove the cursor arithmetic. |
+| [Result](Result.lean) | Convert grouped coordinates to elementary bits and transfer the result to planar strips. |
+| [Transit](Transit.lean) | Describe every tick of travel between arbitrary successive stations. |
+| [RouteAudit](RouteAudit.lean) | Combine complete flight intervals with collision intervals along a route. |
+| [Amplitudes](Amplitudes.lean) | Bound the incoming packet at every event after the first subtraction. |
+| [ReadPhase](ReadPhase.lean) | Identify the station program with the upstream one and classify the remaining flights. |
+| [Physical](Physical.lean) | Prove both geometric obligations by induction over all pop prefixes, including startup. |
+| [Complete](Complete.lean) | Close the proof with the collision certificate and prove periodic starts and the affine grid. |
+| [Periodic](Periodic.lean) | One-column codes with vertical periods and optional alternating phases. |
+| [Pairs](Pairs.lean) | Two-tick block dynamics, scaled readout and combined count. |
+| [Counts](Counts.lean) | Outer-totalistic, totalistic and blinking classes. The rule tables for 3312 and 990 and the comparison with Banks. |
+
+## Discovery checks
+
+Run `python3 lean/Rule54/search.py` for the finite graph search and `python3 lean/Rule54/phase.py` for the numerical checks. Neither script is used to prove the Lean results.
+
+The search takes the 128 rules with B0, B1 and S2a off and B2a and B3 on. Each vertex stores two successive rows of the two column codes and one bit indicating whether the columns have differed. Each edge checks all eight source triples in the middle row. A path from two exterior rows back to two exterior rows with distinct codes gives exactly an embedding of the chosen form. At most 32 vertices suffice for arbitrary finite heights. The negative results apply only to this single-column, synchronous, dead-exterior encoding of Rule 54.
+
+[BlockSearch.md](BlockSearch.md) gives the bounds, algorithms and reproduction commands for the elementary and planar experiments. The search programs are independent of the Lean proof. Lean verifies the positive constructions and their distinctness. The negative search results are computational.

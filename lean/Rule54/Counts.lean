@@ -1,0 +1,36 @@
+import Pairs
+
+/-! The rule comparisons in Sections 1 and 2. The bits are in the order
+0, 1, 2 adjacent, 2 opposite, 3, 4 for births and then survivals. -/
+namespace Detector.Counts
+open CA Detector.Pairs
+
+def outerTotalistic (n : Nat) : Bool :=
+  (n.testBit 2 == n.testBit 3) && (n.testBit 8 == n.testBit 9)
+
+/-- For totals 1 to 4, moving a live neighbour to the centre changes nothing. -/
+def totalistic (n : Nat) : Bool :=
+  outerTotalistic n && (n.testBit 1 == n.testBit 6) && (n.testBit 2 == n.testBit 7) &&
+    (n.testBit 4 == n.testBit 8) && (n.testBit 5 == n.testBit 10)
+
+def blinking (n : Nat) : Bool := n.testBit 0 && !(n.testBit 11)
+
+set_option maxRecDepth 100000
+set_option maxHeartbeats 0
+
+theorem catalogue :
+    (allRules.filter outerTotalistic).length = 36 ∧
+    ((allRules.drop 35).filter outerTotalistic).length = 26 ∧
+    allRules.filter totalistic = [990] ∧ exchangeNumber 990 = 2115 ∧
+    allRules.filter blinking = [157,189,221,253,931] := by decide +kernel
+
+/-- On all 32 inputs, the counting descriptions are exact. The last
+conjunct isolates the one entry which distinguishes Banks from 3312. -/
+theorem comparison : ∀ m u r d l : Bool,
+    let n := u.toNat + r.toNat + d.toNat + l.toNat
+    (Rule.ofNat 3312).next m u r d l = (if n = 2 then false else if n ≥ 3 then true else m) ∧
+    (Rule.ofNat 990).next m u r d l = decide (1 ≤ n + m.toNat ∧ n + m.toNat ≤ 3) ∧
+    ((Rule.ofNat 3824).next m u r d l != (Rule.ofNat 3312).next m u r d l) =
+      (m && decide (n = 2) && (u == d)) := by decide +kernel
+
+end Detector.Counts

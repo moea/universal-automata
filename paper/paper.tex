@@ -1,4 +1,4 @@
-% Thirty-Five Universal Cellular Automata with Two States and Four Neighbours
+% Enumerating Universal Cellular Automata with Two States and Four Neighbours
 % Build:  make, or latexmk -pdf paper.tex    (pdfLaTeX; the figures are figures/*.pdf)
 \documentclass[11pt,a4paper]{amsart}
 \usepackage{needspace}
@@ -10,7 +10,7 @@
 \usepackage[font=small,labelfont=bf,margin=1em]{caption}
 \usepackage[colorlinks,allcolors=blue!45!black]{hyperref}
 
-\hypersetup{pdftitle={Thirty-Five Universal Cellular Automata with Two States and Four Neighbours},pdfauthor={Moe Aboulkheir}}
+\hypersetup{pdftitle={Enumerating Universal Cellular Automata with Two States and Four Neighbours},pdfauthor={Moe Aboulkheir}}
 
 % Lemmas, definitions and propositions are numbered separately; theorems carry letters.
 \theoremstyle{plain}
@@ -40,20 +40,18 @@
 \raggedbottom
 \begin{document}
 
-\title[Thirty-Five Universal Cellular Automata]{Thirty-Five Universal Cellular Automata\\ with Two States and Four Neighbours}
+\title[Enumerating Universal Cellular Automata]{Enumerating Universal Cellular Automata\\ with Two States and Four Neighbours}
 \author{Moe Aboulkheir}
 \email{moe.aboulkheir@gmail.com}
 \date{Draft, 27 December 2026}
 \thanks{\copyright\ 2026 Moe Aboulkheir. This paper is licensed under \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}; the proofs and data that come with it are in the public domain (\href{https://creativecommons.org/publicdomain/zero/1.0/}{CC0 1.0}).}
 
 \begin{abstract}
-In 1970 Banks showed that a two-dimensional cellular automaton can compute anything although its cells have only two states, look only at their four nearest neighbours, and treat all directions alike. There are 4,096 rules of this kind, or 2,080 if we do not distinguish a rule from its negative. We show that at least 35 of these 2,080 can compute anything, in one of two senses.
+Each cell of a square grid is dead or live and has four neighbours. Count its four nearest live neighbours. With three or four it becomes live. With two it becomes dead. With fewer it stays as it is. We prove that this rule can simulate every cellular automaton of the plane. It simplifies Banks' universal rule of 1970 by dispensing with the distinction between two neighbours at right angles and two opposite one another.
 
-\emph{Ten rules are intrinsically universal}: they can simulate every cellular automaton of the plane, cell by cell and step by step. One is Banks' rule; to our knowledge the result is new for the other nine, though three of them work with the same patterns as Banks' rule. Eight of the ten form a family. In its simplest member a dead cell is born exactly if three of its neighbours are live, and a live cell dies exactly if it has no live neighbour, or just two and these at right angles. The others arise from it by switching on any of three further entries of the rule table. The last two rules arise from two members of the family by switching one entry off: in them a live cell dies whenever it has exactly two live neighbours, and the wires have to be one cell wider. One of these two only counts live neighbours, wherever they are. The proof goes through a small automaton $U$ made of tiles and one-way streets: each of the ten rules simulates $U$, and $U$ simulates everything.
+Exchanging live and dead groups the 4,096 two-state isotropic rules on this neighbourhood into 2,080 classes. We prove that at least \textbf{129} classes are computationally universal. Ten are intrinsically universal, including Banks' rule and the counting rule above. Twenty-five further rules run Rule~110 by a common circuit whose wires are used once. Ninety-four more run Rule~54. One of these needs only the total in the five cells, centre included. The next state is live for totals 1, 2 and 3.
 
-\emph{Twenty-five further rules are computationally universal} in the weaker, classical sense: each can run Rule~110, by one shared circuit whose wires are used only once. Two of them had been classified as Turing universal before.
-
-That the ten rules are intrinsically universal, and that the twenty-five run Rule~110 forever, is proved completely in the proof assistant Lean 4. That the twenty-five are therefore universal rests on Cook's theorem about Rule~110, which we quote, and on a short written argument.
+For Rule~54 we show how to detect halting by three dead cells on a fixed grid of places and times. The original simulation uses an observer that computes when to look. Lean~4 checks the intrinsic simulations, the Rule~110 circuits, the Rule~54 halting test and its transfer to the plane. The deduction of universality from Rule~110 uses Cook's theorem. Counting exchanges, our lower bound is 256 of 4,096 rules, one sixteenth.
 \end{abstract}
 
 \maketitle
@@ -61,7 +59,9 @@ That the ten rules are intrinsically universal, and that the twenty-five run Rul
 
 \section{Introduction}\label{sec:1}
 
-How simple can a universe be and still contain computers? For cellular automata, von Neumann answered with 29 states per cell and four neighbours~\cite{vonneumann}, Codd with 8 states~\cite{codd}, and Banks with only 2~\cite{banks70,banksthesis}. In Banks' two-state rule only two things ever change: a live cell at a corner dies, and a dead cell with three or four live neighbours is born.
+How simple can a universe be and still contain computers? For cellular automata, von Neumann answered with 29 states per cell and four neighbours~\cite{vonneumann}, Codd with 8 states~\cite{codd}, and Banks with only 2~\cite{banks70,banksthesis}. In Banks' rule a dead cell is born with three or four live neighbours. A live cell dies if it has just two live neighbours and they are at right angles.
+
+\runin{Does the angle matter?}Suppose a live cell dies with two live neighbours however they are placed. This changes just one entry of Banks' rule table. The resulting rule, 3312 in our numbering, is simpler in a precise sense. Once the centre is known, permuting its four neighbours in \emph{any} way preserves the answer. Banks' rule distinguishes a corner from a straight line. Both rules are intrinsically universal. The change does have a cost in our construction. Banks' signal needs a wire four cells wide in place of three (Section~\ref{sec:4}).
 
 Banks' thesis contains suggestions for further study. The first~\cite[p.~47]{banksthesis}:
 
@@ -69,9 +69,15 @@ Banks' thesis contains suggestions for further study. The first~\cite[p.~47]{ban
 
 One other has been found. If the present automaton is embedded in a region of cells in state zero which is in turn embedded in an infinite region of state 1 cells, then the same machine can be considered since state 1 matches the quiescent rule form. Notice that this is \emph{not} just swapping the names of the states.\end{quote}
 
-By ``transition rules'' Banks means the twelve entries of a rule table (Section~\ref{sec:2.2}). The thesis fixes one of them: a dead cell with four dead neighbours stays dead. That leaves 2,048 rules. We let this entry be chosen freely too, which gives 4,096, but all 35 rules we exhibit meet that condition. He gives no second rule table, and it is not clear whether the ``other'' is a different rule or the same rule on a different background (Section~\ref{sec:11}). This paper takes up his question. The family is small enough to list completely (Section~\ref{sec:2}), and the meaning of ``universal'' can now be made precise (Section~\ref{sec:2.5}).
+Banks fixes one of the twelve entries in the rule table (Section~\ref{sec:2.2}) by requiring a dead cell with four dead neighbours to stay dead. This leaves 2,048 of the 4,096 rules. Of our 129 classes, 124 have a representative meeting his requirement. In the other five, the two uniform planes alternate. Section~\ref{sec:11} discusses his ``other'' automaton.
 
-\runin{Two strengths of universality.}A rule can be universal because it can carry out any calculation somewhere in the plane, or because it can reproduce the behaviour of any other cellular automaton everywhere at once. The second is stronger. In our constructions the difference shows in the wires. If a wire can carry signal after signal forever, blocks of circuitry can act as the cells of another automaton. If a wire is spoilt by its first signal, a calculation can still run, but it has to move on into fresh circuitry at every step. Goles, Montealegre, Perrot and Theyssier~\cite{signed} made this contrast precise; Section~\ref{sec:11} compares their results with ours. We prove the stronger property for ten rules (Sections~\ref{sec:4} to \ref{sec:7}) and the weaker one for twenty-five others (Section~\ref{sec:9}).
+\runin{Three ways to compute.}A rule may be universal because it can carry out any calculation somewhere in the plane, or because it can reproduce the behaviour of any cellular automaton everywhere at once. With infinite starting patterns allowed, the second property is strictly stronger. We use three constructions.
+\begin{enumerate}
+\item In ten rules, reusable circuits act as the cells of another automaton. They give the stronger property, \emph{intrinsic universality}.
+\item In twenty-five other rules, a signal spoils a wire for further use. Each generation of Rule~110 runs in a fresh row of circuits (Section~\ref{sec:9}).
+\item In ninety-four more rules, we write a bit as a column, or two columns, and update it in place. This gives a different one-dimensional automaton, Rule~54 (Section~\ref{sec:54}).
+\end{enumerate}
+The third construction has a particularly simple example. Count the live cells in the cross of five, \emph{including the centre}. Make the centre live exactly for counts 1, 2 or 3. If every column is constant, three cells of the cross carry the middle bit $m$ and the other two carry its left and right neighbours $l,r$. The total $3m+l+r$ lies between 1 and 3 exactly when $m\oplus(l\lor r)=1$. This is Rule~54. It gives computational universality for this rule, number~990. We do not know whether rule~990 is intrinsically universal.
 
 \runin{Approach to the stronger result.}Banks' own argument, and the usual ones after it, build circuits of wires and gates and then explain how circuits can be laid out so that all signals arrive in time. Such layouts are awkward to check by machine. We put an automaton in between, called \textbf{$U$}, and do the layout only once, in $U$, with explicit lengths. Its cells are tiles on a grid of one-way streets, and in every step each tile takes two bits in and sends two bits on.
 
@@ -82,7 +88,7 @@ The proof has two halves:
 \item \emph{$U$ simulates every cellular automaton} (Section~\ref{sec:6}). This has to be done only once, for all ten rules together.
 \end{enumerate}
 
-Simulations can be composed, so the two halves give the theorem. Lean checks both, and also the weaker result (Section~\ref{sec:10}). Section~\ref{sec:11} says why we do not go through Conway's Game of Life instead.
+Simulations can be composed, so the two halves give the theorem. Lean checks both. Section~\ref{sec:10} describes what was checked for all three constructions. Section~\ref{sec:11} says why we do not go through Conway's Game of Life instead.
 
 The second half can be used again. It turns $U$ into a test for universality: whoever finds the two small patterns, in four orientations, for another of the 4,096 rules has only to check 128 finite runs, and that the eight pictures in each orientation are different, to know that this rule is intrinsically universal.
 
@@ -96,18 +102,12 @@ The rules we classify have $S=\{0,1\}$; $U$ and the automata that are simulated 
 
 \subsection{The neighbourhood and its twelve cases}\label{sec:2.2}
 
-The \emph{von Neumann neighbourhood} of a cell is the cell itself and the four cells that share an edge with it: up, right, down and left. Diagonal cells are not included. (Banks counts the cell itself and says ``five-neighbor''.)
-
-The four neighbours can be live or dead in $2^{4} = 16$ ways. A rule is \emph{isotropic} if rotating or reflecting the four neighbours never changes the outcome. Under these symmetries the sixteen arrangements fall into six classes, named after the number of live neighbours: \textbf{0}, \textbf{1}, \textbf{2a}, \textbf{2o}, \textbf{3} and \textbf{4}. They contain 1, 4, 4, 2, 4 and 1 arrangements.
-
-Two is the only number of live neighbours that gives two classes. The two can be \emph{adjacent}, at right angles, for example up and right (2a), or \emph{opposite}, in line, for example up and down (2o), and no rotation or reflection turns one into the other.
-
-We say that a cell is \emph{in class 2a} if exactly two of its neighbours are live and these are adjacent, and similarly for the other classes. The class describes the neighbours only; the cell itself may be live or dead. The class and the cell's own state together give twelve cases, and a rule is a free choice of outcome in each:
+The \emph{von Neumann neighbourhood} consists of a cell and its four edge neighbours, hence Banks' ``five-neighbor''. A rule is \emph{isotropic} if rotations and reflections of the neighbours leave the outcome unchanged. We classify the neighbours by how many are live. Only a pair admits two arrangements up to symmetry, \emph{adjacent} (2a) and \emph{opposite} (2o). The six classes in Figure~\ref{fig:1} thus account for $1+4+4+2+4+1=16$ arrangements.
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{figures/fig-neighbourhoods.pdf}
-\caption{The twelve cases, with one arrangement drawn for each class. Top row: the centre cell is dead, does it become live? Bottom row: the centre is live, does it stay live? The bit numbers are used in Section~\ref{sec:2.3}.}\label{fig:1}
+\caption{The twelve cases and their weights. Dark cells are live. The orange outline marks the centre. Each weight counts towards the rule number if the centre is live at the next step.}\label{fig:1}
 \end{figure}
 
 \begin{proposition}\label{prop:1}
@@ -115,44 +115,28 @@ There are $2^{12} = 4{,}096$ two-state isotropic rules with the von Neumann neig
 \end{proposition}
 
 \begin{proof}
-An isotropic rule is constant on each of the twelve cases above, and any assignment of outcomes to them is isotropic.
+Each of the six classes in Figure~\ref{fig:1} admits either state of the centre. An isotropic rule chooses one outcome independently for each of these twelve cases~\cite[p.~928]{nks}.
 \end{proof}
 
-The twelve cases and this count are in Wolfram's book~\cite[p.~928]{nks}.
-
-If the outcome depends only on the \emph{number} of live neighbours and the cell's own state, the rule is called \emph{outer-totalistic}. These are the $2^{10} = 1{,}024$ rules that treat 2a and 2o alike. Nine of the rules in Theorem~\ref{thm:D} below are of this kind (Section~\ref{sec:3.2}), and one of the ten in Theorem~\ref{thm:A}: rule~3312, in which a dead cell is born with three or four live neighbours, and a live cell survives unless it has exactly two. In the other nine the arrangement matters. The exchange of a rule (Section~\ref{sec:2.4}) is of this kind exactly if the rule is, because exchanging live and dead does not turn 2a into 2o or the reverse.
+The $2^{10}=1{,}024$ \emph{outer-totalistic} rules treat 2a and 2o alike for each state of the centre. Exchanging live and dead preserves this property. There are 36 such rules up to exchange in our list, one in Theorem~\ref{thm:A}, nine in Theorem~\ref{thm:D} and twenty-six in Theorem~\ref{thm:F}. A \emph{totalistic} rule goes further, treating the centre exactly like a neighbour. There are $2^6=64$ such rules, one choice for each total from 0 to 5. Just one class in our list is totalistic, rule~990 and its exchange~2115.
 
 \subsection{Names and numbers of rules}\label{sec:2.3}
 
-\runin{Names.}We write \textbf{B} followed by the classes in which a dead cell is \emph{born}, then \textbf{S} followed by those in which a live cell \emph{survives}. Banks' rule is \textbf{B34/S012o34}: a dead cell is born with three or four live neighbours, and a live cell survives except with exactly two live neighbours at right angles.
+An entry is \emph{on} if the centre will be live at the next step. A rule's \emph{name} lists the birth classes after \textbf{B} and the survival classes after \textbf{S}. Its \emph{number} is the sum of their weights in Figure~\ref{fig:1}. Births occupy bits 0 to 5 and survivals bits 6 to 11, in column order.
 
-We also use the letters for single entries: \emph{B3 is on} means that a dead cell with three live neighbours is born, \emph{S2a is off} means that a live cell in class 2a dies, that is, one with exactly two live neighbours that are adjacent.
+In Banks' rule birth requires three or four live neighbours. A live cell survives unless it has exactly two live neighbours and they are adjacent. Thus B3 is on and S2a is off. The full name and number are
+\[
+\textbf{B34/S012o34}\qquad 16+32+64+128+512+1024+2048=\mathbf{3824}.
+\]
 
-\runin{Numbers.}Number the classes 0, 1, 2a, 2o, 3, 4 as $k = 0$, 1, 2, 3, 4, 5. The \emph{number} of a rule is
+As in Wolfram's numbering of one-dimensional rules~\cite{wolfram83}, the rule table itself is a binary number. For our neighbourhood Wolfram~\cite[p.~928]{nks} orders the cases differently, giving 3506 for Banks' rule. Wuensche and Gómez Soto~\cite{isorule} also use a different order. The outer-totalistic notation of Golly~\cite{golly} and Packard and Wolfram~\cite{packard} cannot distinguish 2a from 2o.
 
-\[\sum_{\text{classes $k$ in \textbf{B}}} 2^{k}\;+\;\sum_{\text{classes $k$ in \textbf{S}}} 2^{6+k}.\]
-
-\begin{center}\normalfont
-\begin{tabular}{@{}lrrrrrr@{}}
-\toprule
-class & 0 & 1 & 2a & 2o & 3 & 4 \\\midrule
-birth adds & 1 & 2 & 4 & 8 & 16 & 32 \\
-survival adds & 64 & 128 & 256 & 512 & 1024 & 2048 \\
-\bottomrule
-\end{tabular}
-\end{center}
-
-\emph{Example.} B34/S012o34 has number $16 + 32 + 64 + 128 + 512 + 1024 + 2048$ = \textbf{3824}.
-
-This is the rule table itself, read as a binary number, as in Wolfram's numbering of one-dimensional rules~\cite{wolfram83}. So every number from 0 to 4095 is exactly one rule. Wolfram also numbers these rules from 0 to 4095~\cite[p.~928]{nks}, but he takes the twelve cases in a different order, so most numbers do not agree: Banks' rule is 3824 here and 3506 there. Wuensche and Gómez Soto~\cite{isorule} index isotropic automata in the same spirit, with one output per symmetry class, but in a different order, so their numbers need not agree with ours. The common notations for outer-totalistic rules, used by the program Golly~\cite{golly} and by Packard and Wolfram~\cite{packard}, cannot separate 2a from 2o. The number is only a label; whenever the behaviour matters we give the name too.
-
+\needspace{9\baselineskip}
 \subsection{Exchanging live and dead}\label{sec:2.4}
 
 Renaming live as dead and dead as live turns a rule $F$ into another rule $F^{*}$, which does the same thing in negative. An entry of $F^{*}$ is found by exchanging the cell's state, exchanging class 0 with 4 and 1 with 3 (2a and 2o stay), and negating the outcome. For example $3824^{*}=3844$. A rule and its exchange have the same computing power, so we count them as one. The exchange groups the twelve entries into six pairs, and in a rule that is its own exchange one entry of each pair fixes the other. So $2^{6} = 64$ rules are their own exchange, which leaves $(4096+64)/2=2{,}080$ essentially different rules.
 
 \subsection{Universality}\label{sec:2.5}
-
-Several properties are called universality. We need to keep them apart.
 
 \begin{definition}[intrinsic universality]\label{def:1}
 A two-dimensional cellular automaton $F$ is \emph{intrinsically universal} if for every two-dimensional cellular automaton $f$, with any finite state set $S$ and any finite neighbourhood, there are positive integers $W$ and $G$ and an injective map from $S$ to $W \times  W$ patterns of $F$ such that, writing $E(c)$ for the configuration obtained from $c$ by replacing every cell by its pattern,
@@ -163,19 +147,27 @@ In words: each cell of $f$ becomes a square block, $G$ steps of $F$ do one step 
 \end{definition}
 
 \begin{definition}[computational universality]\label{def:2}
-$F$ is \emph{computationally universal}, or \emph{Turing universal}, if some universal Turing machine can be run in $F$ in the following sense.
+$F$ is \emph{computationally universal}, or \emph{Turing universal}, if it runs some universal Turing machine as follows.
 \begin{enumerate}
-\item \emph{Start.} A program turns every input of the machine into a finite description of a configuration of $F$: finitely many rectangular regions, which may be unbounded, each filled with a periodic pattern, and finitely many exceptional cells.
-\item \emph{Halting.} There are a finite pattern $h$, which prescribes the states of finitely many cells (they need not be adjacent), and a regular grid of places and times such that, for every input, the machine halts exactly if $h$ appears at some point of the grid. Both are fixed once and for all; they do not depend on the input. A regular grid consists of the points $u+k_1v_1+\dots+k_mv_m$ of space and time, for all integers $k_1,\dots,k_m$ that give a time $\ge 0$, where $u,v_1,\dots,v_m$ are fixed integer vectors.
+\item \emph{Start.} A program maps each input to a finite description of the initial configuration of $F$. It specifies finitely many rectangles, possibly unbounded, each filled periodically, and finitely many exceptional cells.
+\item \emph{Halting.} Fix a finite pattern $h$ and a regular grid of places and times, both independent of the input. The machine halts exactly if $h$ appears at a grid point. The cells of $h$ need not be adjacent. The grid consists of the points $u+\sum_{j=1}^m k_jv_j$ with nonnegative time, for fixed $u,v_j\in\mathbb Z^3$ and arbitrary integers $k_j$.
 \end{enumerate}
 This is \emph{weak} universality. It is \emph{strong} if the starting configuration is always a finite pattern on one uniform background.
 \end{definition}
 
-Part 2 is there so that the observer cannot do the computing. If the places to look at could be chosen freely by a program, even an automaton that never changes would qualify: the program could run the machine itself, step by step, and each time point to a live or a dead cell. With a fixed pattern and a fixed grid it does not qualify, because one can decide from the description of the start whether $h$ is there. The definition is a convention, not a notion that we have formalized; others are possible~\cite{durandroka}.
+Even a static plane would qualify if an observer could simulate the machine and point to a dead cell until it halts, then to a live one. A fixed grid makes the static case decidable. Section~\ref{sec:54} gives a fixed grid for Rule~54 and proves the halting equivalence in Lean. For alternatives see~\cite{durandroka}.
 
-\runin{How they are related.}Intrinsic universality implies computational universality~\cite{ollinger08}. Let $f$ be an automaton that runs a universal Turing machine along one row, with a special state that appears exactly if the machine halts. If $F$ simulates $f$, take the block of that state for $h$, and for the grid the top left corners of all blocks at the times $0, G, 2G, \dots$. The converse is false~\cite{ollinger08}. A Turing universal rule can \emph{compute the result} of any other automaton, perhaps in one corner of the plane; an intrinsically universal rule \emph{reproduces its behaviour}, every cell in its own place and at constant speed.
+\runin{How they are related.}Intrinsic universality implies \emph{weak} computational universality~\cite{ollinger08}. Let $f$ be an automaton that runs a universal Turing machine along one row, with a special state that appears exactly if the machine halts. If $F$ simulates $f$, take the block of that state for $h$, and for the grid the top left corners of all blocks at the times $0, G, 2G, \dots$.
 
-\runin{Remark (infinite patterns are necessary).}None of our rules is strongly universal, so the infinite starting pattern cannot be avoided. According to Imai, Ishizaka and Poupet~\cite{imai}, Codd~\cite{codd} already proved this for all two-state automata with the von Neumann neighbourhood. We have not compared his conditions with ours, so here is a short argument that fits Definition~\ref{def:2}. Take first the 35 rules listed in Theorems~\ref{thm:A} and \ref{thm:D}, without their exchanges. They all have B0 and B1 off, so a dead cell with at most one live neighbour stays dead, and a finite pattern on a dead background never grows beyond its bounding box. It can take only finitely many shapes, so from some step on it repeats, and one can decide whether a given $h$ ever appears on a given grid. If the rule were strongly universal, one could decide in this way whether the machine halts, which is impossible. A live background does not help. In 27 of the rules S3 and S4 are on, and it confines finite patterns in the same way. In the other eight, those with numbers below 2048, S4 is off: the background dies in the first step, which leaves a finite pattern, at most one cell larger on each side, on a dead background. For the exchanged rules, exchange live and dead in all this. Banks says it of his own rule: two states and five neighbours are enough ``but require an infinite initial configuration''~\cite{banks70}.
+Why only weak? The block representing a blank cell need not be uniform. A finite input on a blank tape may therefore become a finite pattern on an infinite periodic background. Indeed, all ten rules of Theorem~\ref{thm:A} are intrinsically universal and none is strongly universal, as we show below.
+
+The converse also fails. The four rules of Proposition~\ref{prop:2} are computationally universal but cannot even simulate the automaton that flips every bit at every step.
+
+\runin{When infinite patterns are necessary.}None of the rules of Theorems~\ref{thm:A} and~\ref{thm:D} is strongly universal. Codd~\cite[Prop.~6, p.~27]{codd} excludes universality in his sense for all two-state rules with the von Neumann neighbourhood. For each computable partial function he requires a machine that leaves the answer on the tape when a designated cell signals completion. The tape alone must stay fixed on a quiescent background, even if any subset of its symbols is erased~\cite[pp.~8--12]{codd}. In Definition~\ref{def:2} either uniform background is allowed and it suffices to detect halting by the appearance of $h$ on the grid. For example, if dead is quiescent and B1 is on, the rightmost live column of any nonempty finite pattern advances one cell per step. This excludes nonblank passive tapes, as in Codd's proof, but leaves open whether a halt can be signalled.
+
+The 35 rules in Theorems~\ref{thm:A} and~\ref{thm:D} before exchange all have B0 and B1 off. A finite pattern on a dead background stays in its box, since each cell outside has at most one live neighbour. On a live background the same argument applies to dead cells in the 27 rules with S3 and S4 on. In the other eight S4 is off, so one step leaves a dead background and a box at most one cell larger on each side. Exchanging live and dead gives the other 35 cases.
+
+The box has finitely many states, so we can run until one repeats. At each step only finitely many translates of $h$ meet the box. All others see the same background. Allowing for repetitions, we can therefore decide whether $h$ ever appears on the grid by solving linear equations, inequalities and congruences over the integers. Strong universality would make halting decidable. The same box argument works for rule~3164 of Theorem~\ref{thm:F}, which has B0 and B1 off and S3 and S4 on. We draw no general conclusion about strong universality for the other rules of that theorem.
 
 \subsection{Wires, signals and ``Banks' signal''}\label{sec:2.6}
 
@@ -236,6 +228,8 @@ rule & name & B2o & B4 & S0 & S2o & signal & wire & exchange \\\midrule
 \end{center}
 \end{lettered}
 
+\runin{A simpler rule than Banks'.}Rule~3312 is the only outer-totalistic rule in this table. Its birth rule is Banks' and its survival rule drops S2o. For a live centre with two opposite live neighbours, 3824 preserves the centre and 3312 kills it. They agree on every other case. Thus even the distinction between the two pairs in Figure~\ref{fig:1} can be dispensed with while retaining intrinsic universality.
+
 All ten rules simulate $U$ (Sections~\ref{sec:6} and~\ref{sec:7}). Our tiles for Banks' rule work unchanged in the next three. The column \emph{wire} gives the width in cells.
 
 Lemma~\ref{lem:1} gives exactly 24 rules that carry Banks' signal on wires at least three cells wide or the two-phase signal on wires three cells wide. Of the twelve with B2a off, only 3248 and 3256 remain open for intrinsic universality (Section~\ref{sec:12}, question~2). The twelve with B2a on share a geometric restriction.
@@ -252,7 +246,7 @@ For each of the twelve rules with B2a on in Lemma~\ref{lem:1}, every still patte
 
 Thus a wire at least three cells wide, with holes filled, belongs to an endless straight band, a half-plane or the whole plane. This leaves open what a signal can do within the band (Section~\ref{sec:8}) and whether these rules can compute with other signals or moving parts.
 
-\subsection{Computationally universal rules}\label{sec:3.2}
+\subsection{Twenty-five rules that run Rule~110}\label{sec:3.2}
 
 \emph{Rule~110} is the one-dimensional two-state automaton in which a cell becomes 1 exactly when it or its right neighbour is 1 and the three cells left, centre and right are not all 1. Cook proved that it is computationally universal~\cite{cook04}.
 
@@ -273,21 +267,43 @@ Intrinsic universality is impossible for the four rules without births (Proposit
 
 Section~\ref{sec:9} gives the rule names and block sizes. For the nine outer-totalistic rules, Golly's notation~\cite{golly} replaces each 2a2o by 2 and appends V for the von Neumann neighbourhood. Thus rule~1808 is B3/S23V, the Game of Life with four neighbours instead of eight.
 
-\subsection{Together}\label{sec:3.3}
+\subsection{Ninety-four rules that run Rule~54}\label{sec:results54}
+
+Write $R$ for the elementary automaton with local rule $m\oplus(l\lor r)$. We use the simulation of binary Turing machines by $R$ in~\cite{rule54}. Its observer computes when to look. To meet Definition~\ref{def:2} we need a signal recognisable without that computation.
+
+\begin{lettered}{E}[fixed-grid halting, proved in Lean]\label{thm:E}
+For a binary Turing machine and a finite input let $a$ be the starting row of~\cite{rule54}. The machine halts if and only if, for some $j\in\mathbb Z$ and $t\in\mathbb N$ including zero, the three cells
+\[
+    x_j,\qquad x_j+33{,}554{,}430,\qquad x_j+33{,}594{,}414
+\]
+are all dead in $R^{4t}(a)$. Here $x_j=4P(-D-jC)+3$, with the same constants $P,C,D$ for every machine and input, defined in Section~\ref{sec:detector}.
+\end{lettered}
+
+\begin{lettered}{F}[planar Rule~54 simulations]\label{thm:F}
+The following 94 rules, and their exchanges, are computationally universal in the weak sense of Definition~\ref{def:2}. Sixty-four have numbers
+\begin{equation}\label{eq:family54}
+ 522+4a+16b+32c+64d+128e+256f,\qquad a,b,c,d,e,f\in\{0,1\}.
+\end{equation}
+The other thirty are listed with their codes in Table~\ref{tab:codes54}. Each simulates every starting row of Rule~54, with one or two steps per generation.
+\end{lettered}
+
+Theorem~\ref{thm:F} concerns the encoding of a \emph{row}. The input may be repeated over the whole height of the plane. This gives no simulation of arbitrary two-dimensional configurations as required by Definition~\ref{def:1}.
+
+\subsection{Counting the universal rules}\label{sec:3.3}
 
 \begin{center}\normalfont\small\renewcommand{\arraystretch}{1.15}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.36\textwidth}rr@{\quad}>{\raggedright\arraybackslash}p{.38\textwidth}@{}}
+\begin{tabular}{@{}lrrl@{}}
 \toprule
- & rules & with exchanges & evidence \\\midrule
-intrinsically universal (Theorem~\ref{thm:A}) & 10 & 20 & proof checked by Lean \\
-computationally universal; whether intrinsically is open (Theorem~\ref{thm:D}) & 21 & 42 & proof checked by Lean that they run Rule~110; Cook's theorem~\cite{cook04} quoted; the corollary is a written proof \\
-computationally universal, but not intrinsically (Theorem~\ref{thm:D}, Proposition~\ref{prop:2}) & 4 & 8 & the same; that they are not intrinsically universal is also proved in Lean \\
-\textbf{computationally universal, total} & \textbf{35} & \textbf{70} &  \\
+Construction & Classes & Numbered rules & Evidence \\\midrule
+Reusable circuits & 10 & 20 & Theorems~\ref{thm:A} and~\ref{thm:C} \\
+Rule~110 & 25 & 50 & Theorem~\ref{thm:D} and Cook~\cite{cook04,cook09} \\
+Rule~54 & 94 & 186 & Theorems~\ref{thm:E} and~\ref{thm:F} \\\midrule
+\textbf{Computationally universal} & \textbf{129} & \textbf{256} & \\
 \bottomrule
 \end{tabular}
 \end{center}
 
-Intrinsic universality implies computational universality (Section~\ref{sec:2.5}). Since no two listed rules are exchanges, the lower bound is 35 of the 2,080 essentially different rules.
+The three lists are disjoint even up to exchange. Only 931 and 3164 are their own exchanges, so the 129 classes give $2\cdot129-2=256$ numbered rules. Lean checks both counts. Thus at least one sixteenth of all the numbered rules are computationally universal. The fraction up to exchange is $129/2080$.
 
 \section{The two signals}\label{sec:4}
 
@@ -321,37 +337,28 @@ Widening the wire in the left panel gives the cell below the centre a third live
 \caption{One step to the right. In both panels the centre advances from $i$ to $i+1$.}\label{fig:transitions}
 \end{figure}
 
+\needspace{14\baselineskip}
 \section{The street automaton \texorpdfstring{$U$}{U}}\label{sec:5}
 
-Take the plane divided into square \textbf{tiles}, in columns $x$ and rows $y$, with $y$ counted downwards. Every row and every column is a one-way street: even rows run east and odd rows west, even columns run south and odd columns north.
+\begin{definition}[the automaton $U$]\label{def:5}
+Each row and column of square \textbf{tiles} is a one-way street (Figure~\ref{fig:6}). Even rows run east, odd rows west, even columns south and odd columns north. Each tile has a fixed kind and shows one bit along each street. At every step all tiles read the bits from their two predecessors and replace their own bits simultaneously.
+
+At column $x$, row $y$ (counted downwards), the \emph{main} input $a$ comes along the row if $x+y$ is even and along the column otherwise. Call the other input $b$. In the directions of $a$ and $b$, respectively, the new bits are
+\[
+\textbf{pass}\quad (0,b) \qquad\qquad
+\textbf{gate}\quad (g,g),\qquad g=a\land\neg b.
+\]
+\end{definition}
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.9\textwidth]{figures/fig-streets.pdf}
-\caption{Left: the streets. Right: the two kinds of tile, drawn where $a$ comes from the west and $b$ from the north.}\label{fig:6}
+\includegraphics[width=.92\textwidth]{figures/fig-streets.pdf}
+\caption{One cell of $U$ with its four tile orientations. Looking along $a$, one sees $b$ entering from the left. The two tile kinds are drawn in the top left orientation.}\label{fig:6}
 \end{figure}
 
-Every tile has a \textbf{kind}, which never changes, and shows two bits: one to the next tile along its row, one to the next tile along its column. In one step every tile reads the bit shown by the tile before it in its row and the bit shown by the tile before it in its column, and computes its own two bits from them.
+The directions repeat every two tiles, so a cell of $U$ is a $2\times2$ square of tiles. Two kinds and two bits give eight states per tile, hence $8^4=4{,}096$ per cell. Inputs come from the von Neumann neighbourhood. We measure lengths in tiles.
 
-Of the two inputs, one has the other on its left, as seen when travelling along. This is the \emph{main} input, called $a$; the other is called $b$. The main input comes along the row if $x + y$ is even and along the column if $x + y$ is odd, so the four orientations of a tile are quarter turns of one another.
-
-\begin{definition}[the automaton $U$]\label{def:5}
-There are two kinds of tile:
-
-\begin{center}\normalfont
-\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{.19\textwidth}>{\raggedright\arraybackslash}p{.19\textwidth}>{\raggedright\arraybackslash}p{.4\textwidth}@{}}
-\toprule
-kind & goes on in the direction of $a$ & goes on in the direction of $b$ & in words \\\midrule
-\textbf{pass} & 0 & $b$ & $b$ passes straight on, $a$ is absorbed \\
-\textbf{gate} & $a$ \textsc{and not} $b$ & $a$ \textsc{and not} $b$ & $a$ passes unless $b$ is there, and leaves both ways \\
-\bottomrule
-\end{tabular}
-\end{center}
-\end{definition}
-
-The directions of the streets repeat every two tiles. So, as a cellular automaton in the sense of Section~\ref{sec:2.1}, a cell of $U$ is a square of $2 \times  2$ tiles. (Below we count in tiles.) A tile has 2 kinds and 2 bits, that is 8 possibilities, so $U$ has $8^{4} = 4{,}096$ states, and its neighbourhood is that of von Neumann.
-
-\textbf{In neither kind does one signal cross another}, which makes them easier to build in a two-state rule. Nor does a signal ever turn alone: what leaves a tile sideways is one of the two copies that a gate sends out. The next section shows how to make turns and crossings from these two kinds.
+A single tile can neither cross two signals nor turn one without also sending a copy straight on. Section~\ref{sec:6} builds both operations from these tiles.
 
 \begin{lettered}{C}[proved in Lean]\label{thm:C}
 $U$ is intrinsically universal.
@@ -478,29 +485,28 @@ Each row gives one set of tiles. The column \emph{wire} gives the width in cells
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.72\textwidth]{figures/fig-tiles.pdf}
-\caption{The two kinds of tile for rules~3824, 3832, 3760 and 3768, with both bits 0. Blue: input $a$. Red: input $b$. The exits are not opposite the entrances, because the next tile is turned by a quarter turn.}\label{fig:11}
+\begin{minipage}[c]{.61\textwidth}
+\includegraphics[width=\linewidth]{figures/fig-tiles.pdf}
+\end{minipage}\hfill
+\begin{minipage}[c]{.355\textwidth}
+\captionsetup{margin=0pt,justification=raggedright}
+\caption{Tiles for rules~3824, 3832, 3760 and 3768 at rest, with both bits 0. Each tile has four orientations. Blue marks input $a$, red input $b$. The exits are offset because the next tile is turned by a quarter turn. The thick lines are wires. Dead ends absorb signals or supply a constant 0. A 1 changes two or three cells near its exit.}\label{fig:11}
+\end{minipage}
 \end{figure}
-
-\runin{The pictures.}Each kind of tile has four orientations. With both bits 0 the pattern is still. A 1 changes two or three cells just before the corresponding exit. The thick lines are wires. Dead ends absorb unwanted inputs or supply a constant 0.
 
 \runin{What the extra entries do.}Rules~3792 and~3800 share a gate. Their \emph{pass} tiles differ in 55 cells and use opposite settings of B2o. In both rules S0 keeps isolated cells alive in the turns, splitters and gates. In~3736 there are no isolated cells at rest, but B2o supplies a few births as a signal passes.
 
 On wider wires S2o is free for Banks' signal alone (Lemma~\ref{lem:1}) yet must be off for the tiles of~3312 and~3320. These tiles also need S0 to keep isolated cells alive, which is why they fail in~3248 and~3256. Thus each of the four entries can be off in an intrinsically universal rule. Rule~3728 does without B2o, B4 and S0, and rule~3312 without S2o.
 
 \needspace{9\baselineskip}
-\runin{How the gates work.}In Figures~\ref{fig:13} and~\ref{fig:core}, $a$ comes from the left and $b$ from above. A signal on $b$ vanishes, taking $a$ with it if both arrive together. A signal on $a$ alone passes through. A splitter then sends $a$ \textsc{and not} $b$ to both exits, as $U$ requires.
+\runin{How the gates work.}In Figure~\ref{fig:gate-comparison}, $a$ comes from the left and $b$ from above. A signal on $b$ vanishes, taking $a$ with it if both arrive together. A signal on $a$ alone passes through. A splitter then sends $a$ \textsc{and not} $b$ to both exits, as $U$ requires.
 
 In Banks' rule $a$ jumps a gap and continues to the right. The corner is back at rest by step~42. In the core rule~3728, $a$ goes round the gap and leaves below, clearing the junction by step~50. On the wider wires of~3312 and~3320, $a$ spreads into the arms above and below the crossing and continues to the right. The crossing is back at rest by step~63.
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=\textwidth]{figures/fig-gate-run.pdf}
-\caption{The corner in the gate of Figure~\ref{fig:11}. In this figure and Figure~\ref{fig:core}, orange marks cells that differ from the pattern at rest.}\label{fig:13}
-
-\medskip
-\includegraphics[width=\textwidth]{figures/fig-gate-core.pdf}
-\caption{The gate of rule~3728. The signals meet just above the gap.}\label{fig:core}
+\includegraphics[width=\textwidth]{figures/fig-gate-comparison.pdf}
+\caption{The signals meet at the corner of Figure~\ref{fig:11} in 3824 and just above the gap in 3728. Dark cells are live, pale cells dead. Orange marks changes from rest.}\label{fig:gate-comparison}
 \end{figure}
 
 \needspace{16\baselineskip}
@@ -629,7 +635,7 @@ Lean runs each case for about 1,200 to 2,000 steps. It checks the seams at every
 
 As in Lemma~\ref{lem:5}, agreement along the seams makes the assembled blocks follow the rule everywhere. Since each row supplies the inputs to the next, the checks prove~\eqref{eq:read} for all generations.
 
-\begin{proof}[Proof of the corollary]
+\begin{proof}[Proof of the corollary to Theorem~\ref{thm:D}]
 Cook gives a procedure that turns a Turing machine and its tape into a starting row for Rule~110. The row is periodic far out on both sides, and the word 01101001101000 appears in some later generation exactly if the machine halts~\cite[Section~1]{cook09}.
 
 \emph{Start.} With the layout above, this row becomes a starting configuration put together from finitely many periodic pieces, and a program can work it out: a half-plane of blocks, a row of end caps, which is periodic far out on both sides, and a uniform half-plane.
@@ -655,57 +661,236 @@ E(f^n(c))(x)\le E(c)(x+nz).
 If $z=0$, taking $n=1$ gives both $\varphi_0\le\varphi_1$ and $\varphi_1\le\varphi_0$. Otherwise take $n=2WH$. Then $f^n(c)=c$, and $x$ and $x+nz$ occupy the same place in different blocks. Choosing the two bits independently gives both inequalities again. In either case the blocks are identical. This contradicts injectivity. For the exchanged rules, exchange live and dead.
 \end{proof}
 
+\section{Rule~54 in ninety-four further rules}\label{sec:54}
+
+We can dispense with wires altogether if a horizontal row updates as Rule~54. We first show how to arrange this. The harder question is how to recognise a halt in that row. We return to it in Section~\ref{sec:detector}.
+
+\subsection{Copying the row}
+
+Copy a row down the whole plane. The two vertical neighbours of a cell now agree with it. The following table gives all the cases that can arise and the outcomes required by Rule~54.
+\begin{center}\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Live horizontal neighbours & 0 & 1 & 2 \\\midrule
+Dead centre & B0 off & B1 on & B2o on \\
+Live centre & S2o on & S3 off & S4 off \\
+\bottomrule
+\end{tabular}
+\end{center}
+In either row of the table the centre changes state exactly when at least one horizontal neighbour is live. Every copy therefore updates correctly and the columns remain constant. The three entries that must be on have weights $2+8+512=522$. The six unused entries are free, giving exactly~\eqref{eq:family54}.
+
+Sixteen of these rules are outer-totalistic. We need only set B2a and S2a on to match B2o and S2o. If we also require totalism, a dead centre fixes the outcomes for totals 0 through 2, and a live centre fixes them for totals 3 through 5. This leaves precisely rule~990 of Section~\ref{sec:1}.
+
+\subsection{Changing the columns}
+
+For example, in rule~2708 write a zero as the column \code{010} and a one as \code{111}, with dead cells everywhere else. The middle row stays live by S2o and S4. Each outer row has one live vertical neighbour. A dead cell there is born with one or two live horizontal neighbours by B2a and B3, and a live cell survives only with neither, by S1. The exterior stays dead by B0 and B1. Thus both outer rows run Rule~54 and the three rows together are ready for the next step.
+
+\begin{table}[htbp]
+\caption{Codes for the thirty rules beyond the constant-column family. Read each string downwards from row zero. Strips have a dead exterior. All other strings repeat vertically. Start an alternating code on the even step. A slash separates the left and right columns of a pair.}\label{tab:codes54}
+\centering\small
+\begin{tabular}{@{}llcc@{}}
+\toprule
+Rules & Layout & Source 0 & Source 1 \\\midrule
+2708, 2716, 2740, 2748 & Strip & \code{010} & \code{111} \\
+2772, 2780, 2804, 2812 & Strip & \code{010} & \code{111} \\
+3164 & Strip & \code{0111} & \code{1011} \\\midrule
+2709, 2741, 2773, 2805 & Periodic & \code{010010} & \code{111010} \\\midrule
+157, 189, 221, 253 & Even & \code{0100} & \code{1110} \\
+ & Odd & \code{0001} & \code{1011} \\
+931 & Even & \code{011100} & \code{101100} \\
+ & Odd & \code{100011} & \code{010011} \\\midrule
+398, 430, 462, 494 & Pair & \code{101010/101010} & \code{001000/001000} \\
+898, 914, 930, 946 & Pair & \code{11101/00000} & \code{00101/00000} \\
+902, 934, 966, 998 & Pair & \code{111111/000000} & \code{000011/000000} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For the last twelve rules the intermediate pattern need not encode any row. Figure~\ref{fig:pair54} shows an example.
+
+\begin{figure}[htbp]
+\centering
+% One digit per cell. Thin gaps mark the boundaries between column pairs.
+\def\pixel#1{\textcolor{\ifnum#1=1 blue!30!black\else black!15\fi}{\rule{.56em}{.56em}}\kern.07em}
+\def\pairs#1#2{\pixel#1\pixel#2\kern.12em\morepairs}
+\def\morepairs#1{\ifx#1\relax\else\expandafter\pairs\expandafter#1\fi}
+\def\bitrow#1{\hbox{\pairs#1\relax}\kern.07em}
+\def\panel#1#2{\vcenter{\offinterlineskip#2\kern.55em\hbox to 9.66em{\hfil\small #1\hfil}}}
+\(
+\panel{Step 0}{
+\bitrow{11111100111111}
+\bitrow{00000000000000}
+\bitrow{11111111111111}
+\bitrow{00000000000000}
+\bitrow{11111100111111}
+\bitrow{00000000000000}}
+\quad\longrightarrow\quad
+\panel{Step 1}{
+\bitrow{00000111100000}
+\bitrow{11111111111111}
+\bitrow{00000000000000}
+\bitrow{11111111111111}
+\bitrow{00000111100000}
+\bitrow{11111100111111}}
+\quad\longrightarrow\quad
+\panel{Step 2}{
+\bitrow{11110000001111}
+\bitrow{00000000000000}
+\bitrow{11111111111111}
+\bitrow{00000000000000}
+\bitrow{11110000001111}
+\bitrow{00000000000000}}
+\)
+\caption{Rule~398 runs Rule~54. One vertical period is shown. Dark cells are live. Starting with a single one in a row of zeros, the seven bits shown change from \code{0001000} to \code{0011100}. Read the first row in pairs, with two dark cells for zero and two pale cells for one. The code need only be restored at even steps.}\label{fig:pair54}
+\end{figure}
+
+\begin{proof}[Proof of Theorem~\ref{thm:F} assuming Theorem~\ref{thm:E}]
+Let $g=2$ for pairs and $g=1$ otherwise. Write $E_p(a)$ for the encoding of a row $a$ at phase $p$, with bit $i$ starting in column $gi$. Only the alternating codes use the parity of $p$. For each rule $F$ the identity to check is
+\[
+   F^g(E_p(a))=E_{p+1}(R(a)).
+\]
+For the constant columns we have just proved it. For Table~\ref{tab:codes54} it suffices to try the eight triples $l,m,r$ in each phase. Indeed, in $g$ steps a cell of the middle block sees no farther horizontally than the two adjacent blocks. Vertically we check one period, or all rows of a strip and the first exterior row on either side. All more distant rows of the latter stay dead by B0. In every case the resulting middle block is the prescribed code for $m\oplus(l\lor r)$. Lean checks these finite tests and the induction on generations.
+
+Take the starting row in Theorem~\ref{thm:E}. Its two periodic tails give periodically filled half-strips or half-planes. Each intervening bit gives a rectangle, possibly infinite in height. Together with the constant exterior, if any, this meets the starting condition of Definition~\ref{def:2}.
+
+After $4t$ generations every alternating code is back in its even phase. For $g=1$ row zero then gives the source bits directly. For $g=2$ the left cell of each pair in row zero gives the complement. Thus at time $8t$ look for three \emph{live} cells at twice the coordinates of Theorem~\ref{thm:E} in the paired case. In all other cases use the theorem unchanged. These are fixed grids. Exchanging live and dead throughout the starting plane and the test gives the result for $F^*$.
+\end{proof}
+
+\subsection{Recognising a halt in Rule~54}\label{sec:detector}
+
+The construction in~\cite{rule54} converts a Turing machine computation into operations on a queue of bits. Each operation reads and removes the first bit, appends a prescribed word if the bit was one, and advances a cyclic program by one phase. A row of Rule~54 stores the queue between two banks of stationary patterns called stations. Moving patterns travel between them. The time taken by an operation depends on the queue. The observer in~\cite{rule54} tracks the computation from one completed operation to the next.
+
+Our test instead catches a moving pattern \emph{between} stations. Two cells tell us that the longest of a family of trains is passing. A third tells us which station it is approaching. The main difficulty is to exclude every accidental occurrence of these three dead cells at the sampled places and times.
+
+\begin{proof}[Proof of Theorem~\ref{thm:E}]
+We give the argument using the compiler, the station layout and the collision identities of~\cite{rule54}. The full case checks are in the Lean files listed in \nolinkurl{lean/Rule54/README.md}.
+
+\runin{Which read signals a halt?}The construction encodes the machine and its input on the tape of a fixed 15-state interpreter. This interpreter has just one undefined instruction, in state~9 scanning a one. The interpreter is simulated by a tag system which deletes two letters at a time and appends a word determined by the first. Its head symbol for state~9 has code~98. A sweep in this state produces the symbol even on a zero, so its mere presence does not suffice. On a zero the final deletion discards the symbol as the second of a pair. On a one it survives to be selected at the start of the next sweep. An extra deletion needed for certain left moves selects a shift symbol.
+
+The binary compiler uses 396 phases, numbered from zero. The selected letter occupies the first 198 positions of a cycle, the discarded letter the second 198. A letter is marked by a one at its code within its half. Padding has ones only at offsets 151 through 197 in either half. Hence the event we want is precisely a \emph{one read at phase 98}. Each defined instruction consumes a positive number of reads without this event. Induction on the number of reads preceding any proposed occurrence excludes false detections even if the machine runs forever.
+
+\runin{Where to look.}Group four consecutive cells into a hexadecimal digit, most significant bit first, and four steps into a tick. In these units Rule~54 has radius one and the background consists of copies of $\mathtt d=1101$. Slot $k$ begins at digit $kP$, where $P=2^{24}$. Let $O(p)$ count the stations used in the first $p$ phases of one program cycle. Put
+\[
+  C=O(396)=56{,}897{,}671,\qquad D=O(98)=20{,}829{,}431.
+\]
+Lean uses the lengths themselves. The numbers shown are evaluations of the station counts.
+
+On either outcome of a read, the front of the left bank retreats by the number of stations in the current phase. It starts at slot zero. Thus just before read $i$, counting from zero, its slot is
+\[
+ L=-O(i\bmod396)-\lfloor i/396\rfloor C.
+\]
+Every phase uses at least one station, so $L$ belongs to the progression $-D-jC$ exactly in phase 98.
+
+\runin{What to look for.}For each slot $k=-D-jC$ test the following three bits at every tick.
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Digit position & Bit tested & Purpose \\\midrule
+$kP$ & units & Identify the front station \\
+$kP+P/2$ & fours & Find the start of a train \\
+$kP+P/2+9{,}996$ & fours & Find its end \\
+\bottomrule
+\end{tabular}
+\end{center}
+All three bits must be zero. The units bit is the last of four cells and the fours bit the second. Their elementary coordinates are therefore $4kP+3$, $4(kP+P/2)+1$ and $4(kP+P/2+9{,}996)+1$, as claimed.
+
+\runin{Excluding collisions.}The itinerary in~\cite{rule54} alternates between free flights and collisions. At collision entry every departure from the background lies within 40,010 digits of a slot origin. A collision lasts at most 131,072 ticks. Since $40{,}010+131{,}072<P/2$, the midpoint stays $\mathtt d$, whose fours bit is one. This also covers the initial receiver collision.
+
+\runin{Excluding other flights.}During a free flight one word translates one digit per tick over a stationary grid. The stationary material lies within 4,096 digits of slot origins, far from both train probes. The clearances at departure and arrival and the empty slots in between allow the isolated translation throughout the flight. Indeed, while the two patterns are separated, each neighbourhood sees at most one of them against the background.
+
+Eastbound words, including the initial trigger, use only $\mathtt d,\mathtt c,5,4$, all with fours bit one. Westbound commands, unnormalised reads and uniform returns have length at most 5,001. Short candidate replies have length at most 9,852. The remaining words are trains $B_n$ of length $8n-3$, where the amplitude $n$ counts the repeated units and never exceeds 1,250. Only $B_{1250}$ is long enough to cover both probes. It consists of 1,250 copies of $11\mathtt d11$ separated by $\mathtt{ddd}$. Its length is exactly 9,997 and both end digits are $1=0001$. Thus a simultaneous hit forces the start of this train to be exactly at the midpoint.
+
+\runin{Identifying the read.}After a read the train has amplitude $n=1{,}242$ on a zero and $1{,}250$ on a one once it has passed the next record. Passing surviving queue records preserves $n$. Every phase starts with a subtraction of at least three. Later passive returns have amplitude at most $1{,}241-6$, candidates at most $4+1{,}231$, and overflow sends a word east. So the longest train occurs only on a one, before its first subtraction.
+
+Write $H$ for the front slot of the right bank. During this flight the train starts between $LP$ inclusive and $HP$ exclusive. Hence $L\leq k<H$. The first station at $L$ subtracts three and begins with $\mathtt c=1100$. At every strictly intervening slot the first digit is $\mathtt f=1111$ for an undisplaced record or $\mathtt d$ for a displaced record or an empty slot. The units bit therefore singles out $k=L$. This proves that a hit implies a one read at phase 98.
+
+\runin{Every such read is seen.}The queue invariant guarantees at least three ones before each read. After reading a one there is thus a westernmost surviving record, at a slot at least $L+1$. On leaving it the train starts at or to the right of $(L+1)P-200{,}000$. On entering the first subtraction it starts at $LP+14$. Moving one digit per tick it must pass $LP+P/2$ while the header at $LP$ is still $\mathtt c$. All three tests then succeed.
+
+Finally, each read finishes in a positive, finite number of ticks and leaves a queue on which the next read is possible. The initial trigger and the first $t+1$ reads cover tick $t$. This justifies the division into flights and collisions for an arbitrary observation time, without requiring the observer to reconstruct a single read.
+\end{proof}
+
 \section{What has been verified, and how}\label{sec:10}
 
-Lean~4 proves Theorems~\ref{thm:A} to~\ref{thm:D} and Proposition~\ref{prop:2}. Its kernel checks both the general arguments and the finite computations, using only Lean's three standard axioms. The repository's \code{README.md} lists the Lean statements, files and build commands for each result.
+Lean~4 proves Theorems~\ref{thm:A} to~\ref{thm:E}, Proposition~\ref{prop:2} and the simulations, periodic starts and halting tests for the 94 representatives in Theorem~\ref{thm:F}. Its kernel checks the arguments and finite computations using only Lean's three standard axioms. Lean uses its own copies of the patterns. The repository's \code{README.md} lists the statements, files and build commands. For the patterns as text and their coordinates see \code{data/README.md}.
 
-\runin{What has to be trusted.}Lean itself, and that the formal statements say what this paper says. For Theorem~\ref{thm:A} one can check this in fewer than a hundred lines by reading the definitions of cellular automata, simulation, intrinsic universality and the 4,096 rules, together with the theorem statement. For Theorem~\ref{thm:D} the key definition is \code{RunsRule110With}, which gives formula~\eqref{eq:read}. As a test, we gave Lean the tiles with a wrong rule, and with two kinds exchanged. It rejected them.
+\begin{center}\small\renewcommand{\arraystretch}{1.13}
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{.42\textwidth}>{\raggedright\arraybackslash}p{.42\textwidth}@{}}
+\toprule
+Section & Checked by Lean & Written arguments and observations \\\midrule
+\ref{sec:6} & Theorem~\ref{thm:C} by the two-wave construction. Clock simulation and exact costs for a scheduled circuit. & How to build and schedule a circuit for any local rule. \\
+\ref{sec:7} & Tile simulations of $U$ and hence intrinsic universality (Theorem~\ref{thm:A}). & How the gates work and what the extra rule entries do. \\
+\ref{sec:9} & Formula~\eqref{eq:read} for every starting row and generation, with the parameters in the table (Theorem~\ref{thm:D}). & The circuit in Figure~\ref{fig:14}, the number of splits, the use of each wire once and the deduction of weak universality from Cook's theorem. \\
+\ref{sec:54} & Theorem~\ref{thm:E}, the planar codes and their halting tests, the counts of rules and the comparisons of 3312, 3824 and 990. & Applying Definition~\ref{def:2} and exchanging live and dead for all families in Theorem~\ref{thm:F}. \\
+\bottomrule
+\end{tabular}
+\end{center}
 
-\runin{What is not checked by machine.}The results quoted from the literature, above all Cook's theorem; the short arguments given in full in the text (Proposition~\ref{prop:1}, the corollary to Theorem~\ref{thm:D}, the count of 2,080, and the remark on infinite patterns in Section~\ref{sec:2.5}); the explanations in Section~\ref{sec:7} of how the gates work and what the extra entries are for, which describe what we saw when we ran the patterns; the account of the circuit in Section~\ref{sec:9}; and the numbers in Section~\ref{sec:12}. For Theorem~\ref{thm:D}, Lean proves that every row of blocks turns one row of Rule~110 into the next. It does not prove that the blocks consist of the gates in Figure~\ref{fig:14}, how many splits there are, or that no wire could be used twice. The table in Section~\ref{sec:9} is proved as printed. For Section~\ref{sec:6}, Lean proves the clock simulation given a circuit and its schedule, including the exact side and time. The passage from an arbitrary local rule to that schedule is a written argument. The complete Lean proof of Theorem~\ref{thm:C} uses the smaller two-wave construction, with seven additional tile kinds. To reduce the radius by one, each cell stores its own state and its four neighbours' states in one step and consults the resulting lists in the next. The theorem \code{planar\_vn\_exact} gives the two-wave costs. Theorem~\ref{thm:A} itself asserts existence.
+We also give written proofs of Proposition~\ref{prop:1}, the count of 2,080 rules up to exchange and the remark in Section~\ref{sec:2.5}. Cook's theorem and the experimental results reported in Section~\ref{sec:12} are outside the Lean proofs.
 
-\runin{Data.}Next to the paper, the directory \code{data/\allowbreak } holds the patterns as text. The tiles are in \code{data/\allowbreak tiles/\allowbreak }, one file for each of the six sets of patterns in Section~\ref{sec:7} (3792 and 3800 have separate files). The blocks for Theorem~\ref{thm:D} are in \code{data/\allowbreak rule110.json}: one repeating block and end cap per rule, with the start signal and the number of steps per generation. In that file the block is cut 5 rows lower than in Lean (10 rows for rule~3208), so subtract 5 (or 10) from the $y$ of formula~\eqref{eq:read}. The two blocks of question 4 in Section~\ref{sec:12} are in \code{data/\allowbreak not-proved/}. The proofs do not read these files: the Lean files contain the patterns themselves.
+\runin{What has to be trusted.}Lean itself, and that the formal statements say what this paper says. For Theorem~\ref{thm:A} the statement and the definitions of cellular automata, simulation, intrinsic universality and the 4,096 rules take fewer than a hundred lines. For Theorem~\ref{thm:D} compare \code{RunsRule110With} with formula~\eqref{eq:read}. As a test, we gave Lean the tiles with a wrong rule, and with two kinds exchanged. It rejected them.
 
-\runin{How this paper was made.}The proofs, the Lean files and the text were written with the help of Claude and Codex. The tiles of Section~\ref{sec:7}, the squares of Lemma~\ref{lem:2} and the parts of Section~\ref{sec:9} were found by computer search, mostly with a SAT solver~\cite{cadical,pysat}. For the gate of rule~3728 the solver alone was not enough. A random search first found two signals that destroy each other inside a turn, and the solver then found the part that brings the second signal in. For rules~3312 and 3320 the step that mattered was to allow wires four cells wide. The search programs are not included, because the proofs do not depend on how a pattern was found.
+\runin{Checking Rule~54.}The proofs of Theorems~\ref{thm:A} to~\ref{thm:D} use Lean~4.37.1. For Section~\ref{sec:54} we use Lean~4.23.0 to build the sources of~\cite{rule54} at a fixed revision, with the same definitions of planar rules and iteration as in the main development. The statement to compare with Theorem~\ref{thm:E} is \code{Detector.rule54\_fixed\_grid} in \code{Complete.lean}.
 
-\runin{How the rules were chosen.}We searched the 2,048 rules with B0 off, which are 1,552 up to exchange, for wires up to four cells wide whose pattern repeats after at most four cells, and for signals on them. We did not search the other 528, in which an empty plane blinks between dead and live. All further numbers in this paragraph count a rule and its exchange as one. We found a signal in 613 rules. For 45 of these the program also found turns, a splitter and a gate: in 3824 and 3832 parts that can be used again and again, in the other 43 parts that work once. In 25 of the 43 we could put together the complete circuit of Section~\ref{sec:9}; these are the rules of Theorem~\ref{thm:D}. In sixteen we did not; one of them is 3312, and the other fifteen are the subject of question~3 in Section~\ref{sec:12}. The last two are 3792 and 3728. In 3760, 3768, 3800, 3736 and 3320 the program had found a signal but not all the parts. Later and closer searches among the relatives of Banks' rule found the patterns of Section~\ref{sec:7} for 3312, 3792, 3728 and these five. These numbers describe a search and are not proved. The search was narrow and had time limits, so a rule that is missing from our lists may well be universal too.
+The pinned version of~\cite{rule54} uses \code{native\_decide} for two collision checks. We supply proofs of both to the Lean kernel. The witness files tell us how to split a long evolution into shorter ones on overlapping intervals. The leaves compute the local rule. At each join a proved lemma combines five smaller evolutions. To compare the boundary words we pack their digits into base-16 integers and prove that equality of the integers at a given length implies equality of the words. Finally we check that the lists of cases in 56 batches concatenate to exactly the prescribed list of 28,314 cases. The resulting halting theorems depend only on \code{propext}, \code{Classical.choice} and \code{Quot.sound}. Vukovic~\cite{rule54} also reports a separate kernel verification.
+
+\runin{How this paper was made.}The proofs, the Lean files and the text were written with the help of Claude and Codex. The tiles of Section~\ref{sec:7}, the squares of Lemma~\ref{lem:2} and the parts of Section~\ref{sec:9} were found by computer search, mostly with a SAT solver~\cite{cadical,pysat}. For the gate of rule~3728 the solver alone was not enough. A random search first found two signals that destroy each other inside a turn, and the solver then found the part that brings the second signal in. For rules~3312 and 3320 the step that mattered was to allow wires four cells wide.
+
+\runin{Searching for circuits.}We counted each rule and its exchange once. In this search we omitted the 528 rules for which the empty plane blinks between dead and live.
+
+\begin{center}\small
+\begin{tabular}{@{}lrl@{}}
+\toprule
+Search stage & Rules & Details \\\midrule
+B0 off & 1,552 & 2,048 before identifying exchanges \\
+Signal on a wire & 613 & Wire width and period each at most four cells \\
+Turns, splitter and gate & 45 & Reusable in 3824 and 3832, single-use in 43 \\
+Complete Rule~110 circuit & 25 & From the 43 with single-use parts (Theorem~\ref{thm:D}) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Later searches found reusable tiles for three of the remaining 18 rules (3312, 3792 and 3728). Question~3 in Section~\ref{sec:12} concerns the other fifteen. We also found reusable tiles for 3760, 3768, 3800, 3736 and 3320, where the first search had found a signal but missed at least one part. The search had time limits, so it may have missed other universal rules.
+
+\runin{Searching for Rule~54.}Here we tried all 2,080 classes, including the blinking rules. Five of the latter work, namely 157, 189, 221, 253 and 931. We searched for periodic columns by building a graph. For pairs of columns, one row specifies four bits, two for each possible source bit. A vertex stores four successive rows. Appending a fifth lets us check the middle row after two steps on all eight input triples. If it passes, draw an edge to the last four rows. A cycle containing a row that distinguishes the two inputs gives a code of whatever height the cycle requires. This search gave the twelve paired rules in Table~\ref{tab:codes54}.
+
+We also tried using another elementary automaton between Rule~54 and the plane. We encoded the two bits by distinct words of length $w$, allowing a common shift after $t$ steps. Changing one bit in a row of zeros changes three after one step of Rule~54, so propagation speed bounds the shift in magnitude by $t-w$. We tried all 256 automata and all such shifts for $w\leq10$ and $w\leq t\leq4w$, for $11\leq w\leq14$ and $w\leq t\leq2w$, and for $15\leq w\leq18$ and $t=w$. Only Rule~54 and its exchange Rule~147 worked. The search bounds and programs are in \nolinkurl{lean/Rule54/BlockSearch.md}. Lean checks the successful planar codes. The negative search results are experimental.
 
 \section{Related work and novelty}\label{sec:11}
 
-\runin{What is new.}We know of no earlier claim of intrinsic universality for 3832, 3760, 3768, 3792, 3800, 3736, 3728, 3312 or 3320 (a machine for Rule~110 in 3312 was reported before, see below), of no earlier claim of any universality for twenty-three of the twenty-five rules of Theorem~\ref{thm:D}, and of no earlier machine-checked proof that a cellular automaton is intrinsically universal. All this is to the best of our knowledge; we searched until December 2026, and not every source could be consulted. On the side of method, the next paragraph says what is ours and what is not.
+We found earlier claims of intrinsic universality for only one rule in Theorem~\ref{thm:A} (3824). For Theorem~\ref{thm:D} we found claims of universality only for 3200 and 3264, up to exchange. We searched until December 2026 but could not consult every source.
 
-\runin{Gates and intrinsic universality.}Goles, Montealegre, Perrot and Theyssier~\cite{signed} proved a general theorem: a two-dimensional automaton is intrinsically universal, in a sense wider than Definition~\ref{def:1}, exactly if it can simulate \textsc{and} and \textsc{or} gates by square blocks that can be used again and again (Proposition~11 there). The circuits are laid out in the plane, and short wires zigzag until all signals arrive together (Lemma~8 there). No crossing has to be supplied, because one can be made from the other gates by timing (Theorem~4 there). They distinguish this from gates that work only once, and show that an automaton can have such gates, with a crossing, without being intrinsically universal (Theorem~19 there). Theyssier~\cite{mirage} gives a short survey. So three ideas used in this paper are already in theirs: a test for intrinsic universality by a few blocks, doing without a crossing, and the contrast between wires used once and wires used again. Here the layout is done once for the automaton $U$. Lemma~\ref{lem:3} gives an explicit common delay on its one-way streets. For each two-state rule it then suffices to check 128 finite runs (Lemma~\ref{lem:5}).
+\runin{Banks' rule.}Banks~\cite{banks70,banksthesis,banksmemo} gave the wire, signal, logic and crossover for 3824 and outlined how to wire up an arbitrary cell. Ollinger~\cite[Theorem~4]{ollinger08} states the result as intrinsic universality. For 3824 we supply a complete proof in Lean.
 
-The two notions differ in one point that matters here. In theirs, several different blocks may stand for the same state, because a block may keep traces of what happened in it before. Whether this freedom is needed is an open problem, as they note. Definition~\ref{def:1} allows only one block for each state. So it would not be enough to build the gates in our ten rules and cite their theorem: that would prove less than Theorem~\ref{thm:A}. In our tiles every trace is gone at the end of a round, and Lean checks this.
+The ``other'' automaton in Section~\ref{sec:1} may be 3824 on a different background. A second passage suggests a different rule. Banks says that the motion of a signal in a wire two cells wide ``was the basic type propagation for another version of two-state automaton''~\cite[p.~61]{banksthesis}. He gives no second rule table from which to identify it or judge its universality.
 
-\runin{Why not Conway's Game of Life?}Durand and Róka describe how Life simulates other automata~\cite{durandroka}, but parts of their construction are only sketched. We need a construction for every automaton, with a proof for all of them at once. That is what Section~\ref{sec:6} does for $U$. Life is also harder to build in our rules: the only block for it that we have is far larger than a tile of $U$ (question~4 in Section~\ref{sec:12}).
+\runin{Reusable gates.}Goles, Montealegre, Perrot and Theyssier~\cite[Proposition~11]{signed} characterise a form of intrinsic universality in two dimensions by reusable square blocks that implement \textsc{and} and \textsc{or}. They synchronise signals by lengthening short wires and use timing to build a crossing~\cite[Lemma~8 and Theorem~4]{signed}. Their simulation allows several blocks for one state, so a block may retain traces of earlier rounds. They leave open whether this freedom is necessary.
 
-\runin{Banks.}The signal, the wire, the method of wiring up arbitrary cells and the universality of 3824 are due to Banks~\cite{banks70,banksthesis,banksmemo}. His conference paper gives the rule and argues universality in outline: with wires, logic and a crossover, any $n$-state cell can be wired up. Ollinger~\cite[Theorem~4]{ollinger08} states the result as intrinsic universality. For 3824 our contribution is a complete proof, checked by machine.
+Definition~\ref{def:1} requires a single block per state. We lay out circuits once in $U$, with a common delay on its one-way streets (Lemma~\ref{lem:3}). For each rule Lean checks that the tile patterns are distinct within each orientation and that all 128 runs end with exactly the prescribed patterns (Lemma~\ref{lem:5}). Thus the block at the end of a round depends only on the new state.
 
-\runin{Banks' second automaton.}Section~\ref{sec:1} quotes the remark ``One other has been found'' together with the sentences that follow it. They can be read as its explanation: the ``other'' is then his own rule, used inside a region of zeros that is surrounded by ones. They can also be read as a second remark. That he knew another rule is suggested by a comment on one of his simulations: the way a signal moves in a section of width two ``was the basic type propagation for another version of two-state automaton''~\cite[p.~61]{banksthesis}. He gives no second rule table, so we do not know what that version was, or whether it was universal.
+We use $U$ because Section~\ref{sec:6} gives a full construction for every automaton. For Conway's Game of Life, Durand and Róka~\cite{durandroka} leave parts of the construction in outline. Our block for Life is also much larger than a tile of $U$ (Section~\ref{sec:12}, question~4).
 
-\runin{Small universal automata.}For a survey of universality in cellular automata see Ollinger~\cite{ollinger12}. The notions of universality are discussed by Durand and Róka~\cite{durandroka}. In one dimension, Rule~110 is computationally universal~\cite{cook04}; whether it is intrinsically universal was posed as an open problem in~\cite{ollinger08}.
+\runin{Gates used once.}Griffeath and Moore~\cite[p.~442]{lwd} observed that an infinite circuit on a periodic background in Life without Death could simulate a universal one-dimensional automaton. Goles et al.~\cite[Proposition~10 and Theorem~19]{signed} showed that single-use \textsc{and}, \textsc{or} and crossing blocks suffice to simulate every one-dimensional automaton, yet need not give intrinsic universality. Like them we use a fresh block for each cell of each generation. Our circuit for Rule~110 needs no crossing. We give explicit blocks for twenty-five rules and prove in Lean that formula~\eqref{eq:read} reads every cell of every generation for every starting row (Theorem~\ref{thm:D}).
 
-\runin{The same family.}Goles, Maldonado, Montealegre and Ollinger~\cite{goles} study two-state \emph{freezing} totalistic rules on this neighbourhood, where live cells never die, and classify two of them as Turing universal: they build wires, gates and a crossing in them, and prove that predicting whether a cell ever changes is P-complete for these two (Theorem 4.12 there). In a freezing rule each cell changes at most once, so wires can be used only once, and such a rule cannot be intrinsically universal (compare Proposition~\ref{prop:2}). This is also true in the wider sense of~\cite{signed}, by Proposition~11 there: a block in which every cell changes at most once cannot serve as a gate again and again. Their rules 24 and 2 are the exchanges of 3200 and 3264 in Theorem~\ref{thm:D}, so the classification of these two is theirs. Their proof turns each finite circuit into a finite pattern. What we add is a single infinite layout that runs Rule~110 from every starting row, forever, with a proof checked by Lean. For the other twenty-three we found no earlier claim. Becker, Maldonado, Ollinger and Theyssier~\cite{freezing} ask a different question: can a freezing automaton simulate all other \emph{freezing} automata? With the encoding of Definition~\ref{def:1}, where the block of a cell depends on that cell alone, it cannot (Theorem~1 there). If the block may also depend on the neighbouring cells, there are such automata in two dimensions, but not with the von Neumann neighbourhood if each cell may change only once. Gajardo and Goles~\cite{gajardo} show that sandpiles with the von Neumann neighbourhood cannot carry one signal across another, if a signal is an avalanche on a quiet background. In our rules a physical crossing is not needed, because crossings are computed.
+\runin{Rules 3200 and 3264.}Their exchanges are rules~24 and~2 of Goles, Maldonado, Montealegre and Ollinger~\cite[Theorem~4.12]{goles}. They classify both as Turing universal, build a finite pattern for each finite circuit and prove that deciding whether a cell ever changes is P-complete. For each rule we give a single infinite layout that runs Rule~110 forever. The two rules are \emph{freezing}. Each cell changes at most once, so a finite block cannot serve repeatedly as a gate. This excludes intrinsic universality even in the wider sense of~\cite[Proposition~11]{signed}.
 
-Montealegre and Ríos-Wilson~\cite{majority} proved in 2026 that prediction is P-complete for the majority rule on this neighbourhood: a cell takes the state of the majority of its four neighbours, and keeps its own in a tie. In our numbering this is rule~3888, B34/S2a2o34, which is its own exchange. It is not among our 35, and it is not intrinsically universal, even in the wider sense~\cite[Theorem~14]{signed}.
+Becker et al.~\cite{freezing} show that a freezing automaton can simulate all freezing automata in two dimensions if the encoding of a cell may depend on its neighbours. Encoding each cell independently fails (their Theorem~1), as does restricting the simulator to one change per cell on the von Neumann neighbourhood.
 
-\runin{Earlier Rule~110 machines.}Peter Naszvadi has posted patterns for Rule~110 in four of the 4,096 rules, three up to exchange, on the forum ConwayLife.com: in Banks' rule in 2017, with 256 steps per generation~\cite{naszvadi17}; in B03/S0V, our rule~81, and its exchange B0123/S023V in 2021~\cite{naszvadi21}; and in B34/S0134V, our rule~3312, in 2025, with a block 512 cells wide made mostly of patterns by the forum member Layz Boi~\cite{naszvadi25}. For 3312 this is a claim of computational universality that is earlier than ours; that the rule is intrinsically universal is, as far as we know, new. We have not checked these patterns, and Theorem~\ref{thm:A} does not use them. Rule~81 is not among our 35. The list that opens the thread adds only ``compatible rules in higher dimensions''.
+\runin{Earlier Rule~110 machines.}Cook proved computational universality for Rule~110~\cite{cook04}. Ollinger~\cite{ollinger08} asked whether it is intrinsically universal. On ConwayLife.com, Peter Naszvadi reported Rule~110 in 3824 (256 steps per generation)~\cite{naszvadi17}, in 81 and its exchange~\cite{naszvadi21}, and in 3312 (a block 512 cells wide, largely from Layz Boi's patterns)~\cite{naszvadi25}. The earlier claim for 3312 thus concerns computational universality. Rule~81 lies outside our list. Layz Boi also posted finite circuits with single-use wires for the eight-cell neighbourhood~\cite{layzboi}. We have not checked these forum patterns.
 
-\runin{Wires used once.}Griffeath and Moore~\cite{lwd} built Boolean circuits in Life without Death, a rule with the larger, eight-cell neighbourhood in which live cells never die. Their wires are ``ladders'' that grow, turn and block one another, and each can be used only once. They remark that an infinite circuit of this kind, on a periodic background, can simulate a universal one-dimensional automaton~\cite[p.~442]{lwd}. Goles, Montealegre, Perrot and Theyssier prove this in general: a two-dimensional automaton that can simulate \textsc{and} gates, \textsc{or} gates and a crossing, even if each works only once, can simulate every one-dimensional automaton~\cite[Proposition~10]{signed}. They use one block for each cell in each generation, as we do. So the method of Theorem~\ref{thm:D} is not new. What we add is a circuit for Rule~110 that needs no crossing, explicit blocks for twenty-five rules, a formula for reading every cell of every generation, and a proof in Lean for every starting row.
+\runin{Rule~54.}The simulation of Turing machines, its compiler and its collision data are due to Andrej Vukovic~\cite{rule54}. The observer there computes the time of the next queue checkpoint from the current one. Our contribution is to recognise a halt on the same orbit by a fixed pattern on an input-independent grid, as required by Definition~\ref{def:2}, and to carry the test over to 94 planar rules. For constant columns the transfer follows directly from the truth table of Rule~54.
 
-In 2024 Layz Boi posted circuits for many rules with that neighbourhood whose wires burn like fuses, with a small array for Rule~110~\cite{layzboi}. The forum posts show finite patterns; we have not checked them.
+\runin{Machine-checked simulations.}In Coq, Duprat~\cite{duprat} verified Mazoyer's firing squad construction and Jabbar~\cite{jabbar} showed how to build a cellular automaton for each Turing machine. In HOL4, Myreen and Carneiro~\cite{golingol} proved that Life simulates itself from every starting configuration, using $3{,}150\times3{,}150$ cells per block. Theorem~\ref{thm:A} fixes the simulating rule and ranges over all two-dimensional cellular automata. We know of no earlier machine-checked proof of intrinsic universality.
 
-\runin{Proofs checked by machine.}In 2002 Duprat~\cite{duprat} verified Mazoyer's solution of the firing squad problem, a construction in a one-dimensional automaton, with the proof assistant Coq. In 2022 Jabbar~\cite{jabbar} proved in Coq that for every Turing machine there is a one-dimensional automaton that runs it, and a two-dimensional one that is reversible in a weak sense. This is universality of the computational kind, and of a class of automata, not of a single one. Myreen and Carneiro~\cite{golingol} proved in HOL4 that a certain circuit in Conway's Game of Life, with $3{,}150 \times  3{,}150$ cells for each simulated cell, runs Life itself forever, from every starting configuration. That theorem is about this one simulated automaton. To our knowledge, ours is the first machine-checked proof that a cellular automaton is intrinsically universal.
-
-\runin{Searching for universal rules.}Sapin, Bailleux, Chabrier and Collet~\cite{sapin} found a universal rule on the larger, eight-cell neighbourhood by evolutionary search. There moving patterns take the place of wires.
+\runin{Other comparisons.}On the von Neumann neighbourhood, prediction for majority (3888) is P-complete~\cite{majority}, although the rule fails even the wider test for intrinsic universality~\cite[Theorem~14]{signed}. Gajardo and Goles~\cite{gajardo} exclude crossings of avalanches on a quiet sandpile with this neighbourhood. In $U$ we compute the two outputs of a crossing with gates. On the eight-cell neighbourhood Sapin et al.~\cite{sapin} found a universal rule by evolutionary search, using moving patterns in place of wires. For surveys of universality see Ollinger~\cite{ollinger12} and Theyssier~\cite{mirage}.
 
 \section{Open questions}\label{sec:12}
 
 \begin{enumerate}
 \item \textbf{Are the twelve rules of Section~\ref{sec:8} universal by other means?} Their wires cannot bend, but parts need not be still.
 \item \textbf{Which other rules of the 4,096 are intrinsically universal?} Lemma~\ref{lem:1} and Theorem~\ref{thm:B} concern two signals only. Among the rules of Theorem~\ref{thm:D}, the question is open for twenty-one. The nearest candidates are 3248, which is one of these, and 3256. They are 3312 and 3320 with S0 off, and they carry Banks' signal on wider wires (Lemma~\ref{lem:1}). Of the sixteen rules that carry it on such wires, they are the only two left: six are in Theorem~\ref{thm:A}, and in the other eight wires cannot bend (Theorem~\ref{thm:B}). In both we have found turns that can be used again and again, but so far no such splitter or gate.
-\item \textbf{How many are computationally universal?} At least 35 of the 2,080 essentially different rules. The construction reported for 81 (Section~\ref{sec:11}) would add one more. For fifteen further rules we have a working set of single-use parts in our own tests but no complete circuit; they are listed in \code{data/\allowbreak README.md}. We make no claim about how many rules are \emph{not} universal.
+\item \textbf{How many are computationally universal?} At least 129 of the 2,080 essentially different rules. The construction reported for 81 (Section~\ref{sec:11}) would add one more. For fifteen further rules we have a working set of single-use parts in our own tests but no complete circuit; they are listed in \code{data/\allowbreak README.md}. We make no claim about how many rules are \emph{not} universal.
 \item \textbf{How small can a block be?} The blocks of Section~\ref{sec:7} are enormous. For one particular automaton far smaller ones exist. The first block for Rule~110 in rule~3824 that we know of is Naszvadi's, from 2017~\cite{naszvadi17}. In rules~3824 and 3832 we have built and run a block for Rule~110, 471 cells long, with seven gates and three clocks from Banks' own parts, whose wires are used again in every generation (960 steps). In rules~3824, 3832, 3760 and 3768 we have built and run a block for Conway's Game of Life, $384 \times  384$ cells and 5,472 steps. These two blocks were tested in simulation and are not proved; nothing in this paper depends on them.
+\item \textbf{Can a totalistic rule be intrinsically universal?} Rule~3312 still needs to know the centre separately. Rule~990 treats all five cells alike, but our construction for it uses only the behaviour of constant columns. Can it simulate a two-dimensional automaton such as $U$?
 \end{enumerate}
 
 \begin{thebibliography}{99}
@@ -753,14 +938,14 @@ M.~Delorme, J.~Mazoyer, N.~Ollinger and G.~Theyssier, Bulking II: classification
 \bibitem{durandroka}
 B.~Durand and Zs.~Róka, The game of life: universality revisited. In M.~Delorme and J.~Mazoyer (eds.), \emph{Cellular Automata: A Parallel Model}, Kluwer, 1999, pp. 51--74. \href{https://doi.org/10.1007/978-94-015-9153-9_2}{doi:10.1007/978-94-015-9153-9\_2}
 
-\bibitem{imai}
-K.~Imai, H.~Ishizaka and V.~Poupet, 5-state rotation-symmetric number-conserving cellular automata are not strongly universal. In \emph{Cellular Automata and Discrete Complex Systems (AUTOMATA 2014)}, LNCS 8996, Springer, 2015, pp.~31--43. \href{https://doi.org/10.1007/978-3-319-18812-6_3}{doi:10.1007/978-3-319-18812-6\_3}, \href{https://arxiv.org/abs/1610.00333}{arXiv:1610.00333}
-
 \bibitem{cook04}
 M.~Cook, Universality in elementary cellular automata. \emph{Complex Systems} 15 (2004), 1--40. \href{https://doi.org/10.25088/ComplexSystems.15.1.1}{doi:10.25088/ComplexSystems.15.1.1}
 
 \bibitem{cook09}
 M.~Cook, A concrete view of Rule~110 computation. \emph{Electronic Proceedings in Theoretical Computer Science} 1 (2009), 31--55. \href{https://doi.org/10.4204/EPTCS.1.4}{doi:10.4204/EPTCS.1.4}, \href{https://arxiv.org/abs/0906.3248}{arXiv:0906.3248}
+
+\bibitem{rule54}
+Andrej Vukovic, \emph{Weak Turing universality of elementary cellular automaton Rule 54}. Manuscript and Lean~4 formalisation, 2026. \href{https://github.com/SpectralOP/rule54/tree/2be37e794e10230edf76c3546af7b595976b7c4c}{Revision \code{2be37e7}}. See also the \href{https://github.com/SpectralOP/rule54/issues/1}{discussion of collision verification}.
 
 \bibitem{cadical}
 A.~Biere, T.~Faller, K.~Fazekas, M.~Fleury, N.~Froleyks and F.~Pollitt, CaDiCaL 2.0. In \emph{Computer Aided Verification (CAV 2024)}, LNCS 14681, Springer, 2024, pp. 133--152. \href{https://doi.org/10.1007/978-3-031-65627-9_7}{doi:10.1007/978-3-031-65627-9\_7} (We used version 1.9.5.)
