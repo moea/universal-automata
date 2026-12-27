@@ -510,7 +510,7 @@ theorem pat13_inj (ox oy : Bool) (p q : Tile Full) (h : ∀ x y : Nat, x < 13 �
   rw [(shows ox oy p.kind p.h p.v).2, (shows ox oy q.kind q.h q.v).2] at b
   cases p; cases q; simp only at k a b; subst k a b; rfl
 
-/-- **Lemma 3.** U simulates the street automaton with crossings. -/
+/-- **Lemma 2.** U simulates the street automaton with crossings. -/
 theorem blocks13_exact : Runs (Street Planar.out).step (Street Full.out).step 13 21 := by
   let φ : Quad Full → Int → Int → Quad Planar := fun q i j a b =>
     let x := 2 * i + (if a then 1 else 0)

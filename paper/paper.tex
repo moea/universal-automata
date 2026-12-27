@@ -6,7 +6,7 @@
 \usepackage[utf8]{inputenc}
 \usepackage{lmodern}
 \usepackage[textwidth=6.2in,textheight=9.5in,centering]{geometry}
-\usepackage{amssymb,graphicx,booktabs,array,longtable,enumitem,xcolor,microtype,xurl}
+\usepackage{amssymb,graphicx,booktabs,array,enumitem,xcolor,microtype,xurl}
 \usepackage[font=small,labelfont=bf,margin=1em]{caption}
 \usepackage[colorlinks,allcolors=blue!45!black]{hyperref}
 
@@ -187,12 +187,6 @@ A \textbf{signal} is a small group of dead cells in a wire that travels along it
 \emph{Banks' signal} is the group of two dead cells consisting of a centre and the cell on the side edge one step ahead of it. A rule \emph{carries} it if the group moves one cell per step with unchanged shape and leaves the wire intact behind it.
 \end{definition}
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.95\textwidth]{figures/fig-def3.pdf}
-\caption{Banks' signal at three moments, moving right. The marked cells are dead; the marks only show their roles. Its side is left, seen in the direction of travel.}\label{fig:2}
-\end{figure}
-
 Banks draws exactly this wire and writes: ``The gap in the wire is the signal''~\cite[p.~13]{banksthesis}.
 
 \begin{definition}[two-phase signal]\label{def:4}
@@ -201,11 +195,11 @@ The \emph{two-phase signal} alternates between two shapes: the \emph{plain} shap
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.95\textwidth]{figures/fig-def4.pdf}
-\caption{The two-phase signal at three moments, moving right, with its side on the left.}\label{fig:3}
+\includegraphics[width=0.73\textwidth]{figures/fig-signal-shapes.pdf}
+\caption{The two shapes aligned at the centre. All marked cells are dead. The hollow circle marks the extra cell in the trailing shape.}\label{fig:shapes}
 \end{figure}
 
-The figures show a wire three cells wide. On a wider wire Banks' signal looks the same; the wire just has more rows on the far side.
+On a wider wire Banks' signal looks the same as in Figure~\ref{fig:shapes}, with more live rows on the far side.
 
 These two signals are the ones used for the stronger result. The wires and signals of Section~\ref{sec:9} are different.
 
@@ -213,7 +207,11 @@ These two signals are the ones used for the stronger result. The wires and signa
 
 \subsection{Intrinsically universal rules}\label{sec:3.1}
 
-Call the rule with number 3728, \textbf{B3/S12o34}, the \emph{core rule}. Eight of the rules studied here form a family: the core rule together with any choice of three further entries. Add 8 to 3728 if a dead cell between two opposite live cells is born (\textbf{B2o}), 32 if a dead cell inside four live cells is born (\textbf{B4}), and 64 if an isolated live cell survives (\textbf{S0}). Two more rules, 3312 and 3320, arise from the members 3824 and 3832 of this family by switching one entry off: subtract 512 if a live cell between two opposite live cells dies (\textbf{S2o} off). In these two rules every live cell with exactly two live neighbours dies.
+Starting from the \emph{core rule}~3728, we may choose B2o, B4 and S0 independently. In the numbering of Section~\ref{sec:2.3} this gives the eight rules
+\[
+3728+8a+32b+64c,\qquad a,b,c\in\{0,1\}.
+\]
+Switching off S2o in the two members with $b=c=1$ gives two more rules, $3312+8a$.
 
 \needspace{19\baselineskip}
 \begin{lettered}{A}[proved in Lean]\label{thm:A}
@@ -238,18 +236,14 @@ rule & name & B2o & B4 & S0 & S2o & signal & wire & exchange \\\midrule
 \end{center}
 \end{lettered}
 
-The column \emph{wire} gives the width of the wires in cells. The proof goes through the automaton $U$ of Section~\ref{sec:5}, which is itself intrinsically universal (Theorem~\ref{thm:C}). The rules~3832, 3760 and 3768 are new in a weaker sense than the last six: the patterns we use for Banks' rule work in them unchanged. The rules~3792, 3800, 3736 and 3728 do not carry Banks' signal and need patterns of their own (Section~\ref{sec:7}). So do 3312 and 3320, because of their wider wires.
+All ten rules simulate $U$ (Sections~\ref{sec:6} and~\ref{sec:7}). Our tiles for Banks' rule work unchanged in the next three. The column \emph{wire} gives the width in cells.
 
-So the whole family of eight is intrinsically universal. Its rules agree in nine of the twelve entries: B3, S1, S2o, S3 and S4 are on, and B0, B1, B2a and S2a are off. Whatever the other three are, the rule is intrinsically universal. The core rule shows that none of the three has to be on.
-
-The last two rules are the nearest relatives of the family: 3312 differs from Banks' rule~3824, and 3320 from 3832, in the entry S2o alone. For Banks' signal they need a wider wire. When it passes along a wire three cells wide, one live cell, the one beside the centre on the far edge, has only two live neighbours, before and behind it. With S2o off it would die. On a wire four cells wide this cell has a third live neighbour, and S2o plays no part (Lemma~\ref{lem:1}).
-
-Lemmas~\ref{lem:1} and~\ref{lem:2} give exactly 24 rules that carry Banks' signal on a wire at least three cells wide or the two-phase signal on a wire three cells wide. Twelve have B2a off, namely the ten of Theorem~\ref{thm:A} and the two open cases 3248 and 3256 (Section~\ref{sec:12}, question~2). The other twelve have a common geometric restriction.
+Lemma~\ref{lem:1} gives exactly 24 rules that carry Banks' signal on wires at least three cells wide or the two-phase signal on wires three cells wide. Of the twelve with B2a off, only 3248 and 3256 remain open for intrinsic universality (Section~\ref{sec:12}, question~2). The twelve with B2a on share a geometric restriction.
 
 For a still pattern, let $K$ consist of its live cells and its \emph{holes}, the dead cells with four live neighbours. A \emph{piece} is a connected component of $K$, using steps across shared edges.
 
 \begin{lettered}{B}[proved in Lean]\label{thm:B}
-For each of the twelve rules with B2a on in Lemmas~\ref{lem:1} and~\ref{lem:2}, every still pattern has the following properties.
+For each of the twelve rules with B2a on in Lemma~\ref{lem:1}, every still pattern has the following properties.
 \begin{enumerate}
 \item Every piece containing a $2\times2$ square consists of whole rows or of whole columns.
 \item Separate pieces do not influence one another: if two starting configurations have all their live cells in $K$ and agree on a piece, they agree on it forever.
@@ -262,7 +256,7 @@ Thus a wire at least three cells wide, with holes filled, belongs to an endless 
 
 \emph{Rule~110} is the one-dimensional two-state automaton in which a cell becomes 1 exactly when it or its right neighbour is 1 and the three cells left, centre and right are not all 1. Cook proved that it is computationally universal~\cite{cook04}.
 
-For each of the following rules we give a pattern, the block, that is repeated over a half-plane. The starting row of Rule~110 is written along the edge of the half-plane. The rows of blocks then compute one generation after another, and every cell of every generation can be read at one place and one time. The method is known in general; Section~\ref{sec:11} says what we add.
+For each rule we repeat a block over a half-plane. From a starting row written along the edge, each row of blocks computes one generation of Rule~110 (Section~\ref{sec:9}).
 
 \needspace{7\baselineskip}
 \begin{lettered}{D}[proved in Lean]\label{thm:D}
@@ -275,9 +269,9 @@ The following twenty-five rules, and their exchanges, can run Rule~110 forever, 
 These rules are computationally universal, in the weak sense of Definition~\ref{def:2}. This follows from Theorem~\ref{thm:D} and Cook's theorem (Section~\ref{sec:9}).
 \end{corollary}
 
-Names and sizes are in Section~\ref{sec:9}. Four of the rules, 3200, 3264, 3712 and 3776, have no births at all and are certainly \emph{not} intrinsically universal (Proposition~\ref{prop:2}). For the other twenty-one we do not know.
+Intrinsic universality is impossible for the four rules without births (Proposition~\ref{prop:2}) and open for the rest.
 
-Nine of the twenty-five are outer-totalistic, so they can also be written in the notation of the program Golly~\cite{golly}, where V stands for the von Neumann neighbourhood: 1808 is B3/S23V, 1872 is B3/S023V, 3200 is B/S134V, 3216 is B3/S134V, 3232 is B4/S134V, 3248 is B34/S134V, 3264 is B/S0134V, 3280 is B3/S0134V and 3296 is B4/S0134V. The first of these is the rule of the Game of Life, with four neighbours instead of eight.
+Section~\ref{sec:9} gives the rule names and block sizes. For the nine outer-totalistic rules, Golly's notation~\cite{golly} replaces each 2a2o by 2 and appends V for the von Neumann neighbourhood. Thus rule~1808 is B3/S23V, the Game of Life with four neighbours instead of eight.
 
 \subsection{Together}\label{sec:3.3}
 
@@ -293,47 +287,39 @@ computationally universal, but not intrinsically (Theorem~\ref{thm:D}, Propositi
 \end{tabular}
 \end{center}
 
-The rules of Theorem~\ref{thm:A} are also computationally universal, since the stronger property implies the weaker. No two of the 35 rules are exchanges of each other. So at least 35 of the 2,080 essentially different rules are computationally universal. This is a lower bound, and the truth may be much higher (Section~\ref{sec:12}).
+Intrinsic universality implies computational universality (Section~\ref{sec:2.5}). Since no two listed rules are exchanges, the lower bound is 35 of the 2,080 essentially different rules.
 
 \section{The two signals}\label{sec:4}
 
-Which rules carry which signal can be read off a picture. Draw the wire with its signal and write into every cell the one entry of the rule table that decides what happens to it. Compare this with the picture one step later, in which the signal should have moved on by one cell. Where a cell has to become or stay live, its entry must be on; where it has to die or stay dead, its entry must be off.
+\begin{lemma}[signal classification]\label{lem:1}
+A rule carries the indicated signal on a wire of the given width if and only if B0, B1 and S2a are off, B3, S1, S3 and S4 are on, and B4 and S2o satisfy the table. B2a, B2o and S0 are free throughout.
 
-Each label names the entry that applies to its cell, not the outcome. For example, in Figure~\ref{fig:4} the cell with an orange border in the top row is live now. Its right and lower neighbours are live, and its upper and left neighbours are dead, so it is in class 2a. Since it is also live, its label is S2a. In the picture one step later it is dead, so S2a must be \emph{off}.
-
-\begin{lemma}[Banks' signal]\label{lem:1}
-\leavevmode
-\begin{enumerate}
-\item A rule carries Banks' signal on a wire three cells wide if and only if it has B0, B1, S2a \emph{off} and B3, B4, S1, S2o, S3, S4 \emph{on}. These are the eight rules~3760, 3764, 3768, 3772, 3824, 3828, 3832, 3836.
-\item On a wire of any larger width the condition is the same except that S2o is free. This adds the eight rules~3248, 3252, 3256, 3260, 3312, 3316, 3320, 3324.
-\end{enumerate}
+\begin{center}\normalfont\small
+\begin{tabular}{@{}lcccl@{}}
+\toprule
+signal & width & B4 & S2o & rule numbers \\ \midrule
+Banks' & 3 & on & on & 3760, 3764, 3768, 3772, 3824, 3828, 3832, 3836 \\
+Banks' & $\ge 4$ & on & free & the eight above together with \\
+       & & & & 3248, 3252, 3256, 3260, 3312, 3316, 3320, 3324 \\
+two-phase & 3 & off & on & 3728, 3732, 3736, 3740, 3792, 3796, 3800, 3804 \\
+\bottomrule
+\end{tabular}
+\end{center}
 \end{lemma}
+
+\begin{proof}
+In Figure~\ref{fig:transitions} each cell is labelled with the entry that determines its next state. Start with the plain shape on the left. The two cells marked S2a must die and the cell marked B3 must be born. Only the fate of the centre differs between the signals. All other cells stay as they are, including the distant dead cells (B0).
+
+For Banks' signal the centre comes back to life (B4 on). For the two-phase signal it stays dead (B4 off), becoming the trailing cell. The right panel shows the return to the plain shape. All three births use B3 and both deaths use S2a. The unchanged cells impose no further conditions.
+
+Widening the wire in the left panel gives the cell below the centre a third live neighbour. This removes the only occurrence of S2o. The new edge uses S3 and the extra interior rows use S4. This accounts for every cell and leaves the unused entries free.
+\end{proof}
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.95\textwidth]{figures/fig-signal-1.pdf}
-\caption{One step of Banks' signal, moving right. Left: each cell is labelled with the entry that decides its next state. Right: the wanted result.}\label{fig:4}
+\includegraphics[width=0.91\textwidth]{figures/fig-signal-transitions.pdf}
+\caption{One step to the right. In both panels the centre advances from $i$ to $i+1$.}\label{fig:transitions}
 \end{figure}
-
-\begin{proof}
-In the picture, the two cells with a green border must become live, so B3 and B4 are on. The two with an orange border must die, so S2a is off. All other cells must stay as they are, so S1, S2o, S3 and S4 are on, and B0 and B1 are off. These are nine entries. The other three, B2a, B2o and S0, appear nowhere in the picture, so they are free, which leaves $2^{3} = 8$ rules.
-
-On a wider wire there are more rows of live cells below those in the picture. The cells of the lowest row in the picture then have one more live neighbour, below them. The only cell labelled S2o, the one below the centre, is now in class 3, and those labelled S3 are in class 4. The lowest row of the wider wire is not next to the signal, so its cells are in class 3. All labels except S2o still occur, and no new one does. So S2o is free as well, which gives $2^{4} = 16$ rules.
-\end{proof}
-
-\begin{lemma}[two-phase signal]\label{lem:2}
-A rule carries the two-phase signal on a wire three cells wide if and only if it has B0, B1, B4, S2a \emph{off} and B3, S1, S2o, S3, S4 \emph{on}. These are the eight rules~3728, 3732, 3736, 3740, 3792, 3796, 3800, 3804.
-\end{lemma}
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.95\textwidth]{figures/fig-signal-2.pdf}
-\caption{The two steps of the two-phase signal, moving right: from the plain to the trailing shape, and from the trailing to the plain shape.}\label{fig:5}
-\end{figure}
-
-\begin{proof}
-The first step differs from Lemma~\ref{lem:1} in one cell only: the centre must now stay dead, so B4 is off. So it becomes the trailing cell. In the second step three cells must become live, all by B3, and again two must die by S2a. No entry is asked to be both on and off. The two steps together fix the same nine entries as before, and B2a, B2o and S0 are again free.
-\end{proof}
 
 \section{The street automaton \texorpdfstring{$U$}{U}}\label{sec:5}
 
@@ -376,7 +362,7 @@ $U$ is intrinsically universal.
 Repeat a circuit for the local rule in every square of the plane. A wire from a neighbouring square must deliver its bit at the same instant as a wire from the gate next door. We shall give \emph{every wire the same travel time}.
 
 \subsection{Four operations}\label{sec:6.1}
-\begin{lemma}\label{lem:3}
+\begin{lemma}\label{lem:2}
 In $U$, a square of $13\times13$ tiles simulates any of the following four tiles in 21 steps. Outputs are listed in the directions of $a$ and $b$, respectively.
 \[
 \begin{array}{c@{\qquad}c@{\qquad}c@{\qquad}c}
@@ -401,8 +387,8 @@ Lean checks each kind in four orientations with all four old output pairs and al
 \subsection{A clock on the streets}\label{sec:6.2}
 Colour tile $(x,y)$ by $x+y+2xy\pmod4$. A horizontal step adds $(-1)^y(1+2y)\equiv1$, and likewise vertically. Between gates of colour zero every delay is therefore a multiple of four. Here is a common delay that always works.
 
-\begin{lemma}\label{lem:4}
-Repeat at most $n$ gates and $n$ wires per square, $n\ge1$. A wire connects an east or south output to a west or north input in the same square or one of its eight neighbours. Use each port at most once. A square of side $M=6400n$ tiles of Lemma~\ref{lem:3} suffices, with delay $4M$ on every wire.
+\begin{lemma}\label{lem:3}
+Repeat at most $n$ gates and $n$ wires per square, $n\ge1$. A wire connects an east or south output to a west or north input in the same square or one of its eight neighbours. Use each port at most once. A square of side $M=6400n$ tiles of Lemma~\ref{lem:2} suffices, with delay $4M$ on every wire.
 \end{lemma}
 
 \begin{proof}
@@ -432,8 +418,8 @@ Turn $b$ into $a$ by a join with $a$ quiet. Turn $a$ into $b$ by a fork, discard
 \end{proof}
 
 \subsection{One circuit per cell}\label{sec:6.3}
-\begin{lemma}\label{lem:5}
-Let the gates of Lemma~\ref{lem:4} form $H$ layers, each feeding the next cyclically, the first consisting of joins whose east outputs serve as registers. Unconnected outputs must be quiet or discarded. Then $U$ simulates one round with side $41\,600n$ cells and time $537\,600nH$ steps.
+\begin{lemma}\label{lem:4}
+Let the gates of Lemma~\ref{lem:3} form $H$ layers, each feeding the next cyclically, the first consisting of joins whose east outputs serve as registers. Unconnected outputs must be quiet or discarded. Then $U$ simulates one round with side $41\,600n$ cells and time $537\,600nH$ steps.
 \end{lemma}
 \begin{proof}
 Start with only the registers showing bits. Each tick advances every bit along its wire, independently at crossings. After $4M$ ticks only the next layer can show results, apart from spare outputs which die on the next tick. Induct on the layers. On returning to the registers no spare is produced, so the entire picture is restored with the new bits. A cell of $U$ contains $2\times2$ tiles. The costs are therefore $13M/2$ and $21\cdot4MH$.
@@ -446,7 +432,7 @@ For each state $s\in S$ use one register $X_s(p)=[c(p)=s]$ at cell $p$. This giv
 \]
 Exactly the actual neighbourhood word passes. An empty disjunction is quiet. For an empty neighbourhood add a dummy central argument. The empty alphabet is vacuous.
 
-Fork each bit into $m$ copies. Move copy $i$ by $-u_i$ in $\max_j\|u_j\|_\infty$ hops, allowing diagonal and stationary hops. Each hop ends at a join with one quiet input. Fork again for the $|S|^{m-1}$ words needing that copy, test each word and join the results by output state. Use binary trees throughout, padding shorter branches with joins with one quiet input. Return the results to the registers. Lemma~\ref{lem:5} now gives Definition~\ref{def:1}.
+Fork each bit into $m$ copies. Move copy $i$ by $-u_i$ in $\max_j\|u_j\|_\infty$ hops, allowing diagonal and stationary hops. Each hop ends at a join with one quiet input. Fork again for the $|S|^{m-1}$ words needing that copy, test each word and join the results by output state. Use binary trees throughout, padding shorter branches with joins with one quiet input. Return the results to the registers. Lemma~\ref{lem:4} now gives Definition~\ref{def:1}.
 \end{proof}
 
 \runin{Sizes.}Put $q=|S|\ge1$, $r=q^m$, $K=\max_i\|u_i\|_\infty$ and $\ell(k)=\lceil\log_2 k\rceil$. The five stages and the return give
@@ -470,22 +456,25 @@ Two waves & $1\,274$ & $8\,232$ \\
 
 \section{Ten rules simulate \texorpdfstring{$U$}{U}}\label{sec:7}
 
-\begin{lemma}\label{lem:6}
+\begin{lemma}\label{lem:5}
 Each rule in the table simulates $U$. A tile becomes a square of $W \times  W$ cells, and a step becomes $G$ steps. So a cell of $U$, in the sense of Definition~\ref{def:1}, becomes a square of side $2W$.
 \end{lemma}
 
 \begin{center}\normalfont
-\begin{tabular}{@{}llrr@{}}
+\begin{tabular}{@{}llrrrrrrr@{}}
 \toprule
-rules & signal & $W$ & $G$ \\\midrule
-3824, 3832, 3760, 3768 & Banks' & 69 & 87 \\
-3792, 3800 & two-phase & 64 & 80 \\
-3736 & two-phase & 89 & 130 \\
-3728 & two-phase & 71 & 101 \\
-3312, 3320 & Banks', wire four cells wide & 96 & 121 \\
+rules & signal & wire & $W$ & $G$ & B2o & B4 & S0 & S2o \\ \midrule
+3824, 3832, 3760, 3768 & Banks' & 3 & 69 & 87 & free & on & free & on \\
+3792 & two-phase & 3 & 64 & 80 & off & off & on & on \\
+3800 & two-phase & 3 & 64 & 80 & on & off & on & on \\
+3736 & two-phase & 3 & 89 & 130 & on & off & off & on \\
+3728 & two-phase & 3 & 71 & 101 & off & off & off & on \\
+3312, 3320 & Banks' & 4 & 96 & 121 & free & on & on & off \\
 \bottomrule
 \end{tabular}
 \end{center}
+
+Each row gives one set of tiles. The column \emph{wire} gives the width in cells. The last four columns show which entries the tiles use. An entry is \emph{free} if its case never occurs in the 128 runs below. Otherwise \emph{on} or \emph{off} gives the value needed to reproduce those runs.
 
 \begin{figure}[htbp]
 \centering
@@ -493,40 +482,28 @@ rules & signal & $W$ & $G$ \\\midrule
 \caption{The two kinds of tile for rules~3824, 3832, 3760 and 3768, with both bits 0. Blue: input $a$. Red: input $b$. The exits are not opposite the entrances, because the next tile is turned by a quarter turn.}\label{fig:11}
 \end{figure}
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.72\textwidth]{figures/fig-gates.pdf}
-\caption{Above: the gate for rules~3792 and 3800, which is the same for both, and the gate for rule~3736. Below: the tile \emph{pass} for rules~3792 and 3800; the two patterns differ in 55 cells. The other patterns are in the data files.}\label{fig:12}
-\end{figure}
+\runin{The pictures.}Each kind of tile has four orientations. With both bits 0 the pattern is still. A 1 changes two or three cells just before the corresponding exit. The thick lines are wires. Dead ends absorb unwanted inputs or supply a constant 0.
 
-\runin{The pictures.}For each rule there are eight still patterns, one for each kind of tile in each of the four orientations. Thick lines are wires, three cells wide in the first eight rules and four in the last two; the small patterns between them turn, split or stop the signals. An absorbed input runs into a dead end, and an output that is always 0 starts from one. A tile that shows the bit 1 has a signal in the wire just before the exit, where two or three cells are changed. The first four rules share one set of patterns, and so do the last two. The rules~3792 and 3800 share the gate, but not the other kind: their patterns for \emph{pass} differ in 55 of the $64 \times 64$ cells.
+\runin{What the extra entries do.}Rules~3792 and~3800 share a gate. Their \emph{pass} tiles differ in 55 cells and use opposite settings of B2o. In both rules S0 keeps isolated cells alive in the turns, splitters and gates. In~3736 there are no isolated cells at rest, but B2o supplies a few births as a signal passes.
+
+On wider wires S2o is free for Banks' signal alone (Lemma~\ref{lem:1}) yet must be off for the tiles of~3312 and~3320. These tiles also need S0 to keep isolated cells alive, which is why they fail in~3248 and~3256. Thus each of the four entries can be off in an intrinsically universal rule. Rule~3728 does without B2o, B4 and S0, and rule~3312 without S2o.
+
+\needspace{9\baselineskip}
+\runin{How the gates work.}In Figures~\ref{fig:13} and~\ref{fig:core}, $a$ comes from the left and $b$ from above. A signal on $b$ vanishes, taking $a$ with it if both arrive together. A signal on $a$ alone passes through. A splitter then sends $a$ \textsc{and not} $b$ to both exits, as $U$ requires.
+
+In Banks' rule $a$ jumps a gap and continues to the right. The corner is back at rest by step~42. In the core rule~3728, $a$ goes round the gap and leaves below, clearing the junction by step~50. On the wider wires of~3312 and~3320, $a$ spreads into the arms above and below the crossing and continues to the right. The crossing is back at rest by step~63.
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{figures/fig-gate-run.pdf}
-\caption{The gate for Banks' signal at work, cut out of the gate tile of Figure~\ref{fig:11}, in three runs. Orange: every cell that differs from the pattern at rest.}\label{fig:13}
-\end{figure}
+\caption{The corner in the gate of Figure~\ref{fig:11}. In this figure and Figure~\ref{fig:core}, orange marks cells that differ from the pattern at rest.}\label{fig:13}
 
-\runin{How the gate works.}Figure~\ref{fig:13} shows it for Banks' signal. The wire of $a$ comes from the left and the wire of $b$ from above, and they meet at a corner with a gap below it. A signal on $a$ alone jumps the gap and goes on to the right; what it leaves behind at the corner is gone by step 42. A signal on $b$ alone runs into the corner and vanishes. If both come, they meet at the corner in the same step and both vanish. So a signal leaves to the right exactly if $a$ is there and $b$ is not. After that a splitter makes the two copies that $U$ asks for.
-
-\begin{figure}[htbp]
-\centering
+\medskip
 \includegraphics[width=\textwidth]{figures/fig-gate-core.pdf}
-\caption{The gate of the core rule~3728 at work, cut out of its gate tile, in three runs. Orange: every cell that differs from the pattern at rest.}\label{fig:core}
+\caption{The gate of rule~3728. The signals meet just above the gap.}\label{fig:core}
 \end{figure}
 
-\runin{The gate of the core rule.}Figure~\ref{fig:core} shows the gate for rule~3728. The two signals again come from the left and from above, but the output leaves below. A signal on $a$ alone runs round the gap in the middle and goes out at the bottom; the last trace of it is gone by step 50. A signal on $b$ alone comes down as far as the narrow part above the gap and vanishes there. If both come, they meet just above the gap, and both vanish. In all three runs the gate is at rest again afterwards, so it can be used again and again. A turn and a splitter follow, which again makes the two copies.
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\textwidth]{figures/fig-gate-wide.pdf}
-\caption{The gate of rules~3312 and 3320 at work, on wires four cells wide, cut out of their gate tile, in three runs of rule~3312. Orange: every cell that differs from the pattern at rest.}\label{fig:wide}
-\end{figure}
-
-\runin{The gate on wider wires.}Figure~\ref{fig:wide} shows the gate for rules~3312 and 3320. The signals come from the left and from above, and the output leaves to the right. A signal on $a$ alone reaches the crossing, spreads into the arms above and below, and goes on to the right; its last trace in the crossing is gone by step 63. A signal on $b$ alone vanishes just above the crossing. If both come, they reach the crossing together, and both vanish at once.
-
-\runin{What the extra entries are for.}None of B4, B2o and S0 is needed for intrinsic universality: the core rule has none of them. Nor is S2o, as 3312 shows. But the sets of patterns make use of these entries. The first four rules differ only in B2o and S0, and the same patterns work in all of them. So these patterns need neither entry, but their signal needs B4. The other four rules of the family lack B4. In the patterns for 3792 and 3800, isolated live cells help to hold the turns, splitters and gates still, and they survive only because S0 is on. The patterns for 3736 have no isolated live cells at rest; there B2o is used instead, in a few births while a signal passes. None of these four sets of patterns works in the core rule. Nor do the patterns of the core rule work in 3736, 3792 or 3800. The patterns for 3312 and 3320 contain isolated live cells too, and fail in 3248 and 3256, the same two rules without S0. They also need S2o to be off, for they fail in the first four rules.
-
+\needspace{16\baselineskip}
 \begin{proof}
 Consider a square of $W \times  W$ cells during $G$ steps. What happens in it depends only on its kind, its orientation, the two bits it shows at the start, and the two bits it reads. These are $2 \times  4 \times  4 \times  4 = 128$ cases. For each rule and each case Lean runs the square alone, with a frame one cell wide that shows what the neighbours are expected to show, and checks:
 
@@ -539,15 +516,16 @@ Two neighbouring squares therefore expect the same thing at their common edge, a
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:A}]
-By Lemma~\ref{lem:6} each of the ten rules simulates $U$, and by Theorem~\ref{thm:C}, $U$ simulates every automaton. Simulations compose. For the exchanged rules, exchange live and dead throughout.
+By Lemma~\ref{lem:5} each of the ten rules simulates $U$, and by Theorem~\ref{thm:C}, $U$ simulates every automaton. Simulations compose. For the exchanged rules, exchange live and dead throughout.
 \end{proof}
 
 \runin{Sizes.}Simulations compose by multiplying the block sides and the times. Thus the table multiplies the sides in Section~\ref{sec:6} by $2W$ and the times by $G$. With the two-wave construction a $q$-state von Neumann automaton costs $13WL$ cells on a side and $42GL$ steps per generation. For a binary target in rule~3824 this gives $138\cdot1{,}274=175{,}812$ cells on a side and $87\cdot8{,}232=716{,}184$ steps.
 
+\needspace{12\baselineskip}
 \section{The twelve rules whose wires cannot bend}\label{sec:8}
 
 \begin{proof}[Proof of Theorem~\ref{thm:B}]
-By Lemmas~\ref{lem:1} and~\ref{lem:2}, B2a and B3 are on, B0, B1 and S2a off. \emph{A cell outside $K$ has at most one neighbour in $K$, or two opposite ones with B2o off}. Indeed, it is dead, so no neighbour is a hole. With four live neighbours it would itself be a hole, and with three or two at right angles it would be born.
+By Lemma~\ref{lem:1}, B2a and B3 are on, B0, B1 and S2a off. \emph{A cell outside $K$ has at most one neighbour in $K$, or two opposite ones with B2o off}. Indeed, it is dead, so no neighbour is a hole. With four live neighbours it would itself be a hole, and with three or two at right angles it would be born.
 
 \emph{Shape.} In a path in $K$ we can swap consecutive perpendicular steps, since the other corner must lie in $K$. Moving all horizontal steps first or last puts $(u,y)$ and $(x,v)$ in the same piece as the endpoints $(x,y),(u,v)$. The projections are intervals, and the piece is their product.
 
@@ -556,7 +534,7 @@ If both intervals have length at least two, a corner and its two neighbours insi
 \emph{Independence.} Outside $K$ no subset of the allowed neighbours can cause a birth, since B0 and B1 are off and an opposite pair requires B2o off. Thus the exterior stays dead whenever it starts dead. Each piece reads only itself and these dead cells, so agreement persists.
 \end{proof}
 
-\runin{An endless wire can stop a signal.}In all eight rules of Lemma~\ref{lem:2}, a wire three cells wide with one cell missing from its middle row is still. A signal in its plain phase centred three cells before the hole disappears in two steps, restoring the wire.
+\runin{An endless wire can stop a signal.}For each of the eight two-phase rules of Lemma~\ref{lem:1}, a wire three cells wide with one cell missing from its middle row is still. A signal in its plain phase centred three cells before the hole disappears in two steps, restoring the wire.
 
 \section{Rule~110 in twenty-five further rules}\label{sec:9}
 
@@ -652,26 +630,18 @@ The rules~3200, 3264, 3712 and 3776, and their exchanges, are not intrinsically 
 \end{proposition}
 
 \begin{proof}
-It is enough to treat a rule $F$ without births; for the exchanges, exchange live and dead. In such a rule a cell that is live now was live at all earlier times. We show that $F$ does not simulate the automaton $f$ whose cells switch between two states 0 and 1 at every step. Suppose it does, and let $\varphi_0$ and $\varphi_1$ be the two blocks.
+These four rules have no births. Suppose one of them simulates the automaton $f$ that flips every bit at every step. Let $E$ encode each bit $a$ by a $W\times H$ block $\varphi_a$, and let $z$ be the shift per round. A cell live at the end of a round was live at its start. Thus $E(f(c))(x)\le E(c)(x+z)$ for every configuration $c$ and position $x$. Iterating gives
+\[
+E(f^n(c))(x)\le E(c)(x+nz).
+\]
 
-\emph{Without a shift} the proof is short. The block of a cell is $\varphi_0$, then $\varphi_1$, then $\varphi_0$ again, at times 0, $G$ and $2G$. The two blocks differ in some cell, which would die and be born again.
-
-\emph{With a shift.} Let the blocks have size $m_1\times m_2$ and let the shift be $z$, so that the cell of $E(f(c))$ at $x$ is always the cell of $F^{G}(E(c))$ at $x+z$. Since nothing is born:
-\begin{center}($*$)\quad if $E(f(c))$ is live at $x$, then $E(c)$ is live at $x+z$.\end{center}
-First let all cells of $c$ be in the same state $a$; write $E_a$ for $E(c)$. If $E_{1-a}$ is live at $x$, then by ($*$) $E_a$ is live at $x+z$, so $E_{1-a}$ at $x+2z$, and so on, up to $E_{1-a}$ at $x+2m_1m_2z$. But $E_{1-a}$ repeats with every block, so this is the cell at $x$ again. Hence no live cell is lost on the way: $E_{1-a}$ at $x$ and $E_a$ at $x+z$ are always equal.
-
-Now compare the places of $x$ and $x+z$ in their blocks.
-\begin{itemize}
-\item If $x$ and $x+z$ lie in different blocks, the states of these two cells of $f$ can be chosen independently. So by ($*$), if one of $\varphi_0$, $\varphi_1$ is live at the place of $x$, then both are live at the place of $x+z$, and by the equality just shown both are live at the place of $x$. So $\varphi_0$ and $\varphi_1$ agree at the place of $x$.
-\item If they lie in the same block, the equality says that $\varphi_{1-a}$ at the place of $x$ is $\varphi_a$ at the place of $x+z$, for $a = 0$ and 1. So $\varphi_0$ and $\varphi_1$ agree at the place of $x$ if they agree at the place of $x+z$.
-\end{itemize}
-If $z = 0$, the equality says $\varphi_0 = \varphi_1$. If not, start at any place and move by $z$ until the next move would leave the block. There the two blocks agree, and going back they agree at every place on the way. So again $\varphi_0 = \varphi_1$, although different states must have different blocks.
+If $z=0$, taking $n=1$ gives both $\varphi_0\le\varphi_1$ and $\varphi_1\le\varphi_0$. Otherwise take $n=2WH$. Then $f^n(c)=c$, and $x$ and $x+nz$ occupy the same place in different blocks. Choosing the two bits independently gives both inequalities again. In either case the blocks are identical. This contradicts injectivity. For the exchanged rules, exchange live and dead.
 \end{proof}
 
 \runin{From finite checks to all generations.}Theorem~\ref{thm:D} is proved in Lean for all twenty-five rules and their exchanges, from every starting row and for every number of generations. The argument has a general part and a finite part.
 
 \begin{enumerate}
-\item \emph{General part.} As in the proof of Lemma~\ref{lem:6}, blocks that obey the rule inside and agree with their neighbours along the seams together form the true evolution of the plane.
+\item \emph{General part.} As in the proof of Lemma~\ref{lem:5}, blocks that obey the rule inside and agree with their neighbours along the seams together form the true evolution of the plane.
 \item \emph{Few cases.} In these layouts the seams depend on very little: on the values that enter three or four neighbouring blocks. A 0 is the absence of a signal. In the first row a 1 has one form; in later rows it can have two, which differ in timing or in the trace they leave in the wire. So each rule has only finitely many cases: between 8 and 97 for the blocks, and 8 or 16 more for the end caps. Rule~3272 has the most. Four places matter; the possible entries are $\{0,1\}$ in the first row and $\{0,2,3\}$ in later rows, where 2 and 3 are the two forms of a 1. This gives $2^{4} + 3^{4} = 16 + 81 = 97$ cases, and $2^{4} = 16$ for the caps.
 \item \emph{Finite part.} For each case Lean runs the block, about 1,200 to 2,000 steps, and checks four things: that all seams are as announced at every step; that a block stays at rest until its signals arrive; that afterwards it settles for good, or alternates between two pictures; and that the signals it sends up are the next row of Rule~110.
 \end{enumerate}
@@ -692,39 +662,15 @@ These form a regular grid, which does not depend on the input. Each generation c
 
 \section{What has been verified, and how}\label{sec:10}
 
-Theorems~\ref{thm:A} to \ref{thm:D} are proved in Lean 4. No claim in them rests on any other program. The proofs use only Lean's three standard axioms, and all computations are done by Lean's trusted core.
+Lean~4 proves Theorems~\ref{thm:A} to~\ref{thm:D} and Proposition~\ref{prop:2}. Its kernel checks both the general arguments and the finite computations, using only Lean's three standard axioms. The repository's \code{README.md} lists the Lean statements, files and build commands for each result.
 
-{\small\renewcommand{\arraystretch}{1.08}
-\begin{longtable}{@{}>{\raggedright\arraybackslash}p{.32\textwidth}>{\raggedright\arraybackslash}p{.29\textwidth}>{\raggedright\arraybackslash}p{.33\textwidth}@{}}
-\toprule
-claim & Lean file & command, in the directory \code{lean/\allowbreak } \\\midrule
-\endhead
-\bottomrule
-\endlastfoot
-\textbf{Theorem~\ref{thm:A}}, for the ten rules and their exchanges & \code{TheoremA.lean} & \code{lake build TheoremA} (1 to 2 minutes; needs about 12 GB of memory, so allow 16) \\
-simulations as in Definition~\ref{def:1} compose; a rule and its exchange simulate the same automata & \code{Universal/\allowbreak Basic.lean}, \code{Universal/\allowbreak Rules.lean} & part of Theorem~\ref{thm:A} \\
-Lemma~\ref{lem:3} (four operations) & \code{Universal/Street.lean}, \code{Universal/Full.lean}, \code{Universal/\allowbreak CrossingBlocks.lean}, \code{Universal/Clock/\allowbreak Four.lean} & \code{lake build Universal.Clock} \\
-Lemmas~\ref{lem:4} and \ref{lem:5} (clock and simulation costs) & \code{Universal/Clock/}, in particular \code{Compiled.bound} in \code{Bound.lean} & \code{lake build Universal.Clock} \\
-\textbf{Theorem~\ref{thm:C}} (two waves, then arbitrary neighbourhoods) & \code{Universal/Macro.lean}, \code{Universal/Plane.lean}, \code{Universal/Radius.lean}, \code{Universal/Crossing.lean} & \code{lake build Universal.Crossing} \\
-Lemma~\ref{lem:6} (tiles) & \code{Universal/\allowbreak Tiles.lean} and \code{Universal/\allowbreak Tiles/\allowbreak } &  \\
-Lemmas~\ref{lem:1} and \ref{lem:2} (the rules that carry the signals) & \code{Universal/\allowbreak Signals.lean}: \code{banks\_signal\_rules}, \code{wide\_signal\_rules}, \code{two\_phase\_rules} & \code{lake build} \\
-\textbf{Theorem~\ref{thm:B}}, both parts & \code{Universal/\allowbreak Bend.lean} and \code{Universal/\allowbreak Signals.lean} & \code{lake build Universal.Signals} \\
-Proposition~\ref{prop:2}, with and without a shift & \code{Universal/\allowbreak Freezing.lean}: \code{proposition\_2}, \code{proposition\_2\_\allowbreak definition\_1} & \code{lake build} \\
-the signal that ends at a missing cell (Section~\ref{sec:8}) & \code{Universal/\allowbreak Absorber.lean} & \code{lake build} \\
-\textbf{Theorem~\ref{thm:D}}, for all 25 rules and their exchanges & \code{TheoremD.lean}: \code{theorem\_D}; with the numbers of the table in Section~\ref{sec:9}: \code{table\_D} & \code{lake build TheoremD} (about 12 minutes, 6 GB) \\
-what ``runs Rule~110'' means, formula~\eqref{eq:read} & \code{Universal/\allowbreak Rule110.lean}: \code{RunsRule110With} & part of Theorem~\ref{thm:D} \\
-the general part of its proof & \code{Universal/\allowbreak Climb.lean} & part of Theorem~\ref{thm:D} \\
-the finite part, one file for each rule & \code{Universal/\allowbreak D/\allowbreak } & part of Theorem~\ref{thm:D} \\
-the cell that blinks forever in rule~3272 & \code{Universal/\allowbreak Blink.lean} & part of Theorem~\ref{thm:D} \\
-\end{longtable}}
-
-\runin{What has to be trusted.}Lean itself, and that the Lean statements say what this paper says. For Theorem~\ref{thm:A} this is little to read: the definitions of an automaton, of a simulation and of intrinsic universality in \code{Basic.lean}, the definition of the 4,096 rules in \code{Rules.lean}, and the statement in \code{TheoremA.lean}, together less than a hundred lines. For Theorem~\ref{thm:D}, read the definition \code{RunsRule110With} in \code{Rule110.lean} instead of the first of these. As a test of the checks themselves, we gave Lean the tiles with a wrong rule, and with two kinds exchanged. It rejected them.
+\runin{What has to be trusted.}Lean itself, and that the formal statements say what this paper says. For Theorem~\ref{thm:A} one can check this in fewer than a hundred lines by reading the definitions of cellular automata, simulation, intrinsic universality and the 4,096 rules, together with the theorem statement. For Theorem~\ref{thm:D} the key definition is \code{RunsRule110With}, which gives formula~\eqref{eq:read}. As a test, we gave Lean the tiles with a wrong rule, and with two kinds exchanged. It rejected them.
 
 \runin{What is not checked by machine.}The results quoted from the literature, above all Cook's theorem; the short arguments given in full in the text (Proposition~\ref{prop:1}, the corollary to Theorem~\ref{thm:D}, the count of 2,080, and the remark on infinite patterns in Section~\ref{sec:2.5}); the explanations in Section~\ref{sec:7} of how the gates work and what the extra entries are for, which describe what we saw when we ran the patterns; the account of the circuit in Section~\ref{sec:9}; and the numbers in Section~\ref{sec:12}. For Theorem~\ref{thm:D}, Lean proves that every row of blocks turns one row of Rule~110 into the next. It does not prove that the blocks consist of the gates in Figure~\ref{fig:14}, how many splits there are, or that no wire could be used twice. The table in Section~\ref{sec:9} is proved as printed. For Section~\ref{sec:6}, Lean proves the clock simulation given a circuit and its schedule, including the exact side and time. The passage from an arbitrary local rule to that schedule is a written argument. The complete Lean proof of Theorem~\ref{thm:C} uses the smaller two-wave construction, with seven additional tile kinds. To reduce the radius by one, each cell stores its own state and its four neighbours' states in one step and consults the resulting lists in the next. The theorem \code{planar\_vn\_exact} gives the two-wave costs. Theorem~\ref{thm:A} itself asserts existence.
 
 \runin{Data.}Next to the paper, the directory \code{data/\allowbreak } holds the patterns as text. The tiles are in \code{data/\allowbreak tiles/\allowbreak }, one file for each of the six sets of patterns in Section~\ref{sec:7} (3792 and 3800 have separate files). The blocks for Theorem~\ref{thm:D} are in \code{data/\allowbreak rule110.json}: one repeating block and end cap per rule, with the start signal and the number of steps per generation. In that file the block is cut 5 rows lower than in Lean (10 rows for rule~3208), so subtract 5 (or 10) from the $y$ of formula~\eqref{eq:read}. The two blocks of question 4 in Section~\ref{sec:12} are in \code{data/\allowbreak not-proved/}. The proofs do not read these files: the Lean files contain the patterns themselves.
 
-\runin{How this paper was made.}The proofs, the Lean files and the text were written with the help of Claude and Codex. The tiles of Section~\ref{sec:7}, the squares of Lemma~\ref{lem:3} and the parts of Section~\ref{sec:9} were found by computer search, mostly with a SAT solver~\cite{cadical,pysat}. For the gate of rule~3728 the solver alone was not enough. A random search first found two signals that destroy each other inside a turn, and the solver then found the part that brings the second signal in. For rules~3312 and 3320 the step that mattered was to allow wires four cells wide. The search programs are not included, because the proofs do not depend on how a pattern was found.
+\runin{How this paper was made.}The proofs, the Lean files and the text were written with the help of Claude and Codex. The tiles of Section~\ref{sec:7}, the squares of Lemma~\ref{lem:2} and the parts of Section~\ref{sec:9} were found by computer search, mostly with a SAT solver~\cite{cadical,pysat}. For the gate of rule~3728 the solver alone was not enough. A random search first found two signals that destroy each other inside a turn, and the solver then found the part that brings the second signal in. For rules~3312 and 3320 the step that mattered was to allow wires four cells wide. The search programs are not included, because the proofs do not depend on how a pattern was found.
 
 \runin{How the rules were chosen.}We searched the 2,048 rules with B0 off, which are 1,552 up to exchange, for wires up to four cells wide whose pattern repeats after at most four cells, and for signals on them. We did not search the other 528, in which an empty plane blinks between dead and live. All further numbers in this paragraph count a rule and its exchange as one. We found a signal in 613 rules. For 45 of these the program also found turns, a splitter and a gate: in 3824 and 3832 parts that can be used again and again, in the other 43 parts that work once. In 25 of the 43 we could put together the complete circuit of Section~\ref{sec:9}; these are the rules of Theorem~\ref{thm:D}. In sixteen we did not; one of them is 3312, and the other fifteen are the subject of question~3 in Section~\ref{sec:12}. The last two are 3792 and 3728. In 3760, 3768, 3800, 3736 and 3320 the program had found a signal but not all the parts. Later and closer searches among the relatives of Banks' rule found the patterns of Section~\ref{sec:7} for 3312, 3792, 3728 and these five. These numbers describe a search and are not proved. The search was narrow and had time limits, so a rule that is missing from our lists may well be universal too.
 
@@ -732,7 +678,7 @@ the cell that blinks forever in rule~3272 & \code{Universal/\allowbreak Blink.le
 
 \runin{What is new.}We know of no earlier claim of intrinsic universality for 3832, 3760, 3768, 3792, 3800, 3736, 3728, 3312 or 3320 (a machine for Rule~110 in 3312 was reported before, see below), of no earlier claim of any universality for twenty-three of the twenty-five rules of Theorem~\ref{thm:D}, and of no earlier machine-checked proof that a cellular automaton is intrinsically universal. All this is to the best of our knowledge; we searched until December 2026, and not every source could be consulted. On the side of method, the next paragraph says what is ours and what is not.
 
-\runin{Gates and intrinsic universality.}Goles, Montealegre, Perrot and Theyssier~\cite{signed} proved a general theorem: a two-dimensional automaton is intrinsically universal, in a sense wider than Definition~\ref{def:1}, exactly if it can simulate \textsc{and} and \textsc{or} gates by square blocks that can be used again and again (Proposition~11 there). The circuits are laid out in the plane, and short wires zigzag until all signals arrive together (Lemma~8 there). No crossing has to be supplied, because one can be made from the other gates by timing (Theorem~4 there). They distinguish this from gates that work only once, and show that an automaton can have such gates, with a crossing, without being intrinsically universal (Theorem~19 there). Theyssier~\cite{mirage} gives a short survey. So three ideas used in this paper are already in theirs: a test for intrinsic universality by a few blocks, doing without a crossing, and the contrast between wires used once and wires used again. Here the layout is done once for the automaton $U$. Lemma~\ref{lem:4} gives an explicit common delay on its one-way streets. For each two-state rule it then suffices to check 128 finite runs (Lemma~\ref{lem:6}).
+\runin{Gates and intrinsic universality.}Goles, Montealegre, Perrot and Theyssier~\cite{signed} proved a general theorem: a two-dimensional automaton is intrinsically universal, in a sense wider than Definition~\ref{def:1}, exactly if it can simulate \textsc{and} and \textsc{or} gates by square blocks that can be used again and again (Proposition~11 there). The circuits are laid out in the plane, and short wires zigzag until all signals arrive together (Lemma~8 there). No crossing has to be supplied, because one can be made from the other gates by timing (Theorem~4 there). They distinguish this from gates that work only once, and show that an automaton can have such gates, with a crossing, without being intrinsically universal (Theorem~19 there). Theyssier~\cite{mirage} gives a short survey. So three ideas used in this paper are already in theirs: a test for intrinsic universality by a few blocks, doing without a crossing, and the contrast between wires used once and wires used again. Here the layout is done once for the automaton $U$. Lemma~\ref{lem:3} gives an explicit common delay on its one-way streets. For each two-state rule it then suffices to check 128 finite runs (Lemma~\ref{lem:5}).
 
 The two notions differ in one point that matters here. In theirs, several different blocks may stand for the same state, because a block may keep traces of what happened in it before. Whether this freedom is needed is an open problem, as they note. Definition~\ref{def:1} allows only one block for each state. So it would not be enough to build the gates in our ten rules and cite their theorem: that would prove less than Theorem~\ref{thm:A}. In our tiles every trace is gone at the end of a round, and Lean checks this.
 
@@ -762,7 +708,7 @@ In 2024 Layz Boi posted circuits for many rules with that neighbourhood whose wi
 
 \begin{enumerate}
 \item \textbf{Are the twelve rules of Section~\ref{sec:8} universal by other means?} Their wires cannot bend, but parts need not be still.
-\item \textbf{Which other rules of the 4,096 are intrinsically universal?} Lemmas~\ref{lem:1} and \ref{lem:2} and Theorem~\ref{thm:B} concern two signals only. Among the rules of Theorem~\ref{thm:D}, the question is open for twenty-one. The nearest candidates are 3248, which is one of these, and 3256. They are 3312 and 3320 with S0 off, and they carry Banks' signal on wider wires (Lemma~\ref{lem:1}). Of the sixteen rules that carry it on such wires, they are the only two left: six are in Theorem~\ref{thm:A}, and in the other eight wires cannot bend (Theorem~\ref{thm:B}). In both we have found turns that can be used again and again, but so far no such splitter or gate.
+\item \textbf{Which other rules of the 4,096 are intrinsically universal?} Lemma~\ref{lem:1} and Theorem~\ref{thm:B} concern two signals only. Among the rules of Theorem~\ref{thm:D}, the question is open for twenty-one. The nearest candidates are 3248, which is one of these, and 3256. They are 3312 and 3320 with S0 off, and they carry Banks' signal on wider wires (Lemma~\ref{lem:1}). Of the sixteen rules that carry it on such wires, they are the only two left: six are in Theorem~\ref{thm:A}, and in the other eight wires cannot bend (Theorem~\ref{thm:B}). In both we have found turns that can be used again and again, but so far no such splitter or gate.
 \item \textbf{How many are computationally universal?} At least 35 of the 2,080 essentially different rules. The construction reported for 81 (Section~\ref{sec:11}) would add one more. For fifteen further rules we have a working set of single-use parts in our own tests but no complete circuit; they are listed in \code{data/\allowbreak README.md}. We make no claim about how many rules are \emph{not} universal.
 \item \textbf{How small can a block be?} The blocks of Section~\ref{sec:7} are enormous. For one particular automaton far smaller ones exist. The first block for Rule~110 in rule~3824 that we know of is Naszvadi's, from 2017~\cite{naszvadi17}. In rules~3824 and 3832 we have built and run a block for Rule~110, 471 cells long, with seven gates and three clocks from Banks' own parts, whose wires are used again in every generation (960 steps). In rules~3824, 3832, 3760 and 3768 we have built and run a block for Conway's Game of Life, $384 \times  384$ cells and 5,472 steps. These two blocks were tested in simulation and are not proved; nothing in this paper depends on them.
 \end{enumerate}

@@ -52,109 +52,46 @@ theorem SimulatesShifted.exch {T : Type} {r : Rule} {B : Automaton T} (h : Simul
 theorem switching_step (c : Config (Fin 2)) (x y : Int) : switching.step c x y = 1 - c x y := by
   simp [switching, Automaton.step]
 
-theorem leaves_block (x z W : Int) (hW : 0 < W) (hz : z ≠ 0) : (x + W * z) / W ≠ x / W := by
-  rw [Int.add_mul_ediv_left _ _ (by omega)]; omega
-
 /-- **A rule without births does not simulate the switching automaton**, whatever the blocks and the shift. -/
 theorem no_births_no_switching {r : Rule} (h : ∀ k, r.born k = false) : ¬ SimulatesShifted r.ca switching := by
   rintro ⟨W, H, z, w, G, φ, hW, hH, inj, sim⟩
   -- a cell that is live after the round was live before it
   have le : ∀ (c : Config (Fin 2)) x y, encRect W H φ (switching.step c) x y = true → encRect W H φ c (x + z) (y + w) = true := by
     intro c x y e; rw [← sim] at e; exact live_before h G _ _ _ e
-  let u : Fin 2 → Config (Fin 2) := fun a _ _ => a
-  have su : ∀ a, switching.step (u a) = u (1 - a) := by intro a; funext x y; exact switching_step _ _ _
+  -- After any even number of rounds the simulated configuration is unchanged.
   have flip : ∀ a : Fin 2, 1 - (1 - a) = a := by decide
-  have le1 : ∀ a x y, encRect W H φ (u (1 - a)) x y = true → encRect W H φ (u a) (x + z) (y + w) = true := by
-    intro a x y e; apply le; rw [su]; exact e
-  have le2 : ∀ a x y, encRect W H φ (u a) x y = true → encRect W H φ (u a) (x + 2 * z) (y + 2 * w) = true := by
-    intro a x y e
-    have e1 := le1 (1 - a) x y (by rw [flip]; exact e)
-    have e2 := le1 a _ _ e1
-    rwa [show x + z + z = x + 2 * z by omega, show y + w + w = y + 2 * w by omega] at e2
-  have leN : ∀ (n : Nat) a x y, encRect W H φ (u a) x y = true → encRect W H φ (u a) (x + n * (2 * z)) (y + n * (2 * w)) = true := by
-    intro n; induction n with
-    | zero => intro a x y e; simpa using e
+  have twice (c : Config (Fin 2)) : switching.step (switching.step c) = c := by
+    funext x y
+    rw [switching_step, switching_step, flip]
+  have even (c : Config (Fin 2)) (x y : Int) (e : encRect W H φ c x y = true) (n : Nat) :
+      encRect W H φ c (x + n * (2 * z)) (y + n * (2 * w)) = true := by
+    induction n with
+    | zero => simpa using e
     | succ n ih =>
-      intro a x y e
-      have := ih a _ _ (le2 a x y e)
-      rwa [show x + 2 * z + (n : Int) * (2 * z) = x + ((n + 1 : Nat) : Int) * (2 * z) by rw [Int.natCast_add, Int.add_mul]; omega,
-        show y + 2 * w + (n : Int) * (2 * w) = y + ((n + 1 : Nat) : Int) * (2 * w) by rw [Int.natCast_add, Int.add_mul]; omega] at this
-  -- in a uniform configuration nothing is lost, because the shifts come back to the same place of a block
-  have back : ∀ a x y, encRect W H φ (u a) (x + z) (y + w) = true → encRect W H φ (u (1 - a)) x y = true := by
-    intro a x y e
-    obtain ⟨m, hm⟩ : ∃ m : Nat, (m : Int) + 1 = W * H :=
-      ⟨(W * H - 1).toNat, by have := Int.mul_pos hW hH; omega⟩
-    have e1 := leN m a _ _ e
-    have e2 := le1 (1 - a) _ _ (by rw [flip]; exact e1)
-    have px : x + z + (m : Int) * (2 * z) + z = x + W * (H * (2 * z)) := by
-      have : ((m : Int) + 1) * (2 * z) = W * (H * (2 * z)) := by rw [hm, Int.mul_assoc]
-      rw [Int.add_mul] at this; omega
-    have py : y + w + (m : Int) * (2 * w) + w = y + H * (W * (2 * w)) := by
-      have : ((m : Int) + 1) * (2 * w) = H * (W * (2 * w)) := by rw [hm, Int.mul_comm W H, Int.mul_assoc]
-      rw [Int.add_mul] at this; omega
-    rw [px, py] at e2
-    simpa [encRect, u, Int.add_mul_emod_self_left] using e2
-  have same : ∀ a x y, φ (1 - a) (x % W) (y % H) = φ a ((x + z) % W) ((y + w) % H) := by
-    intro a x y
-    have p := le1 a x y; have q := back a x y
-    simp only [encRect, u] at p q
-    cases k : φ (1 - a) (x % W) (y % H) <;> cases l : φ a ((x + z) % W) ((y + w) % H) <;> simp_all
-  -- the two patterns agree at a place from which the shift leads into another block
-  let Q : Int → Int → Prop := fun x y => φ 0 (x % W) (y % H) = φ 1 (x % W) (y % H)
-  have cross : ∀ x y, ¬ ((x + z) / W = x / W ∧ (y + w) / H = y / H) → Q x y := by
-    intro x y ne
-    have mono : ∀ a b : Fin 2, φ a (x % W) (y % H) = true → φ b ((x + z) % W) ((y + w) % H) = true := by
-      intro a b e
-      let c : Config (Fin 2) := fun i j => if i = x / W ∧ j = y / H then 1 - a else b
-      have c1 : c (x / W) (y / H) = 1 - a := ite_eq_left ⟨rfl, rfl⟩
-      have c2 : c ((x + z) / W) ((y + w) / H) = b := ite_eq_right ne
-      have := le c x y (by show φ (switching.step c (x / W) (y / H)) (x % W) (y % H) = true; rw [switching_step, c1, flip]; exact e)
-      have t : φ (c ((x + z) / W) ((y + w) / H)) ((x + z) % W) ((y + w) % H) = true := this
-      rwa [c2] at t
-    have m1 := mono 0 0; have m2 := mono 1 1
-    have s1 := same 0 x y; have s2 := same 1 x y
-    have d1 : (1 : Fin 2) - 0 = 1 := by decide
-    have d2 : (1 : Fin 2) - 1 = 0 := by decide
-    rw [d1] at s1; rw [d2] at s2
-    rw [← s1] at m1; rw [← s2] at m2
-    exact Bool.eq_iff_iff.2 ⟨m1, m2⟩
-  have back1 : ∀ x y, Q (x + z) (y + w) → Q x y := by
-    intro x y e
-    have s1 := same 0 x y; have s2 := same 1 x y
-    have d1 : (1 : Fin 2) - 0 = 1 := by decide
-    have d2 : (1 : Fin 2) - 1 = 0 := by decide
-    rw [d1] at s1; rw [d2] at s2
-    show φ 0 (x % W) (y % H) = φ 1 (x % W) (y % H)
-    rw [s1, s2]; exact Eq.symm e
-  have chain : ∀ (n : Nat) x y, ¬ ((x + n * z) / W = x / W ∧ (y + n * w) / H = y / H) → Q x y := by
-    intro n; induction n with
-    | zero => intro x y ne; exact absurd ⟨by simp, by simp⟩ ne
-    | succ n ih =>
-      intro x y ne
-      by_cases c : (x + z) / W = x / W ∧ (y + w) / H = y / H
-      · apply back1; apply ih
-        rw [c.1, c.2, show x + z + (n : Int) * z = x + ((n + 1 : Nat) : Int) * z by rw [Int.natCast_add, Int.add_mul]; omega,
-          show y + w + (n : Int) * w = y + ((n + 1 : Nat) : Int) * w by rw [Int.natCast_add, Int.add_mul]; omega]
-        exact ne
-      · exact cross x y c
-  have all : ∀ x y, Q x y := by
-    intro x y
-    by_cases hz : z = 0
-    · by_cases hw : w = 0
-      · have s := same 0 x y
-        rw [hz, hw, Int.add_zero, Int.add_zero] at s
-        exact s.symm
-      · apply chain H.toNat; intro e
-        rw [Int.toNat_of_nonneg (by omega)] at e
-        exact leaves_block y w H hH hw e.2
-    · apply chain W.toNat; intro e
-      rw [Int.toNat_of_nonneg (by omega)] at e
-      exact leaves_block x z W hW hz e.1
-  have eq : (0 : Fin 2) = 1 := by
-    apply inj; intro i j i0 i1 j0 j1
-    have := all i j
-    simpa only [Q, Int.emod_eq_of_lt i0 i1, Int.emod_eq_of_lt j0 j1] using this
-  exact absurd eq (by decide)
+      rw [← twice c] at ih
+      have t := le c _ _ (le (switching.step c) _ _ ih)
+      simpa only [Int.natCast_succ, Int.add_mul, Int.one_mul, Int.two_mul, ← Int.add_assoc] using t
+  apply (show (0 : Fin 2) ≠ 1 by decide)
+  apply inj
+  intro i j i0 i1 j0 j1
+  have mono (a : Fin 2) (e : φ a i j = true) : φ (1 - a) i j = true := by
+    have ix := Int.ediv_eq_zero_of_lt i0 i1
+    have iy := Int.ediv_eq_zero_of_lt j0 j1
+    have mx := Int.emod_eq_of_lt i0 i1
+    have my := Int.emod_eq_of_lt j0 j1
+    by_cases hz : z = 0 ∧ w = 0
+    · have t := le (fun _ _ => 1 - a) i j
+      simpa [encRect, switching_step, hz.1, hz.2, mx, my, flip, e] using t
+    -- After 2WH rounds we reach the same position in a different block.
+    let c : Config (Fin 2) := fun x y => if x = 0 ∧ y = 0 then a else 1 - a
+    have t := even c i j (by simp [encRect, c, ix, iy, mx, my, e]) (W * H).toNat
+    have hW' : W ≠ 0 := by omega
+    have hH' : H ≠ 0 := by omega
+    rw [Int.toNat_of_nonneg (Int.le_of_lt (Int.mul_pos hW hH)), Int.mul_assoc W H,
+        Int.mul_comm W H, Int.mul_assoc H W] at t
+    simpa [encRect, c, Int.add_mul_ediv_left _ _ hW', Int.add_mul_ediv_left _ _ hH',
+      Int.add_mul_emod_self_left, ix, iy, mx, my, Int.mul_eq_zero, hW', hH', hz] using t
+  exact Bool.eq_iff_iff.2 ⟨mono 0, mono 1⟩
 
 /-- **Proposition 2.** The four rules without births, and their exchanges, do not simulate the switching automaton, even with rectangular blocks and a shift. -/
 theorem proposition_2 : ∀ n ∈ [3200, 3264, 3712, 3776],

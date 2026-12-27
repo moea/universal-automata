@@ -10,19 +10,28 @@ This repository contains the paper, its proofs in Lean 4, and the patterns it us
 
 ## What is proved
 
-| result | statement in Lean | in the file |
+Run the commands in [`lean/`](lean). The [build instructions](#checking-the-proofs) give the full sequence, timings and memory requirements.
+
+| Result | Lean statements and files | Command |
 |---|---|---|
-| **Theorem A**: ten rules, and their exchanges of live and dead, are intrinsically universal | `CA.theorem_A` | [`lean/TheoremA.lean`](lean/TheoremA.lean) |
-| **Lemmas 1 and 2**: which rules carry the two signals | `CA.banks_signal_rules`, `CA.wide_signal_rules`, `CA.two_phase_rules` | [`lean/Universal/Signals.lean`](lean/Universal/Signals.lean) |
-| **Theorem B**, part 1: in the twelve rules that carry one of them and have B2a on, wires cannot bend | `CA.theorem_B` | [`lean/Universal/Signals.lean`](lean/Universal/Signals.lean) |
-| **Theorem B**, part 2: separate pieces do not influence one another | `CA.theorem_B_independent` | [`lean/Universal/Signals.lean`](lean/Universal/Signals.lean) |
-| **Proposition 2**: four of the rules of Theorem D, and their exchanges, are not intrinsically universal, even with rectangular blocks and a shift | `CA.proposition_2`, `CA.proposition_2_definition_1` | [`lean/Universal/Freezing.lean`](lean/Universal/Freezing.lean) |
-| **Theorem C**: the street automaton U is intrinsically universal | `CA.planar_universal` | [`lean/Universal/Crossing.lean`](lean/Universal/Crossing.lean) |
-| **Theorem D**: 25 further rules, and their exchanges, run Rule 110 forever | `CA.theorem_D`; with the numbers of the table in Section 9: `CA.table_D` | [`lean/TheoremD.lean`](lean/TheoremD.lean) |
+| **Theorem A**. Ten rules and their exchanges are intrinsically universal | `CA.theorem_A` in [TheoremA.lean](lean/TheoremA.lean) | `lake build TheoremA` |
+| Definition 1. Simulations compose and survive exchange of live and dead | `CA.Simulates.trans` in [Basic.lean](lean/Universal/Basic.lean) and `CA.Simulates.exch` in [Rules.lean](lean/Universal/Rules.lean) | `lake build TheoremA` |
+| Lemma 1. Which rules carry the two signals | `CA.banks_signal_rules`, `CA.wide_signal_rules` and `CA.two_phase_rules` in [Signals.lean](lean/Universal/Signals.lean) | `lake build Universal.Signals` |
+| **Theorem B**. In the twelve rules with B2a on that carry either signal, wires cannot bend and separate pieces cannot influence one another | `CA.theorem_B` and `CA.theorem_B_independent` in [Signals.lean](lean/Universal/Signals.lean), using [Bend.lean](lean/Universal/Bend.lean) | `lake build Universal.Signals` |
+| Section 8. A missing cell stops the signal | `CA.absorber` in [Absorber.lean](lean/Universal/Absorber.lean) | `lake build` |
+| Lemma 2. Four operations on the streets | `CA.FourStreets.four_blocks` in [Clock/Four.lean](lean/Universal/Clock/Four.lean), using [Street.lean](lean/Universal/Street.lean), [Full.lean](lean/Universal/Full.lean) and [CrossingBlocks.lean](lean/Universal/CrossingBlocks.lean) | `lake build Universal.Clock` |
+| Lemmas 3 and 4. The clock and the cost of a scheduled circuit | `CA.Clock.Compiled.bound` in [Clock/Bound.lean](lean/Universal/Clock/Bound.lean) and the other [clock proofs](lean/Universal/Clock/) | `lake build Universal.Clock` |
+| **Theorem C**. The street automaton U is intrinsically universal | `CA.planar_universal` in [Crossing.lean](lean/Universal/Crossing.lean), using [Macro.lean](lean/Universal/Macro.lean), [Plane.lean](lean/Universal/Plane.lean) and [Radius.lean](lean/Universal/Radius.lean) | `lake build Universal.Crossing` |
+| Lemma 5. The tile checks give a simulation of U | `CA.TileSet.simulates` in [Tiles.lean](lean/Universal/Tiles.lean) and the [checks for each rule](lean/Universal/Tiles/) | `lake build TheoremA` |
+| **Theorem D**. Twenty-five further rules and their exchanges run Rule 110 forever | `CA.theorem_D` and `CA.table_D` (including the parameters in Section 9) in [TheoremD.lean](lean/TheoremD.lean) | `lake build TheoremD` |
+| Section 9. How to read each cell of Rule 110 | `CA.RunsRule110With` in [Rule110.lean](lean/Universal/Rule110.lean) | `lake build TheoremD` |
+| Section 9. From finite checks to all generations | `CA.runs110_of_tower` in [Climb.lean](lean/Universal/Climb.lean) and the [finite checks for each rule](lean/Universal/D/) | `lake build TheoremD` |
+| Section 9. A cell in rule 3272 blinks forever | `CA.R3272.blinks_forever` in [Blink.lean](lean/Universal/Blink.lean) | `lake build TheoremD` |
+| **Proposition 2**. Four rules of Theorem D and their exchanges are not intrinsically universal, even with rectangular blocks and a shift | `CA.proposition_2` and `CA.proposition_2_definition_1` in [Freezing.lean](lean/Universal/Freezing.lean) | `lake build` |
 
 The two parts of Theorem B share the [local observation in Bend.lean](lean/Universal/Bend.lean). `CA.Piece.rectangle` gives the geometry of each connected component. `CA.stays_inside` proves that no live cell can appear outside their union.
 
-That Rule 110 is computationally universal is Cook's theorem. It is quoted, not proved here.
+The corollary to Theorem D uses Cook's theorem on the computational universality of Rule 110. The paper gives the argument in Section 9.
 
 ## The two constructions in Section 6
 
@@ -44,7 +53,7 @@ lake build TheoremD
 
 | command | time | memory |
 |---|---|---|
-| `lake build` and `lake build TheoremA` together | 1 to 2 minutes | about 12 GB |
+| `lake build` and `lake build TheoremA` together | 1 to 2 minutes | about 12 GB (allow 16 GB) |
 | `lake build TheoremD` | about 12 minutes | about 6 GB |
 
 (Measured on a computer with 18 cores.) Each theorem prints the axioms it uses. These should be `propext`, `Classical.choice` and `Quot.sound`, the three standard axioms of Lean, and nothing else; `sorryAx` in such a list would mean a gap.
@@ -57,7 +66,7 @@ Lean guarantees the proofs, not that the statements mean what the paper says. To
 2. [`Universal/Rules.lean`](lean/Universal/Rules.lean): the 4,096 rules, their numbers, and the exchange of live and dead;
 3. [`TheoremA.lean`](lean/TheoremA.lean): the statement.
 
-For Theorem D read `RunsRule110With` in [`Universal/Rule110.lean`](lean/Universal/Rule110.lean), and the statement in `TheoremD.lean`. Section 10 of the paper lists the file for every lemma.
+For Theorem D read `RunsRule110With` in [`Universal/Rule110.lean`](lean/Universal/Rule110.lean), and the statement in [`TheoremD.lean`](lean/TheoremD.lean).
 
 ## Licence
 
