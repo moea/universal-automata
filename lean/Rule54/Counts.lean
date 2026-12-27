@@ -1,4 +1,4 @@
-import Pairs
+import LowerBound
 
 /-! The rule comparisons in Sections 1 and 2. The bits are in the order
 0, 1, 2 adjacent, 2 opposite, 3, 4 for births and then survivals. -/
@@ -18,10 +18,14 @@ def blinking (n : Nat) : Bool := n.testBit 0 && !(n.testBit 11)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem catalogue :
-    (allRules.filter outerTotalistic).length = 43 ∧
-    ((allRules.drop 35).filter outerTotalistic).length = 33 ∧
-    allRules.filter totalistic = [990] ∧ exchangeNumber 990 = 2115 ∧
-    allRules.filter blinking = [157,189,221,253,931,1417,1449,1481] := by decide +kernel
+    (Weak.allRules.filter outerTotalistic).length = 63 ∧
+    (Weak.extra.filter outerTotalistic).length = 53 ∧
+    Weak.allRules.filter totalistic = [990,206,2254,1841] ∧
+    [990,206,2254,1841].map exchangeNumber = [2115,2255,2254,1841] ∧
+    (Weak.allRules.filter blinking).length = 28 ∧
+    Weak.allRules.filter (fun n => exchangeNumber n == n) =
+      [3164,931,2646,2614,1449,1481,2254,679,2726,1369,3416,1589,1621,1841,
+       2474,2506,599,3496,315,3780] := by decide +kernel
 
 /-- Entries used by the finite-box argument on both backgrounds. -/
 theorem box :

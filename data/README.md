@@ -4,6 +4,8 @@ This directory contains the patterns from [*Lower Bounds for Universality in Two
 
 | file | used in the paper for |
 |---|---|
+| [`tiles/461.txt`](tiles/461.txt) | Section 7, Rule 461 on the alternating plane. [Interactive local replay](461.html) |
+| [`staggered.csv`](staggered.csv) | Section 10, 146 alternating column witnesses and 21 paired witnesses |
 | [`tiles/tiles_3824.json`](tiles/tiles_3824.json) | Section 7, rules 3824, 3832, 3760 and 3768 |
 | [`tiles/tiles_3792.json`](tiles/tiles_3792.json) | Section 7, rule 3792 |
 | [`tiles/tiles_3800.json`](tiles/tiles_3800.json) | Section 7, rule 3800 |
@@ -13,7 +15,19 @@ This directory contains the patterns from [*Lower Bounds for Universality in Two
 | [`rule110.json`](rule110.json) | Section 9, the 25 rules of Theorem D |
 | [`not-proved/`](not-proved/) | Section 13, examples that no theorem depends on |
 
-**`tiles/`.** `W` is the side of a tile in cells and `G` the number of steps. `tiles` has four entries, one for each orientation; the key `"10"` means odd column, even row. In each, `rest` gives the pattern of each of the two kinds (`pass`, `gate`) with both bits 0. `h` and `v` list the cells (row, column) that change when the bit shown along the row, or along the column, is 1.
+**Rule 461.** The first line supplies half the tile width and the duration. Two lists follow, gate then pass. Each begins with a count of occupied sites at rest, followed by that many signed x,y pairs relative to the tile centre. The cells run from −88 through 87 on each axis. The rotation centre is the lattice point (0,0). [rule461.py](rule461.py) supplies the signals, marked readout coordinates and time-varying seam histories. Its standard output is [T461.lean](../lean/Universal/Tiles/T461.lean). The figure can be rebuilt with [draw461.py](draw461.py).
+
+Open [461.html](461.html) locally to inspect the complete support at any tick. The replay assigns incoming particles to the receiving tile even while they are in a neighbouring square. The [independent plane checker](replay461.cpp) verifies that the radius-one update regions of different receivers are disjoint at each time, and checks the connectors, all eight pictures and all output cases. From the repository root run
+
+```sh
+c++ -std=c++17 -O3 data/replay461.cpp -o /tmp/replay461
+/tmp/replay461 < data/tiles/461.txt
+python3 -B lean/Rule54/staggered.py
+```
+
+The last command independently checks the [staggered witnesses](staggered.csv) and their Lean data. See [the search programs](search/README.md) for the procedures that produced the candidates.
+
+**JSON tiles.** `W` is the side of a tile in cells and `G` the number of steps. `tiles` has four entries, one for each orientation; the key `"10"` means odd column, even row. In each, `rest` gives the pattern of each of the two kinds (`pass`, `gate`) with both bits 0. `h` and `v` list the cells (row, column) that change when the bit shown along the row, or along the column, is 1.
 
 Use each orientation as supplied. Some are independent drawings. For example, in rule 3792 the clockwise rotation of the even-even pass differs from its next orientation at 234 cells. There are still only two logical kinds.
 
@@ -21,7 +35,7 @@ Section 10 gives the Rule 54 column codes directly. See [the proof notes](../lea
 
 ## Checking the patterns
 
-Run `python3 data/check_patterns.py` from the repository root. The [checker](check_patterns.py) uses only the Python standard library and reads the Lean sources directly. It checks the [shared lists](../lean/Universal/Catalogue.lean) used by Theorems A and D and the Rule 54 count. For the [ten tile simulators](../lean/Universal/Tiles/) it checks the side, time, both resting pictures and both output masks in every orientation. For the [25 Rule 110 simulators](../lean/Universal/D/) it checks the dimensions, steps, shift, repeating block and both caps after the coordinate conversion below.
+Run `python3 data/check_patterns.py` from the repository root. The [checker](check_patterns.py) uses only the Python standard library and reads the Lean sources directly. It checks the [shared lists](../lean/Universal/Catalogue.lean) used by Theorems A and D and the Rule 54 count. For the [eleven tile simulators](../lean/Universal/Tiles/) it checks the side, time, both resting pictures and both output masks in every orientation. For the [25 Rule 110 simulators](../lean/Universal/D/) it checks the dimensions, steps, shift, repeating block and both caps after the coordinate conversion below.
 
 Lean numbers the least significant bit zero. In a block of width `W` the cell at row `y`, column `x` has index `(y+1)*(W+2)+x+1`, leaving a one-cell border. The checker reports the first differing coordinate in the Lean layout. The Lean proofs separately check the dynamics and seam histories.
 

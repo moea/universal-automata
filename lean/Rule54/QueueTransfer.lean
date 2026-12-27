@@ -55,7 +55,7 @@ theorem queue_read (u : List Bool) : (queueWords u).read = Layout.bit bank.cycle
       4*(((u.length:Int)+1)*Layout.P) by unfold Layout.P; omega]
   exact r
 
-private theorem of_queue {r : Rule} (s : Stamp) (a : Test)
+theorem of_queue {r : Rule} (s : Stamp) (a : Test)
     (h : ∀ z : Instance, z.halts ↔
       a.hit r (s.paint (Layout.bit bank.cycle (input z.machine (z.state,z.tape))))) :
     Universal r := by
@@ -69,13 +69,15 @@ def point (i : Int) := 4 * origin (bank.slot i) + 3
 def stride := 4 * (bank.offset 396 * Layout.P)
 def gap (j : Fin 3) : Int := if j.val = 0 then 0 else if j.val = 1 then 799998 else 839982
 
-def probes (m : Int) (g : Nat) (hg : 0 < g) (b : Bool) : Test :=
-  ⟨m*point 0,0,-(m*stride),0,0,g,0,hg,3,fun j => m*gap j,fun _ => b⟩
+/-- The two secondary probes may require a different colour from the first. -/
+def probes (m : Int) (g : Nat) (hg : 0 < g) (y : Int) (b c : Bool) : Test :=
+  ⟨m*point 0,y,-(m*stride),0,0,g,0,hg,3,fun j => m*gap j,fun j => if j.val = 0 then b else c⟩
 
-private theorem probe_hit (m : Int) (g : Nat) (hg : 0 < g) (b : Bool) (r : Rule) (c : CA.Config Bool) :
-    (probes m g hg b).hit r c ↔ ∃ (t : Nat) (j : Int),
-      let row := fun x => iter r.ca.step (g*t) c (m*x) 0
-      row (point j) = b ∧ row (point j+799998) = b ∧ row (point j+839982) = b := by
+theorem probe_hit (m : Int) (g : Nat) (hg : 0 < g) (y : Int) (b d : Bool)
+    (r : Rule) (c : CA.Config Bool) :
+    (probes m g hg y b d).hit r c ↔ ∃ (t : Nat) (j : Int),
+      let row := fun x => iter r.ca.step (g*t) c (m*x) y
+      row (point j) = b ∧ row (point j+799998) = d ∧ row (point j+839982) = d := by
   have addr (j : Int) (k : Fin 3) :
       m*point 0 + -(m*stride)*j + m*gap k = m*(point j+gap k) := by
     have e : point j = point 0 - j*stride := grid_affine j
@@ -96,7 +98,7 @@ private theorem probe_hit (m : Int) (g : Nat) (hg : 0 < g) (b : Bool) (r : Rule)
     · exact h2
 
 private theorem single (r : Rule) (c : CA.Config Bool) :
-    reaches r c false ↔ (probes 1 4 (by decide) false).hit r c := by
+    reaches r c false ↔ (probes 1 4 (by decide) 0 false false).hit r c := by
   rw [probe_hit]
   simp only [reaches,point,Int.one_mul]
 
@@ -104,14 +106,14 @@ private theorem single (r : Rule) (c : CA.Config Bool) :
 private theorem unit_columns (r : Rule) (s : Stamp)
     (h : ∀ row t x, iter r.ca.step (4*t) (s.paint row) x 0 = steps (4*t) row x) :
     Universal r := by
-  apply of_queue s (probes 1 4 (by decide) false)
+  apply of_queue s (probes 1 4 (by decide) 0 false false)
   intro z
   rw [← single]
   refine (rule54_fixed_grid z.machine (z.state,z.tape)).trans ?_
   simp only [reaches,Detector.three,h,compiled,same_cycle,Stations.bit,Layout.bit]
 
 private def band (r : Nat) : Stamp :=
-  ⟨1,4,by decide,by decide,false,.strip,fun _ b _ _ y => col r b y⟩
+  ⟨1,4,by decide,by decide,false,.strip,1,by decide,fun _ b _ _ _ y => col r b y⟩
 
 private theorem paint_band (r : Nat) (a : Row) : (band r).paint a = encode r a := by
   funext x y
@@ -133,7 +135,7 @@ theorem strip931 : Universal (Rule.ofNat 931) := by
   rw [paint_band,show 4*t = 2*(2*t) by omega,even_931,readout 3164 (by decide),same]
 
 theorem strip3156_universal : Universal (Rule.ofNat 3156) := by
-  let s : Stamp := ⟨1,4,by decide,by decide,false,.strip,fun l a b _ y => bar l a b y⟩
+  let s : Stamp := ⟨1,4,by decide,by decide,false,.strip,1,by decide,fun l a b _ _ y => bar l a b y⟩
   apply unit_columns _ s
   intro a t x
   have e : s.paint a = strip3156 a := by
@@ -152,8 +154,8 @@ theorem strip3156_universal : Universal (Rule.ofNat 3156) := by
 theorem columns (a : Nat × Periodic.Tile) (ha : a ∈ Periodic.cert) : Universal (Rule.ofNat a.1) := by
   have g := Periodic.valid a ha
   have hp : 0 < (a.2.h : Int) := by exact_mod_cast g.1
-  let s : Stamp := ⟨1,a.2.h,by decide,hp,false,.repeatAll,
-    fun _ b _ _ y => Periodic.pixel a.2 false b y⟩
+  let s : Stamp := ⟨1,a.2.h,by decide,hp,false,.repeatAll,1,by decide,
+    fun _ b _ _ _ y => Periodic.pixel a.2 false b y⟩
   apply unit_columns _ s
   intro row t x
   have e : s.paint row = Periodic.layout a.2 false row := by
@@ -165,8 +167,8 @@ theorem columns (a : Nat × Periodic.Tile) (ha : a ∈ Periodic.cert) : Universa
 theorem windows (a : Nat × Window.Code) (ha : a ∈ Window.cert) : Universal (Rule.ofNat a.1) := by
   have g := Window.valid a ha
   have hp : 0 < (a.2.even.length : Int) := by exact_mod_cast g.1
-  let s : Stamp := ⟨1,a.2.even.length,by decide,hp,false,.repeatAll,
-    fun l b r _ y => Window.pixel a.2 false l b r y⟩
+  let s : Stamp := ⟨1,a.2.even.length,by decide,hp,false,.repeatAll,1,by decide,
+    fun l b r _ _ y => Window.pixel a.2 false l b r y⟩
   apply unit_columns _ s
   intro row t x
   have e : s.paint row = Window.paint a.2 false row := by
@@ -177,9 +179,9 @@ theorem windows (a : Nat × Window.Code) (ha : a ∈ Window.cert) : Universal (R
 
 theorem pairs (a : Nat × Pairs.Tile) (ha : a ∈ Pairs.cert) : Universal (Rule.ofNat a.1) := by
   have hp : 0 < (a.2.h : Int) := by exact_mod_cast (Pairs.valid a ha).1
-  let s : Stamp := ⟨2,a.2.h,by decide,hp,false,.repeatAll,
-    fun _ b _ x y => Pairs.pix a.2 b (decide (x.val=1)) y⟩
-  apply of_queue s (probes 2 8 (by decide) true)
+  let s : Stamp := ⟨2,a.2.h,by decide,hp,false,.repeatAll,1,by decide,
+    fun _ b _ _ x y => Pairs.pix a.2 b (decide (x.val=1)) y⟩
+  apply of_queue s (probes 2 8 (by decide) 0 true true)
   intro z
   have e (row : Int → Bool) : s.paint row = Pairs.layout a.2 row := by
     funext x y
@@ -217,7 +219,7 @@ theorem intrinsic54 {r : Rule} (h : IntrinsicallyUniversal r.ca) : Universal r :
     intro x y hx hX hy hY
     exact Classical.byContradiction fun ne => bad ⟨x,y,hx,hX,hy,hY,ne⟩
   obtain ⟨x,y,hx,hX,hy,hY,diff⟩ := pixel
-  let u : Stamp := ⟨w,w,hw,hw,false,.repeatAll,fun _ b _ i j => f (bit b) i j⟩
+  let u : Stamp := ⟨w,w,hw,hw,false,.repeatAll,1,by decide,fun _ b _ _ i j => f (bit b) i j⟩
   let a : Test := ⟨x+w*point 0,y,-(w*stride),0,0,g*4,0,by omega,3,
     fun j => w*gap j,fun _ => f (bit false) x y⟩
   have sim (k : Nat) (row : Int → Bool) :

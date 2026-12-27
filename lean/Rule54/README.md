@@ -1,42 +1,42 @@
-# The Rule 54 detector and its use in 139 classes
+# The Rule 54 detector and its use in 307 classes
 
-This directory contains the Lean proofs for Section 10 of [*Lower Bounds for Universality in Two-State Isotropic Cellular Automata on the Square Grid*](../../paper/paper.pdf). The [repository README](../../README.md#what-is-proved) maps the paper’s results to their Lean statements.
+[Complete.lean](Complete.lean) proves a fixed test for halting in elementary Rule 54. A finite-state binary Turing machine halts on its input exactly when three specified cells are simultaneously dead somewhere on a fixed spacetime grid. The grid and pattern work for every machine and input. The [paper](../../paper/paper.pdf) gives the argument, and the [repository README](../../README.md#what-is-proved) maps the results to their Lean statements.
 
-[Complete.lean](Complete.lean) proves that a finite-state binary Turing machine halts exactly when three specified cells are simultaneously dead somewhere on a fixed spacetime grid in elementary Rule 54. The same grid and pattern work for every machine and input. We transfer this test to **139 planar exchange classes**. Of these, 129 use direct column encodings, including twelve with two columns per bit and two ticks per generation.
-
-[Theorem A](../TheoremA.lean) supplies the other ten classes. Apply their intrinsic simulations to Rule 54 on every row and read a pixel that distinguishes the two encoded values. This gives **139 exchange classes and 272 numbered rules without Cook**. With Cook’s compiler theorem, [Theorem D](../TheoremD.lean) brings the lower bound to **164 of 2,080 exchange classes** and **322 of 4,096 numbered rules**. Only 931, 1449, 1481, 2614, 2646 and 3164 are their own exchanges. The [checker](check.py) brings the three families into the same Lean environment.
+**307 exchange classes and 594 numbered rules work without Cook.** The eleven intrinsic classes from [Theorem A](../TheoremA.lean) and [Rule 461](../Theorem461.lean) can simulate Rule 54 on every row. One pixel distinguishes the two encoded values. Another 296 classes support direct encodings. Of these, 263 use one tick per generation and 33 use two. With Cook’s compiler theorem, [Theorem D](../TheoremD.lean) raises the bound to **332 of 2,080 exchange classes and 644 of 4,096 numbered rules**. Twenty classes are their own exchanges. [Counts.lean](Counts.lean) checks their list.
 
 | Where the lower bound comes from | Added classes | Cumulative total |
 |---|---:|---:|
-| Theorem A with the Rule 54 detector | 10 | 10 |
-| Rule 54 in one-bit strips with a dead exterior | 9 | 19 |
-| Rule 54 in constant columns | 64 | 83 |
-| Rule 54 in other static periodic columns | 4 | 87 |
-| Rule 54 in periodic columns with two alternating phases | 5 | 92 |
-| Rule 54 in columns depending on neighbouring bits | 35 | 127 |
-| Rule 54 using two columns and two ticks | 12 | 139 |
-| Theorem D with Cook’s Rule 110 compiler | 25 | 164 |
+| Theorem A with the Rule 54 detector | 11 | 11 |
+| Rule 54 in one-bit strips with a dead exterior | 9 | 20 |
+| Rule 54 in constant columns | 64 | 84 |
+| Rule 54 in other static periodic columns | 4 | 88 |
+| Rule 54 in periodic columns with two alternating phases | 5 | 93 |
+| Rule 54 in columns depending on neighbouring bits | 35 | 128 |
+| Rule 54 using two columns and two ticks | 12 | 140 |
+| Staggered columns, one tick | 146 | 286 |
+| Staggered data and spacer columns, two ticks | 21 | 307 |
+| Theorem D with Cook’s Rule 110 compiler | 25 | 332 |
 
-**Rule 110 status.** Theorem D supplies all 25 classes counted via explicit Rule 110 circuits. The 139 unconditional classes use the Rule 54 detector. None of the 164 classes overlaps the [15 candidates with single-use parts](../../data/README.md#more-on-the-open-questions-of-section-13) or the separate report for rule 81 in Section 12, even after exchanging live and dead. Those cases remain outside this count.
+**Rule 110 status.** All 25 classes in the last row use explicit Rule 110 circuits. None of the 332 classes overlaps the [15 candidates with single-use parts](../../data/README.md#more-on-the-open-questions-of-section-13) or the separate report for rule 81, even after exchanging live and dead.
 
-These are lower bounds. In particular the paper’s argument excluding strong universality uses rule entries that vary across the new classes. The twelve two-column classes are all outside the original 128-rule search.
+The finite-box argument excluding strong universality applies to the ten stationary intrinsic constructions and to the Rule 110 circuits. It requires rule entries that vary across the other families, including the blinking Rule 461.
 
 The default build checks the 28,314 collision fixtures with [kernel proof terms](kernel/README.md). The axiom audit covers the upstream universality theorems, the fixed-grid detector and the planar transfers. Only `propext`, `Classical.choice` and `Quot.sound` occur.
 
 ## The combined lower bound
 
-The hypotheses and conclusions live in `CA.Weak`. Start with the three theorem types.
+These three theorem types live in `CA.Weak`. Every bound includes distinct representatives, the exact number of rule numbers after exchange, and a halting reduction for each of those rule numbers.
 
 ```lean
-theorem lower_bound (cook : Cook) : Bound Detector.Pairs.allRules 164 322
-theorem unconditional_bound : Bound unconditional 139 272
-theorem rule54_bound : Bound extra 129 252
+theorem lower_bound (cook : Cook) : Bound allRules 332 644
+theorem unconditional_bound : Bound unconditional 307 594
+theorem rule54_bound : Bound extra 296 572
 ```
 
 1. [Reduction.lean](Reduction.lean) defines the source problem for every finite binary Turing machine and finite tape. `Cook` asserts that a single terminating counter program constructs two nonempty periodic tails and a finite middle. The word `01101001101000` occurs somewhere in the Rule 110 orbit exactly when the source machine halts. This is the external [compiler theorem in Cook’s Section 1](https://arxiv.org/pdf/0906.3248). It is an explicit argument to the first proof. The other two proofs use the concrete Rule 54 compiler directly.
-2. [Observation.lean](Observation.lean) defines a sufficient special case of Definition 2. Only the three finite words vary with the input. A finite substitution table (`Stamp`) tiles each horizontal region by columns, strips or blocks with caps. Each entry sees three consecutive bits and the horizontal residue. Even an exterior level can depend on these arguments. The actual strip and tower codes give it a constant colour. A window uses one extra bit at each end of the middle word, moving each periodic cut one column into its tail. A `Test` gives a finite horizontal pattern and two integer grid generators. `Test.nonnegative` proves that testing natural generations covers exactly the nonnegative times of this grid.
+2. [Observation.lean](Observation.lean) defines a sufficient special case of Definition 2. Only the three finite words vary with the input. A finite substitution table (`Stamp`) tiles each horizontal region by columns, strips or blocks with caps. Each entry sees three consecutive bits, a source-column residue, the column inside a block and its vertical level. Even an exterior level can depend on these arguments. The actual strip and tower codes give it a constant colour. A window uses one extra bit at each end of the middle word, moving each periodic cut one column into its tail. A `Test` gives a finite horizontal pattern and two integer grid generators. `Test.nonnegative` proves that testing natural generations covers exactly the nonnegative times of this grid.
 3. In `Universal` the encoder, table and test are fixed before quantifying over inputs. Compilation must finish on every input, and every completed output must satisfy the halting equivalence. The budget counts instructions only for the counter program. The Rule 54 encoder returns its finite data for any budget, including zero. This supplies no time bound for computing those data. The only encoders allowed are a finite counter program or the verified Rule 54 construction. In particular an arbitrary function on machines cannot encode an answer to the halting problem.
-4. [CookTransfer.lean](CookTransfer.lean) obtains the word test for Theorem D. [QueueTransfer.lean](QueueTransfer.lean) reconstructs the precise Rule 54 row from the finite words, then transfers its detector to the ten intrinsic simulations, 82 one-bit columns, 35 local windows and twelve paired rules. `Universal.exchange` complements the finite table and the test for every family.
+4. [CookTransfer.lean](CookTransfer.lean) obtains the word test for Theorem D. [QueueTransfer.lean](QueueTransfer.lean) reconstructs the precise Rule 54 row from the finite words, then transfers its detector to the eleven intrinsic simulations, 82 one-bit columns, 35 local windows and twelve paired rules. [Staggered.lean](Staggered.lean) and [StaggeredPairs.lean](StaggeredPairs.lean) use the same finite tables and grid interface to transfer the test to 167 more classes. `Universal.exchange` complements the finite table and the test for every family.
 5. [CatalogueSize.lean](CatalogueSize.lean) counts 2,080 classes in the 4,096 rules. [LowerBound.lean](LowerBound.lean) proves distinctness and universality for each numbered rule, checking that the exchange numbers decode to the actual complemented rules. [UniversalCount.lean](UniversalCount.lean) imports Theorem D and discharges the circuit and clock requirements with `table_D` and `tableD_delay`.
 
 ## Main theorems
@@ -52,8 +52,9 @@ theorem rule54_bound : Bound extra 129 252
 | `Window.sample` | The same readout at multiples of four for each local window. |
 | `Pairs.orbit` | Every source row and generation is reproduced at double the width and time. |
 | `Pairs.additional` | Periodic starts and the halting equivalence for the twelve two-column rules. |
-| `Pairs.total` | The combined list has 164 entries with distinct exchange representatives. |
-| `Pairs.numbered` | The list and its exchanges contain 322 distinct rule numbers. |
+| `Counts.catalogue` | The 332 listed classes include 63 outer-totalistic classes, four totalistic classes and 28 blinking classes. |
+
+The staggered results are in `CA.Weak.Staggered`. Both `valid` and `Double.valid` check finite local witnesses. The corresponding `universal` theorems construct the finite stamp and test, and prove the equivalence to source halting. The older lists in `Detector.Periodic`, `Detector.Window` and `Detector.Pairs` give intermediate counts. Use `CA.Weak.allRules` for the complete union.
 
 Andrej Vukovic’s manuscript is [*Weak Turing universality of elementary cellular automaton Rule 54*](https://github.com/SpectralOP/rule54/blob/2be37e794e10230edf76c3546af7b595976b7c4c/Rule_54_Weak_Universality_Paper.pdf). The construction uses [the Rule 54 formalisation at revision 2be37e7](https://github.com/SpectralOP/rule54/tree/2be37e794e10230edf76c3546af7b595976b7c4c). Its [readout discussion](https://github.com/SpectralOP/rule54/blob/2be37e794e10230edf76c3546af7b595976b7c4c/manuscript/readout.tex) explains the difficulty of identifying a halt without reconstructing the synchronization schedule. The new proof uses a packet in flight as the signal. It excludes false detections throughout the orbit, including during collisions. [Geometry.md](Geometry.md) explains the argument.
 
@@ -107,9 +108,30 @@ Each entry below gives the left and right columns of one block in increasing row
 
 The left column at row zero is the complement of the source bit. At time **8t**, test for three **live** cells at twice the three horizontal coordinates above. In both periodic constructions the two tails give periodic half-planes. The finite middle word gives a finite number of vertically periodic, unbounded rectangles. These satisfy the starting condition of Definition 2.
 
+### Staggered columns
+
+A source bit at index i occupies w physical columns. A stamp may also depend on i modulo a fixed positive period p. This lets consecutive columns follow different encoding tables without giving the encoder access to the halting answer. For a tail of period L, a translation by `w × lcm(p, L)` physical columns preserves both the source window and the table index away from the cut. Moving each cut one source bit into the corresponding tail suffices. The intervening region still has finite width, and each column there repeats vertically. All earlier stamps use p = 1.
+
+[The CSV](../../data/staggered.csv) gives one host per class, its exchange and each code. Its `class` field is the smaller number in the exchange pair. The test and encoding refer to the `host` field. For the exchanged host complement every pixel and every test colour. [StaggeredCodes.lean](StaggeredCodes.lean) records the same data as finite tables.
+
+**Codes 1–17, one tick per generation.** Here w = 1, p is 2 or 4, and the vertical period is 2, 4, 6, 7 or 12. Read the space-separated words of each even- or odd-time table in order of increasing horizontal residue, with row zero first in every word. The letters a and b denote the current and next source bits. Upper case denotes complementation. For example, the first code uses `0a a0` at even times and `a0 0a` at odd times. It contributes 55 exchange classes. The 14 tables with p = 2 contribute 140 classes together. The three remaining tables contribute six.
+
+The first probe has source coordinate 3 modulo 4 and the other two probes have residue 1. At time 4t the first always reads a. At the other two probes, rules 315 and 3780 read the complement of a and require the pattern `011`. The other staggered one-tick codes require `000`.
+
+**Codes 18–21, two ticks per generation.** Now w = p = 2. At physical time 2t, column 2i uses the word for the parity of i + t and the source bit, and column 2i + 1 uses the spacer. One update makes the data column depend just on its own source bit and the spacer depend on both neighbours. The next update restores the spacer and writes the new data in the opposite phase. Checking all eight source triples at both parities suffices.
+
+| CSV code | Hosts | Height | Row sampled | Target at physical time 8t |
+|---|---|---:|---:|---|
+| 18 | 789 + 32i + 2048j, 0 ≤ i < 8 and j in {0,1} | 6 | 1 | `000` |
+| 19 | 1362, 3410 | 8 | 0 | `111` |
+| 20 | 1194 | 12 | 0 | `000` |
+| 21 | 1205, 1269 | 10 | 0 | `000` |
+
+Double all three horizontal coordinates of the original test. The source coordinates are all odd, and 4t is even, so only the odd words need to be readable at the specified row. In the CSV the `x_period` field counts physical columns, hence 4 for all these codes.
+
 ## Reproduce from the repository root
 
-Install the two toolchains in elan if needed. The default check requires Python 3, elan and Lake. Allow a few gigabytes of temporary disk space. The check was run on Apple silicon with macOS. Use `--jobs 1` to limit peak memory.
+Install the two toolchains in elan if needed. The default check requires Python 3.10 or later, elan and Lake. Allow a few gigabytes of temporary disk space. The check was run on Apple silicon with macOS. Use `--jobs 1` to limit peak memory.
 
 ```sh
 elan toolchain install leanprover/lean4:v4.23.0
@@ -117,11 +139,11 @@ elan toolchain install leanprover/lean4:v4.37.1
 python3 lean/Rule54/check.py --jobs 2
 ```
 
-[check.py](check.py) pins the Git commit `2be37e794e10230edf76c3546af7b595976b7c4c` in `REV`. It downloads the GitHub source tarball for that exact commit. A second pin, `DIGEST`, is the SHA-322 of the sorted relative filenames and file contents, each followed by a zero byte. Repacking the tarball does not change this digest. Upstream branch changes have no effect. Updating the dependency requires reviewing the new revision, updating both pins and rerunning the full check.
+[check.py](check.py) pins the Git commit `2be37e794e10230edf76c3546af7b595976b7c4c` in `REV`. It downloads the GitHub source tarball for that exact commit. A second pin, `DIGEST`, is the SHA-256 digest of the sorted relative filenames and file contents, each followed by a zero byte. Repacking the tarball does not change this digest. Upstream branch changes have no effect. Updating the dependency requires reviewing the new revision, updating both pins and rerunning the full check.
 
 To run offline, pass a local copy of that tarball or the upstream `lean/` directory as the positional argument. The checker verifies the digest of the 104 selected source, build, script and witness files before running any upstream code. It builds 92 upstream modules from source in a temporary directory, generates and checks 56 batches of proofs, checks the upstream theorem declarations and compiles our detector and embeddings. The witness database supplies hints for proof construction. The checker does not regenerate it.
 
-The [main Lake project](../lakefile.toml) uses [Lean 4.37.1](../lean-toolchain). The checker first verifies [Strip54.lean](Strip54.lean) in that environment. It then rebuilds Theorems A and D from source in a temporary Lake project under Lean 4.23.0. It adds an import of [Legacy.lean](Legacy.lean) to the copies of Street and Blocks for three renamed library lemmas. No declaration is cut from a source file. For the combined result it uses the upstream project’s Lean 4.23.0. Both builds compile [Basic.lean](../Universal/Basic.lean), [Catalogue.lean](../Universal/Catalogue.lean), [Rules.lean](../Universal/Rules.lean) and [Bend.lean](../Universal/Bend.lean) unchanged. This keeps the planar dynamics and the two lists of earlier representatives identical. Both use the [composition proofs](../Universal/Composition.lean). The extra build takes time comparable to a fresh check of the main certificates, even if the newer toolchain has cached them.
+The [main Lake project](../lakefile.toml) uses [Lean 4.37.1](../lean-toolchain). The checker first verifies [Strip54.lean](Strip54.lean) in that environment. It then rebuilds Theorem A, the Rule 461 extension and Theorem D from source in a temporary Lake project under Lean 4.23.0. It adds an import of [Legacy.lean](Legacy.lean) to the copies of Street and Blocks for three renamed library lemmas. No declaration is cut from a source file. For the combined result it uses the upstream project’s Lean 4.23.0. Both builds compile [Basic.lean](../Universal/Basic.lean), [Catalogue.lean](../Universal/Catalogue.lean), [Rules.lean](../Universal/Rules.lean) and [Bend.lean](../Universal/Bend.lean) unchanged. This keeps the planar dynamics and the underlying rule lists identical. Both use the [composition proofs](../Universal/Composition.lean). The extra build takes time comparable to a fresh check of the main certificates, even if the newer toolchain has cached them.
 
 ### Retaining a joint build
 
@@ -177,9 +199,14 @@ For comparison, `python3 lean/Rule54/check.py --native` selects the original [up
 | [Window](Window.lean) | Three-bit window inputs and two phases. |
 | [Cone](Cone.lean) | Necessary four-tick label condition and finite regression check. |
 | [Pairs](Pairs.lean) | Two-tick block dynamics, scaled readout and combined count. |
+| [Staggered](Staggered.lean) | Readout on odd columns and the finite reduction for alternating horizontal tables. |
+| [StaggeredPairs](StaggeredPairs.lean) | Two-tick transfer through one data column and one spacer per source bit. |
+| [StaggeredCodes](StaggeredCodes.lean) | The 21 staggered tables and the local validity checks. |
 | [Counts](Counts.lean) | Outer-totalistic, totalistic and blinking classes. The rule tables for 3312 and 990 and the comparison with Banks. |
 
 ## Discovery checks
+
+The main checker runs [check_codes.py](check_codes.py) and [staggered.py](staggered.py) first. They independently test the direct codes on finite neighbourhoods. The second script compares both the CSV and the Lean data with its generated copies. To regenerate those two files deliberately, run `python3 -B lean/Rule54/staggered.py --write`. Lean checks the witnesses without invoking either generator.
 
 From the repository root, run [`python3 lean/Rule54/search.py`](search.py) for the finite graph search and [`python3 lean/Rule54/phase.py`](phase.py) for the numerical checks. Neither script is used to prove the Lean results.
 

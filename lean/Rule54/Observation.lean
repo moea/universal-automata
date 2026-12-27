@@ -1,8 +1,8 @@
 import Universal.Rules
 
 /-! A sufficient fragment of Definition 2. The input is three finite words.
-A fixed table maps three consecutive bits to a column, and an affine grid samples a
-finite horizontal pattern. All table domains are finite. -/
+A fixed table maps a window of three consecutive bits and its position to a block.
+An affine grid samples a finite horizontal pattern. All table domains are finite. -/
 namespace CA.Weak
 
 /-- The left period ends at 3 (stored backwards), the middle starts at 4.
@@ -28,6 +28,10 @@ inductive Shape where
 
 abbrev Index (n : Int) := {i : Int // 0 ≤ i ∧ i < n}
 
+/-- One source bit occupies `w` physical columns. The table receives the
+source column modulo `period`, the physical column within its block, and
+the vertical level. Thus a source period of length L gives a horizontal
+period of at most w * L * period away from the two cuts. -/
 structure Stamp where
   w : Int
   h : Int
@@ -35,7 +39,9 @@ structure Stamp where
   hh : 0 < h
   mirror : Bool
   shape : Shape
-  pixel : Bool → Bool → Bool → Index w → Index (2*h+1) → Bool
+  period : Int
+  hp : 0 < period
+  pixel : Bool → Bool → Bool → Index period → Index w → Index (2*h+1) → Bool
 
 def residue (x n : Int) (hn : 0 < n) : Index n :=
   ⟨x % n, Int.emod_nonneg _ (Int.ne_of_gt hn), Int.emod_lt_of_pos _ hn⟩
@@ -51,7 +57,8 @@ def level (s : Shape) (h : Int) (hh : 0 < h) (y : Int) : Index (2*h+1) :=
 def Stamp.paint (s : Stamp) (a : Int → Bool) : Config Bool := fun x y =>
   let j := x / s.w
   let i := if s.mirror then -j else j
-  s.pixel (a (i-1)) (a i) (a (i+1)) (residue x s.w s.hw) (level s.shape s.h s.hh y)
+  s.pixel (a (i-1)) (a i) (a (i+1)) (residue i s.period s.hp)
+    (residue x s.w s.hw) (level s.shape s.h s.hh y)
 
 /-- Grid origin (x,y,d), generators (dx,0,0) and (sx,sy,g).
 The pattern entries give horizontal offsets and required colours. -/
@@ -110,7 +117,7 @@ theorem Test.hit_iff_grid (a : Test) (r : Rule) (c : Config Bool) :
     exact p
 
 def Test.flip (a : Test) : Test := {a with color := fun j => !(a.color j)}
-def Stamp.flip (s : Stamp) : Stamp := {s with pixel := fun l b r x y => !(s.pixel l b r x y)}
+def Stamp.flip (s : Stamp) : Stamp := {s with pixel := fun l b r i x y => !(s.pixel l b r i x y)}
 
 theorem Test.exchange (a : Test) (r : Rule) (s : Stamp) (row : Int → Bool) :
     a.hit r (s.paint row) ↔ a.flip.hit r.exch (s.flip.paint row) := by

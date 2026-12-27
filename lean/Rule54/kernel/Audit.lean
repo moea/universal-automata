@@ -27,6 +27,10 @@ run_cmd do
     ``Detector.Counts.catalogue, ``Detector.Counts.comparison, ``Detector.Counts.box,
     ``CA.Strip54.geometry_counts, ``CA.Strip54.strip_conditions,
     ``CA.Strip54.Cone.four_ticks, ``CA.even_931, ``CA.Weak.strip, ``CA.Weak.strip931, ``CA.Weak.strip3156_universal,
+    ``CA.R461.universal461, ``CA.R461.universal1227, ``CA.theorem_A_all,
+    ``CA.Weak.Staggered.valid, ``CA.Weak.Staggered.sample, ``CA.Weak.Staggered.universal,
+    ``CA.Weak.Staggered.Double.valid, ``CA.Weak.Staggered.Double.sample,
+    ``CA.Weak.Staggered.Double.universal, ``CA.Weak.staggered_counts,
     ``CA.Weak.rule54_bound, ``CA.Weak.unconditional_bound, ``CA.Weak.lower_bound]
   let env ← getEnv
   for n in names do

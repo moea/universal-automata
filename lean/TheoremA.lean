@@ -1,5 +1,5 @@
 /-
-Theorem A: ten rules with two states and four neighbours are intrinsically universal (Definition 1).
+Stationary part of Theorem A (see also Theorem461): ten rules with two states and four neighbours are intrinsically universal (Definition 1).
 Each rule simulates the street automaton U (Universal/Tiles), U simulates the street automaton with crossings (Universal/Crossing), and that one simulates every cellular automaton of the plane (Universal/Macro, Plane, Radius).
 -/
 import Universal.Catalogue
@@ -17,7 +17,7 @@ import Universal.Tiles.T3824
 import Universal.Tiles.T3832
 namespace CA
 
-/-- **Theorem A**, for the ten rules and their exchanges of live and dead. -/
+/-- **Theorem A**, for the ten stationary constructions and their exchanges of live and dead. -/
 theorem theorem_A : ∀ r ∈ rulesA, IntrinsicallyUniversal (Rule.ofNat r).ca ∧ IntrinsicallyUniversal (Rule.ofNat r).exch.ca := by
   suffices h : ∀ r ∈ rulesA, IntrinsicallyUniversal (Rule.ofNat r).ca from fun r hr => ⟨h r hr, (h r hr).exch⟩
   intro r hr

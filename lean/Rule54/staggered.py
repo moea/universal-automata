@@ -1,0 +1,230 @@
+"""Check all staggered Rule 54 encodings and compare the CSV and Lean data.
+
+Run with Python 3.10+. Pass --write to regenerate those two files.
+The one-tick family uses a repeating finite table with a two-bit window.
+The two-tick family uses a data column and a spacer per source bit.
+"""
+import argparse
+import csv
+import io
+import textwrap
+from itertools import product
+from pathlib import Path
+
+from check_codes import A, D, F, DUAL, classes, entry, matches, totals
+
+HERE = Path(__file__).resolve().parent
+
+# Each line gives columns at (even time, odd x), (even time, even x),
+# (odd time, odd x), (odd time, even x). First letter is row zero.
+W = '''a0 0a 0a a0
+aa00 00aa 00aa aa00
+aaaa00 a00aaa a00aaa aaaa00
+a0a1 a1a0 a1a0 a0a1
+aaa0 a0aa a0aa aaa0
+a011 1A00 0a11 A100
+a0a1 a1a0 a0a1 a1a0
+a011 1A00 1A00 a011
+a110 0A10 0A10 a110
+aaa0 a0aa A1AA AAA1
+a110 0A10 1a01 A001
+ab0ba0 AB1BA1 ab0ba0 AB1BA1
+a0ab0b b0ba0a b0ba0a a0ab0b
+ab0ba0 AB1BA1 AB1BA1 ab0ba0'''
+
+TABLES = dict(zip('01aAbB', [0, 255, 204, 51, 170, 85]))
+FLIP = str.maketrans('01aAbB', '10AaBb')
+
+
+def previous():
+    direct = F.copy()
+    for w, alt in [('ab', 0), ('aabb', 0), ('a0ab0b', 0),
+                   ('a1aB0B', 0), ('a1aB0B', 1), ('ap110', 0)]:
+        direct += matches(w, alt)
+    assert totals(direct) == (129, 252)
+    return direct
+
+
+def codes():
+    for line in W.splitlines():
+        a, b, c, d = line.split()
+        yield ((b, a), (d, c))
+    # Period four. Use the exchanged hosts for the first code so that
+    # row zero reads 'a' at x = 3 mod 4 in every certificate.
+    u, v = 'a111010', 'a010111'
+    yield ((u, u, v, v), (v, v, u, u))
+    u = 'a1Ab0BA0aB1b'
+    v = u.translate(FLIP)
+    yield ((u, v, v, u), (u, v, v, u))
+    yield ((u, v, v, u), (v, u, u, v))
+
+
+def constraints(code):
+    width, height = len(code[0]), len(code[0][0])
+    assert len(code) == 2 and all(len(phase) == width for phase in code)
+    assert all(len(word) == height for phase in code for word in phase)
+    assert width in (2, 4) and code[0][3 % width][0] == 'a' and code[0][1][0] in 'aA'
+
+    def bit(t, x, y, a, b):
+        symbol = code[t % 2][x % width][y % height]
+        return TABLES[symbol] >> (2*a+b) & 1
+
+    forced = {}
+    for t, x, y, l, a, b, r in product(range(2), range(width), range(height), *([range(2)]*4)):
+        j = entry(bit(t, x, y, a, b), bit(t, x, y-1, a, b), bit(t, x+1, y, b, r),
+                  bit(t, x, y+1, a, b), bit(t, x-1, y, l, a))
+        out = bit(t+1, x, y, a ^ (l | b), b ^ (a | r))
+        assert forced.setdefault(j, out) == out, (code, t, x, y, l, a, b, r)
+    return sum(1 << j for j in forced), sum(v << j for j, v in forced.items())
+
+
+# In order, (p odd source 0, p odd source 1, p even source 0, p even source 1,
+# spacer) and the expected values for the rule and the observed zero colour.
+CODES = [
+    (('100100', '111100', '100100', '100111', '100100'),
+     [789 + 32*i + 2048*j for j in range(2) for i in range(8)], 1, 0),
+    (('10101010', '00001010', '10101010', '10100000', '00000000'),
+     [1362,3410], 0, 1),
+    (('000001000001', '100011000001', '000001000001', '000001100011', '101010101010'),
+     [1194], 0, 0),
+    (('0111111000', '1111111000', '1100001111', '1110001111', '1011110111'),
+     [1205,1269], 0, 0),
+]
+
+
+def step(n, rows):
+    h = len(rows[0])
+    def next_bit(x, y):
+        m = rows[x][y]
+        left, right = rows[x-1][y], rows[(x+1) % 6][y]
+        k = left + right + rows[x][y-1] + rows[x][(y+1) % h]
+        index = 6*m + k + (k > 2 or (k == 2 and left == right))
+        return (n >> index) & 1
+    return [[next_bit(x, y) for y in range(h)] for x in range(6)]
+
+
+def valid(n, data):
+    def paint(p, a):
+        return [data[2*(1-p)+a], data[4]]
+    for p, l, m, r in product((0, 1), repeat=4):
+        plane = paint(1-p, l) + paint(p, m) + paint(1-p, r)
+        if step(n, step(n, plane))[2:4] != paint(1-p, m ^ (l | r)):
+            return False
+    return True
+
+
+def lean_list(numbers):
+    return textwrap.fill(str(numbers), width=98, subsequent_indent='     ', break_long_words=False)
+
+
+def batch(code, rules):
+    def table(phase):
+        columns = [str([TABLES[c] for c in col]) for col in phase]
+        return '[' + ',\n     '.join(columns) + ']'
+    mixed = str(code[0][1][0] == 'A').lower()
+    w, h = len(code[0]), len(code[0][0])
+    return (f'  batch ⟨{w}, {h}, {mixed},\n    {table(code[0])},\n'
+            f'    {table(code[1])}⟩\n    {lean_list(rules)}')
+
+
+def pair_batch(words, rules, y, zero):
+    # In the Lean table, bit 2*p+a is the colour for phase p and source bit a.
+    columns = [words[i] for i in (2, 3, 0, 1, 4)]
+    rows = [sum(int(bit) << i for i, bit in enumerate(bits)) for bits in zip(*columns)]
+    return (f'  batch ⟨{rows}, {y}, {str(bool(zero)).lower()}⟩\n    {lean_list(rules)}')
+
+
+def lean_source(batches, pairs):
+    return """import Staggered
+import StaggeredPairs
+
+-- Generated by staggered.py --write. Each column lists truth tables from row zero.
+namespace CA.Weak.Staggered
+
+def batch (s : Code) (ns : List Nat) := ns.map (fun n => (n,s))
+
+def cert : List (Nat × Code) :=
+""" + ' ++\n'.join(batches) + """
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem valid : ∀ z ∈ cert, good z.2 z.1 := by decide +kernel
+
+namespace Double
+
+def batch (s : Tile) (ns : List Nat) := ns.map (fun n => (n,s))
+
+def cert : List (Nat × Tile) :=
+""" + ' ++\n'.join(pairs) + """
+
+set_option maxHeartbeats 0 in
+theorem valid : ∀ z ∈ cert, good z.2 z.1 := by decide +kernel
+
+end Double
+end CA.Weak.Staggered
+"""
+
+
+def check(write=False):
+    if not __debug__:
+        raise RuntimeError('Run with assertions enabled')
+    direct = previous()
+    intrinsic = [461] + A
+    seen = classes(intrinsic + D + direct)
+    new, batches, pairs = [], [], []
+    csv_text = io.StringIO()
+    rows = csv.writer(csv_text, lineterminator='\n')
+    rows.writerow(['class', 'host', 'exchange', 'code', 'ticks_per_step', 'x_period', 'y_period',
+                   'sample_y', 'target', 'even_time_columns', 'odd_time_columns',
+                   'odd_0', 'odd_1', 'even_0', 'even_1', 'spacer', 'mask', 'value'])
+    for i, code in enumerate(codes(), start=1):
+        mask, value = constraints(code)
+        hosts = [n for n in range(4096) if n & mask == value]
+        assert not classes(hosts) & classes(D)
+        add = []
+        for n in hosts:
+            k = min(n, DUAL[n])
+            if k not in seen:
+                seen.add(k)
+                add.append(n)
+                rows.writerow([k, n, DUAL[n], i, 1, len(code[0]), len(code[0][0]), 0,
+                               '011' if code[0][1][0] == 'A' else '000',
+                               ' '.join(code[0]), ' '.join(code[1]), '', '', '', '', '', mask, value])
+        print(f'{i:2}   n & {mask:4} = {value:4}   {len(hosts):2} hosts   {len(add):2} classes')
+        new += add
+        batches.append(batch(code, add))
+    assert totals(new) == (146, 278)
+    for i, (code, hosts, y, zero) in enumerate(CODES, 18):
+        data = [list(map(int, word)) for word in code]
+        assert len(set(map(len, data))) == 1
+        assert [data[0][y], data[1][y]] == [zero, 1-zero]
+        assert [n for n in range(4096) if valid(n, data)] == hosts
+        assert not seen & classes(hosts)
+        seen.update(classes(hosts))
+        for n in hosts:
+            rows.writerow([min(n, DUAL[n]), n, DUAL[n], i, 2, 4, len(code[0]),
+                           y, str(zero)*3, '', '', *code, '', ''])
+        print(f'{i:2}   two ticks, height {len(code[0]):2}   {len(hosts):2} classes')
+        pairs.append(pair_batch(code, hosts, y, zero))
+        new += hosts
+    direct += new
+    assert len(new) == 167 and totals(new) == (167, 320)
+    assert totals(direct) == (296, 572)
+    assert totals(intrinsic + direct) == (307, 594)
+    assert totals(intrinsic + direct + D) == (332, 644)
+    assert not seen & classes([81, 1412, 1492, 1508, 1664, 1728, 1800, 1832, 1864,
+                               1896, 1956, 2020, 2500, 3224, 3288, 3460])
+    print('Staggered, all direct, without Cook, with Cook',
+          totals(new), totals(direct), totals(intrinsic+direct), totals(intrinsic+direct+D))
+    for path, data in [(HERE.parents[1] / 'data/staggered.csv', csv_text.getvalue()),
+                       (HERE / 'StaggeredCodes.lean', lean_source(batches, pairs))]:
+        if write:
+            path.write_text(data)
+        else:
+            assert path.read_text() == data, f'{path.name} differs from generated version'
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--write', action='store_true')
+    check(parser.parse_args().write)

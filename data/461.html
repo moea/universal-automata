@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rule 461 · One street tile</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f4ec;color:#152626;font:16px/1.48 system-ui,sans-serif}main{max-width:1160px;padding:24px;margin:auto}h1{font:clamp(30px,4vw,52px)/1.1 Georgia,serif;margin:.1em 0 .45em}h2,small{font:600 12px/1.4 ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase}h2{margin:20px 0 9px}section{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:28px}canvas{width:100%;display:block;aspect-ratio:1;touch-action:none;cursor:grab}button,select{font:inherit;border:1px solid #9da8a4;background:transparent;color:inherit;border-radius:6px;padding:7px 13px;cursor:pointer}button[aria-pressed=true],#play{background:#11594f;color:white;border-color:#11594f}button:hover{box-shadow:0 0 0 2px #cb953a}input{accent-color:#11594f;max-width:100%}aside{border-top:2px solid #183d34}p{font-size:15px}output{font-variant-numeric:tabular-nums}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.actions{padding-top:12px}#slider{width:100%;margin:16px 0 0}#result{padding:12px;background:#dce9dd;border-radius:5px}.key{font-size:14px;color:#415b55}.detail{border-top:1px solid #bbc4bc;padding-top:12px}a{color:#155548}@media(max-width:790px){section{grid-template-columns:1fr;gap:12px}main{padding:14px}aside{display:grid;grid-template-columns:1fr 1fr;gap:10px}aside>p{grid-column:1/-1}}
+</style>
+<main>
+<small>Intrinsic universality · Binary von Neumann rules</small>
+<h1>Rule 461 in motion</h1>
+<section><div>
+<canvas width="1440" height="1440" id="view" aria-label="Exact discrepancies from the blinking background"></canvas>
+<input id="slider" type="range" min="0" value="0" max="868" aria-label="Tick">
+<div class="row actions"><button id="play">Play</button><button id="reset">Start</button><button id="step">+1</button><select id="speed" aria-label="Ticks per second"><option>24</option><option selected>100</option><option>300</option><option>800</option></select> ticks/s <output id="tick"></output></div>
+</div>
+<aside>
+<div><h2>Tile</h2><div class="row"><button id="gate">Gate</button><button id="pass">Pass</button></div></div>
+<div><h2>Incoming particles</h2><div class="row"><button id="west">West 1</button><button id="north">North 0</button></div></div>
+<div><h2>Expected output</h2><output id="formula"></output><p id="result"></p></div>
+<div><h2>Magnification</h2><div class="row"><input id="zoom" value="1" min="1" max="18" step=".25" type="range" aria-label="Magnification"><button id="fit">Fit</button></div><p class="key">Drag to pan. Zoom in to inspect individual cells.</p></div>
+<p class="detail">Gold marks differences from the resting apparatus. Pale green shows the oscillators. The faint paths show where a signal can travel during a round. The uniform blinking background is hidden.</p>
+<p>Each replay evolves the entire finite set of discrepancies from the uniform plane. The two incoming particles begin in adjacent tiles. At tick 868, every cell is compared with the required output and restored oscillators.</p>
+</aside></section>
+</main>
+<script>
+const data=[88,868,440,-75,33,-74,32,-74,34,-74,36,-73,33,-73,35,-73,37,-72,32,-72,34,-72,36,-71,33,-71,35,-71,37,-70,36,-59,-61,-58,-62,-58,-60,-58,-58,-57,-61,-57,-59,-57,-57,-57,37,-56,-62,-56,-60,-56,-58,-56,36,-56,38,-56,40,-56,42,-55,-61,-55,-59,-55,-57,-55,37,-55,41,-55,43,-54,-58,-54,-42,-54,36,-54,38,-54,40,-54,42,-53,-43,-53,-41,-53,37,-52,-42,-52,-40,-51,-43,-51,-41,-51,-39,-50,-44,-50,-42,-50,-40,-49,-43,-49,-41,-48,-42,-48,-40,-48,58,-48,60,-47,-41,-47,57,-47,59,-47,61,-46,58,-46,60,-44,58,-44,60,-43,59,-42,58,-42,60,-41,-7,-41,-5,-41,59,-40,-8,-40,-6,-40,-4,-39,-7,-39,-5,-38,-80,-38,-6,-38,-4,-37,-81,-37,-79,-37,-5,-36,-82,-36,-80,-35,-83,-35,-81,-35,-79,-34,-82,-34,-80,-29,-47,-28,-48,-28,-46,-28,-44,-28,-42,-27,-47,-27,-43,-27,-41,-26,-48,-26,-46,-26,-44,-26,-42,-25,-47,-22,-6,-21,-11,-21,-9,-21,-7,-21,-5,-20,-12,-20,-10,-20,-6,-19,-11,-19,-9,-19,-7,-19,-5,-18,-6,-17,-25,-17,-23,-16,-26,-16,-24,-16,-22,-15,-25,-15,-23,-14,-26,-14,-24,-13,-49,-13,-25,-12,-50,-12,-48,-11,-49,-11,-47,-11,23,-10,-50,-10,-48,-10,-46,-10,8,-10,22,-10,24,-9,-51,-9,-49,-9,-47,-9,7,-9,9,-9,23,-8,-50,-8,-48,-8,8,-8,10,-8,22,-8,24,-7,-49,-7,-47,-7,7,-7,9,-7,11,-7,23,-6,-48,-6,8,-6,10,-3,-33,-3,1,-2,-34,-2,-32,-2,0,-2,2,-1,-77,-1,-75,-1,-35,-1,-33,-1,-6,-1,-4,-1,-1,-1,1,0,-78,0,-76,0,-74,0,-36,0,-34,0,-32,0,-7,0,-5,0,-3,0,-2,0,0,0,2,1,-77,1,-75,1,-35,1,-33,1,-8,1,-6,1,-4,1,-2,1,-1,1,1,2,-78,2,-76,2,-9,2,-7,2,-5,2,-3,2,0,3,-79,3,-77,3,-75,3,-10,3,-8,3,-6,3,-4,3,-2,3,25,4,-78,4,-76,4,-11,4,-10,4,-9,4,-7,4,-5,4,-3,4,-2,4,24,4,26,5,-11,5,-10,5,-9,5,-8,5,-6,5,-5,5,-3,5,-1,5,23,5,25,6,-10,6,-8,6,-6,6,-4,6,-2,6,22,6,24,6,26,7,-11,7,-9,7,-7,7,-5,7,-3,7,-1,7,23,7,25,8,-10,8,-8,8,-6,8,-4,8,-2,8,0,9,-9,9,-7,9,-5,9,-3,9,-1,10,-8,10,-6,10,-4,10,-2,10,32,11,-7,11,-5,11,-3,11,31,11,33,12,-6,12,-4,12,12,12,32,12,34,12,37,12,39,13,-73,13,-5,13,11,13,13,13,31,13,33,13,35,13,36,13,38,13,40,14,-74,14,-72,14,10,14,12,14,32,14,34,14,35,14,37,14,39,14,41,15,-75,15,-73,15,9,15,11,15,13,15,33,15,36,15,38,15,40,15,42,16,-76,16,-74,16,-72,16,10,16,12,16,35,16,37,16,39,16,41,16,43,17,-75,17,-73,17,35,17,36,17,38,17,40,17,42,17,43,17,44,18,34,18,36,18,38,18,39,18,41,18,42,18,43,18,44,19,-41,19,-39,19,35,19,37,19,39,19,41,19,43,20,-42,20,-40,20,-38,20,34,20,36,20,38,20,40,20,42,20,44,21,-41,21,-39,21,33,21,35,21,37,21,39,21,41,21,43,22,-42,22,-40,22,34,22,36,22,38,22,40,22,42,23,-55,23,-53,23,-43,23,-41,23,-39,23,35,23,37,23,39,23,41,24,-56,24,-54,24,-52,24,-42,24,-40,24,36,24,38,24,40,25,-55,25,-53,25,21,25,37,25,39,26,-54,26,-52,26,20,26,22,26,38,27,-53,27,21,27,23,28,20,28,22,28,24,29,21,29,23,30,-8,31,-9,31,-7,31,-5,31,27,31,29,32,-8,32,-6,32,-4,32,26,32,28,32,30,33,-9,33,-7,33,-5,33,27,33,29,34,-8,34,-6,34,-4,35,-5,47,-15,47,-13,48,-16,48,-14,48,-12,49,-15,49,-13,50,-14,50,-12,51,-13,56,34,56,36,57,33,57,35,57,37,58,34,58,36,59,33,59,35,60,34,132,-71,23,-70,22,-70,24,-70,26,-70,28,-69,23,-69,27,-69,29,-68,22,-68,24,-68,26,-68,28,-67,23,-50,14,-49,13,-49,15,-49,17,-49,19,-48,14,-48,18,-48,20,-47,-3,-47,13,-47,15,-47,17,-47,19,-46,-4,-46,-2,-46,14,-45,-5,-45,-3,-44,-6,-44,-4,-44,-2,-43,-5,-43,-3,-43,-1,-42,-4,-42,-2,-41,-5,-41,-3,-40,-4,-33,-59,-32,-60,-32,-58,-31,-59,-30,-60,-30,-58,-29,-59,-13,55,-13,57,-12,-18,-12,54,-12,56,-12,58,-11,-19,-11,-17,-11,55,-11,57,-10,-18,-10,-16,-10,56,-10,58,-9,-19,-9,-17,-9,-15,-9,55,-9,57,-9,59,-8,-18,-8,-16,-8,56,-8,58,3,57,4,56,4,58,5,57,6,56,6,58,7,-29,8,-30,8,-28,8,56,8,58,9,-29,9,-27,9,55,9,57,9,59,10,-30,10,-28,10,-26,10,56,10,58,11,-29,11,-27,35,-51,35,29,36,-52,36,-50,36,28,36,30,36,32,37,-53,37,-51,37,27,37,29,37,31,37,33,38,-54,38,-52,38,-50,38,26,38,28,38,30,38,32,39,-53,39,-51,39,27,39,29,39,31,40,30,43,1,43,3,44,0,44,2,44,4,45,1,45,3,46,0,46,2,47,1];
+const [M,G,n]=data,L=4*M+9,Z=(2*M+4)*(L+1),xy=(x,y)=>Z+x+L*y;
+const H=[[0,1],[1,0],[1,2],[2,1],[2,3],[3,2],[3,4]];
+function read(i){return Array.from({length:data[i]},(_,j)=>xy(data[i+1+2*j],data[i+2+2*j]))}
+const rest=[read(3+2*n),read(2)];
+const W=H.map(([x,y])=>xy(-M-16+y,16-x)),N=H.map(([x,y])=>xy(-16+y,-M-16+x));
+const E=H.map(([x,y])=>xy(M-16+x,16-y)),S=H.map(([x,y])=>xy(-16+x,M-16+y));
+const lut=Array.from({length:2},(_,t)=>Array.from({length:32},(_,mask)=>{
+  const z=mask^(t?31:0),a=(z&1)+((z>>2)&1),b=((z>>1)&1)+((z>>3)&1);
+  return ((461>>(6*(z>>4)+[0,1,a===b?2:3,4,5][a+b]))&1)^(t^1);
+}));
+const flags=new Uint8Array(L*L);
+function evolve(p,t){
+  const touched=[],out=[],tab=lut[t&1];
+  function add(q,b){if(!flags[q])touched.push(q);flags[q]|=b}
+  for(const q of p){add(q,16);add(q+1,1);add(q+L,2);add(q-1,4);add(q-L,8)}
+  for(const q of touched){if(tab[flags[q]])out.push(q);flags[q]=0}
+  return out;
+}
+function compute(g){
+  const r=rest[+g],bg=[new Set(r)];
+  for(let k=0;k<3;k++)bg.push(new Set(evolve(bg[k],k)));
+  const trails=new Set(),cases=[];
+  for(let word=0;word<4;word++){
+    const b=word&1,a=word>>1;
+    let p=[...r,...(b?W:[]),...(a?N:[])],history=[];
+    for(let t=0;t<=G;t++){
+      const quiet=bg[t%4],live=new Set(p);
+      const delta=p.filter(q=>!quiet.has(q)),holes=[];
+      for(const q of quiet)if(!live.has(q))holes.push(q);
+      for(const q of delta)trails.add(q);
+      history.push({delta,holes:new Set(holes)});
+      if(t<G)p=evolve(p,t);
+    }
+    const e=g&&b&&!a,s=g?e:a,expected=new Set([...r,...(e?E:[]),...(s?S:[])]);
+    const ok=expected.size===p.length&&p.every(q=>expected.has(q));
+    cases.push({history,ok,e:+e,s:+s});
+  }
+  return {bg,trails,cases};
+}
+const el=id=>document.getElementById(id),canvas=el('view'),ctx=canvas.getContext('2d');
+const cache={};let g=1,b=1,a=0,t=0,playing=false,z=1,dx=0,dy=0,drag=null,last=0;
+function active(){return cache[g]||(cache[g]=compute(g))}
+function draw(){
+  const {bg,trails,cases}=active(),state=cases[2*a+b],frame=state.history[t];
+  const dim=canvas.width,k=dim*z/(2*M+78),r=Math.max(1.25/k,1);
+  ctx.setTransform(k,0,0,k,dim/2+dx,dim/2+dy);
+  ctx.fillStyle='#0e1c22';ctx.fillRect((-dim/2-dx)/k,(-dim/2-dy)/k,dim/k,dim/k);
+  ctx.strokeStyle='#38494f';ctx.lineWidth=2/k;ctx.strokeRect(-M,-M,M*2,M*2);
+  function dots(points,color,size,skip){
+    ctx.fillStyle=color;
+    for(const p of points){
+      if(skip&&skip.has(p))continue;
+      let x=(p%L)-(2*M+4),y=Math.floor(p/L)-(2*M+4);
+      ctx.fillRect(x+.5-size/2,y+.5-size/2,size,size);
+    }
+  }
+  dots(trails,'#254344',r);
+  dots(bg[t%4],'#c0e6d6',Math.max(2.2/k,.92),frame.holes);
+  dots(frame.delta,'#ffbf50',Math.max(4/k,.95));
+  if(z===1){
+    ctx.fillStyle='#91bab1';ctx.font='7px monospace';
+    for(const [label,x,y] of [['W',-M-31,2],['E',M+25,2],['N',-2,-M-24],['S',-2,M+30]])
+      ctx.fillText(label,x,y);
+  }
+  el('tick').value=t.toLocaleString('en-US')+' / '+G.toLocaleString('en-US');
+  el('slider').value=t;
+}
+function change(){
+  playing=false;el('play').textContent='Play';t=0;
+  for(const [id,on] of [['gate',g],['pass',!g],['west',b],['north',a]])el(id).setAttribute('aria-pressed',!!on);
+  el('west').textContent='West '+b;el('north').textContent='North '+a;
+  const state=active().cases[2*a+b];
+  el('formula').textContent=g?'West AND NOT North':'North passes south';
+  el('result').textContent='East '+state.e+' · South '+state.s+' · '+(state.ok?'Reset verified':'Reset failed');
+  draw();
+}
+el('pass').onclick=()=>{g=0;change()};el('gate').onclick=()=>{g=1;change()};
+el('west').onclick=()=>{b^=1;change()};el('north').onclick=()=>{a^=1;change()};
+function stop(){playing=false;el('play').textContent='Play'}
+function advance(now){
+  if(!playing)return;
+  const n=Math.floor((now-last)*el('speed').value/1000);
+  if(n>0){last+=1000*n/el('speed').value;t=Math.min(G,t+n);draw()}
+  if(t===G)stop();else requestAnimationFrame(advance);
+}
+el('play').onclick=()=>{if(playing)return stop();if(t===G)t=0;playing=true;el('play').textContent='Pause';last=performance.now();requestAnimationFrame(advance)};
+el('step').onclick=()=>{stop();t=Math.min(t+1,G);draw()};
+el('reset').onclick=()=>{stop();t=0;draw()};
+el('slider').oninput=e=>{stop();t=+e.target.value;draw()};
+el('zoom').oninput=e=>{const next=+e.target.value;dx*=next/z;dy*=next/z;z=next;draw()};
+el('fit').onclick=()=>{dx=dy=0;el('zoom').value=z=1;draw()};
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,dx,dy]};
+canvas.onpointermove=e=>{if(!drag)return;const scale=canvas.width/canvas.clientWidth;dx=drag[2]+scale*(e.clientX-drag[0]);dy=drag[3]+scale*(e.clientY-drag[1]);draw()};
+canvas.onlostpointercapture=()=>drag=null;
+change();
+</script></html>

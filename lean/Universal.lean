@@ -19,3 +19,6 @@ import Universal.Clock
 import Universal.Tiles
 import Universal.WaveKinds
 import Universal.SmallStreet
+import Universal.Checker
+import Universal.Six
+import Universal.Four

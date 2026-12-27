@@ -17,8 +17,8 @@ PROJECT = HERE.parent
 REV = "2be37e794e10230edf76c3546af7b595976b7c4c"
 DIGEST = "9ccb93e7bd452aa1ceb53b490acb8c29633698625da544534e498d00c7a8a34a"
 LOCAL = """Strip54 TagDetector QueueDetector Halting Probe Orbit Program Result
-Transit RouteAudit Amplitudes ReadPhase Physical Complete Periodic Cone Window Pairs Counts CatalogueSize Observation Reduction CookTransfer
-QueueTransfer LowerBound UniversalCount""".split()
+Transit RouteAudit Amplitudes ReadPhase Physical Complete Periodic Cone Window Pairs CatalogueSize Observation Reduction CookTransfer
+QueueTransfer Staggered StaggeredPairs StaggeredCodes LowerBound Counts UniversalCount""".split()
 FILES = re.compile(
     r"(?:(?:Rule54Lean/)?\w+\.lean|BulkData/\w+\.txt|lake-manifest\.json|"
     r"lakefile\.toml|lean-toolchain|tools/(?:check|verify|native_check)\.py)"
@@ -80,9 +80,9 @@ def check(module, folder, out, env):
 
 
 def build_main(folder, env):
-    """Build A and D with the upstream kernel, independently of 4.37 oleans."""
+    """Build A, its Rule 461 extension and D with the upstream kernel, independently of 4.37 oleans."""
     folder.mkdir(exist_ok=True)
-    for name in ("lakefile.toml", "TheoremA.lean", "TheoremD.lean"):
+    for name in ("lakefile.toml", "TheoremA.lean", "Theorem461.lean", "TheoremD.lean"):
         shutil.copyfile(PROJECT / name, folder / name)
     modules = folder / "Universal"
     shutil.copytree(PROJECT / "Universal", modules, dirs_exist_ok=True)
@@ -91,7 +91,7 @@ def build_main(folder, env):
     for name in ("Street.lean", "Blocks.lean"):
         path = modules / name
         path.write_text("import Universal.Legacy\n" + path.read_text())
-    subprocess.run(["lake", "build", "TheoremA", "TheoremD"],
+    subprocess.run(["lake", "build", "TheoremA", "Theorem461", "TheoremD"],
                    cwd=folder, env=env, check=True)
     return folder / ".lake/build/lib/lean"
 
@@ -116,6 +116,9 @@ def main():
         parser.error("--reuse requires an existing directory")
     if args.jobs < 1:
         parser.error("--jobs must be positive")
+    # The direct simulation checks also compare the distributed CSV and Lean data.
+    for script in ("check_codes.py", "staggered.py"):
+        subprocess.run(["python3", "-B", str(HERE / script)], check=True)
     # Verify the strip embedding in the paper's own environment as well.
     paper = dict(os.environ, ELAN_TOOLCHAIN=(PROJECT / "lean-toolchain").read_text().strip())
     subprocess.run(["lake", "build", "Universal.Bend", "Universal.Catalogue"], cwd=PROJECT, env=paper, check=True)
@@ -174,10 +177,10 @@ def finish(out, certificate, upstream, main_lib, env, native=False):
         if "Combined axioms:" not in report:
             raise SystemExit("Missing final kernel axiom report")
         print("Joint axiom audit passed. Only standard axioms occur in the reported theorems.")
-    print("Verified fixed-grid halting for Rule 54 and 129 planar representatives.")
-    print("Verified 129 direct Rule 54 classes (252 numbered rules).")
-    print("Verified 139 classes (272 numbered rules) without Cook.")
-    print("Verified 164 classes (322 numbered rules) assuming CA.Weak.Cook.")
+    print("Verified fixed-grid halting for Rule 54.")
+    print("Verified 296 direct Rule 54 classes (572 numbered rules), including 167 staggered.")
+    print("Verified 307 classes (594 numbered rules) without Cook.")
+    print("Verified 332 classes (644 numbered rules) assuming CA.Weak.Cook.")
 
 
 if __name__ == "__main__":

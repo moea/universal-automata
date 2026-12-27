@@ -64,9 +64,17 @@ def read_certificate(file):
         if "=>" in line:
             args, data = line.split(" => ")
             key = tuple(i in ("true", ".gate") for i in args.strip("| ").split(", "))
-            tab[name, key] = literal_eval(data)
+            tab[name, key] = (sum(1 << x for x in literal_eval(data[5:]))
+                              if data.startswith("bits ") else literal_eval(data))
         else:
             name = line.strip()
+    if rule == 461:
+        for axis, field in [("V","cols"),("U","rows")]:
+            body = source.split("def "+field+" : ")[1].split("\n\n")[0]
+            for line in body.splitlines()[1:]:
+                args, data = line.split(" => ")
+                key = tuple(i=="true" for i in args.strip("| ").split(", "))
+                tab[axis+"1",key] = [sum(1 << x for x in cells) for cells in literal_eval(data)]
     return rule, size, ticks, tab
 
 
@@ -80,8 +88,12 @@ def replay(file):
     seen, reduced = set(), set()
 
     def seam(axis, x, y, signal):
-        base = tab[axis + '0', (x, y)]
+        base = tab.get((axis + '0', (x, y)), 0)
         moves = tab[axis + '1', (x, y)] if signal else []
+        if rule == 461:
+            mask = vert if axis == 'V' else horiz
+            return [(mask if i%2 else 0) ^ (moves[i] if i < len(moves) else 0)
+                    for i in range(ticks+1)]
         return [base ^ (moves[i] if i < len(moves) else 0) for i in range(ticks + 1)]
 
     def rest(x, y, k):
@@ -107,7 +119,7 @@ def replay(file):
     for k in (0, 1):
         pic = points(0, 0, k)
         for i, j in [(0, 1), (1, 1), (1, 0)]:
-            pic = {(size-1-y, x) for x, y in pic}
+            pic = {(size-int(rule!=461)-y, x) for x, y in pic}
             diffs.append(len(pic ^ points(i, j, k)))
     if rule == 3792:
         assert diffs[0] == 234
@@ -179,6 +191,6 @@ if __name__ == "__main__":
         raise SystemExit('Run without -O')
     crossing()
     files = sorted(Path('lean/Universal/Tiles').glob('T*.lean'))
-    assert len(files) == 10
+    assert len(files) == 11
     for file in files:
         replay(file)

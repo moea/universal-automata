@@ -1,4 +1,4 @@
-"""Compare the JSON patterns with the inputs used by Theorems A and D.
+"""Compare the JSON and sparse patterns with the inputs used by Theorems A and D.
 
 Run with Python 3 from any directory. This checks the literal representations.
 The Lean proofs check their dynamics.
@@ -69,6 +69,15 @@ def check_tiles():
                     compare(["".join(row) for row in mask], width, width, literal,
                             f"{rule} {key} {axis} mask")
     check_rules("A", rules)
+    from contextlib import redirect_stdout
+    from io import StringIO
+    from rule461 import generate
+    certificate = StringIO()
+    with redirect_stdout(certificate):
+        generate(DATA / "tiles" / "461.txt")
+    require(certificate.getvalue() == (LEAN / "Universal/Tiles/T461.lean").read_text(),
+            "Rule 461 pictures, readout or seam histories differ")
+    rules.append(461)
     print(f"Theorem A passed for {len(rules)} rules, both tile kinds and both masks in all four orientations.")
 
 

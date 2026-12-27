@@ -1,4 +1,5 @@
-"""Independent finite tests for the Rule 54 codes in Section 11. Run with Python 3.10+.
+"""Independent checks for the first 129 direct Rule 54 codes. Run with Python 3.10+.
+The remaining staggered codes and all combined counts are checked by staggered.py.
 
 The 5-bit window covers the entire one-step dependency of a radius-one row
 label. Checking the two phases and every vertical residue suffices for induction.
@@ -100,8 +101,9 @@ def main():
     assert not extended & classes([81, 1412, 1492, 1508, 1664, 1728, 1800, 1832,
                                    1864, 1896, 1956, 2020, 2500, 3224, 3288, 3460])
     print('New self-exchanges', sorted(n for n in added if n == DUAL[n]))
-    print('Additional, unconditional, with Cook', totals(added), totals(A+F+added), totals(A+F+D+added))
+    print('Window classes, direct classes before staggering', totals(added), totals(F+added))
     assert totals(added) == (35, 66)
+    assert totals(F+added) == (129, 252)
     assert totals(A+F+added) == (139, 272)
     assert totals(A+F+D+added) == (164, 322)
 
