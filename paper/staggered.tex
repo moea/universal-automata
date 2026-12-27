@@ -1,0 +1,55 @@
+\subsection{Changing the code with the column}\label{sec:staggered}
+
+The detector samples only odd columns. Its first column is $3\bmod4$ and both other columns are $1\bmod4$. Thus we can change the code with the column, even using a different colour for zero at the last two probes. This gives 167 further classes. The \repofile{data/staggered.csv}{list of witnesses} gives one rule per class.
+
+\runin{A checkerboard and a band.}At time $t$, write the current source bit $m$ at $(x,y)$ when $x+y+t$ is odd. Put zero elsewhere. A site carrying data has four dead neighbours, so B0 and S0 off clear it. A waiting site sees the horizontal bits $l,r$ and two vertical copies of $m$. If $m=0$, B1 and B2o give $l\lor r$. If $m=1$, B2o on and B3 and B4 off give $\neg(l\lor r)$. Thus the next checkerboard carries $m\oplus(l\lor r)$.
+
+Replace $y$ by $\lfloor y/2\rfloor$. A data site now has one vertical copy, so B0 and S1 off clear it. A waiting site sees $l,r$ and just one vertical $m$. It needs B1 and B2o on, B0, B2a and B3 off. Each construction fixes six of the twelve entries. Of the 64 rules for the checkerboard, omit 398 and those between 512 and 1023, which already occur above. For the bands omit those between 512 and 1023 and those congruent to 10 modulo 256. This leaves 55 and 42 representatives respectively.
+
+\runin{Three totalistic examples.}In even columns repeat $m0mm$ vertically and in odd columns $mmm0$. Interchange these words after every step. Wherever the new bit is required, the sum on the five-cell cross is $2m+l+r$. It is 1 or 2 exactly when the new bit is one. The sites to clear have sum $3m$. This gives rule~206. Sum 5 never occurs, so rule~2254 works too. It is its own exchange. Complementing its output therefore complements alternate frames and gives rule~1841, with the same pictures at every even time.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Staggered columns. In one physical column write the indicated word from top to bottom, repeated vertically. Here $a$ is the source bit in this column, $b$ its right neighbour and capitals indicate complements. Read the words in order from column zero, repeating horizontally. A dash means the even-time assignment is unchanged.}\label{tab:staggered}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Rules & Even times & Odd times \\\midrule
+170, 202, 234, 2218, 2250 & \code{a00aaa aaaa00} & \code{aaaa00 a00aaa} \\
+188, 2236, 2237 & \code{a1a0 a0a1} & \code{a0a1 a1a0} \\
+206, 2254 & \code{a0aa aaa0} & \code{aaa0 a0aa} \\
+678, 679, 2726 & \code{1A00 a011} & \code{A100 0a11} \\
+724, 725 & \code{a1a0 a0a1} & --- \\
+1368, 1369, 3416 & \code{1A00 a011} & \code{a011 1A00} \\
+1557, 1589, 1621 & \code{0A10 a110} & \code{a110 0A10} \\
+1841 & \code{a0aa aaa0} & \code{AAA1 A1AA} \\
+2474, 2506 & \code{0A10 a110} & \code{A001 1a01} \\
+599 & \code{AB1BA1 ab0ba0} & --- \\
+$642+16i+2048j$ & \code{b0ba0a a0ab0b} & \code{a0ab0b b0ba0a} \\
+1448, 3496 & \code{AB1BA1 ab0ba0} & \code{ab0ba0 AB1BA1} \\
+2717, 2749, 2781, 2813 & $P\,P\,Q\,Q$ & $Q\,Q\,P\,P$ \\
+315 & $X\,Y\,Y\,X$ & --- \\
+3780 & $X\,Y\,Y\,X$ & $Y\,X\,X\,Y$ \\\bottomrule
+\end{tabular}
+
+\smallskip
+$0\le i<8$, $0\le j<2$.\quad $P=\code{a111010}$, $Q=\code{a010111}$.\\
+$X=\code{a1Ab0BA0aB1b}$,\quad $Y=\code{A0aB1ba1Ab0B}$.
+\end{table}
+
+Table~\ref{tab:staggered} lists 49 representatives, including these three. Together with the checkerboard and bands this gives $49+55+42=146$. The last 21 use two physical columns and two steps per generation, with a fixed spacer between successive data columns. In Table~\ref{tab:spacer} the four low bits of each integer give the data pixel and bit four gives the spacer. For example, 8 has only bit three set. Its data pixel is one precisely when both the parity and the source bit are one.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Pairs with a spacer. At source position $x$ and generation $t$ let $m$ be the source bit and $p=(x+t)\bmod2$. For each row number in the middle column, read bit $2p+m$ at $2x$ and bit four at $2x+1$, numbering from zero. Repeat vertically from row zero. The last column gives the sampling row and the colour of zero there for odd $x$ and even $t$.}\label{tab:spacer}
+\begin{tabular}{@{}llc@{}}
+\toprule
+Rules & Rows & Sample \\\midrule
+$789+32i+2048j$ & 31, 8, 8, 31, 2, 2 & $(1,0)$ \\
+1362, 3410 & 7, 0, 7, 0, 13, 0, 13, 0 & $(0,1)$ \\
+1194 & 24, 0, 16, 0, 24, 15, 18, 0, 16, 0, 18, 15 & $(0,0)$ \\
+1205, 1269 & 27, 15, 30, 28, 28, 28, 15, 19, 19, 19 & $(0,0)$ \\\bottomrule
+\end{tabular}
+
+\smallskip
+$0\le i<8$, $0\le j<2$.
+\end{table}

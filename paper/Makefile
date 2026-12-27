@@ -5,7 +5,7 @@
 
 TEXBIN := $(firstword $(wildcard $(HOME)/texlive/*/bin/*))
 
-paper.pdf: paper.tex $(wildcard figures/*.pdf)
+paper.pdf: paper.tex targets.tex particles.tex staggered.tex $(wildcard figures/*.pdf)
 	PATH="$$PATH:$(TEXBIN)" latexmk -pdf -interaction=nonstopmode -halt-on-error paper.tex
 	@touch $@
 

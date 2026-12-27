@@ -1,0 +1,34 @@
+\needspace{8\baselineskip}
+\subsection{One cell per tile}\label{sec:targets}
+
+Grouping four tiles into a cell tells the rule which way the streets run. Can the tiles recover the directions themselves?
+
+\begin{proposition}[proved in Lean]\label{prop:targets}
+There are intrinsically universal rules on the cross with six states and with four states. In each, one bit of every cell stays fixed.
+\end{proposition}
+
+\begin{proof}
+Both rules use the fixed bit for the kind of tile. The remaining coordinate is a \emph{tag}. A single local rule must recover the relevant directions from the tags on the cross, without looking up its position or the time.
+
+\runin{Preserving injectivity.}By Section~\ref{sec:radius} it suffices to simulate an arbitrary cross rule. Add one control symbol to its alphabet. On ordinary symbols use the given rule. With the control to the east and ordinary symbols elsewhere, copy the north neighbour if the centre equals the west neighbour, and the south neighbour otherwise. Fill in the unused cases arbitrarily. Use the two-wave code in $V$ for this enlarged rule. Its side $13L$ in tiles and its duration $42L$ are multiples of four.
+
+Suppose a projection of the code still gives the correct update but identifies two ordinary symbols. Put these alternatives at the centre, the first also to the west, the control to the east and any two ordinary symbols north and south. The projected pictures agree initially, so they agree after the update. Thus the projection identifies \emph{every} ordinary pair. Consequently, if several projections together recover the code, at least one is injective on ordinary symbols. We then omit the control from the starting alphabet.
+
+\runin{A checkerboard.}Keep the kinds and retain signals on just one parity of $x+y$, setting the rest to zero. This commutes with a step of $V$ if we switch parity at each step. Both inputs come from the opposite parity and zero inputs give zero outputs. The two starting choices together recover $V$, so one works by the preceding argument. We may always start on odd parity. If necessary, advance the even start one step. Each odd tile reads within its own $2\times2$ cell, so the change is blockwise. Identifying two symbols now would, by the same control test over the remaining steps, collapse every pair in the injective even code.
+
+Sampling every two steps gives a \repofile{lean/Universal/Checker.lean}{64-state cross rule} with four kind bits and two signal bits. The two updates use only the central cell and its four neighbours, since the second update of the odd tiles stays within the cell. The checkerboard also reduces the test in Section~\ref{sec:7}. A tile showing a one can receive only two zeros. Thus five cases per oriented kind suffice, or \repofile{lean/Universal/Checker.lean}{$2\cdot4\cdot5=40$ runs} with the same seam conditions and four distinct pictures per orientation.
+
+\runin{Six states.}Write $i,j$ for column and row parity and $d=i\oplus j$. By Definition~\ref{def:5}, $j$ selects the horizontal predecessor and $i$ the vertical one. The main input is horizontal for $d=0$ and vertical for $d=1$. It takes its predecessor's signal. The other input takes its predecessor's signal if that predecessor is a gate, and zero otherwise.
+
+The idle tag is $2d$. For a signal of one use tag $1$ in even columns and $2(1-d)$ in odd columns. If all four neighbours have a common tag $0$ or $2$, they are idle. Return the opposite idle tag. Otherwise the centre is idle on every encoded start. Take $d=0$ for centre tag $0$ and $d=1$ otherwise. A horizontal tag equal to the centre's or a vertical tag $1$ means $i=0$, and otherwise $i=1$. Indeed the horizontal neighbours have opposite column parity to the vertical ones, so any changed tag determines $i$. Now $j=i\oplus d$. Read a neighbour as signalling if its tag differs from $2(1-d)$, apply the tile operation and encode its result. Each parity distinguishes both signal values. Thus this \repofile{lean/Universal/Six.lean}{rule} simulates the checkerboard with side two and time two.
+
+\runin{Four states.}Use four starting phases $t$ and advance $t$ each step. The age of tile $(x,y)$ is $t-x-y-2xy\pmod4$. Moving along either street decreases age by one, since a horizontal step changes $x+y+2xy$ by $(-1)^y(1+2y)\equiv1\pmod4$, and similarly for a vertical step. At ages $0,1,2,3$ use respectively the tags
+\[
+                  d\oplus s,\qquad j,\qquad d,\qquad j.
+\]
+Only age zero shows the signal $s$. Together the four phases recover the code. Each repeats across blocks and after a round.
+
+Here is the \repofile{lean/Universal/Four.lean}{local rule}. Guess $j$ from the centre tag and select the horizontal predecessor $h$. Guess $d$ by complementing the opposite neighbour's tag $c$, then use $i=j\oplus d$ to select the vertical predecessor. If the opposite vertical neighbour also has tag $c$, read a predecessor as signalling when its tag differs from $c$, compute the new signal $s'$ and return $d\oplus s'$. Otherwise complement the south tag if $h$ has tag $j$, and the north tag otherwise.
+
+At age three both successors have age two and tag $1-d$, so the guesses and signals are correct. At ages zero and two the horizontal tags are $j$ and the vertical tags $1-j$, forcing the second branch to return $j$. At age one both predecessors have tag $1-d$. A wrong guess for $d$ interchanges the vertical neighbours and fails the test. Success therefore reads two zeros and returns $d$. On failure $h$ has tag $j$ exactly when $i=1$, so the rule complements the vertical predecessor's tag and again returns $d$. Thus every step gives the prescribed tags at the next phase. Lean also checks both tag updates by exhausting all local cases. The control argument supplies one starting phase for the whole simulation, with side $13L$ and time $42L$ for the enlarged alphabet.
+\end{proof}
