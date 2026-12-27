@@ -25,64 +25,47 @@ structure Line where
   p : Nat
   v : Bool
 
-def tableD : List Line := [
-  ⟨452, 3787, 190, 874, 1474, 199, -1, 9, false⟩,
-  ⟨1476, 3785, 200, 1180, 1902, 199, -1, 11, false⟩,
-  ⟨1736, 3525, 200, 980, 1580, 199, -1, 9, true⟩,
-  ⟨1808, 3953, 170, 748, 1250, 199, -1, 8, true⟩,
-  ⟨1816, 3441, 170, 748, 1262, 199, -1, 8, true⟩,
-  ⟨1872, 3921, 170, 748, 1258, 199, -1, 8, true⟩,
-  ⟨1880, 3409, 170, 714, 1224, 199, -1, 8, true⟩,
-  ⟨1988, 3777, 170, 918, 1504, 199, -1, 9, false⟩,
-  ⟨3200, 4076, 180, 990, 1668, 199, 0, 9, true⟩,
-  ⟨3208, 3564, 200, 1240, 2010, 199, -1, 15, true⟩,
-  ⟨3216, 3948, 180, 900, 1462, 199, -1, 9, true⟩,
-  ⟨3232, 4012, 180, 918, 1512, 199, 0, 9, true⟩,
-  ⟨3240, 3500, 200, 1280, 2030, 199, 0, 10, true⟩,
-  ⟨3248, 3884, 220, 1078, 1712, 199, -1, 11, true⟩,
-  ⟨3264, 4044, 180, 882, 1446, 199, -1, 8, true⟩,
-  ⟨3272, 3532, 200, 1120, 1823, 14, 0, 10, true⟩,
-  ⟨3280, 3916, 200, 1200, 1902, 199, 0, 10, true⟩,
-  ⟨3296, 3980, 180, 846, 1408, 199, 0, 8, true⟩,
-  ⟨3304, 3468, 200, 1120, 1825, 199, 0, 10, true⟩,
-  ⟨3712, 4068, 180, 828, 1392, 199, 0, 8, true⟩,
-  ⟨3720, 3556, 180, 864, 1450, 199, -1, 8, true⟩,
-  ⟨3744, 4004, 180, 792, 1302, 199, -1, 8, true⟩,
-  ⟨3776, 4036, 180, 864, 1434, 199, 0, 8, true⟩,
-  ⟨3784, 3524, 200, 1180, 1952, 199, 0, 9, true⟩,
-  ⟨3808, 3972, 180, 792, 1322, 199, -1, 8, true⟩]
+/-- Carry each certificate with the row that supplies its parameters. -/
+structure CertifiedLine where
+  line : Line
+  exchange_eq : (Rule.ofNat line.rule).exch.number = line.exchange
+  runs : RunsRule110With (Rule.ofNat line.rule) line.W line.H line.G line.d line.s line.p line.v
+
+def certifiedD : List CertifiedLine := [
+  ⟨⟨452, 3787, 190, 874, 1474, 199, -1, 9, false⟩, by decide, R452.runs⟩,
+  ⟨⟨1476, 3785, 200, 1180, 1902, 199, -1, 11, false⟩, by decide, R1476.runs⟩,
+  ⟨⟨1736, 3525, 200, 980, 1580, 199, -1, 9, true⟩, by decide, R1736.runs⟩,
+  ⟨⟨1808, 3953, 170, 748, 1250, 199, -1, 8, true⟩, by decide, R1808.runs⟩,
+  ⟨⟨1816, 3441, 170, 748, 1262, 199, -1, 8, true⟩, by decide, R1816.runs⟩,
+  ⟨⟨1872, 3921, 170, 748, 1258, 199, -1, 8, true⟩, by decide, R1872.runs⟩,
+  ⟨⟨1880, 3409, 170, 714, 1224, 199, -1, 8, true⟩, by decide, R1880.runs⟩,
+  ⟨⟨1988, 3777, 170, 918, 1504, 199, -1, 9, false⟩, by decide, R1988.runs⟩,
+  ⟨⟨3200, 4076, 180, 990, 1668, 199, 0, 9, true⟩, by decide, R3200.runs⟩,
+  ⟨⟨3208, 3564, 200, 1240, 2010, 199, -1, 15, true⟩, by decide, R3208.runs⟩,
+  ⟨⟨3216, 3948, 180, 900, 1462, 199, -1, 9, true⟩, by decide, R3216.runs⟩,
+  ⟨⟨3232, 4012, 180, 918, 1512, 199, 0, 9, true⟩, by decide, R3232.runs⟩,
+  ⟨⟨3240, 3500, 200, 1280, 2030, 199, 0, 10, true⟩, by decide, R3240.runs⟩,
+  ⟨⟨3248, 3884, 220, 1078, 1712, 199, -1, 11, true⟩, by decide, R3248.runs⟩,
+  ⟨⟨3264, 4044, 180, 882, 1446, 199, -1, 8, true⟩, by decide, R3264.runs⟩,
+  ⟨⟨3272, 3532, 200, 1120, 1823, 14, 0, 10, true⟩, by decide, R3272.runs⟩,
+  ⟨⟨3280, 3916, 200, 1200, 1902, 199, 0, 10, true⟩, by decide, R3280.runs⟩,
+  ⟨⟨3296, 3980, 180, 846, 1408, 199, 0, 8, true⟩, by decide, R3296.runs⟩,
+  ⟨⟨3304, 3468, 200, 1120, 1825, 199, 0, 10, true⟩, by decide, R3304.runs⟩,
+  ⟨⟨3712, 4068, 180, 828, 1392, 199, 0, 8, true⟩, by decide, R3712.runs⟩,
+  ⟨⟨3720, 3556, 180, 864, 1450, 199, -1, 8, true⟩, by decide, R3720.runs⟩,
+  ⟨⟨3744, 4004, 180, 792, 1302, 199, -1, 8, true⟩, by decide, R3744.runs⟩,
+  ⟨⟨3776, 4036, 180, 864, 1434, 199, 0, 8, true⟩, by decide, R3776.runs⟩,
+  ⟨⟨3784, 3524, 200, 1180, 1952, 199, 0, 9, true⟩, by decide, R3784.runs⟩,
+  ⟨⟨3808, 3972, 180, 792, 1322, 199, -1, 8, true⟩, by decide, R3808.runs⟩]
+
+def tableD : List Line := certifiedD.map CertifiedLine.line
 
 /-- **The table of Section 9.** Every rule runs Rule 110 with the numbers of its line; so does its exchange, with v negated. -/
 theorem table_D : ∀ e, e ∈ tableD → (Rule.ofNat e.rule).exch.number = e.exchange ∧
     RunsRule110With (Rule.ofNat e.rule) e.W e.H e.G e.d e.s e.p e.v ∧ RunsRule110With (Rule.ofNat e.rule).exch e.W e.H e.G e.d e.s e.p (!e.v) := by
   intro e h
-  simp only [tableD, List.mem_cons, List.not_mem_nil, or_false] at h
-  rcases h with h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h <;> subst h
-  · exact ⟨by decide, R452.runs, R452.runs.exch⟩
-  · exact ⟨by decide, R1476.runs, R1476.runs.exch⟩
-  · exact ⟨by decide, R1736.runs, R1736.runs.exch⟩
-  · exact ⟨by decide, R1808.runs, R1808.runs.exch⟩
-  · exact ⟨by decide, R1816.runs, R1816.runs.exch⟩
-  · exact ⟨by decide, R1872.runs, R1872.runs.exch⟩
-  · exact ⟨by decide, R1880.runs, R1880.runs.exch⟩
-  · exact ⟨by decide, R1988.runs, R1988.runs.exch⟩
-  · exact ⟨by decide, R3200.runs, R3200.runs.exch⟩
-  · exact ⟨by decide, R3208.runs, R3208.runs.exch⟩
-  · exact ⟨by decide, R3216.runs, R3216.runs.exch⟩
-  · exact ⟨by decide, R3232.runs, R3232.runs.exch⟩
-  · exact ⟨by decide, R3240.runs, R3240.runs.exch⟩
-  · exact ⟨by decide, R3248.runs, R3248.runs.exch⟩
-  · exact ⟨by decide, R3264.runs, R3264.runs.exch⟩
-  · exact ⟨by decide, R3272.runs, R3272.runs.exch⟩
-  · exact ⟨by decide, R3280.runs, R3280.runs.exch⟩
-  · exact ⟨by decide, R3296.runs, R3296.runs.exch⟩
-  · exact ⟨by decide, R3304.runs, R3304.runs.exch⟩
-  · exact ⟨by decide, R3712.runs, R3712.runs.exch⟩
-  · exact ⟨by decide, R3720.runs, R3720.runs.exch⟩
-  · exact ⟨by decide, R3744.runs, R3744.runs.exch⟩
-  · exact ⟨by decide, R3776.runs, R3776.runs.exch⟩
-  · exact ⟨by decide, R3784.runs, R3784.runs.exch⟩
-  · exact ⟨by decide, R3808.runs, R3808.runs.exch⟩
+  obtain ⟨row, _, rfl⟩ := List.mem_map.mp h
+  exact ⟨row.exchange_eq, row.runs, row.runs.exch⟩
 
 theorem tableD_rules : tableD.map Line.rule = rulesD := rfl
 

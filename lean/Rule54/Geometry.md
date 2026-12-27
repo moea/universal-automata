@@ -26,7 +26,7 @@ Write O(p) for the total length of the first p batches, C = O(396) and D = O(98)
 
 We prove `Geometry.cover`. Before the first pop there is an initial eastbound E₂ and its receiver collision. All later time belongs to flights and collisions of consecutive pops. This covers every finite time since the pop checkpoints have strictly increasing integer ticks, the queue never empties and each finite pop completes. Shared endpoints may be assigned to either interval.
 
-**Collision intervals.** At entry, the incoming word and the affected station are within 40,010 digits of the collision slot. Other stationary material lies within 4,096 digits of its slot. In the terminology of [Probe.lean](Probe.lean), the entry row is quiet with radius 40,010. Every intermediate row, including the last, is obtained by at most 131,072 grouped ticks from that row. This is the `localStep` case. Radius-one locality keeps the midpoint d throughout. This reasoning also covers the initial receiver.
+**Collision intervals.** At entry, the incoming word and the affected station are within 40,010 digits of the collision slot. Other stationary material lies within 4,096 digits of its slot. In the terminology of [Probe.lean](Probe.lean), the entry row is quiet with radius 40,010. Every intermediate row, including the last, is obtained by at most 131,072 grouped ticks from that row. This is the `localStep` case. Radius-one locality keeps the first train probe at background digit 1101 throughout for any gap from 200,000 through P − 200,000. This reasoning also covers the initial receiver.
 
 **Free flights.** Throughout a flight the moving word translates by one digit per tick over the stationary grid. It has clear space at the endpoints and crosses only empty intervening slots. Equivalently, start with the fixed grid and the isolated moving word. As long as their non-background supports are separated beyond the interaction radius, each neighbourhood sees at most one of them. Applying one tick gives the same grid and the translated word. Iterate to the prescribed entrance using the [port clearances](https://github.com/SpectralOP/rule54/blob/2be37e794e10230edf76c3546af7b595976b7c4c/lean/Rule54Lean/PortFlights.lean). At a consumed slot there is no stationary word left to obstruct the departure. In particular the whole interval occupied by the moving word may be painted over background. The stationary grid is quiet with radius 4,096.
 
@@ -54,11 +54,11 @@ No occupied slot intervenes before the first subtractor. The entrance anchor the
 
     lo = LP + |subtractor 3| + 2 = LP + 14 ≤ LP + 200,000.
 
-The stationary grid throughout this flight still has digit c at LP. At every integer d from zero through hi−lo the anchor is hi−d. This is precisely the crossing required by the second hypothesis. In particular the train visits LP + P/2 exactly. Its first and last digits are both 1, separated by 9,996 digits.
+The stationary grid throughout this flight still has digit c at LP. At every integer d from zero through hi−lo the anchor is hi−d. This is precisely the crossing required by the second hypothesis. In particular the train visits every anchor LP + g for 200,000 ≤ g ≤ P − 200,000. Its first and last digits are both 1, separated by 9,996 digits.
 
 ## Consequence
 
-The two distant probes can fire only on those endpoints of a maximal train. Their separation forces its anchor to be jP + P/2. The bounds on the anchor put j in [L,R). The header probe sees zero at L and one at every slot strictly between L and R, so j must equal L. Conversely the final flight gives all three zeros when a one is read at phase 98. Converting to elementary bits gives the [fixed grid](README.md).
+The two distant probes can fire only on those endpoints of a maximal train. Their separation forces its anchor to be jP + g. The bounds on the anchor put j in [L,R). The header probe sees zero at L and one at every slot strictly between L and R, so j must equal L. Conversely the final flight gives all three zeros when a one is read at phase 98. Converting to elementary bits gives the [fixed grid](README.md).
 
 ## How Lean covers an infinite orbit
 

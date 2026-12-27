@@ -1,7 +1,5 @@
-/-
-From the von Neumann neighbourhood to every finite neighbourhood: an automaton that looks k + 1 cells far is simulated by one that looks k cells far and takes two steps.
-Result: the street automaton with crossings is intrinsically universal.
--/
+/- A cross can read any finite neighbourhood by routing one register
+per offset. Section 6.3 uses this reduction for both U and V. -/
 import Universal.Plane
 namespace CA
 
@@ -49,127 +47,177 @@ def Coded.prod {S T : Type} (a : Coded S) (b : Coded T) : Coded (S × T) where
     have e2 : ((a.enc s.1).val + a.m * (b.enc s.2).val) / a.m = (b.enc s.2).val := by rw [Nat.add_mul_div_left _ _ (by omega), Nat.div_eq_of_lt h1, Nat.zero_add]
     simp only [e1, e2, a.dec_enc, b.dec_enc]
 
-/-- the global map of a rule that sees the plane from its own cell -/
-def look {S : Type} (g : (Int → Int → S) → S) (c : Config S) : Config S := fun x y => g fun i j => c (x + i) (y + j)
+/-- Number the vectors by adding one base-m digit at a time. -/
+def Coded.vector {S : Type} (a : Coded S) : (n : Nat) → Coded (Fin n → S)
+  | 0 => ⟨1, fun _ => 0, fun _ => Fin.elim0, fun f => funext fun i => Fin.elim0 i⟩
+  | n+1 =>
+    let b := (a.vector n).prod a
+    ⟨b.m, fun f => b.enc (fun i => f i.succ, f 0),
+     fun i => Fin.cases (b.dec i).2 (b.dec i).1,
+     fun f => by
+       simp only [b.dec_enc]
+       funext i
+       refine Fin.cases ?_ (fun j => ?_) i <;> rfl⟩
 
-/-- g looks at most k cells far -/
-def Near {S : Type} (k : Nat) (g : (Int → Int → S) → S) : Prop :=
-  ∀ u v : Int → Int → S, (∀ i j : Int, i.natAbs + j.natAbs ≤ k → u i j = v i j) → g u = g v
+theorem Coded.vector_size {S : Type} (a : Coded S) (n : Nat) :
+    (a.vector n).m = a.m ^ n := by
+  induction n with
+  | zero => rfl
+  | succ n ih => simp only [vector, prod, ih, Nat.pow_succ]
 
-/-- five cells: own, west, east, north, south -/
-abbrev Five (S : Type) := S × S × S × S × S
+/-! A clock and a register per offset are present only on the internal ticks. -/
+namespace Route
+variable {S : Type} (B : Automaton S) (k : Nat)
 
-def toS {S : Type} (s : S) : S ⊕ Five S → S
-  | .inl a => a
-  | .inr _ => s
-def toFive {S : Type} (q : Five S) : S ⊕ Five S → Five S
-  | .inl _ => q
-  | .inr a => a
+abbrev State := S ⊕ (Fin k × (Fin B.nbhd.length → S))
 
-/-- cell (i, j), read from a cell that is one step nearer -/
-def readFar {S : Type} (w : Int → Int → Five S) (i j : Int) : S :=
-  if i < 0 then (w (i + 1) j).2.1 else if 0 < i then (w (i - 1) j).2.2.1 else if j < 0 then (w i (j + 1)).2.2.2.1 else if 0 < j then (w i (j - 1)).2.2.2.2 else (w i j).1
+def alphabet (a : Coded S) : Coded (State B k) :=
+  a.sum ((Coded.fin k).prod (a.vector B.nbhd.length))
 
-/-- first step: collect the five cells; second step: apply g -/
-def twoStep {S : Type} (g : (Int → Int → S) → S) (u : Int → Int → S ⊕ Five S) : S ⊕ Five S :=
-  match u 0 0 with
-  | .inl s => .inr (s, toS s (u (-1) 0), toS s (u 1 0), toS s (u 0 (-1)), toS s (u 0 1))
-  | .inr q => .inl (g (readFar fun i j => toFive q (u i j)))
+theorem size (a : Coded S) :
+    (alphabet B k a).m = a.m + k * a.m ^ B.nbhd.length := by
+  simp only [alphabet, Coded.sum, Coded.prod, Coded.fin, Coded.vector_size]
 
-theorem twoStep_near {S : Type} (g : (Int → Int → S) → S) (k : Nat) (hk : 1 ≤ k) (hg : Near (k + 1) g) : Near k (twoStep g) := by
-  intro u v h
-  have h0 := h 0 0 (by omega)
-  simp only [twoStep, ← h0, ← h (-1) 0 (by omega), ← h 1 0 (by omega), ← h 0 (-1) (by omega), ← h 0 1 (by omega)]
-  cases u 0 0 with
-  | inl s => rfl
-  | inr q =>
-    simp only
-    congr 1
-    apply hg
-    intro i j hij
-    simp only [readFar]
-    split
-    · rw [h (i + 1) j (by omega)]
-    · split
-      · rw [h (i - 1) j (by omega)]
-      · split
-        · rw [h i (j + 1) (by omega)]
-        · split
-          · rw [h i (j - 1) (by omega)]
-          · rw [h i j (by omega)]
+/-- Move horizontally, then vertically, then wait. -/
+def progress (x : Int) (t : Nat) : Int :=
+  if (t : Int) < x then t else if x < -(t : Int) then -(t : Int) else x
 
-theorem twoStep_sim {S : Type} (g : (Int → Int → S) → S) : Sim (look (twoStep g)) (look g) := by
-  refine Sim.cellwise (fun s => Sum.inl s) (fun s t e => Sum.inl.inj e) 2 (by omega) fun c => ?_
-  funext x y
-  show look (twoStep g) (look (twoStep g) fun x y => Sum.inl (c x y)) x y = _
-  have first : (look (twoStep g) fun x y => Sum.inl (c x y)) = fun x y => Sum.inr (c x y, c (x + -1) y, c (x + 1) y, c x (y + -1), c x (y + 1)) := by
-    funext x y; simp only [look, twoStep, toS, Int.add_zero]
-  rw [first]
-  simp only [look, twoStep, toFive]
-  congr 1
-  congr 1
-  funext i j
-  simp only [readFar]
-  split
-  · congr 1; omega
-  · split
-    · congr 1; omega
-    · split
-      · congr 1; omega
-      · split
-        · congr 1; omega
-        · rfl
+def path (p : Int × Int) (t : Nat) :=
+  (progress p.1 t, progress p.2 (t - p.1.natAbs))
 
-/-- one step far is the von Neumann neighbourhood -/
-theorem street_near_one {S : Type} (a : Coded S) (g : (Int → Int → S) → S) (hg : Near 1 g) : Sim (Street Full.out).step (look g) := by
-  by_cases h0 : a.m = 0
-  · have no : S → False := fun s => by have := (a.enc s).isLt; omega
-    exact ⟨1, 1, fun s => (no s).elim, by omega, by omega, fun s => (no s).elim, fun c => (no (c 0 0)).elim⟩
-  · let f : Fin a.m → Fin a.m → Fin a.m → Fin a.m → Fin a.m → Fin a.m := fun o w e u d =>
-      a.enc (g fun i j => a.dec (if i < 0 then w else if 0 < i then e else if j < 0 then u else if 0 < j then d else o))
-    have s1 : Sim (Street Full.out).step (VN f).step := street_simulates_vn (Nat.pos_of_ne_zero h0) f
-    refine s1.trans (Sim.cellwise a.enc (fun s t e => by rw [← a.dec_enc s, e, a.dec_enc]) 1 (by omega) fun c => ?_)
-    funext x y
-    show (VN f).step (fun x y => a.enc (c x y)) x y = _
+theorem start (p : Int × Int) : path p 0 = (0,0) := by
+  simp [path, progress]; omega
+
+theorem finish (p : Int × Int) (t : Nat) (h : p.1.natAbs + p.2.natAbs ≤ t) :
+    path p t = p := by
+  apply Prod.ext <;> simp only [path,progress] <;> split <;> (try split) <;> omega
+
+def takeStep {T : Type} (p : Int × Int) (t : Nat) (o w e n s : T) : T :=
+  let a := path p t
+  let b := path p (t+1)
+  if b.1 < a.1 then w else if a.1 < b.1 then e
+  else if b.2 < a.2 then n else if a.2 < b.2 then s else o
+
+private theorem move (v : Int) (t : Nat) :
+    let a := progress v t
+    let b := progress v (t+1)
+    a - 1 ≤ b ∧ b ≤ a + 1 ∧ (v.natAbs ≤ t → b = a) := by
+  simp only [progress]; (repeat' split) <;> omega
+
+theorem read_step {T : Type} (p : Int × Int) (t : Nat) (c : Config T) (x y : Int) :
+    takeStep p t (c x y) (c (x-1) y) (c (x+1) y) (c x (y-1)) (c x (y+1)) =
+      c (x + ((path p (t+1)).1 - (path p t).1))
+        (y + ((path p (t+1)).2 - (path p t).2)) := by
+  have hx := move p.1 t
+  have hy := move p.2 (t-p.1.natAbs)
+  simp only [takeStep,path]
+  by_cases h : p.1.natAbs ≤ t
+  · simp only [show t+1-p.1.natAbs = t-p.1.natAbs+1 by omega]
+    (repeat' split) <;> congr 1 <;> omega
+  · simp only [show t+1-p.1.natAbs = t-p.1.natAbs by omega]
+    (repeat' split) <;> congr 1 <;> omega
+
+def phase : State B k → Nat
+  | .inl _ => 0
+  | .inr (i,_) => i.val+1
+
+def read : State B k → Fin B.nbhd.length → S
+  | .inl z => fun _ => z
+  | .inr (_,v) => v
+
+def store (t : Nat) (v : Fin B.nbhd.length → S) : State B k :=
+  if h : t < k then .inr (⟨t,h⟩,v) else .inl (B.rule v)
+
+def update (o w e n s : State B k) : State B k :=
+  let t := phase B k o
+  store B k t fun i => read B k (takeStep (B.nbhd.get i) t o w e n s) i
+
+def initial (c : Config S) : Config (State B k) := fun x y => .inl (c x y)
+
+def running (c : Config S) (t : Nat) :=
+  iter (VN (update B k)).step t (initial B k c)
+
+/-- After t ticks, each register holds a symbol from the original configuration. -/
+theorem gather (c : Config S) (t : Nat) (ht : t ≤ k) (x y : Int) :
+    (VN (update B k)).step (running B k c t) x y =
+      store B k t (fun i => let a := path (B.nbhd.get i) (t+1); c (x+a.1) (y+a.2)) := by
+  induction t generalizing x y with
+  | zero =>
     rw [VN_step]
-    simp only [f, look]
+    unfold update
+    change store B k 0 _ = _
     congr 1
-    apply hg
-    intro i j hij
-    split
-    · rw [a.dec_enc]; congr 1 <;> omega
-    · split
-      · rw [a.dec_enc]; congr 1 <;> omega
-      · split
-        · rw [a.dec_enc]; congr 1 <;> omega
-        · split
-          · rw [a.dec_enc]; congr 1 <;> omega
-          · rw [a.dec_enc]; congr 1 <;> omega
+    funext i
+    change read B k (takeStep _ 0 _ _ _ _ _) _ = _
+    rw [read_step, start]
+    simp [running, iter, initial, read]
+  | succ t ih =>
+    have prev (u v : Int) : running B k c (t+1) u v =
+        Sum.inr (⟨t,ht⟩,fun i => let a := path (B.nbhd.get i) (t+1); c (u+a.1) (v+a.2)) := by
+      unfold running
+      rw [iter_add]
+      change (VN _).step (running B k c t) u v = _
+      rw [ih (by omega), store]
+      split <;> first | rfl | omega
+    rw [VN_step]
+    unfold update
+    rw [show phase B k (running B k c (t+1) x y) = t+1 by rw [prev]; rfl]
+    apply congrArg (store B k (t+1))
+    funext i
+    rw [read_step,prev]
+    simp only [read]
+    congr 1 <;> omega
 
-theorem street_near : ∀ (k : Nat) {S : Type} (_ : Coded S) (g : (Int → Int → S) → S), Near (k + 1) g → Sim (Street Full.out).step (look g) := by
-  intro k
-  induction k with
-  | zero => intro S a g hg; exact street_near_one a g hg
-  | succ k ih =>
-    intro S a g hg
-    exact (ih (a.sum (a.prod (a.prod (a.prod (a.prod a))))) (twoStep g) (twoStep_near g (k + 1) (by omega) hg)).trans (twoStep_sim g)
+theorem sim (bound : ∀ p ∈ B.nbhd, p.1.natAbs + p.2.natAbs ≤ k+1) :
+    Sim (VN (update B k)).step B.step := by
+  apply Sim.cellwise Sum.inl (fun _ _ e => Sum.inl.inj e) (k+1) (by omega)
+  intro c
+  rw [iter_add]
+  funext x y
+  change (VN _).step (running B k c k) x y = _
+  rw [gather B k c k (by omega),store]
+  split
+  · omega
+  simp only [Automaton.step, finish _ (k+1) (bound _ (List.get_mem _ _))]
 
-theorem far_bound (l : List (Int × Int)) : ∃ k : Nat, ∀ p ∈ l, p.1.natAbs + p.2.natAbs ≤ k + 1 := by
+def radius : List (Int × Int) → Nat
+  | [] => 1
+  | p :: ps => max (p.1.natAbs + p.2.natAbs) (radius ps)
+
+theorem radius_bound (l : List (Int × Int)) :
+    ∀ p ∈ l, p.1.natAbs + p.2.natAbs ≤ radius l - 1 + 1 := by
   induction l with
-  | nil => exact ⟨0, fun p h => by cases h⟩
-  | cons q l ih =>
-    obtain ⟨k, hk⟩ := ih
-    refine ⟨k + q.1.natAbs + q.2.natAbs, fun p h => ?_⟩
-    rcases List.mem_cons.1 h with h | h
-    · subst h; omega
-    · have := hk p h; omega
+  | nil => simp
+  | cons a l ih =>
+    intro p h
+    rw [radius]
+    rcases List.mem_cons.mp h with rfl | h
+    · omega
+    · have := ih p h; omega
 
-/-- **The street automaton with crossings is intrinsically universal**, in the sense of Definition 1. -/
-theorem street_universal : IntrinsicallyUniversal (Street Full.out) := by
+end Route
+
+/-- It suffices to simulate the cross rules on all nonempty finite alphabets. -/
+theorem universal_of_vn {T : Type} {A : Automaton T}
+    (vn : ∀ {m : Nat}, 0 < m → ∀ f : Fin m → Fin m → Fin m → Fin m → Fin m → Fin m,
+      Simulates A (VN f)) : IntrinsicallyUniversal A := by
   intro n B
-  obtain ⟨k, hk⟩ := far_bound B.nbhd
-  exact street_near k (Coded.fin n) (fun u => B.rule fun i => u (B.nbhd.get i).1 (B.nbhd.get i).2) fun u v h =>
-    congrArg B.rule (funext fun i => h _ _ (hk _ (List.get_mem _ _)))
+  let k := Route.radius B.nbhd - 1
+  let a := Route.alphabet B k (Coded.fin n)
+  by_cases h : n = 0
+  · have no (s : Fin n) : False := by have := s.isLt; omega
+    exact ⟨1,1,fun s => (no s).elim,by decide,by decide,fun s => (no s).elim,
+      fun c => (no (c 0 0)).elim⟩
+  have pos : 0 < a.m := by simp only [a, Route.size, Coded.fin]; omega
+  let f := fun o w e u d => a.enc (Route.update B k (a.dec o) (a.dec w) (a.dec e) (a.dec u) (a.dec d))
+  refine Sim.trans (vn pos f) (Sim.trans ?_ (Route.sim B k (Route.radius_bound B.nbhd)))
+  apply Sim.cellwise a.enc (fun s t e => by rw [← a.dec_enc s,e,a.dec_enc]) 1 (by decide)
+  intro c
+  funext x y
+  simp only [iter,VN_step,f,a.dec_enc]
+
+theorem street_universal : IntrinsicallyUniversal (Street Full.out) :=
+  universal_of_vn street_simulates_vn
 
 #print axioms street_universal
 end CA

@@ -92,20 +92,24 @@ structure Geometry (u : List Bool) : Prop where
   cover : ∀ t, b.View u (b.orbit u t)
   lastFlight : ∀ i, (pop u i).2.head? = some true → b.crossing u (pop u i).1
 
-theorem unique {u x j} (v : b.View u x) (hit : test x (b.slot j)) :
+variable (gap : Gap)
+
+theorem unique {u x j} (v : b.View u x) (hit : test gap x (b.slot j)) :
     ∃ i, signal (pop u i) := by
+  have loGap := gap.lower
+  have hiGap := gap.upper
   cases v with
-  | localStep h n => exact (collision h n _ hit).elim
-  | eastward h => exact (invisible h _ _ _ hit).elim
+  | localStep h n => exact (collision gap h n _ hit).elim
+  | eastward h => exact (invisible gap h _ _ _ hit).elim
   | short h len =>
-    have := (aligned h (by omega) hit).1
+    have := (aligned gap h (by omega) hit).1
     omega
   | @full x a h data =>
     obtain ⟨i,L,R,one,c,lo,hi,_,rec⟩ := data
     have len := (train_shape 1249).1
-    obtain ⟨_,anchor,hdr⟩ := aligned h (by exact Nat.le_of_eq len) hit
+    obtain ⟨_,anchor,hdr⟩ := aligned gap h (by exact Nat.le_of_eq len) hit
     have ends : L ≤ b.slot j ∧ b.slot j < R := by
-      simp only [mid,origin,Layout.P] at lo hi anchor
+      simp only [probe,origin,Layout.P] at lo hi anchor
       omega
     have eq : L = b.slot j := by
       apply Classical.byContradiction
@@ -116,20 +120,22 @@ theorem unique {u x j} (v : b.View u x) (hit : test x (b.slot j)) :
     exact ⟨i,(b.phase c).mp ⟨j,eq⟩,one⟩
 
 theorem detect {u : List Bool} (geom : b.Geometry u) :
-    (∃ i, signal (pop u i)) ↔ ∃ t j, test (b.orbit u t) (b.slot j) := by
+    (∃ i, signal (pop u i)) ↔ ∃ t j, test gap (b.orbit u t) (b.slot j) := by
+  have loGap := gap.lower
+  have hiGap := gap.upper
   constructor
   · rintro ⟨i,phase98,bit⟩
     obtain ⟨L,t,x,hi,lo,c,hdr,hr,hl,flight⟩ := geom.lastFlight i bit
     obtain ⟨j,eq⟩ := (b.phase c).mpr phase98
-    let d := (hi-mid L).toNat
-    have atMid : hi - (d:Int) = mid L := by
-      simp only [d,mid,origin,Layout.P] at hr ⊢
+    let d := (hi-probe gap L).toNat
+    have atProbe : hi - (d:Int) = probe gap L := by
+      simp only [d,probe,origin,Layout.P] at hr ⊢
       omega
     refine ⟨t+d,j,?_⟩
-    rw [←eq,flight d (by rw [atMid]; unfold mid; omega),atMid]
-    exact recognise hdr
+    rw [←eq,flight d (by rw [atProbe]; unfold probe; omega),atProbe]
+    exact recognise gap hdr
   · rintro ⟨t,j,hit⟩
-    exact unique b (geom.cover t) hit
+    exact unique b gap (geom.cover t) hit
 
 end Bank
 end Detector

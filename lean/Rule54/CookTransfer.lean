@@ -22,7 +22,7 @@ decreasing_by omega
 theorem circuit {r : Rule} {W H G d : Nat} {s : Int} {p : Nat} {v : Bool}
     (cook : Cook) (delay : d < G) (h : RunsRule110With r W H G d s p v) : Universal r := by
   obtain ⟨hw,hh,_,_,z,pic,per,bg,read⟩ := h
-  let u : Stamp := ⟨W,H,by omega,by omega,true,.tower,fun b x y => pic b x y⟩
+  let u : Stamp := ⟨W,H,by omega,by omega,true,.tower,fun _ b _ x y => pic b x y⟩
   let a : Test := ⟨p,(H:Int)-1,-(W:Int),W*s,-(H:Int),G,d,delay,14,
     fun j => -(W:Int)*j.val,fun j => v ^^ word j⟩
   apply of_cook cook u a

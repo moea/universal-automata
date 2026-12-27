@@ -17,13 +17,21 @@ theorem full_geometry {n : Nat} (M : Tag.Machine (Fin n)) (z : Fin n × Tape) :
 
 /-- One fixed pattern on one input-independent grid. The row begins
 with the original upstream encoding including its two periodic tails. -/
+theorem rule54_grid_range (gap : Gap) {n : Nat} (M : Tag.Machine (Fin n)) (z : Fin n × Tape) :
+    (∃ k, Tag.StopsIn (sourceStep M) k z) ↔
+    ∃ (t : Nat) (j : Int), threeAt gap
+      (steps (4*t) (Stations.bit 0 (UniversalCheckpoint.initialTape M z)))
+      (4*origin (bank.slot j)+3) := by
+  refine (halting_iff M z).trans ((bank.detect gap (full_geometry M z)).trans ?_)
+  simp only [Bank.orbit,compiled,same_cycle,Stations.bit,Layout.bit,steps_ungroup,elementary]
+
+/-- Theorem E uses the smallest gap certified by the flight bounds. -/
 theorem rule54_fixed_grid {n : Nat} (M : Tag.Machine (Fin n)) (z : Fin n × Tape) :
     (∃ k, Tag.StopsIn (sourceStep M) k z) ↔
     ∃ (t : Nat) (j : Int), three
       (steps (4*t) (Stations.bit 0 (UniversalCheckpoint.initialTape M z)))
-      (4*origin (bank.slot j)+3) := by
-  refine (halting_iff M z).trans ((bank.detect (full_geometry M z)).trans ?_)
-  simp only [Bank.orbit,compiled,same_cycle,Stations.bit,Layout.bit,steps_ungroup,elementary]
+      (4*origin (bank.slot j)+3) :=
+  rule54_grid_range shortGap M z
 
 /-- All nine strips, with the same offsets and sampling period as Rule 54. -/
 theorem nine_fixed_grid :
@@ -65,7 +73,7 @@ def reaches (r : Rule) (c : Config Bool) (b : Bool) : Prop :=
   ∃ (t : Nat) (j : Int),
     let x := 4 * origin (bank.slot j) + 3
     let row := fun i => iter r.ca.step (4*t) c i 0
-    row x = b ∧ row (x+33554430) = b ∧ row (x+33594414) = b
+    row x = b ∧ row (x+799998) = b ∧ row (x+839982) = b
 
 theorem nine_weak (r : Nat) (hr : r ∈ rules)
     {n : Nat} (M : Tag.Machine (Fin n)) (z : Fin n × Tape) :

@@ -91,8 +91,8 @@ set_option maxRecDepth 50000 in
 theorem geometry_counts : straightRules.length = 512 ∧ independentRules.length = 128 := by
   decide +kernel
 
-/-- All nine finite strips compute despite the restrictions on still patterns. -/
-theorem strip_conditions : ∀ n ∈ rules,
+/-- The nine one-bit strips and 3156 compute despite the restrictions on still patterns. -/
+theorem strip_conditions : ∀ n ∈ 3156 :: rules,
     Corner (Rule.ofNat n) ∧ (Rule.ofNat n).born 0 = false ∧ (Rule.ofNat n).born 1 = false := by
   decide +kernel
 end
@@ -103,4 +103,69 @@ end
 #print axioms truthTable
 #print axioms all_steps
 #print axioms readout
+end CA.Strip54
+
+namespace CA
+theorem complement_931 (c : Config Bool) :
+    (Rule.ofNat 931).ca.step c = neg ((Rule.ofNat 3164).ca.step c) := by
+  funext x y
+  unfold neg
+  rw [Rule.step_eq, Rule.step_eq]
+  exact (show ∀ a b c d e, (Rule.ofNat 931).next a b c d e =
+    !((Rule.ofNat 3164).next a b c d e) by decide) _ _ _ _ _
+
+theorem self_3164 : (Rule.ofNat 3164).exch = Rule.ofNat 3164 := by
+  have born : (Rule.ofNat 3164).exch.born = (Rule.ofNat 3164).born :=
+    funext (by decide)
+  have surv : (Rule.ofNat 3164).exch.surv = (Rule.ofNat 3164).surv :=
+    funext (by decide)
+  exact congr (congrArg Rule.mk born) surv
+
+theorem even_931 (c : Config Bool) (n : Nat) :
+    iter (Rule.ofNat 931).ca.step (2*n) c =
+    iter (Rule.ofNat 3164).ca.step (2*n) c := by
+  induction n generalizing c with
+  | zero => rfl
+  | succ n ih =>
+    have e := (Rule.ofNat 3164).step_exch ((Rule.ofNat 3164).ca.step c)
+    rw [self_3164] at e
+    have h (a : Config Bool) : neg (neg a) = a := by funext i j; simp [neg]
+    rw [Nat.mul_succ, iter, iter, iter, iter, complement_931, complement_931, e, h, ih]
+#print axioms even_931
+end CA
+
+namespace CA.Strip54
+
+/-- The four rows of 3156 carry the centre, its birth predicate and two ones. -/
+def bar (l a b : Bool) (y : Int) : Bool :=
+  if y = 0 then a else if y = 1 then !a && (l || b) else decide (y = 2 ∨ y = 3)
+
+def strip3156 (u : Int → Bool) : Config Bool := fun x y => bar (u (x-1)) (u x) (u (x+1)) y
+
+theorem off_bar (l a b : Bool) (y : Int) (h : y < 0 ∨ 3 < y) : bar l a b y = false := by
+  unfold bar
+  split <;> first | omega | (split <;> first | omega | (simp; omega))
+
+private def fits (y : Int) := ∀ w l a b r : Bool,
+    (Rule.ofNat 3156).next (bar l a b y) (bar l a b (y-1)) (bar a b r y)
+      (bar l a b (y+1)) (bar w l a y) =
+    bar (local54 w l a) (local54 l a b) (local54 a b r) y
+
+private instance (y : Int) : Decidable (fits y) := by unfold fits; infer_instance
+
+private theorem fits_all (y : Int) : fits y := by
+  by_cases h : y < -1 ∨ 4 < y
+  · intro w l a b r
+    simp only [off_bar _ _ _ y (by omega),off_bar _ _ _ (y-1) (by omega),
+      off_bar _ _ _ (y+1) (by omega)]
+    rfl
+  · exact (show ∀ y ∈ [-1,0,1,2,3,4], fits y by decide +kernel) y (by simp; omega)
+
+theorem step3156 (u : Int → Bool) :
+    (Rule.ofNat 3156).ca.step (strip3156 u) = strip3156 (step54 u) := by
+  funext x y
+  rw [Rule.step_eq]
+  simp only [strip3156,step54,Int.sub_add_cancel,Int.add_sub_cancel]
+  exact fits_all y (u (x-1-1)) (u (x-1)) (u x) (u (x+1)) (u (x+1+1))
+
 end CA.Strip54

@@ -2,8 +2,8 @@ import Universal.Crossing
 import Universal.Tiles
 
 /-! The one-signal restriction V of U. Sections 6 and 7.
-The first argument handles arbitrary targets by giving every configuration a
-predecessor. The second preserves the exact costs of the two-wave compiler. -/
+The two-wave code has a predecessor, so V has the same costs for cross rules.
+The general routing lemma then handles every finite neighbourhood. -/
 namespace CA.SmallStreet
 
 abbrev U := Street Planar.out
@@ -57,54 +57,123 @@ theorem lift_iter (c : Config Cell) (g : Nat) :
   | zero => rfl
   | succ g ih => rw [iter, ih, lift_step]; rfl
 
-/-- Attach a fresh copy of each state. A fresh centre loads its ordinary
-counterpart. Once all states are ordinary, the original dynamics apply. -/
-def double {n : Nat} (A : Automaton (Fin n)) : Automaton (Fin (n+n)) :=
-  ⟨(0,0) :: A.nbhd, fun w =>
-    let a := (Coded.fin n).sum (Coded.fin n)
-    let get := fun i => Sum.elim id id (a.dec (w i))
-    a.enc (.inl (match a.dec (w ⟨0, by simp⟩) with
-      | .inl _ => A.rule fun i => get i.succ
-      | .inr s => s))⟩
+end CA.SmallStreet
 
-def tag {n : Nat} (fresh : Bool) (s : Fin n) : Fin (n+n) :=
-  ((Coded.fin n).sum (Coded.fin n)).enc (if fresh then .inr s else .inl s)
+/-! ## Exact costs
+Every initial Full tile is dark or a fork displaying two ones.
+Such configurations have predecessors even when the target has none. -/
+namespace CA.SmallStreet
+section
+variable {n : Nat} (hn : 0 < n) (f : Fin n → Fin n → Fin n → Fin n → Fin n → Fin n)
+def ready (t : Tile Full) : Prop :=
+  (t.h = false ∧ t.v = false) ∨ ((t.kind = .forkA ∨ t.kind = .forkB) ∧ t.h = true ∧ t.v = true)
 
-theorem load_step {n : Nat} (A : Automaton (Fin n)) (c : Config (Fin n)) (b : Bool) :
-    (double A).step (fun x y => tag b (c x y)) =
-    fun x y => tag false (if b then c x y else A.step c x y) := by
-  funext x y
-  cases b <;> simp only [Automaton.step, double, tag, List.get,
-    Int.add_zero, Bool.false_eq_true, ite_true, ite_false, Coded.dec_enc] <;> rfl
+theorem ready_init (z : Fin n) (x y : Int) : ready (patT hn f z x y) := by
+  have hr := rowOf_at hn f z z z z z y
+  have hc := colOf_at hn f z z z z z x
+  have st : startH n z.val (rowOf hn y) x ∨ startV (half n : Nat) z.val (colOf hn x) y →
+      rowOf hn y = .st z.val ∧ colOf hn x = .cOut z.val := by
+    rw [← envOf_h hn f z z z z z]
+    generalize rowOf hn y = r at *
+    generalize colOf hn x = c at *
+    cases r <;> cases c <;> simp only [startH,startV,or_self,false_or,or_false] <;>
+      try exact False.elim
+    all_goals
+      simp only [StRow.At,StCol.At,Env.h,Env.B,envOf,StRow.st.injEq,StCol.cOut.injEq] at *
+      have bound : (n : Int) ≤ (↑(n * (n * (n * (n * n)))) : Int) :=
+        (envOf_ok hn f z z z z z).big
+      omega
+  unfold ready patT
+  by_cases h : startH n z.val (rowOf hn y) x ∨ startV (half n : Nat) z.val (colOf hn x) y
+  · obtain ⟨r,c⟩ := st h
+    right
+    refine ⟨?_,decide_eq_true ?_,decide_eq_true ?_⟩
+    · simp only [r,c,kindOf,kindAt,ite_true,dress]
+      split <;> simp [Full.sw]
+    · rw [r]
+      rw [c] at hc
+      exact ⟨rfl,hc.1⟩
+    · rw [c]
+      rw [r] at hr
+      exact ⟨rfl,by rw [← envOf_h hn f z z z z z]; exact hr.1⟩
+  · exact .inl ⟨decide_eq_false (fun a => h (.inl a)),decide_eq_false (fun a => h (.inr a))⟩
 
-theorem small_universal : IntrinsicallyUniversal small := by
-  intro n A
-  obtain ⟨w,g,f,hw,hg,inj,run⟩ := planar_universal _ (double A)
-  let code := fun (s : Fin n) i j => pack (f (tag false s) i j)
+end
+
+/-- Both ports are separate in Full. At the beginning of a round, feed
+each tile its displayed horizontal bit on both inputs. -/
+theorem predFull (c : Config (Quad Full)) (ok : ∀ x y a b, ready (c x y a b)) :
+    ∃ d, (Street Full.out).step d = c := by
+  let d : Config (Quad Full) := fun x y a b =>
+    ⟨(c x y a b).kind,
+      (c (if a = b then x else if b then x-1 else x+1) y (!a) b).h,
+      (c x (if a = b then y else if a then y-1 else y+1) a (!b)).h⟩
+  have key (t : Tile Full) (h : ready t) (e : Bool) :
+      tileOut Full.out e t.kind t.h t.h = t := by
+    obtain ⟨k,h,v⟩ := t
+    simp only [ready] at *
+    rcases ‹_ ∨ _› with ⟨rfl,rfl⟩ | ⟨hk,rfl,rfl⟩
+    · cases e <;> cases k <;> rfl
+    · rcases hk with rfl | rfl <;> cases e <;> rfl
+  refine ⟨d,?_⟩
+  funext x y a b
+  cases a <;> cases b <;>
+    simp only [Automaton.step,Street,quadRule,List.get,d] <;>
+    simp [show x + -1 + 1 = x by omega,show y + -1 + 1 = y by omega,key _ (ok ..)]
+
+/-- The restriction retains the original side and delay at every positive size. -/
+theorem compact_vn_exact {n : Nat} (hn : 0 < n)
+    (f : Fin n → Fin n → Fin n → Fin n → Fin n → Fin n) :
+    Runs small.step (VN f).step (13 * (half n : Nat)) (21 * period n) := by
+  obtain ⟨φ,hw,hg,inj,run⟩ := blocks13_exact
+  obtain ⟨hW,hG,inj',run'⟩ := waveRealizes hn f
+  let W := (half n : Int)
+  let code := fun (z : Fin n) i j =>
+    pack (φ (waveCode hn f z (i / 13) (j / 13)) (i % 13) (j % 13))
   have good (c : Config (Fin n)) :
-      lift (enc w code c) = enc w f (fun x y => tag false (c x y)) := by
-    change lift (project (enc w f (fun x y => tag false (c x y)))) = _
-    have init := run (fun x y => tag true (c x y))
-    rw [load_step A c true] at init
-    simp only [ite_true] at init
-    rw [← init, show g = (g-1)+1 by omega, iter_add]
+      lift (enc (13 * W) code c) = enc 13 φ (enc W (waveCode hn f) c) := by
+    have h : enc (13 * W) code c = project (enc 13 φ (enc W (waveCode hn f) c)) := by
+      funext x y
+      simp only [enc,code,project,ediv_block _ _ _ hw,emod_block,emod_ediv_block _ _ _ hw]
+    obtain ⟨d,prev⟩ := predFull (enc W (waveCode hn f) c) (fun _ _ _ _ => ready_init hn f _ _ _)
+    rw [h,←prev,←run]
     exact image _
-  refine ⟨w,g,code,hw,hg,?_,?_⟩
-  · intro s t h
-    have eq : tag false s = tag false t := by
-      apply inj
-      intro i j hi hi' hj hj'
-      have e (z : Fin n) := congrFun (congrFun (good (fun _ _ => z)) i) j
-      simp only [lift, enc, Int.emod_eq_of_lt hi hi', Int.emod_eq_of_lt hj hj'] at e
-      rw [← e s, ← e t,h i j hi hi' hj hj']
-    have et := congrArg ((Coded.fin n).sum (Coded.fin n)).dec eq
-    simpa only [tag, Coded.dec_enc, Bool.false_eq_true, ite_false, Sum.inl.injEq] using et
+  refine ⟨code,Int.mul_pos hw hW,Nat.mul_pos hg hG,?_,?_⟩
+  · intro s t he
+    have eq : enc (13*W) code (fun _ _ => s) = enc (13*W) code (fun _ _ => t) := by
+      funext x y
+      have hpos := Int.mul_pos hw hW
+      exact he _ _ (Int.emod_nonneg _ (Int.ne_of_gt hpos)) (Int.emod_lt_of_pos _ hpos)
+        (Int.emod_nonneg _ (Int.ne_of_gt hpos)) (Int.emod_lt_of_pos _ hpos)
+    have e := congrArg lift eq
+    rw [good,good] at e
+    apply inj'
+    intro i j hi hi' hj hj'
+    apply inj
+    intro a b ha ha' hb hb'
+    have k := congrFun (congrFun e (a+13*i)) (b+13*j)
+    simpa only [enc,W,Int.add_mul_ediv_left _ _ (Int.ne_of_gt hw),
+      Int.add_mul_emod_self_left,Int.emod_eq_of_lt ha ha',Int.emod_eq_of_lt hb hb',
+      Int.ediv_eq_zero_of_lt ha ha',Int.ediv_eq_zero_of_lt hb hb',Int.zero_add,
+      Int.emod_eq_of_lt hi hi',Int.emod_eq_of_lt hj hj'] using k
   · intro c
-    have e : lift (iter small.step g (enc w code c)) = lift (enc w code (A.step c)) := by
-      rw [lift_iter, good, run, load_step A c false, good]
-      rfl
+    have e : lift (iter small.step (21*period n) (enc (13*W) code c)) =
+        lift (enc (13*W) code ((VN f).step c)) := by
+      rw [lift_iter,good,good,iter_scaled run,run']
     funext x y
-    simpa only [lift, leftInverse] using congrArg pack (congrFun (congrFun e x) y)
+    simpa only [lift,leftInverse] using congrArg pack (congrFun (congrFun e x) y)
+
+theorem compact_binary_exact (f : Fin 2 → Fin 2 → Fin 2 → Fin 2 → Fin 2 → Fin 2) :
+    Runs small.step (VN f).step 1274 8232 :=
+  compact_vn_exact (n := 2) (by decide) f
+
+#print axioms compact_binary_exact
+end CA.SmallStreet
+
+namespace CA.SmallStreet
+
+theorem small_universal : IntrinsicallyUniversal small :=
+  universal_of_vn fun h f => (compact_vn_exact h f).sim
 
 /-- Any simulation of U restricts to V. -/
 theorem replace {S : Type} {F : Automaton S} (h : Simulates F U) :
@@ -266,120 +335,4 @@ theorem noSingleKind (k : Planar) (w : Int) (g : Nat)
     (Bool.eq_iff_iff.mpr ⟨fun p => mono 1 (mono 2 p),mono 0⟩)
 
 #print axioms noSingleKind
-end CA.SmallStreet
-
-/-! ## Exact costs
-Every initial Full tile is dark or a fork displaying two ones.
-Such configurations have predecessors even when the target has none. -/
-namespace CA.SmallStreet
-section
-variable {n : Nat} (hn : 0 < n) (f : Fin n → Fin n → Fin n → Fin n → Fin n → Fin n)
-def ready (t : Tile Full) : Prop :=
-  (t.h = false ∧ t.v = false) ∨ ((t.kind = .forkA ∨ t.kind = .forkB) ∧ t.h = true ∧ t.v = true)
-
-theorem ready_init (z : Fin n) (x y : Int) : ready (patT hn f z x y) := by
-  have hr := rowOf_at hn f z z z z z y
-  have hc := colOf_at hn f z z z z z x
-  have st : startH n z.val (rowOf hn y) x ∨ startV (half n : Nat) z.val (colOf hn x) y →
-      rowOf hn y = .st z.val ∧ colOf hn x = .cOut z.val := by
-    rw [← envOf_h hn f z z z z z]
-    generalize rowOf hn y = r at *
-    generalize colOf hn x = c at *
-    cases r <;> cases c <;> simp only [startH,startV,or_self,false_or,or_false] <;>
-      try exact False.elim
-    all_goals
-      simp only [StRow.At,StCol.At,Env.h,Env.B,envOf,StRow.st.injEq,StCol.cOut.injEq] at *
-      have bound : (n : Int) ≤ (↑(n * (n * (n * (n * n)))) : Int) :=
-        (envOf_ok hn f z z z z z).big
-      omega
-  unfold ready patT
-  by_cases h : startH n z.val (rowOf hn y) x ∨ startV (half n : Nat) z.val (colOf hn x) y
-  · obtain ⟨r,c⟩ := st h
-    right
-    refine ⟨?_,decide_eq_true ?_,decide_eq_true ?_⟩
-    · simp only [r,c,kindOf,kindAt,ite_true,dress]
-      split <;> simp [Full.sw]
-    · rw [r]
-      rw [c] at hc
-      exact ⟨rfl,hc.1⟩
-    · rw [c]
-      rw [r] at hr
-      exact ⟨rfl,by rw [← envOf_h hn f z z z z z]; exact hr.1⟩
-  · exact .inl ⟨decide_eq_false (fun a => h (.inl a)),decide_eq_false (fun a => h (.inr a))⟩
-
-end
-
-/-- Both ports are separate in Full. At the beginning of a round, feed
-each tile its displayed horizontal bit on both inputs. -/
-theorem predFull (c : Config (Quad Full)) (ok : ∀ x y a b, ready (c x y a b)) :
-    ∃ d, (Street Full.out).step d = c := by
-  let d : Config (Quad Full) := fun x y a b =>
-    ⟨(c x y a b).kind,
-      (c (if a = b then x else if b then x-1 else x+1) y (!a) b).h,
-      (c x (if a = b then y else if a then y-1 else y+1) a (!b)).h⟩
-  have key (t : Tile Full) (h : ready t) (e : Bool) :
-      tileOut Full.out e t.kind t.h t.h = t := by
-    obtain ⟨k,h,v⟩ := t
-    simp only [ready] at *
-    rcases ‹_ ∨ _› with ⟨rfl,rfl⟩ | ⟨hk,rfl,rfl⟩
-    · cases e <;> cases k <;> rfl
-    · rcases hk with rfl | rfl <;> cases e <;> rfl
-  refine ⟨d,?_⟩
-  funext x y a b
-  cases a <;> cases b <;>
-    simp only [Automaton.step,Street,quadRule,List.get,d] <;>
-    simp [show x + -1 + 1 = x by omega,show y + -1 + 1 = y by omega,key _ (ok ..)]
-
-/-- The restriction retains the original side and delay at every positive size. -/
-theorem compact_vn_exact {n : Nat} (hn : 0 < n)
-    (f : Fin n → Fin n → Fin n → Fin n → Fin n → Fin n) :
-    Runs small.step (VN f).step (13 * (half n : Nat)) (21 * period n) := by
-  obtain ⟨φ,hw,hg,inj,run⟩ := blocks13_exact
-  obtain ⟨hW,hG,inj',run'⟩ := waveRealizes hn f
-  let W := (half n : Int)
-  let code := fun (z : Fin n) i j =>
-    pack (φ (waveCode hn f z (i / 13) (j / 13)) (i % 13) (j % 13))
-  have good (c : Config (Fin n)) :
-      lift (enc (13 * W) code c) = enc 13 φ (enc W (waveCode hn f) c) := by
-    have h : enc (13 * W) code c = project (enc 13 φ (enc W (waveCode hn f) c)) := by
-      funext x y
-      simp only [enc,code,project,ediv_block _ _ _ hw,emod_block,emod_ediv_block _ _ _ hw]
-    obtain ⟨d,prev⟩ := predFull (enc W (waveCode hn f) c) (fun _ _ _ _ => ready_init hn f _ _ _)
-    rw [h,←prev,←run]
-    exact image _
-  refine ⟨code,Int.mul_pos hw hW,Nat.mul_pos hg hG,?_,?_⟩
-  · intro s t he
-    have eq : enc (13*W) code (fun _ _ => s) = enc (13*W) code (fun _ _ => t) := by
-      funext x y
-      have hpos := Int.mul_pos hw hW
-      exact he _ _ (Int.emod_nonneg _ (Int.ne_of_gt hpos)) (Int.emod_lt_of_pos _ hpos)
-        (Int.emod_nonneg _ (Int.ne_of_gt hpos)) (Int.emod_lt_of_pos _ hpos)
-    have e := congrArg lift eq
-    rw [good,good] at e
-    apply inj'
-    intro i j hi hi' hj hj'
-    apply inj
-    intro a b ha ha' hb hb'
-    have k := congrFun (congrFun e (a+13*i)) (b+13*j)
-    simpa only [enc,W,Int.add_mul_ediv_left _ _ (Int.ne_of_gt hw),
-      Int.add_mul_emod_self_left,Int.emod_eq_of_lt ha ha',Int.emod_eq_of_lt hb hb',
-      Int.ediv_eq_zero_of_lt ha ha',Int.ediv_eq_zero_of_lt hb hb',Int.zero_add,
-      Int.emod_eq_of_lt hi hi',Int.emod_eq_of_lt hj hj'] using k
-  · intro c
-    have many (k : Nat) (d : Config (Quad Full)) :
-        iter U.step (21*k) (enc 13 φ d) = enc 13 φ (iter (Street Full.out).step k d) := by
-      induction k generalizing d with
-      | zero => rfl
-      | succ k ih => rw [Nat.mul_succ,Nat.add_comm,iter_add,run,ih]; rfl
-    have e : lift (iter small.step (21*period n) (enc (13*W) code c)) =
-        lift (enc (13*W) code ((VN f).step c)) := by
-      rw [lift_iter,good,good,many,run']
-    funext x y
-    simpa only [lift,leftInverse] using congrArg pack (congrFun (congrFun e x) y)
-
-theorem compact_binary_exact (f : Fin 2 → Fin 2 → Fin 2 → Fin 2 → Fin 2 → Fin 2) :
-    Runs small.step (VN f).step 1274 8232 :=
-  compact_vn_exact (n := 2) (by decide) f
-
-#print axioms compact_binary_exact
 end CA.SmallStreet

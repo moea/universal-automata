@@ -57,7 +57,7 @@ To run indefinitely, transitions for the **same host** must form a cycle. Rule 1
 
 ## Planar hosts
 
-[periodic_search.py](periodic_search.py) reproduces the 82 exchange classes obtained from one-column codes of temporal period one or two. This includes the nine rules which also admit finite strips. [pairs.cpp](pairs.cpp) considers a separate family with two columns per bit, two ticks per generation, arbitrary vertical period, fixed code and zero drift.
+[periodic_search.py](periodic_search.py) reproduces the 82 exchange classes obtained from one-column codes of temporal period one or two. This includes the nine one-bit strips on a dead exterior. [pairs.cpp](pairs.cpp) considers a separate family with two columns per bit, two ticks per generation, arbitrary vertical period, fixed code and zero drift.
 
 Encode one horizontal row of the two tiles by a hexadecimal digit. Bits 0 and 1 give the left and right pixels for source 0. Bits 2 and 3 give those for source 1. Each vertex stores four consecutive digits. Appending a fifth row supplies the complete vertical dependency neighbourhood of the middle row after two ticks. Horizontally, only three consecutive source bits can affect a two-column output block. Each edge checks both output pixels on all eight triples.
 
@@ -72,3 +72,11 @@ A vertically periodic code corresponds to a directed cycle containing a row that
 | 902, 934, 966, 998 | `111155` |
 
 The program prints one witness per class. Several codes can work for the same rule. The table uses common short codes checked in Lean. The [column diagrams](README.md#two-columns-and-two-ticks) spell these out in binary. The Lean proofs establish the embeddings and the count of distinct positive classes. Exhaustiveness within the search bounds is a property of the discovery programs.
+
+## Four ticks
+
+Run `python3 -B lean/Rule54/cones.py` from the repository root. At each time and height the row must be a fixed function of just the current source bit in the same column. Take one tick per generation and require some row to distinguish the bits at tick four. Every input triple is possible at ticks zero through three. The outputs on 000 and 001 force the next middle label of any three adjacent labels. Check it on all eight triples. A distinguishing output requires a distinguishing centre label.
+
+The Python calculation extends a surviving word of row labels by one on each end. Its one-step image must itself survive the shorter test. The counts by depth are 2,080, 862, 111, 83 and 82 classes. Only 1116 drops at depth four. [Cone.lean](Cone.lean) proves a weaker necessary condition by retaining triples whose labels can arise from overlapping triples one tick earlier. It proves the source-triple coverage using short explicit seeds. A `#guard` evaluation independently gets exactly the 82 classes in [Periodic.lean](Periodic.lean). This enumeration is a computational check. The kernel-checked lower bounds need only the positive certificates.
+
+[check_codes.py](check_codes.py) enumerates the additional window codes and checks the strip for 3156. Wider windows, paired columns, drift and slower simulations fall outside the four-tick argument.

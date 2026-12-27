@@ -26,6 +26,14 @@ theorem emod_ediv_block (x a b : Int) (ha : 0 < a) : x % (a * b) / a = x / a % b
     rw [Int.emod_def, ediv_block x a b ha, Int.mul_neg, ← Int.mul_assoc]; rfl
   rw [h1, Int.add_mul_ediv_left _ _ (Int.ne_of_gt ha), Int.emod_def]; rfl
 
+/-- A fixed-time simulation commutes with any number of rounds. -/
+theorem iter_scaled {S T : Type} {F : S → S} {f : T → T} {g : Nat} {E : T → S}
+    (step : ∀ c, iter F g (E c) = E (f c)) (n : Nat) (c : T) :
+    iter F (g * n) (E c) = E (iter f n c) := by
+  induction n generalizing c with
+  | zero => rfl
+  | succ n ih => rw [Nat.mul_succ, Nat.add_comm, iter_add, step, ih]; rfl
+
 theorem Runs.sim {S T : Type} {A : Automaton S} {B : Automaton T} {W G}
     (r : Runs A.step B.step W G) : Simulates A B :=
   ⟨W, G, r⟩
@@ -39,11 +47,6 @@ theorem Runs.trans {S T U : Type} {A : Config S → Config S} {B : Config T → 
   have henc : ∀ c, enc W₁ φ₁ (enc W₂ φ₂ c) = enc (W₁ * W₂) φ c := by
     intro c; funext x y
     simp only [enc, φ, ediv_block _ _ _ hW₁, emod_block, emod_ediv_block _ _ _ hW₁]
-  have hsim : ∀ n d, iter A (G₁ * n) (enc W₁ φ₁ d) = enc W₁ φ₁ (iter B n d) := by
-    intro n
-    induction n with
-    | zero => intro d; rfl
-    | succ n ih => intro d; rw [Nat.mul_succ, Nat.add_comm, iter_add, sim₁, ih]; rfl
   refine ⟨φ, Int.mul_pos hW₁ hW₂, Nat.mul_pos hG₁ hG₂, ?_, ?_⟩
   · intro s t h
     apply inj₂; intro i j hi hi' hj hj'
@@ -62,7 +65,7 @@ theorem Runs.trans {S T U : Type} {A : Config S → Config S} {B : Config T → 
     have := h _ _ p1 p2 q1 q2
     simpa only [φ, p3, p4, q3, q4] using this
   · intro c
-    rw [← henc, hsim, sim₂, henc]
+    rw [← henc, iter_scaled sim₁, sim₂, henc]
 
 theorem Sim.trans {S T U : Type} {A : Config S → Config S} {B : Config T → Config T}
     {C : Config U → Config U} (h₁ : Sim A B) (h₂ : Sim B C) : Sim A C := by

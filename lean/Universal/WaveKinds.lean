@@ -1,7 +1,7 @@
 import Universal.Plane
 import Universal.Rules
 
-/-! The operations needed by the two-wave layout and the worked example in Section 6.3. -/
+/-! The operations needed by the two-wave layout and the worked example in Section 6.2. -/
 namespace CA
 
 /-- Parity puts all AND operations on the main input and all joins on the other. -/
@@ -43,7 +43,7 @@ private def binary (r : Nat) (o w e n s : Fin 2) : Fin 2 :=
 
 private def patch (x y : Int) := patT (by decide) (binary 3312) 1 x y
 
-/-- The printed example of Section 6.3, including the port orders. -/
+/-- The printed example of Section 6.2, including the port orders. -/
 theorem example_layout :
     (patch 2 170).kind = .forkB ∧ (patch 10 170).kind = .andA ∧
     (patch 18 170).kind = .andA ∧ (patch 35 170).kind = .turnA ∧

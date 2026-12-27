@@ -1,4 +1,4 @@
-import Periodic
+import Window
 
 /-! One Rule 54 cell occupies two columns. At odd times the cells on
 each side of a block boundary can be computed from just the two bits
@@ -96,13 +96,7 @@ theorem two {s : Tile} {r : Nat} (g : good s r) (row : Row) :
 
 theorem orbit {s : Tile} {r : Nat} (g : good s r) (row : Row) (t : Nat) :
     iter (Rule.ofNat r).ca.step (2*t) (layout s row) = layout s (iter step54 t row) := by
-  induction t generalizing row with
-  | zero => rfl
-  | succ t ih =>
-    rw [Nat.mul_succ,Nat.add_comm,iter_add]
-    change iter _ (2*t) ((Rule.ofNat r).ca.step ((Rule.ofNat r).ca.step _)) = _
-    rw [two g,ih]
-    rfl
+  exact iter_scaled (F := (Rule.ofNat r).ca.step) (f := step54) (g := 2) (E := layout s) (two g) t row
 
 def batch (s : Tile) (ns : List Nat) : List (Nat × Tile) := ns.map fun r => (r,s)
 
@@ -117,15 +111,15 @@ set_option maxRecDepth 50000
 set_option maxHeartbeats 0
 theorem valid : ∀ z ∈ cert, good z.2 z.1 := by decide +kernel
 
-def allRules := Periodic.allRules ++ cert.map Prod.fst
-theorem total : allRules.length = 129 ∧ (allRules.map representative).Nodup := by decide +kernel
+def allRules := Window.allRules ++ cert.map Prod.fst
+theorem total : allRules.length = 164 ∧ (allRules.map representative).Nodup := by decide +kernel
 
-/-- Count the numbered rules as well. Exactly two are their own exchange. -/
+/-- Count the numbered rules as well. Exactly six are their own exchange. -/
 def exchangeNumber (r : Nat) := (Rule.ofNat r).exch.number
 
 theorem numbered :
-    allRules.filter (fun r => exchangeNumber r == r) = [3164,931] ∧
-    (allRules ++ allRules.map exchangeNumber).eraseDups.length = 256 := by decide +kernel
+    allRules.filter (fun r => exchangeNumber r == r) = [3164,931,2646,2614,1449,1481] ∧
+    (allRules ++ allRules.map exchangeNumber).eraseDups.length = 322 := by decide +kernel
 
 end
 
@@ -167,7 +161,7 @@ def detects (r : Rule) (c : Config Bool) : Prop :=
   ∃ (t : Nat) (j : Int),
     let x := 4 * origin (bank.slot j) + 3
     let row := fun i => iter r.ca.step (8*t) c (2*i) 0
-    row x = true ∧ row (x+33554430) = true ∧ row (x+33594414) = true
+    row x = true ∧ row (x+799998) = true ∧ row (x+839982) = true
 
 theorem additional (a : Nat × Tile) (ha : a ∈ cert)
     {n : Nat} (M : Tag.Machine (Fin n)) (z : Fin n × Tape) :

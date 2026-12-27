@@ -1,5 +1,6 @@
 """Check the Rule 54 certificates and the full lower bound in one Lean environment."""
 import argparse
+from contextlib import nullcontext
 import hashlib
 import os
 from pathlib import Path
@@ -16,7 +17,7 @@ PROJECT = HERE.parent
 REV = "2be37e794e10230edf76c3546af7b595976b7c4c"
 DIGEST = "9ccb93e7bd452aa1ceb53b490acb8c29633698625da544534e498d00c7a8a34a"
 LOCAL = """Strip54 TagDetector QueueDetector Halting Probe Orbit Program Result
-Transit RouteAudit Amplitudes ReadPhase Physical Complete Periodic Pairs Counts CatalogueSize Observation Reduction CookTransfer
+Transit RouteAudit Amplitudes ReadPhase Physical Complete Periodic Cone Window Pairs Counts CatalogueSize Observation Reduction CookTransfer
 QueueTransfer LowerBound UniversalCount""".split()
 FILES = re.compile(
     r"(?:(?:Rule54Lean/)?\w+\.lean|BulkData/\w+\.txt|lake-manifest\.json|"
@@ -47,18 +48,22 @@ def sources(source, temp):
     return files
 
 
-def prepare(source, temp, upstream):
+def verified_sources(source, temp):
     files = sources(source, temp)
     digest = hashlib.sha256()
     for name, data in sorted(files.items()):
         digest.update(name.encode() + b"\0" + data + b"\0")
     if digest.hexdigest() != DIGEST:
         raise SystemExit(f"Unexpected upstream files. Check revision {REV}.")
-    for name, data in files.items():
+    print(f"Verified {len(files)} pinned files ({REV})", flush=True)
+    return files
+
+
+def prepare(source, temp, upstream):
+    for name, data in verified_sources(source, temp).items():
         dst = upstream / name
         dst.parent.mkdir(parents=True, exist_ok=True)
         dst.write_bytes(data)
-    print(f"Verified {len(files)} pinned files ({REV})", flush=True)
 
 
 def check(module, folder, out, env):
@@ -76,11 +81,11 @@ def check(module, folder, out, env):
 
 def build_main(folder, env):
     """Build A and D with the upstream kernel, independently of 4.37 oleans."""
-    folder.mkdir()
+    folder.mkdir(exist_ok=True)
     for name in ("lakefile.toml", "TheoremA.lean", "TheoremD.lean"):
         shutil.copyfile(PROJECT / name, folder / name)
     modules = folder / "Universal"
-    shutil.copytree(PROJECT / "Universal", modules)
+    shutil.copytree(PROJECT / "Universal", modules, dirs_exist_ok=True)
     shutil.copyfile(HERE / "Legacy.lean", modules / "Legacy.lean")
     # Only add an import. All definitions and proofs are checked in full.
     for name in ("Street.lean", "Blocks.lean"):
@@ -98,7 +103,17 @@ def main():
     parser.add_argument("--jobs", type=int, default=2)
     parser.add_argument("--native", action="store_true",
                         help="use the original upstream native verifier instead of kernel replay")
+    cache = parser.add_mutually_exclusive_group()
+    cache.add_argument("--keep", type=Path, help="build into a new directory and retain it")
+    cache.add_argument("--reuse", type=Path,
+                       help="trust a retained kernel build and recheck local modules and axioms")
     args = parser.parse_args()
+    if args.reuse and (args.native or args.source):
+        parser.error("--reuse takes its upstream kernel build from the specified directory")
+    if args.keep and args.keep.exists():
+        parser.error("--keep requires a new directory")
+    if args.reuse and not args.reuse.is_dir():
+        parser.error("--reuse requires an existing directory")
     if args.jobs < 1:
         parser.error("--jobs must be positive")
     # Verify the strip embedding in the paper's own environment as well.
@@ -106,15 +121,33 @@ def main():
     subprocess.run(["lake", "build", "Universal.Bend", "Universal.Catalogue"], cwd=PROJECT, env=paper, check=True)
     subprocess.run(["lake", "env", "lean", str(HERE / "Strip54.lean")],
                    cwd=PROJECT, env=paper, check=True)
-    with tempfile.TemporaryDirectory() as tmp:
-        temp = Path(tmp)
+    retained = args.keep or args.reuse
+    with (nullcontext(retained) if retained else tempfile.TemporaryDirectory()) as tmp:
+        temp = Path(tmp).resolve()
+        if args.keep:
+            temp.mkdir(parents=True)
         upstream = temp / "upstream"
-        prepare(args.source, temp, upstream)
+        if args.reuse:
+            # Source checks detect stale builds. The retained oleans themselves are trusted.
+            verified_sources(upstream, temp)
+            certificate = temp / "proofs/replay"
+            if not (certificate / "Rule54WeakUniversality.olean").is_file():
+                parser.error("missing retained kernel certificate")
+            for module in replay.MODULES:
+                name = f"{module}.lean"
+                if (certificate / name).read_bytes() != (HERE / "kernel" / name).read_bytes():
+                    parser.error(f"{name} changed, rebuild the kernel certificate")
+            print(f"Reusing trusted kernel build in {temp}", flush=True)
+        else:
+            prepare(args.source, temp, upstream)
         env = dict(os.environ, ELAN_TOOLCHAIN=(upstream / "lean-toolchain").read_text().strip())
         env.pop("LEAN_PATH", None)
         out = temp / "proofs"
-        out.mkdir()
+        out.mkdir(exist_ok=bool(args.reuse))
         main_lib = build_main(temp / "main", env)
+        if args.reuse:
+            finish(out, certificate, upstream, main_lib, env)
+            return
         if args.native:
             subprocess.run(["python3", "tools/verify.py", "--jobs", str(args.jobs)],
                            cwd=upstream, env=env, check=True)
@@ -140,11 +173,11 @@ def finish(out, certificate, upstream, main_lib, env, native=False):
         report = check("Audit", HERE / "kernel", out, env)
         if "Combined axioms:" not in report:
             raise SystemExit("Missing final kernel axiom report")
-        print("Kernel replay passed. Only standard axioms occur in the reported theorems.")
-    print("Verified fixed-grid halting for Rule 54 and 94 planar representatives.")
-    print("Verified 94 direct Rule 54 classes (186 numbered rules).")
-    print("Verified 104 classes (206 numbered rules) without Cook.")
-    print("Verified 129 classes (256 numbered rules) assuming CA.Weak.Cook.")
+        print("Joint axiom audit passed. Only standard axioms occur in the reported theorems.")
+    print("Verified fixed-grid halting for Rule 54 and 129 planar representatives.")
+    print("Verified 129 direct Rule 54 classes (252 numbered rules).")
+    print("Verified 139 classes (272 numbered rules) without Cook.")
+    print("Verified 164 classes (322 numbered rules) assuming CA.Weak.Cook.")
 
 
 if __name__ == "__main__":

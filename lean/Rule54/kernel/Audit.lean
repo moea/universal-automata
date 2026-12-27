@@ -1,3 +1,4 @@
+import Cone
 import Rule54WeakUniversality
 import Counts
 import UniversalCount
@@ -19,11 +20,13 @@ run_cmd do
     ``Rule54Lean.WeakUniversality.weak_universality,
     ``Rule54Lean.WeakUniversality.rule54_simulates,
     ``Rule54Lean.UniversalCheckpoint.common_tails,
+    ``Detector.rule54_grid_range, ``Detector.Window.sample, ``Detector.Window.valid,
     ``Detector.rule54_fixed_grid, ``Detector.full_geometry, ``Detector.nine_fixed_grid,
     ``Detector.nine_weak, ``Detector.exchanged, ``Detector.Periodic.additional,
     ``Detector.Pairs.additional, ``Detector.Pairs.total, ``Detector.Pairs.numbered,
-    ``Detector.Counts.catalogue, ``Detector.Counts.comparison,
+    ``Detector.Counts.catalogue, ``Detector.Counts.comparison, ``Detector.Counts.box,
     ``CA.Strip54.geometry_counts, ``CA.Strip54.strip_conditions,
+    ``CA.Strip54.Cone.four_ticks, ``CA.even_931, ``CA.Weak.strip, ``CA.Weak.strip931, ``CA.Weak.strip3156_universal,
     ``CA.Weak.rule54_bound, ``CA.Weak.unconditional_bound, ``CA.Weak.lower_bound]
   let env ← getEnv
   for n in names do

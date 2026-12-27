@@ -2,7 +2,7 @@
 
 This repository contains the paper, its proofs in Lean 4, and the patterns it uses.
 
-Lean proves weak computational universality for **104 exchange classes (206 numbered rules) unconditionally**. All 104 run Rule 54, ten by intrinsic simulation and 94 by direct column encodings. [Cook’s compiler theorem](lean/Rule54/Reduction.lean) for Rule 110 adds 25 further classes, bringing the lower bound to **129 of 2,080 classes** or **256 of 4,096 numbered rules**. Rule 3312 simplifies Banks’ intrinsically universal rule by counting live neighbours without regard to their arrangement. Rule 990 counts all five cells alike and runs Rule 54.
+Lean proves weak computational universality for **139 exchange classes (272 numbered rules) unconditionally**. All 139 run Rule 54, ten by intrinsic simulation and 129 by direct column encodings. [Cook’s compiler theorem](lean/Rule54/Reduction.lean) for Rule 110 adds 25 further classes, bringing the lower bound to **164 of 2,080 classes** or **322 of 4,096 numbered rules**. Rule 3312 simplifies Banks’ intrinsically universal rule by counting live neighbours without regard to their arrangement. Rule 990 counts all five cells alike and runs Rule 54.
 
 | | |
 |---|---|
@@ -17,20 +17,20 @@ Run Lake commands in [`lean/`](lean) and the Python command from the repository 
 
 | Result | Lean statements and files | Command |
 |---|---|---|
-| **Lower bound**. 129 classes and 256 numbered rules assuming Cook, 104 and 206 unconditionally | `CA.Weak.lower_bound` in [UniversalCount.lean](lean/Rule54/UniversalCount.lean) and `CA.Weak.unconditional_bound` in [LowerBound.lean](lean/Rule54/LowerBound.lean). [How to read the hypotheses](lean/Rule54/README.md#the-combined-lower-bound) | `python3 lean/Rule54/check.py --jobs 3` |
+| **Lower bound**. 164 classes and 322 numbered rules assuming Cook, 139 and 272 unconditionally | `CA.Weak.lower_bound` in [UniversalCount.lean](lean/Rule54/UniversalCount.lean) and `CA.Weak.unconditional_bound` in [LowerBound.lean](lean/Rule54/LowerBound.lean). [How to read the hypotheses](lean/Rule54/README.md#the-combined-lower-bound) | `python3 lean/Rule54/check.py --jobs 3` |
 | **Theorem A**. Ten rules and their exchanges are intrinsically universal | `CA.theorem_A` in [TheoremA.lean](lean/TheoremA.lean) | `lake build TheoremA` |
 | Definition 1. Simulations compose and survive exchange of live and dead | `CA.Runs`, `CA.Sim`, `CA.Simulates` in [Basic.lean](lean/Universal/Basic.lean), `CA.Simulates.trans` in [Composition.lean](lean/Universal/Composition.lean) and `CA.Simulates.exch` in [Rules.lean](lean/Universal/Rules.lean) | `lake build TheoremA` |
 | Lemma 1. Which rules carry the two signals | `CA.banks_signal_rules`, `CA.wide_signal_rules` and `CA.two_phase_rules` in [Signals.lean](lean/Universal/Signals.lean) | `lake build Universal.Signals` |
 | **Theorem B**. In the twelve rules with B2a on that carry either signal, thick still wires cannot bend. Pieces evolve independently if all initial live cells lie in the filled support | `CA.theorem_B` and `CA.theorem_B_independent` in [Signals.lean](lean/Universal/Signals.lean), using [Bend.lean](lean/Universal/Bend.lean) | `lake build Universal.Signals` |
 | Section 8. A missing cell stops the signal | `CA.absorber` in [Absorber.lean](lean/Universal/Absorber.lean) | `lake build` |
 | Lemma 2. Six operation families on the streets | `CA.blocks13_exact` in [CrossingBlocks.lean](lean/Universal/CrossingBlocks.lean) for all [eleven operations](lean/Universal/Full.lean). [Clock/Four.lean](lean/Universal/Clock/Four.lean) restricts these to four | `lake build Universal.Clock` |
-| Lemmas 3 and 4. The clock and the cost of a scheduled circuit | `CA.Clock.Compiled.bound` in [Clock/Bound.lean](lean/Universal/Clock/Bound.lean) and the other [clock proofs](lean/Universal/Clock/) | `lake build Universal.Clock` |
+| Appendix A, Lemmas 4 and 5. The clock and the cost of a scheduled circuit | `CA.Clock.Compiled.bound` in [Clock/Bound.lean](lean/Universal/Clock/Bound.lean) and the other [clock proofs](lean/Universal/Clock/) | `lake build Universal.Clock` |
 | **Theorem C**. The street automaton U is intrinsically universal | `CA.planar_universal` in [Crossing.lean](lean/Universal/Crossing.lean), using [Macro.lean](lean/Universal/Macro.lean), [Plane.lean](lean/Universal/Plane.lean) and [Radius.lean](lean/Universal/Radius.lean) | `lake build Universal.Crossing` |
 | Sections 6–7. One signal per tile and the 64-run test | `CA.SmallStreet.small_universal`, `compact_vn_exact`, `universal64` and `noSingleKind` in [SmallStreet.lean](lean/Universal/SmallStreet.lean) | `lake build Universal.SmallStreet` |
-| Lemma 5. The tile checks give a simulation of U | `CA.TileSet.sharedSeams`, `assembly`, `decode` `runs_U` and `simulates` in [Tiles.lean](lean/Universal/Tiles.lean) and the [checks for each rule](lean/Universal/Tiles/) | `lake build TheoremA` |
+| Lemma 3. The tile checks give a simulation of U | `CA.TileSet.sharedSeams`, `assembly`, `decode` `runs_U` and `simulates` in [Tiles.lean](lean/Universal/Tiles.lean) and the [checks for each rule](lean/Universal/Tiles/) | `lake build TheoremA` |
 | **Theorem D**. Twenty-five further rules and their exchanges run Rule 110 forever | `CA.theorem_D`, `CA.table_D` and `CA.tableD_delay` (including the parameters in Section 9) in [TheoremD.lean](lean/TheoremD.lean) | `lake build TheoremD` |
 | **Theorem E**. Three dead cells on a fixed grid detect halting in Rule 54 | `Detector.rule54_fixed_grid` in [Complete.lean](lean/Rule54/Complete.lean) | `python3 lean/Rule54/check.py --jobs 3` |
-| **Theorem F**. Direct Rule 54 encodings for 94 classes and their exchanges | [Complete.lean](lean/Rule54/Complete.lean), [Periodic.lean](lean/Rule54/Periodic.lean) and [Pairs.lean](lean/Rule54/Pairs.lean). The [common reduction](lean/Rule54/Reduction.lean) proves the exchange argument. | Same Python command |
+| **Theorem F**. Direct Rule 54 encodings for 129 classes and their exchanges | [Complete.lean](lean/Rule54/Complete.lean), [Periodic.lean](lean/Rule54/Periodic.lean), [Window.lean](lean/Rule54/Window.lean) and [Pairs.lean](lean/Rule54/Pairs.lean). The [common reduction](lean/Rule54/Reduction.lean) proves the exchange argument. | Same Python command |
 | Sections 1–3. Counting rules, exchange classes and comparisons with Banks | `Detector.Pairs.total` and `Detector.Pairs.numbered` in [Pairs.lean](lean/Rule54/Pairs.lean), `Detector.Counts.catalogue` and `Detector.Counts.comparison` in [Counts.lean](lean/Rule54/Counts.lean) | Same Python command |
 | Section 9. How to read each cell of Rule 110 | `CA.RunsRule110With` in [Rule110.lean](lean/Universal/Rule110.lean) | `lake build TheoremD` |
 | Section 9. From finite checks to all generations | `CA.runs110_of_tower` in [Climb.lean](lean/Universal/Climb.lean) and the [finite checks for each rule](lean/Universal/D/) | `lake build TheoremD` |
@@ -39,20 +39,20 @@ Run Lake commands in [`lean/`](lean) and the Python command from the repository 
 
 The two builds use the same [catalogue](lean/Universal/Catalogue.lean) for the ten representatives of Theorem A and the 25 of Theorem D. The Rule 54 count starts with the concatenation of those lists.
 
-The two parts of Theorem B share the [local observation in Bend.lean](lean/Universal/Bend.lean). `CA.Piece.rectangle` gives the geometry of each connected component. `CA.wires_are_straight` uses just B2a and B3 on and S2a off, leaving 512 numbered rules. With B0 and B1 off as well, `CA.stays_inside` and `CA.pieces_independent` apply to 128 numbered rules. Theorem B specialises these results to the twelve signal rules with B2a on. [Strip54.lean](lean/Rule54/Strip54.lean) checks the counts and confirms that all nine finite strips satisfy both sets of conditions.
+The two parts of Theorem B share the [local observation in Bend.lean](lean/Universal/Bend.lean). `CA.Piece.rectangle` gives the geometry of each connected component. `CA.wires_are_straight` uses just B2a and B3 on and S2a off, leaving 512 numbered rules. With B0 and B1 off as well, `CA.stays_inside` and `CA.pieces_independent` apply to 128 numbered rules. Theorem B specialises these results to the twelve signal rules with B2a on. [Strip54.lean](lean/Rule54/Strip54.lean) checks the counts and confirms that the nine one-bit strips and the strip for 3156 satisfy both sets of conditions.
 
 In [Climb.lean](lean/Universal/Climb.lean), `CA.Tower.Valid.checked_rows` extends the finite tests to all input rows. `tiling` checks the seams, `assembly` identifies the packed blocks with the global orbit, and `decode` gives the readout at the specified coordinates. Theorem D follows by forgetting the costs in the verified table. The [worked example for rule 452](data/README.md#seam-histories-for-rule-452) explains the certificate data.
 
-[QueueTransfer.lean](lean/Rule54/QueueTransfer.lean) uses Theorem E twice. For Theorem A, run Rule 54 along every row and test the colour of zero at a pixel distinguishing the two blocks. For Theorem F, use the 94 direct codes. [CookTransfer.lean](lean/Rule54/CookTransfer.lean) uses Cook’s fourteen-bit word for Theorem D, accounting for drift and polarity. All three give the same [sufficient form of Definition 2](lean/Rule54/Observation.lean).
+[QueueTransfer.lean](lean/Rule54/QueueTransfer.lean) uses Theorem E twice. For Theorem A, run Rule 54 along every row and test the colour of zero at a pixel distinguishing the two blocks. For Theorem F, use the 129 direct codes. [CookTransfer.lean](lean/Rule54/CookTransfer.lean) uses Cook’s fourteen-bit word for Theorem D, accounting for drift and polarity. All three give the same [sufficient form of Definition 2](lean/Rule54/Observation.lean).
 
-## The two constructions in Section 6
+## The two constructions in Section 6 and Appendix A
 
 [The clock construction](lean/Universal/Clock.lean) and [the two-wave construction](lean/Universal/Crossing.lean) share [the 13 by 13 blocks](lean/Universal/CrossingBlocks.lean). Both are included in the default build.
 
-- [CA.Clock.Compiled.bound](lean/Universal/Clock/Bound.lean) gives the exact simulation for a circuit with a valid schedule. Section 6.2 constructs such a schedule from an arbitrary local rule on paper. The [routing details and size estimates](lean/Universal/Clock/README.md) give the coordinates and gate counts. The Lean files check the routing, reset and cost, along with [parts of the circuit argument](lean/Universal/Clock/Logic.lean).
-- The complete Lean proof of Theorem C uses the two-wave construction in Section 6.3. `CA.planar_vn_exact` gives its costs for any nonempty finite alphabet with the von Neumann neighbourhood. For two states, `CA.planar_binary_exact` gives side 1,274 and time 8,232 in U.
+- [CA.Clock.Compiled.bound](lean/Universal/Clock/Bound.lean) gives the exact simulation for a circuit with a valid schedule. Appendix A constructs such a schedule from an arbitrary local rule on paper. The [routing details and size estimates](lean/Universal/Clock/README.md) give the coordinates and gate counts. The Lean files check the routing, reset and cost, along with [parts of the circuit argument](lean/Universal/Clock/Logic.lean).
+- The complete Lean proof of Theorem C uses the two-wave construction in Section 6.2. `CA.planar_vn_exact` gives its costs for any nonempty finite alphabet with the von Neumann neighbourhood. For two states, `CA.planar_binary_exact` gives side 1,274 and time 8,232 in U.
 
-Both use only **pass** and **gate** in U. The [intermediate operations](lean/Universal/Full.lean) have six families and eleven port orders in all. The clock uses four. In the second construction a wave of pulses gathers three inputs and a returning wave adds the remaining two. This [layout](lean/Universal/WaveKinds.lean) uses nine of the eleven operations, omitting `andB` and `joinA`. Its executable encoding `waveCode` and proof `waveRealizes` are in [Plane.lean](lean/Universal/Plane.lean). To [reduce the radius by one](lean/Universal/Radius.lean), each cell stores its own state and its four neighbours’ states in one step and consults the resulting lists in the next.
+Both use only **pass** and **gate** in U. The [intermediate operations](lean/Universal/Full.lean) have six families and eleven port orders in all. The clock uses four. In the second construction a wave of pulses gathers three inputs and a returning wave adds the remaining two. This [layout](lean/Universal/WaveKinds.lean) uses nine of the eleven operations, omitting `andB` and `joinA`. Its executable encoding `waveCode` and proof `waveRealizes` are in [Plane.lean](lean/Universal/Plane.lean). For any finite neighbourhood, [Radius.lean](lean/Universal/Radius.lean) routes one register along each offset path. With q symbols, m offsets and maximum Manhattan distance r (at least one), Section 6.3 gives q + (r − 1)qᵐ states and r ticks. Both U and V use this reduction.
 
 The [four-picture criterion](lean/Universal/SmallStreet.lean) proves that four different pictures in each orientation suffice for injectivity. The one-bit restriction V keeps the side and time of the two-wave construction. It needs 64 local runs with matching seams, exact reset and an injective code. Each existing certificate checks the full 128 runs for U. The ten `runs_U` theorems keep the factors `2 * W` and `G` explicit. [CA.banks_binary_exact](lean/TheoremA.lean) composes these for a binary cross in rule 3824, giving side 175,812 and time 716,184.
 
@@ -85,6 +85,8 @@ Theorems E and F and the combined bound use a [separate checker](lean/Rule54/che
 ```sh
 python3 lean/Rule54/check.py --jobs 3
 ```
+
+To keep a build for local lemmas or reuse its collision proofs, see [Retaining a joint build](lean/Rule54/README.md#retaining-a-joint-build). The [ordered circuit searches](data/README.md#ordered-circuits) and [four-tick test](lean/Rule54/BlockSearch.md#four-ticks) explain the limits of two simplifications.
 
 ## What to read
 

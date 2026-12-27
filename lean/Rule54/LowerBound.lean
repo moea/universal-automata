@@ -8,20 +8,20 @@ the extra delay inequality from its parameter table. -/
 namespace CA.Weak
 open Detector CA.Strip54
 
-def extra := rules ++ Periodic.cert.map Prod.fst ++ Pairs.cert.map Prod.fst
+def extra := Periodic.cert.map Prod.fst ++ Window.cert.map Prod.fst ++ Pairs.cert.map Prod.fst
 
 theorem extra_rules (n : Nat) (hn : n ∈ extra) : Universal (Rule.ofNat n) := by
   simp only [extra,List.mem_append,List.mem_map] at hn
-  rcases hn with (h|⟨a,ha,rfl⟩)|⟨a,ha,rfl⟩
-  · exact strip n h
+  rcases hn with (⟨a,ha,rfl⟩|⟨a,ha,rfl⟩)|⟨a,ha,rfl⟩
   · exact columns a ha
+  · exact windows a ha
   · exact pairs a ha
 
 def CircuitFamily : Prop :=
   ∀ n ∈ rulesD, ∃ W H G d s p v, d < G ∧ RunsRule110With (Rule.ofNat n) W H G d s p v
 
 private theorem families : Pairs.allRules = (rulesA ++ rulesD) ++ extra := by
-  simp only [Pairs.allRules,Periodic.allRules,previous,extra,List.append_assoc]
+  simp only [Pairs.allRules,Window.allRules,Periodic.allRules,previous,extra,List.append_assoc]
 
 theorem listed (towers : CircuitFamily) (cook : Cook) (n : Nat) (hn : n ∈ Pairs.allRules) :
     Universal (Rule.ofNat n) := by
@@ -49,10 +49,10 @@ set_option maxHeartbeats 0
 private theorem numbers : ∀ n ∈ Pairs.allRules, roundTrip n := by decide +kernel
 
 private theorem counts :
-    (withExchanges Pairs.allRules).length = 256 ∧ (withExchanges Pairs.allRules).Nodup ∧
+    (withExchanges Pairs.allRules).length = 322 ∧ (withExchanges Pairs.allRules).Nodup ∧
     (∀ n ∈ withExchanges Pairs.allRules, n < 4096) ∧
-    extra.length = 94 ∧ (extra.map representative).Nodup ∧
-    (withExchanges extra).length = 186 ∧ (withExchanges extra).Nodup ∧
+    extra.length = 129 ∧ (extra.map representative).Nodup ∧
+    (withExchanges extra).length = 252 ∧ (withExchanges extra).Nodup ∧
     (∀ n ∈ withExchanges extra, n < 4096) := by decide +kernel
 end
 
@@ -91,8 +91,8 @@ private theorem from_list {xs : List Nat} {k m : Nat}
     representative_mem (range n (List.mem_append.mpr (.inl hn))),size,unique,
     fun n hn => ⟨range n hn,include_exchanges xs sub proved n hn⟩⟩
 
-/-- The direct strip and column codes of Theorem F. -/
-theorem rule54_bound : Bound extra 94 186 := by
+/-- The direct Rule 54 codes of Theorem F. -/
+theorem rule54_bound : Bound extra 129 252 := by
   obtain ⟨_,_,_,a,b,c,d,e⟩ := counts
   exact from_list a b c d e (fun _ h => by rw [families]; exact List.mem_append.mpr (.inr h)) extra_rules
 
@@ -102,12 +102,12 @@ def unconditional := rulesA ++ extra
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 private theorem unconditional_counts :
-    unconditional.length = 104 ∧ (unconditional.map representative).Nodup ∧
-    (withExchanges unconditional).length = 206 ∧ (withExchanges unconditional).Nodup ∧
+    unconditional.length = 139 ∧ (unconditional.map representative).Nodup ∧
+    (withExchanges unconditional).length = 272 ∧ (withExchanges unconditional).Nodup ∧
     (∀ n ∈ withExchanges unconditional, n < 4096) := by decide +kernel
 
 /-- Apply the fixed grid of Theorem E to both A and F. -/
-theorem unconditional_bound : Bound unconditional 104 206 := by
+theorem unconditional_bound : Bound unconditional 139 272 := by
   obtain ⟨a,b,c,d,e⟩ := unconditional_counts
   apply from_list a b c d e
   · intro n hn
@@ -118,7 +118,7 @@ theorem unconditional_bound : Bound unconditional 104 206 := by
     · exact intrinsic54 (theorem_A n h).1
     · exact extra_rules n h
 
-theorem combine (towers : CircuitFamily) (cook : Cook) : Bound Pairs.allRules 129 256 := by
+theorem combine (towers : CircuitFamily) (cook : Cook) : Bound Pairs.allRules 164 322 := by
   obtain ⟨a,b⟩ := Pairs.total
   obtain ⟨c,d,e,_⟩ := counts
   exact from_list a b c d e (fun _ h => h) (listed towers cook)

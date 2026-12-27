@@ -1,4 +1,5 @@
 import Complete
+import Universal.Composition
 
 namespace Detector.Periodic
 open Rule54 Rule54Lean SourceMachine U15Universal CA.Strip54 CA
@@ -37,16 +38,22 @@ theorem one {s : Tile} {r : Nat} (g : good s r) (p : Bool) (row : Row) :
   simp only [Int.toNat_of_nonneg low,pixel,Int.emod_emod,Int.emod_add_emod,Int.emod_sub_emod] at v
   exact v
 
-theorem even_steps {s : Tile} {r : Nat} (g : good s r) (row : Row) (t : Nat) :
-    iter (Rule.ofNat r).ca.step (2*t) (layout s false row) =
-      layout s false (iter step54 (2*t) row) := by
+/-- Two alternating encodings return to the sampling phase together. -/
+theorem alternate {F : Config Bool → Config Bool} {E : Bool → Row → Config Bool}
+    (advance : ∀ p u, F (E p u) = E (!p) (step54 u)) (row : Row) (t : Nat) :
+    iter F (2*t) (E false row) = E false (iter step54 (2*t) row) := by
   induction t generalizing row with
   | zero => rfl
   | succ t ih =>
-    rw [Nat.mul_succ, Nat.add_comm, iter_add, iter_add (f := step54)]
-    change iter _ (2*t) ((Rule.ofNat r).ca.step ((Rule.ofNat r).ca.step _)) = _
-    rw [one g,one g,Bool.not_not,ih]
+    rw [Nat.mul_succ,Nat.add_comm,iter_add,iter_add (f := step54)]
+    change iter F (2*t) (F (F _)) = _
+    rw [advance,advance,Bool.not_not,ih]
     rfl
+
+theorem even_steps {s : Tile} {r : Nat} (g : good s r) (row : Row) (t : Nat) :
+    iter (Rule.ofNat r).ca.step (2*t) (layout s false row) =
+      layout s false (iter step54 (2*t) row) :=
+  alternate (E := layout s) (one g) row t
 
 theorem sample {s : Tile} {r : Nat} (g : good s r) (row : Row) (t : Nat) (x : Int) :
     iter (Rule.ofNat r).ca.step (4*t) (layout s false row) x 0 = steps (4*t) row x := by
@@ -76,6 +83,8 @@ theorem weak {s : Tile} {r : Nat} (g : good s r)
 
 def batch (s : Tile) (ns : List Nat) : List (Nat × Tile) := ns.map fun r => (r,s)
 def cert : List (Nat × Tile) :=
+  batch ⟨5,2,7,2,7⟩ (rules.take 8) ++
+  batch ⟨6,14,13,14,13⟩ [3164] ++
   batch ⟨1,0,1,0,1⟩ ((List.range 4096).filter fun r => r &&& 3595 == 522) ++
   batch ⟨6,18,23,18,23⟩ [2709,2741,2773,2805] ++
   batch ⟨4,2,7,8,13⟩ [157,189,221,253] ++
@@ -87,7 +96,7 @@ set_option maxRecDepth 50000
 set_option maxHeartbeats 0
 theorem valid : ∀ z ∈ cert, good z.2 z.1 := by decide +kernel
 
-def allRules := previous ++ rules ++ cert.map Prod.fst
+def allRules := previous ++ cert.map Prod.fst
 theorem total : allRules.length = 117 ∧ (allRules.map representative).Nodup := by decide +kernel
 
 end

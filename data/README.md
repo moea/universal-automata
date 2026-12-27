@@ -66,3 +66,7 @@ The examples in [`not-proved/`](not-proved/) were tested in simulation and are n
 ## More on the open questions of Section 13
 
 **Candidates for computational universality (question 3).** For these fifteen rules, up to exchange, we found a working set of single-use parts in our own tests, but did not assemble a complete circuit: 1412, 1492, 1508, 1664, 1728, 1800, 1832, 1864, 1896, 1956, 2020, 2500, 3224, 3288 and 3460.
+
+## Ordered circuits
+
+Run `python3 -B data/circuit.py` and `python3 -B data/circuit54.py` from the repository root. The first checks a fourteen-operation path for Rule 110 and searches the ordered wire lists through depth twelve for every viable second message. Equal numbers of input and output wires force even length. The second checks an eighteen-operation Rule 54 path with XOR as the second message. The operations are adjacent veto in either direction, disjoint OR and duplication. Every wire must be used. These checks ignore delays and geometry. The Rule 54 path supplies no physical circuit or additional universality claim.

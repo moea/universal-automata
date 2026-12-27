@@ -15,14 +15,24 @@ def totalistic (n : Nat) : Bool :=
 
 def blinking (n : Nat) : Bool := n.testBit 0 && !(n.testBit 11)
 
-set_option maxRecDepth 100000
-set_option maxHeartbeats 0
-
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 theorem catalogue :
-    (allRules.filter outerTotalistic).length = 36 ∧
-    ((allRules.drop 35).filter outerTotalistic).length = 26 ∧
+    (allRules.filter outerTotalistic).length = 43 ∧
+    ((allRules.drop 35).filter outerTotalistic).length = 33 ∧
     allRules.filter totalistic = [990] ∧ exchangeNumber 990 = 2115 ∧
-    allRules.filter blinking = [157,189,221,253,931] := by decide +kernel
+    allRules.filter blinking = [157,189,221,253,931,1417,1449,1481] := by decide +kernel
+
+/-- Entries used by the finite-box argument on both backgrounds. -/
+theorem box :
+    let base := CA.Strip54.previous
+    let extra := [3156,3164]
+    let xs := base ++ extra ++ [931]
+    (∀ n ∈ base ++ extra, !(n.testBit 0) && !(n.testBit 1) &&
+      (!(n.testBit 11) || n.testBit 10)) ∧
+    (base.filter (fun n => n.testBit 11)).length = 27 ∧
+    (∀ n ∈ extra, n.testBit 10 && n.testBit 11) ∧
+    xs.length = 38 ∧ (xs ++ xs.map exchangeNumber).eraseDups.length = 74 := by decide +kernel
 
 /-- On all 32 inputs, the counting descriptions are exact. The last
 conjunct isolates the one entry which distinguishes Banks from 3312. -/

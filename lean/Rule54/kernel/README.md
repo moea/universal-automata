@@ -27,7 +27,7 @@ The first stage certifies the computations used by the prescribed roots. There i
 
 ## Axiom audit
 
-[Audit.lean](Audit.lean) uses the same dependency collector as Lean's `#print axioms`. Its 25 roots include the collision theorem, upstream sampler and universality theorems, common periodic tails, the three-cell detector, each planar family, all three bounds, the rule comparisons and the scope of Theorem B. The audit checks that all named declarations exist, traverses their combined dependencies, and fails on any axiom outside
+[Audit.lean](Audit.lean) uses the same dependency collector as Lean's `#print axioms`. Its named roots include the collision theorem, upstream sampler and universality theorems, common periodic tails, the three-cell detector, each planar family, all three bounds, the rule comparisons and the scope of Theorem B. The audit checks that all named declarations exist, traverses their combined dependencies, and fails on any axiom outside
 
 ```text
 propext    Classical.choice    Quot.sound
@@ -37,7 +37,7 @@ A separate traversal for each declaration would repeatedly read about 1.2 GiB of
 
 The proof uses Lean 4.23.0 and its kernel, including built-in natural-number reduction. The untrusted code that constructs terms runs during elaboration. The final declarations do not depend on `Lean.ofReduceBool`, `Lean.trustCompiler` or any admitted proposition. An independent implementation of the Lean kernel has not been used.
 
-The two unconditional roots in [LowerBound.lean](../LowerBound.lean) are `CA.Weak.rule54_bound` for 94 classes and `CA.Weak.unconditional_bound` for 104. The latter includes the ten intrinsic simulations. [`CA.Weak.lower_bound`](../UniversalCount.lean) takes [`CA.Weak.Cook`](../Reduction.lean) as its sole hypothesis and proves the reduction for all 129. Auditing the implication checks its proof without asserting the premise. Cook’s compiler theorem itself remains external.
+The two unconditional roots in [LowerBound.lean](../LowerBound.lean) are `CA.Weak.rule54_bound` for 129 classes and `CA.Weak.unconditional_bound` for 139. The latter includes the ten intrinsic simulations. [`CA.Weak.lower_bound`](../UniversalCount.lean) takes [`CA.Weak.Cook`](../Reduction.lean) as its sole hypothesis and proves the reduction for all 164. Auditing the implication checks its proof without asserting the premise. Cook’s compiler theorem itself remains external.
 
 ## Relation to upstream work
 

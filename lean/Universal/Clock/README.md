@@ -1,6 +1,6 @@
-# The common clock in Section 6.2
+# The common clock in Appendix A
 
-These are the coordinates for Lemma 3 and the gate count behind the comparison in Section 6.3. Distances count squares of 13 by 13 primitive tiles. One tick takes 21 steps of U. The side is $M=6400n$, where $n$ bounds both gates and wires per square. The displacement of a wire is the receiving square’s offset $(d_x,d_y)$.
+These are the coordinates for Lemma 4 and the gate count behind the comparison in Section 6.3. Distances count squares of 13 by 13 primitive tiles. One tick takes 21 steps of U. The side is $M=6400n$, where $n$ bounds both gates and wires per square. The displacement of a wire is the receiving square’s offset $(d_x,d_y)$.
 
 ## Routing
 
