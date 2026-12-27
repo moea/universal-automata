@@ -538,57 +538,56 @@ If both intervals have length at least two, a corner and its two neighbours insi
 
 \section{Rule~110 in twenty-five further rules}\label{sec:9}
 
-\runin{What ``runs Rule~110'' means.}For each of the rules there is a pattern, the \emph{block}, and an \emph{end cap} in two forms, one for each state of a cell of Rule~110. (In Definition~\ref{def:1} a block stands for one cell at all times. Here a whole column of blocks stands for a cell, and each block serves for one generation.) Lay out blocks in a row, side by side, one for each cell of Rule~110, and stack such rows upwards without end. Below the lowest block of each column put the end cap for the starting state of the cell that this column stands for. Below that, the plane is uniform. Number the rows of blocks $0,1,2,\dots$ from below. Rule~110 runs here with left and right exchanged. In 15 of the rules it also drifts sideways by one block per generation, and in 22 a \emph{dead} cell stands for 1. The following formula takes care of all this.
+\runin{One row per generation.}A signal can change a wire or a gate for good. We therefore give each generation a fresh row of identical $W\times H$ blocks, stacked upwards without end. Beneath row~0 each column has an \emph{end cap} of the same size, in one of two forms according to the starting bit. Below the caps the plane is uniform.
 
-As in Section~\ref{sec:7}, $W$ is the width of a block and $G$ the number of steps for one step of the simulated automaton. Let $H$ be the height of a block. Let $x$ count columns to the right and $y$ rows downwards, with $(0,0)$ at the top left corner of the block in column 0 and row 0. Give cell $i$ of Rule~110 the column of blocks number $-i$. Then there are fixed numbers $d$, $s$, $p$ and $v$ such that for every starting row, every $k \ge  0$ and every $i$:
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.97\textwidth]{figures/fig-rule110-layout.pdf}
+\caption{Reading Rule~110 from the starting row $a$. Each block is labelled by the cell number $i$ read there. The shaded blocks follow cell~0. The dots mark where to read it at the indicated times.}\label{fig:readout}
+\end{figure}
 
+\runin{Where to read a bit.}The caps put cell $i$ in column $-i$, reversing left and right. Each generation moves up one block and shifts by $s$ columns (Figure~\ref{fig:readout}). Read the bottom row of the block, $p$ cells from its left edge. Take the top left corner of block~0 in row~0 as the origin, with $x$ increasing to the right and $y$ downwards.
+
+For a starting row $a$, let $C$ be the layout above and $a_k(i)$ the bit at cell $i$ after $k$ generations of Rule~110. For each rule $F$ in the table, Theorem~\ref{thm:D} gives the following identity for every starting row, every $i\in\mathbb Z$ and every $k\ge0$.
 \begin{equation}\label{eq:read}
-\begin{gathered}
-\text{cell $i$ of Rule~110 after $k$ generations $=$ $v$ \textsc{xor} the cell of the plane at}\\
-x = W(sk-i)+p,\quad y = H-1-Hk,\quad\text{after $Gk+d$ steps.}
-\end{gathered}
+a_k(i)=v\oplus F^{Gk+d}(C)\bigl(W(sk-i)+p,\ H-1-Hk\bigr).
 \end{equation}
+We read after $d$ steps and every $G$ steps thereafter. Here $\oplus$ is exclusive or. In 22 rules $v=1$, so a dead cell means 1. For the exchanged rules complement $C$ and replace $v$ by $1-v$.
 
-The numbers are in the table below. For the exchanged rules, exchange live and dead at the start and replace $v$ by $1 - v$.
-
-\emph{Example.} For rule~3744, $W = 180$, $H = 792$, $G = 1302$, $d = 199$, $s = -1$, $p = 8$ and $v = 1$. To read cell 0 at the start, look at the cell $(8,791)$ after 199 steps; to read it after one generation, look at $(-172,-1)$ after 1,501 steps. In both cases a dead cell means 1.
-
-So the calculation climbs through the plane, and every generation has its own row of blocks. The configuration needed is regular: one block repeated in both directions, and a starting row. Rule~110 itself computes from a starting row that is periodic far out on both sides~\cite{cook04}.
+In rule~3744, for example, we read cell~0 at $(8,791)$ at step~199 and $(-172,-1)$ at step~1,501.
 
 \begin{figure}[p]
 \centering
 \rotatebox{90}{\begin{minipage}{.98\textheight}
 \centering
 \includegraphics[width=\textwidth]{figures/fig-rule110.pdf}
-\caption{Above: the circuit of one block, with $P$, $Q$, $R$, $X$, $T$ and $Y$ as defined above. Below: the same block in rule~3744, at the same scale. Both are turned by a quarter turn: here the calculation runs from left to right, in the text upwards. The wires that end at the top and bottom edges lead to the neighbouring blocks. The zigzags are detours, which delay a signal so that it arrives at the right time.}\label{fig:14}
+\caption{The circuit of one block and its realisation in rule~3744 at the same scale. Both are turned so that the calculation runs from left to right. Wires crossing the top and bottom edges connect neighbouring blocks. Zigzags delay signals.}\label{fig:14}
 \end{minipage}}
 \end{figure}
 
-\runin{Wires.}The wires here are still bands one to three cells wide, some with a repeating texture. A signal is any disturbance that travels along such a wire at constant speed. In the end cap the wires end, and the starting signals come from there.
+\needspace{8\baselineskip}
+\runin{The circuit.}All twenty-five rules use the circuit in Figure~\ref{fig:14}. The end caps launch signals along still wires one to three cells wide, some with a repeating texture. Each block uses seven splits, five vetoes and two merges, with no crossing. A veto computes $a\land\neg b$ by letting $b$ arrive first and block $a$. A merge computes $a\lor b$ when at most one input is 1.
 
-\runin{The circuit.}The circuit computes the mirror image of Rule~110. Its only operations are \emph{split}, \emph{veto} ($a$ \textsc{and not} $b$, where $b$ must come first, so that it can change the part before $a$ arrives) and \emph{merge} ($a$ \textsc{or} $b$, where $a$ and $b$ are never both 1). Number the columns of blocks $j=\dots,-1,0,1,\dots$ from left to right, and let $c(j)$ be the value that enters the block in column $j$ from below. (In the formula above, $i$ was the number of a cell of Rule~110; at the start, cell $i$ is in column $j = -i$.) The block in column $j$ computes
-
-\begin{alignat*}{2}
-P(j) &= c(j) \text{ and not } c(j+1) \\
-Q(j+1) &= P(j) \text{ merge } c(j+1) &\qquad &= c(j) \text{ or } c(j+1) \\
-R(j) &= c(j) \text{ and not } P(j) &\qquad &= c(j) \text{ and } c(j+1) \\
-X(j+1) &= Q(j+1) \text{ and not } R(j) &\qquad &= \text{exactly one of } c(j),\ c(j+1) \\
-T(j+1) &= Q(j+1) \text{ and not } X(j+1) &\qquad &= c(j) \text{ and } c(j+1) \\
-Y(j+1) &= T(j+1) \text{ and not } R(j+1) &\qquad &= c(j) \text{ and } c(j+1) \text{ and not } c(j+2) \\
-\mathrm{new}(j+1) &= Y(j+1) \text{ merge } X(j+1)
-\end{alignat*}
-
-It gets $c(j+1)$ and $R(j+1)$ from the block on its right, and gives $c(j)$ and $R(j)$ to the block on its left. This takes 7 splits, 5 vetoes and 2 merges in each block. Figure~\ref{fig:14} shows how the block can be drawn in the plane without crossings: every wire carries the name of its value.
-
-All twenty-five rules use this circuit. They differ in where the new value leaves. In fifteen rules, 3744 among them, it leaves at the top of the block that has computed it. So the value of cell $j+1$ is now in column $j$, and the whole row has moved by one column; this is the drift, $s = -1$. In the other ten rules a last piece of wire leads $\mathrm{new}(j+1)$ back across the edge into column $j+1$, and there is no drift, $s = 0$.
+Write $c(j)$ for the bit entering block $j$ from below. Block $j$ computes the update of $c(j+1)$. Since left and right are exchanged, the three inputs to Rule~110 are
+\[
+\underbrace{\ell=c(j+2)}_{\text{left}},\qquad \underbrace{m=c(j+1)}_{\text{middle}},\qquad \underbrace{r=c(j)}_{\text{right}}.
+\]
+The block receives $m$ and $R(j+1)=m\land\ell$ from its right neighbour and sends $r$ and $R(j)=r\land m$ to its left. In the figure $P,R$ have index $j$ and $Q,X,T,Y$ have index $j+1$.
 
 \begin{proof}[Correctness of the Boolean circuit]
-The value $\mathrm{new}(j+1)$ is 1 if exactly one of $c(j)$, $c(j+1)$ is 1, or if both are 1 and $c(j+2)$ is 0. That is: $c(j)$ or $c(j+1)$ is 1, and not all three are 1, which is Rule~110 with left and right exchanged. At both merges the two inputs exclude each other: $P(j)$ needs $c(j+1) = 0$; and $Y(j+1)$ needs $c(j) = c(j+1) = 1$, while $X(j+1)$ needs them different.
+The first veto gives $P=r\land\neg m$, so $P$ and $m$ can safely merge. Following the wires gives
+\[
+\begin{aligned}
+ Q&=P\lor m=r\lor m, & R&=r\land\neg P=r\land m,\\
+ X&=Q\land\neg R=r\oplus m, & T&=Q\land\neg X=r\land m.
+\end{aligned}
+\]
+Thus $Y=T\land\neg R(j+1)=r\land m\land\neg\ell$. The final merge $X\lor Y$ is safe too. $X$ is 1 when $m$ and $r$ differ, and $Y$ is 1 when both are 1 and $\ell=0$. These are precisely the two disjoint cases in which Rule~110 gives 1.
 \end{proof}
 
-\runin{Why each wire is used once.}In these circuits a signal changes the wire, or some part that it passes, for good. A second signal would meet a different circuit. So each block serves for one generation only, and the calculation has to climb. Theorem~\ref{thm:D} therefore neither shows nor excludes intrinsic universality.
+In fifteen rules the result leaves directly above block $j$, one column left of $j+1$ ($s=-1$). In the other ten a final wire takes it back to column $j+1$ ($s=0$). This single use of each block suffices for Theorem~\ref{thm:D}.
 
-\runin{The rules.}Sizes are width by height of a block, $W \times  H$; $G$ is the number of steps per generation; $s$, $p$ and $v$ are the numbers of the formula above. The remaining number $d$ is 199, except for rule~3272, where it is 14.
+\runin{The rules.}The table gives $W\times H$ and the parameters of~\eqref{eq:read}. The initial delay $d$ is 199 except in rule~3272, where it is 14.
 
 \begin{center}\normalfont\small
 \begin{tabular}{@{}rlrr@{${}\times{}$}lrrrr@{}}
@@ -623,7 +622,25 @@ rule & name & exchange & \multicolumn{2}{c}{block} & $G$ & $s$ & $p$ & $v$ \\\mi
 \end{tabular}
 \end{center}
 
-For four rules we can say more.
+\needspace{9\baselineskip}
+\runin{From finite checks to all generations.}Only three or four neighbouring inputs determine what happens along a block's seams. A 0 is the absence of a signal. A 1 has one form in the first row and up to two thereafter, differing in timing or in the trace left behind. This gives 8 to 97 cases per rule, plus 8 or 16 for the caps. Rule~3272 needs the most, $2^4+3^4=97$ block cases and $2^4=16$ cap cases.
+
+Lean runs each case for about 1,200 to 2,000 steps. It checks the seams at every step and verifies that the block rests until its inputs arrive, then sends the correct bits to the next row. At the end the seams stay fixed and the interior stays fixed or alternates between two pictures. This last possibility matters. In rule~3272, starting from all ones, a cell in each lowest block blinks forever.
+
+As in Lemma~\ref{lem:5}, agreement along the seams makes the assembled blocks follow the rule everywhere. Since each row supplies the inputs to the next, the checks prove~\eqref{eq:read} for all generations.
+
+\begin{proof}[Proof of the corollary]
+Cook gives a procedure that turns a Turing machine and its tape into a starting row for Rule~110. The row is periodic far out on both sides, and the word 01101001101000 appears in some later generation exactly if the machine halts~\cite[Section~1]{cook09}.
+
+\emph{Start.} With the layout above, this row becomes a starting configuration put together from finitely many periodic pieces, and a program can work it out: a half-plane of blocks, a row of end caps, which is periodic far out on both sides, and a uniform half-plane.
+
+\emph{Halting.} By Theorem~\ref{thm:D} and formula~\eqref{eq:read}, cells $i, i+1, \dots, i+13$ of generation $k$ are read at the same time from 14 cells of the plane in one row, each $W$ to the left of the one before. So Cook's word becomes a fixed pattern $h$ of 14 cells, with gaps between them and with live and dead chosen according to $v$, and the machine halts exactly if $h$ appears at one of the points
+\[(x,y,t) = (W(sk-i)+p,\; H-1-Hk,\; Gk+d),\qquad k\ge 0,\ i \text{ any integer}.\]
+These form a regular grid, which does not depend on the input. Each generation can be searched in finitely many looks: the part of the row that is not periodic grows by at most one cell on each side per generation, so it is enough to look at this part and one period on either side, with 13 cells of overlap.
+\end{proof}
+
+\needspace{15\baselineskip}
+For four rules we can also settle the question of intrinsic universality.
 
 \begin{proposition}[proved in Lean]\label{prop:2}
 The rules~3200, 3264, 3712 and 3776, and their exchanges, are not intrinsically universal. This holds for Definition~\ref{def:1}, and also for the wider notion in which blocks may be rectangles and the picture may be shifted by a fixed distance in every simulated step.
@@ -636,28 +653,6 @@ E(f^n(c))(x)\le E(c)(x+nz).
 \]
 
 If $z=0$, taking $n=1$ gives both $\varphi_0\le\varphi_1$ and $\varphi_1\le\varphi_0$. Otherwise take $n=2WH$. Then $f^n(c)=c$, and $x$ and $x+nz$ occupy the same place in different blocks. Choosing the two bits independently gives both inequalities again. In either case the blocks are identical. This contradicts injectivity. For the exchanged rules, exchange live and dead.
-\end{proof}
-
-\runin{From finite checks to all generations.}Theorem~\ref{thm:D} is proved in Lean for all twenty-five rules and their exchanges, from every starting row and for every number of generations. The argument has a general part and a finite part.
-
-\begin{enumerate}
-\item \emph{General part.} As in the proof of Lemma~\ref{lem:5}, blocks that obey the rule inside and agree with their neighbours along the seams together form the true evolution of the plane.
-\item \emph{Few cases.} In these layouts the seams depend on very little: on the values that enter three or four neighbouring blocks. A 0 is the absence of a signal. In the first row a 1 has one form; in later rows it can have two, which differ in timing or in the trace they leave in the wire. So each rule has only finitely many cases: between 8 and 97 for the blocks, and 8 or 16 more for the end caps. Rule~3272 has the most. Four places matter; the possible entries are $\{0,1\}$ in the first row and $\{0,2,3\}$ in later rows, where 2 and 3 are the two forms of a 1. This gives $2^{4} + 3^{4} = 16 + 81 = 97$ cases, and $2^{4} = 16$ for the caps.
-\item \emph{Finite part.} For each case Lean runs the block, about 1,200 to 2,000 steps, and checks four things: that all seams are as announced at every step; that a block stays at rest until its signals arrive; that afterwards it settles for good, or alternates between two pictures; and that the signals it sends up are the next row of Rule~110.
-\end{enumerate}
-
-A block that rests until its generation comes, then works, then settles, can be stacked without end. So the finite check covers all generations.
-
-The alternation does occur. In rule~3272, if the starting row is all ones, one cell in each of the lowest blocks keeps blinking forever after everything around it has settled. (Lean checks this too.)
-
-\begin{proof}[Proof of the corollary]
-Cook gives a procedure that turns a Turing machine and its tape into a starting row for Rule~110. The row is periodic far out on both sides, and the word 01101001101000 appears in some later generation exactly if the machine halts~\cite[Section~1]{cook09}.
-
-\emph{Start.} With the layout above, this row becomes a starting configuration put together from finitely many periodic pieces, and a program can work it out: a half-plane of blocks, a row of end caps, which is periodic far out on both sides, and a uniform half-plane.
-
-\emph{Halting.} By Theorem~\ref{thm:D} and formula~\eqref{eq:read}, cells $i, i+1, \dots, i+13$ of generation $k$ are read at the same time from 14 cells of the plane in one row, each $W$ to the left of the one before. So Cook's word becomes a fixed pattern $h$ of 14 cells, with gaps between them and with live and dead chosen according to $v$, and the machine halts exactly if $h$ appears at one of the points
-\[(x,y,t) = (W(sk-i)+p,\; H-1-Hk,\; Gk+d),\qquad k\ge 0,\ i \text{ any integer}.\]
-These form a regular grid, which does not depend on the input. Each generation can be searched in finitely many looks: the part of the row that is not periodic grows by at most one cell on each side per generation, so it is enough to look at this part and one period on either side, with 13 cells of overlap.
 \end{proof}
 
 \section{What has been verified, and how}\label{sec:10}
