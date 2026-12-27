@@ -1,5 +1,6 @@
 import Rule54WeakUniversality
 import Counts
+import UniversalCount
 import Lean.Util.CollectAxioms
 
 /- Use the same dependency collector as #print axioms. Sharing its visited set
@@ -22,7 +23,8 @@ run_cmd do
     ``Detector.nine_weak, ``Detector.exchanged, ``Detector.Periodic.additional,
     ``Detector.Pairs.additional, ``Detector.Pairs.total, ``Detector.Pairs.numbered,
     ``Detector.Counts.catalogue, ``Detector.Counts.comparison,
-    ``CA.Strip54.geometry_counts, ``CA.Strip54.strip_conditions]
+    ``CA.Strip54.geometry_counts, ``CA.Strip54.strip_conditions,
+    ``CA.Weak.rule54_bound, ``CA.Weak.lower_bound]
   let env ← getEnv
   for n in names do
     unless (env.checked.get.find? n).isSome do throwError "Missing declaration {n}"

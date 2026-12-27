@@ -3,12 +3,11 @@ Theorem D of the paper: twenty-five rules, and their exchanges, run Rule 110 for
 One file for each rule in Universal/D, with the patterns of data/rule110.json. The files were written by a program; Lean's kernel does all the runs itself.
 The files import one another in two chains, so that no more than two are checked at a time: a run needs one to four gigabytes of memory.
 -/
+import Universal.Catalogue
 import Universal.D.R3784
 import Universal.D.R3808
 import Universal.Blink
 namespace CA
-
-def rulesD : List Nat := [452, 1476, 1736, 1808, 1816, 1872, 1880, 1988, 3200, 3208, 3216, 3232, 3240, 3248, 3264, 3272, 3280, 3296, 3304, 3712, 3720, 3744, 3776, 3784, 3808]
 
 /-- the numbers of the exchanged rules, as in the table of Section 9 -/
 theorem exchange_numbers_D : rulesD.map (fun n => (Rule.ofNat n).exch.number) =

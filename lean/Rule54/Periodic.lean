@@ -37,7 +37,7 @@ theorem one {s : Tile} {r : Nat} (g : good s r) (p : Bool) (row : Row) :
   simp only [Int.toNat_of_nonneg low,pixel,Int.emod_emod,Int.emod_add_emod,Int.emod_sub_emod] at v
   exact v
 
-theorem evenSteps {s : Tile} {r : Nat} (g : good s r) (row : Row) (t : Nat) :
+theorem even_steps {s : Tile} {r : Nat} (g : good s r) (row : Row) (t : Nat) :
     iter (Rule.ofNat r).ca.step (2*t) (layout s false row) =
       layout s false (iter step54 (2*t) row) := by
   induction t generalizing row with
@@ -50,7 +50,7 @@ theorem evenSteps {s : Tile} {r : Nat} (g : good s r) (row : Row) (t : Nat) :
 
 theorem sample {s : Tile} {r : Nat} (g : good s r) (row : Row) (t : Nat) (x : Int) :
     iter (Rule.ofNat r).ca.step (4*t) (layout s false row) x 0 = steps (4*t) row x := by
-  rw [show 4*t = 2*(2*t) by omega, evenSteps g, same]
+  rw [show 4*t = 2*(2*t) by omega, even_steps g, same]
   exact g.2.1 _
 
 def periodicStart (s : Tile) (c : Config Bool) (cut : Int) : Prop :=
@@ -81,12 +81,16 @@ def cert : List (Nat × Tile) :=
   batch ⟨4,2,7,8,13⟩ [157,189,221,253] ++
   batch ⟨6,14,13,49,50⟩ [931]
 
+section
+-- Only the finite certificates require larger reduction limits.
 set_option maxRecDepth 50000
 set_option maxHeartbeats 0
 theorem valid : ∀ z ∈ cert, good z.2 z.1 := by decide +kernel
 
 def allRules := previous ++ rules ++ cert.map Prod.fst
 theorem total : allRules.length = 117 ∧ (allRules.map representative).Nodup := by decide +kernel
+
+end
 
 theorem additional (a : Nat × Tile) (ha : a ∈ cert)
     {n : Nat} (M : Tag.Machine (Fin n)) (z : Fin n × Tape) :

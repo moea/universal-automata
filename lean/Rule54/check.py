@@ -1,9 +1,10 @@
-"""Clean rebuild of the upstream Rule 54 certificates and fixed-grid theorems."""
+"""Check the Rule 54 certificates and the full lower bound in one Lean environment."""
 import argparse
 import hashlib
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import tarfile
 import tempfile
@@ -15,7 +16,8 @@ PROJECT = HERE.parent
 REV = "2be37e794e10230edf76c3546af7b595976b7c4c"
 DIGEST = "9ccb93e7bd452aa1ceb53b490acb8c29633698625da544534e498d00c7a8a34a"
 LOCAL = """Strip54 TagDetector QueueDetector Halting Probe Orbit Program Result
-Transit RouteAudit Amplitudes ReadPhase Physical Complete Periodic Pairs Counts""".split()
+Transit RouteAudit Amplitudes ReadPhase Physical Complete Periodic Pairs Counts CatalogueSize Observation Reduction CookTransfer
+QueueTransfer LowerBound UniversalCount""".split()
 FILES = re.compile(
     r"(?:(?:Rule54Lean/)?\w+\.lean|BulkData/\w+\.txt|lake-manifest\.json|"
     r"lakefile\.toml|lean-toolchain|tools/(?:check|verify|native_check)\.py)"
@@ -72,6 +74,23 @@ def check(module, folder, out, env):
     return result.stdout
 
 
+def build_main(folder, env):
+    """Build A and D with the upstream kernel, independently of 4.37 oleans."""
+    folder.mkdir()
+    for name in ("lakefile.toml", "TheoremA.lean", "TheoremD.lean"):
+        shutil.copyfile(PROJECT / name, folder / name)
+    modules = folder / "Universal"
+    shutil.copytree(PROJECT / "Universal", modules)
+    shutil.copyfile(HERE / "Legacy.lean", modules / "Legacy.lean")
+    # Only add an import. All definitions and proofs are checked in full.
+    for name in ("Street.lean", "Blocks.lean"):
+        path = modules / name
+        path.write_text("import Universal.Legacy\n" + path.read_text())
+    subprocess.run(["lake", "build", "TheoremA", "TheoremD"],
+                   cwd=folder, env=env, check=True)
+    return folder / ".lake/build/lib/lean"
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", nargs="?", type=Path,
@@ -84,7 +103,7 @@ def main():
         parser.error("--jobs must be positive")
     # Verify the strip embedding in the paper's own environment as well.
     paper = dict(os.environ, ELAN_TOOLCHAIN=(PROJECT / "lean-toolchain").read_text().strip())
-    subprocess.run(["lake", "build", "Universal.Bend"], cwd=PROJECT, env=paper, check=True)
+    subprocess.run(["lake", "build", "Universal.Bend", "Universal.Catalogue"], cwd=PROJECT, env=paper, check=True)
     subprocess.run(["lake", "env", "lean", str(HERE / "Strip54.lean")],
                    cwd=PROJECT, env=paper, check=True)
     with tempfile.TemporaryDirectory() as tmp:
@@ -94,7 +113,8 @@ def main():
         env = dict(os.environ, ELAN_TOOLCHAIN=(upstream / "lean-toolchain").read_text().strip())
         env.pop("LEAN_PATH", None)
         out = temp / "proofs"
-        (out / "Universal").mkdir(parents=True)
+        out.mkdir()
+        main_lib = build_main(temp / "main", env)
         if args.native:
             subprocess.run(["python3", "tools/verify.py", "--jobs", str(args.jobs)],
                            cwd=upstream, env=env, check=True)
@@ -103,21 +123,12 @@ def main():
             subprocess.run(["python3", "tools/check.py", "--jobs", str(args.jobs), "Rule54Lean"],
                            cwd=upstream, env=env, check=True)
             certificate = replay.run(upstream, out, args.jobs, env)
-        finish(out, certificate, upstream, env, args.native)
+        finish(out, certificate, upstream, main_lib, env, args.native)
 
 
-def finish(out, certificate, upstream, env, native=False):
+def finish(out, certificate, upstream, main_lib, env, native=False):
     """Check the paper's rule definitions, the fixed-grid results and their dependencies."""
-    env["LEAN_PATH"] = os.pathsep.join(map(str, (out, certificate, upstream / ".verify")))
-    # Basic's unrelated block composition uses Int.ediv_ediv, added
-    # after 4.23. Keep every definition, stopping before that proof.
-    for mod in ("Basic", "Rules", "Bend"):
-        name = "Universal/" + mod
-        text = (PROJECT / f"{name}.lean").read_text()
-        if mod == "Basic":
-            text = text.split("theorem ediv_block ", 1)[0] + "end CA\n"
-        (out / f"{name}.lean").write_text(text)
-        check(name, out, out, env)
+    env["LEAN_PATH"] = os.pathsep.join(map(str, (main_lib, out, certificate, upstream / ".verify")))
     for module in LOCAL:
         folder = HERE
         if not native and module in ("Complete", "Periodic", "Pairs"):
@@ -131,7 +142,8 @@ def finish(out, certificate, upstream, env, native=False):
             raise SystemExit("Missing final kernel axiom report")
         print("Kernel replay passed. Only standard axioms occur in the reported theorems.")
     print("Verified fixed-grid halting for Rule 54 and 94 planar representatives.")
-    print("Verified 129 distinct exchange classes including the 35 of Theorems A and D.")
+    print("Verified 94 classes (186 numbered rules) without Cook.")
+    print("Verified 129 classes (256 numbered rules) assuming CA.Weak.Cook.")
 
 
 if __name__ == "__main__":

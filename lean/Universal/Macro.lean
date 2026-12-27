@@ -247,6 +247,7 @@ def colSpecial : StCol → Int → Prop
 
 macro "tiles" : tactic => `(tactic| (simp only [hb, vb, kindAt, outH, outV, rowSpecial, colSpecial, StRow.At, StCol.At, Env.h, Env.B, Env.G, before] at *; (try simp only [iff_false, not_false_eq_true]); (try omega)))
 
+set_option maxHeartbeats 600000 in
 /-- **Away from these tiles a pulse runs straight on.** -/
 theorem hb_shift (r : StRow) (x y t : Int) (hr : r.At e y) (h : ¬ rowSpecial e r x) : hb e r x (t + 1) ↔ hb e r (before y x) t := by
   cases r <;> tiles

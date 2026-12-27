@@ -48,7 +48,7 @@ theorem result_mod (s : Tile) (r : Nat) (l m q j : Bool) (y : Int) :
   cases j <;> simp only [result,Bool.false_eq_true,if_false,if_true,h,
     h' _ _ _ _ _ (Int.emod_sub_emod y s.h 1),h' _ _ _ _ _ (Int.emod_add_emod y s.h 1)]
 
-theorem allRows {s : Tile} {r : Nat} (g : good s r) (l m q j : Bool) (y : Int) :
+theorem all_rows {s : Tile} {r : Nat} (g : good s r) (l m q j : Bool) (y : Int) :
     result s r l m q j y = pix s (local54 l m q) j y := by
   have hp : (0:Int) < s.h := by exact_mod_cast g.1
   have low := Int.emod_nonneg y (show (s.h : Int) ≠ 0 by omega)
@@ -68,14 +68,14 @@ theorem right (s : Tile) (row : Row) (x y : Int) :
     layout s row (2*x+1) y = pix s (row x) true y := by
   simp [layout,show (2*x+1)/2=x by omega,show (2*x+1)%2=1 by omega]
 
-theorem oddLeft (s : Tile) (r : Nat) (row : Row) (x y : Int) :
+theorem odd_left (s : Tile) (r : Nat) (row : Row) (x y : Int) :
     (Rule.ofNat r).ca.step (layout s row) (2*x) y =
     half s r (row (x-1)) (row x) false y := by
   rw [Rule.step_eq,show 2*x-1=2*(x-1)+1 by omega]
   simp only [left,right]
   rfl
 
-theorem oddRight (s : Tile) (r : Nat) (row : Row) (x y : Int) :
+theorem odd_right (s : Tile) (r : Nat) (row : Row) (x y : Int) :
     (Rule.ofNat r).ca.step (layout s row) (2*x+1) y =
     half s r (row x) (row (x+1)) true y := by
   rw [Rule.step_eq,show 2*x+1+1=2*(x+1) by omega,Int.add_sub_cancel]
@@ -88,11 +88,11 @@ theorem two {s : Tile} {r : Nat} (g : good s r) (row : Row) :
   obtain ⟨x,h⟩ : ∃ x : Int, u=2*x ∨ u=2*x+1 := ⟨u/2,by omega⟩
   rcases h with h|h
   · rw [h,left,Rule.step_eq,show 2*x-1=2*(x-1)+1 by omega]
-    simp only [oddLeft,oddRight,Int.sub_add_cancel]
-    exact allRows g (row (x-1)) (row x) (row (x+1)) false y
+    simp only [odd_left,odd_right,Int.sub_add_cancel]
+    exact all_rows g (row (x-1)) (row x) (row (x+1)) false y
   · rw [h,right,Rule.step_eq,show 2*x+1+1=2*(x+1) by omega,Int.add_sub_cancel]
-    simp only [oddLeft,oddRight,Int.add_sub_cancel]
-    exact allRows g (row (x-1)) (row x) (row (x+1)) true y
+    simp only [odd_left,odd_right,Int.add_sub_cancel]
+    exact all_rows g (row (x-1)) (row x) (row (x+1)) true y
 
 theorem orbit {s : Tile} {r : Nat} (g : good s r) (row : Row) (t : Nat) :
     iter (Rule.ofNat r).ca.step (2*t) (layout s row) = layout s (iter step54 t row) := by
@@ -111,6 +111,8 @@ def cert : List (Nat × Tile) :=
   batch ⟨5,23,0,20,0⟩ [898,914,930,946] ++
   batch ⟨6,63,0,48,0⟩ [902,934,966,998]
 
+section
+-- Only the finite certificates require larger reduction limits.
 set_option maxRecDepth 50000
 set_option maxHeartbeats 0
 theorem valid : ∀ z ∈ cert, good z.2 z.1 := by decide +kernel
@@ -124,6 +126,8 @@ def exchangeNumber (r : Nat) := (Rule.ofNat r).exch.number
 theorem numbered :
     allRules.filter (fun r => exchangeNumber r == r) = [3164,931] ∧
     (allRules ++ allRules.map exchangeNumber).eraseDups.length = 256 := by decide +kernel
+
+end
 
 theorem sample {s : Tile} {r : Nat} (g : good s r) (row : Row) (t : Nat) (x : Int) :
     iter (Rule.ofNat r).ca.step (8*t) (layout s row) (2*x) 0 = !(steps (4*t) row x) := by

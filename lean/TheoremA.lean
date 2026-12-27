@@ -2,6 +2,7 @@
 Theorem A: ten rules with two states and four neighbours are intrinsically universal (Definition 1).
 Each rule simulates the street automaton U (Universal/Tiles), U simulates the street automaton with crossings (Universal/Crossing), and that one simulates every cellular automaton of the plane (Universal/Macro, Plane, Radius).
 -/
+import Universal.Catalogue
 import Universal.Crossing
 import Universal.Rules
 import Universal.Tiles.T3312
@@ -15,8 +16,6 @@ import Universal.Tiles.T3800
 import Universal.Tiles.T3824
 import Universal.Tiles.T3832
 namespace CA
-
-def rulesA : List Nat := [3312, 3320, 3728, 3736, 3760, 3768, 3792, 3800, 3824, 3832]
 
 /-- **Theorem A**, for the ten rules and their exchanges of live and dead. -/
 theorem theorem_A : ∀ r ∈ rulesA, IntrinsicallyUniversal (Rule.ofNat r).ca ∧ IntrinsicallyUniversal (Rule.ofNat r).exch.ca := by

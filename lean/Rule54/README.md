@@ -4,7 +4,7 @@ This directory contains the Lean proofs for Section 10 of [*Enumerating Universa
 
 [Complete.lean](Complete.lean) proves that a finite-state binary Turing machine halts exactly when three specified cells are simultaneously dead somewhere on a fixed spacetime grid in elementary Rule 54. The same grid and pattern work for every machine and input. We transfer this test to **94 distinct planar exchange classes**. The last twelve use two columns per bit and two ticks per generation.
 
-Together with the 35 classes of [Theorem A](../TheoremA.lean) and [Theorem D](../TheoremD.lean), the lower bound for weak computational universality under Definition 2 is **129 of 2,080 exchange classes**. Counting live/dead exchanges gives **256 of 4,096 numbered rules**, one sixteenth of the catalogue. Rules 931 and 3164 are their own exchanges. [Pairs.lean](Pairs.lean) checks both counts. The [checker](check.py) builds the Lean proofs for Theorems E and F separately from the main Lake project.
+Together with the 35 classes of [Theorem A](../TheoremA.lean) and [Theorem D](../TheoremD.lean), the lower bound for weak computational universality under Definition 2 is **129 of 2,080 exchange classes**. Counting live/dead exchanges gives **256 of 4,096 numbered rules**, one sixteenth of the catalogue. Rules 931 and 3164 are their own exchanges. [Pairs.lean](Pairs.lean) checks both counts. The [checker](check.py) brings the proofs for all three families into the same Lean environment.
 
 | Where the lower bound comes from | Added classes | Cumulative total |
 |---|---:|---:|
@@ -21,6 +21,21 @@ Together with the 35 classes of [Theorem A](../TheoremA.lean) and [Theorem D](..
 These are lower bounds. In particular the paper’s argument excluding strong universality uses rule entries that vary across the new classes. The twelve two-column classes are all outside the original 128-rule search.
 
 The default build checks the 28,314 collision fixtures with [kernel proof terms](kernel/README.md). The axiom audit covers the upstream universality theorems, the fixed-grid detector and the planar transfers. Only `propext`, `Classical.choice` and `Quot.sound` occur.
+
+## The combined lower bound
+
+The hypotheses and conclusions live in `CA.Weak`. Start with the two theorem types.
+
+```lean
+theorem lower_bound (cook : Cook) : Bound Detector.Pairs.allRules 129 256
+theorem rule54_bound : Bound extra 94 186
+```
+
+1. [Reduction.lean](Reduction.lean) defines the source problem for every finite binary Turing machine and finite tape. `Cook` asserts that a single terminating counter program constructs two nonempty periodic tails and a finite middle. The word `01101001101000` occurs somewhere in the Rule 110 orbit exactly when the source machine halts. This is the external [compiler theorem in Cook’s Section 1](https://arxiv.org/pdf/0906.3248). It is an explicit argument to the first proof. The second proof uses the concrete Rule 54 compiler directly.
+2. [Observation.lean](Observation.lean) defines a sufficient special case of Definition 2. Only the three finite words vary with the input. A finite substitution table (`Stamp`) tiles each horizontal region by columns, strips or blocks with caps. Each has a fixed vertical period or a finite band with a constant exterior on one or both sides. A `Test` gives a finite horizontal pattern and two integer grid generators. `Test.nonnegative` proves that testing natural generations covers exactly the nonnegative times of this grid.
+3. In `Universal` the encoder, table and test are fixed before quantifying over inputs. Compilation must finish on every input, and every completed output must satisfy the halting equivalence. The compilation clock never controls the detector. The only encoders allowed are a finite counter program or the verified Rule 54 construction. In particular an arbitrary function on machines cannot encode an answer to the halting problem.
+4. [CookTransfer.lean](CookTransfer.lean) obtains the word test for Theorems A and D. [QueueTransfer.lean](QueueTransfer.lean) reconstructs the precise Rule 54 row from the finite words, then transfers its detector to the nine strips, 73 one-column rules and twelve paired rules. `Universal.exchange` complements the finite table and the test for every family.
+5. [CatalogueSize.lean](CatalogueSize.lean) counts 2,080 classes in the 4,096 rules. [LowerBound.lean](LowerBound.lean) proves distinctness and universality for each numbered rule, checking that the exchange numbers decode to the actual complemented rules. [UniversalCount.lean](UniversalCount.lean) imports Theorem D and discharges the circuit and clock requirements with `table_D` and `tableD_delay`.
 
 ## Main theorems
 
@@ -95,11 +110,11 @@ python3 lean/Rule54/check.py --jobs 2
 
 To run offline, pass a local copy of that tarball or the upstream `lean/` directory as the positional argument. The checker verifies the digest of the 104 selected source, build, script and witness files before running any upstream code. It builds 92 upstream modules from source in a temporary directory, generates and checks 56 batches of proofs, checks the upstream theorem declarations and compiles our detector and embeddings. The witness database supplies hints for proof construction. The checker does not regenerate it.
 
-The [main Lake project](../lakefile.toml) uses [Lean 4.37.1](../lean-toolchain). The checker first verifies [Strip54.lean](Strip54.lean) in that environment. For the combined result it uses the upstream project’s Lean 4.23.0. It copies [Rules.lean](../Universal/Rules.lean) and [Bend.lean](../Universal/Bend.lean) unchanged and uses the beginning of [Basic.lean](../Universal/Basic.lean) through the definition of intrinsic universality. This omits an unrelated composition proof using a division lemma unavailable in 4.23. The definitions of an automaton, a configuration, iteration and the planar rules are the same in both builds.
+The [main Lake project](../lakefile.toml) uses [Lean 4.37.1](../lean-toolchain). The checker first verifies [Strip54.lean](Strip54.lean) in that environment. It then rebuilds Theorems A and D from source in a temporary Lake project under Lean 4.23.0. It adds an import of [Legacy.lean](Legacy.lean) to the copies of Street and Blocks for three renamed library lemmas. No declaration is cut from a source file. For the combined result it uses the upstream project’s Lean 4.23.0. Both builds compile [Basic.lean](../Universal/Basic.lean), [Catalogue.lean](../Universal/Catalogue.lean), [Rules.lean](../Universal/Rules.lean) and [Bend.lean](../Universal/Bend.lean) unchanged. This keeps the planar dynamics and the two lists of earlier representatives identical. Both use the [composition proofs](../Universal/Composition.lean). The extra build takes time comparable to a fresh check of the main certificates, even if the newer toolchain has cached them.
 
 ### Repository footprint
 
-The 25 local Lean files comprise the 17 modules in the [proof map](#proof-map) and eight in [`kernel/`](kernel/README.md). No upstream source, witness file or generated proof batch needs to be committed here. The pinned input includes two witness files in the upstream `lean/BulkData/` directory totalling 36,773,144 bytes. The generated jump proof modules occupy about 1.2 GiB during the run. The temporary directory is discarded at the end.
+The 33 local Lean files comprise 17 detector and counting modules in the [proof map](#proof-map), seven modules for the [combined lower bound](#the-combined-lower-bound), the compatibility lemmas and eight files in [`kernel/`](kernel/README.md). No upstream source, witness file or generated proof batch needs to be committed here. The pinned input includes two witness files in the upstream `lean/BulkData/` directory totalling 36,773,144 bytes. The generated jump proof modules occupy about 1.2 GiB during the run. The temporary directory is discarded at the end.
 
 ### Trust boundary
 

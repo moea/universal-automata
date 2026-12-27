@@ -5,7 +5,7 @@ In one step it reads the h of the tile before it in the row and the v of the til
 The directions repeat every two tiles, so as a cellular automaton a cell is a square of 2 x 2 tiles.
 Plan: each of our rules simulates U = Street Planar.out, which has two kinds (small patterns, one for each kind); U simulates a street automaton with crossings; that one simulates everything.
 -/
-import Universal.Basic
+import Universal.Composition
 namespace CA
 
 structure Tile (K : Type) where

@@ -1,4 +1,6 @@
 import Universal.Basic
+import Universal.Catalogue
+import Universal.Composition
 import Universal.Rules
 import Universal.Bend
 import Universal.Signals

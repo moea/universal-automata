@@ -24,7 +24,7 @@ def capture(text, pattern):
 
 
 def check_rules(letter, rules):
-    source = (LEAN / f"Theorem{letter}.lean").read_text()
+    source = (LEAN / "Universal" / "Catalogue.lean").read_text()
     expected = json.loads(capture(source, rf"^def rules{letter} : List Nat := (\[.*\])$"))
     require(sorted(rules) == sorted(expected), f"Rule list mismatch for Theorem {letter}")
 

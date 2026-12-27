@@ -19,7 +19,7 @@ Section 10 gives the Rule 54 column codes directly. See [the proof notes](../lea
 
 ## Checking the patterns
 
-Run `python3 data/check_patterns.py` from the repository root. The [checker](check_patterns.py) uses only the Python standard library and reads the Lean sources directly. It checks the rule lists in [Theorem A](../lean/TheoremA.lean) and [Theorem D](../lean/TheoremD.lean). For the [ten tile simulators](../lean/Universal/Tiles/) it checks the side, time, both resting pictures and both output masks in every orientation. For the [25 Rule 110 simulators](../lean/Universal/D/) it checks the dimensions, steps, shift, repeating block and both caps after the coordinate conversion below.
+Run `python3 data/check_patterns.py` from the repository root. The [checker](check_patterns.py) uses only the Python standard library and reads the Lean sources directly. It checks the [shared lists](../lean/Universal/Catalogue.lean) used by Theorems A and D and the Rule 54 count. For the [ten tile simulators](../lean/Universal/Tiles/) it checks the side, time, both resting pictures and both output masks in every orientation. For the [25 Rule 110 simulators](../lean/Universal/D/) it checks the dimensions, steps, shift, repeating block and both caps after the coordinate conversion below.
 
 Lean numbers the least significant bit zero. In a block of width `W` the cell at row `y`, column `x` has index `(y+1)*(W+2)+x+1`, leaving a one-cell border. The checker reports the first differing coordinate in the Lean layout. The Lean proofs separately check the dynamics and seam histories.
 
@@ -39,6 +39,16 @@ The JSON block starts 5 rows below the cut used in Lean and the paper, or 10 row
 For example, in rule 3744 the paper reads cell 0 at `(x, y) = (8, 791)` at step 199 and `(-172, -1)` at step 1,501. In the JSON layout these positions are `(8, 786)` and `(-172, -6)`.
 
 To recover the Lean blocks instead, move the last 5 rows of `block` (10 for 3208) to the top of the repeating block. Prepend a copy of those rows to `foot` as well. With this cut, use the paper's coordinates directly.
+
+### Seam histories for rule 452
+
+The JSON specifies a start. A Lean certificate also records what crosses each block boundary over time. Here is how to reconstruct those data for [rule 452](../lean/Universal/D/R452.lean) from the pictures. Use the Lean cut described above. Each block is 190 cells wide and 874 high.
+
+1. Arrange copies above the caps and run rule 452. Record the middle block for each of the eight choices of input bits at block offsets 0, 1 and 2. For trial runs, repeat each triple horizontally and extend the blocks upwards far enough to cover the light cone of the observations. The local checks below establish independence from the rest of the row.
+2. At each tick record both columns straddling the left edge of the block (`V`) and of the cap (`C`). At local row `y`, pack those two bits at indices `192*(y+1)` and `192*(y+1)+1`, left first. Record the last row of the block and first row of the cap as `D`, at indices `x+1` and `192+x+1` for each column `x`. Leave unused bits zero. In [Blocks.lean](../lean/Universal/Blocks.lean), `Shape.seamsOk` compares this packing with both sides of each edge.
+3. Keep one copy of each distinct history. A constant value is `Film.still`. Split at each change using `Film.cut t before after`, whose second branch starts at tick `t`. For 452 the cap always gives `c0`. The lower seam is `d0` or `d1` according to bit 0. The left seam is `v0` if bit 0 is zero, otherwise `v1` or `v2` according to bit 1. These are the three decision trees in `tower`.
+4. Record the upper seam starting at tick 1,474, the start of the next generation. Match this history to a lower seam of the next block to obtain its symbol `N`. Here the shift is −1, so evaluate Rule 110 on bits 2, 1 and 0 in that order. The result selects `d0` or `d1`. If two signals representing one give different histories, assign distinct nonzero symbols and repeat the comparison for the new inputs until the set closes. For example, [rule 3208](../lean/Universal/D/R3208.lean) uses 1 in the first row and 2 and 3 for the two later forms of one.
+5. Check each block and cap with [Climb.lean](../lean/Universal/Climb.lean). The right seam is the next block’s left seam. The top seam uses the next generation’s lower history at time `max(0,t−1474)`. At tick 199 the lower seam must show the input in column 9. By tick 1,481 all seams must have settled, and two more steps must restore the whole picture. A mismatch rejects the proposed histories even if a particular trial run looked correct.
 
 ## Other patterns
 

@@ -1,3 +1,4 @@
+import Universal.Catalogue
 import Universal.Bend
 
 /- Rule 54 in a fixed strip of three or four rows on an otherwise dead plane.
@@ -62,13 +63,9 @@ theorem readout (n : Nat) (hn : n ∈ rules) (a : Int → Bool) (t : Nat) (x : I
   rw [all_steps n hn]
   simp [encode, col]
 
-/-- Number each exchange class by its smaller member. The lists here are
-the rules of Theorem A and Theorem D in the manuscript. -/
-def previous : List Nat :=
-  [3312, 3320, 3728, 3736, 3760, 3768, 3792, 3800, 3824, 3832] ++
-  [452, 1476, 1736, 1808, 1816, 1872, 1880, 1988, 3200, 3208, 3216, 3232, 3240,
-   3248, 3264, 3272, 3280, 3296, 3304, 3712, 3720, 3744, 3776, 3784, 3808]
+def previous : List Nat := rulesA ++ rulesD
 
+/-- Number each exchange class by its smaller member. -/
 def representative (r : Nat) := min r (Rule.ofNat r).exch.number
 
 theorem exchanges : rules.map (fun n => (Rule.ofNat n).exch.number) =
