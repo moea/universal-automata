@@ -24,6 +24,11 @@
 \newtheorem{definition}{Definition}
 
 \newcommand{\code}[1]{\texttt{#1}}
+% Link to the proofs and data used for this version of the paper.
+\newcommand{\repourl}{https://github.com/moea/universal-automata}
+\newcommand{\reporev}{cfac23ba895df0e34ba8994e0677659510c32589}
+\newcommand{\repofile}[2]{\href{\repourl/blob/\reporev/#1}{#2}}
+\newcommand{\repopath}[1]{\repofile{#1}{\nolinkurl{#1}}}
 \newcommand{\runin}[1]{\par\addvspace{.45\baselineskip}\noindent\textbf{#1}\hspace{.45em}}
 
 % subsection headings on a line of their own
@@ -53,14 +58,15 @@
 \author{Moe Aboulkheir}
 \email{moe.aboulkheir@gmail.com}
 \date{Draft, 27 December 2026}
-\thanks{\copyright\ 2026 Moe Aboulkheir. This paper is licensed under \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}; the proofs and data that come with it are in the public domain (\href{https://creativecommons.org/publicdomain/zero/1.0/}{CC0 1.0}).}
+\thanks{Lean proofs and data (\href{https://creativecommons.org/publicdomain/zero/1.0/}{CC0 1.0}) at \href{\repourl}{\nolinkurl{github.com/moea/universal-automata}}, revision \href{\repourl/tree/\reporev}{\code{cfac23b}}.}
+\thanks{\copyright\ 2026 Moe Aboulkheir. This paper is licensed under \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.}
 
 \begin{abstract}
-Each cell of a square grid is dead or live and has four neighbours. Count its four nearest live neighbours. With three or four it becomes live. With two it becomes dead. With fewer it stays as it is. We prove that this rule can simulate every cellular automaton of the plane. It simplifies Banks' universal rule of 1970 by dispensing with the distinction between two neighbours at right angles and two opposite one another.
+Each cell of a square grid is dead or live. Count how many of its four nearest neighbours are live. With three or four it becomes live. With two it becomes dead. With fewer it stays as it is. We prove that this rule can simulate every cellular automaton of the plane. It simplifies Banks' universal rule of 1970 by dispensing with the distinction between two neighbours at right angles and two opposite one another.
 
-Exchanging live and dead groups the 4,096 two-state isotropic rules on this neighbourhood into 2,080 classes. We prove that at least \textbf{129} classes are computationally universal. We prove intrinsic universality for ten, including Banks' rule and the counting rule above. Twenty-five further rules run Rule~110 by a common circuit whose wires are used once. Four of these cannot be intrinsically universal. The question is open for the other 21. None of these first 35 classes is strongly universal. Ninety-four more run Rule~54. One of these needs only the total in the five cells, centre included. The next state is live for totals 1, 2 and 3.
+Exchanging live and dead groups the 4,096 two-state isotropic rules on this neighbourhood into 2,080 classes. We prove weak computational universality for at least \textbf{129} classes. We prove intrinsic universality for ten, including Banks' rule and the counting rule above. Twenty-five further rules run Rule~110 by a common circuit whose wires are used once. Four of these cannot be intrinsically universal. The question is open for the other 21. None of these first 35 classes is strongly universal. Ninety-four more run Rule~54. One of these needs only the total in the five cells, centre included. The next state is live for totals 1, 2 and 3.
 
-For Rule~54 we show how to detect halting by three dead cells on a fixed grid of places and times. The original simulation uses an observer that computes when to look. Lean~4 checks the intrinsic simulations, the Rule~110 circuits, the Rule~54 halting test and its transfer to the plane. The deduction of universality from Rule~110 uses Cook's theorem. Counting exchanges, our lower bound is 256 of 4,096 rules, one sixteenth.
+For Rule~54 we show how to detect halting by three dead cells on a fixed grid of places and times. The original simulation uses an observer that computes when to look. Lean~4 proves the lower bound for 129 classes assuming only Cook's theorem for Rule~110. The bound for the 94 Rule~54 classes is unconditional. Counting exchanges, our lower bound is 256 of 4,096 rules, one sixteenth.
 \end{abstract}
 
 \maketitle
@@ -87,6 +93,8 @@ Banks fixes one of the twelve entries in the rule table (Section~\ref{sec:2.2}) 
 \item In ninety-four more rules, we write a bit as a column, or two columns, and update it in place. This gives a different one-dimensional automaton, Rule~54 (Section~\ref{sec:54}).
 \end{enumerate}
 The third construction has a particularly simple example. Count the live cells in the cross of five, \emph{including the centre}. Make the centre live exactly for counts 1, 2 or 3. If every column is constant, three cells of the cross carry the middle bit $m$ and the other two carry its left and right neighbours $l,r$. The total $3m+l+r$ lies between 1 and 3 exactly when $m\oplus(l\lor r)=1$. This is Rule~54. It gives computational universality for this rule, number~990. We do not know whether rule~990 is intrinsically universal.
+
+\runin{Three cells detect a halt.}Running Rule~54 leaves a question. When should we look at the row, and where? The observer in~\cite{rule54} works out the next observation time as the computation proceeds. We give a single test for all machines and inputs. Look every fourth step. Two dead cells at a prescribed separation identify a moving signal and a third identifies the station it is approaching. Theorem~\ref{thm:E} proves that this test succeeds on the specified grid exactly when the machine halts.
 
 \runin{Approach to the stronger result.}Banks' own argument, and the usual ones after it, build circuits of wires and gates and then explain how circuits can be laid out so that all signals arrive in time. Such layouts are awkward to check by machine. We put an automaton in between, called \textbf{$U$}, and do the layout only once, in $U$, with explicit lengths. Its cells are tiles on a grid of one-way streets, and in every step each tile takes two bits in and sends two bits on.
 
@@ -158,10 +166,10 @@ In words: each cell of $f$ becomes a square block, $G$ steps of $F$ do one step 
 \begin{definition}[computational universality]\label{def:2}
 $F$ is \emph{computationally universal}, or \emph{Turing universal}, if it runs some universal Turing machine as follows.
 \begin{enumerate}
-\item \emph{Start.} A program maps each input to a finite description of the initial configuration of $F$. It specifies finitely many rectangles, possibly unbounded, each filled periodically, and finitely many exceptional cells.
+\item \emph{Start.} A program maps each input to a finite description of the initial configuration of $F$. It partitions the plane into finitely many axis-aligned rectangles, possibly unbounded. On each rectangle it gives a finite tile to repeat periodically. It may override the result at finitely many cells.
 \item \emph{Halting.} Fix a finite pattern $h$ and a regular grid of places and times, both independent of the input. The machine halts exactly if $h$ appears at a grid point. The cells of $h$ need not be adjacent. The grid consists of the points $u+\sum_{j=1}^m k_jv_j$ with nonnegative time, for fixed $u,v_j\in\mathbb Z^3$ and arbitrary integers $k_j$.
 \end{enumerate}
-This is \emph{weak} universality. It is \emph{strong} if the starting configuration is always a finite pattern on one uniform background.
+Thus the criterion is a computable reduction of halting to occurrence of a fixed pattern on a fixed grid. This is \emph{weak} universality. For \emph{strong} universality we keep the same observation rule and require each start to be a finite pattern on one uniform background.
 \end{definition}
 
 Even a static plane would qualify if an observer could simulate the machine and point to a dead cell until it halts, then to a live one. A fixed grid makes the static case decidable. Section~\ref{sec:54} gives a fixed grid for Rule~54 and proves the halting equivalence in Lean. Richard~\cite[p.~3 of the preprint]{richard} uses ultimately periodic rows and the occurrence of a fixed word anywhere in the orbit. He requires a log-space encoder. Here computability suffices. The grid lets us specify where a simulated cell starts and when a generation is complete. For example, a word inside a working circuit between two readings does not count. For other conventions see~\cite{durandroka}.
@@ -214,11 +222,11 @@ Starting from the \emph{core rule}~3728, we may choose B2o, B4 and S0 independen
 \]
 Switching off S2o in the two members with $b=c=1$ gives two more rules, $3312+8a$.
 
-\needspace{19\baselineskip}
+\needspace{16\baselineskip}
 \begin{lettered}{A}[proved in Lean]\label{thm:A}
 The following ten rules, and their exchanges, are intrinsically universal.
 
-\begin{center}\normalfont
+\begin{center}\normalfont\small
 \begin{tabular}{@{}llcccclcr@{}}
 \toprule
 rule & name & B2o & B4 & S0 & S2o & signal & wire & exchange \\\midrule
@@ -270,7 +278,7 @@ The following twenty-five rules, and their exchanges, can run Rule~110 forever, 
 \begin{quote}\normalfont 452, 1476, 1736, 1808, 1816, 1872, 1880, 1988, 3200, 3208, 3216, 3232, 3240, 3248, 3264, 3272, 3280, 3296, 3304, 3712, 3720, 3744, 3776, 3784, 3808\end{quote}
 \end{lettered}
 
-\begin{corollary}\label{cor:D}
+\begin{corollary}[proved in Lean assuming Cook's theorem]\label{cor:D}
 These rules are computationally universal, in the weak sense of Definition~\ref{def:2}. This follows from Theorem~\ref{thm:D} and Cook's theorem (Section~\ref{sec:9}).
 \end{corollary}
 
@@ -282,6 +290,7 @@ Section~\ref{sec:9} gives the rule names and block sizes. For the nine outer-tot
 
 Write $R$ for the elementary automaton with local rule $m\oplus(l\lor r)$. We use the simulation of binary Turing machines by $R$ in~\cite{rule54}. Its observer computes when to look. To meet Definition~\ref{def:2} we need a signal recognisable without that computation.
 
+\needspace{9\baselineskip}
 \begin{lettered}{E}[fixed-grid halting, proved in Lean]\label{thm:E}
 For a binary Turing machine and a finite input let $a$ be the starting row of~\cite{rule54}. The machine halts if and only if, for some $j\in\mathbb Z$ and $t\in\mathbb N$ including zero, the three cells
 \[
@@ -290,7 +299,7 @@ For a binary Turing machine and a finite input let $a$ be the starting row of~\c
 are all dead in $R^{4t}(a)$. Here $x_j=4P(-D-jC)+3$, with the same constants $P,C,D$ for every machine and input, defined in Section~\ref{sec:detector}.
 \end{lettered}
 
-\begin{lettered}{F}[planar Rule~54 simulations]\label{thm:F}
+\begin{lettered}{F}[planar Rule~54 simulations, proved in Lean]\label{thm:F}
 The following 94 rules, and their exchanges, are computationally universal in the weak sense of Definition~\ref{def:2}. Sixty-four have numbers
 \begin{equation}\label{eq:family54}
  522+4a+16b+32c+64d+128e+256f,\qquad a,b,c,d,e,f\in\{0,1\}.
@@ -306,7 +315,7 @@ Theorem~\ref{thm:F} concerns the encoding of a \emph{row}. The input may be repe
 \begin{tabular}{@{}lrrl@{}}
 \toprule
 Construction & Classes & Numbered rules & Evidence \\\midrule
-Reusable circuits & 10 & 20 & Theorems~\ref{thm:A} and~\ref{thm:C} \\
+Reusable circuits & 10 & 20 & Theorem~\ref{thm:A} and Cook~\cite{cook04,cook09} \\
 Rule~110 & 25 & 50 & Theorem~\ref{thm:D} and Cook~\cite{cook04,cook09} \\
 Rule~54 & 94 & 186 & Theorems~\ref{thm:E} and~\ref{thm:F} \\\midrule
 \textbf{Computationally universal} & \textbf{129} & \textbf{256} & \\
@@ -314,7 +323,11 @@ Rule~54 & 94 & 186 & Theorems~\ref{thm:E} and~\ref{thm:F} \\\midrule
 \end{tabular}
 \end{center}
 
-The three lists are disjoint even up to exchange. Only 931 and 3164 are their own exchanges, so the 129 classes give $2\cdot129-2=256$ numbered rules. Lean checks both counts. Thus at least one sixteenth of all the numbered rules are computationally universal. The fraction up to exchange is $129/2080$.
+Lean proves the lower bound of 129 classes assuming only Cook's theorem for Rule~110. The 94 classes obtained from Rule~54 are unconditional. The three lists are disjoint even up to exchange. Only 931 and 3164 are their own exchanges, so the 129 classes give $2\cdot129-2=256$ numbered rules, one sixteenth of the catalogue.
+
+Why does Cook appear twice? For the ten intrinsically universal rules, choose a target that runs Rule~110 independently on every row. The two blocks encoding 0 and 1 differ at some pixel. Reading this pixel in fourteen consecutive blocks tests Cook's word. For the next twenty-five rules, formula~\eqref{eq:read} supplies the fourteen pixels directly. This proves the count without invoking the general implication in Section~\ref{sec:2.5}.
+
+Boyer and Theyssier~\cite{boyer} study how the proportion of universal rules changes in symmetric families in one dimension as the alphabet or neighbourhood grows. Here the dimension, alphabet and neighbourhood are all fixed.
 
 \section{The two signals}\label{sec:4}
 
@@ -377,11 +390,11 @@ $U$ is intrinsically universal.
 
 \section{\texorpdfstring{$U$}{U} is intrinsically universal}\label{sec:6}
 
-We give two proofs of Theorem~\ref{thm:C}. The proof below uses a common clock. We describe how to build and schedule a circuit for any local rule. Given an injective encoding, a valid start and such a schedule for every configuration, Lean proves that the circuit works with the costs of Lemma~\ref{lem:4}. In \code{Clock/Bound.lean} these data form a \code{Compiled} witness. Its parameter $h$ counts the layers apart from the registers, so $H=h+1$ in Lemma~\ref{lem:4}.
+We give two proofs of Theorem~\ref{thm:C}. The proof below uses a common clock. We describe how to build and schedule a circuit for any local rule. Given an injective encoding, a valid start and such a schedule for every configuration, Lean proves that the circuit works with the costs of Lemma~\ref{lem:4}. In \repofile{lean/Universal/Clock/Bound.lean}{\code{Clock/Bound.lean}} these data form a \code{Compiled} witness. Its parameter $h$ counts the layers apart from the registers, so $H=h+1$ in Lemma~\ref{lem:4}.
 
-The complete Lean proof uses a smaller circuit. For the von Neumann neighbourhood the first wave combines the state of each cell with those of its west and north neighbours. A returning wave adds the east and south neighbours and writes the new state. A separate reduction handles larger neighbourhoods. Both proofs build on squares of $13\times13$ tiles of $U$. Lean checks eleven operations on these squares. The clock uses four of them. The two kinds of tile in $U$ are the same throughout.
+The complete Lean proof uses a smaller circuit (Section~\ref{sec:waves}). For the von Neumann neighbourhood the first wave combines the state of each cell with those of its west and north neighbours. A returning wave adds the east and south neighbours and writes the new state. A separate reduction handles larger neighbourhoods. Both proofs build on squares of $13\times13$ tiles of $U$. Lean checks eleven operations on these squares. The clock uses four of them. The two kinds of tile in $U$ are the same throughout.
 
-Repeat a circuit for the local rule in every square of the plane. A wire from a neighbouring square must deliver its bit at the same instant as a wire from the gate next door. We shall give \emph{every wire the same travel time}.
+Repeat a circuit for the local rule in every square of the plane. A wire from a neighbouring square must deliver its bit at the same instant as a wire from the gate next door. The clock gives \emph{every wire the same travel time}.
 
 \subsection{Four operations}\label{sec:6.1}
 \begin{lemma}\label{lem:2}
@@ -465,7 +478,7 @@ Start at $A$, going four steps south first if sending south. Alternate horizonta
 \]
 Then go east to $B_x$ (to $B_x-4$ if entering from the west), south to $B_y$, and east the remaining four steps if any.
 
-In either axis the five long runs go $+,-,+,-,+$, as required by the street parities. Before the small offsets their lengths lie between $15P$ and $75P$, and each endpoint changes by at most $P$. The two backwards runs total $(1-d/2)M$ before offsets. The offsets subtract 10 horizontally and add 10 vertically. Since the gate coordinates sum to $M$ in each square's frame, the length is
+In either axis the five long runs go $+,-,+,-,+$, as required by the street parities. Keeping only the multiples of $P$ in the layout gives lengths from $15P$ to $75P$. The gate and wire indices and the residues move each endpoint by at most $P$. For example, leaving gate $j$ eastwards with $d_x=-1$ gives a first run of length $15P+64(e-j)+8$. The two backwards runs total $(1-d/2)M$ before offsets. The offsets subtract 10 horizontally and add 10 vertically. Since the gate coordinates sum to $M$ in each square's frame, the length is
 \[
  M(d_x+d_y)+2M(2-d_x/2-d_y/2)=4M.
 \]
@@ -501,9 +514,60 @@ Indeed, pairing consecutive bits reduces $k$ inputs to $\lceil k/2^j\rceil$ afte
 
 \runin{Smaller simulations.}For two states and the von Neumann neighbourhood, $H=17$. The first four stages use $12,10,150,192$ gates and the two output trees together at most $\sum_{j=1}^5(32/2^j+1)=36$. Including the registers and extra wires gives $n=560$ as a uniform bound.
 
-The second proof gives the smaller bounds used in Section~\ref{sec:7}. Each state has its own position in the square. The first wave travels east and south. Of the $q^3$ rows in the first table, only the one for the actual triple of states sends a pulse back. On its way north and west this pulse and the two remaining inputs select one of $q^5$ rows in the second table. That row leads to the position of the new state. All pulses reverse direction on the same diagonal, so the travel time is independent of the chosen rows.
+\subsection{Two waves and two tables}\label{sec:waves}
 
-For $q$ states this construction uses $L=4+16q+4q^3+4q^5$ tiles on a side and $2L$ ticks before conversion to $U$. For $q=2$ the two constructions give the following bounds in $U$.
+Here is the construction used by \repofile{lean/Universal/Crossing.lean}{\code{planar\_universal}}. Start with a target on the five-cell cross. Count distance in squares of $13\times13$ tiles of $U$ and time in ticks of 21 steps. For $q\ge1$ states put
+\[
+ L=4+16q+4q^3+4q^5,\qquad h=L/2,\qquad \sigma=h+4q+1.
+\]
+Give each target cell a square of side $L$, with $x$ increasing eastwards and $y$ southwards from its top left corner. To store state $z\in\{0,\ldots,q-1\}$ set both outgoing bits at
+\[
+ (4q-1-2z,\ h+2+2z)
+\]
+and no others. All state positions lie on $x+y=\sigma$.
+
+\runin{Which row fires?}Write $o,w,e,n,s$ for the states here and to the west, east, north and south. Table A has $q^3$ eastbound rows. Each takes a copy of one west input and tests it against one local and one north input with two \textbf{and} gates. Only row $r=o+qw+q^2n$ sends a pulse north. Table B has $q^5$ westbound rows. Each takes a south input and tests it against an east input and a column from A. The surviving row, $r+q^3e+q^4s$, sends its pulse up the column for the new state $f(o,w,e,n,s)$.
+
+\begin{center}
+\begin{tikzpicture}[x=2.3cm,y=.65cm,font=\small,>=stealth]
+  \foreach \t/\lab in {0/0,1/h,2/2h,3/3h,4/4h}
+    {\draw[black!17] (\t,-2.4) -- (\t,3.25);
+     \node[below] at (\t,-2.4) {$\lab$};}
+  \foreach \u/\lab in {-2/{\sigma-L},0/\sigma,1/{\sigma+h},3/{\sigma+3h}}
+    {\draw[black!17] (0,\u) -- (4,\u);
+     \node[left] at (0,\u) {$\lab$};}
+  \node[above left] at (0,3.3) {$x+y$};
+  \draw[->] (0,-2.4) -- (4.35,-2.4) node[right] {$t$};
+  \draw[very thick,blue!55!black,->] (0,-2) -- (3,1);
+  \draw[very thick,blue!55!black] (0,0) -- (1,-1);
+  \draw[very thick,blue!55!black,->] (0,2) -- (1,3);
+  \draw[very thick,red!65!black,->] (1,3) -- (4,0);
+  \fill (3,1) circle (2pt);
+  \node[above right] at (0,0) {own};
+  \node[below right] at (0,2) {east, south};
+  \node[below right] at (.94,-1.22) {west, north};
+  \node[below right] at (1.78,-.38) {A tests $w,o,n$};
+  \node[above right] at (3,1.1) {A turns};
+  \node[below] at (3.45,-.13) {B tests $s,e,r$};
+  \node[right] at (4,0) {new state};
+\end{tikzpicture}
+
+{\small Timing in the receiving square. Paths with equal $x+y$ at the same tick coincide in the drawing even on different streets.}
+\end{center}
+
+\runin{Why the pulses meet.}East and south steps preserve $t-x-y$. The west and north inputs start one square away, at $x+y=\sigma-L$ in our coordinates. The local pulse goes north for $h$ ticks before turning east. Since $2h=L$, all three reach A with $t=x+y+L-\sigma$. Row $r$ turns at
+\[
+ x=10q+2q^3+1-2r,\qquad y=h+2q+2q^5+2+2r.
+\]
+Increasing $r$ moves the turn two units west and two south. Thus $x+y=\sigma+h$ and the turn always comes at $t=3h$.
+
+North and west steps preserve $t+x+y$. At the turn this sum is $2L+\sigma$. The east and south inputs start at $x+y=\sigma+L$ in our coordinates and reverse after $h$ ticks on the same diagonal in their own squares. They therefore have the same sum. All inputs to each test in B arrive together. The output reaches the state diagonal at $t=2L$, whichever row won.
+
+Unused copies stop at the ends of their wires. \repofile{lean/Universal/Macro.lean}{\code{Macro.lean}} checks the two outgoing bits at each intersection for each tick. \repofile{lean/Universal/Plane.lean}{\code{Plane.lean}} matches the edges of neighbouring squares and checks the entire final picture. Both bits at the new state position are set and every other bit is zero. The next round can start immediately.
+
+\runin{Any finite neighbourhood.}Suppose all offsets have Manhattan distance at most $k+1$, with $k\ge1$. In a first step each cell stores the five states on its cross. In a second step it can read a state at distance $k+1$ from the stored tuple one step nearer, at distance $k$. It applies the original rule and returns to the original alphabet. This simulates one step by two of radius $k$ with alphabet $S\sqcup S^5$. Iterating gives radius one (\repofile{lean/Universal/Radius.lean}{\code{Radius.lean}}). Every finite neighbourhood has such a bound.
+
+\runin{Back to cells of $U$.}For a binary target on the cross the tables have 8 and 32 rows and $L=196$. Each cell of $U$ groups $2\times2$ tiles. The side is therefore $13L/2=1{,}274$ cells and the time is $21(2L)=8{,}232$ steps.
 \begin{center}
 \begin{tabular}{@{}lrr@{}}
 \toprule
@@ -613,14 +677,14 @@ a_k(i)=v\oplus F^{Gk+d}(C)\bigl(W(sk-i)+p,\ H-1-Hk\bigr).
 \end{equation}
 We read after $d$ steps and every $G$ steps thereafter. Here $\oplus$ is exclusive or. In 22 rules $v=1$, so a dead cell means 1. For the exchanged rules complement $C$ and replace $v$ by $1-v$.
 
-In rule~3744, for example, we read cell~0 at $(8,791)$ at step~199 and $(-172,-1)$ at step~1,501.
+In rule~3744, for example, we read cell~0 at $(8,791)$ at step~199 and $(-172,-1)$ at step~1,501. In the distributed patterns these rows are 786 and $-6$. The \repofile{data/README.md}{coordinate guide} explains the change of origin.
 
 \begin{figure}[p]
 \centering
 \rotatebox{90}{\begin{minipage}{.98\textheight}
 \centering
 \includegraphics[width=\textwidth]{figures/fig-rule110.pdf}
-\caption{The circuit of one block and its realisation in rule~3744 at the same scale. Both are turned so that the calculation runs from left to right. Wires crossing the top and bottom edges connect neighbouring blocks. Zigzags delay signals.}\label{fig:14}
+\caption{The circuit of one block and its realisation in rule~3744 at the same scale. Both are turned so that the calculation runs from left to right. Wires crossing the top and bottom edges connect neighbouring blocks. At the leftmost veto, $m$ blocks $r$, giving the orange wire $P=r\land\neg m$. Zigzags delay signals.}\label{fig:14}
 \end{minipage}}
 \end{figure}
 
@@ -646,7 +710,8 @@ Thus $Y=T\land\neg R(j+1)=r\land m\land\neg\ell$. The final merge $X\lor Y$ is s
 
 In fifteen rules the result leaves directly above block $j$, one column left of $j+1$ ($s=-1$). In the other ten a final wire takes it back to column $j+1$ ($s=0$). This single use of each block suffices for Theorem~\ref{thm:D}.
 
-\runin{The rules.}The table gives $W\times H$ and the parameters of~\eqref{eq:read}. The initial delay $d$ is 199 except in rule~3272, where it is 14.
+\begin{figure}[tbp]
+\noindent\textbf{The rules.} The table gives $W\times H$ and the parameters of~\eqref{eq:read}. The initial delay $d$ is 199 except in rule~3272, where it is 14.
 
 \begin{center}\normalfont\small
 \begin{tabular}{@{}rlrr@{${}\times{}$}lrrrr@{}}
@@ -681,6 +746,8 @@ rule & name & exchange & \multicolumn{2}{c}{block} & $G$ & $s$ & $p$ & $v$ \\\mi
 \end{tabular}
 \end{center}
 
+\end{figure}
+
 \needspace{9\baselineskip}
 \runin{From finite checks to all generations.}Only three or four neighbouring inputs determine what happens along a block's seams. A 0 is the absence of a signal. A 1 has one form in the first row and up to two thereafter, differing in timing or in the trace left behind. This gives 8 to 97 cases per rule, plus 8 or 16 for the caps. Rule~3272 needs the most, $2^4+3^4=97$ block cases and $2^4=16$ cap cases.
 
@@ -699,7 +766,7 @@ Here is how the finite checks maintain it.
 This gives a consistent picture at every time. As in Lemma~\ref{lem:5}, every cell obeys the rule, so these pictures give the true evolution of the plane. Induction on $k$ identifies the symbols in row $k$ with generation $k$ of Rule~110, with the stated drift. Reading at local time $d$ gives~\eqref{eq:read}.
 
 \begin{proof}[Proof of the corollary to Theorem~\ref{thm:D}]
-Cook gives a procedure that turns a Turing machine and its tape into a starting row for Rule~110. The row is periodic far out on both sides, and the word 01101001101000 appears in some later generation exactly if the machine halts~\cite[Section~1]{cook09}.
+Cook gives a procedure that turns a Turing machine and its tape into a starting row for Rule~110. The row is periodic far out on both sides, and the word 01101001101000 appears in some generation exactly if the machine halts~\cite[Section~1]{cook09}.
 
 \emph{Start.} With the layout above, this row becomes a starting configuration put together from finitely many periodic pieces, and a program can work it out: a half-plane of blocks, a row of end caps, which is periodic far out on both sides, and a uniform half-plane.
 
@@ -726,7 +793,7 @@ If $z=0$, taking $n=1$ gives both $\varphi_0\le\varphi_1$ and $\varphi_1\le\varp
 
 \section{Rule~54 in ninety-four further rules}\label{sec:54}
 
-We can dispense with wires altogether if a horizontal row updates as Rule~54. We first show how to arrange this. The harder question is how to recognise a halt in that row. We return to it in Section~\ref{sec:detector}.
+Rowland~\cite{rowland} found 65 elementary automata in one planar rule. We ask the complementary question. How many planar rules can run Rule~54? We can dispense with wires altogether if a horizontal row updates as Rule~54. We first show how to arrange this. The harder question is how to recognise a halt in that row. We return to it in Section~\ref{sec:detector}.
 
 \subsection{Copying the row}
 
@@ -821,12 +888,14 @@ After $4t$ generations every alternating code is back in its even phase. For $g=
 
 \subsection{Recognising a halt in Rule~54}\label{sec:detector}
 
+Mart\'{\i}nez, Adamatzky and McIntosh~\cite{martinez} describe how to recognise moving patterns in Rule~54 and analyse their collisions. Here we need to know what a pattern means at every possible time in a computation.
+
 The construction in~\cite{rule54} converts a Turing machine computation into operations on a queue of bits. Each operation reads and removes the first bit, appends a prescribed word if the bit was one, and advances a cyclic program by one phase. A row of Rule~54 stores the queue between two banks of stationary patterns called stations. Moving patterns travel between them. The time taken by an operation depends on the queue. The observer in~\cite{rule54} tracks the computation from one completed operation to the next.
 
 Our test instead catches a moving pattern \emph{between} stations. Two cells tell us that the longest of a family of trains is passing. A third tells us which station it is approaching. The main difficulty is to exclude every accidental occurrence of these three dead cells at the sampled places and times.
 
 \begin{proof}[Proof of Theorem~\ref{thm:E}]
-We give the argument using the compiler, the station layout and the collision identities of~\cite{rule54}. The full case checks are in the Lean files listed in \nolinkurl{lean/Rule54/README.md}.
+We give the argument using the compiler, the station layout and the collision identities of~\cite{rule54}. The \repofile{lean/Rule54/Geometry.md}{table of excluded flights} gives the bounds by case. The \repofile{lean/Rule54/README.md}{proof map} lists the Lean files.
 
 \runin{Which read signals a halt?}The construction encodes the machine and its input on the tape of a fixed 15-state interpreter. This interpreter has just one undefined instruction, in state~9 scanning a one. The interpreter is simulated by a tag system which deletes two letters at a time and appends a word determined by the first. Its head symbol for state~9 has code~98. A sweep in this state produces the symbol even on a zero, so its mere presence does not suffice. On a zero the final deletion discards the symbol as the second of a pair. On a one it survives to be selected at the start of the next sweep. An extra deletion needed for certain left moves selects a shift symbol.
 
@@ -855,11 +924,36 @@ $kP+P/2+9{,}996$ & fours & Find its end \\
 \bottomrule
 \end{tabular}
 \end{center}
-All three bits must be zero. The units bit is the last of four cells and the fours bit the second. Their elementary coordinates are therefore $4kP+3$, $4(kP+P/2)+1$ and $4(kP+P/2+9{,}996)+1$, as claimed.
+Test for zero in the last cell of the first digit and the second cell of each of the other two. This gives $4kP+3$, $4(kP+P/2)+1$ and $4(kP+P/2+9{,}996)+1$.
 
-\runin{Excluding collisions.}The itinerary in~\cite{rule54} alternates between free flights and collisions. At collision entry every departure from the background lies within 40,010 digits of a slot origin. A collision lasts at most 131,072 ticks. Since $40{,}010+131{,}072<P/2$, the midpoint stays $\mathtt d$, whose fours bit is one. This also covers the initial receiver collision.
+\needspace{38\baselineskip}
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,>=stealth]
+ \draw[black!55] (0,0) -- (12.5,0);
+ \draw[fill=blue!7] (.2,-.32) rectangle (1.9,.32);
+ \node at (1.05,0) {$110\textcolor{red!75!black}{\underline{\mathbf{0}}}$};
+ \node[above] at (1.05,.36) {left front};
+ \node[below] at (1.05,-.36) {$LP$};
+ \draw[fill=blue!7] (4,-.32) rectangle (8.7,.32);
+ \node at (4.65,0) {$0\textcolor{red!75!black}{\underline{\mathbf{0}}}01$};
+ \node at (8.05,0) {$0\textcolor{red!75!black}{\underline{\mathbf{0}}}01$};
+ \node at (6.35,0) {$\cdots B_{1250}\cdots$};
+ \draw[thick,->] (8.65,.55) -- (4.05,.55) node[midway,above] {9,997 digits moving west};
+ \node[below] at (4.65,-.36) {$M=LP+P/2$};
+ \node[below] at (8.05,-.36) {$M+9{,}996$};
+ \draw[fill=black!8] (11,-.32) rectangle (11.8,.32);
+ \node[above,align=center] at (11.4,.35) {last surviving\\record passed};
+ \node[below] at (11.4,-.36) {slot $s\ge L+1$};
+\end{tikzpicture}
 
-\runin{Excluding other flights.}During a free flight one word translates one digit per tick over a stationary grid. The stationary material lies within 4,096 digits of slot origins, far from both train probes. The clearances at departure and arrival and the empty slots in between allow the isolated translation throughout the flight. Indeed, while the two patterns are separated, each neighbourhood sees at most one of them against the background.
+{\small The three underlined bits signal a halt. Distances are schematic.}
+\end{center}
+
+\runin{No false positives.}Each read takes a positive, finite number of ticks and leaves a queue ready for the next read. Thus the trigger and the first $t+1$ reads cover tick $t$ by flights and collisions (\repofile{lean/Rule54/Orbit.lean}{\code{Geometry.cover}}).
+
+At collision entry every departure from the background lies within 40,010 digits of a slot origin. A collision lasts at most 131,072 ticks. Since $40{,}010+131{,}072<P/2$, the midpoint stays $\mathtt d$, whose fours bit is one. This also covers the initial receiver collision.
+
+\runin{Excluding other flights.}In flight one word moves one digit per tick. Stationary material stays within 4,096 digits of slot origins, far from both probes. Clearances at both ends and empty intervening slots ensure that each neighbourhood sees at most one pattern against the background.
 
 Eastbound words, including the initial trigger, use only $\mathtt d,\mathtt c,5,4$, all with fours bit one. Westbound commands, unnormalised reads and uniform returns have length at most 5,001. Short candidate replies have length at most 9,852. The remaining words are trains $B_n$ of length $8n-3$, where the amplitude $n$ counts the repeated units and never exceeds 1,250. Only $B_{1250}$ is long enough to cover both probes. It consists of 1,250 copies of $11\mathtt d11$ separated by $\mathtt{ddd}$. Its length is exactly 9,997 and both end digits are $1=0001$. Thus a simultaneous hit forces the start of this train to be exactly at the midpoint.
 
@@ -867,14 +961,12 @@ Eastbound words, including the initial trigger, use only $\mathtt d,\mathtt c,5,
 
 Write $H$ for the front slot of the right bank. During this flight the train starts between $LP$ inclusive and $HP$ exclusive. Hence $L\leq k<H$. The first station at $L$ subtracts three and begins with $\mathtt c=1100$. At every strictly intervening slot the first digit is $\mathtt f=1111$ for an undisplaced record or $\mathtt d$ for a displaced record or an empty slot. The units bit therefore singles out $k=L$. This proves that a hit implies a one read at phase 98.
 
-\runin{Every such read is seen.}The queue invariant guarantees at least three ones before each read. After reading a one there is thus a westernmost surviving record, at a slot at least $L+1$. On leaving it the train starts at or to the right of $(L+1)P-200{,}000$. On entering the first subtraction it starts at $LP+14$. Moving one digit per tick it must pass $LP+P/2$ while the header at $LP$ is still $\mathtt c$. All three tests then succeed.
-
-Finally, each read finishes in a positive, finite number of ticks and leaves a queue on which the next read is possible. The initial trigger and the first $t+1$ reads cover tick $t$. This justifies the division into flights and collisions for an arbitrary observation time, without requiring the observer to reconstruct a single read.
+\runin{No missed halts.}The queue contains at least three ones before each read. After a one read, the westernmost surviving record lies at slot $s\ge L+1$. From there the train starts at or beyond $(L+1)P-200{,}000$ and reaches $LP+14$ at the first subtraction. Moving one digit per tick it must pass $LP+P/2$ while the header is still $\mathtt c$. All three tests succeed on this crossing, supplied by \repofile{lean/Rule54/Orbit.lean}{\code{Geometry.lastFlight}}.
 \end{proof}
 
 \section{What has been verified, and how}\label{sec:10}
 
-Lean~4~\cite{lean4} proves Theorems~\ref{thm:A} to~\ref{thm:E}, Proposition~\ref{prop:2} and the simulations, periodic starts and halting tests for the 94 representatives in Theorem~\ref{thm:F}. Its kernel checks the arguments and finite computations using only Lean's three standard axioms. Lean uses its own copies of the patterns. The repository's \code{README.md} lists the statements, files and build commands. For the patterns as text and their coordinates see \code{data/README.md}.
+Lean~4~\cite{lean4} proves Theorems~\ref{thm:A} to~\ref{thm:F} and Proposition~\ref{prop:2}. In addition it proves the lower bounds of Section~\ref{sec:3.3} with Cook's theorem as the only hypothesis for the combined count. The repository's \repopath{README.md} lists the statements and build commands. For the patterns and their coordinates see \repopath{data/README.md}.
 
 \begin{center}\small\renewcommand{\arraystretch}{1.13}
 \begin{tabular}{@{}l>{\raggedright\arraybackslash}p{.42\textwidth}>{\raggedright\arraybackslash}p{.42\textwidth}@{}}
@@ -883,33 +975,45 @@ Section & Checked by Lean & Written arguments and observations \\\midrule
 \ref{sec:6} & Theorem~\ref{thm:C} by the two-wave construction. Clock simulation and exact costs for a scheduled circuit. & How to build and schedule a circuit for any local rule. \\
 \ref{sec:7} & Tile simulations of $U$ and hence intrinsic universality (Theorem~\ref{thm:A}). & How the gates work and what the extra rule entries do. \\
 \ref{sec:8} & Straightness and independence, including the counts of 512 and 128 rules before exchange. & How the two conditions restrict wires in still patterns. \\
-\ref{sec:9} & Formula~\eqref{eq:read} for every starting row and generation, with the listed parameters (Theorem~\ref{thm:D}). The blinking cell in rule~3272. & The circuit in Figure~\ref{fig:14}, the number of splits, the use of each wire once and the deduction of weak universality from Cook's theorem. \\
-\ref{sec:54} & Theorem~\ref{thm:E}, the planar codes and their halting tests, the counts of rules and the comparisons of 3312, 3824 and 990. & Applying Definition~\ref{def:2} and exchanging live and dead for all families in Theorem~\ref{thm:F}. \\
+\ref{sec:9} & Formula~\eqref{eq:read} with the listed parameters, the blinking cell in rule~3272 and the reduction from Cook's word. & The circuit in Figure~\ref{fig:14}, its split count and the single use of each wire. \\
+\ref{sec:54} & The fixed detector, the finite starts, all planar transfers including exchanges and both counts. & How to recognise the three probes in a picture of a flight. \\
 \bottomrule
 \end{tabular}
 \end{center}
 
-We also give written proofs of Proposition~\ref{prop:1}, the count of 2,080 rules up to exchange and the remark in Section~\ref{sec:2.5}. Cook's theorem and the experimental results reported in Section~\ref{sec:12} are outside the Lean proofs.
+The box argument about strong universality in Section~\ref{sec:2.5} and Proposition~\ref{prop:1} are written proofs. The experimental results in Sections~\ref{sec:10} and~\ref{sec:12} are outside the Lean proofs.
+
+\runin{One statement for the three constructions.}In \repopath{lean/Rule54/UniversalCount.lean}, the theorem \code{CA.Weak.lower\_bound} has type
+\[
+  \code{Cook}\ \longrightarrow\ \code{Bound}\ \code{Detector.Pairs.allRules}\ 129\ 256.
+\]
+The conclusion gives a halting reduction for each of the 256 rule numbers. Lean counts the 2,080 classes by retaining the smaller number in each pair, including ties, and checks that our 129 representatives belong to distinct classes. The separate theorem \code{rule54\_bound} in \repofile{lean/Rule54/LowerBound.lean}{\code{LowerBound.lean}} gives 94 classes and 186 rule numbers with no hypothesis.
+
+\runin{What Cook supplies.}Given any binary Turing machine and finite input, a program returns three finite words and terminates. The outer words are nonempty. Repeat them on either side of the middle word. The machine halts if and only if 01101001101000 occurs somewhere in the Rule~110 orbit of that row~\cite[Section~1]{cook09}. The hypothesis \code{Cook} in \repofile{lean/Rule54/Reduction.lean}{\code{Reduction.lean}} asserts the existence of such a compiler, expressed as a finite list of counter instructions with read access to the input. Cook's proof is outside Lean.
+
+\runin{What Lean supplies.}The witness for Definition~\ref{def:2} uses either this program or the explicit Rule~54 compiler. In \repofile{lean/Rule54/Observation.lean}{\code{Observation.lean}} a fixed table replaces each bit by a strip, a periodic column block or a block with a cap. Applying the table to each of the three words gives finitely many periodically filled rectangles. A fixed finite list of offsets and colours specifies the test. Its grid has origin $(x,y,d)$ and generators $(a,0,0)$ and $(b,c,G)$. The condition $0\le d<G$ makes nonnegative time equivalent to a nonnegative coefficient of the second generator. The compiler's running time plays no part in the test.
+
+The proofs in \repofile{lean/Rule54/CookTransfer.lean}{\code{CookTransfer.lean}} and \repofile{lean/Rule54/QueueTransfer.lean}{\code{QueueTransfer.lean}} identify these starts and observations with the simulations. The latter reconstructs the original Rule~54 row from one period of each tail and the finite middle. Exchanging the colours of both the table and the test preserves the equivalence. The formalisation uses only this special case of Definition~\ref{def:2}.
 
 \needspace{11\baselineskip}
-\runin{How to check the proofs.}Run the following commands from the repository root.
+\runin{How to check the proofs.}Run these commands from the \href{\repourl/tree/\reporev}{repository root}.
 \begin{center}\small
 \begin{tabular}{@{}ll@{}}
 \toprule
 Command & What it checks \\\midrule
-\code{(cd lean \&\& lake build Universal TheoremA TheoremD)} & Theorems~\ref{thm:A}--\ref{thm:D} \\
-\code{python3 lean/Rule54/check.py} & Theorems~\ref{thm:E} and~\ref{thm:F} as above \\
-\code{python3 data/check\_patterns.py} & JSON patterns against Lean \\
+\repofile{lean/lakefile.toml}{\code{(cd lean \&\& lake build Universal TheoremA TheoremD)}} & Theorems~\ref{thm:A}--\ref{thm:D} \\
+\repofile{lean/Rule54/check.py}{\code{python3 lean/Rule54/check.py}} & Theorems~\ref{thm:E} and~\ref{thm:F} and both bounds \\
+\repofile{data/check_patterns.py}{\code{python3 data/check\_patterns.py}} & JSON patterns against Lean \\
 \bottomrule
 \end{tabular}
 \end{center}
 The main project uses Lean~4.37.1. The default target \code{Universal} covers the general theory, including Theorems~\ref{thm:B} and~\ref{thm:C}. The two further targets check the individual rule certificates. Theorem~\ref{thm:D} uses two chains of imports to limit the number of large computations in memory at once.
 
-\runin{What has to be trusted.}Lean itself, and that the formal statements say what this paper says. For Theorem~\ref{thm:A} begin with \code{Runs} in \code{Basic.lean}. It specifies the block side and travel time. \code{Sim} allows any such costs, and \code{Simulates} applies this definition to the global maps of two automata. For Theorem~\ref{thm:D} compare \code{RunsRule110With} with formula~\eqref{eq:read}. The two column pictures are fixed before the starting row, generation and cell are chosen. The lemma \code{Tower.Valid.assembly} identifies the packed blocks with the global evolution. The theorem \code{plane\_blinks} in \code{Blink.lean} uses this identity for rule~3272. As a test, we gave Lean the tiles with a wrong rule, and with two kinds exchanged. It rejected them.
+\runin{What has to be trusted.}Lean itself, and that the formal statements say what this paper says. For Theorem~\ref{thm:A} begin with \code{Runs} in \repofile{lean/Universal/Basic.lean}{\code{Basic.lean}}. It specifies the block side and travel time. \code{Sim} allows any such costs, and \code{Simulates} applies this definition to the global maps of two automata. For Theorem~\ref{thm:D} compare \repofile{lean/Universal/Rule110.lean}{\code{RunsRule110With}} with formula~\eqref{eq:read}. The two column pictures are fixed before the starting row, generation and cell are chosen. The lemma \repofile{lean/Universal/Climb.lean}{\code{Tower.Valid.assembly}} identifies the packed blocks with the global evolution. The theorem \code{plane\_blinks} in \repofile{lean/Universal/Blink.lean}{\code{Blink.lean}} uses this identity for rule~3272. As a test, we gave Lean the tiles with a wrong rule, and with two kinds exchanged. It rejected them.
 
-\runin{Checking Rule~54.}For Section~\ref{sec:54} we use Lean~4.23.0 to build the sources of~\cite{rule54} at a fixed revision, with the same definitions of planar rules and iteration as in the main development. The statement to compare with Theorem~\ref{thm:E} is \code{Detector.rule54\_fixed\_grid} in \code{Complete.lean}.
+\runin{Checking Rule~54.}The combined check uses Lean~4.23.0 to rebuild Theorems~\ref{thm:A} and~\ref{thm:D} and the sources of~\cite{rule54} at a fixed revision. All three proofs therefore meet in one kernel. Three lemmas in \repofile{lean/Rule54/Legacy.lean}{\code{Legacy.lean}} supply names used by the newer library. The statement to compare with Theorem~\ref{thm:E} is \code{Detector.rule54\_fixed\_grid} in \repofile{lean/Rule54/Complete.lean}{\code{Complete.lean}}.
 
-The pinned version of~\cite{rule54} uses \code{native\_decide} for two collision checks. We supply proofs of both to the Lean kernel. The witness files tell us how to split a long evolution into shorter ones on overlapping intervals. The leaves compute the local rule. At each join a proved lemma combines five smaller evolutions. To compare the boundary words we pack their digits into base-16 integers and prove that equality of the integers at a given length implies equality of the words. Finally we check that the lists of cases in 56 batches concatenate to exactly the prescribed list of 28,314 cases. The resulting halting theorems depend only on \code{propext}, \code{Classical.choice} and \code{Quot.sound}. Vukovic~\cite{rule54} also reports a separate kernel verification.
+The pinned version of~\cite{rule54} uses \code{native\_decide} for two collision checks. We give \repofile{lean/Rule54/kernel/README.md}{kernel proofs} of both. The witness files tell us how to split a long evolution into shorter ones on overlapping intervals. The leaves compute the local rule. At each join a proved lemma combines five smaller evolutions. To compare the boundary words we pack their digits into base-16 integers and prove that equality of the integers at a given length implies equality of the words. Finally we check that the lists of cases in 56 batches concatenate to exactly the prescribed list of 28,314 cases. The resulting halting theorems depend only on \code{propext}, \code{Classical.choice} and \code{Quot.sound}. Vukovic~\cite{rule54} also reports a separate kernel verification.
 
 \runin{How this paper was made.}The proofs, the Lean files and the text were written with the help of Claude and Codex. The tiles of Section~\ref{sec:7}, the squares of Lemma~\ref{lem:2} and the parts of Section~\ref{sec:9} were found by computer search, mostly with a SAT solver~\cite{cadical,pysat}. For the gate of rule~3728 the solver alone was not enough. A random search first found two signals that destroy each other inside a turn, and the solver then found the part that brings the second signal in. For rules~3312 and 3320 the step that mattered was to allow wires four cells wide.
 
@@ -927,13 +1031,13 @@ Complete Rule~110 circuit & 25 & From the 43 with single-use parts (Theorem~\ref
 \end{tabular}
 \end{center}
 
-We counted a rule among the 613 once we found a travelling signal on a wire of width at most four whose pattern repeats along its length after at most four cells. To count it among the 45 we also needed turns, a splitter and a gate for the signal. These two counts describe the outcome of the search. The proofs of the simulations are independent of them.
+We counted a rule among the 613 once we found a travelling signal on a wire of width at most four whose pattern repeats along its length after at most four cells. To count it among the 45 we also needed turns, a splitter and a gate for the signal. The counts 613 and 45 are historical observations. Either search may have missed working parts. The simulation proofs use only the successful constructions.
 
 Later searches found reusable tiles for three of the remaining 18 rules (3312, 3792 and 3728). Question~3 in Section~\ref{sec:12} concerns the other fifteen. We also found reusable tiles for 3760, 3768, 3800, 3736 and 3320, where the first search had found a signal but missed at least one part.
 
 \runin{Searching for Rule~54.}Here we tried all 2,080 classes, including the blinking rules. Five of the latter work, namely 157, 189, 221, 253 and 931. We searched for periodic columns by building a graph. For pairs of columns, one row specifies four bits, two for each possible source bit. A vertex stores four successive rows. Appending a fifth lets us check the middle row after two steps on all eight input triples. If it passes, draw an edge to the last four rows. A cycle containing a row that distinguishes the two inputs gives a code of whatever height the cycle requires. This search gave the twelve paired rules in Table~\ref{tab:codes54}.
 
-We also tried using another elementary automaton between Rule~54 and the plane. We encoded the two bits by distinct words of length $w$, allowing a common shift after $t$ steps. Changing one bit in a row of zeros changes three after one step of Rule~54, so propagation speed bounds the shift in magnitude by $t-w$. We tried all 256 automata and all such shifts for $w\leq10$ and $w\leq t\leq4w$, for $11\leq w\leq14$ and $w\leq t\leq2w$, and for $15\leq w\leq18$ and $t=w$. Only Rule~54 and its exchange Rule~147 worked. The search bounds and programs are in \nolinkurl{lean/Rule54/BlockSearch.md}. Lean checks the successful planar codes. The negative search results are experimental.
+We also tried using another elementary automaton between Rule~54 and the plane. We encoded the two bits by distinct words of length $w$, allowing a common shift after $t$ steps. The special case $t=w$ with no shift is the supercell emulation studied by Hudcov\'a and Mikolov~\cite{hudcova}. Changing one bit in a row of zeros changes three after one step of Rule~54, so propagation speed bounds the shift in magnitude by $t-w$. We tried all 256 automata and all such shifts for $w\leq10$ and $w\leq t\leq4w$, for $11\leq w\leq14$ and $w\leq t\leq2w$, and for $15\leq w\leq18$ and $t=w$. Only Rule~54 and its exchange Rule~147 worked. For the search bounds and links to the programs see \repopath{lean/Rule54/BlockSearch.md}. Lean checks the successful planar codes. The negative search results are experimental.
 
 \section{Related work and novelty}\label{sec:11}
 
@@ -945,7 +1049,7 @@ The ``other'' automaton in Section~\ref{sec:1} may be 3824 on a different backgr
 
 \runin{Reusable gates.}Goles, Montealegre, Perrot and Theyssier~\cite[Proposition~11]{signed} characterise a form of intrinsic universality in two dimensions by reusable square blocks that implement \textsc{and} and \textsc{or}. They synchronise signals by lengthening short wires and use timing to build a crossing~\cite[Lemma~8 and Theorem~4]{signed}. Their simulation allows several blocks for one state, so a block may retain traces of earlier rounds. They leave open whether this freedom is necessary.
 
-Definition~\ref{def:1} requires a single block per state. We lay out circuits once in $U$, with a common delay on its one-way streets (Lemma~\ref{lem:3}). For each rule Lean checks that the tile patterns are distinct within each orientation and that all 128 runs end with exactly the prescribed patterns (Lemma~\ref{lem:5}). Thus the block at the end of a round depends only on the new state.
+Definition~\ref{def:1} requires a single block per state. We give two ways to synchronise the circuits in $U$. One gives every wire a common delay (Lemma~\ref{lem:3}). The other times two waves by their directions of travel (Section~\ref{sec:waves}). For each rule Lean checks that the tile patterns are distinct within each orientation and that all 128 runs end with exactly the prescribed patterns (Lemma~\ref{lem:5}). Thus the block at the end of a round depends only on the new state.
 
 We use $U$ because Section~\ref{sec:6} gives a full construction for every automaton. For Conway's Game of Life, Durand and Róka~\cite{durandroka} leave parts of the construction in outline. Our block for Life is also much larger than a tile of $U$ (Section~\ref{sec:12}, question~4).
 
@@ -959,11 +1063,13 @@ Becker et al.~\cite{freezing} show that a freezing automaton can simulate all fr
 
 \runin{Earlier Rule~110 machines.}Cook proved computational universality for Rule~110~\cite{cook04}. Ollinger~\cite{ollinger08} asked whether it is intrinsically universal. On ConwayLife.com, Peter Naszvadi reported Rule~110 in 3824 (256 steps per generation)~\cite{naszvadi17}, in 81 and its exchange~\cite{naszvadi21}, and in 3312 (a block 512 cells wide, using Layz Boi's components for B34/S0134V~\cite{layz3312})~\cite{naszvadi25}. The earlier claim for 3312 thus concerns computational universality. Rule~81 lies outside our list. Layz Boi also posted finite circuits with single-use wires for the eight-cell neighbourhood~\cite{layzboi}. We have not checked these forum patterns.
 
+\runin{Planar emulations.}Rowland~\cite[pp.~175--181]{rowland} uses cylinders and strips to emulate 65 elementary automata in the two-dimensional totalistic rule with code~52. Rule~54 is absent from his list. We fix Rule~54 and vary the planar rule. For 64 of our 94 classes the only initial patterns needed are constant columns. This family includes rule~990, whose totalistic code is $2^1+2^2+2^3=14$.
+
 \runin{Rule~54.}The simulation of Turing machines, its compiler and its collision data are due to Andrej Vukovic~\cite{rule54}. The observer there computes the time of the next queue checkpoint from the current one. Our contribution is to recognise a halt on the same orbit by a fixed pattern on an input-independent grid, as required by Definition~\ref{def:2}, and to carry the test over to 94 planar rules. For constant columns the transfer follows directly from the truth table of Rule~54.
 
-\runin{Machine-checked simulations.}Spivack's Lean development~\cite{spivack} formalises parts of Cook's construction. Its simulation result assumes a compilation witness and axioms about the Rule~110 dynamics. We use Cook's theorem directly in the written proof of the corollary to Theorem~\ref{thm:D}.
+\runin{Machine-checked simulations.}Spivack's Lean development~\cite{spivack} formalises parts of Cook's construction. At revision \code{cbbc170} its readout theorem assumes a compilation witness and five axioms about the Rule~110 dynamics. Our hypothesis states Cook's compiler theorem directly. We use no results from that library.
 
-In Coq, Duprat~\cite{duprat} verified Mazoyer's firing squad construction and Jabbar~\cite{jabbar} showed how to build a cellular automaton for each Turing machine. In HOL4, Myreen and Carneiro~\cite{golingol} proved that Life simulates itself from every starting configuration, using $3{,}150\times3{,}150$ cells per block. Theorem~\ref{thm:A} fixes the simulating rule and ranges over all two-dimensional cellular automata. We know of no earlier machine-checked proof of intrinsic universality.
+In Coq, Duprat~\cite{duprat} verified Mazoyer's firing squad construction and Jabbar~\cite{jabbar} showed how to build a cellular automaton for each Turing machine. In HOL4, Myreen and Carneiro~\cite{golingol} proved that Life simulates itself from every starting configuration, using $3{,}150\times3{,}150$ cells per block. Theorem~\ref{thm:A} fixes the simulating rule and ranges over all two-dimensional cellular automata. We know of no earlier machine-checked proof of intrinsic universality for a cellular automaton.
 
 \runin{Other comparisons.}On the von Neumann neighbourhood, prediction for majority (3888) is P-complete~\cite{majority}, although the rule fails even the wider test for intrinsic universality~\cite[Theorem~14]{signed}. Gajardo and Goles~\cite{gajardo} exclude crossings of avalanches on a quiet sandpile with this neighbourhood. In $U$ we compute the two outputs of a crossing with gates. On the eight-cell neighbourhood Sapin et al.~\cite{sapin} found a universal rule by evolutionary search, using moving patterns in place of wires. For surveys of universality see Ollinger~\cite{ollinger12} and Theyssier~\cite{mirage}.
 
@@ -972,9 +1078,9 @@ In Coq, Duprat~\cite{duprat} verified Mazoyer's firing squad construction and Ja
 \begin{enumerate}
 \item \textbf{Are the twelve rules of Section~\ref{sec:8} universal by other means?} Their wires cannot bend, but parts need not be still.
 \item \textbf{Which other rules of the 4,096 are intrinsically universal?} Lemma~\ref{lem:1} and Theorem~\ref{thm:B} concern two signals only. Among the rules of Theorem~\ref{thm:D}, the question is open for twenty-one. The nearest candidates are 3248, which is one of these, and 3256. They are 3312 and 3320 with S0 off, and they carry Banks' signal on wider wires (Lemma~\ref{lem:1}). Of the sixteen rules that carry it on such wires, they are the only two left: six are in Theorem~\ref{thm:A}, and in the other eight wires cannot bend (Theorem~\ref{thm:B}). In both we have found turns that can be used again and again, but so far no such splitter or gate.
-\item \textbf{How many are computationally universal?} At least 129 of the 2,080 essentially different rules. The construction reported for 81 (Section~\ref{sec:11}) would add one more. For fifteen further rules we have a working set of single-use parts in our own tests but no complete circuit; they are listed in \code{data/\allowbreak README.md}. We make no claim about how many rules are \emph{not} universal.
+\item \textbf{How many are computationally universal?} At least 129 of the 2,080 essentially different rules. The construction reported for 81 (Section~\ref{sec:11}) would add one more. For fifteen further rules listed in \repopath{data/README.md}, we have tested a working set of single-use parts but have yet to assemble a complete circuit. We make no claim about how many rules are \emph{not} universal.
 \item \textbf{How small can a block be?} The blocks of Section~\ref{sec:7} are enormous. For one particular automaton far smaller ones exist. The first block for Rule~110 in rule~3824 that we know of is Naszvadi's, from 2017~\cite{naszvadi17}. In rules~3824 and 3832 we have built and run a block for Rule~110, 471 cells long, with seven gates and three clocks from Banks' own parts, whose wires are used again in every generation (960 steps). In rules~3824, 3832, 3760 and 3768 we have built and run a block for Conway's Game of Life, $384 \times  384$ cells and 5,472 steps. These two blocks were tested in simulation and are not proved; nothing in this paper depends on them.
-\item \textbf{Can a totalistic rule be intrinsically universal?} Rule~3312 still needs to know the centre separately. Rule~990 treats all five cells alike, but our construction for it uses only the behaviour of constant columns. Can it simulate a two-dimensional automaton such as $U$?
+\item \textbf{Can any of the 64 totalistic rules on this five-cell cross be intrinsically universal?} Rule~3312 still needs to know the centre separately. Rule~990 treats all five cells alike, but our construction for it uses only the behaviour of constant columns. Can it simulate a two-dimensional automaton such as $U$?
 \end{enumerate}
 
 \begin{thebibliography}{99}
@@ -1034,6 +1140,15 @@ M.~Cook, A concrete view of Rule~110 computation. \emph{Electronic Proceedings i
 \bibitem{rule54}
 Andrej Vukovic, \emph{Weak Turing universality of elementary cellular automaton Rule 54}. Manuscript and Lean~4 formalisation, 2026. \href{https://github.com/SpectralOP/rule54/tree/2be37e794e10230edf76c3546af7b595976b7c4c}{Revision \code{2be37e7}}. See also the \href{https://github.com/SpectralOP/rule54/issues/1}{discussion of collision verification}.
 
+\bibitem{boyer}
+L.~Boyer and G.~Theyssier, On local symmetries and universality in cellular automata. In \emph{STACS 2009}, LIPIcs 3 (2009), 195--206. \href{https://doi.org/10.4230/LIPIcs.STACS.2009.1836}{doi:10.4230/LIPIcs.STACS.2009.1836}
+
+\bibitem{rowland}
+T.~Rowland, Two-dimensional totalistic code 52. \emph{Complex Systems} 17 (2007), 163--182. \href{https://doi.org/10.25088/ComplexSystems.17.2.163}{doi:10.25088/ComplexSystems.17.2.163}
+
+\bibitem{martinez}
+G.~J.~Mart\'{\i}nez, A.~Adamatzky and H.~V.~McIntosh, Complete characterization of structure of Rule~54. \emph{Complex Systems} 23 (2014), 259--293. \href{https://doi.org/10.25088/ComplexSystems.23.3.259}{doi:10.25088/ComplexSystems.23.3.259}
+
 \bibitem{lean4}
 L.~de Moura and S.~Ullrich, The Lean 4 theorem prover and programming language. In \emph{Automated Deduction (CADE-28)}, LNCS 12699, Springer, 2021, pp.~625--635. \href{https://doi.org/10.1007/978-3-030-79876-5_37}{doi:10.1007/978-3-030-79876-5\_37}
 
@@ -1042,6 +1157,9 @@ A.~Biere, T.~Faller, K.~Fazekas, M.~Fleury, N.~Froleyks and F.~Pollitt, CaDiCaL 
 
 \bibitem{pysat}
 A.~Ignatiev, A.~Morgado and J.~Marques-Silva, PySAT: a Python toolkit for prototyping with SAT oracles. In \emph{SAT 2018}, LNCS 10929, Springer, 2018, pp. 428--437. \href{https://doi.org/10.1007/978-3-319-94144-8_26}{doi:10.1007/978-3-319-94144-8\_26}
+
+\bibitem{hudcova}
+B.~Hudcov\'a and T.~Mikolov, Computational hierarchy of elementary cellular automata. In \emph{The 2021 Conference on Artificial Life}, MIT Press, 2021. \href{https://arxiv.org/abs/2108.00415}{arXiv:2108.00415}
 
 \bibitem{mirage}
 G.~Theyssier, The mirage of universality in cellular automata. In A.~Adamatzky (ed.), \emph{Automata and Complexity}, Springer, 2022, pp.~57--70. \href{https://doi.org/10.1007/978-3-030-92551-2_5}{doi:10.1007/978-3-030-92551-2\_5}, \href{https://arxiv.org/abs/2112.01090}{arXiv:2112.01090}
@@ -1074,7 +1192,7 @@ P.~Naszvadi, post on a Rule~110 unit cell in Banks' rule, in the forum thread ``
 P.~Naszvadi, post on B03/S0V, in the same thread as \cite{naszvadi17}, 11 April 2021. \url{https://conwaylife.com/forums/viewtopic.php?p=128058#p128058} (accessed 25 December 2026)
 
 \bibitem{layz3312}
-Layz Boi, wire components for B34/S0134V, in the same thread as \cite{naszvadi17}, 11 February 2025. \url{https://conwaylife.com/forums/viewtopic.php?t=2597&start=125}
+Layz Boi, wire components for B34/S0134V, in the same thread as \cite{naszvadi17}, 11 February 2025, 11:32 pm. \url{https://conwaylife.com/forums/viewtopic.php?t=2597&start=125}
 
 \bibitem{naszvadi25}
 P.~Naszvadi, post on a Rule~110 unit cell in B34/S0134V, in the same thread as \cite{naszvadi17}, 27 December 2025. \url{https://conwaylife.com/forums/viewtopic.php?t=2597&start=125#p223249} (accessed 25 December 2026)
@@ -1086,7 +1204,7 @@ D.~Griffeath and C.~Moore, Life without Death is P-complete. \emph{Complex Syste
 Layz Boi, post on single-use fuse circuits in outer-totalistic rules, in the same thread as \cite{naszvadi17}, 17 May 2024. \url{https://conwaylife.com/forums/viewtopic.php?p=185191#p185191} (archived copy read 26 December 2026)
 
 \bibitem{spivack}
-N.~Spivack, \emph{rule110-lean}. Lean~4 library and status of the formalisation of Cook's construction. \url{https://github.com/novaspivack/rule110-lean} (accessed 27 December 2026)
+N.~Spivack, \emph{rule110-lean}. Lean~4 library and status of the formalisation of Cook's construction. \href{https://github.com/novaspivack/rule110-lean/tree/cbbc170e48f254fcd822d10e759eecb4e359a943}{Revision \code{cbbc170}}.
 
 \bibitem{duprat}
 J.~Duprat, Proof of correctness of the Mazoyer's solution of the firing squad problem in Coq. Research report RR-2002-14, Laboratoire de l'informatique du parallélisme, Lyon, 2002. \url{https://hal-lara.archives-ouvertes.fr/hal-02101837}
