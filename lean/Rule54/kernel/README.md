@@ -4,7 +4,7 @@ This directory contains the collision proofs described in Section 11 of [*Lower 
 
 Run [`python3 lean/Rule54/check.py --jobs 3`](../check.py) from the repository root. The [main proof notes](../README.md#reproduce-from-the-repository-root) give the two Lean versions and the pinned source revision. All proof generation happens in a temporary directory. Lower the job count to limit memory use.
 
-The checker reports all 56 batches and the 25 declarations audited. The [earlier verification log](verification.txt) predates the 104-class bound.
+The checker reports all 56 batches and the 25 declarations audited.
 
 The result needed by the upstream proof and the fixed-grid detector is
 
