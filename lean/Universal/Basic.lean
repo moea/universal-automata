@@ -33,10 +33,18 @@ def enc {S T : Type} (W : Int) (φ : T → Int → Int → S) (c : Config T) : C
 def BlockInjective {S T : Type} (W : Int) (φ : T → Int → Int → S) : Prop :=
   ∀ s t, (∀ i j, 0 ≤ i → i < W → 0 ≤ j → j < W → φ s i j = φ t i j) → s = t
 
-/-- A simulates B: each cell of B is a W × W block of A, and G steps of A are one step of B. -/
+/-- Definition 1 for global maps, keeping the block side W and time T explicit. -/
+def Runs {A B : Type} (F : Config A → Config A) (G : Config B → Config B) (W : Int) (T : Nat) : Prop :=
+  ∃ φ : B → Int → Int → A, 0 < W ∧ 0 < T ∧ BlockInjective W φ ∧
+    ∀ c, iter F T (enc W φ c) = enc W φ (G c)
+
+/-- Simulation of global maps, hiding both costs. -/
+def Sim {S T : Type} (F : Config S → Config S) (G : Config T → Config T) : Prop :=
+  ∃ W t, Runs F G W t
+
+/-- Definition 1 specialised to the global maps of two cellular automata. -/
 def Simulates {S T : Type} (A : Automaton S) (B : Automaton T) : Prop :=
-  ∃ (W : Int) (G : Nat) (φ : T → Int → Int → S), 0 < W ∧ 0 < G ∧ BlockInjective W φ ∧
-    ∀ c : Config T, iter A.step G (enc W φ c) = enc W φ (B.step c)
+  Sim A.step B.step
 
 /-- Definition 1. State sets are Fin n, that is, all finite sets up to renaming. -/
 def IntrinsicallyUniversal {S : Type} (A : Automaton S) : Prop :=
@@ -53,15 +61,9 @@ theorem emod_ediv_block (x a b : Int) (ha : 0 < a) : x % (a * b) / a = x / a % b
     rw [Int.emod_def, ediv_block x a b ha, Int.mul_neg, ← Int.mul_assoc]; rfl
   rw [h1, Int.add_mul_ediv_left _ _ (Int.ne_of_gt ha), Int.emod_def]; rfl
 
-/-- Definition 1 for global maps, keeping the block side W and time T explicit. -/
-def Runs {A B : Type} (F : Config A → Config A) (G : Config B → Config B) (W : Int) (T : Nat) : Prop :=
-  ∃ φ : B → Int → Int → A, 0 < W ∧ 0 < T ∧ BlockInjective W φ ∧
-    ∀ c, iter F T (enc W φ c) = enc W φ (G c)
-
 theorem Runs.sim {S T : Type} {A : Automaton S} {B : Automaton T} {W G}
-    (r : Runs A.step B.step W G) : Simulates A B := by
-  obtain ⟨φ,h⟩ := r
-  exact ⟨W,G,φ,h⟩
+    (r : Runs A.step B.step W G) : Simulates A B :=
+  ⟨W, G, r⟩
 
 theorem Runs.trans {S T U : Type} {A : Config S → Config S} {B : Config T → Config T} {C : Config U → Config U}
     {W₁ W₂ G₁ G₂} (h₁ : Runs A B W₁ G₁) (h₂ : Runs B C W₂ G₂) :
@@ -97,12 +99,15 @@ theorem Runs.trans {S T U : Type} {A : Config S → Config S} {B : Config T → 
   · intro c
     rw [← henc, hsim, sim₂, henc]
 
+theorem Sim.trans {S T U : Type} {A : Config S → Config S} {B : Config T → Config T}
+    {C : Config U → Config U} (h₁ : Sim A B) (h₂ : Sim B C) : Sim A C := by
+  obtain ⟨w, t, h⟩ := h₁
+  obtain ⟨u, s, k⟩ := h₂
+  exact ⟨w * u, t * s, h.trans k⟩
+
 theorem Simulates.trans {S T U : Type} {A : Automaton S} {B : Automaton T} {C : Automaton U}
-    (h₁ : Simulates A B) (h₂ : Simulates B C) : Simulates A C := by
-  obtain ⟨w,t,h⟩ := h₁
-  obtain ⟨u,s,k⟩ := h₂
-  exact (Runs.trans (W₁ := w) (G₁ := t) (W₂ := u) (G₂ := s)
-    (A := A.step) (B := B.step) (C := C.step) h k).sim
+    (h₁ : Simulates A B) (h₂ : Simulates B C) : Simulates A C :=
+  Sim.trans h₁ h₂
 
 /-- The shortcut: to prove a rule intrinsically universal, one block for one intrinsically universal automaton is enough. -/
 theorem IntrinsicallyUniversal.of_simulates {S T : Type} {A : Automaton S} {B : Automaton T}

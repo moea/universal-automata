@@ -21,7 +21,8 @@ run_cmd do
     ``Detector.rule54_fixed_grid, ``Detector.full_geometry, ``Detector.nine_fixed_grid,
     ``Detector.nine_weak, ``Detector.exchanged, ``Detector.Periodic.additional,
     ``Detector.Pairs.additional, ``Detector.Pairs.total, ``Detector.Pairs.numbered,
-    ``Detector.Counts.catalogue, ``Detector.Counts.comparison]
+    ``Detector.Counts.catalogue, ``Detector.Counts.comparison,
+    ``CA.Strip54.geometry_counts, ``CA.Strip54.strip_conditions]
   let env ← getEnv
   for n in names do
     unless (env.checked.get.find? n).isSome do throwError "Missing declaration {n}"

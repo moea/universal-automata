@@ -5,16 +5,6 @@ Result: the street automaton with crossings is intrinsically universal.
 import Universal.Plane
 namespace CA
 
-/-- Simulates, for global maps -/
-def Sim {S T : Type} (A : Config S → Config S) (B : Config T → Config T) : Prop :=
-  ∃ (W : Int) (G : Nat) (φ : T → Int → Int → S), 0 < W ∧ 0 < G ∧ BlockInjective W φ ∧ ∀ c : Config T, iter A G (enc W φ c) = enc W φ (B c)
-
-theorem Sim.trans {S T U : Type} {A : Config S → Config S} {B : Config T → Config T} {C : Config U → Config U} (h₁ : Sim A B) (h₂ : Sim B C) : Sim A C := by
-  obtain ⟨w,t,h⟩ := h₁
-  obtain ⟨u,s,k⟩ := h₂
-  exact ⟨w*u,t*s,Runs.trans (W₁ := w) (G₁ := t) (W₂ := u) (G₂ := s)
-    (A := A) (B := B) (C := C) h k⟩
-
 /-- one cell for one cell -/
 theorem Sim.cellwise {S T : Type} {A : Config S → Config S} {B : Config T → Config T} (φ : T → S) (inj : ∀ s t, φ s = φ t → s = t) (G : Nat) (hG : 0 < G)
     (h : ∀ c : Config T, iter A G (fun x y => φ (c x y)) = fun x y => φ (B c x y)) : Sim A B := by

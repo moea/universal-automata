@@ -109,7 +109,7 @@ For comparison, `python3 lean/Rule54/check.py --native` selects the original [up
 
 | File | Role |
 |---|---|
-| [Strip54](Strip54.lean) | Exact orbit embedding at every time, readout, exchanges and count of distinct classes. |
+| [Strip54](Strip54.lean) | Exact orbit embedding at every time, readout, exchanges and count of distinct classes. The scope of Theorem B and its application to all nine finite strips. |
 | [TagDetector](TagDetector.lean) | Distinguish a selected coloured halt marker from one discarded as a second letter. |
 | [QueueDetector](QueueDetector.lean) | Cover every bit deletion, including padding and discarded frames. |
 | [Halting](Halting.lean) | Equivalence of source halting and reading a one at phase 98. |

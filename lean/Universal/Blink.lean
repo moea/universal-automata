@@ -56,4 +56,36 @@ theorem blinks_forever (j : Nat) :
   rw [show (1839 + 1 : Nat) = 1840 from rfl] at q
   exact q.trans block_blinks
 #print axioms blinks_forever
+
+/-- On the all-ones input, the packed state of the lowest block is the
+restriction of the global orbit in every column, at every time. -/
+theorem lowest_block (i : Int) (t : Nat) (x y : Nat) (hx : x < 200) (hy : y < 1120) :
+    iter (Rule.ofNat 3272).ca.step t (tower.plane (fun _ => true)) (200 * i + x) y =
+      tower.b.cell (blockAt (fun _ => 1) t) x y := by
+  have valid : tower.Valid (Rule.ofNat 3272) :=
+    ⟨by decide, Shape.box_ok _ _ (by decide) (by decide), near, caps, blocks, later_blocks⟩
+  rw [valid.assembly]
+  have ex := (Int.ediv_emod_unique (a := 200 * i + (x : Int)) (r := x) (q := i)
+    (show (0 : Int) < 200 by decide)).2 ⟨by omega, by omega, by omega⟩
+  have ey : (y : Int) / 1120 = 0 := Int.ediv_eq_zero_of_lt (by omega) (by omega)
+  have em : (y : Int) % 1120 = y := Int.emod_eq_of_lt (by omega) (by omega)
+  simp only [whole, show (tower.b.W : Int) = 200 by rfl, show (tower.b.H : Int) = 1120 by rfl,
+    ex.1, ex.2, ey, em]
+  rfl
+
+/-- In the actual plane cell (200 i + 9, 1116) changes at every step from 1839 on. -/
+theorem plane_blinks (i : Int) (j : Nat) :
+    iter (Rule.ofNat 3272).ca.step (1839 + j) (tower.plane (fun _ => true)) (200 * i + 9) 1116 ≠
+    iter (Rule.ofNat 3272).ca.step (1839 + j + 1) (tower.plane (fun _ => true)) (200 * i + 9) 1116 := by
+  have eq (t : Nat) :
+      iter (Rule.ofNat 3272).ca.step t (tower.plane (fun _ => true)) (200 * i + 9) 1116 =
+        (blockAt (fun _ => 1) t).testBit ((1116 + 1) * 202 + 9 + 1) :=
+    lowest_block i t 9 1116 (by decide) (by decide)
+  rw [eq, eq]
+  have h := congrArg (fun n : Nat => n.testBit ((1116 + 1) * 202 + 9 + 1)) (blinks_forever j)
+  simp only [Nat.testBit_xor, Nat.testBit_two_pow, decide_true, eq_self] at h
+  intro same
+  simp [same] at h
+
+#print axioms plane_blinks
 end CA.R3272

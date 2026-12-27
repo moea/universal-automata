@@ -2,6 +2,8 @@
 
 Run `python3 lean/Rule54/check.py --jobs 3` from the repository root. The [main proof notes](../README.md#reproduce-from-the-repository-root) give the two Lean versions and the pinned source revision. All proof generation happens in a temporary directory. Lower the job count to limit memory use.
 
+The [verification log](verification.txt) records all 56 batches and the 22 declarations audited.
+
 The result needed by the upstream proof and the fixed-grid detector is
 
 ```lean
@@ -23,7 +25,7 @@ The first stage certifies the computations used by the prescribed roots. There i
 
 ## Axiom audit
 
-[Audit.lean](Audit.lean) uses the same dependency collector as Lean's `#print axioms`. Its 20 roots include the collision theorem, upstream sampler and universality theorems, common periodic tails, the three-cell detector, each planar family, both counts and the rule comparisons. The audit checks that all named declarations exist, traverses their combined dependencies, and fails on any axiom outside
+[Audit.lean](Audit.lean) uses the same dependency collector as Lean's `#print axioms`. Its 22 roots include the collision theorem, upstream sampler and universality theorems, common periodic tails, the three-cell detector, each planar family, both counts, the rule comparisons and the scope of Theorem B. The audit checks that all named declarations exist, traverses their combined dependencies, and fails on any axiom outside
 
 ```text
 propext    Classical.choice    Quot.sound

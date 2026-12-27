@@ -245,13 +245,85 @@ def Tower.ev (T : Tower) (r : Rule) (c : Row) (i j : Int) (t : Nat) (x y : Int) 
   else if j = 1 then T.b.cell (T.b.state r (T.capSeams (c.shift i)) (T.capStart (c.shift i)) t) x y
   else false
 
-/-- **The checker for Theorem D.** -/
-theorem runs110_of_tower (r : Rule) (T : Tower) (r0 : r.born 0 = false) (hb : T.b.ok = true) (hn : T.near = true)
-    (h1 : (rowsOver T.first T.K).all (T.capOk r) = true) (h2 : (rowsOver T.first T.K).all (T.blockOk r) = true) (h3 : (rowsOver T.later T.K).all (T.blockOk r) = true) :
-    RunsRule110With r T.b.W T.b.H T.G T.d T.s T.px T.v := by
-  obtain ⟨pW, pH⟩ := T.b.ok_pos hb
+/-- The finite hypotheses supplied by each rule certificate. -/
+structure Tower.Valid (T : Tower) (r : Rule) : Prop where
+  quiet : r.born 0 = false
+  shape : T.b.ok = true
+  near : T.near = true
+  caps : (rowsOver T.first T.K).all (T.capOk r) = true
+  first : (rowsOver T.first T.K).all (T.blockOk r) = true
+  later : (rowsOver T.later T.K).all (T.blockOk r) = true
+
+/-- Each column repeats above the cap and is dead below it. -/
+def Tower.picture (T : Tower) (u : Bool) (x y : Int) : Bool :=
+  if y / (T.b.H : Int) ≤ 0 then T.b.cell T.rest x (y % T.b.H)
+  else if y / (T.b.H : Int) = 1 then T.b.cell (T.cap u) x (y % T.b.H)
+  else false
+
+def Tower.plane (T : Tower) (a : Int → Bool) : Config Bool :=
+  fun x y => T.picture (a (-(x / (T.b.W : Int)))) (x % T.b.W) y
+
+namespace Tower.Valid
+variable {T : Tower} {r : Rule} (v : T.Valid r)
+private theorem bottomBit (hb : T.b.ok = true) : ∀ s f x y, y < 2 → x < T.b.W → (s >>> (T.b.H * T.b.w)) &&& T.b.umask = f → cellAt T.b.w s (x + 1) (y + T.b.H) = f.testBit (y * T.b.w + (x + 1)) := by
+  intro s f x y hy hx e; rw [← e]; simp only [cellAt, Nat.testBit_and, Nat.testBit_shiftRight, T.b.ok_u hb x y hy hx, Bool.and_true]; congr 1; rw [Nat.add_mul]; omega
+
+private theorem seamMasks : ∀ q t s, T.b.seamsOk q t s = true → s &&& T.b.vmask = q.left t ∧ (s >>> T.b.W) &&& T.b.vmask = q.right t ∧ s &&& T.b.umask = q.up t ∧ (s >>> (T.b.H * T.b.w)) &&& T.b.umask = q.down t := by
+  intro q t s h
+  simp only [Shape.seamsOk, Bool.and_eq_true, beq_iff_eq] at h
+  exact ⟨h.1.1.1, h.1.1.2, h.1.2, h.2⟩
+
+private theorem natSucc : ∀ n : Nat, ((n : Int) + 1).toNat = n + 1 := fun n => by omega
+
+private theorem evBlock : ∀ c i j t x y, j ≤ 0 → T.ev r c i j t x y =
+    T.b.cell (T.b.state r (T.seams ((T.gen c (-j).toNat).shift i)) (T.start ((T.gen c (-j).toNat).shift i)) (t - T.G * (-j).toNat)) x y := by
+  intro c i j t x y h; simp only [Tower.ev, h, ite_eq_left]
+
+private theorem evCap : ∀ c i t x y, T.ev r c i 1 t x y = T.b.cell (T.b.state r (T.capSeams (c.shift i)) (T.capStart (c.shift i)) t) x y := by
+  intro c i t x y; simp [Tower.ev]
+
+private theorem evDead : ∀ c i j t x y, 2 ≤ j → T.ev r c i j t x y = false := by
+  intro c i j t x y h; simp only [Tower.ev, show ¬ j ≤ 0 by omega, show ¬ j = 1 by omega, ite_eq_right, not_false_iff]
+
+private theorem rowCases : ∀ j : Int, j ≤ 0 ∨ j = 1 ∨ 2 ≤ j := by intro j; omega
+
+include v
+
+theorem parameters : T.G ≤ T.L ∧ 0 < T.G ∧ T.px < T.b.W ∧ 0 ∈ T.first ∧ 1 ∈ T.first := by
+  have hn := v.near
+  simp only [Tower.near, Bool.and_eq_true, List.contains_iff_mem, decide_eq_true_eq] at hn
+  exact ⟨hn.1.1.1.1.2, hn.1.1.1.2, hn.1.1.2, hn.1.2, hn.2⟩
+
+/-- The seam films, next symbol and readout are correct for all local times. -/
+theorem blockSound : ∀ c, T.blockOk r c = true → (∀ t, T.b.seamsOk (T.seams c) t (T.b.state r (T.seams c) (T.start c) t) = true) ∧
+    ((r.packedStep T.b.w T.b.full (T.start c) &&& T.b.inner) ||| T.b.frame (T.seams c) 0) = T.start c ∧ T.N.at c ∈ T.later ∧ (T.N.at c != 0) = T.bitOf c ∧
+    ((T.D.at c).at T.d).testBit (T.px + 1) = (T.v ^^ (c 0 != 0)) := by
+  have hGL := v.parameters.1
+  intro c h
+  simp only [Tower.blockOk, Bool.and_eq_true, beq_iff_eq, List.contains_iff_mem] at h
+  obtain ⟨⟨⟨⟨⟨⟨⟨⟨o1, o2⟩, o3⟩, o4⟩, q1⟩, q2⟩, q3⟩, q4⟩, q5⟩ := h
+  refine ⟨fun t => T.b.settles_sound r _ _ T.L 0 ?_ q5 t (by omega), q1, q2, q3, q4⟩
+  intro k hk
+  rw [Nat.zero_add] at hk ⊢
+  exact ⟨Film.at_over _ o1 k hk, Film.at_over _ o2 k hk, Film.at_over _ o3 (k - T.G) (by omega), Film.at_over _ o4 k hk⟩
+
+omit v in
+theorem capSound : ∀ c, T.capOk r c = true → ∀ t, T.b.seamsOk (T.capSeams c) t (T.b.state r (T.capSeams c) (T.capStart c) t) = true := by
+  intro c h t
+  simp only [Tower.capOk, Bool.and_eq_true] at h
+  obtain ⟨⟨⟨o1, o2⟩, o3⟩, q5⟩ := h
+  refine T.b.settles_sound r _ _ T.L 0 ?_ q5 t (by omega)
+  intro k hk
+  rw [Nat.zero_add] at hk ⊢
+  exact ⟨Film.at_over _ o1 k hk, Film.at_over _ o2 k hk, Film.at_over _ o3 k hk, rfl⟩
+
+/-- Lift the enumerated windows to every cap and every generation. -/
+theorem checkedRows :
+    (∀ c : Row, (∀ i, c i ∈ T.first) → T.capOk r c = true) ∧
+    (∀ c : Row, (∀ i, c i ∈ T.first) → ∀ k i, T.blockOk r ((T.gen c k).shift i) = true) := by
+  have hn := v.near
   simp only [Tower.near, Bool.and_eq_true, List.all_eq_true, List.contains_iff_mem, beq_iff_eq, decide_eq_true_eq] at hn
-  obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨k0, k1⟩, k2⟩, k3⟩, nV⟩, nC⟩, nN⟩, nD⟩, hGL⟩, hG⟩, hpx⟩, f0⟩, f1⟩ := hn
+  obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨k0, k1⟩, k2⟩, k3⟩, nV⟩, nC⟩, nN⟩, nD⟩, _⟩, _⟩, _⟩, _⟩, _⟩ := hn
   -- a check done for finitely many rows holds for all
   have transfer : ∀ c c' : Row, (∀ i, i ∈ T.K → c' i = c i) → T.V.at c' = T.V.at c ∧ T.V.at (c'.shift 1) = T.V.at (c.shift 1) ∧ T.C.at c' = T.C.at c ∧
       T.C.at (c'.shift 1) = T.C.at (c.shift 1) ∧ T.N.at c' = T.N.at c ∧ T.D.at c' = T.D.at c ∧ T.D.at (T.up c') = T.D.at (T.up c) ∧ c' 0 = c 0 ∧ T.bitOf c' = T.bitOf c := by
@@ -271,28 +343,20 @@ theorem runs110_of_tower (r : Rule) (T : Tower) (r0 : r.born 0 = false) (hb : T.
   have caps : ∀ c : Row, (∀ i, c i ∈ T.first) → T.capOk r c = true := by
     intro c hc
     obtain ⟨c', m, e⟩ := rowsOver_all _ c hc T.K
-    have := List.all_eq_true.1 h1 c' m
+    have := List.all_eq_true.1 v.caps c' m
     obtain ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9⟩ := transfer c c' e
     simpa only [Tower.capOk, Tower.capStart, Tower.capSeams, a1, a2, a3, a4, a5, a6, a7, a8, a9] using this
-  -- what a passed check says
-  have use : ∀ c, T.blockOk r c = true → (∀ t, T.b.seamsOk (T.seams c) t (T.b.state r (T.seams c) (T.start c) t) = true) ∧
-      ((r.packedStep T.b.w T.b.full (T.start c) &&& T.b.inner) ||| T.b.frame (T.seams c) 0) = T.start c ∧ T.N.at c ∈ T.later ∧ (T.N.at c != 0) = T.bitOf c ∧
-      ((T.D.at c).at T.d).testBit (T.px + 1) = (T.v ^^ (c 0 != 0)) := by
-    intro c h
-    simp only [Tower.blockOk, Bool.and_eq_true, beq_iff_eq, List.contains_iff_mem] at h
-    obtain ⟨⟨⟨⟨⟨⟨⟨⟨o1, o2⟩, o3⟩, o4⟩, q1⟩, q2⟩, q3⟩, q4⟩, q5⟩ := h
-    refine ⟨fun t => T.b.settles_sound r _ _ T.L 0 ?_ q5 t (by omega), q1, q2, q3, q4⟩
-    intro k hk
-    rw [Nat.zero_add] at hk ⊢
-    exact ⟨Film.at_over _ o1 k hk, Film.at_over _ o2 k hk, Film.at_over _ o3 (k - T.G) (by omega), Film.at_over _ o4 k hk⟩
-  have useCap : ∀ c, T.capOk r c = true → ∀ t, T.b.seamsOk (T.capSeams c) t (T.b.state r (T.capSeams c) (T.capStart c) t) = true := by
-    intro c h t
-    simp only [Tower.capOk, Bool.and_eq_true] at h
-    obtain ⟨⟨⟨o1, o2⟩, o3⟩, q5⟩ := h
-    refine T.b.settles_sound r _ _ T.L 0 ?_ q5 t (by omega)
-    intro k hk
-    rw [Nat.zero_add] at hk ⊢
-    exact ⟨Film.at_over _ o1 k hk, Film.at_over _ o2 k hk, Film.at_over _ o3 k hk, rfl⟩
+  refine ⟨caps, ?_⟩
+  intro c hc k
+  induction k with
+  | zero => intro i; exact block _ v.first _ fun j => hc _
+  | succ k ih => intro i; exact block _ v.later _ fun j => (v.blockSound _ (ih (i + j))).2.2.1
+
+/-- Both blocks at every seam see the same two rows or columns at every time. -/
+theorem tiling : ∀ c : Row, (∀ i, c i ∈ T.first) → ∀ t, Tiling r T.b.W T.b.H t (T.ev r c) := by
+  have hb := v.shape
+  obtain ⟨pW, pH⟩ := T.b.ok_pos hb
+  obtain ⟨caps, genOk⟩ := v.checkedRows
   -- cells at a seam, from the seam's picture
   have cV : ∀ s f x y, x < 2 → y < T.b.H → s &&& T.b.vmask = f → cellAt T.b.w s x (y + 1) = f.testBit ((y + 1) * T.b.w + x) := by
     intro s f x y hx hy e; rw [← e]; simp only [cellAt, Nat.testBit_and, T.b.ok_v hb x y hx hy, Bool.and_true]
@@ -300,178 +364,184 @@ theorem runs110_of_tower (r : Rule) (T : Tower) (r0 : r.born 0 = false) (hb : T.
     intro s f x y hx hy e; rw [← e]; simp only [cellAt, Nat.testBit_and, Nat.testBit_shiftRight, T.b.ok_v hb x y hx hy, Bool.and_true]; congr 1; omega
   have cU : ∀ s f x y, y < 2 → x < T.b.W → s &&& T.b.umask = f → cellAt T.b.w s (x + 1) y = f.testBit (y * T.b.w + (x + 1)) := by
     intro s f x y hy hx e; rw [← e]; simp only [cellAt, Nat.testBit_and, T.b.ok_u hb x y hy hx, Bool.and_true]
-  have cU' : ∀ s f x y, y < 2 → x < T.b.W → (s >>> (T.b.H * T.b.w)) &&& T.b.umask = f → cellAt T.b.w s (x + 1) (y + T.b.H) = f.testBit (y * T.b.w + (x + 1)) := by
-    intro s f x y hy hx e; rw [← e]; simp only [cellAt, Nat.testBit_and, Nat.testBit_shiftRight, T.b.ok_u hb x y hy hx, Bool.and_true]; congr 1; rw [Nat.add_mul]; omega
-  have sk : ∀ q t s, T.b.seamsOk q t s = true → s &&& T.b.vmask = q.left t ∧ (s >>> T.b.W) &&& T.b.vmask = q.right t ∧ s &&& T.b.umask = q.up t ∧ (s >>> (T.b.H * T.b.w)) &&& T.b.umask = q.down t := by
-    intro q t s h
-    simp only [Shape.seamsOk, Bool.and_eq_true, beq_iff_eq] at h
-    exact ⟨h.1.1.1, h.1.1.2, h.1.2, h.2⟩
-  -- coordinates
-  have nat : ∀ n : Nat, ((n : Int) + 1).toNat = n + 1 := fun n => by omega
-  have natW : ((T.b.W : Int) + 1).toNat = 1 + T.b.W := by omega
-  have natW' : ((T.b.W : Int) - 1 + 1).toNat = 0 + T.b.W := by omega
-  have natH : ((T.b.H : Int) + 1).toNat = 1 + T.b.H := by omega
-  have natH' : ((T.b.H : Int) - 1 + 1).toNat = 0 + T.b.H := by omega
-  have n0 : ((0 : Int) + 1).toNat = 1 := rfl
-  have n1 : ((-1 : Int) + 1).toNat = 0 := rfl
-  -- the rows of symbols
-  have genOk : ∀ c : Row, (∀ i, c i ∈ T.first) → ∀ k i, T.blockOk r ((T.gen c k).shift i) = true := by
-    intro c hc k
-    induction k with
-    | zero => intro i; exact block _ h2 _ fun j => hc _
-    | succ k ih => intro i; exact block _ h3 _ fun j => (use _ (ih (i + j))).2.2.1
-  have evB : ∀ c i j t x y, j ≤ 0 → T.ev r c i j t x y =
-      T.b.cell (T.b.state r (T.seams ((T.gen c (-j).toNat).shift i)) (T.start ((T.gen c (-j).toNat).shift i)) (t - T.G * (-j).toNat)) x y := by
-    intro c i j t x y h; simp only [Tower.ev, h, ite_eq_left]
-  have evC : ∀ c i t x y, T.ev r c i 1 t x y = T.b.cell (T.b.state r (T.capSeams (c.shift i)) (T.capStart (c.shift i)) t) x y := by
-    intro c i t x y; simp [Tower.ev]
-  have evD : ∀ c i j t x y, 2 ≤ j → T.ev r c i j t x y = false := by
-    intro c i j t x y h; simp only [Tower.ev, show ¬ j ≤ 0 by omega, show ¬ j = 1 by omega, ite_eq_right, not_false_iff]
-  have cases3 : ∀ j : Int, j ≤ 0 ∨ j = 1 ∨ 2 ≤ j := by intro j; omega
-  have tiling : ∀ c : Row, (∀ i, c i ∈ T.first) → ∀ G', Tiling r T.b.W T.b.H G' (T.ev r c) := by
-    intro c hc G'
-    have B := fun k i => use _ (genOk c hc k i)
-    have C := fun i => useCap (c.shift i) (caps _ fun j => hc _)
-    -- the two sides of the seams
-    have vert : ∀ i j t (x y : Nat), x < 2 → y < T.b.H → T.ev r c i j t (((x + T.b.W : Nat) : Int) - 1) y = T.ev r c (i + 1) j t ((x : Int) - 1) y := by
-      intro i j t x y hx hy
-      have e1 : (((x + T.b.W : Nat) : Int) - 1 + 1).toNat = x + T.b.W := by omega
-      have e2 : ((x : Int) - 1 + 1).toNat = x := by omega
-      rcases cases3 j with h | h | h
-      · rw [evB _ _ _ _ _ _ h, evB _ _ _ _ _ _ h]
-        simp only [Shape.cell, e1, e2, nat]
-        rw [cV' _ _ x y hx hy (sk _ _ _ ((B _ i).1 _)).2.1, cV _ _ x y hx hy (sk _ _ _ ((B _ (i + 1)).1 _)).1]
-        simp only [Tower.seams, Row.shift_shift]
-      · subst h
-        rw [evC, evC]
-        simp only [Shape.cell, e1, e2, nat]
-        rw [cV' _ _ x y hx hy (sk _ _ _ (C i _)).2.1, cV _ _ x y hx hy (sk _ _ _ (C (i + 1) _)).1]
-        simp only [Tower.capSeams, Row.shift_shift]
-      · rw [evD _ _ _ _ _ _ h, evD _ _ _ _ _ _ h]
-    have horiz : ∀ i j t (x y : Nat), x < T.b.W → y < 2 → T.ev r c i j t x (((y + T.b.H : Nat) : Int) - 1) = T.ev r c i (j + 1) t x ((y : Int) - 1) := by
-      intro i j t x y hx hy
-      have e1 : (((y + T.b.H : Nat) : Int) - 1 + 1).toNat = y + T.b.H := by omega
-      have e2 : ((y : Int) - 1 + 1).toNat = y := by omega
-      rcases (by omega : j + 1 ≤ 0 ∨ j = 0 ∨ j = 1 ∨ 2 ≤ j) with h | h | h | h
-      · rw [evB _ _ _ _ _ _ (show j ≤ 0 by omega), evB _ _ _ _ _ _ h]
-        simp only [Shape.cell, e1, e2, nat]
-        rw [cU' _ _ x y hy hx (sk _ _ _ ((B _ i).1 _)).2.2.2, cU _ _ x y hy hx (sk _ _ _ ((B _ i).1 _)).2.2.1]
-        obtain ⟨k, hk⟩ : ∃ k : Nat, (-(j + 1)).toNat = k := ⟨_, rfl⟩
-        have hk' : (-j).toNat = k + 1 := by omega
-        rw [hk, hk']
-        simp only [Tower.seams, Tower.up_shift, Tower.gen]
-        rw [show t - T.G * k - T.G = t - T.G * (k + 1) by rw [Nat.mul_succ]; omega]
-      · subst h
-        rw [evB _ _ _ _ _ _ (show (0 : Int) ≤ 0 by omega), show (0 : Int) + 1 = 1 from rfl, evC]
-        simp only [Shape.cell, e1, e2, nat]
-        rw [cU' _ _ x y hy hx (sk _ _ _ ((B _ i).1 _)).2.2.2, cU _ _ x y hy hx (sk _ _ _ (C i _)).2.2.1]
-        rfl
-      · subst h
-        rw [evC, evD _ _ _ _ _ _ (show (2 : Int) ≤ 1 + 1 by omega)]
-        simp only [Shape.cell, e1, nat]
-        rw [cU' _ _ x y hy hx (sk _ _ _ (C i _)).2.2.2]
-        simp only [Tower.capSeams, Nat.zero_testBit]
-      · rw [evD _ _ _ _ _ _ h, evD _ _ _ _ _ _ (show 2 ≤ j + 1 by omega)]
-    refine ⟨by omega, by omega, ?_, ?_, ?_, ?_, ?_⟩
-    · intro i j t x y _ hx hx' hy hy'
-      rcases cases3 j with h | h | h
-      · simp only [evB _ _ _ _ _ _ h]
-        by_cases ht : T.G * (-j).toNat ≤ t
-        · rw [show t + 1 - T.G * (-j).toNat = (t - T.G * (-j).toNat) + 1 by omega]
-          exact T.b.cell_next hb r _ _ _ x y hx hx' hy hy'
-        · rw [show t + 1 - T.G * (-j).toNat = 0 by omega, show t - T.G * (-j).toNat = 0 by omega]
-          have q1 := (B (-j).toNat i).2.1
-          let q := T.seams ((T.gen c (-j).toNat).shift i)
-          have := T.b.cell_next hb r ⟨fun _ => q.left 0, fun _ => q.right 0, fun _ => q.up 0, fun _ => q.down 0⟩ 0 (T.start ((T.gen c (-j).toNat).shift i)) x y hx hx' hy hy'
-          have e : T.b.next r ⟨fun _ => q.left 0, fun _ => q.right 0, fun _ => q.up 0, fun _ => q.down 0⟩ 0 (T.start ((T.gen c (-j).toNat).shift i)) = T.start ((T.gen c (-j).toNat).shift i) := q1
-          rw [e] at this; exact this
-      · subst h
-        simp only [evC]
+  intro c hc G'
+  have B := fun k i => v.blockSound _ (genOk c hc k i)
+  have C := fun i => capSound (T := T) (r := r) (c.shift i) (caps _ fun j => hc _)
+  -- the two sides of the seams
+  have vert : ∀ i j t (x y : Nat), x < 2 → y < T.b.H → T.ev r c i j t (((x + T.b.W : Nat) : Int) - 1) y = T.ev r c (i + 1) j t ((x : Int) - 1) y := by
+    intro i j t x y hx hy
+    have e1 : (((x + T.b.W : Nat) : Int) - 1 + 1).toNat = x + T.b.W := by omega
+    have e2 : ((x : Int) - 1 + 1).toNat = x := by omega
+    rcases rowCases j with h | h | h
+    · rw [evBlock _ _ _ _ _ _ h, evBlock _ _ _ _ _ _ h]
+      simp only [Shape.cell, e1, e2, natSucc]
+      rw [cV' _ _ x y hx hy (seamMasks _ _ _ ((B _ i).1 _)).2.1, cV _ _ x y hx hy (seamMasks _ _ _ ((B _ (i + 1)).1 _)).1]
+      simp only [Tower.seams, Row.shift_shift]
+    · subst h
+      rw [evCap, evCap]
+      simp only [Shape.cell, e1, e2, natSucc]
+      rw [cV' _ _ x y hx hy (seamMasks _ _ _ (C i _)).2.1, cV _ _ x y hx hy (seamMasks _ _ _ (C (i + 1) _)).1]
+      simp only [Tower.capSeams, Row.shift_shift]
+    · rw [evDead _ _ _ _ _ _ h, evDead _ _ _ _ _ _ h]
+  have horiz : ∀ i j t (x y : Nat), x < T.b.W → y < 2 → T.ev r c i j t x (((y + T.b.H : Nat) : Int) - 1) = T.ev r c i (j + 1) t x ((y : Int) - 1) := by
+    intro i j t x y hx hy
+    have e1 : (((y + T.b.H : Nat) : Int) - 1 + 1).toNat = y + T.b.H := by omega
+    have e2 : ((y : Int) - 1 + 1).toNat = y := by omega
+    rcases (by omega : j + 1 ≤ 0 ∨ j = 0 ∨ j = 1 ∨ 2 ≤ j) with h | h | h | h
+    · rw [evBlock _ _ _ _ _ _ (show j ≤ 0 by omega), evBlock _ _ _ _ _ _ h]
+      simp only [Shape.cell, e1, e2, natSucc]
+      rw [bottomBit hb _ _ x y hy hx (seamMasks _ _ _ ((B _ i).1 _)).2.2.2, cU _ _ x y hy hx (seamMasks _ _ _ ((B _ i).1 _)).2.2.1]
+      obtain ⟨k, hk⟩ : ∃ k : Nat, (-(j + 1)).toNat = k := ⟨_, rfl⟩
+      have hk' : (-j).toNat = k + 1 := by omega
+      rw [hk, hk']
+      simp only [Tower.seams, Tower.up_shift, Tower.gen]
+      rw [show t - T.G * k - T.G = t - T.G * (k + 1) by rw [Nat.mul_succ]; omega]
+    · subst h
+      rw [evBlock _ _ _ _ _ _ (show (0 : Int) ≤ 0 by omega), show (0 : Int) + 1 = 1 from rfl, evCap]
+      simp only [Shape.cell, e1, e2, natSucc]
+      rw [bottomBit hb _ _ x y hy hx (seamMasks _ _ _ ((B _ i).1 _)).2.2.2, cU _ _ x y hy hx (seamMasks _ _ _ (C i _)).2.2.1]
+      rfl
+    · subst h
+      rw [evCap, evDead _ _ _ _ _ _ (show (2 : Int) ≤ 1 + 1 by omega)]
+      simp only [Shape.cell, e1, natSucc]
+      rw [bottomBit hb _ _ x y hy hx (seamMasks _ _ _ (C i _)).2.2.2]
+      simp only [Tower.capSeams, Nat.zero_testBit]
+    · rw [evDead _ _ _ _ _ _ h, evDead _ _ _ _ _ _ (show 2 ≤ j + 1 by omega)]
+  refine ⟨by omega, by omega, ?_, ?_, ?_, ?_, ?_⟩
+  · intro i j t x y _ hx hx' hy hy'
+    rcases rowCases j with h | h | h
+    · simp only [evBlock _ _ _ _ _ _ h]
+      by_cases ht : T.G * (-j).toNat ≤ t
+      · rw [show t + 1 - T.G * (-j).toNat = (t - T.G * (-j).toNat) + 1 by omega]
         exact T.b.cell_next hb r _ _ _ x y hx hx' hy hy'
-      · simp only [evD _ _ _ _ _ _ h]
-        exact r0.symm
-    · intro i j t y _ hy hy'
-      obtain ⟨y, rfl⟩ := Int.eq_ofNat_of_zero_le hy
-      have := vert i j t 1 y (by omega) (by omega)
-      rw [show ((1 + T.b.W : Nat) : Int) - 1 = T.b.W by omega, show ((1 : Nat) : Int) - 1 = 0 by omega] at this; exact this
-    · intro i j t y _ hy hy'
-      obtain ⟨y, rfl⟩ := Int.eq_ofNat_of_zero_le hy
-      have := vert (i - 1) j t 0 y (by omega) (by omega)
-      rw [show ((0 + T.b.W : Nat) : Int) - 1 = T.b.W - 1 by omega, show ((0 : Nat) : Int) - 1 = -1 by omega, show i - 1 + 1 = i by omega] at this; exact this.symm
-    · intro i j t x _ hx hx'
-      obtain ⟨x, rfl⟩ := Int.eq_ofNat_of_zero_le hx
-      have := horiz i j t x 1 (by omega) (by omega)
-      rw [show ((1 + T.b.H : Nat) : Int) - 1 = T.b.H by omega, show ((1 : Nat) : Int) - 1 = 0 by omega] at this; exact this
-    · intro i j t x _ hx hx'
-      obtain ⟨x, rfl⟩ := Int.eq_ofNat_of_zero_le hx
-      have := horiz i (j - 1) t x 0 (by omega) (by omega)
-      rw [show ((0 + T.b.H : Nat) : Int) - 1 = T.b.H - 1 by omega, show ((0 : Nat) : Int) - 1 = -1 by omega, show j - 1 + 1 = j by omega] at this; exact this.symm
-  -- the symbols compute Rule 110
-  have bits : ∀ (a : Int → Bool) k i, (T.gen (fun j => (a (-j)).toNat) k i != 0) = iter rule110 k a (T.s * k - i) := by
-    intro a k
-    have hc : ∀ i, (fun j => (a (-j)).toNat) i ∈ T.first := by intro i; show (a (-i)).toNat ∈ T.first; cases a (-i) <;> assumption
-    induction k with
-    | zero => intro i; simp only [Tower.gen, iter, Int.natCast_zero, Int.mul_zero, Int.zero_sub]; cases a (-i) <;> rfl
-    | succ k ih =>
-      intro i
-      have := (use _ (genOk _ hc k i)).2.2.2.1
-      rw [iter_succ']
-      show (T.N.at ((T.gen _ k).shift i) != 0) = _
-      rw [this]
-      simp only [Tower.bitOf, Row.shift, ih, rule110]
-      have e : T.s * ((k + 1 : Nat) : Int) = T.s * k + T.s := by rw [Int.natCast_succ, Int.mul_add, Int.mul_one]
-      rw [e, show T.s * (k : Int) - (i + (1 - T.s)) = T.s * k + T.s - i - 1 by omega, show T.s * (k : Int) - (i + -T.s) = T.s * k + T.s - i by omega,
-        show T.s * (k : Int) - (i + (-1 - T.s)) = T.s * k + T.s - i + 1 by omega]
-  let pic : Bool → Int → Int → Bool := fun u x y =>
-    if y / (T.b.H : Int) ≤ 0 then T.b.cell T.rest x (y % T.b.H) else if y / (T.b.H : Int) = 1 then T.b.cell (T.cap u) x (y % T.b.H) else false
+      · rw [show t + 1 - T.G * (-j).toNat = 0 by omega, show t - T.G * (-j).toNat = 0 by omega]
+        have q1 := (B (-j).toNat i).2.1
+        let q := T.seams ((T.gen c (-j).toNat).shift i)
+        have := T.b.cell_next hb r ⟨fun _ => q.left 0, fun _ => q.right 0, fun _ => q.up 0, fun _ => q.down 0⟩ 0 (T.start ((T.gen c (-j).toNat).shift i)) x y hx hx' hy hy'
+        have e : T.b.next r ⟨fun _ => q.left 0, fun _ => q.right 0, fun _ => q.up 0, fun _ => q.down 0⟩ 0 (T.start ((T.gen c (-j).toNat).shift i)) = T.start ((T.gen c (-j).toNat).shift i) := q1
+        rw [e] at this; exact this
+    · subst h
+      simp only [evCap]
+      exact T.b.cell_next hb r _ _ _ x y hx hx' hy hy'
+    · simp only [evDead _ _ _ _ _ _ h]
+      exact v.quiet.symm
+  · intro i j t y _ hy hy'
+    obtain ⟨y, rfl⟩ := Int.eq_ofNat_of_zero_le hy
+    have := vert i j t 1 y (by omega) (by omega)
+    rw [show ((1 + T.b.W : Nat) : Int) - 1 = T.b.W by omega, show ((1 : Nat) : Int) - 1 = 0 by omega] at this; exact this
+  · intro i j t y _ hy hy'
+    obtain ⟨y, rfl⟩ := Int.eq_ofNat_of_zero_le hy
+    have := vert (i - 1) j t 0 y (by omega) (by omega)
+    rw [show ((0 + T.b.W : Nat) : Int) - 1 = T.b.W - 1 by omega, show ((0 : Nat) : Int) - 1 = -1 by omega, show i - 1 + 1 = i by omega] at this; exact this.symm
+  · intro i j t x _ hx hx'
+    obtain ⟨x, rfl⟩ := Int.eq_ofNat_of_zero_le hx
+    have := horiz i j t x 1 (by omega) (by omega)
+    rw [show ((1 + T.b.H : Nat) : Int) - 1 = T.b.H by omega, show ((1 : Nat) : Int) - 1 = 0 by omega] at this; exact this
+  · intro i j t x _ hx hx'
+    obtain ⟨x, rfl⟩ := Int.eq_ofNat_of_zero_le hx
+    have := horiz i (j - 1) t x 0 (by omega) (by omega)
+    rw [show ((0 + T.b.H : Nat) : Int) - 1 = T.b.H - 1 by omega, show ((0 : Nat) : Int) - 1 = -1 by omega, show j - 1 + 1 = j by omega] at this; exact this.symm
+
+/-- The nonzero symbols in the successive rows implement the drifting Rule 110 orbit. -/
+theorem bits : ∀ (a : Int → Bool) k i, (T.gen (fun j => (a (-j)).toNat) k i != 0) = iter rule110 k a (T.s * k - i) := by
+  obtain ⟨_, _, _, f0, f1⟩ := v.parameters
+  intro a k
+  have hc : ∀ i, (fun j => (a (-j)).toNat) i ∈ T.first := by intro i; show (a (-i)).toNat ∈ T.first; cases a (-i) <;> assumption
+  induction k with
+  | zero => intro i; simp only [Tower.gen, iter, Int.natCast_zero, Int.mul_zero, Int.zero_sub]; cases a (-i) <;> rfl
+  | succ k ih =>
+    intro i
+    have := (v.blockSound _ (v.checkedRows.2 _ hc k i)).2.2.2.1
+    rw [iter_succ']
+    show (T.N.at ((T.gen _ k).shift i) != 0) = _
+    rw [this]
+    simp only [Tower.bitOf, Row.shift, ih, rule110]
+    have e : T.s * ((k + 1 : Nat) : Int) = T.s * k + T.s := by rw [Int.natCast_succ, Int.mul_add, Int.mul_one]
+    rw [e, show T.s * (k : Int) - (i + (1 - T.s)) = T.s * k + T.s - i - 1 by omega, show T.s * (k : Int) - (i + -T.s) = T.s * k + T.s - i by omega,
+      show T.s * (k : Int) - (i + (-1 - T.s)) = T.s * k + T.s - i + 1 by omega]
+
+/-- The packed evolutions assemble to the actual orbit of the initial plane. -/
+theorem assembly (a : Int → Bool) (t : Nat) :
+    iter r.ca.step t (T.plane a) =
+      whole T.b.W T.b.H (T.ev r (fun j => (a (-j)).toNat)) t := by
+  have hb := v.shape
+  obtain ⟨pW, pH⟩ := T.b.ok_pos hb
+  obtain ⟨_, _, _, f0, f1⟩ := v.parameters
   have hH : (0 : Int) < T.b.H := by omega
   have hW : (0 : Int) < T.b.W := by omega
-  refine ⟨pW, pH, hG, hpx, false, pic, ?_, ?_, ?_⟩
+  let c : Row := fun j => (a (-j)).toNat
+  have hc : ∀ i, c i ∈ T.first := by intro i; show (a (-i)).toNat ∈ T.first; cases a (-i) <;> assumption
+  have begins : (fun x y => T.picture (a (-(x / (T.b.W : Int)))) (x % T.b.W) y) = whole T.b.W T.b.H (T.ev r c) 0 := by
+    funext x y
+    have x0 := Int.emod_nonneg x (Int.ne_of_gt hW); have x1 := Int.emod_lt_of_pos x hW
+    have y0 := Int.emod_nonneg y (Int.ne_of_gt hH); have y1 := Int.emod_lt_of_pos y hH
+    simp only [whole, Tower.picture]
+    generalize x % (T.b.W : Int) = p at *; generalize y % (T.b.H : Int) = q at *
+    obtain ⟨p, rfl⟩ := Int.eq_ofNat_of_zero_le x0; obtain ⟨q, rfl⟩ := Int.eq_ofNat_of_zero_le y0
+    have g1 := T.b.ok_inner hb p q (by omega) (by omega)
+    rcases rowCases (y / (T.b.H : Int)) with h | h | h
+    · rw [evBlock _ _ _ _ _ _ h, ite_eq_left h, Nat.zero_sub]
+      have g2 := T.b.frame_inner hb (T.seams ((T.gen c (-(y / (T.b.H : Int))).toNat).shift (x / T.b.W))) 0 p q (by omega) (by omega)
+      simp only [Shape.cell, Shape.state, Tower.start, cellAt, natSucc, Nat.testBit_or, Nat.testBit_and, g1, g2, Bool.and_true, Bool.or_false]
+    · rw [ite_eq_right (by omega), ite_eq_left h, h, evCap]
+      have g2 := T.b.frame_inner hb (T.capSeams (c.shift (x / T.b.W))) 0 p q (by omega) (by omega)
+      have g3 : (c.shift (x / (T.b.W : Int)) 0 != 0) = a (-(x / (T.b.W : Int))) := by
+        simp only [Row.shift, Int.add_zero, c]; cases a (-(x / (T.b.W : Int))) <;> rfl
+      simp only [Shape.cell, Shape.state, Tower.capStart, cellAt, natSucc, Nat.testBit_or, Nat.testBit_and, g1, g2, g3, Bool.and_true, Bool.or_false]
+    · rw [ite_eq_right (by omega), ite_eq_right (by omega), evDead _ _ _ _ _ _ h]
+  unfold Tower.plane
+  rw [begins]
+  exact (v.tiling c hc t).whole_eq t (Nat.le_refl _)
+
+/-- Read the designated bottom cell of the active block in the assembled plane. -/
+theorem decode (a : Int → Bool) (k : Nat) (i : Int) :
+    iter r.ca.step (T.G * k + T.d) (T.plane a)
+      (T.b.W * (T.s * k - i) + T.px) (T.b.H - 1 - T.b.H * k) =
+      (T.v ^^ iter rule110 k a i) := by
+  have hb := v.shape
+  obtain ⟨pW, pH⟩ := T.b.ok_pos hb
+  obtain ⟨_, _, hpx, f0, f1⟩ := v.parameters
+  have hH : (0 : Int) < T.b.H := by omega
+  have hW : (0 : Int) < T.b.W := by omega
+  have natH' : ((T.b.H : Int) - 1 + 1).toNat = 0 + T.b.H := by omega
+  rw [v.assembly]
+  let c : Row := fun j => (a (-j)).toNat
+  have hc : ∀ i, c i ∈ T.first := by intro i; show (a (-i)).toNat ∈ T.first; cases a (-i) <;> assumption
+  have ex := (Int.ediv_emod_unique (a := (T.b.W : Int) * (T.s * k - i) + T.px) (r := T.px) (q := T.s * k - i) hW).2 ⟨by omega, by omega, by omega⟩
+  have ey := (Int.ediv_emod_unique (a := (T.b.H : Int) - 1 - T.b.H * k) (r := T.b.H - 1) (q := -(k : Int)) hH).2 ⟨by rw [Int.mul_neg]; omega, by omega, by omega⟩
+  simp only [whole, ex.1, ex.2, ey.1, ey.2]
+  rw [evBlock _ _ _ _ _ _ (by omega), show (- -(k : Int)).toNat = k by omega, show T.G * k + T.d - T.G * k = T.d by omega]
+  have q := v.blockSound _ (v.checkedRows.2 c hc k (T.s * k - i))
+  have q1 := bottomBit hb _ _ T.px 0 (by omega) hpx (seamMasks _ _ _ (q.1 T.d)).2.2.2
+  simp only [Shape.cell, natSucc, natH']
+  rw [q1]
+  have q2 := q.2.2.2.2
+  simp only [Tower.seams, Nat.zero_mul, Nat.zero_add]
+  rw [q2]
+  have q3 := v.bits a k (T.s * k - i)
+  rw [show T.s * (k : Int) - (T.s * k - i) = i by omega] at q3
+  rw [← q3]; simp only [Row.shift, Int.add_zero]; rfl
+
+end Tower.Valid
+
+/-- **The checker for Theorem D.** -/
+theorem runs110_of_tower (r : Rule) (T : Tower) (r0 : r.born 0 = false) (hb : T.b.ok = true) (hn : T.near = true)
+    (h1 : (rowsOver T.first T.K).all (T.capOk r) = true) (h2 : (rowsOver T.first T.K).all (T.blockOk r) = true) (h3 : (rowsOver T.later T.K).all (T.blockOk r) = true) :
+    RunsRule110With r T.b.W T.b.H T.G T.d T.s T.px T.v := by
+  obtain ⟨pW, pH⟩ := T.b.ok_pos hb
+  have v : T.Valid r := ⟨r0, hb, hn, h1, h2, h3⟩
+  obtain ⟨_, hG, hpx, _, _⟩ := v.parameters
+  have hH : (0 : Int) < T.b.H := by omega
+  refine ⟨pW, pH, hG, hpx, false, T.picture, ?_, ?_, v.decode⟩
   · intro x y hy
     have h : y / (T.b.H : Int) ≤ 0 := by have := Int.ediv_lt_of_lt_mul hH (show y < 1 * (T.b.H : Int) by omega); omega
     have e1 : (y - T.b.H) / (T.b.H : Int) = y / T.b.H - 1 := by
       have := Int.add_mul_ediv_left y (-1) (Int.ne_of_gt hH); rw [show y - (T.b.H : Int) = y + T.b.H * -1 by omega, this]; rfl
     have e2 : (y - T.b.H) % (T.b.H : Int) = y % T.b.H := by rw [show y - (T.b.H : Int) = y + T.b.H * -1 by omega, Int.add_mul_emod_self_left]
-    simp only [pic, e1, e2, h, show y / (T.b.H : Int) - 1 ≤ 0 by omega, ite_eq_left, and_self]
+    simp only [Tower.picture, e1, e2, h, show y / (T.b.H : Int) - 1 ≤ 0 by omega, ite_eq_left, and_self]
   · intro u x y hy
     have h : 2 ≤ y / (T.b.H : Int) := Int.le_ediv_of_mul_le hH (by omega)
-    simp only [pic, show ¬ y / (T.b.H : Int) ≤ 0 by omega, show ¬ y / (T.b.H : Int) = 1 by omega, ite_eq_right, not_false_iff]
-  · intro a k i
-    let c : Row := fun j => (a (-j)).toNat
-    have hc : ∀ i, c i ∈ T.first := by intro i; show (a (-i)).toNat ∈ T.first; cases a (-i) <;> assumption
-    have begins : (fun x y => pic (a (-(x / (T.b.W : Int)))) (x % T.b.W) y) = whole T.b.W T.b.H (T.ev r c) 0 := by
-      funext x y
-      have x0 := Int.emod_nonneg x (Int.ne_of_gt hW); have x1 := Int.emod_lt_of_pos x hW
-      have y0 := Int.emod_nonneg y (Int.ne_of_gt hH); have y1 := Int.emod_lt_of_pos y hH
-      simp only [whole, pic]
-      generalize x % (T.b.W : Int) = p at *; generalize y % (T.b.H : Int) = q at *
-      obtain ⟨p, rfl⟩ := Int.eq_ofNat_of_zero_le x0; obtain ⟨q, rfl⟩ := Int.eq_ofNat_of_zero_le y0
-      have g1 := T.b.ok_inner hb p q (by omega) (by omega)
-      rcases cases3 (y / (T.b.H : Int)) with h | h | h
-      · rw [evB _ _ _ _ _ _ h, ite_eq_left h, Nat.zero_sub]
-        have g2 := T.b.frame_inner hb (T.seams ((T.gen c (-(y / (T.b.H : Int))).toNat).shift (x / T.b.W))) 0 p q (by omega) (by omega)
-        simp only [Shape.cell, Shape.state, Tower.start, cellAt, nat, Nat.testBit_or, Nat.testBit_and, g1, g2, Bool.and_true, Bool.or_false]
-      · rw [ite_eq_right (by omega), ite_eq_left h, h, evC]
-        have g2 := T.b.frame_inner hb (T.capSeams (c.shift (x / T.b.W))) 0 p q (by omega) (by omega)
-        have g3 : (c.shift (x / (T.b.W : Int)) 0 != 0) = a (-(x / (T.b.W : Int))) := by
-          simp only [Row.shift, Int.add_zero, c]; cases a (-(x / (T.b.W : Int))) <;> rfl
-        simp only [Shape.cell, Shape.state, Tower.capStart, cellAt, nat, Nat.testBit_or, Nat.testBit_and, g1, g2, g3, Bool.and_true, Bool.or_false]
-      · rw [ite_eq_right (by omega), ite_eq_right (by omega), evD _ _ _ _ _ _ h]
-    rw [begins, (tiling c hc (T.G * k + T.d)).whole_eq _ (Nat.le_refl _)]
-    have ex := (Int.ediv_emod_unique (a := (T.b.W : Int) * (T.s * k - i) + T.px) (r := T.px) (q := T.s * k - i) hW).2 ⟨by omega, by omega, by omega⟩
-    have ey := (Int.ediv_emod_unique (a := (T.b.H : Int) - 1 - T.b.H * k) (r := T.b.H - 1) (q := -(k : Int)) hH).2 ⟨by rw [Int.mul_neg]; omega, by omega, by omega⟩
-    simp only [whole, ex.1, ex.2, ey.1, ey.2]
-    rw [evB _ _ _ _ _ _ (by omega), show (- -(k : Int)).toNat = k by omega, show T.G * k + T.d - T.G * k = T.d by omega]
-    have q := use _ (genOk c hc k (T.s * k - i))
-    have q1 := cU' _ _ T.px 0 (by omega) hpx (sk _ _ _ (q.1 T.d)).2.2.2
-    simp only [Shape.cell, nat, natH']
-    rw [q1]
-    have q2 := q.2.2.2.2
-    simp only [Tower.seams, Nat.zero_mul, Nat.zero_add]
-    rw [q2]
-    have q3 := bits a k (T.s * k - i)
-    rw [show T.s * (k : Int) - (T.s * k - i) = i by omega] at q3
-    rw [← q3]; simp only [Row.shift, Int.add_zero]; rfl
+    simp only [Tower.picture, show ¬ y / (T.b.H : Int) ≤ 0 by omega, show ¬ y / (T.b.H : Int) = 1 by omega, ite_eq_right, not_false_iff]
 
 #print axioms runs110_of_tower
 end CA

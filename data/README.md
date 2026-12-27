@@ -14,6 +14,12 @@ The Lean files contain all patterns they need. These files hold the same pattern
 
 Section 10 gives the Rule 54 column codes directly. See [the proof notes](../lean/Rule54/README.md#pattern-and-grid) for the same codes as text and their reading coordinates.
 
+## Checking the patterns
+
+Run `python3 data/check_patterns.py` from the repository root. The [checker](check_patterns.py) uses only the Python standard library and reads the Lean sources directly. It checks the rule lists in Theorems A and D. For the ten tile simulators it checks the side, time, both resting pictures and both output masks in every orientation. For the 25 Rule 110 simulators it checks the dimensions, steps, shift, repeating block and both caps after the coordinate conversion below.
+
+Lean numbers the least significant bit zero. In a block of width `W` the cell at row `y`, column `x` has index `(y+1)*(W+2)+x+1`, leaving a one-cell border. The checker reports the first differing coordinate in the Lean layout. The Lean proofs separately check the dynamics and seam histories.
+
 ## Reading Rule 110 in `rule110.json`
 
 Each of the 25 entries gives a repeating `block` and the end cap (`foot`) below the lowest block. For a 1 in the starting row, apply the triples (row, column, value) in `signal`, counting from the top left of the lowest block. Coordinates start at zero. Each generation takes `steps` ticks and moves `shift` blocks horizontally. If `probe` is `[r0, r1, c0, c1]`, the readout region covers rows `r0 ≤ r < r1` and columns `c0 ≤ c < c1`.

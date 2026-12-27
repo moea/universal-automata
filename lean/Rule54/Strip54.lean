@@ -79,6 +79,29 @@ theorem distinct_classes :
     (previous ++ rules).length = 44 ∧
     ((previous ++ rules).map representative).Nodup := by decide
 
+/- The scope of Theorem B before quotienting by exchange. -/
+section
+local instance (r : Rule) : Decidable (Corner r) :=
+  decidable_of_iff (r.born 2 = true ∧ r.born 4 = true ∧ r.surv 2 = false)
+    ⟨fun h => ⟨h.1, h.2.1, h.2.2⟩, fun h => ⟨h.b2a, h.b3, h.s2a⟩⟩
+
+def straightRules := (List.range 4096).filter fun n => decide (Corner (Rule.ofNat n))
+
+def independentRules := straightRules.filter fun n =>
+  decide ((Rule.ofNat n).born 0 = false ∧ (Rule.ofNat n).born 1 = false)
+
+set_option maxRecDepth 50000 in
+theorem geometry_counts : straightRules.length = 512 ∧ independentRules.length = 128 := by
+  decide +kernel
+
+/-- All nine finite strips compute despite the restrictions on still patterns. -/
+theorem strip_conditions : ∀ n ∈ rules,
+    Corner (Rule.ofNat n) ∧ (Rule.ofNat n).born 0 = false ∧ (Rule.ofNat n).born 1 = false := by
+  decide +kernel
+end
+
+#print axioms geometry_counts
+#print axioms strip_conditions
 #print axioms distinct_classes
 #print axioms truthTable
 #print axioms all_steps
