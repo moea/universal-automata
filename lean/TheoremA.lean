@@ -34,5 +34,11 @@ theorem theorem_A : ∀ r ∈ rulesA, IntrinsicallyUniversal (Rule.ofNat r).ca �
   · exact planar_universal.of_simulates T3824.simulates_U
   · exact planar_universal.of_simulates T3832.simulates_U
 
+/-- Section 7, including the grouping factor of two in Banks' rule. -/
+theorem banks_binary_exact (f : Fin 2 → Fin 2 → Fin 2 → Fin 2 → Fin 2 → Fin 2) :
+    Runs (Rule.ofNat 3824).ca.step (VN f).step 175812 716184 :=
+  T3824.runs_U.trans (planar_binary_exact f)
+
+#print axioms banks_binary_exact
 #print axioms theorem_A
 end CA

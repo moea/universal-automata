@@ -1,4 +1,4 @@
-/- The four tile kinds used in Section 6 and the clock on the directed streets. -/
+/- The four intermediate operations used by the clock in Section 6.2. -/
 import Universal.CrossingBlocks
 
 namespace CA.FourStreets
@@ -97,15 +97,7 @@ theorem quad_runs {S K : Type} {f : Kinds K} {B : Config S → Config S} {m : In
   let φ : S → Int → Int → Quad K := fun z i j a b => p z (2*i+if a then 1 else 0) (2*j+if b then 1 else 0)
   have key : ∀ c, quads (enc (2*m) p c) = enc m φ c := by
     intro c; funext x y a b
-    have aux (i : Int) (u : Bool) :
-        (2*i+if u then 1 else 0) / (2*m) = i/m ∧
-        (2*i+if u then 1 else 0) % (2*m) = 2*(i%m)+(if u then 1 else 0) := by
-      have := Int.emod_add_mul_ediv i m
-      have := Int.emod_lt_of_pos i (show 0 < m by omega)
-      have := Int.emod_nonneg i (show m ≠ 0 by omega)
-      refine (Int.ediv_emod_unique (by omega)).2 ?_
-      rw [Int.mul_assoc]
-      cases u <;> simp <;> omega
+    have aux := fun i a => quad_coord m i (by omega) a
     simp only [quads,enc,φ,(aux x a).1,(aux y b).1,(aux x a).2,(aux y b).2]
   refine ⟨φ,by omega,hg,?_,?_⟩
   · intro s t e

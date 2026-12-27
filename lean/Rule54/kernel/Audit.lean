@@ -24,7 +24,7 @@ run_cmd do
     ``Detector.Pairs.additional, ``Detector.Pairs.total, ``Detector.Pairs.numbered,
     ``Detector.Counts.catalogue, ``Detector.Counts.comparison,
     ``CA.Strip54.geometry_counts, ``CA.Strip54.strip_conditions,
-    ``CA.Weak.rule54_bound, ``CA.Weak.lower_bound]
+    ``CA.Weak.rule54_bound, ``CA.Weak.unconditional_bound, ``CA.Weak.lower_bound]
   let env ← getEnv
   for n in names do
     unless (env.checked.get.find? n).isSome do throwError "Missing declaration {n}"

@@ -164,43 +164,45 @@ def vb : StCol → Int → Int → Prop
 def before (c p : Int) : Int := if c % 2 = 0 then p - 1 else p + 1
 
 /-- every tile of the square is in one row class and one column class -/
-theorem row_total (y : Int) : ∃ r : StRow, r.At e y := by
-  by_cases h1 : 2 ≤ y ∧ y ≤ 2 * e.n ∧ y % 2 = 0
-  · exact ⟨.own ((y - 2) / 2), by simp only [StRow.At]; omega⟩
-  by_cases h2 : e.h + 2 ≤ y ∧ y ≤ e.h + 2 * e.n + 2 ∧ y % 2 = 0
-  · by_cases h2' : y = e.h + 2 * e.n + 2
-    · exact ⟨.endB, h2'⟩
-    · exact ⟨.st ((y - e.h - 2) / 2), by simp only [StRow.At, Env.h] at *; omega⟩
-  by_cases h3 : e.h + 2 * e.n + 3 ≤ y ∧ y ≤ e.h + 2 * e.n + 1 + 2 * e.N ∧ y % 2 = 1
-  · exact ⟨.tabB ((y - e.h - 2 * e.n - 3) / 2), by simp only [StRow.At, Env.h] at *; omega⟩
-  by_cases h4 : e.h + 2 * e.n + 2 * e.N + 2 ≤ y ∧ y ≤ e.B - 6 * e.n ∧ y % 2 = 0
-  · by_cases h4' : y = e.B - 6 * e.n
-    · exact ⟨.endA, h4'⟩
-    · exact ⟨.tabA ((y - e.h - 2 * e.n - 2 * e.N - 2) / 2), by simp only [StRow.At, Env.h, Env.B] at *; omega⟩
-  by_cases h5 : e.B - 4 * e.n + 1 ≤ y ∧ y ≤ e.B - 2 * e.n - 1 ∧ y % 2 = 1
-  · exact ⟨.we ((e.B - 2 * e.n - 1 - y) / 2), by simp only [StRow.At, Env.B] at *; omega⟩
-  by_cases h6 : e.B - 2 * e.n ≤ y ∧ y ≤ e.B - 2 ∧ y % 2 = 0
-  · exact ⟨.so ((y - e.B + 2 * e.n) / 2), by simp only [StRow.At, Env.B] at *; omega⟩
-  exact ⟨.other, h1, h2, h3, h4, h5, h6⟩
+def classifyRow (y : Int) : { r : StRow // r.At e y } :=
+  if h1 : 2 ≤ y ∧ y ≤ 2 * e.n ∧ y % 2 = 0 then
+    ⟨.own ((y - 2) / 2), by simp only [StRow.At]; omega⟩
+  else if h2 : e.h + 2 ≤ y ∧ y ≤ e.h + 2 * e.n + 2 ∧ y % 2 = 0 then
+    if h2' : y = e.h + 2 * e.n + 2 then ⟨.endB, h2'⟩ else
+    ⟨.st ((y - e.h - 2) / 2), by simp only [StRow.At, Env.h] at *; omega⟩
+  else if h3 : e.h + 2 * e.n + 3 ≤ y ∧ y ≤ e.h + 2 * e.n + 1 + 2 * e.N ∧ y % 2 = 1 then
+    ⟨.tabB ((y - e.h - 2 * e.n - 3) / 2), by simp only [StRow.At, Env.h] at *; omega⟩
+  else if h4 : e.h + 2 * e.n + 2 * e.N + 2 ≤ y ∧ y ≤ e.B - 6 * e.n ∧ y % 2 = 0 then
+    if h4' : y = e.B - 6 * e.n then ⟨.endA, h4'⟩ else
+    ⟨.tabA ((y - e.h - 2 * e.n - 2 * e.N - 2) / 2), by simp only [StRow.At, Env.h, Env.B] at *; omega⟩
+  else if h5 : e.B - 4 * e.n + 1 ≤ y ∧ y ≤ e.B - 2 * e.n - 1 ∧ y % 2 = 1 then
+    ⟨.we ((e.B - 2 * e.n - 1 - y) / 2), by simp only [StRow.At, Env.B] at *; omega⟩
+  else if h6 : e.B - 2 * e.n ≤ y ∧ y ≤ e.B - 2 ∧ y % 2 = 0 then
+    ⟨.so ((y - e.B + 2 * e.n) / 2), by simp only [StRow.At, Env.B] at *; omega⟩
+  else ⟨.other, ⟨h1, h2, h3, h4, h5, h6⟩⟩
 
-theorem col_total (x : Int) : ∃ c : StCol, c.At e x := by
-  by_cases h1 : 2 ≤ x ∧ x ≤ 2 * e.n ∧ x % 2 = 0
-  · exact ⟨.cW ((x - 2) / 2), by simp only [StCol.At]; omega⟩
-  by_cases h2 : 2 * e.n + 1 ≤ x ∧ x ≤ 4 * e.n - 1 ∧ x % 2 = 1
-  · exact ⟨.cOut ((4 * e.n - 1 - x) / 2), by simp only [StCol.At]; omega⟩
-  by_cases h3 : 4 * e.n ≤ x ∧ x ≤ 6 * e.n - 2 ∧ x % 2 = 0
-  · exact ⟨.cO ((x - 4 * e.n) / 2), by simp only [StCol.At]; omega⟩
-  by_cases h4 : 6 * e.n + 2 ≤ x ∧ x ≤ 10 * e.n ∧ x % 2 = 0
-  · by_cases h4' : x ≤ 8 * e.n
-    · exact ⟨.cD ((x - 6 * e.n - 2) / 2), by simp only [StCol.At]; omega⟩
-    · exact ⟨.cN ((x - 8 * e.n - 2) / 2), by simp only [StCol.At]; omega⟩
-  by_cases h5 : 10 * e.n + 3 ≤ x ∧ x ≤ 10 * e.n + 2 * e.A + 1 ∧ x % 2 = 1
-  · exact ⟨.cT ((10 * e.n + 2 * e.A + 1 - x) / 2), by simp only [StCol.At]; omega⟩
-  by_cases h6 : e.h + 1 ≤ x ∧ x ≤ e.h + 4 * e.n - 1 ∧ x % 2 = 1
-  · by_cases h6' : x ≤ e.h + 2 * e.n - 1
-    · exact ⟨.cE ((e.h + 2 * e.n - 1 - x) / 2), by simp only [StCol.At, Env.h] at *; omega⟩
-    · exact ⟨.cS ((e.h + 4 * e.n - 1 - x) / 2), by simp only [StCol.At, Env.h] at *; omega⟩
-  exact ⟨.other, h1, h2, h3, h4, h5, h6⟩
+def classifyCol (x : Int) : { c : StCol // c.At e x } :=
+  if h1 : 2 ≤ x ∧ x ≤ 2 * e.n ∧ x % 2 = 0 then
+    ⟨.cW ((x - 2) / 2), by simp only [StCol.At]; omega⟩
+  else if h2 : 2 * e.n + 1 ≤ x ∧ x ≤ 4 * e.n - 1 ∧ x % 2 = 1 then
+    ⟨.cOut ((4 * e.n - 1 - x) / 2), by simp only [StCol.At]; omega⟩
+  else if h3 : 4 * e.n ≤ x ∧ x ≤ 6 * e.n - 2 ∧ x % 2 = 0 then
+    ⟨.cO ((x - 4 * e.n) / 2), by simp only [StCol.At]; omega⟩
+  else if h4 : 6 * e.n + 2 ≤ x ∧ x ≤ 10 * e.n ∧ x % 2 = 0 then
+    if h4' : x ≤ 8 * e.n then ⟨.cD ((x - 6 * e.n - 2) / 2), by simp only [StCol.At]; omega⟩ else
+    ⟨.cN ((x - 8 * e.n - 2) / 2), by simp only [StCol.At]; omega⟩
+  else if h5 : 10 * e.n + 3 ≤ x ∧ x ≤ 10 * e.n + 2 * e.A + 1 ∧ x % 2 = 1 then
+    ⟨.cT ((10 * e.n + 2 * e.A + 1 - x) / 2), by simp only [StCol.At]; omega⟩
+  else if h6 : e.h + 1 ≤ x ∧ x ≤ e.h + 4 * e.n - 1 ∧ x % 2 = 1 then
+    if h6' : x ≤ e.h + 2 * e.n - 1 then ⟨.cE ((e.h + 2 * e.n - 1 - x) / 2), by simp only [StCol.At, Env.h] at *; omega⟩ else
+    ⟨.cS ((e.h + 4 * e.n - 1 - x) / 2), by simp only [StCol.At, Env.h] at *; omega⟩
+  else ⟨.other, ⟨h1, h2, h3, h4, h5, h6⟩⟩
+
+theorem row_total (y : Int) : ∃ r : StRow, r.At e y :=
+  ⟨(classifyRow e y).val, (classifyRow e y).property⟩
+
+theorem col_total (x : Int) : ∃ c : StCol, c.At e x :=
+  ⟨(classifyCol e x).val, (classifyCol e x).property⟩
 
 /-- facts about the tables that omega needs, for one row of the first table and for one row of the second -/
 theorem Env.Ok.rowA {e : Env} (ok : e.Ok) (r : Int) (h0 : 0 ≤ r) (h1 : r < e.A) :
@@ -302,6 +304,12 @@ def startH (n z : Int) : StRow → Int → Prop
 def startV (h z : Int) : StCol → Int → Prop
   | .cOut z', y => z' = z ∧ y = h + 2 + 2 * z
   | _, _ => False
+
+instance (n z : Int) (r : StRow) (x : Int) : Decidable (startH n z r x) := by
+  cases r <;> unfold startH <;> infer_instance
+
+instance (h z : Int) (c : StCol) (y : Int) : Decidable (startV h z c y) := by
+  cases c <;> unfold startV <;> infer_instance
 
 theorem h_start (ok : e.Ok) (r : StRow) (x y : Int) (hr : r.At e y) (x0 : 0 ≤ x) (x1 : x < e.B) : hb e r x 0 ↔ startH e.n e.zO r x := by
   have s := ok.states

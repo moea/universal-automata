@@ -17,3 +17,5 @@ import Universal.Radius
 import Universal.Crossing
 import Universal.Clock
 import Universal.Tiles
+import Universal.WaveKinds
+import Universal.SmallStreet

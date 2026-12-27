@@ -1,5 +1,6 @@
 import Reduction
 import Pairs
+import Universal.Plane
 
 /-! The rule 54 branch of the lower bound, independently of Cook. -/
 namespace CA.Weak
@@ -138,5 +139,79 @@ theorem pairs (a : Nat × Pairs.Tile) (ha : a ∈ Pairs.cert) : Universal (Rule.
       Pairs.layout,Pairs.pix,Int.emod_emod]
   rw [e,probe_hit]
   exact (Pairs.additional a ha z.machine (z.state,z.tape)).2
+
+/-- Code a binary symbol for an intrinsic simulation. -/
+def bit (b : Bool) : Fin 2 := if b then 1 else 0
+
+def rows (a : Int → Bool) : Config (Fin 2) := fun x _ => bit (a x)
+
+/-- The target for Theorem A runs Rule 54 independently on each row. -/
+def horizontal54 : Automaton (Fin 2) :=
+  VN fun o w e _ _ => bit (local54 (w.val == 1) (o.val == 1) (e.val == 1))
+
+theorem horizontal54_step (a : Int → Bool) :
+    horizontal54.step (rows a) = rows (step54 a) := by
+  funext x y
+  unfold horizontal54
+  rw [VN_step]
+  simp only [rows,step54]
+  cases a (x-1) <;> cases a x <;> cases a (x+1) <;> rfl
+
+/-- Observe the colour of zero at a pixel distinguishing the two blocks.
+Testing that pixel at all three offsets of Theorem E avoids any use of Cook. -/
+theorem intrinsic54 {r : Rule} (h : IntrinsicallyUniversal r.ca) : Universal r := by
+  obtain ⟨w,g,f,hw,hg,inj,step⟩ := h 2 horizontal54
+  have pixel : ∃ x y, 0 ≤ x ∧ x < w ∧ 0 ≤ y ∧ y < w ∧ f (bit false) x y ≠ f (bit true) x y := by
+    apply Classical.byContradiction
+    intro bad
+    apply (show bit false ≠ bit true by decide)
+    apply inj
+    intro x y hx hX hy hY
+    exact Classical.byContradiction fun ne => bad ⟨x,y,hx,hX,hy,hY,ne⟩
+  obtain ⟨x,y,hx,hX,hy,hY,diff⟩ := pixel
+  let u : Stamp := ⟨w,w,hw,hw,false,.repeatAll,fun b i j => f (bit b) i j⟩
+  let a : Test := ⟨x+w*point 0,y,-(w*stride),0,0,g*4,0,by omega,3,
+    fun j => w*gap j,fun _ => f (bit false) x y⟩
+  have sim (k : Nat) (row : Int → Bool) :
+      iter r.ca.step (g*k) (u.paint row) = u.paint (iter step54 k row) := by
+    induction k generalizing row with
+    | zero => rfl
+    | succ k ih =>
+      rw [Nat.mul_succ,Nat.add_comm,iter_add]
+      change iter _ _ (iter _ g (enc w f (rows row))) = _
+      rw [step,horizontal54_step]
+      exact ih _
+  have obs (row : Int → Bool) (i : Int) :
+      u.paint row (x+w*i) y = f (bit (row i)) x y := by
+    simp only [Stamp.paint,u,level,residue,Bool.false_eq_true,ite_false,
+      Int.add_mul_ediv_left _ _ (Int.ne_of_gt hw),Int.ediv_eq_zero_of_lt hx hX,
+      Int.zero_add,Int.add_mul_emod_self_left,Int.emod_eq_of_lt hx hX,Int.emod_eq_of_lt hy hY]
+  have decode (b : Bool) : f (bit b) x y = f (bit false) x y ↔ b = false := by
+    cases b <;> simp [Ne.symm diff]
+  have addr (i : Int) (j : Fin 3) :
+      x+w*point 0 + -(w*stride)*i + w*gap j = x+w*(point i + gap j) := by
+    have e : point i = point 0 - i*stride := grid_affine i
+    rw [e,Int.mul_add w (_ - _) _,Int.mul_sub,Int.neg_mul,Int.mul_comm i stride,
+        ← Int.mul_assoc,Int.sub_eq_add_neg,Int.add_assoc x (w*point 0),Int.add_assoc]
+  have hit (row : Int → Bool) :
+      a.hit r (u.paint row) ↔ ∃ (t : Nat) (i : Int), three (steps (4*t) row) (point i) := by
+    simp only [Test.hit,a,Nat.add_zero,Int.zero_mul,Int.add_zero,addr,
+      Nat.mul_assoc g 4,sim,obs,decode,same]
+    constructor
+    · rintro ⟨t,i,p⟩
+      exact ⟨t,i,by simpa only [show gap 0 = 0 from rfl,Int.add_zero] using p 0,p 1,p 2⟩
+    · rintro ⟨t,i,p,q,s⟩
+      refine ⟨t,i,fun j => ?_⟩
+      have e : j = 0 ∨ j = 1 ∨ j = 2 := by omega
+      rcases e with rfl|rfl|rfl
+      · simpa only [show gap 0 = 0 from rfl,Int.add_zero] using p
+      · exact q
+      · exact s
+  refine ⟨.queue,u,a,fun z => ⟨⟨0,_,rfl⟩,?_⟩⟩
+  intro t b e
+  cases Option.some.inj e
+  rw [queue_read,←a.hit_iff_grid,hit]
+  refine (rule54_fixed_grid z.machine (z.state,z.tape)).trans ?_
+  simp only [compiled,same_cycle,Stations.bit,Layout.bit,point]
 
 end CA.Weak

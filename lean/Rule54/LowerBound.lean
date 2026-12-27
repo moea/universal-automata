@@ -20,13 +20,14 @@ theorem extra_rules (n : Nat) (hn : n ∈ extra) : Universal (Rule.ofNat n) := b
 def CircuitFamily : Prop :=
   ∀ n ∈ rulesD, ∃ W H G d s p v, d < G ∧ RunsRule110With (Rule.ofNat n) W H G d s p v
 
+private theorem families : Pairs.allRules = (rulesA ++ rulesD) ++ extra := by
+  simp only [Pairs.allRules,Periodic.allRules,previous,extra,List.append_assoc]
+
 theorem listed (towers : CircuitFamily) (cook : Cook) (n : Nat) (hn : n ∈ Pairs.allRules) :
     Universal (Rule.ofNat n) := by
-  have e : Pairs.allRules = (rulesA ++ rulesD) ++ extra := by
-    simp only [Pairs.allRules,Periodic.allRules,previous,extra,List.append_assoc]
-  rw [e,List.mem_append,List.mem_append] at hn
+  rw [families,List.mem_append,List.mem_append] at hn
   rcases hn with (h|h)|h
-  · exact intrinsic cook (theorem_A n h).1
+  · exact intrinsic54 (theorem_A n h).1
   · obtain ⟨_,_,_,_,_,_,_,delay,sim⟩ := towers n h
     exact circuit cook delay sim
   · exact extra_rules n h
@@ -80,25 +81,46 @@ def Bound (xs : List Nat) (count numbered : Nat) : Prop :=
   (withExchanges xs).length = numbered ∧ (withExchanges xs).Nodup ∧
   ∀ n ∈ withExchanges xs, n < 4096 ∧ Universal (Rule.ofNat n)
 
+private theorem from_list {xs : List Nat} {k m : Nat}
+    (len : xs.length = k) (distinct : (xs.map representative).Nodup)
+    (size : (withExchanges xs).length = m) (unique : (withExchanges xs).Nodup)
+    (range : ∀ n ∈ withExchanges xs, n < 4096)
+    (sub : ∀ n ∈ xs, n ∈ Pairs.allRules)
+    (proved : ∀ n ∈ xs, Universal (Rule.ofNat n)) : Bound xs k m :=
+  ⟨catalogue_size.1,len,distinct,fun n hn =>
+    representative_mem (range n (List.mem_append.mpr (.inl hn))),size,unique,
+    fun n hn => ⟨range n hn,include_exchanges xs sub proved n hn⟩⟩
+
+/-- The direct strip and column codes of Theorem F. -/
 theorem rule54_bound : Bound extra 94 186 := by
   obtain ⟨_,_,_,a,b,c,d,e⟩ := counts
-  have sub : ∀ n ∈ extra, n ∈ Pairs.allRules := by
-    intro n hn
-    simp only [extra,List.mem_append] at hn
-    simp only [Pairs.allRules,Periodic.allRules,List.mem_append]
-    rcases hn with (h|h)|h
-    · exact Or.inl (Or.inl (Or.inr h))
-    · exact Or.inl (Or.inr h)
-    · exact Or.inr h
-  exact ⟨catalogue_size.1,a,b,fun n hn =>
-    representative_mem (e n (List.mem_append.mpr (.inl hn))),c,d,
-    fun n hn => ⟨e n hn,include_exchanges extra sub extra_rules n hn⟩⟩
+  exact from_list a b c d e (fun _ h => by rw [families]; exact List.mem_append.mpr (.inr h)) extra_rules
+
+/-- The intrinsic rules and the direct Rule 54 codes, before exchange. -/
+def unconditional := rulesA ++ extra
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+private theorem unconditional_counts :
+    unconditional.length = 104 ∧ (unconditional.map representative).Nodup ∧
+    (withExchanges unconditional).length = 206 ∧ (withExchanges unconditional).Nodup ∧
+    (∀ n ∈ withExchanges unconditional, n < 4096) := by decide +kernel
+
+/-- Apply the fixed grid of Theorem E to both A and F. -/
+theorem unconditional_bound : Bound unconditional 104 206 := by
+  obtain ⟨a,b,c,d,e⟩ := unconditional_counts
+  apply from_list a b c d e
+  · intro n hn
+    rw [families,List.mem_append,List.mem_append]
+    exact (List.mem_append.mp hn).imp Or.inl id
+  · intro n hn
+    rcases List.mem_append.mp hn with h | h
+    · exact intrinsic54 (theorem_A n h).1
+    · exact extra_rules n h
 
 theorem combine (towers : CircuitFamily) (cook : Cook) : Bound Pairs.allRules 129 256 := by
   obtain ⟨a,b⟩ := Pairs.total
   obtain ⟨c,d,e,_⟩ := counts
-  exact ⟨catalogue_size.1,a,b,fun n hn =>
-    representative_mem (e n (List.mem_append.mpr (.inl hn))),c,d,fun n hn =>
-    ⟨e n hn, include_exchanges _ (fun _ h => h) (listed towers cook) n hn⟩⟩
+  exact from_list a b c d e (fun _ h => h) (listed towers cook)
 
 end CA.Weak

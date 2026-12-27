@@ -136,24 +136,21 @@ theorem envAt_B (c : Config (Fin n)) (X Y : Int) : (envAt hn f c X Y).B = side n
 theorem envAt_G (c : Config (Fin n)) (X Y : Int) : (envAt hn f c X Y).G = (period n : Nat) := by simp only [envAt, envOf, Env.G, period]; omega
 theorem envOf_h (o w e u d : Fin n) : (envOf hn f o w e u d).h = (half n : Nat) := by simp only [envOf, Env.h, half]; omega
 
-theorem rows_exist (n : Nat) (hn : 0 < n) (y : Int) : ∃ r : StRow, r.At (envOf hn (fun a _ _ _ _ => a) ⟨0, hn⟩ ⟨0, hn⟩ ⟨0, hn⟩ ⟨0, hn⟩ ⟨0, hn⟩) y :=
-  row_total _ y
-theorem cols_exist (n : Nat) (hn : 0 < n) (x : Int) : ∃ r : StCol, r.At (envOf hn (fun a _ _ _ _ => a) ⟨0, hn⟩ ⟨0, hn⟩ ⟨0, hn⟩ ⟨0, hn⟩ ⟨0, hn⟩) x :=
-  col_total _ x
+/-- The wiring depends on the alphabet size alone until the output joins. -/
+def geometry (hn : 0 < n) : Env := envOf hn (fun a _ _ _ _ => a) ⟨0, hn⟩ ⟨0, hn⟩ ⟨0, hn⟩ ⟨0, hn⟩ ⟨0, hn⟩
 
-noncomputable def rowOf (y : Int) : StRow := (rows_exist n hn y).choose
-noncomputable def colOf (x : Int) : StCol := (cols_exist n hn x).choose
+def rowOf (y : Int) : StRow := (classifyRow (geometry hn) y).val
+def colOf (x : Int) : StCol := (classifyCol (geometry hn) x).val
 
 theorem rowOf_at (o w e u d : Fin n) (y : Int) : (rowOf hn y).At (envOf hn f o w e u d) y := by
-  have h := (rows_exist n hn y).choose_spec
-  show StRow.At _ (rows_exist n hn y).choose y
-  revert h; generalize (rows_exist n hn y).choose = r
-  cases r <;> exact id
+  have h : (rowOf hn y).At (geometry hn) y := (classifyRow (geometry hn) y).property
+  revert h
+  cases rowOf hn y <;> exact id
+
 theorem colOf_at (o w e u d : Fin n) (x : Int) : (colOf hn x).At (envOf hn f o w e u d) x := by
-  have h := (cols_exist n hn x).choose_spec
-  show StCol.At _ (cols_exist n hn x).choose x
-  revert h; generalize (cols_exist n hn x).choose = r
-  cases r <;> exact id
+  have h : (colOf hn x).At (geometry hn) x := (classifyCol (geometry hn) x).property
+  revert h
+  cases colOf hn x <;> exact id
 
 /-- the kind of a tile does not depend on the states -/
 def kindOf (r : StRow) (c : StCol) : Full := kindAt (envOf hn f ⟨0, hn⟩ ⟨0, hn⟩ ⟨0, hn⟩ ⟨0, hn⟩ ⟨0, hn⟩) r c
@@ -243,9 +240,8 @@ theorem pic_step (c : Config (Fin n)) (t : Int) (t0 : 0 ≤ t) (t1 : t < (period
   · exact decide_eq_decide.2 H.symm
   · exact decide_eq_decide.2 V.symm
 
-open Classical in
 /-- the tile at local place (lx, ly) of the pattern for state z -/
-noncomputable def patT (z : Fin n) (lx ly : Int) : Tile Full :=
+def patT (z : Fin n) (lx ly : Int) : Tile Full :=
   ⟨dress lx ly (kindOf hn f (rowOf hn ly) (colOf hn lx)), decide (startH n z.val (rowOf hn ly) lx), decide (startV (half n : Nat) z.val (colOf hn lx) ly)⟩
 
 theorem pic_zero (c : Config (Fin n)) (x y : Int) : pic hn f c 0 x y = patT hn f (c (x / side n) (y / side n)) (x % side n) (y % side n) := by
@@ -287,27 +283,22 @@ theorem pic_run (c : Config (Fin n)) : ∀ (k t : Nat), t + k ≤ period n → i
     rw [quads_step, pic_step hn f c t (by omega) (by omega), show ((t : Int) + 1) = ((t + 1 : Nat) : Int) by omega, ih (t + 1) (by omega)]
     congr 3; omega
 
-theorem two_div (M x : Int) (hM : 0 < M) (a : Int) (h0 : 0 ≤ a) (h1 : a < 2) : (2 * x + a) / (2 * M) = x / M ∧ (2 * x + a) % (2 * M) = 2 * (x % M) + a := by
-  have h2 := Int.emod_nonneg x (Int.ne_of_gt hM)
-  have h3 := Int.emod_lt_of_pos x hM
-  have h4 := Int.emod_add_mul_ediv x M
-  refine (Int.ediv_emod_unique (by omega)).2 ⟨?_, by omega, by omega⟩
-  have : 2 * M * (x / M) = 2 * (M * (x / M)) := Int.mul_assoc _ _ _
-  omega
+/-- The initial grouped block for a single target state. -/
+def waveCode : Fin n → Int → Int → Quad Full := fun z i j a b => patT hn f z (2 * i + (if a then 1 else 0)) (2 * j + (if b then 1 else 0))
 
-include hn in
-theorem street_vn_exact : Runs (Street Full.out).step (VN f).step (half n : Nat) (period n) := by
-  let φ : Fin n → Int → Int → Quad Full := fun z i j a b => patT hn f z (2 * i + (if a then 1 else 0)) (2 * j + (if b then 1 else 0))
+theorem waveRealizes : 0 < (half n : Int) ∧ 0 < period n ∧
+    BlockInjective (half n : Nat) (waveCode hn f) ∧
+    ∀ c, iter (Street Full.out).step (period n) (enc (half n : Nat) (waveCode hn f) c) =
+      enc (half n : Nat) (waveCode hn f) ((VN f).step c) := by
+  let φ := waveCode hn f
   have hM : (0 : Int) < (half n : Nat) := by simp only [half]; omega
   have key : ∀ (g : Int → Int → Tile Full) (c : Config (Fin n)), (∀ x y, g x y = patT hn f (c (x / side n) (y / side n)) (x % side n) (y % side n)) → quads g = enc (half n : Nat) φ c := by
     intro g c h
     funext x y a b
-    have A : (0 : Int) ≤ (if a then 1 else 0) ∧ (if a then (1 : Int) else 0) < 2 := by cases a <;> simp
-    have B : (0 : Int) ≤ (if b then 1 else 0) ∧ (if b then (1 : Int) else 0) < 2 := by cases b <;> simp
-    obtain ⟨a1, a2⟩ := two_div _ x hM _ A.1 A.2
-    obtain ⟨b1, b2⟩ := two_div _ y hM _ B.1 B.2
-    simp only [quads, h, enc, φ, side, a1, a2, b1, b2]
-  refine ⟨φ, hM, by simp only [period]; omega, ?_, ?_⟩
+    obtain ⟨a1, a2⟩ := quad_coord _ x hM a
+    obtain ⟨b1, b2⟩ := quad_coord _ y hM b
+    simp only [quads, h, enc, φ, waveCode, side, a1, a2, b1, b2]
+  refine ⟨hM, by simp only [period]; omega, ?_, ?_⟩
   · intro s t h
     -- the state tile of s, in column 4 n - 1 - 2 s and row h + 2 + 2 s, shows its bit along the row
     obtain ⟨i, hi⟩ : ∃ i : Int, i = 2 * n - 1 - s.val := ⟨_, rfl⟩
@@ -315,9 +306,9 @@ theorem street_vn_exact : Runs (Street Full.out).step (VN f).step (half n : Nat)
     have := s.isLt; have := t.isLt
     have e := h i j (by omega) (by simp only [half]; omega) (by omega) (by simp only [half]; omega)
     have e := congrArg (fun q : Quad Full => (q true false).h) e
-    simp only [φ, patT] at e
+    simp only [waveCode, patT] at e
     have e := decide_eq_decide.1 e
-    simp only [Bool.false_eq_true, ite_false, eq_self, ite_true] at e
+    simp only [Bool.false_eq_true, ite_false, ite_true] at e
     have r := rowOf_at hn f s s s s s (2 * j + 0)
     revert e; revert r
     generalize rowOf hn (2 * j + 0) = w
@@ -332,6 +323,11 @@ theorem street_vn_exact : Runs (Street Full.out).step (VN f).step (half n : Nat)
     rw [← key (pic hn f c 0) c (pic_zero hn f c), ← key (pic hn f c (period n : Nat)) _ (pic_end hn f c)]
     have := pic_run hn f c (period n) 0 (by omega)
     simpa using this
+
+
+include hn in
+theorem street_vn_exact : Runs (Street Full.out).step (VN f).step (half n : Nat) (period n) :=
+  ⟨waveCode hn f, waveRealizes hn f⟩
 
 include hn in
 theorem street_simulates_vn : Simulates (Street Full.out) (VN f) :=

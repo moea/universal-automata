@@ -142,7 +142,8 @@ def finish(out, certificate, upstream, main_lib, env, native=False):
             raise SystemExit("Missing final kernel axiom report")
         print("Kernel replay passed. Only standard axioms occur in the reported theorems.")
     print("Verified fixed-grid halting for Rule 54 and 94 planar representatives.")
-    print("Verified 94 classes (186 numbered rules) without Cook.")
+    print("Verified 94 direct Rule 54 classes (186 numbered rules).")
+    print("Verified 104 classes (206 numbered rules) without Cook.")
     print("Verified 129 classes (256 numbered rules) assuming CA.Weak.Cook.")
 
 

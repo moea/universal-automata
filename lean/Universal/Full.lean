@@ -1,4 +1,4 @@
-/- The four kinds in Section 6 and the seven extra kinds used by the compact construction. -/
+/- Six operation families. Cross is symmetric and the others have two port orders. -/
 import Universal.Street
 namespace CA
 

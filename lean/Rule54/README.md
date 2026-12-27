@@ -1,22 +1,22 @@
-# Three cells detect halting in Rule 54 and 94 planar rules
+# The Rule 54 detector and its use in 104 classes
 
-This directory contains the Lean proofs for Section 10 of [*Enumerating Universal Cellular Automata with Two States and Four Neighbours*](../../paper/paper.pdf). The [repository README](../../README.md#what-is-proved) maps the paper’s results to their Lean statements.
+This directory contains the Lean proofs for Section 10 of [*Lower Bounds for Universality in Two-State Isotropic Cellular Automata on the Square Grid*](../../paper/paper.pdf). The [repository README](../../README.md#what-is-proved) maps the paper’s results to their Lean statements.
 
-[Complete.lean](Complete.lean) proves that a finite-state binary Turing machine halts exactly when three specified cells are simultaneously dead somewhere on a fixed spacetime grid in elementary Rule 54. The same grid and pattern work for every machine and input. We transfer this test to **94 distinct planar exchange classes**. The last twelve use two columns per bit and two ticks per generation.
+[Complete.lean](Complete.lean) proves that a finite-state binary Turing machine halts exactly when three specified cells are simultaneously dead somewhere on a fixed spacetime grid in elementary Rule 54. The same grid and pattern work for every machine and input. We transfer this test to **104 planar exchange classes**. Of these, 94 use direct column encodings, including twelve with two columns per bit and two ticks per generation.
 
-Together with the 35 classes of [Theorem A](../TheoremA.lean) and [Theorem D](../TheoremD.lean), the lower bound for weak computational universality under Definition 2 is **129 of 2,080 exchange classes**. Counting live/dead exchanges gives **256 of 4,096 numbered rules**, one sixteenth of the catalogue. Rules 931 and 3164 are their own exchanges. [Pairs.lean](Pairs.lean) checks both counts. The [checker](check.py) brings the proofs for all three families into the same Lean environment.
+[Theorem A](../TheoremA.lean) supplies the other ten classes. Apply their intrinsic simulations to Rule 54 on every row and read a pixel that distinguishes the two encoded values. This gives **104 exchange classes and 206 numbered rules without Cook**. With Cook’s compiler theorem, [Theorem D](../TheoremD.lean) brings the lower bound to **129 of 2,080 exchange classes** and **256 of 4,096 numbered rules**. Only 931 and 3164 are their own exchanges. The [checker](check.py) brings the three families into the same Lean environment.
 
 | Where the lower bound comes from | Added classes | Cumulative total |
 |---|---:|---:|
-| Paper, Theorem A — intrinsic universality | 10 | 10 |
-| Paper, Theorem D — single-use Rule 110 circuits | 25 | 35 |
-| Rule 54 in finite strips with a dead exterior | 9 | 44 |
-| Rule 54 in constant columns | 64 | 108 |
-| Rule 54 in other static periodic columns | 4 | 112 |
-| Rule 54 in periodic columns with two alternating phases | 5 | 117 |
-| Rule 54 using two columns and two ticks | 12 | 129 |
+| Theorem A with the Rule 54 detector | 10 | 10 |
+| Rule 54 in finite strips with a dead exterior | 9 | 19 |
+| Rule 54 in constant columns | 64 | 83 |
+| Rule 54 in other static periodic columns | 4 | 87 |
+| Rule 54 in periodic columns with two alternating phases | 5 | 92 |
+| Rule 54 using two columns and two ticks | 12 | 104 |
+| Theorem D with Cook’s Rule 110 compiler | 25 | 129 |
 
-**Rule 110 status.** Theorem D supplies all 25 classes counted via explicit Rule 110 circuits. The 94 additional classes come entirely from Rule 54. None overlaps the [15 candidates with single-use parts](../../data/README.md#more-on-the-open-questions-of-section-13) or the separate report for rule 81 in Section 12, even after exchanging live and dead. Those cases remain outside this count.
+**Rule 110 status.** Theorem D supplies all 25 classes counted via explicit Rule 110 circuits. The 104 unconditional classes use the Rule 54 detector. None of the 129 classes overlaps the [15 candidates with single-use parts](../../data/README.md#more-on-the-open-questions-of-section-13) or the separate report for rule 81 in Section 12, even after exchanging live and dead. Those cases remain outside this count.
 
 These are lower bounds. In particular the paper’s argument excluding strong universality uses rule entries that vary across the new classes. The twelve two-column classes are all outside the original 128-rule search.
 
@@ -24,17 +24,18 @@ The default build checks the 28,314 collision fixtures with [kernel proof terms]
 
 ## The combined lower bound
 
-The hypotheses and conclusions live in `CA.Weak`. Start with the two theorem types.
+The hypotheses and conclusions live in `CA.Weak`. Start with the three theorem types.
 
 ```lean
 theorem lower_bound (cook : Cook) : Bound Detector.Pairs.allRules 129 256
+theorem unconditional_bound : Bound unconditional 104 206
 theorem rule54_bound : Bound extra 94 186
 ```
 
-1. [Reduction.lean](Reduction.lean) defines the source problem for every finite binary Turing machine and finite tape. `Cook` asserts that a single terminating counter program constructs two nonempty periodic tails and a finite middle. The word `01101001101000` occurs somewhere in the Rule 110 orbit exactly when the source machine halts. This is the external [compiler theorem in Cook’s Section 1](https://arxiv.org/pdf/0906.3248). It is an explicit argument to the first proof. The second proof uses the concrete Rule 54 compiler directly.
+1. [Reduction.lean](Reduction.lean) defines the source problem for every finite binary Turing machine and finite tape. `Cook` asserts that a single terminating counter program constructs two nonempty periodic tails and a finite middle. The word `01101001101000` occurs somewhere in the Rule 110 orbit exactly when the source machine halts. This is the external [compiler theorem in Cook’s Section 1](https://arxiv.org/pdf/0906.3248). It is an explicit argument to the first proof. The other two proofs use the concrete Rule 54 compiler directly.
 2. [Observation.lean](Observation.lean) defines a sufficient special case of Definition 2. Only the three finite words vary with the input. A finite substitution table (`Stamp`) tiles each horizontal region by columns, strips or blocks with caps. Each has a fixed vertical period or a finite band with a constant exterior on one or both sides. A `Test` gives a finite horizontal pattern and two integer grid generators. `Test.nonnegative` proves that testing natural generations covers exactly the nonnegative times of this grid.
-3. In `Universal` the encoder, table and test are fixed before quantifying over inputs. Compilation must finish on every input, and every completed output must satisfy the halting equivalence. The compilation clock never controls the detector. The only encoders allowed are a finite counter program or the verified Rule 54 construction. In particular an arbitrary function on machines cannot encode an answer to the halting problem.
-4. [CookTransfer.lean](CookTransfer.lean) obtains the word test for Theorems A and D. [QueueTransfer.lean](QueueTransfer.lean) reconstructs the precise Rule 54 row from the finite words, then transfers its detector to the nine strips, 73 one-column rules and twelve paired rules. `Universal.exchange` complements the finite table and the test for every family.
+3. In `Universal` the encoder, table and test are fixed before quantifying over inputs. Compilation must finish on every input, and every completed output must satisfy the halting equivalence. The budget counts instructions only for the counter program. The Rule 54 encoder returns its finite data for any budget, including zero. This supplies no time bound for computing those data. The only encoders allowed are a finite counter program or the verified Rule 54 construction. In particular an arbitrary function on machines cannot encode an answer to the halting problem.
+4. [CookTransfer.lean](CookTransfer.lean) obtains the word test for Theorem D. [QueueTransfer.lean](QueueTransfer.lean) reconstructs the precise Rule 54 row from the finite words, then transfers its detector to the ten intrinsic simulations, nine strips, 73 one-column rules and twelve paired rules. `Universal.exchange` complements the finite table and the test for every family.
 5. [CatalogueSize.lean](CatalogueSize.lean) counts 2,080 classes in the 4,096 rules. [LowerBound.lean](LowerBound.lean) proves distinctness and universality for each numbered rule, checking that the exchange numbers decode to the actual complemented rules. [UniversalCount.lean](UniversalCount.lean) imports Theorem D and discharges the circuit and clock requirements with `table_D` and `tableD_delay`.
 
 ## Main theorems

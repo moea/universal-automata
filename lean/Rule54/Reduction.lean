@@ -100,8 +100,10 @@ def Encoder.output (e : Encoder) (z : Instance) (t : Nat) : Option Words :=
   | .queue => some (queueWords (Detector.input z.machine (z.state,z.tape)))
 
 /-- A sufficient witness for weak computational universality. Only the
-finite three-word description varies with the input. The clock here
-bounds compilation alone and is never used as an observation time. -/
+finite three-word description varies with the input. The budget bounds the
+counter program alone. The queue branch returns its explicit finite
+description for every budget, including zero.
+Neither branch uses the budget as an observation time. -/
 def Universal (r : Rule) : Prop :=
   ∃ (e : Encoder) (s : Stamp) (a : Test), ∀ z : Instance,
     (∃ t w, e.output z t = some w) ∧

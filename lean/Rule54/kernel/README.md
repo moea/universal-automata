@@ -1,10 +1,10 @@
 # Kernel verification of the Rule 54 collisions
 
-This directory contains the collision proofs described in Section 11 of [*Enumerating Universal Cellular Automata with Two States and Four Neighbours*](../../../paper/paper.pdf). They support the [three-cell halting test and its planar simulations](../README.md#main-theorems) in Section 10.
+This directory contains the collision proofs described in Section 11 of [*Lower Bounds for Universality in Two-State Isotropic Cellular Automata on the Square Grid*](../../../paper/paper.pdf). They support the [three-cell halting test and its planar simulations](../README.md#main-theorems) in Section 10.
 
 Run [`python3 lean/Rule54/check.py --jobs 3`](../check.py) from the repository root. The [main proof notes](../README.md#reproduce-from-the-repository-root) give the two Lean versions and the pinned source revision. All proof generation happens in a temporary directory. Lower the job count to limit memory use.
 
-The [verification log](verification.txt) records all 56 batches and the 24 declarations audited.
+The checker reports all 56 batches and the 25 declarations audited. The [earlier verification log](verification.txt) predates the 104-class bound.
 
 The result needed by the upstream proof and the fixed-grid detector is
 
@@ -27,7 +27,7 @@ The first stage certifies the computations used by the prescribed roots. There i
 
 ## Axiom audit
 
-[Audit.lean](Audit.lean) uses the same dependency collector as Lean's `#print axioms`. Its 24 roots include the collision theorem, upstream sampler and universality theorems, common periodic tails, the three-cell detector, each planar family, both counts, the rule comparisons and the scope of Theorem B. The audit checks that all named declarations exist, traverses their combined dependencies, and fails on any axiom outside
+[Audit.lean](Audit.lean) uses the same dependency collector as Lean's `#print axioms`. Its 25 roots include the collision theorem, upstream sampler and universality theorems, common periodic tails, the three-cell detector, each planar family, all three bounds, the rule comparisons and the scope of Theorem B. The audit checks that all named declarations exist, traverses their combined dependencies, and fails on any axiom outside
 
 ```text
 propext    Classical.choice    Quot.sound
@@ -37,7 +37,7 @@ A separate traversal for each declaration would repeatedly read about 1.2 GiB of
 
 The proof uses Lean 4.23.0 and its kernel, including built-in natural-number reduction. The untrusted code that constructs terms runs during elaboration. The final declarations do not depend on `Lean.ofReduceBool`, `Lean.trustCompiler` or any admitted proposition. An independent implementation of the Lean kernel has not been used.
 
-The two final roots are [`CA.Weak.rule54_bound`](../LowerBound.lean) and [`CA.Weak.lower_bound`](../UniversalCount.lean). The first proves the reduction for 94 classes unconditionally. The second takes [`CA.Weak.Cook`](../Reduction.lean) as its sole hypothesis and proves the reduction for all 129. Auditing the implication checks its proof without asserting the premise. Cook’s compiler theorem itself remains external.
+The two unconditional roots in [LowerBound.lean](../LowerBound.lean) are `CA.Weak.rule54_bound` for 94 classes and `CA.Weak.unconditional_bound` for 104. The latter includes the ten intrinsic simulations. [`CA.Weak.lower_bound`](../UniversalCount.lean) takes [`CA.Weak.Cook`](../Reduction.lean) as its sole hypothesis and proves the reduction for all 129. Auditing the implication checks its proof without asserting the premise. Cook’s compiler theorem itself remains external.
 
 ## Relation to upstream work
 

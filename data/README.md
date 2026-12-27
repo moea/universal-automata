@@ -1,6 +1,6 @@
 # The patterns
 
-This directory contains the patterns from [*Enumerating Universal Cellular Automata with Two States and Four Neighbours*](../paper/paper.pdf) in formats you can read or use in other programs. The Lean proofs contain their own copies of the patterns they use. In all grids `#` is a live cell and `.` a dead one. The first row is the top one.
+This directory contains the patterns from [*Lower Bounds for Universality in Two-State Isotropic Cellular Automata on the Square Grid*](../paper/paper.pdf) in formats you can read or use in other programs. The Lean proofs contain their own copies of the patterns they use. In all grids `#` is a live cell and `.` a dead one. The first row is the top one.
 
 | file | used in the paper for |
 |---|---|
@@ -15,6 +15,8 @@ This directory contains the patterns from [*Enumerating Universal Cellular Autom
 
 **`tiles/`.** `W` is the side of a tile in cells and `G` the number of steps. `tiles` has four entries, one for each orientation; the key `"10"` means odd column, even row. In each, `rest` gives the pattern of each of the two kinds (`pass`, `gate`) with both bits 0. `h` and `v` list the cells (row, column) that change when the bit shown along the row, or along the column, is 1.
 
+Use each orientation as supplied. Some are independent drawings. For example, in rule 3792 the clockwise rotation of the even-even pass differs from its next orientation at 234 cells. There are still only two logical kinds.
+
 Section 10 gives the Rule 54 column codes directly. See [the proof notes](../lean/Rule54/README.md#pattern-and-grid) for the same codes as text and their reading coordinates.
 
 ## Checking the patterns
@@ -22,6 +24,10 @@ Section 10 gives the Rule 54 column codes directly. See [the proof notes](../lea
 Run `python3 data/check_patterns.py` from the repository root. The [checker](check_patterns.py) uses only the Python standard library and reads the Lean sources directly. It checks the [shared lists](../lean/Universal/Catalogue.lean) used by Theorems A and D and the Rule 54 count. For the [ten tile simulators](../lean/Universal/Tiles/) it checks the side, time, both resting pictures and both output masks in every orientation. For the [25 Rule 110 simulators](../lean/Universal/D/) it checks the dimensions, steps, shift, repeating block and both caps after the coordinate conversion below.
 
 Lean numbers the least significant bit zero. In a block of width `W` the cell at row `y`, column `x` has index `(y+1)*(W+2)+x+1`, leaving a one-cell border. The checker reports the first differing coordinate in the Lean layout. The Lean proofs separately check the dynamics and seam histories.
+
+Run [`python3 data/replay_tiles.py`](replay_tiles.py) from the repository root with Python 3.10 or newer. It reads the [crossing witnesses](../lean/Universal/CrossingData.lean) and [physical tile literals](../lean/Universal/Tiles/) and independently evolves the even-even crossing with old outputs and inputs both 11. The numbers of horizontal and vertical bits differing from rest at steps 0, 1, 20 and 21 are (1, 2), (10, 12), (10, 12) and (1, 2). It checks every exit and the final picture. It also replays 128 runs per rule, checks seam histories and reset, counts unused rule entries for both sets of starts, and prints the changes along the 3824 vertical seam. The seam coordinates are (row including frame, column within seam).
+
+These programs reproduce the certificates from the supplied witnesses. The search history and seeds that produced the witnesses are not required for replay.
 
 ## Reading Rule 110 in `rule110.json`
 

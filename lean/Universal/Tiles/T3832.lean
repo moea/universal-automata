@@ -77,9 +77,11 @@ theorem scan_pass : ∀ ox oy h v, tiles.scans .pass ox oy h v = true := by deci
 theorem scan_gate : ∀ ox oy h v, tiles.scans .gate ox oy h v = true := by decide +kernel
 theorem marks : ∀ ox oy i, i < 3 → (tiles.mark ox oy i).1 < tiles.W ∧ (tiles.mark ox oy i).2 < tiles.W := by decide +kernel
 
-theorem simulates_U : Simulates (Rule.ofNat 3832).ca (Street Planar.out) :=
-  tiles.simulates _ (by decide) (by decide) (fun | .pass => run_pass | .gate => run_gate) marks
+theorem runs_U : Runs (Rule.ofNat 3832).ca.step (Street Planar.out).step (2 * tiles.W) tiles.G :=
+  tiles.runs_U _ (by decide) (by decide) (fun | .pass => run_pass | .gate => run_gate) marks
     (fun | .pass => scan_pass | .gate => scan_gate)
+
+theorem simulates_U : Simulates (Rule.ofNat 3832).ca (Street Planar.out) := runs_U.sim
 
 #print axioms simulates_U
 end CA.T3832

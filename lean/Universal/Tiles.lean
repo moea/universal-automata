@@ -1,6 +1,7 @@
 /-
 From patterns of cells to the street automaton U: every tile becomes a W x W square of cells, every step G steps of the rule.
-A square is run alone, with its four seams given in advance. If all runs pass (four orientations, two kinds, the two bits shown, two inputs: 128 runs), the rule simulates U.
+A square is run alone, with its four seams given in advance. With positive side and delay and injective pictures, 128 runs suffice for U.
+SmallStreet.lean uses the same assembly argument on 64 starts for the restriction V.
 -/
 import Universal.Blocks
 import Universal.Street
@@ -23,7 +24,7 @@ structure TileSet where
   /-- the two rows at the upper seam -/
   U0 : Bool → Bool → Nat
   U1 : Bool → Bool → List Nat
-  /-- three cells from which the tile can be read off: cells 0 and 1 give the bits h and v, and name tells how to read the kind from cell 2 -/
+  /-- three cells from which the tile can be read off: cells 0 and 1 give the complements of h and v, and name tells how to read the kind from cell 2 -/
   mark : Bool → Bool → Nat → Nat × Nat
   name : Bool → Bool → Bool → Planar
 
@@ -101,8 +102,9 @@ theorem sharedSeams (c : Config (Tile Planar)) (i j : Int) :
     rcases (show i % 2 = 0 ∨ i % 2 = 1 by omega) with a | a <;> simp [odd', a]
 
 /-- Assemble local runs using seam agreement and exact reset of the interiors. -/
-theorem assembly (r : Rule) (hW : 0 < T.W)
-    (runs : ∀ k ox oy h v a b, T.run r k ox oy h v a b = true) (c : Config (Tile Planar)) :
+theorem assembly_of_runs (r : Rule) (hW : 0 < T.W) (c : Config (Tile Planar))
+    (runs : ∀ i j, T.run r (c i j).kind (odd' i) (odd' j)
+      (c i j).h (c i j).v (inR c i j) (inC c i j) = true) :
     iter r.ca.step T.G (T.layout c) = T.layout (streetStep Planar.out c) := by
   have hb : T.box.ok = true := Shape.box_ok T.W T.W hW hW
   have bW : T.box.W = T.W := rfl
@@ -115,7 +117,7 @@ theorem assembly (r : Rule) (hW : 0 < T.W)
     rcases (show i % 2 = 0 ∨ i % 2 = 1 by omega) with a | a <;> rcases (show j % 2 = 0 ∨ j % 2 = 1 by omega) with b | b <;> simp [odd', a, b] <;> omega
   have good : ∀ i j, (∀ t, t ≤ T.G → T.box.seamsOk (Q i j) t (st i j t) = true) ∧ st i j T.G &&& T.box.inner = T.pic (odd' i) (odd' j) (streetStep Planar.out c i j) := by
     intro i j
-    have := T.box.check_sound r (Q i j) _ _ T.G 0 (runs (c i j).kind (odd' i) (odd' j) (c i j).h (c i j).v (inR c i j) (inC c i j))
+    have := T.box.check_sound r (Q i j) _ _ T.G 0 (runs i j)
     rw [par] at this
     have fin := this.2
     rw [Nat.zero_add] at fin
@@ -189,6 +191,12 @@ theorem assembly (r : Rule) (hW : 0 < T.W)
     simp only [Shape.cell, cellAt, show ((a : Int) + 1).toNat = a + 1 by omega, show ((d : Int) + 1).toNat = d + 1 by omega, Nat.testBit_and, h1, Bool.and_true]
   rw [← begins, tiling.whole_eq T.G (Nat.le_refl _), ends]
 
+/-- The original 128 runs allow any two bits at the start. -/
+theorem assembly (r : Rule) (hW : 0 < T.W)
+    (runs : ∀ k ox oy h v a b, T.run r k ox oy h v a b = true) (c : Config (Tile Planar)) :
+    iter r.ca.step T.G (T.layout c) = T.layout (streetStep Planar.out c) :=
+  T.assembly_of_runs r hW c (fun _ _ => runs _ _ _ _ _ _ _)
+
 /-- The four tiles of a street cell, packed into one square. -/
 def quadPicture : Quad Planar → Int → Int → Bool := fun q i j => T.box.cell (T.pic (odd' (i / T.W)) (odd' (j / T.W)) (q (odd' (i / T.W)) (odd' (j / T.W)))) (i % T.W) (j % T.W)
 
@@ -200,11 +208,17 @@ theorem layout_quads (hW : 0 < T.W) (d : Config (Tile Planar)) :
   simp only [layout, enc, quadPicture, quads]
   rw [← x3, ← y3, ← x1, ← y1, ← x2, ← y2]
 
-/-- The three marked cells in each quadrant recover its kind and both bits. -/
-theorem decode (hW : 0 < T.W)
-    (marks : ∀ ox oy i, i < 3 → (T.mark ox oy i).1 < T.W ∧ (T.mark ox oy i).2 < T.W)
-    (reads : ∀ k ox oy h v, T.scans k ox oy h v = true) :
-    BlockInjective (2 * T.W) T.quadPicture := by
+/-- The pixels of one oriented tile distinguish its allowed symbols. -/
+def Distinguishes {S : Type} (showTile : Bool → Bool → S → Tile Planar) : Prop :=
+  ∀ i j a b, (∀ x y : Nat, x < T.W → y < T.W →
+    cellAt T.box.w (T.pic i j (showTile i j a)) (x + 1) (y + 1) =
+    cellAt T.box.w (T.pic i j (showTile i j b)) (x + 1) (y + 1)) → a = b
+
+/-- Local injectivity suffices for both the full and restricted alphabets. -/
+theorem quadInjective {S : Type} (hW : 0 < T.W)
+    {showTile : Bool → Bool → S → Tile Planar} (localInj : T.Distinguishes showTile) :
+    BlockInjective (2 * T.W) (fun s : Bool → Bool → S =>
+      T.quadPicture (fun i j => showTile i j (s i j))) := by
   intro s t h
   funext ox oy
   have pt : ∀ (o : Bool) (x : Nat), x < T.W → 0 ≤ (if o then (T.W : Int) else 0) + x ∧ (if o then (T.W : Int) else 0) + x < 2 * T.W ∧
@@ -218,12 +232,20 @@ theorem decode (hW : 0 < T.W)
       simp only [ite_true]
       rw [Int.add_ediv_of_dvd_left (Int.dvd_refl _), Int.ediv_self (by omega), a, Int.add_emod_left, b]
       exact ⟨by omega, by omega, rfl, rfl⟩
-  have same : ∀ x y : Nat, x < T.W → y < T.W → cellAt T.box.w (T.pic ox oy (s ox oy)) (x + 1) (y + 1) = cellAt T.box.w (T.pic ox oy (t ox oy)) (x + 1) (y + 1) := by
-    intro x y hx hy
+  apply localInj ox oy
+  · intro x y hx hy
     obtain ⟨a1, a2, a3, a4⟩ := pt ox x hx
     obtain ⟨b1, b2, b3, b4⟩ := pt oy y hy
     have := h _ _ a1 a2 b1 b2
     simpa only [quadPicture, a3, a4, b3, b4, Shape.cell, show ((x : Int) + 1).toNat = x + 1 by omega, show ((y : Int) + 1).toNat = y + 1 by omega] using this
+
+/-- The three marked cells in each quadrant recover its kind and both bits. -/
+theorem decode (hW : 0 < T.W)
+    (marks : ∀ ox oy i, i < 3 → (T.mark ox oy i).1 < T.W ∧ (T.mark ox oy i).2 < T.W)
+    (reads : ∀ k ox oy h v, T.scans k ox oy h v = true) :
+    BlockInjective (2 * T.W) T.quadPicture := by
+  apply T.quadInjective hW (showTile := fun _ _ t => t)
+  intro ox oy s t same
   have rd : ∀ p : Tile Planar, T.scan ox oy (fun x y => cellAt T.box.w (T.pic ox oy p) (x + 1) (y + 1)) = p := by
     intro p
     have := reads p.kind ox oy p.h p.v
@@ -233,29 +255,29 @@ theorem decode (hW : 0 < T.W)
     simp only at e1 e2 e3
     generalize T.scan ox oy _ = z at *
     cases z; simp only at e1 e2 e3; subst e1 e2 e3; rfl
-  rw [← rd (s ox oy), ← rd (t ox oy)]
+  rw [← rd s, ← rd t]
   have m := marks ox oy
   simp only [TileSet.scan, same _ _ (m 0 (by omega)).1 (m 0 (by omega)).2, same _ _ (m 1 (by omega)).1 (m 1 (by omega)).2,
     same _ _ (m 2 (by omega)).1 (m 2 (by omega)).2]
 
 end TileSet
 
-/-- **The tile checker.** -/
+/-- A physical tile has side W. One grouped street cell occupies side 2W. -/
+theorem TileSet.runs_U (T : TileSet) (r : Rule) (hW : 0 < T.W) (hG : 0 < T.G)
+    (runs : ∀ k ox oy h v a b, T.run r k ox oy h v a b = true)
+    (marks : ∀ ox oy i, i < 3 → (T.mark ox oy i).1 < T.W ∧ (T.mark ox oy i).2 < T.W)
+    (reads : ∀ k ox oy h v, T.scans k ox oy h v = true) : Runs r.ca.step (Street Planar.out).step (2 * T.W) T.G := by
+  refine ⟨T.quadPicture, by omega, hG, T.decode hW marks reads, ?_⟩
+  intro q
+  have h := T.assembly r hW runs (unquads q)
+  rw [T.layout_quads hW, T.layout_quads hW, ← quads_step, quads_unquads] at h
+  exact h
+
 theorem TileSet.simulates (T : TileSet) (r : Rule) (hW : 0 < T.W) (hG : 0 < T.G)
     (runs : ∀ k ox oy h v a b, T.run r k ox oy h v a b = true)
     (marks : ∀ ox oy i, i < 3 → (T.mark ox oy i).1 < T.W ∧ (T.mark ox oy i).2 < T.W)
-    (reads : ∀ k ox oy h v, T.scans k ox oy h v = true) : Simulates r.ca (Street Planar.out) := by
-  refine ⟨2 * T.W, T.G, T.quadPicture, by omega, hG, T.decode hW marks reads, ?_⟩
-  intro q
-  let d : Config (Tile Planar) := fun x y => q (x / 2) (y / 2) (odd' x) (odd' y)
-  have hd : quads d = q := by
-    funext x y a b
-    simp only [quads, d]
-    have e : ∀ (x : Int) (a : Bool), (2 * x + (if a then 1 else 0)) / 2 = x ∧ odd' (2 * x + (if a then 1 else 0)) = a := by
-      intro x a; cases a <;> simp [odd'] <;> omega
-    rw [(e x a).1, (e y b).1, (e x a).2, (e y b).2]
-  have h := T.assembly r hW runs d
-  rw [T.layout_quads hW, T.layout_quads hW, ← quads_step, hd] at h
-  exact h
-#print axioms TileSet.simulates
+    (reads : ∀ k ox oy h v, T.scans k ox oy h v = true) : Simulates r.ca (Street Planar.out) :=
+  (T.runs_U r hW hG runs marks reads).sim
+
+#print axioms TileSet.runs_U
 end CA
