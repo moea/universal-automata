@@ -1,8 +1,10 @@
 # Three cells detect halting in Rule 54 and 94 planar rules
 
+This directory contains the Lean proofs for Section 10 of [*Enumerating Universal Cellular Automata with Two States and Four Neighbours*](../../paper/paper.pdf). The [repository README](../../README.md#what-is-proved) maps the paper’s results to their Lean statements.
+
 [Complete.lean](Complete.lean) proves that a finite-state binary Turing machine halts exactly when three specified cells are simultaneously dead somewhere on a fixed spacetime grid in elementary Rule 54. The same grid and pattern work for every machine and input. We transfer this test to **94 distinct planar exchange classes**. The last twelve use two columns per bit and two ticks per generation.
 
-Together with the 35 classes of Theorems A and D, the lower bound for weak computational universality under Definition 2 is **129 of 2,080 exchange classes**. Counting live/dead exchanges gives **256 of 4,096 numbered rules**, one sixteenth of the catalogue. Rules 931 and 3164 are their own exchanges. [Pairs.lean](Pairs.lean) checks both counts. The arguments for the first 35 are those of Theorems A and D and their corollaries in the paper. Section 10 gives the proofs of Theorems E and F. The command below builds them separately from the main Lake project.
+Together with the 35 classes of [Theorem A](../TheoremA.lean) and [Theorem D](../TheoremD.lean), the lower bound for weak computational universality under Definition 2 is **129 of 2,080 exchange classes**. Counting live/dead exchanges gives **256 of 4,096 numbered rules**, one sixteenth of the catalogue. Rules 931 and 3164 are their own exchanges. [Pairs.lean](Pairs.lean) checks both counts. The [checker](check.py) builds the Lean proofs for Theorems E and F separately from the main Lake project.
 
 | Where the lower bound comes from | Added classes | Cumulative total |
 |---|---:|---:|
@@ -14,7 +16,7 @@ Together with the 35 classes of Theorems A and D, the lower bound for weak compu
 | Rule 54 in periodic columns with two alternating phases | 5 | 117 |
 | Rule 54 using two columns and two ticks | 12 | 129 |
 
-**Rule 110 status.** Theorem D still supplies all 25 classes counted via explicit Rule 110 circuits. The 94 additional classes come entirely from Rule 54. None overlaps the [15 candidates with single-use parts](../../data/README.md) or the separate report for rule 81, even after exchanging live and dead. Those cases remain outside this count.
+**Rule 110 status.** Theorem D supplies all 25 classes counted via explicit Rule 110 circuits. The 94 additional classes come entirely from Rule 54. None overlaps the [15 candidates with single-use parts](../../data/README.md#more-on-the-open-questions-of-section-13) or the separate report for rule 81 in Section 12, even after exchanging live and dead. Those cases remain outside this count.
 
 These are lower bounds. In particular the paper’s argument excluding strong universality uses rule entries that vary across the new classes. The twelve two-column classes are all outside the original 128-rule search.
 
@@ -93,11 +95,11 @@ python3 lean/Rule54/check.py --jobs 2
 
 To run offline, pass a local copy of that tarball or the upstream `lean/` directory as the positional argument. The checker verifies the digest of the 104 selected source, build, script and witness files before running any upstream code. It builds 92 upstream modules from source in a temporary directory, generates and checks 56 batches of proofs, checks the upstream theorem declarations and compiles our detector and embeddings. The witness database supplies hints for proof construction. The checker does not regenerate it.
 
-The main Lake project uses Lean 4.37.1. The checker first verifies the finite strip embedding against the paper's own project in that environment. For the combined result it uses the upstream project’s Lean 4.23.0. It copies the paper's Rules and Bend files unchanged and uses the beginning of Basic through the definition of intrinsic universality. This omits an unrelated composition proof using a division lemma unavailable in 4.23. The definitions of an automaton, a configuration, iteration and the planar rules are the same in both builds.
+The [main Lake project](../lakefile.toml) uses [Lean 4.37.1](../lean-toolchain). The checker first verifies [Strip54.lean](Strip54.lean) in that environment. For the combined result it uses the upstream project’s Lean 4.23.0. It copies [Rules.lean](../Universal/Rules.lean) and [Bend.lean](../Universal/Bend.lean) unchanged and uses the beginning of [Basic.lean](../Universal/Basic.lean) through the definition of intrinsic universality. This omits an unrelated composition proof using a division lemma unavailable in 4.23. The definitions of an automaton, a configuration, iteration and the planar rules are the same in both builds.
 
 ### Repository footprint
 
-No upstream source, witness file or generated proof batch needs to be committed here. The 25 local Lean files occupy about 117 KB. The pinned input includes two witness files in `BulkData/` totalling 36,773,144 bytes. The generated jump proof modules occupy about 1.2 GiB during the run. The temporary directory is discarded at the end.
+The 25 local Lean files comprise the 17 modules in the [proof map](#proof-map) and eight in [`kernel/`](kernel/README.md). No upstream source, witness file or generated proof batch needs to be committed here. The pinned input includes two witness files in the upstream `lean/BulkData/` directory totalling 36,773,144 bytes. The generated jump proof modules occupy about 1.2 GiB during the run. The temporary directory is discarded at the end.
 
 ### Trust boundary
 
@@ -129,7 +131,7 @@ For comparison, `python3 lean/Rule54/check.py --native` selects the original [up
 
 ## Discovery checks
 
-Run `python3 lean/Rule54/search.py` for the finite graph search and `python3 lean/Rule54/phase.py` for the numerical checks. Neither script is used to prove the Lean results.
+From the repository root, run [`python3 lean/Rule54/search.py`](search.py) for the finite graph search and [`python3 lean/Rule54/phase.py`](phase.py) for the numerical checks. Neither script is used to prove the Lean results.
 
 The search takes the 128 rules with B0, B1 and S2a off and B2a and B3 on. Each vertex stores two successive rows of the two column codes and one bit indicating whether the columns have differed. Each edge checks all eight source triples in the middle row. A path from two exterior rows back to two exterior rows with distinct codes gives exactly an embedding of the chosen form. At most 32 vertices suffice for arbitrary finite heights. The negative results apply only to this single-column, synchronous, dead-exterior encoding of Rule 54.
 

@@ -1,6 +1,8 @@
 # Kernel verification of the Rule 54 collisions
 
-Run `python3 lean/Rule54/check.py --jobs 3` from the repository root. The [main proof notes](../README.md#reproduce-from-the-repository-root) give the two Lean versions and the pinned source revision. All proof generation happens in a temporary directory. Lower the job count to limit memory use.
+This directory contains the collision proofs described in Section 11 of [*Enumerating Universal Cellular Automata with Two States and Four Neighbours*](../../../paper/paper.pdf). They support the [three-cell halting test and its planar simulations](../README.md#main-theorems) in Section 10.
+
+Run [`python3 lean/Rule54/check.py --jobs 3`](../check.py) from the repository root. The [main proof notes](../README.md#reproduce-from-the-repository-root) give the two Lean versions and the pinned source revision. All proof generation happens in a temporary directory. Lower the job count to limit memory use.
 
 The [verification log](verification.txt) records all 56 batches and the 22 declarations audited.
 
@@ -31,7 +33,7 @@ The first stage certifies the computations used by the prescribed roots. There i
 propext    Classical.choice    Quot.sound
 ```
 
-A separate traversal for each declaration would repeatedly read about 1.2 GiB of generated jump proofs. In the temporary copies of the upstream final theorem file and the local modules Complete, Periodic and Pairs the driver defers the `#print axioms` lines to this shared traversal. It leaves theorem statements and proofs unchanged.
+A separate traversal for each declaration would repeatedly read about 1.2 GiB of generated jump proofs. The driver defers the `#print axioms` lines to this shared traversal in temporary copies of the upstream `Rule54WeakUniversality.lean` and the local modules [Complete.lean](../Complete.lean), [Periodic.lean](../Periodic.lean) and [Pairs.lean](../Pairs.lean). It leaves theorem statements and proofs unchanged.
 
 The proof uses Lean 4.23.0 and its kernel, including built-in natural-number reduction. The untrusted code that constructs terms runs during elaboration. The final declarations do not depend on `Lean.ofReduceBool`, `Lean.trustCompiler` or any admitted proposition. An independent implementation of the Lean kernel has not been used.
 

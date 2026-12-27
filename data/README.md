@@ -1,14 +1,17 @@
 # The patterns
 
-The Lean files contain all patterns they need. These files hold the same patterns in a form that is easier to read and to run in other programs. In all grids `#` is a live cell and `.` a dead one; the first row is the top one.
+This directory contains the patterns from [*Enumerating Universal Cellular Automata with Two States and Four Neighbours*](../paper/paper.pdf) in formats you can read or use in other programs. The Lean proofs contain their own copies of the patterns they use. In all grids `#` is a live cell and `.` a dead one. The first row is the top one.
 
 | file | used in the paper for |
 |---|---|
-| `tiles/tiles_3824.json` | Section 7: rules 3824, 3832, 3760 and 3768 |
-| `tiles/tiles_3792.json`, `tiles_3800.json`, `tiles_3736.json`, `tiles_3728.json` | Section 7: the rule in the name |
-| `tiles/tiles_3312.json` | Section 7: rules 3312 and 3320 |
-| `rule110.json` | Section 9: the 25 rules of Theorem D |
-| `not-proved/` | Section 13: examples that no theorem depends on |
+| [`tiles/tiles_3824.json`](tiles/tiles_3824.json) | Section 7, rules 3824, 3832, 3760 and 3768 |
+| [`tiles/tiles_3792.json`](tiles/tiles_3792.json) | Section 7, rule 3792 |
+| [`tiles/tiles_3800.json`](tiles/tiles_3800.json) | Section 7, rule 3800 |
+| [`tiles/tiles_3736.json`](tiles/tiles_3736.json) | Section 7, rule 3736 |
+| [`tiles/tiles_3728.json`](tiles/tiles_3728.json) | Section 7, rule 3728 |
+| [`tiles/tiles_3312.json`](tiles/tiles_3312.json) | Section 7, rules 3312 and 3320 |
+| [`rule110.json`](rule110.json) | Section 9, the 25 rules of Theorem D |
+| [`not-proved/`](not-proved/) | Section 13, examples that no theorem depends on |
 
 **`tiles/`.** `W` is the side of a tile in cells and `G` the number of steps. `tiles` has four entries, one for each orientation; the key `"10"` means odd column, even row. In each, `rest` gives the pattern of each of the two kinds (`pass`, `gate`) with both bits 0. `h` and `v` list the cells (row, column) that change when the bit shown along the row, or along the column, is 1.
 
@@ -16,7 +19,7 @@ Section 10 gives the Rule 54 column codes directly. See [the proof notes](../lea
 
 ## Checking the patterns
 
-Run `python3 data/check_patterns.py` from the repository root. The [checker](check_patterns.py) uses only the Python standard library and reads the Lean sources directly. It checks the rule lists in Theorems A and D. For the ten tile simulators it checks the side, time, both resting pictures and both output masks in every orientation. For the 25 Rule 110 simulators it checks the dimensions, steps, shift, repeating block and both caps after the coordinate conversion below.
+Run `python3 data/check_patterns.py` from the repository root. The [checker](check_patterns.py) uses only the Python standard library and reads the Lean sources directly. It checks the rule lists in [Theorem A](../lean/TheoremA.lean) and [Theorem D](../lean/TheoremD.lean). For the [ten tile simulators](../lean/Universal/Tiles/) it checks the side, time, both resting pictures and both output masks in every orientation. For the [25 Rule 110 simulators](../lean/Universal/D/) it checks the dimensions, steps, shift, repeating block and both caps after the coordinate conversion below.
 
 Lean numbers the least significant bit zero. In a block of width `W` the cell at row `y`, column `x` has index `(y+1)*(W+2)+x+1`, leaving a one-cell border. The checker reports the first differing coordinate in the Lean layout. The Lean proofs separately check the dynamics and seam histories.
 
@@ -39,9 +42,10 @@ To recover the Lean blocks instead, move the last 5 rows of `block` (10 for 3208
 
 ## Other patterns
 
-**`not-proved/`.** These were tested in simulation and are not proved in Lean.
-- `life-block.json`: a block for Conway's Game of Life in rules 3824, 3832, 3760 and 3768, with 384 x 384 cells and 5,472 steps per generation. `grid` is the block of a dead cell; for a live cell set the six cells in `register` to `live_cell`.
-- `ring110_20_3832.rle` with `rule3832.rule`: Rule 110 on a ring of 20 cells in rule 3832, in the format of the program Golly.
+The examples in [`not-proved/`](not-proved/) were tested in simulation and are not proved in Lean.
+
+- [`life-block.json`](not-proved/life-block.json) gives a block for Conway's Game of Life in rules 3824, 3832, 3760 and 3768, with 384 × 384 cells and 5,472 steps per generation. `grid` is the block of a dead cell. For a live cell set the six cells in `register` to `live_cell`.
+- [`ring110_20_3832.rle`](not-proved/ring110_20_3832.rle) and [`rule3832.rule`](not-proved/rule3832.rule) give the pattern and rule file for running Rule 110 on a ring of 20 cells in rule 3832 with Golly.
 
 ## More on the open questions of Section 13
 

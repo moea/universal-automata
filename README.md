@@ -6,8 +6,8 @@ We prove weak computational universality for at least **129 of 2,080 exchange cl
 
 | | |
 |---|---|
-| [`paper/paper.pdf`](paper/paper.pdf) | the paper, typeset from [`paper/paper.tex`](paper/paper.tex) (`cd paper && make`) |
-| [`lean/`](lean) | the main Lake project for Theorems A–D |
+| [`paper/paper.pdf`](paper/paper.pdf) | the paper, typeset from [`paper/paper.tex`](paper/paper.tex) with the [Makefile](paper/Makefile) (`make -C paper`) |
+| [`lean/`](lean) | the main [Lake project](lean/lakefile.toml) for Theorems A–D |
 | [`lean/Rule54/`](lean/Rule54/README.md) | the proofs for Theorems E and F, the Rule 54 searches and the catalogue counts |
 | [`data/`](data/README.md) | the patterns as text, for reading and for use in other programs |
 
@@ -29,7 +29,7 @@ Run Lake commands in [`lean/`](lean) and the Python command from the repository 
 | **Theorem D**. Twenty-five further rules and their exchanges run Rule 110 forever | `CA.theorem_D`, `CA.table_D` and `CA.tableD_delay` (including the parameters in Section 9) in [TheoremD.lean](lean/TheoremD.lean) | `lake build TheoremD` |
 | **Theorem E**. Three dead cells on a fixed grid detect halting in Rule 54 | `Detector.rule54_fixed_grid` in [Complete.lean](lean/Rule54/Complete.lean) | `python3 lean/Rule54/check.py --jobs 3` |
 | **Theorem F**. Periodic starts and halting equivalences for 94 planar representatives | [Complete.lean](lean/Rule54/Complete.lean), [Periodic.lean](lean/Rule54/Periodic.lean) and [Pairs.lean](lean/Rule54/Pairs.lean). Section 10 gives the general exchange argument. | Same Python command |
-| Sections 1–3. Counting rules, exchange classes and comparisons with Banks | `Detector.Pairs.total`, `Detector.Pairs.numbered` and [Counts.lean](lean/Rule54/Counts.lean) | Same Python command |
+| Sections 1–3. Counting rules, exchange classes and comparisons with Banks | `Detector.Pairs.total` and `Detector.Pairs.numbered` in [Pairs.lean](lean/Rule54/Pairs.lean), `Detector.Counts.catalogue` and `Detector.Counts.comparison` in [Counts.lean](lean/Rule54/Counts.lean) | Same Python command |
 | Section 9. How to read each cell of Rule 110 | `CA.RunsRule110With` in [Rule110.lean](lean/Universal/Rule110.lean) | `lake build TheoremD` |
 | Section 9. From finite checks to all generations | `CA.runs110_of_tower` in [Climb.lean](lean/Universal/Climb.lean) and the [finite checks for each rule](lean/Universal/D/) | `lake build TheoremD` |
 | Section 9. A cell in every lowest block of rule 3272 blinks forever on the all-ones input | `CA.R3272.blinks_forever`, `lowest_block` and `plane_blinks` in [Blink.lean](lean/Universal/Blink.lean) | `lake build TheoremD` |
@@ -52,11 +52,11 @@ The two-wave construction uses [seven additional tile kinds](lean/Universal/Full
 
 ## Using the patterns
 
-The [data README](data/README.md) describes the six sets of tiles, the Rule 110 blocks and the examples in Section 13. For the JSON files, see the [coordinate conversion and worked example for rule 3744](data/README.md#coordinates-in-section-9). Run `python3 data/check_patterns.py` from the repository root to compare the JSON pictures and masks with the [Lean literals](data/README.md#checking-the-patterns).
+The [data README](data/README.md) describes the [six sets of tiles](data/tiles/), the [Rule 110 blocks](data/rule110.json) and the [examples in Section 13](data/not-proved/). For Rule 110, see the [coordinate conversion and worked example for rule 3744](data/README.md#coordinates-in-section-9). Run [`python3 data/check_patterns.py`](data/check_patterns.py) from the repository root to [compare the JSON patterns with their Lean definitions](data/README.md#checking-the-patterns).
 
 ## Checking the proofs
 
-Install Lean with [elan](https://github.com/leanprover/elan). It fetches the right version by itself (see `lean/lean-toolchain`). Theorems A–D use Lean alone. Run these commands from the repository root.
+Install Lean with [elan](https://github.com/leanprover/elan). It fetches the version specified in [`lean/lean-toolchain`](lean/lean-toolchain). Theorems A–D use Lean alone. Run these commands from the repository root.
 
 ```
 cd lean
@@ -74,7 +74,7 @@ These measurements were made on a computer with 18 cores. The 25 rule files for 
 
 Each theorem prints the axioms it uses. These should be `propext`, `Classical.choice` and `Quot.sound`, the three standard axioms of Lean, and nothing else; `sorryAx` in such a list would mean a gap.
 
-Theorems E and F use a separate checker in `lean/Rule54/` because the upstream proof uses Lean 4.23.0 and the main project uses Lean 4.37.1. From the repository root, run the command below. It downloads [the pinned Rule 54 source](https://github.com/SpectralOP/rule54/tree/2be37e794e10230edf76c3546af7b595976b7c4c), checks 28,314 collision cases in 56 batches and audits the resulting proofs. The [build notes](lean/Rule54/README.md#reproduce-from-the-repository-root) explain the two toolchains and the [kernel check](lean/Rule54/kernel/README.md).
+Theorems E and F use a [separate checker](lean/Rule54/check.py) because the upstream proof uses Lean 4.23.0 and the main project uses Lean 4.37.1. From the repository root, run the command below. It downloads [the pinned Rule 54 source](https://github.com/SpectralOP/rule54/tree/2be37e794e10230edf76c3546af7b595976b7c4c), checks 28,314 collision cases in 56 batches and audits the resulting proofs. The [build notes](lean/Rule54/README.md#reproduce-from-the-repository-root) explain the two toolchains and the [kernel check](lean/Rule54/kernel/README.md).
 
 ```sh
 python3 lean/Rule54/check.py --jobs 3
