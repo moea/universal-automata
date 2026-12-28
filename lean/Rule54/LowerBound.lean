@@ -109,11 +109,11 @@ theorem unconditional_rules (n : Nat) (hn : n ∈ allRules) : Universal (Rule.of
 
 /-- Append only the exchanges different from the supplied representatives. -/
 def withExchanges (xs : List Nat) : List Nat :=
-  xs ++ (xs.filter fun n => Pairs.exchangeNumber n != n).map Pairs.exchangeNumber
+  xs ++ (xs.filter fun n => exchange n != n).map exchange
 
 private def roundTrip (n : Nat) : Prop :=
   let r := (Rule.ofNat n).exch
-  let s := Rule.ofNat (Pairs.exchangeNumber n)
+  let s := Rule.ofNat (exchange n)
   ∀ i : Fin 6, s.born i = r.born i ∧ s.surv i = r.surv i
 
 private instance (n : Nat) : Decidable (roundTrip n) := by unfold roundTrip; infer_instance
@@ -152,10 +152,10 @@ private theorem include_exchanges (xs : List Nat) (numbers : ∀ n ∈ xs, round
   · exact h _ hn
   have mem := (List.mem_filter.mp hm).1
   have e := numbers m mem
-  have eq : Rule.ofNat (Pairs.exchangeNumber m) = (Rule.ofNat m).exch := by
+  have eq : Rule.ofNat (exchange m) = (Rule.ofNat m).exch := by
     have b := funext fun i => (e i).1
     have s := funext fun i => (e i).2
-    exact (congrArg (fun f => Rule.mk f (Rule.ofNat (Pairs.exchangeNumber m)).surv) b).trans
+    exact (congrArg (fun f => Rule.mk f (Rule.ofNat (exchange m)).surv) b).trans
       (congrArg (Rule.mk (Rule.ofNat m).exch.born) s)
   rw [eq]
   exact (h m mem).exchange

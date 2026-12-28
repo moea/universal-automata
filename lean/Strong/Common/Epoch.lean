@@ -17,6 +17,16 @@ def Allowed (W A : Stream) : Prop :=
   A 0 = false ∧ ∀ h, W h = true →
     A h = false ∧ ∀ m, m < h → W m = true → m%3=h%3
 
+def AllowedGap (W A : Stream) : Prop :=
+  A 0 = false ∧ ∀ h, W h = true →
+    A h = false ∧ ∀ m, m < h → W m = true → ¬Diagonal.Pair.Power (h-m)
+
+theorem Allowed.gap {W A : Stream} (old : Allowed W A) : AllowedGap W A := by
+  refine ⟨old.1, fun h hh => ⟨(old.2 h hh).1, ?_⟩⟩
+  intro m lt hw hit
+  have := (old.2 h hh).2 m lt hw
+  exact power_mod _ hit (by omega)
+
 theorem in_history (W : Stream) (q m : Nat) :
     m ∈ history W q ↔ m < q ∧ W m = true := by
   induction q with
@@ -102,8 +112,8 @@ private theorem join (r a b : Nat) (p : C) : run r b (run r a p) = run r (a+b) p
   (iter_add _ _ _ _).symm
 
 /-- The entire outgoing plane after an arbitrary read, write, or idle slot. -/
-theorem transaction (r : Nat) (hr : r ∈ [453,461]) (k : Nat) (hk : 2 ≤ k)
-    (size : 32 ≤ 2^k) (W A : Stream) (ok : Allowed W A) (q : Nat) (hq : 0<q)
+theorem transactionGap (r : Nat) (hr : r ∈ [453,461]) (k : Nat) (hk : 2 ≤ k)
+    (size : 32 ≤ 2^k) (W A : Stream) (ok : AllowedGap W A) (q : Nat) (hq : 0<q)
     (s : Int) (hs : s%4=0)
     (xl : 1-(↑(2^k : Nat) : Int)<s-16) (xr : s+16<(↑(2^k : Nat) : Int)) :
     flight r s (W q) (A q) (before k W q) =
@@ -117,7 +127,7 @@ theorem transaction (r : Nat) (hr : r ∈ [453,461]) (k : Nat) (hk : 2 ≤ k)
     obtain ⟨off,sep⟩ := ok.2 q w
     rw [off,history,w]
     simp only [ite_true,Bool.false_and,writeCut,readCut,send,Bool.false_eq_true,ite_false,mix_zero]
-    have impact := physicalWrite r hr k (by omega) size (history W q) q hq
+    have impact := physicalWriteGap r hr k (by omega) size (history W q) q hq
       (fun m hm lt => sep m lt ((in_history _ _ _).mp hm).2)
     dsimp only at impact
     have old := Bank.free r hr k (by omega) _ _ 4 past 0
@@ -146,6 +156,14 @@ theorem transaction (r : Nat) (hr : r ∈ [453,461]) (k : Nat) (hk : 2 ≤ k)
       exact finish
     · rw [read_shift r hr k hk _ _ hq s hs xl xr,Bool.true_and]
       exact congrArg (fun p => mix p (send s (!(echo (history W q) q)))) finish
+
+theorem transaction (r : Nat) (hr : r ∈ [453,461]) (k : Nat) (hk : 2 ≤ k)
+    (size : 32 ≤ 2^k) (W A : Stream) (ok : Allowed W A) (q : Nat) (hq : 0<q)
+    (s : Int) (hs : s%4=0)
+    (xl : 1-(↑(2^k : Nat) : Int)<s-16) (xr : s+16<(↑(2^k : Nat) : Int)) :
+    flight r s (W q) (A q) (before k W q) =
+      mix (after k W q) (send s (reply W A q)) :=
+  transactionGap r hr k hk size W A ok.gap q hq s hs xl xr
 
 /-- Evolution between port cuts. -/
 theorem coast (r : Nat) (hr : r ∈ [453,461]) (k : Nat) (hk : 2 ≤ k)
@@ -220,29 +238,44 @@ def execute (r k : Nat) (s : Int) (W A : Stream) : Nat → C
   | n+1 => run r (2*(2^k-9))
       (residual s (flight r s (W (n+1)) (A (n+1)) (execute r k s W A n)))
 
-theorem exact_execution (r : Nat) (hr : r ∈ [453,461]) (k : Nat) (hk : 2 ≤ k)
-    (size : 32 ≤ 2^k) (W A : Stream) (ok : Allowed W A)
+theorem exact_execution_gap (r : Nat) (hr : r ∈ [453,461]) (k : Nat) (hk : 2 ≤ k)
+    (size : 32 ≤ 2^k) (W A : Stream) (ok : AllowedGap W A)
     (s : Int) (hs : s%4=0)
     (xl : 1-(↑(2^k : Nat) : Int)<s-16) (xr : s+16<(↑(2^k : Nat) : Int)) (n : Nat) :
     execute r k s W A n = before k W (n+1) := by
   induction n with
   | zero => exact boot_exact r hr k hk W
   | succ n ih =>
-    rw [execute,ih,transaction r hr k hk size W A ok _ (by omega) s hs xl xr,
+    rw [execute,ih,transactionGap r hr k hk size W A ok _ (by omega) s hs xl xr,
         residual_exact,coast r hr k hk size W]
+
+theorem exact_execution (r : Nat) (hr : r ∈ [453,461]) (k : Nat) (hk : 2 ≤ k)
+    (size : 32 ≤ 2^k) (W A : Stream) (ok : Allowed W A)
+    (s : Int) (hs : s%4=0)
+    (xl : 1-(↑(2^k : Nat) : Int)<s-16) (xr : s+16<(↑(2^k : Nat) : Int)) (n : Nat) :
+    execute r k s W A n = before k W (n+1) :=
+  exact_execution_gap r hr k hk size W A ok.gap s hs xl xr n
 
 def result (r k : Nat) (s : Int) (W A : Stream) (q : Nat) :=
   sensor s (flight r s (W q) (A q) (execute r k s W A (q-1)))
+
+theorem sampledGap (r : Nat) (hr : r ∈ [453,461]) (k : Nat) (hk : 2 ≤ k)
+    (size : 32 ≤ 2^k) (W A : Stream) (ok : AllowedGap W A)
+    (s : Int) (hs : s%4=0)
+    (xl : 1-(↑(2^k : Nat) : Int)<s-16) (xr : s+16<(↑(2^k : Nat) : Int))
+    (q : Nat) (hq : 0<q) :
+    result r k s W A q = reply W A q := by
+  unfold result
+  rw [exact_execution_gap r hr k hk size W A ok s hs xl xr, Nat.sub_add_cancel hq,
+      transactionGap r hr k hk size W A ok q hq s hs xl xr,observe]
 
 theorem sampled (r : Nat) (hr : r ∈ [453,461]) (k : Nat) (hk : 2 ≤ k)
     (size : 32 ≤ 2^k) (W A : Stream) (ok : Allowed W A)
     (s : Int) (hs : s%4=0)
     (xl : 1-(↑(2^k : Nat) : Int)<s-16) (xr : s+16<(↑(2^k : Nat) : Int))
     (q : Nat) (hq : 0<q) :
-    result r k s W A q = reply W A q := by
-  unfold result
-  rw [exact_execution r hr k hk size W A ok s hs xl xr, Nat.sub_add_cancel hq,
-      transaction r hr k hk size W A ok q hq s hs xl xr,observe]
+    result r k s W A q = reply W A q :=
+  sampledGap r hr k hk size W A ok.gap s hs xl xr q hq
 
 #print axioms transaction
 #print axioms exact_execution

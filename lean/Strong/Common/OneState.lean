@@ -51,4 +51,17 @@ def difference :=
 
 -- List lengths before any deduplication, in marked and blank order.
 #eval [true,false].map fun b => (packets (word search (initial b))).length
+-- Lengths of the intermediate compiler outputs in §7.
+open U15BiTag U15Layout U15Print Clockwise
+
+def detail (b : Bool) :=
+  let ops := entries alphabet (controls 1) (program search)
+  let p := U15Layout.code ops
+  let f := frames alphabet (controls 1) (nwEncoding (initial b).1 (initial b).2)
+  let l := haltCode ++ U15Index.virgin p ++ [true]
+  let r := tokens f
+  (ops.length,(ops.map List.length).sum,p.length,f.length,
+   l.length,r.length,l.count true,r.count true)
+
+#eval [detail true, detail false]
 end CA.Strong.Example

@@ -38,6 +38,8 @@ print('exchanges',[(n,sum((1-((n>>((6 if j<6 else 0)+[5,4,2,3,1,0][j%6]))&1))<<j
 assert (C,D)==(56897671,20829431)
 assert table[2*9+1]=='*' and table.count('*')==1
 assert prod(98)==[99]
+assert word(98)=='0'*99+'1'+'0'*273+'1'*23+'0'*151+'1'*47
+assert cost(98)==165819
 assert all(98 not in prod(i) for i in range(396) if i!=91)
 # Westbound canonical train B_n, raw R_n, uniform return, read command Y.
 # Test both endpoints in the empty gap. Position 1 of a nibble is its 4's bit.

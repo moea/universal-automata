@@ -77,6 +77,29 @@ theorem of_queue {r : Rule} (s : Stamp) (a : Test)
   rw [queue_read]
   exact (h z).trans (a.hit_iff_grid _ _)
 
+/-- A reduction using the specified row encoding, including its finite
+description. This lets a simulation certificate fix the very same map. -/
+def QueueRealizes (r : Rule) (E : (Int → Bool) → Config Bool) : Prop :=
+  ∃ (s : Stamp) (a : Test), (∀ row, s.paint row = E row) ∧ ∀ z : Instance,
+    z.halts ↔ a.hit r (E (Layout.bit bank.cycle (input z.machine (z.state,z.tape))))
+
+theorem QueueRealizes.exchange {r : Rule} {E : (Int → Bool) → Config Bool}
+    (h : QueueRealizes r E) : QueueRealizes r.exch (fun row => neg (E row)) := by
+  obtain ⟨s,a,layout,test⟩ := h
+  refine ⟨s.flip,a.flip,fun row => congrArg neg (layout row),?_⟩
+  intro z
+  refine (test z).trans ?_
+  simp only [←layout]
+  exact a.exchange r s _
+
+theorem QueueRealizes.universal {r : Rule} {E : (Int → Bool) → Config Bool}
+    (h : QueueRealizes r E) : Universal r := by
+  obtain ⟨s,a,layout,test⟩ := h
+  apply of_queue s a
+  intro z
+  rw [layout]
+  exact test z
+
 def point (i : Int) := 4 * origin (bank.slot i) + 3
 def stride := 4 * (bank.offset 396 * Layout.P)
 def gap (j : Fin 3) : Int := if j.val = 0 then 0 else if j.val = 1 then 644346 else 684330
@@ -84,6 +107,12 @@ def gap (j : Fin 3) : Int := if j.val = 0 then 0 else if j.val = 1 then 644346 e
 /-- The two secondary probes may require a different colour from the first. -/
 def probes (m : Int) (g : Nat) (hg : 0 < g) (y : Int) (b c : Bool) : Test :=
   ⟨m*point 0,y,-(m*stride),0,0,g,0,hg,3,fun j => m*gap j,fun j => if j.val = 0 then b else c⟩
+
+theorem three_probes (P : Fin 3 → Prop) : (∀ i, P i) ↔ P 0 ∧ P 1 ∧ P 2 := by
+  refine ⟨fun h => ⟨h 0,h 1,h 2⟩, ?_⟩
+  rintro ⟨a,b,c⟩ i
+  have hi : i = 0 ∨ i = 1 ∨ i = 2 := by omega
+  rcases hi with rfl | rfl | rfl <;> assumption
 
 theorem probe_hit (m : Int) (g : Nat) (hg : 0 < g) (y : Int) (b d : Bool)
     (r : Rule) (c : CA.Config Bool) :
@@ -96,18 +125,8 @@ theorem probe_hit (m : Int) (g : Nat) (hg : 0 < g) (y : Int) (b d : Bool)
     rw [e,Int.mul_add m (_ - _) _,Int.mul_sub,Int.neg_mul,
         Int.mul_comm j stride,← Int.mul_assoc,Int.sub_eq_add_neg]
   simp only [Test.hit,probes,Nat.add_zero,Int.zero_mul,Int.add_zero,addr]
-  constructor
-  · rintro ⟨t,i,h⟩
-    exact ⟨t,i,by simpa only [show gap 0 = 0 from rfl,Int.add_zero] using h 0,h 1,h 2⟩
-  · rintro ⟨t,i,h0,h1,h2⟩
-    refine ⟨t,i,?_⟩
-    intro k
-    have hk : k = 0 ∨ k = 1 ∨ k = 2 := by omega
-    rcases hk with rfl|rfl|rfl
-    · rw [show gap 0 = 0 from rfl,Int.add_zero]
-      exact h0
-    · exact h1
-    · exact h2
+  simp only [three_probes, show gap 0 = 0 from rfl, Int.add_zero]
+  rfl
 
 private theorem single (r : Rule) (c : CA.Config Bool) :
     reaches r c false ↔ (probes 1 4 (by decide) 0 false false).hit r c := by
@@ -163,18 +182,22 @@ theorem strip3156_universal : Universal (Rule.ofNat 3156) := by
   rw [e,sim,same]
   rfl
 
-theorem pairs (a : Nat × Pairs.Tile) (ha : a ∈ Pairs.cert) : Universal (Rule.ofNat a.1) := by
+theorem pair_realizes (a : Nat × Pairs.Tile) (ha : a ∈ Pairs.cert) :
+    QueueRealizes (Rule.ofNat a.1) (Pairs.layout a.2) := by
   have hp : 0 < (a.2.h : Int) := by exact_mod_cast (Pairs.valid a ha).1
   let s : Stamp := ⟨2,a.2.h,by decide,hp,false,.repeatAll,1,by decide,
     fun _ b _ _ x y => Pairs.pix a.2 b (decide (x.val=1)) y⟩
-  apply of_queue s (probes 2 8 (by decide) 0 true true)
-  intro z
   have e (row : Int → Bool) : s.paint row = Pairs.layout a.2 row := by
     funext x y
     simp only [Stamp.paint,s,level,residue,Bool.false_eq_true,ite_false,
       Pairs.layout,Pairs.pix,Int.emod_emod]
-  rw [e,probe_hit]
+  refine ⟨s, probes 2 8 (by decide) 0 true true, e, ?_⟩
+  intro z
+  rw [probe_hit]
   exact (Pairs.additional a ha z.machine (z.state,z.tape)).2
+
+theorem pairs (a : Nat × Pairs.Tile) (ha : a ∈ Pairs.cert) : Universal (Rule.ofNat a.1) :=
+  (pair_realizes a ha).universal
 
 /-- Code a binary symbol for an intrinsic simulation. -/
 def bit (b : Bool) : Fin 2 := if b then 1 else 0

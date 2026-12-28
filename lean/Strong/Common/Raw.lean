@@ -33,7 +33,7 @@ def rawRead (z : Setup) (c : Nat) (b : Hardware.Bank) (q : Nat) : Sample :=
   if line valid then some ((line (fun v => (side v).1),
     line (fun v => (side v).2)),line last) else none
 
-theorem read_ok (z : Setup) {m s : Nat} (big : (8*(2*6+3*(s+4))+1) ≤ 2^m)
+theorem read_ok (z : Setup) {m s : Nat} (big : (2*(2*6+3*(s+4))+1) ≤ 2^m)
     (rows : Rows) (n q : Nat) (lo : 2*start m n ≤ q) (hi : q ≤ 4*start m n)
     (phase : q%3=(2*start m n)%3) :
     rawRead z (start m n%3) (full m s n rows) q =
@@ -77,7 +77,7 @@ def run (z : Setup) (m : Nat) (x : Frame) : Nat → Option Plant
   | n+1 => (run z m x n).bind (rawCycle z m x.row.length n)
 
 theorem agrees (z : Setup) (m : Nat) (x : Frame)
-    (big : (8*(2*6+3*(x.row.length+4))+1) ≤ 2^m) (pos : 0<x.row.length)
+    (big : (2*(2*6+3*(x.row.length+4))+1) ≤ 2^m) (pos : 0<x.row.length)
     (n : Nat) : run z m x n = execute m x n := by
   induction n with
   | zero => rfl
@@ -98,7 +98,7 @@ theorem agrees (z : Setup) (m : Nat) (x : Frame)
     simp only [eq]
 
 theorem open_ports (z : Setup) {N : Nat} (M : Machine (Fin N)) (x : Fin N × Tape)
-    (m : Nat) (big : (8*(2*6+3*((input M x).row.length+4))+1) ≤ 2^m) :
+    (m : Nat) (big : (2*(2*6+3*((input M x).row.length+4))+1) ≤ 2^m) :
     (∃ t, StopsIn (U15Universal.sourceStep M) t x) ↔
       ∃ n, run z m (input M x) n = none := by
   have pos : 0 < (input M x).row.length := by simp [input,encode,length,width]

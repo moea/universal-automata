@@ -1,6 +1,7 @@
 """Kernel-check the finite-start simulations and their two state exchanges."""
 
 import argparse
+import json
 import os
 import subprocess
 import sys
@@ -16,7 +17,21 @@ PROJECT = HERE.parent
 sys.path[:0] = [str(PROJECT), str(PROJECT / "Rule54")]
 from Rule54 import check as pinned
 
+MANIFEST = json.loads((HERE / "manifest.json").read_text())
 EXCHANGE = {453: 1739, 461: 1227}
+ROOTS = ("Examples", "AuditStrong")
+
+
+def check_manifest():
+    """A missing entry in the published index must never skip a proof."""
+    hosts = [
+        {"rule": rule, "exchange": exchange,
+         "declarations": [f"CA.Strong.rule{rule}", f"CA.Strong.rule{exchange}"]}
+        for rule, exchange in EXCHANGE.items()
+    ]
+    if (MANIFEST["hosts"] != hosts or MANIFEST["public_import"] != "StrongPair"
+            or MANIFEST["roots"] != list(ROOTS)):
+        raise SystemExit("manifest.json and the finite-start build targets disagree")
 
 
 @dataclass(frozen=True)
@@ -57,6 +72,7 @@ def generate(rule, out):
             if path.stem in files:
                 raise SystemExit(f"Duplicate source for {path.stem} in rule {rule}")
             files[path.stem] = path
+    files["OnePort"] = HERE / "OnePort.lean"
     return files
 
 
@@ -94,9 +110,20 @@ def plan(rules, work, base, reuse):
     for rule in rules:
         out = work / f"Rule{rule}"
         files = generate(rule, out)
-        for root in ("Examples", "AuditStrong"):
+        for root in ROOTS:
             visit(root, files, out)
     return graph, (main, machine)
+
+
+def check_examples(label, report):
+    """Compare the printed evaluations to the figures in section 7."""
+    expected = MANIFEST["one_state"]
+    samples = [tuple(expected["sample"])] * len(expected["inputs"])
+    details = [tuple(row) for row in expected["detail"]]
+    compact = "".join(report.split())
+    for value in (samples, expected["variable_entries"], details):
+        if "".join(str(value).lower().split()) not in compact:
+            raise SystemExit(f"Unexpected evaluation for {label}, expected {value}\n{report}")
 
 
 def check(module, libraries, env):
@@ -113,14 +140,16 @@ def check(module, libraries, env):
     report = result.stdout
     if result.returncode or "sorryAx" in report or "declaration uses 'sorry'" in report:
         raise SystemExit(f"Failed {label}\n{report}")
+    if module.name == "OneState":
+        check_examples(label, report)
     if module.name == "AuditStrong":
         rule = int(dest.name.removeprefix("Rule"))
         required = ("Encoder axioms #[", "Combined axioms #[", f"Auditing CA.Strong.rule{rule}",
                     f"Auditing CA.Strong.rule{EXCHANGE[rule]}")
         if not all(marker in report for marker in required):
             raise SystemExit(f"Incomplete axiom audit for {label}\n{report}")
-    if module.name in ("Examples", "AuditStrong"):
-        print(report, end="", flush=True)
+    if module.name in ("OneState", "Examples", "AuditStrong"):
+        print(f"{label}\n{report}", end="", flush=True)
 
 
 def replay(graph, jobs, libraries, env):
@@ -142,6 +171,7 @@ def replay(graph, jobs, libraries, env):
 
 
 def main():
+    check_manifest()
     parser = argparse.ArgumentParser(description=__doc__)
     inputs = parser.add_mutually_exclusive_group()
     inputs.add_argument("--source", type=Path, help="offline pinned Rule 54 lean/ directory or archive")

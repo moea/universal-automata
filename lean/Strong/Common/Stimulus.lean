@@ -132,7 +132,7 @@ theorem response (n q : Nat) (lo : 2*start P.m n ≤ q) (_hi : q < 4*start P.m n
     sampled (E P q) = Physical.response P.z P.m P.x.row.length n P.rows q := by
   have positive : 0 < start P.m n := Nat.two_pow_pos _
   have atq := P.choose n q (by omega) res sel
-  rw [sampled,node_seen,node_end,node_lo,node_hi,
+  rw [sampled,sampleValid,sampleLast,sampleLeft,sampleRight,node_seen,node_end,node_lo,node_hi,
     P.at_input _ 54 (by decide),P.at_input _ 55 (by decide),P.at_input _ 56 (by decide),
     P.at_input _ 57 (by decide),P.at_input _ 58 (by decide),P.at_input _ 59 (by decide),
     P.at_input _ 60 (by decide),P.at_input _ 61 (by decide)]

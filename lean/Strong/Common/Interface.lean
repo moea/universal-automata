@@ -182,10 +182,10 @@ theorem physicalRead (r : Nat) (hr : r ∈ [453,461])
     unfold run at e ⊢
     rw [show 14=8+6 from rfl,iter_add,iter_add,e]
 
-theorem physicalWrite (r : Nat) (hr : r ∈ [453,461])
+theorem physicalWriteGap (r : Nat) (hr : r ∈ [453,461])
     (k : Nat) (hk : 1 ≤ k) (big : 32 ≤ 2^k)
     (L : List Nat) (h : Nat) (hh : 0<h)
-    (phase : ∀ m ∈ L, m<h → m%3=h%3) :
+    (phase : ∀ m ∈ L, m<h → ¬Diagonal.Pair.Power (h-m)) :
     let p := slice k L (h*2^k-4) 0
     run r 8 (mix p (live (top ||| bottom))) = mix (run r 8 p) (live mark) := by
   intro p
@@ -193,9 +193,20 @@ theorem physicalWrite (r : Nat) (hr : r ∈ [453,461])
   · intro i j l u
     by_cases e : i=j
     · subst j
-      exact quiet_mod k hk L h 4 hh (by decide) (by omega) phase (i-20+0) (by omega) (by omega)
+      exact quiet_before k hk L h 4 hh (by decide) (by omega) phase (i-20+0) (by omega) (by omega)
     · exact slice_off _ _ _ _ _ _ e
   · rw [zero_mix,show run r 8 dark = dark from empty r hr 4,zero_mix,inject r hr]
+
+theorem physicalWrite (r : Nat) (hr : r ∈ [453,461])
+    (k : Nat) (hk : 1 ≤ k) (big : 32 ≤ 2^k)
+    (L : List Nat) (h : Nat) (hh : 0<h)
+    (phase : ∀ m ∈ L, m<h → m%3=h%3) :
+    let p := slice k L (h*2^k-4) 0
+    run r 8 (mix p (live (top ||| bottom))) = mix (run r 8 p) (live mark) := by
+  apply physicalWriteGap r hr k hk big L h hh
+  intro m hm lt hit
+  have := phase m hm lt
+  exact power_mod _ hit (by omega)
 
 #print axioms physicalRead
 #print axioms physicalWrite

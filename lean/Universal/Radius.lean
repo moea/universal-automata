@@ -3,16 +3,20 @@ per offset. Section 6.3 uses this reduction for both U and V. -/
 import Universal.Plane
 namespace CA
 
-/-- one cell for one cell -/
+/-- A symbolwise embedding has side one and retains its time cost. -/
+theorem Runs.cellwise {S T : Type} {A : Config S → Config S} {B : Config T → Config T}
+    (φ : T → S) (inj : ∀ s t, φ s = φ t → s = t) (G : Nat) (hG : 0 < G)
+    (h : ∀ c : Config T, iter A G (fun x y => φ (c x y)) = fun x y => φ (B c x y)) :
+    Runs A B 1 G := by
+  refine ⟨fun t _ _ => φ t, by decide, hG,
+    fun s t e => inj s t (e 0 0 (by decide) (by decide) (by decide) (by decide)), ?_⟩
+  intro c
+  unfold CA.enc
+  simpa only [Int.ediv_one] using h c
+
 theorem Sim.cellwise {S T : Type} {A : Config S → Config S} {B : Config T → Config T} (φ : T → S) (inj : ∀ s t, φ s = φ t → s = t) (G : Nat) (hG : 0 < G)
     (h : ∀ c : Config T, iter A G (fun x y => φ (c x y)) = fun x y => φ (B c x y)) : Sim A B := by
-  refine ⟨1, G, fun t _ _ => φ t, by omega, hG, fun s t e => inj s t (e 0 0 (by omega) (by omega) (by omega) (by omega)), fun c => ?_⟩
-  have e : ∀ c : Config T, CA.enc 1 (fun t _ _ => φ t) c = fun x y => φ (c x y) := by
-    intro c; funext x y
-    show φ (c (x / 1) (y / 1)) = _
-    rw [Int.ediv_one, Int.ediv_one]
-  rw [e, e]
-  exact h c
+  exact ⟨1, G, Runs.cellwise φ inj G hG h⟩
 
 /-- a set of states written as numbers below m -/
 structure Coded (S : Type) where
@@ -20,6 +24,17 @@ structure Coded (S : Type) where
   enc : S → Fin m
   dec : Fin m → S
   dec_enc : ∀ s, dec (enc s) = s
+
+/-- Transport a cross rule to a numbered alphabet with unit space and time costs. -/
+def Coded.lift {S : Type} (a : Coded S) (f : S → S → S → S → S → S)
+    (o w e u d : Fin a.m) := a.enc (f (a.dec o) (a.dec w) (a.dec e) (a.dec u) (a.dec d))
+
+theorem Coded.runs {S : Type} (a : Coded S) (f : S → S → S → S → S → S) :
+    Runs (VN (a.lift f)).step (VN f).step 1 1 := by
+  apply Runs.cellwise a.enc (fun s t e => by rw [← a.dec_enc s,e,a.dec_enc]) 1 (by decide)
+  intro c
+  funext x y
+  simp only [iter, VN_step, lift, a.dec_enc]
 
 def Coded.fin (n : Nat) : Coded (Fin n) := ⟨n, id, id, fun _ => rfl⟩
 
@@ -168,9 +183,9 @@ theorem gather (c : Config S) (t : Nat) (ht : t ≤ k) (x y : Int) :
     simp only [read]
     congr 1 <;> omega
 
-theorem sim (bound : ∀ p ∈ B.nbhd, p.1.natAbs + p.2.natAbs ≤ k+1) :
-    Sim (VN (update B k)).step B.step := by
-  apply Sim.cellwise Sum.inl (fun _ _ e => Sum.inl.inj e) (k+1) (by omega)
+theorem runs (bound : ∀ p ∈ B.nbhd, p.1.natAbs + p.2.natAbs ≤ k+1) :
+    Runs (VN (update B k)).step B.step 1 (k+1) := by
+  apply Runs.cellwise Sum.inl (fun _ _ e => Sum.inl.inj e) (k+1) (by omega)
   intro c
   rw [iter_add]
   funext x y
@@ -180,9 +195,15 @@ theorem sim (bound : ∀ p ∈ B.nbhd, p.1.natAbs + p.2.natAbs ≤ k+1) :
   · omega
   simp only [Automaton.step, finish _ (k+1) (bound _ (List.get_mem _ _))]
 
+theorem sim (bound : ∀ p ∈ B.nbhd, p.1.natAbs + p.2.natAbs ≤ k+1) :
+    Sim (VN (update B k)).step B.step := (runs B k bound).sim
+
 def radius : List (Int × Int) → Nat
   | [] => 1
   | p :: ps => max (p.1.natAbs + p.2.natAbs) (radius ps)
+
+theorem radius_pos (l : List (Int × Int)) : 0 < radius l := by
+  induction l <;> simp only [radius] <;> omega
 
 theorem radius_bound (l : List (Int × Int)) :
     ∀ p ∈ l, p.1.natAbs + p.2.natAbs ≤ radius l - 1 + 1 := by
@@ -209,12 +230,9 @@ theorem universal_of_vn {T : Type} {A : Automaton T}
     exact ⟨1,1,fun s => (no s).elim,by decide,by decide,fun s => (no s).elim,
       fun c => (no (c 0 0)).elim⟩
   have pos : 0 < a.m := by simp only [a, Route.size, Coded.fin]; omega
-  let f := fun o w e u d => a.enc (Route.update B k (a.dec o) (a.dec w) (a.dec e) (a.dec u) (a.dec d))
-  refine Sim.trans (vn pos f) (Sim.trans ?_ (Route.sim B k (Route.radius_bound B.nbhd)))
-  apply Sim.cellwise a.enc (fun s t e => by rw [← a.dec_enc s,e,a.dec_enc]) 1 (by decide)
-  intro c
-  funext x y
-  simp only [iter,VN_step,f,a.dec_enc]
+  let f := Route.update B k
+  exact Sim.trans (vn pos (a.lift f))
+    (Sim.trans (a.runs f).sim (Route.sim B k (Route.radius_bound B.nbhd)))
 
 theorem street_universal : IntrinsicallyUniversal (Street Full.out) :=
   universal_of_vn street_simulates_vn

@@ -1,3 +1,4 @@
+import Universal.Crossing
 import Theorem252.Read
 import Theorem252.RunPass11
 
@@ -51,7 +52,7 @@ theorem runs : Runs (Rule.ofNat 252).ca.step (Street Planar.out).step 1280 1860 
 /-- Explicit cost when the target is a binary automaton on the cross,
     via the general two-wave compiler for U. -/
 theorem binary_cross (f : Fin 2 → Fin 2 → Fin 2 → Fin 2 → Fin 2 → Fin 2) :
-    Runs (Rule.ofNat 252).ca.step (VN f).step 1630720 15311520 :=
+    Runs (Rule.ofNat 252).ca.step (VN f).step 832000 7812000 :=
   runs.trans (planar_binary_exact f)
 
 theorem universal252 : IntrinsicallyUniversal (Rule.ofNat 252).ca :=

@@ -1,8 +1,10 @@
 import Universal.Full
 
-/-! The 44 witnesses for Lemma 2, separated from their verification.
+/-! The 52 witnesses for Lemma 2, separated from their verification.
 Each triple packs the gate mask and the quiet horizontal and vertical
-outputs. Bit 13*y+x corresponds to column x, row y. -/
+outputs. Bit 13*y+x corresponds to column x, row y.
+The two veto operations were synthesized with data/synthesize.py.
+A quarter turn swaps the output masks and rotates all three bitmaps. -/
 namespace CA
 
 /-- For a kind and the parities of its column and row: the kinds of the 169 tiles (one binary digit each, row by row; 1 is a gate), and the tiles that show h and v at rest. -/
@@ -51,5 +53,14 @@ def cell13 : Full → Bool → Bool → Nat × Nat × Nat
   | .turnB, false, true => (0x186be5b57ef6b6e0b5fdbaaa5a176b6abd287aae3ca, 0x6783f4000000000000017e1ff1000ffc000, 0x8006682b4000000000020016a0ab1008aac000)
   | .turnB, true, false => (0x194eeaa76c605dfd70edb37d6b9cee7a97adf6ea25a, 0x7ff33c0000c10070170171cc3c1fc0fd0000000, 0x6aa32c0820c102601b01e18e2c1aa0ad0000000)
   | .turnB, true, true => (0x125dcfcb55f5a1d6ef5b75a4deede81bf752fad959e, 0x3ff1fa00281f83f00320d2028a3c81810000, 0x35515e00381583551130d3048a3401810000)
+
+  | .vetoA, false, false => (0x1043e79d58d7056605c555cd381ce33a1658180000, 0xc307f824048e00000384b008a20a24f8000000, 0xc30558044406001001843409a20f0458004000)
+  | .vetoA, true, false => (0x8406aa75f15606ec1c4356956dd547143db0000040, 0x7ff353007043c1001001020c040100420000000, 0x6aa3530ae842c3021081a20e040100420008000)
+  | .vetoA, true, true => (0x3034d0b98e703967554740cd41d63573cf8410, 0x3e48a08a201a43800000e240483fc1860000, 0x4003441e08b205843001000c044403541860000)
+  | .vetoA, false, true => (0x400001b7851c5576d52d584706ec0d51f5caac042, 0x84010040608100100107841c01959ffc000, 0x200084010040e08b02108186842ea1958aac000)
+  | .vetoB, false, false => (0x4143ebbf583a0f1607658ecbf8f562be1158080000, 0x303183802063e000080880060203203f8000000, 0x30318184246161010808c046021330158004000)
+  | .vetoB, true, false => (0x8406aa76f01d1f7c0743af9d40f386a875f0a20040, 0x7ff343000030400400300000007fc34c0000000, 0x6aa3430a0830408600300080006a834c0000000)
+  | .vetoB, true, true => (0x203510fa8d5e3fa6e34dc0d1e0b835fbaf8504, 0x3f8098080c0022020000f8c0803831818000, 0x400350199080c4062021010d0c4843031818000)
+  | .vetoB, false, true => (0x4008a1f5c2ac39e0573eb85c07df1701edcaac042, 0x6587fc00000018004004180001859ffc000, 0x6582ac0002001800c2041820a1858aac000)
 
 end CA

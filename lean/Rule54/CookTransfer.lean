@@ -6,19 +6,6 @@ namespace CA.Weak
 private theorem colors (v b c : Bool) : (v ^^ b) = (v ^^ c) ↔ b = c := by
   cases v <;> cases b <;> cases c <;> decide
 
-/-- Theorem D's two infinite pictures reduce to two finite tables.
-All rows above the caps repeat the final H rows before them. -/
-private theorem tower_rows {h : Int} (hh : 0 < h) (f : Int → Bool)
-    (per : ∀ y, y < h → f (y-h) = f y) (y : Int) (hy : y < h) :
-    f (y%h) = f y := by
-  by_cases lo : 0 ≤ y
-  · rw [Int.emod_eq_of_lt lo hy]
-  · have p := tower_rows hh f per (y+h) (by omega)
-    rw [Int.add_emod_right] at p
-    rw [p, ←per (y+h) (by omega), Int.add_sub_cancel]
-termination_by (-y).toNat
-decreasing_by omega
-
 theorem circuit {r : Rule} {W H G d : Nat} {s : Int} {p : Nat} {v : Bool}
     (cook : Cook) (delay : d < G) (h : RunsRule110With r W H G d s p v) : Universal r := by
   obtain ⟨hw,hh,_,_,z,pic,per,bg,read⟩ := h
@@ -27,19 +14,7 @@ theorem circuit {r : Rule} {W H G d : Nat} {s : Int} {p : Nat} {v : Bool}
     fun j => -(W:Int)*j.val,fun j => v ^^ word j⟩
   apply of_cook cook u a
   intro row
-  have layout : u.paint row = fun x y => pic (row (-(x/W))) (x%W) y := by
-    funext x y
-    simp only [Stamp.paint,u,level,residue,ite_true]
-    split
-    · rename_i hy
-      apply tower_rows (by omega) _ _ _ hy
-      intro i hi
-      have h1 := per (x%W) i hi
-      have h2 := per (x%W) (i-H) (by omega)
-      cases row (-(x/W)) <;> simp only [h1.1,h1.2,h2.1]
-    · split
-      · rfl
-      · rw [bg _ _ (2*(H:Int)) (by omega),bg _ _ _ (by omega)]
+  have layout := tower_layout hw hh pic per bg row
   rw [layout]
   have pos (i : Int) (k : Nat) (j : Fin 14) :
       a.x+a.dx*i+a.sx*k+a.offset j = (W:Int)*(s*k-(i+j.val))+p := by

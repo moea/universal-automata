@@ -16,7 +16,7 @@ def response (z : Port.Setup) (m s n : Nat) (rows : Rows) (q : Nat) : Sample :=
 def scan (z : Port.Setup) (m s n : Nat) (rows : Rows) :=
   samples (response z m s n rows) (2*start m n) (2*(n+1)+(s+2*n)+3)
 
-theorem opportunity (z : Port.Setup) {m s : Nat} (big : (8*(2*6+3*(s+4))+1) ≤ 2^m)
+theorem opportunity (z : Port.Setup) {m s : Nat} (big : (2*(2*6+3*(s+4))+1) ≤ 2^m)
     (n : Nat) (rows : Rows) (i : Nat) (hi : i < 2*(n+1)+(s+2*n)+3) :
     response z m s n rows (2*start m n+3*i) = reply m s n rows (2*start m n+3*i) := by
   have bound := room big n
@@ -39,7 +39,7 @@ theorem samples_eq (f g : Nat → Sample) (q k : Nat)
       rw [show q+3+3*i=q+3*(i+1) by omega]
       exact h (i+1) (by omega)
 
-theorem incoming_eq (z : Port.Setup) {m s : Nat} (big : (8*(2*6+3*(s+4))+1) ≤ 2^m)
+theorem incoming_eq (z : Port.Setup) {m s : Nat} (big : (2*(2*6+3*(s+4))+1) ≤ 2^m)
     (n : Nat) (rows : Rows) :
     scan z m s n rows = incoming m s n rows :=
   samples_eq _ _ _ _ (opportunity z big n rows)
@@ -49,18 +49,18 @@ def reportAt (z : Port.Setup) (m : Nat) (f : Frame) (n : Nat) :=
   evaluate g.state g.bit (scan z m f.row.length n (rowsOf f))
 
 theorem reports (z : Port.Setup) (m : Nat) (f : Frame)
-    (big : (8*(2*6+3*(f.row.length+4))+1) ≤ 2^m) (n : Nat) :
+    (big : (2*(2*6+3*(f.row.length+4))+1) ≤ 2^m) (n : Nat) :
     reportAt z m f n = report m f n := by
   unfold reportAt report
   rw [incoming_eq z big]
 
 theorem step_exact (z : Port.Setup) (m : Nat) (f : Frame)
-    (big : (8*(2*6+3*(f.row.length+4))+1) ≤ 2^m) (pos : 0<f.row.length) (n : Nat) :
+    (big : (2*(2*6+3*(f.row.length+4))+1) ≤ 2^m) (pos : 0<f.row.length) (n : Nat) :
     reportAt z m f n = (advance (frame f n)).map (send n) := by
   rw [reports z m f big n,execution m f n big pos]
 
 theorem port_reduction (z : Port.Setup) {N : Nat} (M : Machine (Fin N)) (u : Fin N × Tape)
-    (m : Nat) (big : (8*(2*6+3*((input M u).row.length+4))+1) ≤ 2^m) :
+    (m : Nat) (big : (2*(2*6+3*((input M u).row.length+4))+1) ≤ 2^m) :
     (∃ t, StopsIn (U15Universal.sourceStep M) t u) ↔
       ∃ n, reportAt z m (input M u) n = none := by
   rw [echo_reduction M u m big]

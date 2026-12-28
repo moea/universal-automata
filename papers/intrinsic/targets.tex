@@ -1,10 +1,10 @@
 \needspace{8\baselineskip}
 \subsection{One cell per tile}\label{sec:targets}
 
-Grouping four tiles into a cell tells the rule which way the streets run. Can the tiles recover the directions themselves?
+A binary universal rule can acquire an inert extra bit without losing universality. Here we require that bit to program the intersection. We also dispense with grouping and recover the street directions locally.
 
 \begin{proposition}[proved in Lean]\label{prop:targets}
-There are intrinsically universal rules on the cross with six states and with four states. In each, one bit of every cell stays fixed. Both simulate every binary cross rule with side 2,548 and time 8,232. The six-state rule also simulates the 64-state checkerboard rule below with side two and time two.
+There are intrinsically universal cross rules with six and with four states in which a fixed bit at each site selects a pass or a gate. Both simulate every binary cross rule with side 1,300 and time 4,200. The six-state rule also simulates the 64-state checkerboard rule below with side two and time two.
 \end{proposition}
 
 \begin{proof}
@@ -18,23 +18,31 @@ On the block for state $a$ this gate shows a one exactly when $a=z$ (\repofile{l
 
 \runin{A checkerboard.}Keep the kinds and retain signals on just one parity of $x+y$, setting the rest to zero. This commutes with a step of $V$ if we switch parity at each step. Both inputs come from the opposite parity and zero inputs give zero outputs. Start with odd parity. Every north exit above has odd $u$ and even $v$, so all the stored bits survive.
 
-Sampling every two steps gives a \repofile{lean/Universal/Checker.lean}{64-state cross rule} with four kind bits and two signal bits. The two updates use only the central cell and its four neighbours, since the second update of the odd tiles stays within the cell. The checkerboard also reduces the test in Section~\ref{sec:7}. A tile showing a one can receive only two zeros. Thus five cases per oriented kind suffice, or \repofile{lean/Universal/Checker.lean}{$2\cdot4\cdot5=40$ runs} with the same seam and reset conditions. For intrinsic universality a single distinction suffices. The gate pictures for outputs $00$ and $11$ at odd column and even row must differ at some pixel inside the tile. That pixel at the exit for $z=a$ distinguishes the composite blocks. This \repofile{lean/Universal/Checker.lean}{test} proves universality directly, without requiring an encoding of every configuration of $U$.
+Sampling every two steps gives a \repofile{lean/Universal/Checker.lean}{64-state cross rule} with four kind bits and two signal bits. The two updates use only the central cell and its four neighbours, since the second update of the odd tiles stays within the cell. The checkerboard also reduces the test in Section~\ref{sec:7}. A tile showing a one can receive only two zeros. Thus five cases per oriented kind suffice, or \repofile{lean/Universal/Checker.lean}{$2\cdot4\cdot5=40$ runs} with the same seam and reset conditions. For intrinsic universality a single distinction suffices. The gate pictures for outputs $00$ and $11$ at odd column and even row must differ at some pixel inside the tile. That pixel at the exit for $z=a$ distinguishes the composite blocks. This test, \repofile{lean/Universal/Checker.lean}{\code{Storage.two\_pictures}}, proves universality directly, without requiring an encoding of every configuration of $U$.
 
 \runin{Six states.}Write $i,j$ for column and row parity and $d=i\oplus j$. By Definition~\ref{def:5}, $j$ selects the horizontal predecessor and $i$ the vertical one. The main input is horizontal for $d=0$ and vertical for $d=1$. It takes its predecessor's signal. The other input takes its predecessor's signal if that predecessor is a gate, and zero otherwise.
 
 The idle tag is $2d$. For a signal of one use tag $1$ in even columns and $2(1-d)$ in odd columns. If all four neighbours have a common tag $0$ or $2$, they are idle. Indeed the two neighbours in even columns would signal with tag $1$, and the other two must match their idle tag. Return the opposite idle tag. Otherwise a neighbour signals. At every tick all signals lie on one checkerboard parity, so the centre is idle. Take $d=0$ for centre tag $0$ and $d=1$ otherwise. A horizontal tag equal to the centre's or a vertical tag $1$ means $i=0$, and otherwise $i=1$. Indeed the horizontal neighbours have opposite column parity to the vertical ones, so any changed tag determines $i$. Now $j=i\oplus d$. Read a neighbour as signalling if its tag differs from $2(1-d)$, apply the tile operation and encode its result. Each parity distinguishes both signal values. Thus this \repofile{lean/Universal/Six.lean}{rule} simulates the checkerboard with side two and time two.
 
-\runin{Four states.}Start in phase $t=1$ and advance $t$ modulo four at each step. The age of tile $(x,y)$ is $t-x-y-2xy\pmod4$. Moving along either street decreases age by one, since a horizontal step changes $x+y+2xy$ by $(-1)^y(1+2y)\equiv1\pmod4$, and similarly for a vertical step. At ages $0,1,2,3$ use respectively the tags
-\[
-                  d\oplus s,\qquad j,\qquad d,\qquad j.
-\]
-Only age zero shows the signal $s$. At every storage exit the initial age is zero. Indeed $q^3$ and $q^5$ have the same parity, so $h\equiv2\pmod4$. Since $X+Y=\sigma$ and $v$ is even,
+\runin{Four states.}Start in phase $t=1$ and advance $t$ modulo four at each step. The age of tile $(x,y)$ is $t-x-y-2xy\pmod4$. Moving along either street decreases age by one, since a horizontal step changes $x+y+2xy$ by $(-1)^y(1+2y)\equiv1\pmod4$, and similarly for a vertical step. A predecessor is therefore one age ahead of the centre, and a successor one age behind. Only age zero shows the signal $s$. Here are the tags the rule must maintain, with $s'$ the updated signal.
+\begin{center}\small
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+Age & Centre tag & Predecessor age & Successor age & Next tag\\\midrule
+0 & $d\oplus s$ & 1 & 3 & $j$\\
+1 & $j$ & 2 & 0 & $d$\\
+2 & $d$ & 3 & 1 & $j$\\
+3 & $j$ & 0 & 2 & $d\oplus s'$\\
+\bottomrule
+\end{tabular}
+\end{center}
+ At every storage exit the initial age is zero. Indeed $h=2+8q+4q^3\equiv2\pmod4$. Since $X+Y=\sigma$ and $v$ is even,
 \[
  u+v+2uv\equiv13\sigma+6\equiv1\pmod4.
 \]
 Thus the tag and the known parity recover each stored bit. The ages repeat across blocks and after a round.
 
-Here is the \repofile{lean/Universal/Four.lean}{local rule}. Guess $j$ from the centre tag and select the horizontal predecessor $h$. Guess $d$ by complementing the opposite neighbour's tag $c$, then use $i=j\oplus d$ to select the vertical predecessor. If the opposite vertical neighbour also has tag $c$, read a predecessor as signalling when its tag differs from $c$, compute the new signal $s'$ and return $d\oplus s'$. Otherwise complement the south tag if $h$ has tag $j$, and the north tag otherwise.
+Here is the \repofile{lean/Universal/Four.lean}{local rule}. Guess $j$ from the centre tag and select the horizontal predecessor $H$. Guess $d$ by complementing the opposite neighbour's tag $c$, then use $i=j\oplus d$ to select the vertical predecessor. If the opposite vertical neighbour also has tag $c$, read a predecessor as signalling when its tag differs from $c$, compute the new signal $s'$ and return $d\oplus s'$. Otherwise complement the south tag if $H$ has tag $j$, and the north tag otherwise.
 
-At age three both successors have age two and tag $1-d$, so the guesses and signals are correct. At ages zero and two the horizontal tags are $j$ and the vertical tags $1-j$, forcing the second branch to return $j$. At age one both predecessors have tag $1-d$. A wrong guess for $d$ interchanges the vertical neighbours and fails the test. Success therefore reads two zeros and returns $d$. On failure $h$ has tag $j$ exactly when $i=1$, so the rule complements the vertical predecessor's tag and again returns $d$. Thus every step gives the prescribed tags at the next phase. Lean also checks both tag updates by exhausting all local cases. Both constructions retain side $13L$ and time $42L$ for the original alphabet. At $q=2$ we have $L=196$, giving the \repofile{lean/Universal/Four.lean}{claimed costs}.
+At age three both successors have age two and tag $1-d$, so the guesses and signals are correct. At ages zero and two the horizontal tags are $j$ and the vertical tags $1-j$, forcing the second branch to return $j$ even if the guessed row parity is wrong. At age one both predecessors have tag $1-d$. A wrong guess for $d$ interchanges the vertical neighbours and fails the test. Success therefore reads two zeros and returns $d$. On failure $H$ has tag $j$ exactly when $i=1$, so the rule complements the vertical predecessor's tag and again returns $d$. Thus every step gives the prescribed tags at the next phase. Lean also checks both tag updates by exhausting all local cases. Both constructions retain side $13L$ and time $42L$ for the original alphabet. At $q=2$ we have $L=100$, giving the \repofile{lean/Universal/Four.lean}{claimed costs}.
 \end{proof}

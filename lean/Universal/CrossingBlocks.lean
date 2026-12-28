@@ -1,5 +1,5 @@
 /-
-The street automaton U, with its two kinds "pass" and "gate", simulates the one with crossings (the eleven kinds of Full.lean):
+The street automaton U, with its two kinds "pass" and "gate", simulates the one with crossings (the thirteen kinds of Full.lean):
 each tile becomes 13 x 13 tiles, each step 21 steps.
 In U the output that leaves a tile in the direction of its main input can only come from a gate, and a gate sends its result both ways.
 So a block shows such an output with both bits of its exit tile; the second bit is read inside the block in the first step of the next round.
@@ -220,6 +220,8 @@ theorem works_onlyA : ∀ ox oy p q a b, works13 .onlyA ox oy p q a b = true := 
 theorem works_onlyB : ∀ ox oy p q a b, works13 .onlyB ox oy p q a b = true := by decide +kernel
 theorem works_turnA : ∀ ox oy p q a b, works13 .turnA ox oy p q a b = true := by decide +kernel
 theorem works_turnB : ∀ ox oy p q a b, works13 .turnB ox oy p q a b = true := by decide +kernel
+theorem works_vetoA : ∀ ox oy p q a b, works13 .vetoA ox oy p q a b = true := by decide +kernel
+theorem works_vetoB : ∀ ox oy p q a b, works13 .vetoB ox oy p q a b = true := by decide +kernel
 
 end
 
@@ -236,6 +238,8 @@ theorem works_all (k : Full) (ox oy p q a b : Bool) : works13 k ox oy p q a b = 
   · exact works_onlyB ox oy p q a b
   · exact works_turnA ox oy p q a b
   · exact works_turnB ox oy p q a b
+  · exact works_vetoA ox oy p q a b
+  · exact works_vetoB ox oy p q a b
 
 /-! ### Side by side -/
 

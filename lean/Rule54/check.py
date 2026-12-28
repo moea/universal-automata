@@ -19,7 +19,7 @@ PROJECT = HERE.parent
 REV = "2be37e794e10230edf76c3546af7b595976b7c4c"
 DIGEST = "9ccb93e7bd452aa1ceb53b490acb8c29633698625da544534e498d00c7a8a34a"
 LOCAL = """Strip54 TagDetector QueueDetector Halting Probe Orbit Program Offsets Result
-Transit RouteAudit Amplitudes ReadPhase Physical Complete Periodic Cone Window PairTile Pairs
+Transit RouteAudit Amplitudes ReadPhase Normaliser ProbeFacts Physical Complete Periodic Cone Window PairTile Pairs
 CatalogueSize Observation Reduction CookTransfer
 QueueTransfer Band BandTables BandOrbit BandTransfer
 Staggered StaggeredPairs StaggeredCodes Direct54 Climb54 TowerTransfer
@@ -113,7 +113,7 @@ def build_main(folder, env):
     for name in ("Street.lean", "Blocks.lean"):
         path = modules / name
         path.write_text("import Universal.Legacy\n" + path.read_text())
-    subprocess.run(["lake", "build", "TheoremA", "Universal.Stripe81", "Universal.Freezing"],
+    subprocess.run(["lake", "build", "TheoremA", "Universal.Stripe81.Two", "Universal.Freezing"],
                    cwd=folder, env=env, check=True)
     return folder / ".lake/build/lib/lean"
 
@@ -195,7 +195,7 @@ def finish(out, certificate, upstream, main_lib, env, jobs, native=False):
             (out / f"{module}.lean").write_text(replay.defer_reports(source))
         check(module, folder, out, env)
     check_circuits(out, env, jobs)
-    for module in ("LowerBound", "Counts", "BandCount", "UniversalCount"):
+    for module in ("LowerBound", "Counts", "Box", "BandCount", "UniversalCount"):
         check(module, HERE, out, env)
     if not native:
         report = check("Audit", HERE / "kernel", out, env)
@@ -207,6 +207,7 @@ def finish(out, certificate, upstream, main_lib, env, jobs, native=False):
     print("Verified 26 further Rule 54 classes via circuits, including 81/1887.")
     print("Verified 322 classes (624 numbered rules) from direct codes and circuits alone.")
     print("Verified 32 band constructions and the finite-change count of 82 classes (152 rules).")
+    print("Verified confinement for 793 classes (1554 numbered rules).")
     print("Verified 335 classes (650 numbered rules) without Cook.")
     print("Verified 336 classes (652 numbered rules) assuming CA.Weak.Cook.")
 

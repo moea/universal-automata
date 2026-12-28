@@ -3,6 +3,9 @@ import Universal.Bend
 
 /- Rule 54 in a fixed strip of three or four rows on an otherwise dead plane.
    Check from lean/ with lake env lean Rule54/Strip54.lean. -/
+/-- The numbered rule under simultaneous exchange of the two states. -/
+def CA.Weak.exchange (n : Nat) := (CA.Rule.ofNat n).exch.number
+
 namespace CA.Strip54
 
 def rules : List Nat := [2708,2716,2740,2748,2772,2780,2804,2812,3164]
@@ -66,9 +69,9 @@ theorem readout (n : Nat) (hn : n ∈ rules) (a : Int → Bool) (t : Nat) (x : I
 def previous : List Nat := rulesA ++ rulesD
 
 /-- Number each exchange class by its smaller member. -/
-def representative (r : Nat) := min r (Rule.ofNat r).exch.number
+def representative (r : Nat) := min r (Weak.exchange r)
 
-theorem exchanges : rules.map (fun n => (Rule.ofNat n).exch.number) =
+theorem exchanges : rules.map Weak.exchange =
     [3686,3174,3622,3110,3654,3142,3590,3078,3164] := by decide
 
 set_option maxHeartbeats 2000000 in

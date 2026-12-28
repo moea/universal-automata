@@ -3,8 +3,8 @@ https://conwaylife.com/forums/viewtopic.php?p=128058#p128058
 
 Optionally pass the original Rule 110 RLE file for exact comparison.
 Use --export PATH to regenerate the finite Rule 54 cylinder for Golly.
-A second experiment adds three live sites per component to run Rule 54 on
-eight lanes. Both experiments use RLE coordinates and begin at time zero.
+Use --export-two PATH for the smaller Rule 54 layout with two added sites.
+Both Rule 54 experiments use eight lanes and begin at time zero.
 They check finite traces. The Lean construction uses the same marker, with
 its first seam between X=3 and X=4, on an infinite half-plane.
 """
@@ -15,6 +15,7 @@ import re
 
 DATA = Path(__file__).resolve().parent
 FINITE = DATA.parent / "lean" / "Universal" / "Stripe81" / "Finite.lean"
+TWO_FINITE = FINITE.with_name("TwoFinite.lean")
 EXAMPLE = DATA / "stripe81-54.rle"
 
 # Original 128-wide, 64-high component, indexed by y with x increasing right.
@@ -56,10 +57,12 @@ def compare_layout():
     for name, tile in [('layout', base), ('additions', additions)]:
         rhs = re.search(rf'^def {name} : [^\n]+:=\s*(\[.*?\])\s*$', source, re.M | re.S)
         assert rhs and literal_eval(rhs[1]) == list(tile.items()), f"Different Lean {name}"
-    print("The original component and the three extra sites match Finite.lean.")
+    two = re.search(r'Stripe.layout \+\+ \((\[.*?\]) : List', TWO_FINITE.read_text())
+    assert two and literal_eval(two[1]) == [(y, xs) for y, xs in additions.items() if y != 32]
+    print("Component and both sets of additions match Finite.lean and TwoFinite.lean.")
 
 
-def rle54(rows):
+def rle54(rows, two=False):
     """Encode the Rule 54 example, wrapping only between complete RLE tokens."""
     header = """#C Rule 54 in planar rule 81. Eight lanes on a cylinder.
 #C Based on Peter Naszvadi's Rule 110 stripe, 11 April 2021.
@@ -70,6 +73,8 @@ def rle54(rows):
 #C Coordinates relative to the top left of the initial live bounds.
 x = 3950, y = 488, rule = B03/S0V:T0,512
 """
+    if two:
+        header = header.replace(", (40,32).", ".")
     tokens = []
     previous = 0
     for y, row in enumerate(rows):
@@ -181,10 +186,10 @@ def replay(rounds=6):
     print("512 ticks to the first hit, then 516 apart, despite the reported period 512.")
 
 
-def replay54(initial, rounds=6):
+def replay54(initial, rounds=6, two=False):
     expected = DE_BRUIJN
     assert sorted(neighborhoods(expected)) == list(range(8))
-    print("Rule 54, three additions per component")
+    print("Rule 54,", "two" if two else "three", "additions per component")
     print(" k   time     X  lanes")
     for t, rows in frames(initial, rounds):
         k, phase = divmod(t, 516)
@@ -196,14 +201,19 @@ def replay54(initial, rounds=6):
             expected = tuple((54 >> j) & 1 for j in neighborhoods(expected))
 
 
-def compare_seam(initial):
-    """Without (40,32), the first readout passes but the seam test fails."""
+def two_additions(initial):
+    """Remove the third addition everywhere, retaining caps and markers."""
     # Remove that site in each copy of the component in the eight-lane RLE.
     trial = initial.copy()
     mask = sum(1 << (PAD + x) for x in range(40, max(initial).bit_length() - PAD, 128))
     for y in range(32, len(trial), 64):
         assert trial[y] & mask == mask
         trial[y] ^= mask
+    return trial
+
+
+def compare_seam(initial, trial):
+    """The two valid layouts have different seams despite the same readout."""
     triples = neighborhoods(DE_BRUIJN)
     assert triples[7] == 0b011
     expected = tuple((54 >> j) & 1 for j in triples)
@@ -224,6 +234,8 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('rle', type=Path, nargs='?', help='optional original Rule 110 pattern')
     parser.add_argument('--export', type=Path, metavar='PATH', help='write the Rule 54 pattern')
+    parser.add_argument('--export-two', type=Path, metavar='PATH',
+                        help='write the Rule 54 pattern with two additions')
     parser.add_argument('--check-only', action='store_true', help='skip the simulations')
     args = parser.parse_args()
     if not __debug__:
@@ -232,10 +244,15 @@ if __name__ == '__main__':
     if args.rle:
         compare_rle(args.rle, start())
     sample = start(DE_BRUIJN, use54=True)
+    small = two_additions(sample)
+    if args.export_two:
+        args.export_two.write_text(rle54(small, two=True), encoding='ascii')
+        small = compare_rle(args.export_two, small)
     if args.export:
         args.export.write_text(rle54(sample), encoding='ascii')
     decoded = compare_rle(args.export or EXAMPLE, sample)
     if not args.check_only:
         replay()
         replay54(decoded)
-        compare_seam(decoded)
+        replay54(small, two=True)
+        compare_seam(decoded, small)

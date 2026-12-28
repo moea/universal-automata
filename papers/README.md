@@ -8,7 +8,7 @@ proposition numbers are local.
 |---|---|---|
 | I · [Finite-Start Computation in Two-State Isotropic Cellular Automata on the Square Grid](finite-start/finite-start.pdf) | Can a machine run from a finite list of live sites? Theorem H gives the list for 453 and 461. Observe the origin at even times. | [TeX](finite-start/finite-start.tex) · [Literature](finite-start/strong-literature.md) · [Lean](../lean/Strong/README.md) |
 | II · [Intrinsic Universality in Thirteen Two-State Isotropic Cellular Automata](intrinsic/intrinsic.pdf) | Can a rule reproduce every planar cellular automaton by exact block replacement? Theorems A–C give the construction, a geometric obstruction and the intermediate street automaton. | [TeX](intrinsic/intrinsic.tex) · [Patterns](../data/README.md) · [Lean](../lean/TheoremA.lean) |
-| III · [Fixed-Grid Halting Detection in Rule 54 and Computational Universality in 335 Classes of Planar Cellular Automata](census/census.pdf) | How much can a fixed observer detect? Start with the five-cell count in 990. Theorems D–G treat Rule 110 circuits, the Rule 54 detector, direct codes and Rule 54 circuits. | [TeX](census/census.tex) · [Searches](../data/search/census.md) · [Lean](../lean/Rule54/README.md) |
+| III · [Fixed-Grid Halting in Elementary Rule 54 and 335 Classes of Planar Cellular Automata](census/census.pdf) | How much can a fixed observer detect? Start with the five-cell count in 990. Theorems D–G treat Rule 110 circuits, the Rule 54 detector, direct codes and Rule 54 circuits. | [TeX](census/census.tex) · [Searches](../data/search/census.md) · [Lean](../lean/Rule54/README.md) |
 
 ## Reading a rule number
 
@@ -36,7 +36,9 @@ only cited items.
 
 Run `make -C papers index` with Python 3 to rebuild the articles and
 regenerate [proofs.md](proofs.md). This checks labels, page numbers and
-links to declarations in the audit lists. To run the proof checks themselves
+links to declarations in the audit lists. It also compares Paper II’s printed
+Rule 3312 lookup matrix, rule numbers, exchanges and tile costs with the
+Lean literals. To run the proof checks themselves
 use the [verification instructions](../README.md#checking-the-proofs).
 
 | Audit | Command from the repository root |
@@ -45,9 +47,10 @@ use the [verification instructions](../README.md#checking-the-proofs).
 | Joint · Lean 4.23.0 | `python3 -B lean/Rule54/check.py --jobs 3` |
 | 453 and 461 · Lean 4.23.0, separate import paths | `python3 -B lean/Strong/check.py --jobs 4` |
 
-All three papers cite [proof revision bfd60d0](https://github.com/moea/universal-automata/tree/bfd60d0d9a893af5d5be56b330dc94c475569653).
-The [shared preamble](shared/article-preamble.tex) uses the full commit hash
-for file links. The [byline](shared/byline.tex) prints its short form.
+In working drafts, file links are relative to the PDF in this source tree.
+The [shared preamble](shared/article-preamble.tex) also accepts a Git commit
+via `\reporev`. For a release, define that macro before loading the preamble
+to point the file links and the [byline](shared/byline.tex) to that revision.
 
 ## Temporary comparison copy
 

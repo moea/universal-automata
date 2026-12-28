@@ -4,7 +4,7 @@ Rule 81 is checked in Universal/Stripe81. The other 25 entries have one file eac
 The files import one another in two chains, so that no more than two are checked at a time: a run needs one to four gigabytes of memory.
 -/
 import Universal.Catalogue
-import Universal.Stripe81
+import Universal.Stripe81.Two
 import Universal.D.R3784
 import Universal.D.R3808
 import Universal.Blink

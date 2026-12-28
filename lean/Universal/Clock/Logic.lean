@@ -1,4 +1,4 @@
-/- Facts used by the written construction of a schedule from a local rule in Section 6. -/
+/- Facts used by the written construction of a schedule from a local rule in Appendix C. -/
 import Universal.Clock.Bound
 namespace CA.Clock
 variable {q : Nat}

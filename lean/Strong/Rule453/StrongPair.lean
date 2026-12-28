@@ -1,7 +1,7 @@
 import GateStrong
 import SeedList
 
-/-! Definition 2 with a one-cell observation at the origin, at precisely
+/-! Definition 1 with a one-cell observation at the origin, at precisely
 the nonnegative even times. Both finite starts use the same list of
 sites, with opposite assignments of the two symbols. -/
 namespace CA.Strong

@@ -2,7 +2,7 @@
 
 [Complete.lean](Complete.lean) proves a fixed test for halting in elementary Rule 54. A finite-state binary Turing machine halts on its input exactly when three specified cells are simultaneously dead somewhere on a fixed spacetime grid. The grid and pattern work for every machine and input. The [fixed-grid paper](../../papers/census/census.pdf) gives the argument, and the [repository README](../../README.md#what-is-proved) maps the results to their Lean statements.
 
-**335 exchange classes and 650 numbered rules work without Cook.** The thirteen intrinsic classes from [Theorem A](../TheoremA.lean) can simulate Rule 54 on every row. One pixel distinguishes the two encoded values. Another 296 classes support direct encodings. Of these, 263 use one tick per generation and 33 use two. Theorem G supplies separate Rule 54 circuits in all 26 classes of [Theorem D](../TheoremD.lean). These families are disjoint up to exchange, giving 13 + 296 + 26 = 335 classes. Twenty classes are their own exchanges, so there are 2 × 335 − 20 = 650 numbered rules. [Counts.lean](Counts.lean) checks their list. A strip for Rule 110 adds one more class with Cook’s compiler theorem, giving **336 of 2,080 exchange classes and 652 of 4,096 numbered rules**.
+**335 exchange classes and 650 numbered rules work without Cook.** The thirteen intrinsic classes from [Theorem A](../TheoremA.lean) can simulate Rule 54 on every row. One pixel distinguishes the two encoded values. Another 296 classes support direct encodings. Of these, 263 use one tick per generation and 33 use two. [Direct54](Direct54.lean) packages each encoding with its phase update, local decoder and the detector using that same starting map in `CA.Weak.Staggered.certified`. Theorem G supplies separate Rule 54 circuits in all 26 classes of [Theorem D](../TheoremD.lean). These families are disjoint up to exchange, giving 13 + 296 + 26 = 335 classes. Twenty classes are their own exchanges, so there are 2 × 335 − 20 = 650 numbered rules. [Counts.lean](Counts.lean) checks their list. A strip for Rule 110 adds one more class with Cook’s compiler theorem, giving **336 of 2,080 exchange classes and 652 of 4,096 numbered rules**.
 
 | Where the lower bound comes from | Added classes | Cumulative total |
 |---|---:|---:|
@@ -21,13 +21,13 @@
 
 **Rule 110 status.** All 26 classes of Theorem G also have explicit Rule 110 circuits. In rule 1121 an [injective block code](Direct110.lean) runs Rule 110 in parallel on independent nine-row bands. Both this code and the two-column Rule 54 codes use the [same local check](PairTile.lean). The [strip](Shield.lean) simulates every row for all time even with an arbitrary exterior. [ShieldTransfer.lean](ShieldTransfer.lean) uses Cook to obtain a halting reduction for that strip. None of the 336 classes overlaps the [15 candidates with single-use parts](../../data/README.md#candidates-for-computational-universality), even after exchanging live and dead.
 
-The finite-box argument excludes strong universality for **784 classes (1,536 rules)**, including **49 classes (90 rules)** in the unconditional list. After one update, a single exceptional neighbour cannot affect a cell in the uniform exterior. The [separate finite-start proof](../Strong/README.md) establishes strong universality in 453 and 461 and their exchanges. Both classes already occur in the intrinsic list.
+The finite-box argument excludes strong universality for **793 classes (1,554 rules)**, including **49 classes (90 rules)** in the unconditional list. [Counts](Counts.lean) handles 784 classes in which one exceptional neighbour cannot affect a cell in the uniform exterior after the first step. [Box](Box.lean) adds nine alternating classes where the dark half-plane is restored every two steps. None of these nine is in the unconditional list. The [separate finite-start proof](../Strong/README.md) establishes strong universality in 453 and 461 and their exchanges. Both classes already occur in the intrinsic list.
 
 ### Finite changes to a fixed plane
 
 **82 classes (152 rules)** admit starts differing only finitely from one fixed piecewise-periodic plane per host. The initial 50 classes (98 rules) are 13 intrinsic codes using one row, 26 circuits with variable end caps and 11 finite-height strips. Lean checks the aligned common tails and counts. The transfer for these 50 is a written argument in Paper III.
 
-For 32 further classes use one vertical period of the actual source, with a zero source encoded above and below it. Both rows at each interface agree at every tick. [BandTables](BandTables.lean) checks all cuts including the intermediate tick for paired codes. [BandOrbit](BandOrbit.lean) lifts the local checks to whole orbits. [BandTransfer](BandTransfer.lean) proves halting equivalence and finite disagreement for the explicit starts and exchanges. Fix one compiled instance inside the reference strip so the tails agree. Replay the tables with `python3 -B lean/Rule54/finite_changes.py`.
+For 32 further classes use one vertical period of the actual source, with a zero source encoded above and below it. Both rows at each interface agree at every tick. [BandTables](BandTables.lean) checks all cuts including the intermediate tick for paired codes. [BandOrbit](BandOrbit.lean) lifts the local checks to whole orbits. [BandTransfer](BandTransfer.lean) proves halting equivalence and finite disagreement for the explicit starts and exchanges. Fix one compiled instance inside the reference strip so the tails agree. Replay the tables with `python3 -B lean/Rule54/finite_changes.py`. The [combined replay](../../data/search/band_cuts.py) checks the same splice for the eleven finite-height codes in the first group, including all five-bit windows for 3156. This gives one proof for all 43 direct codes, then 26 cap and 13 intrinsic codes.
 
 Of the 82 classes, [42 satisfy confinement](BandCount.lean), so they cannot use a uniform background. Two admit finite starts on a uniform background by Theorem H. These results leave 38 of the 82 undecided.
 
@@ -56,7 +56,9 @@ theorem rule54_bound : Bound extra 296 572
 
 [Climb54.lean](Climb54.lean) uses the shared [tower construction](../Universal/Climb.lean) to pass from checks on eight triples and the two caps to the whole plane at all times.
 
-The remaining class uses [Péter Naszvadi’s Rule 110 stripe](https://conwaylife.com/forums/viewtopic.php?p=128058#p128058) in rule 81. For Rule 54 add the three live cells (30,22), (49,20) and (40,32) in each 128 × 64 component, counting from (0,0) at the upper left with x rightwards and y downwards. The launch markers and sampling times `516k + 4` stay the same. [Stripe81.lean](../Universal/Stripe81.lean) proves both simulations for 81 and 1887 using a [separate assembly proof](../Universal/Stripe81/Assemble.lean). The [eight-lane example](../../data/stripe81-54.rle) and [replay script](../../data/stripe81.py) illustrate the [first seven readings](../../data/README.md#rule-81-on-a-cylinder) on a cylinder. The proof covers arbitrary rows and all generations.
+The remaining class uses [Péter Naszvadi’s Rule 110 stripe](https://conwaylife.com/forums/viewtopic.php?p=128058#p128058) in rule 81. The binary Rule 54 layout adds three live cells (30,22), (49,20) and (40,32) in each 128 × 64 component, counting from (0,0) at the upper left with x rightwards and y downwards. The launch markers and sampling times `516k + 4` stay the same. [Stripe81.lean](../Universal/Stripe81.lean) proves both simulations for 81 and 1887 using a [separate assembly proof](../Universal/Stripe81/Assemble.lean). The [eight-lane example](../../data/stripe81-54.rle) and [replay script](../../data/stripe81.py) illustrate the [first seven readings](../../data/README.md#rule-81-on-a-cylinder) on a cylinder. The proof covers arbitrary rows and all generations.
+
+The [smaller layout](../Universal/Stripe81/Two.lean) omits (40,32) and uses the same markers, clock and sampling point. [TwoFinite](../Universal/Stripe81/TwoFinite.lean) tracks a third symbol for a pulse four ticks late. It still reads zero. The 17 allowed triples preserve the adjacency restriction, and the framed picture at tick 534 equals that at tick 528. This gives a second witness for the same class. Use `python3 -B data/stripe81.py --export-two /tmp/stripe81-54-two.rle` to generate a finite example.
 
 [TowerTransfer.lean](TowerTransfer.lean) places the three probes on the drifted observation row. In [LowerBound.lean](LowerBound.lean), `CA.Weak.circuits` indexes the resulting simulations by the original list `rulesD`, and `all_towers54` applies the transfer.
 
@@ -93,6 +95,8 @@ Let P be the station spacing in four-cell digits, C the number of stations in th
 At time 4t inspect row zero at columns **a**, **a + 644,346** and **a + 684,330**. All three cells must be dead simultaneously. The theorem uses the exact symbolic lengths C and D. The kernel checks both displayed values in [Offsets.lean](Offsets.lean). The [phase.py](phase.py) calculation is an independent replay.
 
 `rule54_grid_range` permits any gap g between 161,087 and P − 200,000 grouped digits, giving elementary offsets 0, 4g − 2 and 4g + 39,982. We use the lower endpoint. The spacing between stations is unchanged.
+
+[Normaliser](Normaliser.lean) and [ProbeFacts](ProbeFacts.lean) verify ingredients for an experimental one-site observer. The [local computations](../../data/search/one_probe.py) include a false positive for an encounter excluded by the slot invariant. The propagation of those interior observations to all times is still unproved. The formal halting reductions all use the three-site result.
 
 For the nine one-bit strips use a dead exterior and the following column codes, in order of increasing row index from zero.
 
@@ -212,12 +216,12 @@ For comparison, `python3 lean/Rule54/check.py --native` selects the original [up
 | [Halting](Halting.lean) | Equivalence of source halting and reading a one at phase 98. |
 | [Probe](Probe.lean) | Exclude collision interiors and other packets. Identify the exact alignment of a maximal train. |
 | [Orbit](Orbit.lean) | Recover the active station and program phase from the probes. |
-| [Program](Program.lean) | Construct and count stations and prove the cursor arithmetic. |
+| [Program](Program.lean) | Count the upstream station batches without constructing the full program. |
 | [Result](Result.lean) | Convert grouped coordinates to elementary bits and transfer the result to planar strips. |
 | [Transit](Transit.lean) | Describe every tick of travel between arbitrary successive stations. |
 | [RouteAudit](RouteAudit.lean) | Combine complete flight intervals with collision intervals along a route. |
 | [Amplitudes](Amplitudes.lean) | Bound the incoming packet at every event after the first subtraction. |
-| [ReadPhase](ReadPhase.lean) | Identify the station program with the upstream one and classify the remaining flights. |
+| [ReadPhase](ReadPhase.lean) | Relate the program cursor to the upstream clock and classify the remaining flights. |
 | [Physical](Physical.lean) | Prove both geometric obligations by induction over all pop prefixes, including startup. |
 | [Complete](Complete.lean) | Close the proof with the collision certificate and prove periodic starts and the affine grid. |
 | [Periodic](Periodic.lean) | One-column codes with vertical periods and optional alternating phases. |

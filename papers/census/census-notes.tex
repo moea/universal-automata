@@ -30,7 +30,12 @@ This gives a halting reduction for each of the 650 numbers. Lean counts the 2,08
 
 \runin{What Lean supplies.}For the weak bounds our witness for Definition~\ref{def:2} uses either this program or the explicit Rule~54 compiler. In \repofile{lean/Rule54/Reduction.lean}{\code{Reduction.lean}}, \code{Universal} fixes the encoder, table and test before the machine and tape are chosen. The table and test are defined in \repofile{lean/Rule54/Observation.lean}{\code{Observation.lean}}. A table entry reads three consecutive source bits, the source column modulo a fixed period, a horizontal offset within its block and a vertical index. The index may designate a periodic part, a finite band or an exterior. Even an exterior entry may depend on the window and residue, though the strip and tower witnesses make it constant. Move the two period cuts one bit into the tails and split the finite middle into individual blocks. On each resulting region the finite table gives a repeated tile, so this is an effective rectangular description. A fixed finite list of offsets and colours specifies the test. Its grid has origin $(x,y,d)$ and generators $(a,0,0)$ and $(b,c,G)$. The condition $0\le d<G$ makes nonnegative time equivalent to a nonnegative coefficient of the second generator. The budget in the formalisation counts counter instructions. The Rule~54 branch supplies the explicit finite output even at budget zero. This gives no timing bound for evaluating the compiler. Neither branch uses the compiler's running time in the test.
 
-The proof in \repofile{lean/Rule54/QueueTransfer.lean}{\code{QueueTransfer.lean}} reconstructs the original Rule~54 row from one period of each tail and the finite middle. We use this row for the direct codes, the intrinsic simulations and the circuits of Theorem~\ref{thm:tower54}. The reduction in \repofile{lean/Rule54/CookTransfer.lean}{\code{CookTransfer.lean}} combines Theorem~\ref{thm:D} with Cook for an alternative proof of weak universality. The \repofile{lean/Rule54/ShieldTransfer.lean}{strip in 1121} uses the same compiler interface from \code{Reduction.lean}. Exchanging the colours of the table and test preserves each equivalence.
+The proof in \repofile{lean/Rule54/QueueTransfer.lean}{\code{QueueTransfer.lean}} reconstructs the original Rule~54 row from one period of each tail and the finite middle. We use this row for the direct codes, the intrinsic simulations and the circuits of Theorem~\ref{thm:tower54}. For the alternative proof by Rule~110,
+\repofile{lean/Rule54/CookTransfer.lean}{\code{CA.Weak.circuit}}
+takes Cook and an arbitrary circuit readout as hypotheses in the joint
+build. The 25 still-wire instances of Theorem~\ref{thm:D} are supplied
+separately by the main build. Combining the results across the two
+builds is a written inference. The \repofile{lean/Rule54/ShieldTransfer.lean}{strip in 1121} uses the same compiler interface from \code{Reduction.lean}. Exchanging the colours of the table and test preserves each equivalence.
 
 The queue compiler constructs finite lists by explicit recursion on finite data. A period can be produced by evaluating the specified bit function at each of finitely many positions. The argument from these operations to an effective program is mathematical. Lean verifies the exact data and their readout. No general predicate on computable encoders is assumed.
 
@@ -40,7 +45,7 @@ From the root of the \href{\repourl}{repository} run
 (cd lean && lake build TheoremD)
 python3 -B lean/Rule54/check.py --jobs 3
 \end{verbatim}
-\runin{Checking Rule~54.}The combined check uses Lean~4.23.0 to rebuild Theorem~A of~\cite{companionIntrinsic}, the shared tower and freezing lemmas and the sources of~\cite{rule54} at a fixed revision. Both builds check the two layouts of rule~81. The main project checks the other 25 Rule~110 layouts of Theorem~\ref{thm:D}. For the 25 still-wire circuits of Theorem~\ref{thm:tower54}, a C++17 program computes candidate boundary histories from the starting pictures. Lean verifies these histories and the evolution inside each block. This puts the entire proof of the unconditional count in one kernel. Three lemmas in \repofile{lean/Rule54/Legacy.lean}{\code{Legacy.lean}} supply names used by the newer library. The statement to compare with Theorem~\ref{thm:E} is \code{Detector.rule54\_fixed\_grid} in \repofile{lean/Rule54/Complete.lean}{\code{Complete.lean}}.
+\runin{Checking Rule~54.}The combined check uses Lean~4.23.0 to rebuild Theorem~A of~\cite{companionIntrinsic}, the shared tower and freezing lemmas and the sources of~\cite{rule54} at a fixed revision. Both builds check the Rule~110 layout and both Rule~54 layouts of rule~81. The main project checks the other 25 Rule~110 layouts of Theorem~\ref{thm:D}. For the 25 still-wire circuits of Theorem~\ref{thm:tower54}, a C++17 program computes candidate boundary histories from the starting pictures. Lean verifies these histories and the evolution inside each block. This puts the entire proof of the unconditional count in one kernel. Three lemmas in \repofile{lean/Rule54/Legacy.lean}{\code{Legacy.lean}} supply names used by the newer library. The statement to compare with Theorem~\ref{thm:E} is \code{Detector.rule54\_fixed\_grid} in \repofile{lean/Rule54/Complete.lean}{\code{Complete.lean}}.
 
 The pinned version of~\cite{rule54} uses \code{native\_decide} for two collision checks. We give \repofile{lean/Rule54/kernel/README.md}{kernel proofs} of both. The witness files tell us how to split a long evolution into shorter ones on overlapping intervals. The leaves compute the local rule. At each join a proved lemma combines five smaller evolutions. To compare the boundary words we pack their digits into base-16 integers and prove that equality of the integers at a given length implies equality of the words. Finally we check that the lists of cases in 56 batches concatenate to exactly the prescribed list of 28,314 cases. The resulting halting theorems depend only on \code{propext}, \code{Classical.choice} and \code{Quot.sound}. Vukovic~\cite{rule54} also reports a separate kernel verification.
 
@@ -48,7 +53,7 @@ For local extensions \code{check.py -{}-keep DIR} retains a fresh joint build. O
 
 
 \subsection{Limits of the searches}
-All four negative results below are computational and limited to the
+The negative results below are computational and limited to the
 indicated models. The \repofile{data/search/census.md}{search notes}
 give the programs and the history of the circuit search.
 
@@ -56,7 +61,9 @@ give the programs and the history of the circuit search.
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{.55\linewidth}>{\raggedright\arraybackslash}p{.39\linewidth}@{}}
 \toprule
 Search domain & Result\\\midrule
-Ordered wires and the interface of Section~\ref{sec:9} & Minimum 14 operations\\
+Ordered Rule~110 wires, Section~\ref{sec:9} & Minimum 14 operations\\
+Ordered Rule~54 wires without or with XOR & Minimum 18 or 10 operations\\
+Rule~81, fixed markers, clock and sampling & No repeated single toggle in either alignment\\
 Width two in 1121, two ticks, no shift, arbitrary exterior and full restoration & Minimum height 21\\
 One-bit columns, one tick, no drift, readable at tick four & 82 surviving classes\\
 Intermediate elementary rules, word lengths and times below & Only Rules 54 and 147\\
@@ -96,7 +103,13 @@ Becker et al.~\cite{freezing} show that a freezing automaton can simulate all fr
 
 \runin{Earlier Rule~110 machines.}Cook proved computational universality for Rule~110~\cite{cook04}. Ollinger~\cite{ollinger08} asked whether it is intrinsically universal. On ConwayLife.com, Péter Naszvadi reported Rule~110 in 3824 (256 steps per generation)~\cite{naszvadi17}, in 81 and its exchange~\cite{naszvadi21}, and in 3312 (a block 512 cells wide, using Layz Boi's components for B34/S0134V~\cite{layz3312})~\cite{naszvadi25}. The earlier claim for 3312 thus concerns computational universality. For rule~81 we extend the repeating pattern to arbitrary input rows, verify its timing and modify it to run Rule~54 (Figure~\ref{fig:stripe81}). Layz Boi also posted finite circuits with single-use wires for the eight-cell neighbourhood~\cite{layzboi}. The other forum patterns remain unchecked here.
 
-\runin{Machine-checked simulations.}Spivack's Lean development~\cite{spivack} formalises parts of Cook's construction. At revision \code{cbbc170} its readout theorem assumes a compilation witness and five axioms about the Rule~110 dynamics. Our hypothesis states Cook's compiler theorem directly. We use no results from that library.
+\runin{Machine-checked simulations.}Myreen and Carneiro~\cite{golingol}
+verify a simulation of Life in Life in HOL4. Their assembly of an
+infinite circuit accounts for propagation delays. Here prescribed
+histories on both sides of a seam and recurrence of the entire framed
+picture enforce timing even after a block has produced its output.
+
+Spivack's Lean development~\cite{spivack} formalises parts of Cook's construction. At revision \code{cbbc170} its readout theorem assumes a compilation witness and five axioms about the Rule~110 dynamics. Our hypothesis states Cook's compiler theorem directly. We use no results from that library.
 
 \runin{Prediction.}For comparison, Montealegre and Ríos-Wilson~\cite{majority}
 prove P-completeness for majority (3888) on a finite torus, keeping
@@ -112,8 +125,25 @@ complete circuit. Of the 26 circuit classes, Proposition~\ref{prop:2}
 excludes four from intrinsic universality. Can any of the other 22
 reuse space well enough to simulate arbitrary planar automata? The same
 question is open here for the four totalistic examples 206, 990, 1841
-and 2254. Finally, can the three probes of Theorem~\ref{thm:E} be
-replaced by two on this same compiled orbit?
+and 2254.
+
+\runin{Could one probe suffice?}One candidate is a single live cell at
+$4kP-6$ at time $4t$, with $k=-D-413-jC$. The tested bit, the twos
+bit of digit $kP-2$, is clear in every free-flight digit. For $j\ge0$
+the slot holds the first candidate of phase 98 after 413 subtractors.
+In \repofile{data/search/one_probe.py}{isolated simulations} of the four
+initial and returning encounters, only the accepted return sets this bit,
+first at grouped tick 271 of the encounter.
+
+Positive sampled slots for $j<0$ could contain input records or receivers.
+The same program finds no hits in 11,240 transport cases. A control
+with a failed-write normalisation does give a hit. The
+\repofile{lean/Rule54/Normaliser.lean}{schedule invariant} excludes that
+encounter at slots greater than one, and
+\repofile{lean/Rule54/ProbeFacts.lean}{local lemmas} check the indexing
+and candidate inputs. A complete certificate would still need to retain
+slot identities through the orbit induction and check the collision
+interiors. We use only the three-probe theorem in the census.
 
 \section*{Acknowledgements}
 Claude and Codex assisted with the proofs, programs and exposition.

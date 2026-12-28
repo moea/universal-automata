@@ -6,6 +6,9 @@ In the first wave the states of the west neighbour, the cell itself and the nort
 In the second wave it meets the states of the east and south neighbours in a table with N rows, which ends in the column of the new state. A round takes 2 B steps.
 All turns from the first wave to the second are on the line x + y = B + 4 n + 1, half a square beyond the state tiles.
 This file says where every pulse is at every time (hb, vb) and proves that this obeys the tiles, one tile and one step at a time (h_step, v_step).
+At an incompatible column a veto suppresses the row while preserving the column.
+Only one lane per bundle is live. The tests in hb refer to the observed lane,
+whereas the choice of operation in kindAt depends only on the fixed table.
 All positions are linear in n, A and N, so omega does the arithmetic.
 -/
 import Universal.Full
@@ -14,6 +17,7 @@ namespace CA
 def Full.sw : Full → Full
   | .cross => .cross | .forkA => .forkB | .forkB => .forkA | .andA => .andB | .andB => .andA | .joinA => .joinB | .joinB => .joinA
   | .onlyA => .onlyB | .onlyB => .onlyA | .turnA => .turnB | .turnB => .turnA
+  | .vetoA => .vetoB | .vetoB => .vetoA
 
 theorem tileOut_sw (e : Bool) (k : Full) (h v : Bool) :
     tileOut Full.out e (if e then k else k.sw) h v = ⟨if e then k else k.sw, (Full.out k h v).1, (Full.out k h v).2⟩ := by
@@ -26,12 +30,16 @@ def outH : Full → Prop → Prop → Prop
   | .andA, P, Q => P ∧ Q
   | .joinA, P, Q => P ∨ Q
   | .joinB, _, _ | .onlyB, _, _ | .turnB, _, _ => False
+  | .vetoA, P, Q => P ∧ ¬ Q
+  | .vetoB, P, _ => P
 def outV : Full → Prop → Prop → Prop
   | .cross, _, Q | .forkB, _, Q | .andA, _, Q | .onlyB, _, Q => Q
   | .forkA, P, _ | .turnB, P, _ => P
   | .andB, P, Q => P ∧ Q
   | .joinB, P, Q => P ∨ Q
   | .joinA, _, _ | .onlyA, _, _ | .turnA, _, _ => False
+  | .vetoA, _, Q => Q
+  | .vetoB, P, Q => Q ∧ ¬ P
 
 /-- Rows with something on them. own z: the cell's own copy of state z steps east; st z: the row of the state tile of z; tabB q and tabA r: the rows of the two tables;
 endB and endA: the columns of a table end here; we z: the copy for the west neighbour runs west; so z: the copy for the south neighbour steps east. -/
@@ -43,8 +51,8 @@ cE, cS: the states of the east and south neighbours come up these, through the s
 inductive StCol where
   | cW (w : Int) | cOut (z : Int) | cO (o : Int) | cD (z : Int) | cN (u : Int) | cT (r : Int) | cE (w : Int) | cS (d : Int) | other
 
-/-- The tables and what this square sees. Row r of the first table stands for the states aW r, aO r, aN r. Row q of the second stands for row bR q of the first and the states bE q, bS q,
-and F q is the new state. zO .. zS are the present states, rhoA and rhoB the rows that fit, z' the new state. -/
+/-- The tables and what this square sees. Row r of the first table stands for the states aW r, aO r, aN r. Row q of the second stands for east bE q, south bS q and candidate output F q.
+At column r a vertical pulse kills that candidate if label q r differs from F q. zO .. zS are the present states, rhoA and rhoB the rows that fit, z' the new state. -/
 structure Env where
   n : Int
   A : Int
@@ -52,7 +60,7 @@ structure Env where
   aW : Int → Int
   aO : Int → Int
   aN : Int → Int
-  bR : Int → Int
+  label : Int → Int → Int
   bE : Int → Int
   bS : Int → Int
   F : Int → Int
@@ -67,15 +75,15 @@ structure Env where
 
 structure Env.Ok (e : Env) : Prop where
   digA : ∀ r, 0 ≤ r → r < e.A → 0 ≤ e.aW r ∧ e.aW r < e.n ∧ 0 ≤ e.aO r ∧ e.aO r < e.n ∧ 0 ≤ e.aN r ∧ e.aN r < e.n
-  digB : ∀ q, 0 ≤ q → q < e.N → 0 ≤ e.bR q ∧ e.bR q < e.A ∧ 0 ≤ e.bE q ∧ e.bE q < e.n ∧ 0 ≤ e.bS q ∧ e.bS q < e.n ∧ 0 ≤ e.F q ∧ e.F q < e.n
+  digB : ∀ q, 0 ≤ q → q < e.N → 0 ≤ e.bE q ∧ e.bE q < e.n ∧ 0 ≤ e.bS q ∧ e.bS q < e.n ∧ 0 ≤ e.F q ∧ e.F q < e.n
   rhoA0 : 0 ≤ e.rhoA
   rhoA1 : e.rhoA < e.A
   rhoB0 : 0 ≤ e.rhoB
   rhoB1 : e.rhoB < e.N
   fitsA : e.aW e.rhoA = e.zW ∧ e.aO e.rhoA = e.zO ∧ e.aN e.rhoA = e.zN
   onlyA : ∀ r, 0 ≤ r → r < e.A → e.aW r = e.zW → e.aO r = e.zO → e.aN r = e.zN → r = e.rhoA
-  fitsB : e.bR e.rhoB = e.rhoA ∧ e.bE e.rhoB = e.zE ∧ e.bS e.rhoB = e.zS ∧ e.F e.rhoB = e.z'
-  onlyB : ∀ q, 0 ≤ q → q < e.N → e.bR q = e.rhoA → e.bE q = e.zE → e.bS q = e.zS → q = e.rhoB
+  fitsB : e.label e.rhoB e.rhoA = e.F e.rhoB ∧ e.bE e.rhoB = e.zE ∧ e.bS e.rhoB = e.zS ∧ e.F e.rhoB = e.z'
+  onlyB : ∀ q, 0 ≤ q → q < e.N → e.label q e.rhoA = e.F q → e.bE q = e.zE → e.bS q = e.zS → q = e.rhoB
   /-- the second table is at least as high as a group of columns is wide -/
   big : e.n ≤ e.N
 
@@ -120,12 +128,12 @@ def kindAt : StRow → StCol → Full
   | .st z, .cS z' => if z = z' then .forkA else .cross
   | .endB, .cT _ | .endB, .cE _ => .onlyA
   | .tabB q, .cS d => if d = e.bS q then .forkB else .cross
-  | .tabB q, .cE w => if w = e.bE q then .andA else .cross
-  | .tabB q, .cT r => if r = e.bR q then .andA else .cross
+  | .tabB q, .cE w => if w = e.bE q then .cross else .vetoA
+  | .tabB q, .cT r => if e.label q r = e.F q then .cross else .vetoA
   | .tabB q, .cOut z => if z = e.F q then .joinB else .cross
   | .tabA r, .cW w => if w = e.aW r then .forkB else .cross
-  | .tabA r, .cO o => if o = e.aO r then .andA else .cross
-  | .tabA r, .cN u => if u = e.aN r then .andA else .cross
+  | .tabA r, .cO o => if o = e.aO r then .cross else .vetoA
+  | .tabA r, .cN u => if u = e.aN r then .cross else .vetoA
   | .tabA r, .cT r' => if r = r' then .turnB else .cross
   | .endA, .cW _ | .endA, .cO _ | .endA, .cN _ => .onlyA
   | .we z, .cD z' => if z = z' then .forkB else .cross
@@ -141,9 +149,9 @@ def hb : StRow → Int → Int → Prop
   | .st z, x, t => (z = e.zO ∧ 4 * e.n - 1 - 2 * z ≤ x ∧ t = x - (4 * e.n - 1 - 2 * z)) ∨ (z = e.zW ∧ x < 2 + 2 * z ∧ t = x + e.B - (4 * e.n - 1 - 2 * z)) ∨
       (z = e.z' ∧ 4 * e.n - 1 - 2 * z ≤ x ∧ t = x - (4 * e.n - 1 - 2 * z) + e.G)
   | .tabB q, x, t => 4 * e.n - 1 - 2 * e.F q < x ∧ x ≤ e.h + 4 * e.n - 1 - 2 * e.bS q ∧ t = 4 * e.h + 2 * e.n - 2 - 2 * q - x ∧ e.zS = e.bS q ∧
-      (x ≤ e.h + 2 * e.n - 1 - 2 * e.bE q → e.zE = e.bE q) ∧ (x ≤ 10 * e.n + 2 * e.A + 1 - 2 * e.bR q → e.bR q = e.rhoA)
+      (x ≤ e.h + 2 * e.n - 1 - 2 * e.zE → e.zE = e.bE q) ∧ (x ≤ 10 * e.n + 2 * e.A + 1 - 2 * e.rhoA → e.label q e.rhoA = e.F q)
   | .tabA r, x, t => 2 + 2 * e.aW r ≤ x ∧ x < 10 * e.n + 2 * e.A + 1 - 2 * r ∧ t = x + 2 * e.h - 2 * e.n + 2 * e.N + 1 + 2 * r ∧ e.zW = e.aW r ∧
-      (4 * e.n + 2 * e.aO r ≤ x → e.zO = e.aO r) ∧ (8 * e.n + 2 + 2 * e.aN r ≤ x → e.zN = e.aN r)
+      (4 * e.n + 2 * e.zO ≤ x → e.zO = e.aO r) ∧ (8 * e.n + 2 + 2 * e.zN ≤ x → e.zN = e.aN r)
   | .we z, x, t => (z = e.zO ∧ x ≤ 6 * e.n + 2 + 2 * z ∧ t = e.h + 6 * e.n + 2 + 2 * z - x) ∨ (z = e.zE ∧ e.h + 2 * e.n - 1 - 2 * z < x ∧ t = e.B + e.h + 6 * e.n + 2 + 2 * z - x)
   | .so z, x, t => z = e.zO ∧ 6 * e.n + 2 + 2 * z ≤ x ∧ x < 8 * e.n + 2 + 2 * z ∧ t = x + e.h - 6 * e.n + 2 * z - 1
   | .endB, _, _ | .endA, _, _ | .other, _, _ => False
@@ -212,9 +220,9 @@ theorem Env.Ok.rowA {e : Env} (ok : e.Ok) (r : Int) (h0 : 0 ≤ r) (h1 : r < e.A
   ⟨ok.digA r h0 h1, fun h => ok.onlyA r h0 h1 h.1 h.2.1 h.2.2, fun h => by subst h; exact ok.fitsA⟩
 
 theorem Env.Ok.rowB {e : Env} (ok : e.Ok) (q : Int) (h0 : 0 ≤ q) (h1 : q < e.N) :
-    (0 ≤ e.bR q ∧ e.bR q < e.A ∧ 0 ≤ e.bE q ∧ e.bE q < e.n ∧ 0 ≤ e.bS q ∧ e.bS q < e.n ∧ 0 ≤ e.F q ∧ e.F q < e.n) ∧
-    ((e.bR q = e.rhoA ∧ e.bE q = e.zE ∧ e.bS q = e.zS) → q = e.rhoB) ∧
-    (q = e.rhoB → e.bR q = e.rhoA ∧ e.bE q = e.zE ∧ e.bS q = e.zS ∧ e.F q = e.z') :=
+    (0 ≤ e.bE q ∧ e.bE q < e.n ∧ 0 ≤ e.bS q ∧ e.bS q < e.n ∧ 0 ≤ e.F q ∧ e.F q < e.n) ∧
+    ((e.label q e.rhoA = e.F q ∧ e.bE q = e.zE ∧ e.bS q = e.zS) → q = e.rhoB) ∧
+    (q = e.rhoB → e.label q e.rhoA = e.F q ∧ e.bE q = e.zE ∧ e.bS q = e.zS ∧ e.F q = e.z') :=
   ⟨ok.digB q h0 h1, fun h => ok.onlyB q h0 h1 h.1 h.2.1 h.2.2, fun h => by subst h; exact ok.fitsB⟩
 
 /-- the present states and the new one are states, the rows that fit are rows, and the second table is not smaller than n -/
@@ -231,8 +239,8 @@ theorem Env.Ok.states {e : Env} (ok : e.Ok) : (0 ≤ e.zO ∧ e.zO < e.n) ∧ (0
 def rowSpecial : StRow → Int → Prop
   | .own z, x => x = 4 * e.n - 1 - 2 * z ∨ x = 4 * e.n + 2 * z
   | .st z, x => x = 2 + 2 * z ∨ x = 4 * e.n - 1 - 2 * z
-  | .tabB q, x => x = 4 * e.n - 1 - 2 * e.F q ∨ x = e.h + 4 * e.n - 1 - 2 * e.bS q ∨ x = e.h + 2 * e.n - 1 - 2 * e.bE q ∨ x = 10 * e.n + 2 * e.A + 1 - 2 * e.bR q
-  | .tabA r, x => x = 2 + 2 * e.aW r ∨ x = 4 * e.n + 2 * e.aO r ∨ x = 8 * e.n + 2 + 2 * e.aN r ∨ x = 10 * e.n + 2 * e.A + 1 - 2 * r
+  | .tabB q, x => x = 4 * e.n - 1 - 2 * e.F q ∨ x = e.h + 4 * e.n - 1 - 2 * e.bS q ∨ x = e.h + 2 * e.n - 1 - 2 * e.zE ∨ x = 10 * e.n + 2 * e.A + 1 - 2 * e.rhoA
+  | .tabA r, x => x = 2 + 2 * e.aW r ∨ x = 4 * e.n + 2 * e.zO ∨ x = 8 * e.n + 2 + 2 * e.zN ∨ x = 10 * e.n + 2 * e.A + 1 - 2 * r
   | .we z, x => x = 6 * e.n + 2 + 2 * z ∨ x = e.h + 2 * e.n - 1 - 2 * z
   | .so z, x => x = 6 * e.n + 2 + 2 * z ∨ x = 8 * e.n + 2 + 2 * z
   | .endB, _ | .endA, _ | .other, _ => False
@@ -247,7 +255,7 @@ def colSpecial : StCol → Int → Prop
   | .cS d, y => y = e.h + 2 + 2 * d
   | .other, _ => False
 
-macro "tiles" : tactic => `(tactic| (simp only [hb, vb, kindAt, outH, outV, rowSpecial, colSpecial, StRow.At, StCol.At, Env.h, Env.B, Env.G, before] at *; (try simp only [iff_false, not_false_eq_true]); (try omega)))
+macro "tiles" : tactic => `(tactic| (simp only [hb, vb, kindAt, outH, outV, rowSpecial, colSpecial, StRow.At, StCol.At, Env.h, Env.B, Env.G, before] at *; (try simp only [iff_false, not_false_eq_true, true_and]); (try omega)))
 
 set_option maxHeartbeats 600000 in
 /-- **Away from these tiles a pulse runs straight on.** -/
@@ -273,7 +281,13 @@ theorem h_step (ok : e.Ok) (r : StRow) (c : StCol) (x y t : Int) (hr : r.At e y)
   | tabB q =>
     have ho := (ok.rowB q hr.2.1 hr.2.2).1
     clear ok
-    cases c <;> simp only [kindAt] <;> (try split) <;> htile
+    cases c with
+    | cT r =>
+      by_cases h : r = e.rhoA
+      · subst r
+        simp only [kindAt]; split <;> tiles
+      · simp only [kindAt]; split <;> tiles
+    | _ => simp only [kindAt] <;> (try split) <;> htile
   | _ =>
     clear ok
     cases c <;> simp only [kindAt] <;> (try split) <;> htile

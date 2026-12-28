@@ -1,4 +1,4 @@
-"""Compare the pattern files for Theorems A and D and both rule 81 layouts.
+"""Compare the pattern files for Theorems A and D and all three rule 81 layouts.
 
 Run with Python 3 from any directory. This checks the literal representations.
 The Lean proofs check their dynamics.

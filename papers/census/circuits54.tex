@@ -6,12 +6,11 @@ In the 25 still-wire circuits the second bit sent across a block boundary in Sec
 All twenty-six rules of Theorem~\ref{thm:D}, and their exchanges, run Rule~54 forever from every starting row. All are weakly computationally universal.
 \end{lettered}
 
-\runin{Where to read.}For a row $a$ let $C_a$ be the following starting plane for the host $F$. Use the dimensions in Table~\ref{tab:tower54}, with $x$ increasing to the right and $y$ downwards. Column $j$ begins at $x=Wj$. Stack copies of one $W\times H$ block in this column, with the top of block $k$ at $y=-Hk$ for $k\ge0$. Put the end cap for bit $a(-j)$ in rows $H$ to $2H-1$. Leave the plane below the caps dead.
-
-Write $R$ for Rule~54. Every generation moves one block up. In the 25 still-wire circuits it also moves one block to the left ($s=-1$). In rule~81 it stays in the same column ($s=0$). Thus for all $k\ge0$ and $i\in\mathbb Z$,
-\begin{equation}\label{eq:tower54}
- R^k(a)(i)=v\oplus F^{Gk+d}(C_a)\bigl(p+W(sk-i),\,H-1-Hk\bigr).
-\end{equation}
+\runin{Where to read.}Use the same geometry and~\eqref{eq:read} with
+$a_k=R^k(a)$, starting plane $C_a$ and the parameters of
+Table~\ref{tab:tower54}. Caps occupy rows $H$ through $2H-1$, with
+$a(-j)$ in block column $j$ and a dead half-plane below. Here $s=-1$
+in every still-wire circuit and $s=0$ in rule~81.
 For example, in rule~452 we read cell~0 at $(10,559)$ at step~16 and at $(-390,-1)$ at step~1,394. For an exchanged rule complement $C_a$ and $v$.
 
 \begin{table}[tbp]
@@ -40,7 +39,10 @@ rule & \multicolumn{2}{c}{block} & $G$ & $d$ & $p$ & $v$ & $L$ \\
 \end{tabular}
 \end{table}
 
-\runin{The change in rule~81.}Keep the cap, readout and side histories of Naszvadi's layout. Add live cells at $(30,22)$, $(49,20)$ and $(40,32)$ to every copy of the component in Figure~\ref{fig:stripe81}. For example, the triple $011$ gives 1 under Rule~110 and 0 under Rule~54. The two \repofile{lean/Universal/Stripe81/Finite.lean}{checks} prescribe different output histories here even though the side histories agree.
+\runin{Rule~81.}The census uses the three-addition layout with a
+binary interface. Proposition~\ref{prop:two81} gives a second witness
+with the same parameters. Saving one live site per component increases
+the number of compatible triples from eight to seventeen.
 
 \runin{The two still-wire circuits.}Let $r=c(j)$, $m=c(j+1)$ and $\ell=c(j+2)$ be the bits entering three successive blocks from below. The middle bit is updated in block $j$. Write $X=r\oplus m$ and $Q=m\oplus\ell$. Block $j$ receives $(m,Q)$ from its right, sends $(r,X)$ to its left and sends the result $b$ upwards. Thus the ordered wires must undergo
 \[
@@ -53,22 +55,42 @@ In eight rules a single junction can compute XOR when the two possible pulses ar
  (r,X,X,X,m,m,Q)\longmapsto(r,X,X,r,\ell)
  \longmapsto(r,X,X,\ell\land\neg r)\longmapsto(r,X,b).
 \]
-Indeed $X\oplus m=r$ and $m\oplus Q=\ell$. The last XOR works because $r$ and $\ell\land\neg r$ are disjoint. The circuit uses five splits, four XORs and a veto.
+Indeed $X\oplus m=r$ and $m\oplus Q=\ell$. The last XOR gives
+\[
+ X\oplus(\ell\land\neg r)
+ =m\oplus\bigl(r\oplus(\ell\land\neg r)\bigr)
+ =m\oplus(r\lor\ell).
+\]
+Only the inner pair in the middle expression is disjoint. The two inputs to
+the last gate are both one for $r=0$, $m=\ell=1$. The circuit uses five splits, four XORs and a veto.
 
 The other seventeen layouts use \repofile{data/circuit54.py}{nine splits, seven vetoes and two disjoint merges}. We set
 \[
- P=r\land\neg m,\qquad T=r\land\neg P,\qquad A=P\lor m,\qquad X=A\land\neg T.
+ P=r\land\neg m,\qquad T=r\land\neg P,\qquad U=P\lor m,\qquad X=U\land\neg T.
 \]
-Here $T=r\land m$ and $A=r\lor m$. The merge is safe because $P$ excludes $m$. As in Figure~\ref{fig:14}, to avoid crossing wires we recompute intermediate bits beyond the fork that sends $X$ to the left. Recover $T=A\land\neg X$ and $P=A\land\neg m$. The remaining wires give
+Here $T=r\land m$ and $U=r\lor m$. The merge is safe because $P$ excludes $m$. As in Figure~\ref{fig:14}, to avoid crossing wires we recompute intermediate bits beyond the fork that sends $X$ to the left. Recover $T=U\land\neg X$ and $P=U\land\neg m$. The remaining wires give
 \[
  Y=Q\land\neg P,\qquad Z=P\lor Y,\qquad b=Z\land\neg T.
 \]
 The second merge is safe too, and $Z=P\lor Q$. If $m=0$ the answer is $r\lor\ell$. If $m=1$ it is $\neg r\land\neg\ell$. These are the two cases of Rule~54.
 
+\runin{Minimum lengths in the ordered model.}At $r=0$ the result is
+$m\oplus\ell$, so for each $m$ the second message $A(m,\ell)$ must
+distinguish the two values of $\ell$. With bit index $2m+\ell$ its
+possible masks are 5, 6, 9 and 10. For each, a
+\repofile{data/search/ordered54.py}{breadth-first search} merges equal
+ordered lists of truth tables, since they have identical continuations.
+It discards splits whose excess wires could no longer be consumed in
+the remaining steps. With duplication, adjacent veto and disjoint merge
+the search exhausts depth 16 (1,422,634 states per mask). Adding adjacent
+XOR it exhausts depth 8 (20,385 states). Even parity of the lengths
+therefore gives minima 18 and 10 in these two models. These are
+computational bounds on gate count, with no delays or geometry.
+
 \runin{From gates to a plane.}We took bends and junctions from the Rule~110 layouts, tested them in different orientations and searched for routes with the required delays. A veto must receive the blocking pulse early enough. At a disjoint merge either possible input must produce the output at the same time. Simulating the eight triples on a cylinder three blocks wide gives candidate histories for the seams. A cylinder alone could hide a dependence on a more distant bit. The proof checks one block at a time.
 
 \begin{proof}[Proof of Theorem~\ref{thm:tower54}]
-The alternating construction in Section~\ref{sec:9} proves~\eqref{eq:tower54} for rule~81. For the remaining 25 rules Lean uses the \repofile{lean/Universal/Climb.lean}{same assembly theorem} as for Rule~110, here with the \repofile{lean/Universal/Rule54.lean}{Rule~54 truth table}. Each seam history records the two lines of cells straddling the edge. Four histories $V_{rm}$ and two $D_r$ prescribe the edges of block $j$ at local time $u$ as follows.
+The alternating construction in Section~\ref{sec:9} proves~\eqref{eq:read} for rule~81. For the remaining 25 rules Lean uses the \repofile{lean/Universal/Climb.lean}{same assembly theorem} as for Rule~110, here with the \repofile{lean/Universal/Rule54.lean}{Rule~54 truth table}. Each seam history records the two lines of cells straddling the edge. Four histories $V_{rm}$ and two $D_r$ prescribe the edges of block $j$ at local time $u$ as follows.
 \[
 \begin{array}{cccc}
 \text{left}&\text{right}&\text{bottom}&\text{top}\\
@@ -81,12 +103,12 @@ For all eight triples Lean uses the exterior line of each seam to step the block
 
 Seams are constant from $L$ onwards. Lean checks them through $L+1$ and verifies that the entire picture returns at $L+2$ to its state at $L$. These two steps can repeat forever. In rule~452 with $(r,m,\ell)=(0,1,0)$ the seams have settled by step~1,397, yet the interiors at steps~1,397 and~1,399 differ at three sites. We use $L=1{,}480$.
 
-Now set $c_0(j)=a(-j)$ and $c_{k+1}(j)=c_k(j+1)\oplus(c_k(j)\lor c_k(j+2))$. Use $c_k$ in block row $k$ at local time $u_k=\max(0,t-Gk)$, with the caps at time $t$. Neighbours use the same $V$ on their common edge. Successive rows agree on $D$ because $u_{k+1}=\max(0,u_k-G)$, and the caps agree with row zero. The dead region below stays dead. Thus every cell follows $F$ at every step, giving the evolution of $C_a$. Induction gives $c_k(j)=R^k(a)(-k-j)$. Reading $j=-k-i$ at local time $d$ proves~\eqref{eq:tower54}.
+Now set $c_0(j)=a(-j)$ and $c_{k+1}(j)=c_k(j+1)\oplus(c_k(j)\lor c_k(j+2))$. Use $c_k$ in block row $k$ at local time $u_k=\max(0,t-Gk)$, with the caps at time $t$. Neighbours use the same $V$ on their common edge. Successive rows agree on $D$ because $u_{k+1}=\max(0,u_k-G)$, and the caps agree with row zero. The dead region below stays dead. Thus every cell follows $F$ at every step, giving the evolution of $C_a$. Induction gives $c_k(j)=R^k(a)(-k-j)$. Reading $j=-k-i$ at local time $d$ proves~\eqref{eq:read}.
 
-For all 26 rules take the starting row of Theorem~\ref{thm:E}. Its two periodic tails give periodic strips of caps, so the initial plane has the required finite description. The \repofile{lean/Rule54/TowerTransfer.lean}{three-cell test} asks for colour $v$ at all three points
+For all 26 rules apply Lemma~\ref{lem:readout} with $q=1$ and the circuit parameters. The \repofile{lean/Rule54/TowerTransfer.lean}{three-cell test} asks for colour $v$ at all three points
 \[
   \bigl(p+W(4st-x_j-\delta),\, H-1-4Ht,\, d+4Gt\bigr),
   \qquad \delta\in\{0, 644\,346, 684\,330\}.
 \]
-This is a fixed grid since $x_j$ is affine in $j$ and $0\le d<G$ restricts observations to $t\ge0$. By~\eqref{eq:tower54} the three colours match exactly when all three source bits are zero. By Theorem~\ref{thm:E} such a match occurs if and only if the machine halts.
+This is a fixed grid since $x_j$ is affine in $j$ and $0\le d<G$ restricts observations to $t\ge0$. By~\eqref{eq:read} the three colours match exactly when all three source bits are zero. By Theorem~\ref{thm:E} such a match occurs if and only if the machine halts.
 \end{proof}

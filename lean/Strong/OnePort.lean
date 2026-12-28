@@ -2,124 +2,8 @@ import Epoch
 import Slots
 
 /-! A shared diagonal for the four fields of successive tape words.
-
-This supplement uses the same physical rules and the open memory port.
-Run it after retaining a fresh build of Strong with --keep DIR.
-
-    export ELAN_TOOLCHAIN=leanprover/lean4:v4.23.0
-    export LEAN_PATH="$DIR/Rule453:$DIR/main/.lake/build/lib/lean:$DIR/upstream/.verify"
-    lean -s65536 lean/Strong/OnePort.lean
-
-The result quantifies over both hosts. Theorem H uses a separate controller
-with two banks of four lines each.
-
-Generalise the isolated port in Strong/Common/Epoch.lean by allowing
-any two write slots separated by a non-power of two. The lemma
-CA.Diagonal.Pair.Echo.quiet_before gives the required blank window directly.
-Adapted from Interface.physicalWrite and the port execution proof. -/
-namespace CA.Echo
-open Sparse461 Diagonal.Pair.Echo
-theorem write_safe (r : Nat) (hr : r ∈ [453,461])
-    (k : Nat) (hk : 1 ≤ k) (big : 32 ≤ 2^k)
-    (L : List Nat) (h : Nat) (hh : 0<h)
-    (phase : ∀ m ∈ L, m<h → ¬Diagonal.Pair.Power (h-m)) :
-    let p := slice k L (h*2^k-4) 0
-    run r 8 (mix p (live (top ||| bottom))) = mix (run r 8 p) (live mark) := by
-  intro p
-  apply embed r 8 p dark _ _ _ _ writeSupport
-  · intro i j l u
-    by_cases e : i=j
-    · subst j
-      exact quiet_before k hk L h 4 hh (by decide) (by omega) phase (i-20+0) (by omega) (by omega)
-    · exact slice_off _ _ _ _ _ _ e
-  · rw [zero_mix,show run r 8 dark = dark from empty r hr 4,zero_mix,inject r hr]
-
-namespace Port
-
-def AllowedGap (W A : Stream) : Prop :=
-  A 0 = false ∧ ∀ h, W h = true →
-    A h = false ∧ ∀ m, m < h → W m = true → ¬Diagonal.Pair.Power (h-m)
-
-private theorem gRange (W : Stream) (q k : Nat) (size : 32 ≤ 2^k) :
-    ∀ w ∈ history W q, w*2^k ≤ q*2^k-4 := by
-  intro w hw
-  have a := Nat.mul_le_mul_right (2^k) (show w+1 ≤ q from ((in_history _ _ _).mp hw).1)
-  rw [Nat.succ_mul] at a
-  omega
-
-private theorem gJoin (r a b : Nat) (p : C) : run r b (run r a p) = run r (a+b) p :=
-  (iter_add _ _ _ _).symm
-
-theorem transactionGap (r : Nat) (hr : r ∈ [453,461]) (k : Nat) (hk : 2 ≤ k)
-    (size : 32 ≤ 2^k) (W A : Stream) (ok : AllowedGap W A) (q : Nat) (hq : 0<q)
-    (s : Int) (hs : s%4=0)
-    (xl : 1-(↑(2^k : Nat) : Int)<s-16) (xr : s+16<(↑(2^k : Nat) : Int)) :
-    flight r s (W q) (A q) (before k W q) =
-      mix (after k W q) (send s (reply W A q)) := by
-  have ample := Nat.mul_le_mul_right (2^k) (show 1 ≤ q by omega)
-  rw [Nat.one_mul] at ample
-  have past := gRange W q k size
-  unfold flight before after reply
-  cases w : W q with
-  | true =>
-    obtain ⟨off,sep⟩ := ok.2 q w
-    rw [off,history,w]
-    simp only [ite_true,Bool.false_and,writeCut,readCut,send,Bool.false_eq_true,ite_false,mix_zero]
-    have impact := write_safe r hr k (by omega) size (history W q) q hq
-      (fun m hm lt => sep m lt ((in_history _ _ _).mp hm).2)
-    dsimp only at impact
-    have old := Bank.free r hr k (by omega) _ _ 4 past 0
-    rw [show q*2^k-4+4=q*2^k by omega] at old
-    have cur : ∀ w ∈ history W (q+1), w*2^k ≤ q*2^k := by
-      intro w hw
-      exact Nat.mul_le_mul_right (2^k) (show w ≤ q by
-        have := ((in_history _ _ _).mp hw).1
-        omega)
-    have next := Bank.free r hr k (by omega) _ _ 5 cur 0
-    simp only [history,w,ite_true] at next
-    rw [gJoin,show 4+14=8+2*5 by decide,←gJoin,impact,old,Bank.append_mark _ (by omega)]
-    exact next
-  | false =>
-    rw [history,w]
-    simp only [writeCut,Bool.false_eq_true,ite_false,mix_zero]
-    have start := Bank.free r hr k (by omega) _ _ 2 past 0
-    rw [show q*2^k-4+2=q*2^k-2 by omega] at start
-    have mid : ∀ m ∈ history W q, m*2^k ≤ q*2^k-2 :=
-      fun m hm => by have := past m hm; omega
-    have finish := Bank.free r hr k (by omega) _ _ 7 mid 0
-    rw [show q*2^k-2+7=q*2^k+5 by omega] at finish
-    rw [show 4=2*2 by decide,start]
-    cases a : A q
-    · simp only [readCut,Bool.false_eq_true,ite_false,Bool.false_and,send,mix_zero]
-      exact finish
-    · rw [read_shift r hr k hk _ _ hq s hs xl xr,Bool.true_and]
-      exact congrArg (fun p => mix p (send s (!(echo (history W q) q)))) finish
-
-theorem exact_execution_gap (r : Nat) (hr : r ∈ [453,461]) (k : Nat) (hk : 2 ≤ k)
-    (size : 32 ≤ 2^k) (W A : Stream) (ok : AllowedGap W A)
-    (s : Int) (hs : s%4=0)
-    (xl : 1-(↑(2^k : Nat) : Int)<s-16) (xr : s+16<(↑(2^k : Nat) : Int)) (n : Nat) :
-    execute r k s W A n = before k W (n+1) := by
-  induction n with
-  | zero => exact boot_exact r hr k hk W
-  | succ n ih =>
-    rw [execute,ih,transactionGap r hr k hk size W A ok _ (by omega) s hs xl xr,
-        residual_exact,coast r hr k hk size W]
-
-theorem sampledGap (r : Nat) (hr : r ∈ [453,461]) (k : Nat) (hk : 2 ≤ k)
-    (size : 32 ≤ 2^k) (W A : Stream) (ok : AllowedGap W A)
-    (s : Int) (hs : s%4=0)
-    (xl : 1-(↑(2^k : Nat) : Int)<s-16) (xr : s+16<(↑(2^k : Nat) : Int))
-    (q : Nat) (hq : 0<q) :
-    result r k s W A q = reply W A q := by
-  unfold result
-  rw [exact_execution_gap r hr k hk size W A ok s hs xl xr, Nat.sub_add_cancel hq,
-      transactionGap r hr k hk size W A ok q hq s hs xl xr,observe]
-
-#print axioms sampledGap
-end Port
-end CA.Echo
-
+Theorem H uses a separate controller with two banks of four lines each.
+This open port uses the more general gap condition in Epoch.lean. -/
 /-! Alternative to the isolated schedule in Strong/Common/OneLine.lean.
 With an even initial exponent, write phases alternate between 1 and 2
 modulo 6. Their read phases alternate between 5 and 4. Older words are
@@ -194,28 +78,13 @@ theorem read {T q : Nat} {W : Stream} (p : Power T) (lo : 4 ≤ T)
     (s : sample T q) (past : ∀ w < q, W w = true → possible T w) :
     echo (history W q) q = W (q-T) := by
   have lower := s.1
-  have h : ∀ ws : List Nat, ws.Nodup → (∀ w ∈ ws, w ∈ history W q) →
-      (echo ws q = true ↔ q-T ∈ ws) := by
-    intro ws
-    induction ws with
-    | nil => simp [echo,fold]
-    | cons w ws ih =>
-      intro nd sub
-      obtain ⟨absent,tail⟩ := List.nodup_cons.mp nd
-      obtain ⟨lt,on⟩ := (in_history W q w).mp (sub w (by simp))
-      have b := ih tail (fun v hv => sub v (by simp [hv]))
-      have a := (unique p lo s (past w lt on) lt)
-      have hit : tap q w = true ↔ w=q-T := by rw [tap_spec,a]; omega
-      change (tap q w ^^ echo ws q) = true ↔ _
-      by_cases e : w=q-T
-      · subst w
-        have no : echo ws q = false := Bool.eq_false_iff.mpr (fun u => absent (b.mp u))
-        simp [hit.mpr rfl,no]
-      · have no := Bool.eq_false_iff.mpr (fun u => e (hit.mp u))
-        simp [no,b,Ne.symm e]
-  have := s.1
+  have uniq : ∀ w ∈ history W q, tap q w = true ↔ w=q-T := by
+    intro w hw
+    obtain ⟨lt,on⟩ := (in_history _ _ _).mp hw
+    rw [tap_spec,unique p lo s (past w lt on) lt]
+    omega
   apply Bool.eq_iff_iff.mpr
-  rw [h _ (history_order W q |>.imp (fun a => Nat.ne_of_gt a)) (fun _ a => a), in_history]
+  rw [Bank.fold_match _ _ _ ((history_order W q).imp (fun a => Nat.ne_of_gt a)) uniq, in_history]
   exact and_iff_right (by omega)
 
 def Scheduled (m b : Nat) (W : Stream) : Prop :=

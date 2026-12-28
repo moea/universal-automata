@@ -22,9 +22,9 @@ theorem catalogue :
     allIntrinsic.filter outerTotalistic = [252,3312] ∧
     (Weak.extra.filter outerTotalistic).length = 53 ∧
     Weak.allRules.filter totalistic = [990,206,2254,1841] ∧
-    [990,206,2254,1841].map exchangeNumber = [2115,2255,2254,1841] ∧
+    [990,206,2254,1841].map Weak.exchange = [2115,2255,2254,1841] ∧
     (Weak.allRules.filter blinking).length = 30 ∧
-    Weak.allRules.filter (fun n => exchangeNumber n == n) =
+    Weak.allRules.filter (fun n => Weak.exchange n == n) =
       [3164,931,2646,2614,1449,1481,2254,679,2726,1369,3416,1589,1621,1841,
        2474,2506,599,3496,315,3780] := by decide +kernel
 
@@ -35,7 +35,7 @@ theorem extended :
     (Weak.augmented.filter outerTotalistic).length = 66 ∧
     (Weak.augmented.filter blinking).length = 31 ∧
     Weak.augmented.filter totalistic = [990,206,2254,1841] ∧
-    exchangeNumber 1121 = 1949 := by decide +kernel
+    Weak.exchange 1121 = 1949 := by decide +kernel
 
 /-- On all 32 inputs, the counting descriptions are exact. The last
 conjunct isolates the one entry which distinguishes Banks from 3312. -/

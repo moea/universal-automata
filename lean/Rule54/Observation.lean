@@ -60,6 +60,40 @@ def Stamp.paint (s : Stamp) (a : Int → Bool) : Config Bool := fun x y =>
   s.pixel (a (i-1)) (a i) (a (i+1)) (residue i s.period s.hp)
     (residue x s.w s.hw) (level s.shape s.h s.hh y)
 
+/-- A tower's two infinite pictures reduce to two finite tables.
+All rows above the caps repeat the final H rows before them. -/
+private theorem tower_rows {h : Int} (hh : 0 < h) (f : Int → Bool)
+    (per : ∀ y, y < h → f (y-h) = f y) (y : Int) (hy : y < h) :
+    f (y%h) = f y := by
+  by_cases lo : 0 ≤ y
+  · rw [Int.emod_eq_of_lt lo hy]
+  · have p := tower_rows hh f per (y+h) (by omega)
+    rw [Int.add_emod_right] at p
+    rw [p, ←per (y+h) (by omega), Int.add_sub_cancel]
+termination_by (-y).toNat
+decreasing_by omega
+
+/-- Both elementary rules use the same periodic region above their caps. -/
+theorem tower_layout {W H : Nat} {z : Bool} (hw : 0 < W) (hh : 0 < H)
+    (pic : Bool → Int → Int → Bool)
+    (per : ∀ x y : Int, y < H → pic true x y = pic false x y ∧ pic false x (y - H) = pic false x y)
+    (bg : ∀ (u : Bool) (x y : Int), 2 * H ≤ y → pic u x y = z) (row : Int → Bool) :
+    let u : Stamp := ⟨W,H,by omega,by omega,true,.tower,1,by decide,fun _ b _ _ x y => pic b x y⟩
+    u.paint row = fun x y => pic (row (-(x/W))) (x%W) y := by
+    intro u
+    funext x y
+    simp only [Stamp.paint,u,level,residue,ite_true]
+    split
+    · rename_i hy
+      apply tower_rows (by omega) _ _ _ hy
+      intro i hi
+      have h1 := per (x%W) i hi
+      have h2 := per (x%W) (i-H) (by omega)
+      cases row (-(x/W)) <;> simp only [h1.1,h1.2,h2.1]
+    · split
+      · rfl
+      · rw [bg _ _ (2*(H:Int)) (by omega),bg _ _ _ (by omega)]
+
 /-- Grid origin (x,y,d), generators (dx,0,0) and (sx,sy,g).
 The pattern entries give horizontal offsets and required colours. -/
 structure Test where

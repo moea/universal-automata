@@ -51,21 +51,27 @@ open Strip54
 
 /-- Theorem F with every source bit locally readable at both phases.
     The height and polarity of the sample may depend on phase and column. -/
-def FullRead (r : Rule) : Prop :=
-  ∃ (g : Nat) (E : Bool → (Int → Bool) → Config Bool), (g = 1 ∨ g = 2) ∧
+def Restores (r : Rule) (g : Nat) (E : Bool → (Int → Bool) → Config Bool) : Prop :=
+  (g = 1 ∨ g = 2) ∧
   (∀ (p : Bool) (x : Int), ∃ (y : Int) (b : Bool), ∀ a,
     E p a (g*x) y = (a x ^^ b)) ∧
   (∀ p a, iter r.ca.step g (E p a) = E (!p) (step54 a))
 
+def FullRead (r : Rule) : Prop := ∃ g E, Restores r g E
+
+/-- A single encoding witnesses the observer and the full-row simulation. -/
+def Certified (r : Rule) : Prop :=
+  ∃ g E, QueueRealizes r (E false) ∧ Restores r g E
+
 /-- One local table supplies both the detector reduction and a decoder
 for every column, even away from the three probe positions. -/
 theorem one_tick (z : Nat × Code) (hz : z ∈ translated ++ cert) :
-    Universal (Rule.ofNat z.1) ∧ FullRead (Rule.ofNat z.1) := by
+    Certified (Rule.ofNat z.1) := by
   have h : good z.2 z.1 := by
     rcases List.mem_append.mp hz with h|h
     · exact all_good z h
     · exact valid z h
-  refine ⟨universal h,1,paint z.2,.inl rfl,?_,step h⟩
+  refine ⟨1,paint z.2,realizes h,.inl rfl,?_,step h⟩
   intro p x
   have hw : (0:Int) < z.2.w := by exact_mod_cast h.1
   have lo := Int.emod_nonneg x (Int.ne_of_gt hw)
@@ -76,9 +82,9 @@ theorem one_tick (z : Nat × Code) (hz : z ∈ translated ++ cert) :
     using hb (a (x-1)) (a x) (a (x+1))
 
 theorem read_pair (z : Nat × PairTile.Tile) (hz : z ∈ Pairs.cert) :
-    FullRead (Rule.ofNat z.1) := by
+    Certified (Rule.ofNat z.1) := by
   have h := Pairs.valid z hz
-  refine ⟨2,fun _ => PairTile.layout z.2,.inr rfl,?_,fun _ => Pairs.two h⟩
+  refine ⟨2,fun _ => PairTile.layout z.2,pair_realizes z hz,.inr rfl,?_,fun _ => Pairs.two h⟩
   intro _ x
   refine ⟨0,true,fun a => ?_⟩
   change PairTile.layout _ _ (2*x) 0 = _
@@ -86,17 +92,17 @@ theorem read_pair (z : Nat × PairTile.Tile) (hz : z ∈ Pairs.cert) :
   cases a x <;> rfl
 
 theorem read_double (z : Nat × Double.Tile) (hz : z ∈ Double.cert) :
-    FullRead (Rule.ofNat z.1) := by
-  refine ⟨2,Double.paint z.2,.inr rfl,?_, Double.two (Double.valid z hz)⟩
+    Certified (Rule.ofNat z.1) := by
+  refine ⟨2,Double.paint z.2,Double.realizes (Double.valid z hz),.inr rfl,?_, Double.two (Double.valid z hz)⟩
   intro p x
   obtain ⟨y,_,b,hb⟩ := pair_read z hz (Double.upper p x)
   refine ⟨y,b,fun a => ?_⟩
   change Double.paint _ _ _ (2*x) _ = _
   rw [Double.even,hb]
 
-theorem read_exchange {r : Rule} (h : FullRead r) : FullRead r.exch := by
-  obtain ⟨g,E,hg,hread,hstep⟩ := h
-  refine ⟨g,fun p a => neg (E p a),hg,?_,fun p a => ?_⟩
+theorem Certified.exchange {r : Rule} (h : Certified r) : Certified r.exch := by
+  obtain ⟨g,E,observes,hg,hread,hstep⟩ := h
+  refine ⟨g,fun p a => neg (E p a),observes.exchange,hg,?_,fun p a => ?_⟩
   · intro p x
     obtain ⟨y,b,hb⟩ := hread p x
     refine ⟨y,!b,fun a => ?_⟩
@@ -106,20 +112,32 @@ theorem read_exchange {r : Rule} (h : FullRead r) : FullRead r.exch := by
   · rw [Rule.iter_exch,hstep]
 
 /-- Keep the original certificate order for the published lists. -/
-theorem direct {n : Nat} (h : n ∈ extra) :
-    Universal (Rule.ofNat n) ∧ FullRead (Rule.ofNat n) := by
+private theorem original {n : Nat} (h : n ∈ extra) : Certified (Rule.ofNat n) := by
   simp only [extra,List.mem_append,List.mem_map] at h
   rcases h with (((⟨a,ha,rfl⟩|⟨a,ha,rfl⟩)|⟨a,ha,rfl⟩)|⟨a,ha,rfl⟩)|⟨a,ha,rfl⟩
   · apply one_tick (a.1,fromPeriodic a.2)
     exact List.mem_append.mpr (.inl (List.mem_append.mpr (.inl (List.mem_map.mpr ⟨a,ha,rfl⟩))))
   · apply one_tick (a.1,fromWindow a.2)
     exact List.mem_append.mpr (.inl (List.mem_append.mpr (.inr (List.mem_map.mpr ⟨a,ha,rfl⟩))))
-  · exact ⟨pairs a ha,read_pair a ha⟩
+  · exact read_pair a ha
   · exact one_tick a (List.mem_append.mpr (.inr ha))
-  · exact ⟨Double.universal (Double.valid a ha),read_double a ha⟩
+  · exact read_double a ha
+
+/-- The full row and detector use the same encoding in both colours. -/
+theorem certified {n : Nat} (h : n ∈ extra) :
+    Certified (Rule.ofNat n) ∧ Certified (Rule.ofNat n).exch :=
+  ⟨original h, (original h).exchange⟩
+
+theorem Certified.both {r : Rule} (h : Certified r) : Universal r ∧ FullRead r := by
+  obtain ⟨g,E,observes,restores⟩ := h
+  exact ⟨observes.universal, g, E, restores⟩
+
+theorem direct {n : Nat} (h : n ∈ extra) :
+    Universal (Rule.ofNat n) ∧ FullRead (Rule.ofNat n) :=
+  (certified h).1.both
 
 theorem full_read {n : Nat} (h : n ∈ extra) :
     FullRead (Rule.ofNat n) ∧ FullRead (Rule.ofNat n).exch :=
-  ⟨(direct h).2,read_exchange (direct h).2⟩
+  ⟨(direct h).2, (certified h).2.both.2⟩
 
 end CA.Weak.Staggered

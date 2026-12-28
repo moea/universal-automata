@@ -152,16 +152,7 @@ theorem bound (B : Automaton (Fin q))
     ∃ f : S → S → S → S → S → S, Runs (VN f).step B.step 1 3 := by
   rw [← size]
   let a := alphabet q
-  let f := fun o w e n s => a.enc (update B (a.dec o) (a.dec w) (a.dec e) (a.dec n) (a.dec s))
-  have k : Runs (VN f).step (VN (update B)).step 1 1 := by
-    refine ⟨fun t _ _ => a.enc t, by decide, by decide, ?_, ?_⟩
-    · intro t u e
-      have eq : a.enc t = a.enc u := e 0 0 (by decide) (by decide) (by decide) (by decide)
-      rw [← a.dec_enc t, eq, a.dec_enc]
-    intro c
-    funext x y
-    simp only [iter, VN_step, enc, Int.ediv_one, f, a.dec_enc]
-  exact ⟨f, k.trans (simulation B small)⟩
+  exact ⟨a.lift (update B), (a.runs _).trans (simulation B small)⟩
 
 /-- For binary targets, the three phases use 2 + 8 + 32 states. -/
 theorem binary (B : Automaton (Fin 2))

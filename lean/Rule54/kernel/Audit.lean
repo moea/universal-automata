@@ -1,3 +1,8 @@
+import Normaliser
+import ProbeFacts
+import Universal.Stripe81.Two
+import Box
+import CookTransfer
 import Cone
 import Rule54WeakUniversality
 import Offsets
@@ -29,6 +34,11 @@ run_cmd do
     ``Rule54Lean.WeakUniversality.weak_universality,
     ``Rule54Lean.WeakUniversality.rule54_simulates,
     ``Rule54Lean.UniversalCheckpoint.common_tails,
+    ``Census.Normaliser.all_prefixes, ``Census.Normaliser.phase98,
+    ``Census.ProbeFacts.sample, ``Census.ProbeFacts.blank, ``Census.ProbeFacts.direction,
+    ``Census.ProbeFacts.candidate, ``Census.ProbeFacts.grid, ``Census.ProbeFacts.positive,
+    ``Census.ProbeFacts.first_writer, ``Census.ProbeFacts.returning_writer,
+    ``Census.ProbeFacts.rejected_empty,
     ``Detector.Program.offsets, ``Detector.rule54_grid_range, ``Detector.Window.sample, ``Detector.Window.valid,
     ``Detector.rule54_fixed_grid, ``Detector.full_geometry, ``Detector.nine_fixed_grid,
     ``Detector.nine_weak, ``Detector.exchanged, ``Detector.Periodic.additional,
@@ -37,7 +47,9 @@ run_cmd do
     ``CA.Band.step, ``CA.Band.orbit, ``CA.Band.all_cases, ``CA.Band.advance,
     ``CA.Band.readout, ``CA.Band.agrees, ``CA.Band.bounded_change,
     ``CA.Band.detects, ``CA.Band.extra, ``Detector.Counts.band_count,
-    ``Detector.Counts.confined, ``CA.Weak.Staggered.full_read, ``CA.Weak.Staggered.count,
+    ``Detector.Counts.TwoStep.more, ``Detector.Counts.TwoStep.total,
+    ``CA.Stripe.Two.readout, ``CA.Stripe.Two.runs, ``CA.Stripe.Two.exchanged, ``CA.Weak.circuit,
+    ``Detector.Counts.confined, ``CA.Weak.Staggered.certified, ``CA.Weak.Staggered.full_read, ``CA.Weak.Staggered.count,
     ``Detector.Counts.catalogue, ``Detector.Counts.extended, ``Detector.Counts.comparison, ``Detector.Counts.box,
     ``CA.Strip54.geometry_counts, ``CA.Strip54.strip_conditions, ``CA.Strip54.timing_conditions,
     ``CA.Strip54.Cone.four_ticks, ``CA.even_931, ``CA.Weak.strip, ``CA.Weak.strip931, ``CA.Weak.strip3156_universal,

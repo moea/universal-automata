@@ -80,7 +80,7 @@ theorem sample (h : good s n) (row : Int → Bool) (t : Nat) (i : Int) :
 
 /-- The first probe reads the source bit at residue 3 modulo 4.
 Both secondary probes read residue 1, possibly complemented. -/
-theorem universal (h : good s n) : Universal (Rule.ofNat n) := by
+theorem realizes (h : good s n) : QueueRealizes (Rule.ofNat n) (paint s false) := by
   have hw : 0 < (s.w : Int) := by exact_mod_cast h.1
   have hh : 0 < (s.h : Int) := by exact_mod_cast h.2.1
   let u : Stamp := ⟨1,s.h,by decide,hh,false,.repeatAll,s.w,hw,
@@ -89,9 +89,9 @@ theorem universal (h : good s n) : Universal (Rule.ofNat n) := by
     funext x y
     simp only [Stamp.paint,u,level,residue,Int.ediv_one,Bool.false_eq_true,ite_false,
       paint,pixel,Int.emod_emod]
-  apply of_queue u (probes 1 4 (by decide) 0 false (target s false))
+  refine ⟨u, probes 1 4 (by decide) 0 false (target s false), layout, ?_⟩
   intro z
-  rw [layout,probe_hit]
+  rw [probe_hit]
   refine (rule54_fixed_grid z.machine (z.state,z.tape)).trans ?_
   have at0 (u : Int → Bool) (t : Nat) (j : Int) := (sample h u t j).1
   have at1 (u : Int → Bool) (t : Nat) (j : Int) :
@@ -109,5 +109,8 @@ theorem universal (h : good s n) : Universal (Rule.ofNat n) := by
     cases s.mixed <;> cases x <;> cases y <;> decide
   simp only [Int.one_mul,point,three,at0,at1,at2,eq,
     compiled,same_cycle,Rule54Lean.Stations.bit,Rule54Lean.Layout.bit]
+
+theorem universal (h : good s n) : Universal (Rule.ofNat n) :=
+  (realizes h).universal
 
 end CA.Weak.Staggered

@@ -8,11 +8,19 @@ After two steps it has moved by $(1,1)$. Its rotations and reflections give the 
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=\linewidth]{figures/rule461.pdf}
-\caption{Rule~461. Each square has $176\times176$ cells. Dark cells show the resting devices at the start of a round. The trails superpose two separate runs, blue for $a$ alone and red for $b$ alone. Purple follows the surviving signal after the veto and its two branches. When both inputs arrive, neither branch fires.}\label{fig:particles}
+\begin{tikzpicture}[font=\small,>=stealth]
+\node[anchor=south west,inner sep=0] (picture) at (0,0) {\includegraphics[width=\linewidth]{figures/rule461.pdf}};
+\begin{scope}[x={(picture.south east)},y={(picture.north west)}]
+\foreach \name/\x/\y/\u/\v in {V/.729/.390/.665/.433,1/.761/.510/.714/.636,2/.792/.331/.774/.197}{
+  \draw[black!80,semithick,->] (\u,\v) -- (\x,\y);
+  \node[circle,fill=white,draw=black!80,inner sep=1.6pt,font=\scriptsize\bfseries] at (\u,\v) {\name};
+}
+\end{scope}
+\end{tikzpicture}
+\caption{Rule~461. Each square has $176\times176$ cells. Dark cells show the resting devices at the start of a round. The trails superpose two separate runs, blue for $a$ alone and red for $b$ alone. Purple follows the surviving signal after the veto (V) and its two branches. The splitters are labelled 1 and 2. When both inputs arrive, neither branch fires.}\label{fig:particles}
 \end{figure}
 
-Figure~\ref{fig:particles} shows the orientation with $a$ from the west and $b$ from the north. In the gate, a seven-cell oscillator lets $a$ through if $b$ is absent. With $b$ alone or both inputs it absorbs the incident particles. The surviving $a$ encounters a splitter. One branch needs a change of position modulo two. A second splitter with one exit blocked gives just this adjustment. In the pass, an absorber takes $a$ and the longer route carries $b$ south. Each route includes enough turns to give the required arrival time as well as the correct position and reflection of $H$.
+Figure~\ref{fig:particles} shows the orientation with $a$ from the west and $b$ from the north. In the gate, a seven-cell oscillator lets $a$ through if $b$ is absent. With $b$ alone or both inputs it absorbs the incident particles. The surviving $a$ encounters splitter~1. One branch needs a change of position modulo two. Splitter~2 with one exit blocked gives just this adjustment. In the pass, an absorber takes $a$ and the longer route carries $b$ south. Each route includes enough turns to give the required arrival time as well as the correct position and reflection of $H$.
 
 For rule~461 use the following conventions for the \repofile{data/tiles/461.txt}{two lists of coordinates}. Take $-88\le x,y<88$ with $y$ increasing downwards. The lists give the 440 and 132 occupied sites of the gate and pass at rest at time zero. Put
 \[

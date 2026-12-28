@@ -130,7 +130,7 @@ theorem configuration {n : Nat} (M : Machine (Fin n)) (z : Fin n × Tape) :
   simp [w,compiled,ofFrame,input,Stream15.encode,length,c,u,v]
 
 theorem timing (x : Frame) : Hardware.delay x.row.length%2=0 ∧
-    (8*(2*6+3*(x.row.length+4))+1) ≤ 2^Hardware.delay x.row.length := by
+    (2*(2*6+3*(x.row.length+4))+1) ≤ 2^Hardware.delay x.row.length := by
   exact ⟨by unfold Hardware.delay; omega,Hardware.delay_ok _⟩
 
 #print axioms configuration

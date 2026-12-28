@@ -4,6 +4,8 @@ import Universal.Composition
 import Universal.Rules
 import Universal.Bend
 import Universal.Signals
+import Universal.Widths
+import Universal.Independence
 import Universal.Freezing
 import Universal.Absorber
 import Universal.Grid
@@ -21,6 +23,7 @@ import Universal.Clock
 import Universal.Tiles
 import Universal.WaveKinds
 import Universal.SmallStreet
+import Universal.Single
 import Universal.Checker
 import Universal.Six
 import Universal.Four

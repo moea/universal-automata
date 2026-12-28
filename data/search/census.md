@@ -32,9 +32,26 @@ certify the histories at the edges.
 
 The [stripe for 81](../README.md#rule-81-on-a-cylinder) came separately
 from [Péter Naszvadi’s cylinder](https://conwaylife.com/forums/viewtopic.php?p=128058#p128058).
-Two added sites already pass the truth table at tick 520, but the seam
-fails one tick later. A third addition makes the histories agree. We have
-no minimality result for the three additions.
+Both Rule 54 layouts add (30,22) and (49,20) to each 128 × 64
+component. The binary version adds (40,32) as well. Without that site
+a late pulse at tick 521 violates the binary seam. Decode the late
+pulse as zero and keep it as a separate symbol in later generations.
+The [three-symbol check](two81.py) verifies the 17 compatible triples
+and all seams. [Lean](../../lean/Universal/Stripe81/Two.lean) proves the
+readout for arbitrary rows at all times.
+
+With the input markers, host, sampling point and clock fixed, the
+[single-edit search](one_edit.py) toggles a site repeated at the same
+offset in each component. Try columns 0–127 (then superpose the marker)
+or 4–131 (keeping the cap intact). Include deletions of live sites.
+Count positions before superposing the marker, which can mask a
+change in the cap. Of 8,448 placements, 284 pass ticks 4 and 520 on 001
+in lane order. None also works for 011. The [C++17 test](one_edit.cpp)
+shrinks the simulated horizontal interval on both sides at each step,
+preserving the full cone for the samples. Periodic vertical boundaries
+realise the specified bi-infinite inputs. This rules out one toggle in
+these alignments. Different markers, sample locations, clocks or a
+redesigned component could change the answer.
 
 ## Vertical periods and cuts
 
@@ -62,15 +79,47 @@ witnesses and removes overlaps up to exchange.
 The [band test](../../lean/Rule54/finite_changes.py) replays 32 selected
 cuts, including the intermediate ticks. For 2442 use the same height-four
 columns as for 2474. The earlier checkerboard witness does not supply the cut.
+The [combined test](band_cuts.py) includes eleven strip cases with the
+same splice proof. For 3156 it tests the five-bit source windows needed
+to restore the neighbour-dependent row.
 
 ## What negative results mean
 
 | Check | Scope of the computation |
 |---|---|
 | [Ordered wires](../circuit.py) | No solution through twelve operations with the given ports and primitives. Parity excludes thirteen. No geometric bound follows. |
+| [Rule 54 ordered wires](ordered54.py) | For masks 5, 6, 9 and 10, no path through depth 16 without XOR or depth 8 with XOR. With parity and the [positive paths](../circuit54.py), the minima are 18 and 10. |
+| [Rule 81, one toggle](one_edit.py) | No one-site edit repeated in every block with the two alignments, markers and readout above. |
 | [Shield](../../lean/Rule54/strip_minimum.py) | Minimum height 21 for two distinct fixed pictures of width two, two ticks, restoration without a shift and arbitrary exterior in 1121. |
 | [Four-tick test](../../lean/Rule54/cones.py) | 82 classes survive in the one-bit, one-tick model with no drift, labels independent of the horizontal position and a distinguishing row at tick four. |
 | [Intermediate elementary rules](../../lean/Rule54/BlockSearch.md#elementary-hosts) | Only Rule 54 and 147 in the specified width, time and drift ranges. |
 
 These exclusions concern the stated models. The Lean proofs of the
 positive layouts do not depend on exhaustion of any search.
+
+
+## Replaying the new checks
+
+From the repository root, with assertions enabled, run
+
+```sh
+python3 -B data/circuit54.py
+python3 -B data/search/ordered54.py
+python3 -B data/search/two81.py
+python3 -B data/search/one_edit.py
+python3 -B data/search/band_cuts.py
+python3 -B data/search/one_probe.py
+```
+
+The final test concerns a possible simplification of Theorem E. At time
+4t inspect elementary cell 4kP−6 for k = −D−413−jC. The
+[collision tests](one_probe.py) find a hit in the accepted return,
+none in either initial encounter, the rejected return or 11,240 positive-slot
+transport cases. A deliberately misplaced normalisation produces a
+false positive. [Normaliser](../../lean/Rule54/Normaliser.lean) excludes
+that kind of encounter from slots greater than one, and
+[ProbeFacts](../../lean/Rule54/ProbeFacts.lean) checks the inputs for the
+phase-98 candidate and the bit indexing. A complete proof must still
+carry the slot identity throughout the orbit argument and certify the
+interior times of the relevant collisions. The census uses the proved
+three-probe theorem throughout.

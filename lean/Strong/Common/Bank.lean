@@ -15,7 +15,7 @@ def Origin (m L s n w : Nat) : Prop :=
 def History (m L s n q : Nat) (writes : List Nat) : Prop :=
   writes.Nodup ∧ ∀ w ∈ writes, w < q → Origin m L s n w
 
-private theorem fold_match (writes : List Nat) (j q : Nat) (nd : writes.Nodup)
+theorem fold_match (writes : List Nat) (j q : Nat) (nd : writes.Nodup)
     (unique : ∀ w ∈ writes, tap q w = true ↔ w=j) :
     echo writes q = true ↔ j ∈ writes := by
   unfold echo
@@ -44,9 +44,9 @@ private theorem fold_match (writes : List Nat) (j q : Nat) (nd : writes.Nodup)
 /-- Exact bit at every sampled residue in the acquisition window,
 including the wait for the first symbol. -/
 theorem read {m L s n j : Nat} {writes : List Nat}
-    (big : 8*(2*L+3*(s+4))+1 ≤ 2^m) (p : L%3=0)
+    (big : 2*(2*L+3*(s+4))+1 ≤ 2^m) (p : L%3=0)
     (past : History m L s n (j+start m n) writes)
-    (lo : start m n ≤ j) (hi : 4*j ≤ 5*start m n) (res : j%3=start m n%3) :
+    (lo : start m n ≤ j) (hi : 2*j ≤ 3*start m n) (res : j%3=start m n%3) :
     echo writes (j+start m n) = true ↔ j ∈ writes := by
   apply fold_match writes _ _ past.1
   intro w hw
@@ -71,7 +71,7 @@ theorem read {m L s n j : Nat} {writes : List Nat}
 /-- Sampled at the scheduled cell, the echo is its chosen Boolean
 value. In particular omitted writes are recovered as zero. -/
 theorem symbol {m L s n i : Nat} {writes : List Nat}
-    (big : 8*(2*L+3*(s+4))+1 ≤ 2^m) (p : L%3=0)
+    (big : 2*(2*L+3*(s+4))+1 ≤ 2^m) (p : L%3=0)
     (ok : i < s+2*n)
     (past : History m L s n (slot m L n i+start m n) writes)
     (b : Bool) (value : slot m L n i ∈ writes ↔ b = true) :
@@ -83,7 +83,7 @@ theorem symbol {m L s n i : Nat} {writes : List Nat}
 /-- A physical bit line shows the code for the selected symbol at the
 last two sample positions in the slot. -/
 theorem sample {m L s n i : Nat} {writes : List Nat}
-    (big : 8*(2*L+3*(s+4))+1 ≤ 2^m) (p : L%3=0)
+    (big : 2*(2*L+3*(s+4))+1 ≤ 2^m) (p : L%3=0)
     (ok : i < s+2*n)
     (past : History m L s n (slot m L n i+start m n) writes)
     (b : Bool) (value : slot m L n i ∈ writes ↔ b = true)
@@ -113,11 +113,11 @@ theorem history {m L s n : Nat} {data : Nat → Nat → Bool} {writes : List Nat
 
 /-- All probes on the prescribed residue before the row give zero. -/
 theorem wait_zero {m L s n j : Nat} {data : Nat → Nat → Bool} {writes : List Nat}
-    (big : 8*(2*L+3*(s+4))+1 ≤ 2^m) (p : L%3=0)
+    (big : 2*(2*L+3*(s+4))+1 ≤ 2^m) (p : L%3=0)
     (trace : Records m L s n data writes)
     (lo : start m n ≤ j) (before : j < slot m L n 0) (res : j%3=start m n%3) :
     echo writes (j+start m n) = false := by
-  have hi : 4*j ≤ 5*start m n := by
+  have hi : 2*j ≤ 3*start m n := by
     have h := room big n
     rw [Nat.succ_mul (n+1) L] at h
     unfold slot at before
@@ -132,7 +132,7 @@ theorem wait_zero {m L s n j : Nat} {data : Nat → Nat → Bool} {writes : List
   omega
 
 theorem selected {m L s n i : Nat} {data : Nat → Nat → Bool} {writes : List Nat}
-    (big : 8*(2*L+3*(s+4))+1 ≤ 2^m) (ok : i < s+2*n)
+    (big : 2*(2*L+3*(s+4))+1 ≤ 2^m) (ok : i < s+2*n)
     (trace : Records m L s n data writes) :
     slot m L n i ∈ writes ↔ data n i = true := by
   rw [trace.2]
@@ -150,13 +150,13 @@ theorem selected {m L s n i : Nat} {data : Nat → Nat → Bool} {writes : List 
 
 /-- Full logical read, without a per-bit correctness premise. -/
 theorem recover_bit {m L s n i : Nat} {data : Nat → Nat → Bool} {writes : List Nat}
-    (big : 8*(2*L+3*(s+4))+1 ≤ 2^m) (p : L%3=0)
+    (big : 2*(2*L+3*(s+4))+1 ≤ 2^m) (p : L%3=0)
     (trace : Records m L s n data writes) (ok : i < s+2*n) :
     echo writes (slot m L n i+start m n) = data n i :=
   symbol big p ok (history trace _) _ (selected big ok trace)
 
 theorem recover_probe {m L s n i : Nat} {data : Nat → Nat → Bool} {writes : List Nat}
-    (big : 8*(2*L+3*(s+4))+1 ≤ 2^m) (p : L%3=0)
+    (big : 2*(2*L+3*(s+4))+1 ≤ 2^m) (p : L%3=0)
     (trace : Records m L s n data writes) (ok : i < s+2*n)
     (k : Nat) (hk : 2 ≤ k) (x : Int)
     (xl : 1-(↑(2^k : Nat) : Int) < x) (xr : x < (↑(2^k : Nat) : Int)) :

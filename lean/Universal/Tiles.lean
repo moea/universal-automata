@@ -1,7 +1,8 @@
 /-
 From patterns of cells to the street automaton U: every tile becomes a W x W square of cells, every step G steps of the rule.
 A square is run alone, with its four seams given in advance. With positive side and delay and injective pictures, 128 runs suffice for U.
-SmallStreet.lean uses the same assembly argument on 64 starts for the restriction V.
+Any prescribed history can be used, including on a changing background.
+SmallStreet and Checker reuse this argument for 64 and 40 starts.
 -/
 import Universal.Blocks
 import Universal.Street
@@ -36,13 +37,37 @@ def pic (ox oy : Bool) (t : Tile Planar) : Nat := T.rest ox oy t.kind ^^^ (if t.
 def seamV (ox oy s : Bool) (t : Nat) : Nat := T.V0 ox oy ^^^ (if s then (T.V1 ox oy).getD t 0 else 0)
 def seamU (ox oy s : Bool) (t : Nat) : Nat := T.U0 ox oy ^^^ (if s then (T.U1 ox oy).getD t 0 else 0)
 
-/-- a: input along the row, b: input along the column -/
-def seams (ox oy : Bool) (p : Tile Planar) (a b : Bool) : Seams :=
-  ⟨T.seamV ox oy (if oy then p.h else a), T.seamV (!ox) oy (if oy then a else p.h), T.seamU ox oy (if ox then p.v else b), T.seamU ox (!oy) (if ox then b else p.v)⟩
+end TileSet
 
-/-- one run -/
-def run (r : Rule) (k : Planar) (ox oy h v a b : Bool) : Bool :=
-  T.box.check r (T.seams ox oy ⟨k, h, v⟩ a b) (T.pic ox oy (tileOut Planar.out (ox == oy) k a b)) T.G 0 (T.pic ox oy ⟨k, h, v⟩ &&& T.box.inner ||| T.box.frame (T.seams ox oy ⟨k, h, v⟩ a b) 0)
+/-! General seam histories include the particle case. The constant-background
+certificates below specialize them by taking a still frame and a list of changes. -/
+namespace BlinkTiles
+
+structure Film where
+  V : Bool → Bool → Bool → Nat → Nat
+  U : Bool → Bool → Bool → Nat → Nat
+
+def seams (F : Film) (ox oy : Bool) (p : Tile Planar) (a b : Bool) : Seams :=
+  ⟨F.V ox oy (if oy then p.h else a),
+   F.V (!ox) oy (if oy then a else p.h),
+   F.U ox oy (if ox then p.v else b),
+   F.U ox (!oy) (if ox then b else p.v)⟩
+
+def run (T : TileSet) (F : Film) (r : Rule) (k : Planar) (ox oy h v a b : Bool) : Bool :=
+  T.box.check r (seams F ox oy ⟨k, h, v⟩ a b)
+    (T.pic ox oy (tileOut Planar.out (ox == oy) k a b)) T.G 0
+    (T.pic ox oy ⟨k, h, v⟩ &&& T.box.inner ||| T.box.frame (seams F ox oy ⟨k, h, v⟩ a b) 0)
+
+end BlinkTiles
+
+namespace TileSet
+variable (T : TileSet)
+
+def wireFilm : BlinkTiles.Film := ⟨T.seamV, T.seamU⟩
+
+def seams := BlinkTiles.seams T.wireFilm
+
+def run := BlinkTiles.run T T.wireFilm
 
 /-- read a tile off its picture -/
 def scan (ox oy : Bool) (g : Nat → Nat → Bool) : Tile Planar :=
@@ -87,29 +112,33 @@ variable (T : TileSet)
 /-- Replace each tile by its picture at the correct parity. -/
 def layout : Config (Tile Planar) → Config Bool := fun c x y => T.box.cell (T.pic (odd' (x / T.W)) (odd' (y / T.W)) (c (x / T.W) (y / T.W))) (x % T.W) (y % T.W)
 
-def boundary (c : Config (Tile Planar)) : Int → Int → Seams := fun i j => T.seams (odd' i) (odd' j) (c i j) (inR c i j) (inC c i j)
+end TileSet
+
+namespace BlinkTiles
+
+def boundary (F : Film) (c : Config (Tile Planar)) : Int → Int → Seams := fun i j => seams F (odd' i) (odd' j) (c i j) (inR c i j) (inC c i j)
 
 /-- A shared edge uses one film, independently of which tile requests it. -/
-theorem sharedSeams (c : Config (Tile Planar)) (i j : Int) :
-    (T.boundary c i j).right = (T.boundary c (i + 1) j).left ∧
-    (T.boundary c i j).down = (T.boundary c i (j + 1)).up := by
+theorem sharedSeams (F : Film) (c : Config (Tile Planar)) (i j : Int) :
+    (boundary F c i j).right = (boundary F c (i + 1) j).left ∧
+    (boundary F c i j).down = (boundary F c i (j + 1)).up := by
   constructor
   · funext t
-    simp only [boundary, TileSet.seams, odd_succ, inR, show i + 1 - 1 = i by omega]
+    simp only [boundary, seams, odd_succ, inR, show i + 1 - 1 = i by omega]
     rcases (show j % 2 = 0 ∨ j % 2 = 1 by omega) with a | a <;> simp [odd', a]
   · funext t
-    simp only [boundary, TileSet.seams, odd_succ, inC, show j + 1 - 1 = j by omega]
+    simp only [boundary, seams, odd_succ, inC, show j + 1 - 1 = j by omega]
     rcases (show i % 2 = 0 ∨ i % 2 = 1 by omega) with a | a <;> simp [odd', a]
 
 /-- Assemble local runs using seam agreement and exact reset of the interiors. -/
-theorem assembly_of_runs (r : Rule) (hW : 0 < T.W) (c : Config (Tile Planar))
-    (runs : ∀ i j, T.run r (c i j).kind (odd' i) (odd' j)
+theorem assembly_of_runs (T : TileSet) (F : Film) (r : Rule) (hW : 0 < T.W) (c : Config (Tile Planar))
+    (runs : ∀ i j, run T F r (c i j).kind (odd' i) (odd' j)
       (c i j).h (c i j).v (inR c i j) (inC c i j) = true) :
     iter r.ca.step T.G (T.layout c) = T.layout (streetStep Planar.out c) := by
   have hb : T.box.ok = true := Shape.box_ok T.W T.W hW hW
   have bW : T.box.W = T.W := rfl
   have bH : T.box.H = T.W := rfl
-  let Q := T.boundary c
+  let Q := boundary F c
   let st : Int → Int → Nat → Nat := fun i j => T.box.state r (Q i j) (T.pic (odd' i) (odd' j) (c i j) &&& T.box.inner ||| T.box.frame (Q i j) 0)
   let ev : Int → Int → Nat → Int → Int → Bool := fun i j t x y => T.box.cell (st i j t) x y
   have par : ∀ i j : Int, (odd' i == odd' j) = ((i + j) % 2 == 0) := by
@@ -122,8 +151,8 @@ theorem assembly_of_runs (r : Rule) (hW : 0 < T.W) (c : Config (Tile Planar))
     have fin := this.2
     rw [Nat.zero_add] at fin
     exact ⟨fun t ht => this.1 t (by omega) (by omega), fin⟩
-  have seamV := fun i j => (T.sharedSeams c i j).1
-  have seamU := fun i j => (T.sharedSeams c i j).2
+  have seamV := fun i j => (sharedSeams F c i j).1
+  have seamU := fun i j => (sharedSeams F c i j).2
   have vert : ∀ i j t (x y : Nat), t ≤ T.G → x < 2 → y < T.W → cellAt T.box.w (st i j t) (x + T.W) (y + 1) = cellAt T.box.w (st (i + 1) j t) x (y + 1) := by
     intro i j t x y ht hx hy
     have h1 := (good i j).1 t ht
@@ -172,7 +201,7 @@ theorem assembly_of_runs (r : Rule) (hW : 0 < T.W) (c : Config (Tile Planar))
     funext x y
     have x0 := Int.emod_nonneg x (b := T.W) (by omega); have x1 := Int.emod_lt_of_pos x (b := T.W) (by omega)
     have y0 := Int.emod_nonneg y (b := T.W) (by omega); have y1 := Int.emod_lt_of_pos y (b := T.W) (by omega)
-    simp only [whole, ev, layout]
+    simp only [whole, ev, TileSet.layout]
     generalize x % (T.W : Int) = a at *; generalize y % (T.W : Int) = d at *
     obtain ⟨a, rfl⟩ := Int.eq_ofNat_of_zero_le x0; obtain ⟨d, rfl⟩ := Int.eq_ofNat_of_zero_le y0
     have h1 := T.box.ok_inner hb a d (by omega) (by omega)
@@ -183,13 +212,31 @@ theorem assembly_of_runs (r : Rule) (hW : 0 < T.W) (c : Config (Tile Planar))
     funext x y
     have x0 := Int.emod_nonneg x (b := T.W) (by omega); have x1 := Int.emod_lt_of_pos x (b := T.W) (by omega)
     have y0 := Int.emod_nonneg y (b := T.W) (by omega); have y1 := Int.emod_lt_of_pos y (b := T.W) (by omega)
-    simp only [whole, ev, layout]
+    simp only [whole, ev, TileSet.layout]
     generalize x % (T.W : Int) = a at *; generalize y % (T.W : Int) = d at *
     obtain ⟨a, rfl⟩ := Int.eq_ofNat_of_zero_le x0; obtain ⟨d, rfl⟩ := Int.eq_ofNat_of_zero_le y0
     have h1 := T.box.ok_inner hb a d (by omega) (by omega)
     rw [← (good (x / T.W) (y / T.W)).2]
     simp only [Shape.cell, cellAt, show ((a : Int) + 1).toNat = a + 1 by omega, show ((d : Int) + 1).toNat = d + 1 by omega, Nat.testBit_and, h1, Bool.and_true]
   rw [← begins, tiling.whole_eq T.G (Nat.le_refl _), ends]
+
+end BlinkTiles
+
+namespace TileSet
+variable (T : TileSet)
+
+def boundary := BlinkTiles.boundary T.wireFilm
+
+theorem sharedSeams (c : Config (Tile Planar)) (i j : Int) :
+    (T.boundary c i j).right = (T.boundary c (i + 1) j).left ∧
+    (T.boundary c i j).down = (T.boundary c i (j + 1)).up :=
+  BlinkTiles.sharedSeams T.wireFilm c i j
+
+theorem assembly_of_runs (r : Rule) (hW : 0 < T.W) (c : Config (Tile Planar))
+    (runs : ∀ i j, T.run r (c i j).kind (odd' i) (odd' j)
+      (c i j).h (c i j).v (inR c i j) (inC c i j) = true) :
+    iter r.ca.step T.G (T.layout c) = T.layout (streetStep Planar.out c) :=
+  BlinkTiles.assembly_of_runs T T.wireFilm r hW c runs
 
 /-- The original 128 runs allow any two bits at the start. -/
 theorem assembly (r : Rule) (hW : 0 < T.W)

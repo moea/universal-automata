@@ -4,7 +4,6 @@ namespace CA.Weak
 
 /-- Take the smaller member of each exchange pair, including fixed points. -/
 def catalogue := List.range 4096
-def exchange (n : Nat) := (Rule.ofNat n).exch.number
 def classes := catalogue.filter (fun n => n ≤ exchange n)
 
 set_option maxRecDepth 100000 in

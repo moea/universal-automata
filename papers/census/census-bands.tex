@@ -10,24 +10,33 @@ for each of 40 classes (80 numbered rules).
 \end{corollary}
 \begin{proof}
 Simulating the backward cone takes polynomial time. For hardness reduce
-from Rule~110 prediction~\cite[Theorem~1]{predict110}. Given a row segment
-covering the required source cone, extend it by zeros. For the thirteen
+from Rule~110 prediction~\cite[Definition~1 and Theorem~1]{predict110}.
+For source index $i$ and unary time $k$, place the input bit at $i+u$
+at source position $u$, for $-k\le u\le k$. Use the specified initial
+word and its prescribed padding in this interval, filling with zeros
+where the input has a zero exterior. Set all sites farther away to zero.
+The answer is now the bit at source position zero after $k$ steps.
+For the thirteen
 classes of~\cite[Theorem~A]{companionIntrinsic}, run independent Rule~110
 rows and read a pixel distinguishing the two blocks. For the 26 classes
 of Theorem~\ref{thm:D}, use~\eqref{eq:read}, including the displacement
-and delay. For 1121 use Proposition~\ref{prop:strip110}. The physical time
+and delay. For 1121 use the nine-row code of
+Section~\ref{sec:strip110}, reading $(0,4)$ at time $2k$. The physical time
 $T$ is affine in the source time with fixed coefficients.
 
 Translate the readout to the origin. Output the square $[-T,T]^2$ of that
 translated initial plane. Radius one guarantees that the zero exterior
 cannot affect the answer. Two coordinate counters, arithmetic with fixed
-constants and a scan of the input suffice to produce each pixel of the
-fixed templates in logarithmic space. Choose $b$ according to the readout
+constants and a fresh scan of the input per pixel suffice in logarithmic
+space. If $i$ is given in binary, compare it to candidate positions
+in the input word plus offsets of magnitude at most $k$. Large indices
+outside that range need never be stored. Choose $b$ according to the readout
 polarity. For an exchanged host complement the square and the requested bit.
 The three lists are disjoint up to exchange and none contains a self-exchange.
 \end{proof}
-The same conclusion holds if the question always asks for a one, using
-closure of P under complement for an inverted readout. The square depends
+The same conclusion holds if the question always asks for a one, by reducing
+from the complement of Rule~110 prediction when the readout is
+inverted. That language is also P-complete by closure under complement. The square depends
 on the time bound. This argument supplies no single finite start for
 an unbounded halting question.
 
@@ -46,11 +55,11 @@ then requires only finitely many changes to that plane.
 \begin{proof}
 Fix a reference input. The left tail of the Rule~54 row is a fixed word repeated with a fixed phase, since the program cycle is the same for every input. On the right, the seed determines where agreement with a second fixed word begins. These are the identities \code{left\_agrees} and \code{right\_agrees} in \href{https://github.com/SpectralOP/rule54/blob/2be37e794e10230edf76c3546af7b595976b7c4c/lean/Rule54Lean/Layout.lean}{\code{Layout.lean}} of~\cite{rule54}. The lemma \repofile{lean/Rule54/QueueTransfer.lean}{\code{queue\_agrees}} applies both identities to the compiled words. Thus only finitely many source sites change.
 
-For the thirteen intrinsic classes use just one source row as in Section~\ref{sec:3.3}. For the 26 single-use circuits only finitely many end caps change. The nine strips of Table~\ref{tab:codes54}, the strip in 931 and the finite-height version for 3156 see only a finite window of the row at each column. This gives $13+26+11=50$ classes. Only 3164 and 931 are self-exchanges.
+For the thirteen intrinsic classes use just one source row as in Section~\ref{sec:3.3}. For the 26 single-use circuits only finitely many end caps change. This deals with $13+26=39$ classes.
 
-\runin{Cutting a vertical period.}For 32 more classes we can confine the
-input dependence of the start to a band. Write $h$ for the height of
-the vertical period, $w$ for the number of physical columns and ticks
+\runin{One splice for 43 direct codes.}We confine input dependence to
+one band in eleven strip examples and 32 further classes. Write $h$ for
+the height of the vertical period, $w$ for the number of physical columns and ticks
 per source symbol and generation, and $c$ for the last row above a cut.
 Use the code of the compiled row on
 \[
@@ -64,6 +73,9 @@ its planar code can alternate.
 \begin{tabular}{@{}lrrr@{}}
 \toprule
 Representatives & $w$ & $h$ & $c$\\\midrule
+2708, 2716, 2740, 2748, 2772, 2780, 2804, 2812 & 1&5&3\\
+3164, 931 & 1&6&4\\
+3156 & 1&5&2\\\midrule
 2709, 2741, 2773, 2805 & 1&6&3\\
 678, 679, 2726, 1368, 1369, 3416 & 1&4&2\\
 1557, 1589, 1621, 2442, 2474, 2506 & 1&4&2\\
@@ -76,7 +88,10 @@ Representatives & $w$ & $h$ & $c$\\\midrule
 \end{tabular}
 \end{center}
 
-For example, in 2254 write $a$ for the input bit and $A$ for its complement.
+Use $a1a00$ for the first eight, $aA1100$ for 3164 and 931 (complement
+the latter on odd steps), and $ap110$ for 3156, with the notation of
+Section~\ref{sec:54}. These periodic variants retain the original bits at
+the sampling positions. In 2254 write $a$ for the input bit and $A$ for its complement.
 Use \code{AA010} down even columns and \code{aa101} down odd columns.
 For 1841 interchange the two conventions on odd generations. Rows 2 and 3
 are independent of the source in both phases.
@@ -85,9 +100,12 @@ Table~\ref{tab:staggered}. The earlier checkerboard encoding of 2442
 would not give this cut.
 
 In every entry, rows $c$ and $c+1$ are independent of the source at
-\emph{every physical tick}. The \repofile{lean/Rule54/BandTables.lean}{local check}
-tests both phases, all horizontal residues and all eight input triples.
-It includes both columns and the intermediate tick when $w=2$.
+\emph{every physical tick}. The
+\repofile{data/search/band_cuts.py}{finite check} tests both phases,
+each horizontal residue and all eight source triples, or all 32 five-bit
+windows for 3156. The \repofile{lean/Rule54/BandTables.lean}{kernel checks}
+cover the 32 classes below the table's dividing line. For $w=2$ the
+tests include both columns and the intermediate tick.
 Checking only the restored pictures would leave a gap here.
 Compare the evolutions of the two uncut planes. At either interface the
 two rows straddling the cut agree by vertical periodicity. An update can
@@ -103,10 +121,12 @@ argument, the two starts agree outside a finite rectangle. The tails,
 finite middle and periodic exterior give the required rectangles and
 an effective bound on the changes. The theorem
 \repofile{lean/Rule54/BandTransfer.lean}{\code{CA.Band.extra}} proves
-the observation equivalence and bounded disagreement for these additions
-and their exchanges. Of the 22 one-step and ten two-step additions, ten
-are self-exchanges. The \repofile{lean/Rule54/BandCount.lean}{count} is
-$50+32=82$ classes and $98+64-10=152$ rules.
+the observation equivalence and bounded disagreement for these 32
+classes and their exchanges. Transfer for the other 50 is a written
+argument. Two of the eleven strip classes (3164 and 931) and ten of
+the 32 additions are self-exchanges. The
+\repofile{lean/Rule54/BandCount.lean}{count} is $39+43=82$ classes
+and $2\cdot82-12=152$ rules.
 \end{proof}
 
 \subsection{What changes on a uniform background?}
@@ -118,9 +138,37 @@ $50+32=82$ classes and $98+64-10=152$ rules.
 \]
 Enclose the initial disturbance in a square and enlarge it by one cell on each side. After one step all differences from the uniform orbit lie inside the enlarged square. From then on the background colour belongs to $\operatorname{im}\beta$. A site outside the square has that colour and at most one neighbour in the square. The corresponding equality forces the next background colour there. Thus the same square suffices forever.
 
-Track the contents of the square and the background colour until a state repeats. Only finitely many translates of $h$ meet the square. Every other translate sees just the background. For each time in the transient and one period we can express these spatial alternatives, the grid conditions and the number of repetitions of the period by linear equations, inequalities and congruences over the integers. Presburger arithmetic~\cite{presburger} therefore decides whether $h$ ever appears on the grid. Strong universality would make halting decidable.
+Track the square and the background until a state repeats with
+period $p$. Write $(X,Y,T)=u+\sum_j k_jv_j$ for a grid point. For each
+time $t_0$ in the transient or first period impose $T=t_0+pn$, with
+$n=0$ in the transient and $n\ge0$ otherwise. There are finitely many
+placements meeting the square. List those matching at $t_0$ and test
+$(X,Y)$ against this list. For the remaining placements require the
+background colour at $t_0$ at every target site and, for each offset
+$(a,b)$, impose
+\[
+ |X+a|>R\quad\text{or}\quad |Y+b|>R
+\]
+for a square $[-R,R]^2$. Each absolute value condition expands into
+two linear alternatives. Existentially quantify the integers $k_j,n$.
+Presburger arithmetic~\cite{presburger} decides this disjunction even
+for dependent generators. A halting reduction would make halting decidable.
 
 For each constant $\beta$ the test fixes one further entry, leaving $2^9$ rules. For the identity and the swap it fixes two, leaving $2^8$ each. This excludes strong universality for 1,536 rules in 784 exchange classes. Among our 335 classes it excludes \textbf{49 classes} (90 rules). These comprise the eleven classes of Theorem~A of~\cite{companionIntrinsic} other than 453 and 461, all of Theorem~\ref{thm:D} except rule~81, and thirteen direct codes. Lean checks the \repofile{lean/Rule54/Counts.lean}{confinement invariant and counts}.
+
+\runin{Two steps.}For the additional representatives
+$1,9,33,41,65,73,513,545,577$ the uniform orbit alternates.
+After two steps a dark exterior half-plane is dark again. For any
+exterior site take the parallel half-plane with its boundary through
+that site. At most four positions of its two-step cone lie on the
+unconstrained side. Testing all sixteen assignments gives zero. Starting on
+the light phase costs at most one extra row of margin, and a second
+row covers the intermediate step. Applying this at each edge and
+exchanging colours gives \textbf{793 classes (1,554 rules)} in all.
+See \cite{companionFinite} for the proof and
+\repofile{lean/Rule54/Box.lean}{\code{TwoStep.more} and \code{TwoStep.total}}
+for the invariant and count. None of the added classes belongs to the
+335, so the intersection remains 49.
 
 Of the 82 finite-change classes, exactly 42 pass this confinement test,
 so their fixed backgrounds cannot be uniform. Two others, 453 and 461,

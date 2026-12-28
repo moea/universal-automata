@@ -6,25 +6,9 @@ namespace Detector
 open Rule54Lean Manifest Encounters Checkpoint Route
 open Program (bank)
 
-theorem same_stations (d low : Nat) (xs : List Bool) :
-    Program.stations d low xs = Stations.stations d low xs := by
-  have debit (n : Nat) : Program.reductions n =
-      (Stations.charges n).map subtractor := by
-    unfold Program.reductions Stations.charges
-    split <;> simp
-  induction xs generalizing d low with
-  | nil => rfl
-  | cons b xs ih =>
-    cases b <;> simp only [Program.stations,Stations.stations,debit,ih] <;> rfl
+theorem batches : bank.batch = batch := rfl
 
-theorem batches : bank.batch = batch := by
-  funext p
-  exact same_stations _ _ _
-
-theorem same_cycle : bank.cycle = Stations.cycle := by
-  unfold Bank.cycle Bank.leading
-  rw [batches]
-  rfl
+theorem same_cycle : bank.cycle = Stations.cycle := rfl
 
 theorem location (n : Nat) : bank.cursor (clock 0 n) (-(price 0 n:Int)) := by
   obtain ⟨k,e⟩ := cursor 0 n (by decide)

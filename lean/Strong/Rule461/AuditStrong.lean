@@ -1,5 +1,7 @@
 import StrongPair
-import OneLine
+import Together
+import NoLast
+import Flight
 import Lean.Elab.Command
 import Lean.Util.CollectAxioms
 
@@ -10,7 +12,12 @@ set_option maxHeartbeats 0
 set_option maxRecDepth 300000
 
 run_cmd do
-  let names := #[``CA.OneLine.port_read, ``CA.Gate.Node.System.load_correct,
+  let names := #[``CA.Gate.Flight.unique, ``CA.Loader.Smaller.packet_count,
+    ``CA.Strong.cell_correct, ``CA.Strong.sites_eq,
+    ``Stream15.NoLast.extended,
+    ``CA.Together.clock, ``CA.Together.prefixQuiet, ``CA.Together.data,
+    ``CA.Together.blank, ``CA.Together.timing, ``CA.OnePort.port_read,
+    ``CA.OneLine.port_read, ``CA.Gate.Node.System.load_correct,
     ``CA.Strong.cell, ``CA.Strong.sites, ``CA.Strong.draw_sites,
     ``CA.Gate.Node.System.exterior, ``CA.Gate.Node.System.starts,
     ``CA.Gate.Node.System.strong, ``CA.Gate.Node.System.strong1227,

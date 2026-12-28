@@ -21,6 +21,17 @@ run_cmd do
     ``CA.SmallStreet.Six.universal_six, ``CA.TileSet.runs_U,
     ``CA.theorem_D, ``CA.table_D, ``CA.tableD_rules, ``CA.tableD_delay,
     ``CA.Stripe.rule81, ``CA.Stripe.rule1887, ``CA.Stripe.rule81_54, ``CA.Stripe.rule1887_54,
+    ``CA.SmallStreet.Storage.two_pictures, ``CA.SmallStreet.Checker.universal_rule64,
+    ``CA.SmallStreet.Four.fixed, ``CA.SmallStreet.Six.fixed, ``CA.SmallStreet.Six.checker,
+    ``CA.SmallStreet.Storage.binary, ``CA.wave_kinds, ``CA.nine_examples,
+    ``CA.WaveExample.lookup3312, ``CA.WaveExample.example_layout, ``CA.WaveExample.example_timing,
+    ``CA.WaveExample.example_update, ``CA.RadiusThree.binary, ``CA.R252Tiles.binary_cross,
+    ``CA.planar_vn_exact, ``CA.Route.size, ``CA.R252Tiles.universal3087, ``CA.R453.universal1739, ``CA.R461.universal1227,
+    ``CA.printed_costs, ``CA.hostCosts_distinct, ``CA.rows_valid, ``CA.planar_exact,
+    ``CA.Widths.thin, ``CA.Widths.all_widths, ``CA.Independence.independent,
+    ``CA.Independence.low_bits, ``CA.Independence.count, ``CA.Independence.simple,
+    ``CA.SmallStreet.noSingleKindU, ``CA.blocks13_exact, ``CA.BlinkTiles.runs_U,
+    ``CA.Stripe.Two.readout, ``CA.Stripe.Two.runs, ``CA.Stripe.Two.exchanged,
     ``CA.freezing_no_shifted_switching, ``CA.freezing_not_intrinsically_universal]
   for root in roots do
     let axioms ← collectAxioms root

@@ -16,5 +16,4 @@ theorem exchange : (Rule.ofNat 252).exch = Rule.ofNat 3087 := by
   congr 1 <;> apply eq <;> decide
 
 #print axioms reads
-#print axioms planar_universal
 end CA.R252Tiles

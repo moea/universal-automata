@@ -6,8 +6,15 @@ projection of the previous letter is kept. -/
 namespace CA.Board
 open Rule54Lean Tag SourceMachine Stream15 Stream15.Controller
 def control (e : Env) := code (e 6) (e 7) (e 8) (e 9)
+-- The selected bank returns active-low signals. Certify.lean proves
+-- node_seen, node_lo, node_hi and node_end at these DAG indices.
+abbrev sampleValid := v367
+abbrev sampleLeft := v385
+abbrev sampleRight := v394
+abbrev sampleLast := v376
+
 def sampled (e : Env) : Sample :=
-  if v367 e then some ((v385 e,v394 e),v376 e) else none
+  if sampleValid e then some ((sampleLeft e,sampleRight e),sampleLast e) else none
 
 def command (e : Env) := (v560 e,v563 e,v576 e,v587 e)
 def outputs (v : Sample) := (valid v,last v,(side v).1,(side v).2)
@@ -170,7 +177,7 @@ theorem step_data {e b : Env} {c : Core} (h : follows e b) (no : e 48=false)
     cases d <;> cases a : v367 e
   all_goals
     cases k : v376 e <;>
-      simp [sampled,a,k,no,live,go,p1,p2,p3,p4,p5,enters,agree,carry] at r10 r12 r13 r14 r15 r16 r17 r18 r19 scan dir data ⊢
+      simp [sampled,sampleValid,sampleLeft,sampleRight,sampleLast,a,k,no,live,go,p1,p2,p3,p4,p5,enters,agree,carry] at r10 r12 r13 r14 r15 r16 r17 r18 r19 scan dir data ⊢
   all_goals
     simp only [dir] at r10 r12 r18 ⊢
     try obtain ⟨dw,dx⟩ := data

@@ -1,7 +1,7 @@
 import Universal.Crossing
 import Universal.Tiles
 
-/-! The one-signal restriction V of U. Sections 6 and 7.
+/-! The one-signal restriction V of U. Appendix B and Section 7.
 The two-wave code has a predecessor, so V has the same costs for cross rules.
 The general routing lemma then handles every finite neighbourhood. -/
 namespace CA.SmallStreet
@@ -81,7 +81,7 @@ theorem ready_init (z : Fin n) (x y : Int) : ready (patT hn f z x y) := by
       try exact False.elim
     all_goals
       simp only [StRow.At,StCol.At,Env.h,Env.B,envOf,StRow.st.injEq,StCol.cOut.injEq] at *
-      have bound : (n : Int) ≤ (↑(n * (n * (n * (n * n)))) : Int) :=
+      have bound : (n : Int) ≤ (↑(n * (n * n)) : Int) :=
         (envOf_ok hn f z z z z z).big
       omega
   unfold ready patT
@@ -141,8 +141,9 @@ theorem code_step (c : Config (Fin n)) :
       lift (enc (width n) (code hn f) d) = enc 13 quad13 (enc W (waveCode hn f) d) := by
     have h : enc (width n) (code hn f) d =
         project (enc 13 quad13 (enc W (waveCode hn f) d)) := by
-      funext x y
-      simp only [width,W,enc,code,project,ediv_block _ _ _ hw,emod_block,emod_ediv_block _ _ _ hw]
+      have hW : 0 < W := by unfold W half; omega
+      rw [← enc_comp hw hW]
+      rfl
     obtain ⟨e,prev⟩ := predFull (enc W (waveCode hn f) d) (fun _ _ _ _ => ready_init hn f _ _ _)
     rw [h,←prev,←quad13_step]
     exact image _
@@ -215,7 +216,7 @@ theorem compact_vn_exact {n : Nat} (hn : 0 < n)
   exact Storage.decoded hn f (congrArg (fun s : Cell => (s true false).2) (h _ _ hx hx' hy hy'))
 
 theorem compact_binary_exact (f : Fin 2 → Fin 2 → Fin 2 → Fin 2 → Fin 2 → Fin 2) :
-    Runs small.step (VN f).step 1274 8232 :=
+    Runs small.step (VN f).step 650 4200 :=
   compact_vn_exact (n := 2) (by decide) f
 
 #print axioms compact_binary_exact
@@ -243,21 +244,21 @@ def shown (i j : Bool) (k : Planar) (b : Bool) : Tile Planar :=
   expand (fun _ _ => (k,b)) i j
 
 /-- Two kinds × four orientations × two shown signals × four input pairs. -/
-def Checks (T : TileSet) (r : Rule) : Prop :=
+def Checks (T : TileSet) (r : Rule) (F : BlinkTiles.Film := T.wireFilm) : Prop :=
   ∀ k i j b h v, let t := shown i j k b
-    T.run r t.kind i j t.h t.v h v = true
+    BlinkTiles.run T F r t.kind i j t.h t.v h v = true
 
-variable (T : TileSet)
+variable (T : TileSet) {F : BlinkTiles.Film}
 
 /-- A 64-run certificate suffices with injectivity on the compact code. -/
 theorem runs64 (r : Rule) (hW : 0 < T.W) (hG : 0 < T.G)
-    (runs : Checks T r)
+    (runs : Checks T r F)
     (inj : BlockInjective (2*T.W) (fun s => T.quadPicture (expand s))) :
     Runs r.ca.step small.step (2*T.W) T.G := by
   refine ⟨_,by omega,hG,inj,?_⟩
   intro c
   let d := unquads (lift c)
-  have h := T.assembly_of_runs r hW d (fun i j => by
+  have h := BlinkTiles.assembly_of_runs T F r hW d (fun i j => by
     let z := c (i / 2) (j / 2) (odd' i) (odd' j)
     exact runs z.1 (odd' i) (odd' j) z.2 _ _)
   have hd : quads d = lift c := quads_unquads _
@@ -265,14 +266,14 @@ theorem runs64 (r : Rule) (hW : 0 < T.W) (hG : 0 < T.G)
   exact h
 
 theorem universal64 (r : Rule) (hW : 0 < T.W) (hG : 0 < T.G)
-    (runs : Checks T r)
+    (runs : Checks T r F)
     (inj : BlockInjective (2*T.W) (fun s => T.quadPicture (expand s))) :
     IntrinsicallyUniversal r.ca :=
   small_universal.of_simulates (runs64 T r hW hG runs inj).sim
 
 /-- For a new host, distinguish just four pictures in each orientation. -/
 theorem of_four_pictures (r : Rule) (hW : 0 < T.W) (hG : 0 < T.G)
-    (runs : Checks T r)
+    (runs : Checks T r F)
     (pictures : T.Distinguishes (fun i j (p : Planar × Bool) => shown i j p.1 p.2)) :
     IntrinsicallyUniversal r.ca :=
   universal64 T r hW hG runs (T.quadInjective hW pictures)

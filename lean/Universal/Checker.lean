@@ -54,10 +54,10 @@ theorem localV_step (c : Config Cell) : (VN localV).step c = small.step c := by
   simp only [localV,small,Automaton.step,U,Street,List.get,Int.add_zero,Int.sub_eq_add_neg]
 
 /-- Check five rows of the truth table per oriented tile. -/
-def Checks40 (T : TileSet) (r : Rule) : Prop :=
+def Checks40 (T : TileSet) (r : Rule) (F : BlinkTiles.Film := T.wireFilm) : Prop :=
   ∀ k i j b h v, (b = false ∨ (h = false ∧ v = false)) →
     let t := shown i j k b
-    T.run r t.kind i j t.h t.v h v = true
+    BlinkTiles.run T F r t.kind i j t.h t.v h v = true
 
 theorem off {q : Bool} (c : Config (Layer q)) (i j : Int)
     (e : (odd' i == odd' j) ≠ q) :
@@ -99,15 +99,15 @@ theorem guard {q : Bool} (c : Config (Layer q)) (i j : Int) :
       · exact (dark c _ _ (by rw [odd_succ]; cases odd' i <;> cases odd' j <;> decide)).2
   · exact .inl (off c i j e)
 
-variable {T : TileSet} {r : Rule}
+variable {T : TileSet} {r : Rule} {F : BlinkTiles.Film}
 
 def plot (T : TileSet) (c : Config Cell) :=
   enc (2*T.W) (fun s => T.quadPicture (expand s)) c
 
-theorem once (hw : 0 < T.W) (runs : Checks40 T r) (q : Bool) (c : Config (Layer q)) :
+theorem once (hw : 0 < T.W) (runs : Checks40 T r F) (q : Bool) (c : Config (Layer q)) :
     iter r.ca.step T.G (plot T (forget q c)) = plot T (small.step (forget q c)) := by
   let d := unquads (lift (forget q c))
-  have h := T.assembly_of_runs r hw d (fun i j => by
+  have h := BlinkTiles.assembly_of_runs T F r hw d (fun i j => by
     let z := forget q c (i / 2) (j / 2) (odd' i) (odd' j)
     exact runs z.1 (odd' i) (odd' j) z.2 _ _ (guard c i j))
   have hd : quads d = lift (forget q c) := quads_unquads _
@@ -119,7 +119,7 @@ theorem forget_view (q : Bool) (c : Config (Layer q)) :
   funext x y
   exact (c x y).property
 
-theorem twice (hw : 0 < T.W) (hg : 0 < T.G) (runs : Checks40 T r)
+theorem twice (hw : 0 < T.W) (hg : 0 < T.G) (runs : Checks40 T r F)
     (inj : BlockInjective (2*T.W) (fun s => T.quadPicture (expand s))) (q : Bool) :
     Runs r.ca.step (tick q) (2*T.W) (T.G + T.G) := by
   refine ⟨fun s i j => T.quadPicture (expand s.val) i j,by omega,by omega,?_,?_⟩
@@ -184,9 +184,9 @@ one orientation. The same north exit provides a direct decoder. -/
 
 def paint (T : TileSet) (s : Layer false) := T.quadPicture (expand s.val)
 
-variable {T : TileSet} {r : Rule}
+variable {T : TileSet} {r : Rule} {F : BlinkTiles.Film}
 
-theorem paint_step (hw : 0 < T.W) (runs : Checks40 T r) (c : Config (Layer false)) :
+theorem paint_step (hw : 0 < T.W) (runs : Checks40 T r F) (c : Config (Layer false)) :
     iter r.ca.step (T.G + T.G) (enc (2*T.W) (paint T) c) =
     enc (2*T.W) (paint T) (tick false c) := by
   change iter _ _ (plot T (forget false c)) = plot T (forget false (tick false c))
@@ -218,39 +218,26 @@ theorem observe (z a : Fin n) (x y : Int)
   rfl
 
 
-private theorem locate {a b u v : Int} (ha : 0 < a) (hu : 0 ≤ u) (hu' : u < b)
-    (hv : 0 ≤ v) (hv' : v < a) :
-    0 ≤ v + a*u ∧ v + a*u < a*b ∧ (v + a*u) / a = u ∧ (v + a*u) % a = v := by
-  have lo := Int.mul_nonneg (Int.le_of_lt ha) hu
-  have hi : a * (u+1) ≤ a * b := Int.mul_le_mul_of_nonneg_left hu' (Int.le_of_lt ha)
-  rw [Int.mul_add,Int.mul_one] at hi
-  refine ⟨by omega,by omega,?_,?_⟩
-  · rw [Int.add_mul_ediv_left _ _ (Int.ne_of_gt ha), Int.ediv_eq_zero_of_lt hv hv',Int.zero_add]
-  · rw [Int.add_mul_emod_self_left,Int.emod_eq_of_lt hv hv']
-
 include hn in
-theorem physical (hw : 0 < T.W) (hg : 0 < T.G) (runs : Checks40 T r) (visible : seesGate T) :
+theorem physical (hw : 0 < T.W) (hg : 0 < T.G) (runs : Checks40 T r F) (visible : seesGate T) :
     Runs r.ca.step (VN f).step (2*T.W * width n) ((T.G+T.G) * (delay n / 2)) := by
-  let φ := fun a x y =>
-    paint T (oddCode hn f a (x/(2*T.W)) (y/(2*T.W))) (x%(2*T.W)) (y%(2*T.W))
+  let φ := composeBlock (2*T.W) (paint T) (oddCode hn f)
   have pos : (0 : Int) < 2*T.W := by omega
-  have both (c : Config (Fin n)) :
-      enc (2*T.W * width n) φ c = enc (2*T.W) (paint T) (enc (width n) (oddCode hn f) c) := by
-    funext x y
-    simp only [enc,φ,ediv_block _ _ _ pos,emod_block,emod_ediv_block _ _ _ pos]
-  refine ⟨φ, Int.mul_pos pos (by unfold width half; omega),
+  have width_pos : 0 < width n := by unfold width half; omega
+  have both := enc_comp pos width_pos (paint T) (oddCode hn f)
+  refine ⟨φ, Int.mul_pos pos width_pos,
     Nat.mul_pos (by omega) (by unfold delay period; omega),?_,?_⟩
   · intro a b h
     obtain ⟨x,y,hx,hx',hy,hy',diff⟩ := visible
     obtain ⟨lo,hi,lo',hi'⟩ := inside a
-    obtain ⟨x1,x2,x3,x4⟩ := locate (b := width n) (u := i a) (v := T.W + x)
+    obtain ⟨x1,x2,x3,x4⟩ := locateBlock (b := width n) (u := i a) (v := T.W + x)
       pos lo hi (by omega) (by omega)
-    obtain ⟨y1,y2,y3,y4⟩ := locate (b := width n) (u := j a) (v := y)
+    obtain ⟨y1,y2,y3,y4⟩ := locateBlock (b := width n) (u := j a) (v := y)
       pos lo' hi' (by omega) (by omega)
     have e := h _ _ x1 x2 y1 y2
     by_cases eq : a = b
     · exact eq
-    · simp only [φ,x3,y3,x4,y4,observe hn f _ _ _ _ hx hx' hy hy',eq,decide_false,
+    · simp only [φ,composeBlock,x3,y3,x4,y4,observe hn f _ _ _ _ hx hx' hy hy',eq,decide_false,
         eq_self,decide_true] at e
       exact False.elim (diff e.symm)
   · intro c
@@ -258,14 +245,14 @@ theorem physical (hw : 0 < T.W) (hg : 0 < T.G) (runs : Checks40 T r) (visible : 
 
 /-- Forty local runs plus a single distinct pair suffice for intrinsic universality. -/
 theorem two_pictures (hw : 0 < T.W) (hg : 0 < T.G)
-    (runs : Checks40 T r) (visible : seesGate T) : IntrinsicallyUniversal r.ca :=
+    (runs : Checks40 T r F) (visible : seesGate T) : IntrinsicallyUniversal r.ca :=
   universal_of_vn fun h g => (physical h g hw hg runs visible).sim
 
 #print axioms two_pictures
 end CA.SmallStreet.Storage
 
 namespace CA.SmallStreet.Checker
-variable {T : TileSet} {r : Rule}
+variable {T : TileSet} {r : Rule} {F : BlinkTiles.Film}
 
 theorem projected {n : Nat} (hn : 0 < n)
     (fn : Fin n → Fin n → Fin n → Fin n → Fin n → Fin n) :
@@ -273,14 +260,14 @@ theorem projected {n : Nat} (hn : 0 < n)
   rw [← layer_step]
   exact (Storage.checker_exact hn fn).sim
 
-theorem universal40 (hw : 0 < T.W) (hg : 0 < T.G) (runs : Checks40 T r)
+theorem universal40 (hw : 0 < T.W) (hg : 0 < T.G) (runs : Checks40 T r F)
     (inj : BlockInjective (2*T.W) (fun s => T.quadPicture (expand s))) :
     IntrinsicallyUniversal r.ca := by
   apply universal_of_vn
   intro m hm fn
   exact Sim.trans ⟨_,_,twice hw hg runs inj false⟩ (projected hm fn)
 
-theorem four_pictures (hw : 0 < T.W) (hg : 0 < T.G) (runs : Checks40 T r)
+theorem four_pictures (hw : 0 < T.W) (hg : 0 < T.G) (runs : Checks40 T r F)
     (pictures : T.Distinguishes (fun i j (p : Planar × Bool) => shown i j p.1 p.2)) :
     IntrinsicallyUniversal r.ca :=
   universal40 hw hg runs (T.quadInjective hw pictures)

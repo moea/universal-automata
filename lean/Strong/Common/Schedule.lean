@@ -126,7 +126,7 @@ theorem bank_ok (m L s c : Nat) (p : L%3=0) (bits : Data) :
     obtain ⟨k,j,_,past,_,eq⟩ := (writes_iff _ _ _ _ _ w).mp hw
     rw [←eq,phase p,past,res]
 
-theorem stored {m L s : Nat} (big : 8*(2*L+3*(s+4))+1 ≤ 2^m) (bits : Data)
+theorem stored {m L s : Nat} (big : 2*(2*L+3*(s+4))+1 ≤ 2^m) (bits : Data)
     (n q : Nat) (lo : 2*start m n ≤ q) (hi : q ≤ 4*start m n) :
     history (writes m L s (start m n%3) bits) q = archive m L s n bits := by
   apply ext_ordered (history_order _ _) (gather_order big _ _ _)
@@ -154,7 +154,7 @@ def sample (z : Setup) (m L s n : Nat) (bits : Data) (q : Nat) :=
   let c := start m n%3
   sense z (writes m L s c bits) (listens c) q
 
-theorem sample_eq (z : Setup) {m L s : Nat} (big : 8*(2*L+3*(s+4))+1 ≤ 2^m)
+theorem sample_eq (z : Setup) {m L s : Nat} (big : 2*(2*L+3*(s+4))+1 ≤ 2^m)
     (p : L%3=0) (bits : Data) (n q : Nat)
     (lo : 2*start m n ≤ q) (hi : q ≤ 4*start m n)
     (phase : q%3=(2*start m n)%3) :
@@ -167,14 +167,14 @@ theorem sample_eq (z : Setup) {m L s : Nat} (big : 8*(2*L+3*(s+4))+1 ≤ 2^m)
   unfold sample
   rw [sense_eq z _ _ (bank_ok _ _ _ _ p _) q hq active,stored big bits n q lo hi]
 
-theorem symbol (z : Setup) {m L s : Nat} (big : 8*(2*L+3*(s+4))+1 ≤ 2^m)
+theorem symbol (z : Setup) {m L s : Nat} (big : 2*(2*L+3*(s+4))+1 ≤ 2^m)
     (p : L%3=0) (bits : Data) (n i : Nat) (ok : i < s+2*n) :
     sample z m L s n bits (slot m L n i + start m n) = bits n i := by
   have f := fits big n i ok
   have a := phase (m:=m) p n i
   rw [sample_eq z big p bits n _ (by omega) (by omega) (by omega),read_archive big p bits n i ok]
 
-theorem waiting (z : Setup) {m L s : Nat} (big : 8*(2*L+3*(s+4))+1 ≤ 2^m)
+theorem waiting (z : Setup) {m L s : Nat} (big : 2*(2*L+3*(s+4))+1 ≤ 2^m)
     (p : L%3=0) (bits : Data) (n j : Nat) (lo : start m n ≤ j)
     (hi : j < slot m L n 0) (res : j%3 = start m n%3) :
     sample z m L s n bits (j+start m n) = false := by

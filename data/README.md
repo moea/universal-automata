@@ -76,11 +76,20 @@ Paper III gives the Rule 54 column codes directly. See [the proof notes](../lean
 
 ## Checking the patterns
 
-Run `python3 -B data/check_patterns.py` from the repository root. The [checker](check_patterns.py) uses only the Python standard library and reads the Lean sources directly. It checks the ten wire rules and the 26 Rule 110 hosts against the [shared lists](../lean/Universal/Catalogue.lean) and regenerates the two alternating-background particle certificates. It also compares both layouts embedded in the browser replay with their text files. For the [twelve tile simulators](../lean/Universal/Tiles/) and [Rule 252](../lean/Theorem252/) it checks the side, time, both resting pictures and both output masks in every orientation. For the [25 Rule 110 towers](../lean/Universal/D/) it checks the dimensions, steps, shift, repeating block and both caps after the coordinate conversion below. For rule 81 it compares the component and the three extra sites with [Finite.lean](../lean/Universal/Stripe81/Finite.lean) and decodes the supplied Rule 54 RLE. The checker also runs the [Rule 252 generator](search/rule252/generate.py) above.
+Run `python3 -B data/check_patterns.py` from the repository root. The [checker](check_patterns.py) uses only the Python standard library and reads the Lean sources directly. It checks the ten wire rules and the 26 Rule 110 hosts against the [shared lists](../lean/Universal/Catalogue.lean) and regenerates the two alternating-background particle certificates. It also compares both layouts embedded in the browser replay with their text files. For the [twelve tile simulators](../lean/Universal/Tiles/) and [Rule 252](../lean/Theorem252/) it checks the side, time, both resting pictures and both output masks in every orientation. For the [25 Rule 110 towers](../lean/Universal/D/) it checks the dimensions, steps, shift, repeating block and both caps after the coordinate conversion below. For rule 81 it compares the component and both sets of extra sites with [Finite.lean](../lean/Universal/Stripe81/Finite.lean) and [TwoFinite.lean](../lean/Universal/Stripe81/TwoFinite.lean) and decodes the supplied Rule 54 RLE. The checker also runs the [Rule 252 generator](search/rule252/generate.py) above.
 
 Lean numbers the least significant bit zero. In a block of width `W` the cell at row `y`, column `x` has index `(y+1)*(W+2)+x+1`, leaving a one-cell border. The checker reports the first differing coordinate in the Lean layout. The Lean proofs separately check the dynamics and seam histories.
 
 Run [`python3 data/replay_tiles.py`](replay_tiles.py) from the repository root with Python 3.10 or newer. It reads the [crossing witnesses](../lean/Universal/CrossingData.lean), [physical tile literals](../lean/Universal/Tiles/) and [Rule 252 data](../lean/Theorem252/Data.lean) and independently evolves the even-even crossing with old outputs and inputs both 11. The numbers of horizontal and vertical bits differing from rest at steps 0, 1, 20 and 21 are (1, 2), (10, 12), (10, 12) and (1, 2). It checks every exit and the final picture. It also replays 128 runs per rule, checks seam histories and reset, counts unused rule entries for both sets of starts, and prints the changes along the 3824 vertical seam. The seam coordinates are (row including frame, column within seam).
+
+Run [the scalar street checker](replay_rotations.py) with `python3 -B data/replay_rotations.py`. It checks all 832 runs for the 52 supplied triples, then repeats with four rotations of each of the 13 even-even triples. These are separate checks. Lean uses the supplied triples. To regenerate the two selective veto witnesses with the bundled CaDiCaL, run these commands from the repository root.
+
+```sh
+(cd lean && python3 -B ../data/synthesize.py vetoA)
+(cd lean && python3 -B ../data/synthesize.py vetoB)
+```
+
+[The binary reconstruction test](binary_radius.py) checks the restricted lower bound in Paper II, Appendix A. [The finite examples](last_examples.py) check one full period of a 20-cell Rule 110 ring and a 4 × 4 Life torus. Run each with Python 3.10 or newer, without `-O`. These checks concern the listed examples only.
 
 These programs reproduce the certificates from the supplied witnesses. The search history and seeds that produced the witnesses are not required for replay.
 
@@ -88,7 +97,7 @@ These programs reproduce the certificates from the supplied witnesses. The searc
 
 [Download the Rule 54 example](stripe81-54.rle) and open it in Golly with [QuickLife](https://golly.sourceforge.io/Help/Algorithms/QuickLife.html). Keep the rule string `B03/S0V:T0,512`. This is planar rule 81 on a [cylinder](https://golly.sourceforge.io/Help/bounded.html) of height 512, unbounded horizontally. Each of the eight lanes is 64 cells high. The input `00010111` contains every three-bit neighbourhood once when read cyclically.
 
-The original Rule 110 component and launch pattern are due to [Péter Naszvadi, 11 April 2021](https://conwaylife.com/forums/viewtopic.php?p=128058#p128058). To run Rule 54, add three live cells at (30,22), (49,20) and (40,32) inside every 128 × 64 component. Both layouts use the same input convention. At the left end of lane `i`, put a 2 × 3 rectangle at columns 0 and 1, rows `64i+2` through `64i+4`. Add the cell at `(2,64i+3)` for a one.
+The original Rule 110 component and launch pattern are due to [Péter Naszvadi, 11 April 2021](https://conwaylife.com/forums/viewtopic.php?p=128058#p128058). The downloadable Rule 54 example adds three live cells at (30,22), (49,20) and (40,32) inside every 128 × 64 component. The smaller Rule 54 layout omits (40,32). All three layouts use the same input convention. At the left end of lane `i`, put a 2 × 3 rectangle at columns 0 and 1, rows `64i+2` through `64i+4`. Add the cell at `(2,64i+3)` for a one.
 
 Measure from the top left of the initial bounding box, with X increasing rightwards and Y downwards. At tick `516k+4` read column `128k+4` at rows `64i+3`, in order from top to bottom. Lane `i` represents elementary cell `−i`. For the downloadable pattern the first seven readings are
 
@@ -104,15 +113,15 @@ Measure from the top left of the initial bounding box, with X increasing rightwa
 
 The example repeats the component 31 times to the right. Its first omitted column is at X = 3,968. The last reading can depend only on columns through 772 + 3,100 = 3,872. The [Lean construction](../lean/Universal/Stripe81/) repeats the hardware indefinitely and handles arbitrary starting rows.
 
-Run these commands from the repository root to replay both layouts and to regenerate the Rule 54 example.
+Run these commands from the repository root to replay all three layouts and export either Rule 54 example. Both use the same Golly settings.
 
 ```sh
-python3 -B data/stripe81.py
+python3 -B data/stripe81.py --export-two /tmp/stripe81-54-two.rle
 python3 -B data/stripe81.py --export /tmp/stripe81-54.rle --check-only
 cmp data/stripe81-54.rle /tmp/stripe81-54.rle
 ```
 
-The last test removes (40,32) from every component. The first Rule 54 output still matches in all eight lanes. One tick later, at 521, the cell at (131,451) is dead where the seam for output zero requires a live cell. This rules out using the same seam proof for that variant. It leaves the minimum number of additions open.
+At tick 521 the smaller layout has a dead cell at (131,451) where the binary seam requires a live cell. A pulse arrives four ticks late and still represents zero. The [local certificate](../lean/Universal/Stripe81/TwoFinite.lean) tracks prompt, late and absent pulses. The [assembly proof](../lean/Universal/Stripe81/Two.lean) establishes the same readout for all rows and times. The [finite checks](search/census.md) include a restricted lower bound on the number of edits.
 
 The script also reconstructs the original six-lane Rule 110 cylinder. Pass Naszvadi's RLE file as a positional argument to compare it cell by cell. The first even-time signal at X = 128 arrives at tick 512. The next two arrive at ticks 1,028 and 1,544. Successive generations take **516 ticks**. At tick 1,024 both X = 256 and X = 258 still give `000000`, while generation two requires `111000`.
 
@@ -158,4 +167,4 @@ For these fifteen rules, up to exchange, we found a working set of single-use pa
 
 ## Ordered circuits
 
-Run `python3 -B data/circuit.py` and `python3 -B data/circuit54.py` from the repository root. The first checks a fourteen-operation path for Rule 110 and searches the ordered wire lists through depth twelve for every viable second message. Equal numbers of input and output wires force even length. The second checks two Rule 54 paths with XOR as the second message. The eighteen-operation path uses adjacent veto in either direction, disjoint OR and duplication. The ten-operation path also allows adjacent XOR. Every wire must be used. These checks ignore delays and geometry. Of the 25 JSON towers in Theorem G, seventeen use that path. In the other eight a timed XOR junction allows a shorter circuit. The [generator](../lean/Rule54/Circuits/generate.py) expands the selected pictures and [computes seam histories](../lean/Rule54/Circuits/films.cpp). The [Lean proof](../lean/Rule54/Climb54.lean) checks the resulting physical layouts on all eight triples and assembles the full evolution. Rule 81 uses the separate stripe above.
+Run `python3 -B data/circuit.py` and `python3 -B data/circuit54.py` from the repository root. The first checks a fourteen-operation path for Rule 110 and searches the ordered wire lists through depth twelve for every viable second message. Equal numbers of input and output wires force even length. The second checks two Rule 54 paths with XOR as the second message. The eighteen-operation path uses adjacent veto in either direction, disjoint OR and duplication. The ten-operation path also allows adjacent XOR. Every wire must be used. Run `python3 -B data/search/ordered54.py` for the matching lower bounds on gate count. These checks ignore delays and geometry. Of the 25 JSON towers in Theorem G, seventeen use that path. In the other eight a timed XOR junction allows a shorter circuit. The [generator](../lean/Rule54/Circuits/generate.py) expands the selected pictures and [computes seam histories](../lean/Rule54/Circuits/films.cpp). The [Lean proof](../lean/Rule54/Climb54.lean) checks the resulting physical layouts on all eight triples and assembles the full evolution. Rule 81 uses the separate stripe above.

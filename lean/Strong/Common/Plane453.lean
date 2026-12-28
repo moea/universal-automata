@@ -22,6 +22,7 @@ def valid (finish : Nat) : Nat → Bool → Nat → Bool
   | 0,b,s => !b && s == finish
   | n+1,b,s => (s &&& mask 2 == s) && valid finish n (!b) (next b s)
 
+-- The packed 40 × 40 masks use 1600 bits and evaluate by kernel reduction.
 set_option exponentiation.threshold 2000
 set_option maxHeartbeats 0
 set_option maxRecDepth 10000

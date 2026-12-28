@@ -28,7 +28,7 @@ theorem sound_sleep {e : Env} (stop : e 5=true) :
 
 namespace Program
 variable (P : Program)
-def Size := (8*(2*6+3*(P.x.row.length+4))+1) ≤ 2^P.m
+def Size := (2*(2*6+3*(P.x.row.length+4))+1) ≤ 2^P.m
 def checkAt (n : Nat) := 2*start P.m n
 def Ready (n : Nat) :=
   if running P.x n then pending (E P (P.checkAt n)) (frame P.x n)

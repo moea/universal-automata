@@ -145,7 +145,7 @@ theorem sample (h : good s n) (row : Int → Bool) (t : Nat) (x : Int) (hx : x %
 
 /-- The target bit is observed at a fixed row in column 2i. All
 three probes use odd i, selecting the upper of the two codes. -/
-theorem universal (h : good s n) : Universal (Rule.ofNat n) := by
+theorem realizes (h : good s n) : QueueRealizes (Rule.ofNat n) (paint s false) := by
   have hh : 0 < (s.rows.length : Int) := by exact_mod_cast h.1
   let u : Stamp := ⟨2,s.rows.length,by decide,hh,false,.repeatAll,2,by decide,
     fun _ a _ i x y => if x.val = 0 then data s (upper false i) a y
@@ -154,9 +154,9 @@ theorem universal (h : good s n) : Universal (Rule.ofNat n) := by
     funext x y
     simp only [Stamp.paint,u,level,residue,Bool.false_eq_true,ite_false,
       paint,data,spacer,upper,Int.emod_emod]
-  apply of_queue u (probes 2 8 (by decide) s.sampleY s.invert s.invert)
+  refine ⟨u, probes 2 8 (by decide) s.sampleY s.invert s.invert, layout, ?_⟩
   intro z
-  rw [layout,probe_hit]
+  rw [probe_hit]
   refine (rule54_fixed_grid z.machine (z.state,z.tape)).trans ?_
   have at0 (u : Int → Bool) (t : Nat) (j : Int) := sample h u t (4*j+3) (by omega)
   have at1 (u : Int → Bool) (t : Nat) (j : Int) := sample h u t (4*j+3+644346) (by omega)
@@ -165,5 +165,8 @@ theorem universal (h : good s n) : Universal (Rule.ofNat n) := by
     cases a <;> cases b <;> decide
   simp only [point,three,at0,at1,at2,eq,
     compiled,same_cycle,Rule54Lean.Stations.bit,Rule54Lean.Layout.bit]
+
+theorem universal (h : good s n) : Universal (Rule.ofNat n) :=
+  (realizes h).universal
 
 end CA.Weak.Staggered.Double

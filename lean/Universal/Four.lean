@@ -161,10 +161,6 @@ variable {n : Nat}
 /-- All storage operations lie on the same diagonal. Their north exits have
 odd column and even row, with coordinate sum 1 modulo 4. -/
 theorem phase (z : Fin n) : Four.age 1 (2*i z+1) (2*j z) = 0 := by
-  have parity : n * (n*n) % 2 = n * (n*(n*(n*n))) % 2 := by
-    have aux (a b : Nat) : (a * b) % 2 = (a%2 * (b%2)) % 2 := Nat.mul_mod _ _ _
-    rcases (show n % 2 = 0 ∨ n % 2 = 1 by omega) with h | h <;>
-      simp only [aux n,h] <;> decide
   apply Fin.ext
   simp only [Four.age,Four.layer,Four.wrap,Fin.val_zero,
     show (2*j z) % 2 ≠ 1 by omega, and_false,ite_false]
@@ -203,8 +199,8 @@ theorem six_exact :
 
 omit hn in
 theorem binary (g : Fin 2 → Fin 2 → Fin 2 → Fin 2 → Fin 2 → Fin 2) :
-    Runs (VN Four.rule).step (VN g).step 2548 8232 ∧
-    Runs (VN Six.rule).step (VN g).step 2548 8232 :=
+    Runs (VN Four.rule).step (VN g).step 1300 4200 ∧
+    Runs (VN Six.rule).step (VN g).step 1300 4200 :=
   ⟨four_exact (by decide) g, six_exact (by decide) g⟩
 
 #print axioms four_exact

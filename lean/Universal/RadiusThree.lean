@@ -145,16 +145,7 @@ theorem binary (A : Automaton (Fin 2))
     ∃ f : Fin 82 → Fin 82 → Fin 82 → Fin 82 → Fin 82 → Fin 82,
     Runs (VN f).step A.step 1 3 := by
   let a := alphabet (Coded.fin 2)
-  let f := fun o w e n s => a.enc (update A small (a.dec o) (a.dec w) (a.dec e) (a.dec n) (a.dec s))
-  have k : Runs (VN f).step (VN (update A small)).step 1 1 := by
-    refine ⟨fun t _ _ => a.enc t, by decide, by decide, ?_, ?_⟩
-    · intro t u e
-      have eq : a.enc t = a.enc u := e 0 0 (by decide) (by decide) (by decide) (by decide)
-      rw [←a.dec_enc t,eq,a.dec_enc]
-    intro c
-    funext x y
-    simp only [iter, VN_step, enc, Int.ediv_one, f, a.dec_enc]
-  exact ⟨f,k.trans (simulation A small)⟩
+  exact ⟨a.lift (update A small), (a.runs _).trans (simulation A small)⟩
 
 #print axioms binary
 end CA.RadiusThree
