@@ -45,9 +45,9 @@ use the [verification instructions](../README.md#checking-the-proofs).
 | Joint · Lean 4.23.0 | `python3 -B lean/Rule54/check.py --jobs 3` |
 | 453 and 461 · Lean 4.23.0, separate import paths | `python3 -B lean/Strong/check.py --jobs 4` |
 
-The repository links in these drafts use `main`. Set `\reporev` in
-[the shared preamble](shared/article-preamble.tex) to the archived revision
-when preparing a release.
+All three papers cite [proof revision bfd60d0](https://github.com/moea/universal-automata/tree/bfd60d0d9a893af5d5be56b330dc94c475569653).
+The [shared preamble](shared/article-preamble.tex) uses the full commit hash
+for file links. The [byline](shared/byline.tex) prints its short form.
 
 ## Temporary comparison copy
 
