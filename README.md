@@ -1,12 +1,12 @@
-# Universality in two-state isotropic cellular automata on the square grid
+# Universality in Two-State Isotropic Cellular Automata on the Square Grid
 
 The [three papers](papers/README.md) share one catalogue of 4,096 planar rules and a Lean 4 development. Build the PDFs with `make -C papers`.
 
 | Paper | Question | Lean results |
 |---|---|---|
-| I · [Finite-start computation](papers/finite-start/finite-start.pdf) | Can a finite pattern on an initially empty plane perform an unbounded computation? | H |
-| II · [Intrinsic universality](papers/intrinsic/intrinsic.pdf) | Which rules simulate arbitrary planar cellular automata by exact block replacement? | A–C |
-| III · [Fixed-grid halting and the census](papers/census/census.pdf) | How many rules can report a halt with a fixed pattern and observation grid? | D–G and the counts |
+| I · [Finite-Start Computation in Two-State Isotropic Cellular Automata on the Square Grid](papers/finite-start/finite-start.pdf) | Can a finite pattern on an initially empty plane perform an unbounded computation? | H |
+| II · [Intrinsic Universality in Thirteen Two-State Isotropic Cellular Automata](papers/intrinsic/intrinsic.pdf) | Which rules simulate arbitrary planar cellular automata by exact block replacement? | A–C |
+| III · [Fixed-Grid Halting Detection in Rule 54 and Computational Universality in 335 Classes of Planar Cellular Automata](papers/census/census.pdf) | How many rules can report a halt with a fixed pattern and observation grid? | D–G and the counts |
 
 **Strong computational universality from finite starts.** In rules 453 and 461 there is an explicit finite list of live cells for each binary Turing machine and its input. The origin is live at some even time exactly if the machine halts. The uniform background alternates. Complementing the start and the test gives 1739 and 1227. These [two classes](lean/Strong/README.md) are also intrinsically universal. The finite-box argument in Paper I excludes strong universality in the other eleven intrinsic classes. The [literature notes](papers/finite-start/strong-literature.md) compare this result with earlier definitions and constructions.
 
@@ -14,7 +14,7 @@ Lean proves weak computational universality for **335 exchange classes (650 numb
 
 Rule 3312 simplifies Banks’ intrinsically universal rule by counting live neighbours without regard to their arrangement. Rule 252 flips a cell exactly when at least two neighbours are live. Its simulation encodes a bit in the arrival time of a particle. Rule 990 counts all five cells alike and runs Rule 54.
 
-In **82 classes (152 numbered rules)** the inputs differ at only finitely many sites of one fixed piecewise-periodic plane per host. The confinement test rules out a uniform background in **42** of these classes. [Paper III](papers/census/census.pdf) separates the finite-change argument from the finite-start result in Paper I.
+In **82 classes (152 numbered rules)** the inputs differ at only finitely many sites of one fixed piecewise-periodic plane per host. The confinement test rules out a uniform background in **42** of these classes. For the distinction between finite changes and the finite starts of Paper I, see [Fixed-Grid Halting Detection in Rule 54 and Computational Universality in 335 Classes of Planar Cellular Automata](papers/census/census.pdf).
 
 | Directory | Contents |
 |---|---|
