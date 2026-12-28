@@ -47,10 +47,9 @@ use the [verification instructions](../README.md#checking-the-proofs).
 | Joint · Lean 4.23.0 | `python3 -B lean/Rule54/check.py --jobs 3` |
 | 453 and 461 · Lean 4.23.0, separate import paths | `python3 -B lean/Strong/check.py --jobs 4` |
 
-In working drafts, file links are relative to the PDF in this source tree.
-The [shared preamble](shared/article-preamble.tex) also accepts a Git commit
-via `\reporev`. For a release, define that macro before loading the preamble
-to point the file links and the [byline](shared/byline.tex) to that revision.
+All three papers cite [proof revision f1c3ed7](https://github.com/moea/universal-automata/tree/f1c3ed785d223d6840aa0ce34356943e53197b39).
+The [shared preamble](shared/article-preamble.tex) uses the full commit hash
+for file links. The [byline](shared/byline.tex) prints its short form.
 
 ## Temporary comparison copy
 
