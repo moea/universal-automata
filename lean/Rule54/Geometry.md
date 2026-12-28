@@ -26,7 +26,7 @@ Write O(p) for the total length of the first p batches, C = O(396) and D = O(98)
 
 We prove `Geometry.cover`. Before the first pop there is an initial eastbound E₂ and its receiver collision. All later time belongs to flights and collisions of consecutive pops. This covers every finite time since the pop checkpoints have strictly increasing integer ticks, the queue never empties and each finite pop completes. Shared endpoints may be assigned to either interval.
 
-**Collision intervals.** At entry, the incoming word and the affected station are within 40,010 digits of the collision slot. Other stationary material lies within 4,096 digits of its slot. In the terminology of [Probe.lean](Probe.lean), the entry row is quiet with radius 40,010. Every intermediate row, including the last, is obtained by at most 131,072 grouped ticks from that row. This is the `localStep` case. Radius-one locality keeps the first train probe at background digit 1101 throughout for any gap from 200,000 through P − 200,000. This reasoning also covers the initial receiver.
+**Collision intervals.** At entry, the incoming word and the affected station are within 40,010 digits of the collision slot. Other stationary material lies within 4,096 digits of its slot. In the terminology of [Probe.lean](Probe.lean), the entry row is quiet with radius 40,010. Every intermediate row, including the last, is obtained by at most 131,072 grouped ticks from that row. This is the `localStep` case. Radius-one locality keeps the second train probe at background digit 1101 for 161,087 ≤ g ≤ P − 200,000. This probe is at least g + 9,996 ≥ 171,083 digits from the slot on its left and P − g − 9,996 ≥ 190,004 from the slot on its right. Both distances exceed 40,010 + 131,072. This reasoning also covers the initial receiver.
 
 **Free flights.** Throughout a flight the moving word translates by one digit per tick over the stationary grid. It has clear space at the endpoints and crosses only empty intervening slots. Equivalently, start with the fixed grid and the isolated moving word. As long as their non-background supports are separated beyond the interaction radius, each neighbourhood sees at most one of them. Applying one tick gives the same grid and the translated word. Iterate to the prescribed entrance using the [port clearances](https://github.com/SpectralOP/rule54/blob/2be37e794e10230edf76c3546af7b595976b7c4c/lean/Rule54Lean/PortFlights.lean). At a consumed slot there is no stationary word left to obstruct the departure. In particular the whole interval occupied by the moving word may be painted over background. The stationary grid is quiet with radius 4,096.
 
@@ -52,9 +52,9 @@ We prove `Geometry.lastFlight`. After the raw response to a one reaches the next
 
 No occupied slot intervenes before the first subtractor. The entrance anchor there is
 
-    lo = LP + |subtractor 3| + 2 = LP + 14 ≤ LP + 200,000.
+    lo = LP + |subtractor 3| + 2 = LP + 14 ≤ LP + 40,005.
 
-The stationary grid throughout this flight still has digit c at LP. At every integer d from zero through hi−lo the anchor is hi−d. This is precisely the crossing required by the second hypothesis. In particular the train visits every anchor LP + g for 200,000 ≤ g ≤ P − 200,000. Its first and last digits are both 1, separated by 9,996 digits.
+The proof needs only the upper bound from the entrance clearance and the five-digit displacement allowance. The stationary grid throughout this flight still has digit c at LP. At every integer d from zero through hi−lo the anchor is hi−d. This is precisely the crossing required by the second hypothesis. In particular the train visits every anchor LP + g for 161,087 ≤ g ≤ P − 200,000. Its first and last digits are both 1, separated by 9,996 digits.
 
 ## Consequence
 

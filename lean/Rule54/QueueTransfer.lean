@@ -55,6 +55,18 @@ theorem queue_read (u : List Bool) : (queueWords u).read = Layout.bit bank.cycle
       4*(((u.length:Int)+1)*Layout.P) by unfold Layout.P; omega]
   exact r
 
+/-- All compiled rows agree off a finite interval. Equal periods alone
+would not suffice. Both seeds use the same reference words and phases. -/
+theorem queue_agrees (u v : List Bool) (x : Int)
+    (outside : x ≤ 3 ∨ max (rightEnd u) (rightEnd v) ≤ x) :
+    (queueWords u).read x = (queueWords v).read x := by
+  rw [queue_read, queue_read]
+  unfold Layout.bit ungroup
+  rcases outside with left | right
+  · rw [Layout.left_agrees _ u _ (by omega), Layout.left_agrees _ v _ (by omega)]
+  · unfold rightEnd at right
+    rw [Layout.right_agrees _ u _ (by omega), Layout.right_agrees _ v _ (by omega)]
+
 theorem of_queue {r : Rule} (s : Stamp) (a : Test)
     (h : ∀ z : Instance, z.halts ↔
       a.hit r (s.paint (Layout.bit bank.cycle (input z.machine (z.state,z.tape))))) :
@@ -67,7 +79,7 @@ theorem of_queue {r : Rule} (s : Stamp) (a : Test)
 
 def point (i : Int) := 4 * origin (bank.slot i) + 3
 def stride := 4 * (bank.offset 396 * Layout.P)
-def gap (j : Fin 3) : Int := if j.val = 0 then 0 else if j.val = 1 then 799998 else 839982
+def gap (j : Fin 3) : Int := if j.val = 0 then 0 else if j.val = 1 then 644346 else 684330
 
 /-- The two secondary probes may require a different colour from the first. -/
 def probes (m : Int) (g : Nat) (hg : 0 < g) (y : Int) (b c : Bool) : Test :=
@@ -77,7 +89,7 @@ theorem probe_hit (m : Int) (g : Nat) (hg : 0 < g) (y : Int) (b d : Bool)
     (r : Rule) (c : CA.Config Bool) :
     (probes m g hg y b d).hit r c ↔ ∃ (t : Nat) (j : Int),
       let row := fun x => iter r.ca.step (g*t) c (m*x) y
-      row (point j) = b ∧ row (point j+799998) = d ∧ row (point j+839982) = d := by
+      row (point j) = b ∧ row (point j+644346) = d ∧ row (point j+684330) = d := by
   have addr (j : Int) (k : Fin 3) :
       m*point 0 + -(m*stride)*j + m*gap k = m*(point j+gap k) := by
     have e : point j = point 0 - j*stride := grid_affine j
@@ -150,32 +162,6 @@ theorem strip3156_universal : Universal (Rule.ofNat 3156) := by
   rw [Nat.one_mul] at sim
   rw [e,sim,same]
   rfl
-
-theorem columns (a : Nat × Periodic.Tile) (ha : a ∈ Periodic.cert) : Universal (Rule.ofNat a.1) := by
-  have g := Periodic.valid a ha
-  have hp : 0 < (a.2.h : Int) := by exact_mod_cast g.1
-  let s : Stamp := ⟨1,a.2.h,by decide,hp,false,.repeatAll,1,by decide,
-    fun _ b _ _ _ y => Periodic.pixel a.2 false b y⟩
-  apply unit_columns _ s
-  intro row t x
-  have e : s.paint row = Periodic.layout a.2 false row := by
-    funext i y
-    simp only [Stamp.paint,s,level,residue,Int.ediv_one,Bool.false_eq_true,ite_false,
-      Periodic.layout,Periodic.pixel,Int.emod_emod]
-  rw [e,Periodic.sample g]
-
-theorem windows (a : Nat × Window.Code) (ha : a ∈ Window.cert) : Universal (Rule.ofNat a.1) := by
-  have g := Window.valid a ha
-  have hp : 0 < (a.2.even.length : Int) := by exact_mod_cast g.1
-  let s : Stamp := ⟨1,a.2.even.length,by decide,hp,false,.repeatAll,1,by decide,
-    fun l b r _ _ y => Window.pixel a.2 false l b r y⟩
-  apply unit_columns _ s
-  intro row t x
-  have e : s.paint row = Window.paint a.2 false row := by
-    funext i y
-    simp only [Stamp.paint,s,level,residue,Int.ediv_one,Bool.false_eq_true,ite_false,
-      Window.paint,Window.pixel,Int.emod_emod]
-  rw [e,Window.sample g]
 
 theorem pairs (a : Nat × Pairs.Tile) (ha : a ∈ Pairs.cert) : Universal (Rule.ofNat a.1) := by
   have hp : 0 < (a.2.h : Int) := by exact_mod_cast (Pairs.valid a ha).1

@@ -1,6 +1,5 @@
 import CatalogueSize
-import StaggeredCodes
-import StaggeredPairs
+import Direct54
 import TheoremA
 import TowerTransfer
 import Circuits.R452
@@ -35,25 +34,14 @@ reduction via Rule 110 is supplied separately in UniversalCount. -/
 namespace CA.Weak
 open Detector CA.Strip54
 
-/-- The five direct families of Theorem F, in the order of their certificates. -/
-def extra : List Nat :=
-  Periodic.cert.map Prod.fst ++ Window.cert.map Prod.fst ++ Pairs.cert.map Prod.fst ++
-    Staggered.cert.map Prod.fst ++ (Staggered.Double.cert.map Prod.fst)
-
 /-- The intrinsic, direct and circuit families in certificate order. -/
 def allRules := allIntrinsic ++ extra ++ rulesD
 
 /-- One additional representative with a direct Rule 110 strip. -/
 def augmented := 1121 :: allRules
 
-theorem extra_rules (n : Nat) (hn : n ∈ extra) : Universal (Rule.ofNat n) := by
-  simp only [extra,List.mem_append,List.mem_map] at hn
-  rcases hn with (((⟨a,ha,rfl⟩|⟨a,ha,rfl⟩)|⟨a,ha,rfl⟩)|⟨a,ha,rfl⟩)|⟨a,ha,rfl⟩
-  · exact columns a ha
-  · exact windows a ha
-  · exact pairs a ha
-  · exact Staggered.universal (Staggered.valid a ha)
-  · exact Staggered.Double.universal (Staggered.Double.valid a ha)
+theorem extra_rules (n : Nat) (hn : n ∈ extra) : Universal (Rule.ofNat n) :=
+  (Staggered.direct hn).1
 
 private def HasTower (n : Nat) : Prop :=
   ∃ W H G d s p v, d < G ∧ RunsRule54With (Rule.ofNat n) W H G d s p v

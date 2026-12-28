@@ -1,3 +1,4 @@
+import Host
 import HCover
 namespace CA.Wire
 open Gate Stage
@@ -40,7 +41,7 @@ structure Delivers (a : Link) (p q : Jack) (n : Nat) : Prop where
 
 theorem Delivers.whole {a : Link} {p q : Jack} {n : Nat}
     (v : Delivers a p q n) (b : Bool) :
-    run 461 (2*n) (draw (a.idle 0 ++ onBit b (p.showAt 0))) =
+    run hostRule (2*n) (draw (a.idle 0 ++ onBit b (p.showAt 0))) =
       draw (a.idle n ++ onBit b (q.showAt 0)) := by
   rw [←v.start,←v.stop,←v.clock]
   exact serial_run v.checked b

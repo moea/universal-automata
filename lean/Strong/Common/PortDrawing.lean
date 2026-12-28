@@ -1,3 +1,4 @@
+import Host
 import PortGuard
 import HSignalChain
 
@@ -212,7 +213,7 @@ theorem drawing (s : Span) (h : s ∈ Table.rows) : pass s = true := by
 
 theorem complete (s : Gate.Node.Streams) (v : Trip) (hv : v ∈ network s)
     (d : Traffic) (i : Fin 9) :
-    Apart (moved (Gate.Node.translate 1) d i 461 (by decide)) v.part := by
+    Apart (moved (Gate.Node.translate 1) d i hostRule (by decide)) v.part := by
   obtain ⟨⟨a,ha⟩,_,inside⟩ := List.mem_flatMap.mp hv
   exact safe a (Table.checked a ha) (drawing a ha) (s a.id) v inside d i
 

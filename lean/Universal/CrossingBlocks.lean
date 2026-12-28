@@ -466,55 +466,63 @@ theorem pat13_inj (ox oy : Bool) (p q : Tile Full) (h : ∀ x y : Nat, x < 13 �
   rw [(shows ox oy p.kind p.h p.v).2, (shows ox oy q.kind q.h q.v).2] at b
   cases p; cases q; simp only at k a b; subst k a b; rfl
 
+/-- The concrete encoder of Lemma 2, also used to locate the storage exits. -/
+def quad13 : Quad Full → Int → Int → Quad Planar := fun q i j a b =>
+  let x := 2 * i + (if a then 1 else 0)
+  let y := 2 * j + (if b then 1 else 0)
+  pat13 (oddB (x / 13)) (oddB (y / 13)) (q (oddB (x / 13)) (oddB (y / 13))) (x % 13).toNat (y % 13).toNat
+
+theorem assemble13 : ∀ d : Config (Tile Full), quads (plane13 d 0) = enc 13 quad13 (quads d) := by
+  intro d; funext x y a b
+  have A : (0 : Int) ≤ (if a then 1 else 0) ∧ (if a then (1 : Int) else 0) < 2 := by cases a <;> simp
+  have B : (0 : Int) ≤ (if b then 1 else 0) ∧ (if b then (1 : Int) else 0) < 2 := by cases b <;> simp
+  simp only [quads, plane13_zero, enc, quad13]
+  generalize (if a then (1 : Int) else 0) = a' at *
+  generalize (if b then (1 : Int) else 0) = b' at *
+  have o : ∀ (x a' : Int), 0 ≤ a' → a' < 2 →
+      oddB ((2 * x + a') / 13) = oddB ((2 * (x % 13) + a') / 13) ∧
+      (2 * x + a') % 13 = (2 * (x % 13) + a') % 13 ∧
+      (2 * x + a') / 13 = 2 * (x / 13) + (if oddB ((2 * (x % 13) + a') / 13) then 1 else 0) := by
+    intro x a' h0 h1
+    have e : (2 * x + a') / 13 = 2 * (x / 13) + (2 * (x % 13) + a') / 13 := by omega
+    have l : (2 * (x % 13) + a') / 13 = 0 ∨ (2 * (x % 13) + a') / 13 = 1 := by omega
+    refine ⟨?_, by omega, ?_⟩
+    · simp only [oddB]; congr 1; omega
+    · rw [e]; rcases l with l | l <;> rw [l] <;> rfl
+  obtain ⟨x1, x2, x3⟩ := o x a' A.1 A.2
+  obtain ⟨y1, y2, y3⟩ := o y b' B.1 B.2
+  rw [x1, y1, x2, y2, x3, y3]
+
+theorem quad13_step (q : Config (Quad Full)) :
+    iter (Street Planar.out).step 21 (enc 13 quad13 q) = enc 13 quad13 ((Street Full.out).step q) := by
+  let d := unquads q
+  have hd : quads d = q := quads_unquads q
+  have run := plane13_run d 21 0 (by omega)
+  rw [Nat.zero_add, plane13_end, assemble13, assemble13, hd, ← quads_step, hd] at run
+  exact run
+
+theorem quad13_injective : BlockInjective 13 quad13 := by
+  intro s t h
+  funext ox oy
+  apply pat13_inj ox oy
+  intro x y hx hy
+  let X : Int := (if ox then 13 else 0) + x
+  let Y : Int := (if oy then 13 else 0) + y
+  have hX : X / 13 = (if ox then 1 else 0) ∧ X % 13 = x ∧ 0 ≤ X ∧ X < 26 := by simp only [X]; cases ox <;> simp <;> omega
+  have hY : Y / 13 = (if oy then 1 else 0) ∧ Y % 13 = y ∧ 0 ≤ Y ∧ Y < 26 := by simp only [Y]; cases oy <;> simp <;> omega
+  have e := congrFun (congrFun (h (X / 2) (Y / 2) (by omega) (by omega) (by omega) (by omega)) (oddB X)) (oddB Y)
+  have rX : 2 * (X / 2) + (if oddB X then 1 else 0) = X := by
+    rcases (show X % 2 = 0 ∨ X % 2 = 1 by omega) with a | a <;> simp [oddB, a] <;> omega
+  have rY : 2 * (Y / 2) + (if oddB Y then 1 else 0) = Y := by
+    rcases (show Y % 2 = 0 ∨ Y % 2 = 1 by omega) with a | a <;> simp [oddB, a] <;> omega
+  have oX : oddB (X / 13) = ox := by rw [hX.1]; cases ox <;> rfl
+  have oY : oddB (Y / 13) = oy := by rw [hY.1]; cases oy <;> rfl
+  simp only [quad13, rX, rY, oX, oY, hX.2.1, hY.2.1, Int.toNat_natCast] at e
+  exact e
+
 /-- **Lemma 2.** U simulates the street automaton with crossings. -/
-theorem blocks13_exact : Runs (Street Planar.out).step (Street Full.out).step 13 21 := by
-  let φ : Quad Full → Int → Int → Quad Planar := fun q i j a b =>
-    let x := 2 * i + (if a then 1 else 0)
-    let y := 2 * j + (if b then 1 else 0)
-    pat13 (oddB (x / 13)) (oddB (y / 13)) (q (oddB (x / 13)) (oddB (y / 13))) (x % 13).toNat (y % 13).toNat
-  have key : ∀ d : Config (Tile Full), quads (plane13 d 0) = enc 13 φ (quads d) := by
-    intro d; funext x y a b
-    have A : (0 : Int) ≤ (if a then 1 else 0) ∧ (if a then (1 : Int) else 0) < 2 := by cases a <;> simp
-    have B : (0 : Int) ≤ (if b then 1 else 0) ∧ (if b then (1 : Int) else 0) < 2 := by cases b <;> simp
-    simp only [quads, plane13_zero, enc, φ]
-    generalize (if a then (1 : Int) else 0) = a' at *
-    generalize (if b then (1 : Int) else 0) = b' at *
-    have o : ∀ (x a' : Int), 0 ≤ a' → a' < 2 → oddB ((2 * x + a') / 13) = oddB ((2 * (x % 13) + a') / 13) ∧ (2 * x + a') % 13 = (2 * (x % 13) + a') % 13 ∧
-        (2 * x + a') / 13 = 2 * (x / 13) + (if oddB ((2 * (x % 13) + a') / 13) then 1 else 0) := by
-      intro x a' h0 h1
-      have e : (2 * x + a') / 13 = 2 * (x / 13) + (2 * (x % 13) + a') / 13 := by omega
-      have l : (2 * (x % 13) + a') / 13 = 0 ∨ (2 * (x % 13) + a') / 13 = 1 := by omega
-      refine ⟨?_, by omega, ?_⟩
-      · simp only [oddB]; congr 1; omega
-      · rw [e]; rcases l with l | l <;> rw [l] <;> rfl
-    obtain ⟨x1, x2, x3⟩ := o x a' A.1 A.2
-    obtain ⟨y1, y2, y3⟩ := o y b' B.1 B.2
-    rw [x1, y1, x2, y2, x3, y3]
-  refine ⟨φ, by omega, by omega, ?_, ?_⟩
-  · intro s t h
-    funext ox oy
-    apply pat13_inj ox oy
-    intro x y hx hy
-    let X : Int := (if ox then 13 else 0) + x
-    let Y : Int := (if oy then 13 else 0) + y
-    have hX : X / 13 = (if ox then 1 else 0) ∧ X % 13 = x ∧ 0 ≤ X ∧ X < 26 := by simp only [X]; cases ox <;> simp <;> omega
-    have hY : Y / 13 = (if oy then 1 else 0) ∧ Y % 13 = y ∧ 0 ≤ Y ∧ Y < 26 := by simp only [Y]; cases oy <;> simp <;> omega
-    have e := congrFun (congrFun (h (X / 2) (Y / 2) (by omega) (by omega) (by omega) (by omega)) (oddB X)) (oddB Y)
-    have rX : 2 * (X / 2) + (if oddB X then 1 else 0) = X := by
-      rcases (show X % 2 = 0 ∨ X % 2 = 1 by omega) with a | a <;> simp [oddB, a] <;> omega
-    have rY : 2 * (Y / 2) + (if oddB Y then 1 else 0) = Y := by
-      rcases (show Y % 2 = 0 ∨ Y % 2 = 1 by omega) with a | a <;> simp [oddB, a] <;> omega
-    have oX : oddB (X / 13) = ox := by rw [hX.1]; cases ox <;> rfl
-    have oY : oddB (Y / 13) = oy := by rw [hY.1]; cases oy <;> rfl
-    simp only [φ, rX, rY, oX, oY, hX.2.1, hY.2.1, Int.toNat_natCast] at e
-    exact e
-  · intro q
-    -- every plane of squares is a plane of tiles
-    let d := unquads q
-    have hd : quads d = q := quads_unquads q
-    have run := plane13_run d 21 0 (by omega)
-    rw [Nat.zero_add, plane13_end, key, key, hd, ← quads_step, hd] at run
-    exact run
+theorem blocks13_exact : Runs (Street Planar.out).step (Street Full.out).step 13 21 :=
+  ⟨quad13, by decide, by decide, quad13_injective, quad13_step⟩
 
 theorem planar_simulates_full : Simulates (Street Planar.out) (Street Full.out) :=
   blocks13_exact.sim

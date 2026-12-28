@@ -1,7 +1,8 @@
+import Host
 import HMovie
 import Fabric
 
-/-! Any delivered physical 461 path of duration strictly below Q becomes
+/-! Any delivered physical path of duration strictly below Q becomes
 a reusable component. Offsets may cross an arbitrary number of whole
 periods. There are no spurious inputs before the first period. -/
 namespace CA.Fabric
@@ -97,7 +98,7 @@ theorem right (t : Nat) : join (a.core t) (a.emit t) =
     simp only [core,if_neg b,join,empty,Bool.or_false,during]
     split <;> split <;> first | rfl | omega
 
-theorem step (t : Nat) : run 461 2 (join (a.core t) (a.receive t)) =
+theorem step (t : Nat) : run hostRule 2 (join (a.core t) (a.receive t)) =
     join (a.core (t+1)) (a.emit (t+1)) := by
   rw [a.left,a.right]
   have h := a.short
@@ -119,7 +120,7 @@ theorem finite : Bounded (join (a.core 0) (a.receive 0)) := by
   · exact (a.l.slice _ _).finite
   · exact drawn _
 
-def part : Part 461 where
+def part : Part hostRule where
   body := a.core
   receive := a.receive
   emit := a.emit

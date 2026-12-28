@@ -1,3 +1,4 @@
+import Host
 import HTurn
 import GateClocked
 /-! Timed interface to clocked components. Slices of a path may be scheduled
@@ -6,12 +7,12 @@ namespace CA.Wire
 open Gate Gate.Assembly
 
 theorem stays_finite {s : Scene} (h : Bounded s) (k : Nat) :
-    Bounded (run 461 (2*k) s) := by
+    Bounded (run hostRule (2*k) s) := by
   induction k with
   | zero => exact h
   | succ k ih =>
     obtain ⟨n,h⟩ := ih
-    rw [Nat.mul_succ,show run 461 (2*k+2) s = run 461 2 (run 461 (2*k) s)
+    rw [Nat.mul_succ,show run hostRule (2*k+2) s = run hostRule 2 (run hostRule (2*k) s)
       from iter_add _ _ _ _]
     refine ⟨n+2,?_⟩
     intro x y hx
@@ -23,9 +24,9 @@ theorem stays_finite {s : Scene} (h : Bounded s) (k : Nat) :
       omega),diagonal_blank _ (by decide)]
     rfl
 
-def Link.frame (a : Link) (b : Bool) (k : Nat) := run 461 (2*k) (a.initial b)
+def Link.frame (a : Link) (b : Bool) (k : Nat) := run hostRule (2*k) (a.initial b)
 
-def Link.slice (a : Link) (b : Bool) (k : Nat) : Movie 461 1 where
+def Link.slice (a : Link) (b : Bool) (k : Nat) : Movie hostRule 1 where
   first := a.frame b k
   last := a.frame b (k+1)
   finite := stays_finite (drawn _) k
@@ -36,7 +37,7 @@ def Link.slice (a : Link) (b : Bool) (k : Nat) : Movie 461 1 where
 
 variable {a : Link} {p q : Jack} {n : Nat}
 
-def Delivers.movie (h : Delivers a p q n) (b : Bool) : Movie 461 n where
+def Delivers.movie (h : Delivers a p q n) (b : Bool) : Movie hostRule n where
   first := draw (a.idle 0 ++ onBit b (p.showAt 0))
   last := draw (a.idle n ++ onBit b (q.showAt 0))
   finite := drawn _
@@ -57,7 +58,7 @@ theorem Delivers.inside (h : Delivers a p q n) (b : Bool) (k : Nat) (hk : k ≤ 
   h.enclosed.even h.checked b k (by rw [h.clock]; exact hk) z hz
 
 theorem Delivers.all_ticks (h : Delivers a p q n) (b : Bool) (k : Nat) (hk : k ≤ 2*n)
-    (z : Point) (hz : run 461 k (a.initial b) z.1 z.2 ≠ decide (k%2=1)) :
+    (z : Point) (hz : run hostRule k (a.initial b) z.1 z.2 ≠ decide (k%2=1)) :
     ∃ y, Close (k%2:Nat) z y ∧ a.region (k/2:Nat) y :=
   h.enclosed.all_ticks h.checked b k (by rw [h.clock]; exact hk) z hz
 

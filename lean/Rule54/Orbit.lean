@@ -85,7 +85,7 @@ inductive View (u : List Bool) : BRow → Prop where
 bank traverses the gap at one digit per tick. Bounds allow displaced records. -/
 def crossing (u : List Bool) (p : Nat) :=
   ∃ L t x hi lo, b.cursor p L ∧ x (origin L) = (12 : Nibble) ∧
-    origin (L+1) - 200000 ≤ hi ∧ lo ≤ origin L + 200000 ∧
+    origin (L+1) - 200000 ≤ hi ∧ lo ≤ origin L + 40005 ∧
     ∀ d : Nat, lo ≤ hi - d → b.orbit u (t+d) = fly x (hi-d) (B 1250)
 
 structure Geometry (u : List Bool) : Prop where

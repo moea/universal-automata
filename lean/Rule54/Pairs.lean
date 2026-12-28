@@ -83,7 +83,7 @@ def detects (r : Rule) (c : Config Bool) : Prop :=
   ∃ (t : Nat) (j : Int),
     let x := 4 * origin (bank.slot j) + 3
     let row := fun i => iter r.ca.step (8*t) c (2*i) 0
-    row x = true ∧ row (x+799998) = true ∧ row (x+839982) = true
+    row x = true ∧ row (x+644346) = true ∧ row (x+684330) = true
 
 theorem additional (a : Nat × Tile) (ha : a ∈ cert)
     {n : Nat} (M : Tag.Machine (Fin n)) (z : Fin n × Tape) :

@@ -1,3 +1,4 @@
+import Host
 import GateSystem
 import GateDrawing
 import GateLoad
@@ -22,19 +23,19 @@ theorem route_guards (s : Node.Streams) (v : Trip) (hv : v ∈ network s) :
   obtain ⟨⟨a,ha⟩,_,inside⟩ := List.mem_flatMap.mp hv
   exact ⟨Guard.complete a ha (s a.id) v inside,Guard.Launch.complete a ha (s a.id) v inside⟩
 
-theorem loaded_mem (w : Fin 10 → Loader.Train) (p : Part 453) (h : p ∈ loaded w) :
+theorem loaded_mem (w : Fin 10 → Loader.Train) (p : Part hostRule) (h : p ∈ loaded w) :
     ∃ j, p = Guard.load j (w j) := by
   obtain ⟨j,_,rfl⟩ := List.mem_map.mp h
   exact ⟨j,rfl⟩
 
-theorem banks_mem (d : Traffic) (p : Part 453) (h : p ∈ banks d) :
-    ∃ i, p = moved (translate 1) d i 453 (by decide) := by
+theorem banks_mem (d : Traffic) (p : Part hostRule) (h : p ∈ banks d) :
+    ∃ i, p = moved (translate 1) d i hostRule (by decide) := by
   obtain ⟨b,hb,rfl⟩ := List.mem_map.mp h
   obtain ⟨i,_,rfl⟩ := List.mem_map.mp hb
   exact ⟨i,rfl⟩
 
 theorem guardedPart (w : Fin 10 → Loader.Train) (d : Traffic) (s : Node.Streams)
-    (p : Part 453) (h : p ∈ loaded w ++ banks d ++ paths s) :
+    (p : Part hostRule) (h : p ∈ loaded w ++ banks d ++ paths s) :
     Guard.Protects p := by
   simp only [List.mem_append] at h
   rcases h with (h|h)|h
@@ -45,7 +46,7 @@ theorem guardedPart (w : Fin 10 → Loader.Train) (d : Traffic) (s : Node.Stream
   · obtain ⟨v,hv,rfl⟩ := List.mem_map.mp h
     exact (route_guards _ _ hv).1
 
-theorem symmetry {a b : Part 453} (h : Apart a b) : Apart b a := by
+theorem symmetry {a b : Part hostRule} (h : Apart a b) : Apart b a := by
   intro t x y e u v f near
   apply h t u v f x y e
   simp only [Close] at near ⊢
@@ -90,8 +91,8 @@ theorem sample (a : Row.Run) (d : Traffic) (w : Fin 10 → Loader.Train)
 
 def Autonomous (a : Row.Run) (d : Traffic) (w : Fin 10 → Loader.Train) : Prop :=
   Bounded (seed a d w) ∧
-  (∀ t, run 453 (2*t) (seed a d w) = layer (fabric a d w) t) ∧
-  ((∃ t, run 453 (2*t) (seed a d w) 0 0 = true) ↔ ∃ q, Board.out_halt (a.e q) = true)
+  (∀ t, run hostRule (2*t) (seed a d w) = layer (fabric a d w) t) ∧
+  ((∃ t, run hostRule (2*t) (seed a d w) 0 0 = true) ↔ ∃ q, Board.out_halt (a.e q) = true)
 
 theorem autonomous (a : Row.Run) (d : Traffic) (w : Fin 10 → Loader.Train)
     (h : Alignment a.s d w) (clock : d.W 0 = Echo.Port.clockWrite)

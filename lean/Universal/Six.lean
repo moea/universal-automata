@@ -157,8 +157,8 @@ theorem distinct : BlockInjective 2 picture := by
   · exact h 1 0 (by decide) (by decide) (by decide) (by decide)
   · exact h 1 1 (by decide) (by decide) (by decide) (by decide)
 
-theorem simulates : Simulates (VN rule) (VN (layerRule false)) := by
-  refine ⟨2, 2, picture, by decide, by decide, distinct, ?_⟩
+theorem checker : Runs (VN rule).step (VN (layerRule false)).step 2 2 := by
+  refine ⟨picture, by decide, by decide, distinct, ?_⟩
   intro c
   have h := one false (forget false c)
   rw [forget_view] at h
@@ -169,6 +169,8 @@ theorem simulates : Simulates (VN rule) (VN (layerRule false)) := by
   rw [forget_view] at e
   rw [e,one,alternate]
   rfl
+
+theorem simulates : Simulates (VN rule) (VN (layerRule false)) := checker.sim
 
 theorem universal_six : IntrinsicallyUniversal (VN rule) :=
   one_layer.of_simulates simulates

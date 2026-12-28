@@ -1,3 +1,4 @@
+import Host
 import HDelay
 namespace CA.Wire
 open Gate
@@ -63,7 +64,7 @@ theorem elbow_run (s t : Bool) (l r : Int) (hl : 0 ≤ l) (hr : 0 ≤ r) (bit : 
     let n := (l+512+extra s t+r).toNat
     let w := elbow s t l r
     let q := (if s then r+256 else -r-256,if s then -r-256 else r+256)
-    run 453 (2*n) (draw (w.idle 0 ++ packet (-l-256,-l-256) .eye bit)) =
+    run hostRule (2*n) (draw (w.idle 0 ++ packet (-l-256,-l-256) .eye bit)) =
       draw (w.idle n ++ packet q (outFrame s t) bit) := by
   have h := (elbow_ok s t l r hl hr).whole bit
   simpa [port,Jack.showAt,packet] using h

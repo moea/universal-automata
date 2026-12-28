@@ -21,7 +21,7 @@ DIGEST = "9ccb93e7bd452aa1ceb53b490acb8c29633698625da544534e498d00c7a8a34a"
 LOCAL = """Strip54 TagDetector QueueDetector Halting Probe Orbit Program Result
 Transit RouteAudit Amplitudes ReadPhase Physical Complete Periodic Cone Window PairTile Pairs
 CatalogueSize Observation Reduction CookTransfer
-QueueTransfer Staggered StaggeredPairs StaggeredCodes Climb54 TowerTransfer
+QueueTransfer Staggered StaggeredPairs StaggeredCodes Direct54 Climb54 TowerTransfer
 Direct110 Shield ShieldTransfer""".split()
 FILES = re.compile(
     r"(?:(?:Rule54Lean/)?\w+\.lean|BulkData/\w+\.txt|lake-manifest\.json|"
@@ -138,7 +138,7 @@ def main():
     if args.jobs < 1:
         parser.error("--jobs must be positive")
     # The direct simulation checks also compare the distributed CSV and Lean data.
-    for script in ("check_codes.py", "staggered.py"):
+    for script in ("check_codes.py", "staggered.py", "aliases.py"):
         subprocess.run(["python3", "-B", str(HERE / script)], check=True)
     # Verify the strip embedding in the paper's own environment as well.
     paper = dict(os.environ, ELAN_TOOLCHAIN=(PROJECT / "lean-toolchain").read_text().strip())

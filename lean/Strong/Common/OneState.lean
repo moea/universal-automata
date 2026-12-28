@@ -48,4 +48,7 @@ def difference :=
     (i,j,p,cell search (initial true) p.1 p.2,cell search (initial false) p.1 p.2)
 
 #eval difference
+
+-- List lengths before any deduplication, in marked and blank order.
+#eval [true,false].map fun b => (packets (word search (initial b))).length
 end CA.Strong.Example

@@ -121,47 +121,97 @@ theorem predFull (c : Config (Quad Full)) (ok : ∀ x y a b, ready (c x y a b)) 
     simp only [Automaton.step,Street,quadRule,List.get,d] <;>
     simp [show x + -1 + 1 = x by omega,show y + -1 + 1 = y by omega,key _ (ok ..)]
 
+namespace Storage
+variable {n : Nat} (hn : 0 < n)
+  (f : Fin n → Fin n → Fin n → Fin n → Fin n → Fin n)
+
+def width (n : Nat) : Int := 13 * (half n : Int)
+def delay (n : Nat) := 21 * period n
+
+def code (z : Fin n) (i j : Int) : Cell :=
+  pack (quad13 (waveCode hn f z (i / 13) (j / 13)) (i % 13) (j % 13))
+
+theorem code_step (c : Config (Fin n)) :
+    iter small.step (delay n) (enc (width n) (code hn f) c) =
+      enc (width n) (code hn f) ((VN f).step c) := by
+  let W := (half n : Int)
+  have hw : (0 : Int) < 13 := by decide
+  have good (d : Config (Fin n)) :
+      lift (enc (width n) (code hn f) d) = enc 13 quad13 (enc W (waveCode hn f) d) := by
+    have h : enc (width n) (code hn f) d =
+        project (enc 13 quad13 (enc W (waveCode hn f) d)) := by
+      funext x y
+      simp only [width,W,enc,code,project,ediv_block _ _ _ hw,emod_block,emod_ediv_block _ _ _ hw]
+    obtain ⟨e,prev⟩ := predFull (enc W (waveCode hn f) d) (fun _ _ _ _ => ready_init hn f _ _ _)
+    rw [h,←prev,←quad13_step]
+    exact image _
+  have e : lift (iter small.step (delay n) (enc (width n) (code hn f) c)) =
+      lift (enc (width n) (code hn f) ((VN f).step c)) := by
+    rw [lift_iter,good,good,delay,iter_scaled quad13_step,(waveRealizes hn f).2.2.2]
+  funext x y
+  simpa only [lift,leftInverse] using congrArg pack (congrFun (congrFun e x) y)
+
+/-- The north exit of the storage operation for z, measured in quads of tiles.
+Its tile has local index (true, false) in its quad. -/
+def i (z : Fin n) : Int := 13 * (2 * (n : Int) - 1 - z.val) + 9
+def j (z : Fin n) : Int := 13 * ((half n : Int) / 2 + 1 + z.val)
+
+theorem inside (z : Fin n) :
+    0 ≤ i z ∧ i z < width n ∧ 0 ≤ j z ∧ j z < width n := by
+  unfold i j width half
+  omega
+
+/-- North exits for this orientation are gates, with the stored signal equal
+to the vertical bit of the operation. -/
+theorem north_exit : ∀ (q : Tile Full),
+    (pat13 true false q 6 0).kind = .gate ∧ (pat13 true false q 6 0).h = q.v := by
+  rintro ⟨k,h,v⟩
+  cases k <;> cases h <;> cases v <;> decide +kernel
+
+/-- Each operation begins with either both bits on or both off.
+The north gate reads the one-hot bit. -/
+theorem north_bit (z a : Fin n) :
+    code hn f a (i z) (j z) true false = (.gate,decide (z = a)) := by
+  have ri : i z % 13 = 9 := by unfold i; omega
+  have rj : j z % 13 = 0 := by unfold j; omega
+  have e (q : Quad Full) :
+      pack (quad13 q 9 0) true false = (.gate, (q true false).v) :=
+    Prod.ext (north_exit (q true false)).1 (north_exit (q true false)).2
+  have r := ready_init hn f a (2*(i z/13)+1) (2*(j z/13)+0)
+  have hv : (waveCode hn f a (i z/13) (j z/13) true false).v =
+      (waveCode hn f a (i z/13) (j z/13) true false).h := by
+    rcases r with ⟨h,v⟩ | ⟨_,h,v⟩ <;> exact v.trans h.symm
+  unfold code
+  rw [ri,rj,e,hv]
+  apply congrArg (Prod.mk Planar.gate)
+  simp only [waveCode,patT,Bool.false_eq_true,ite_true,ite_false]
+  apply decide_eq_decide.mpr
+  have r := rowOf_at hn f z z z z z (2 * (j z / 13) + 0)
+  unfold i j half at *
+  revert r
+  generalize rowOf hn _ = w
+  intro r
+  cases w with
+  | st k =>
+    simp only [StRow.At, envOf, Env.h] at r
+    simp only [startH, Fin.ext_iff]
+    omega
+  | _ => exfalso; simp only [StRow.At,envOf,Env.h,Env.B] at r; omega
+
+theorem decoded {a b : Fin n} (h : (code hn f a (i a) (j a) true false).2 =
+    (code hn f b (i a) (j a) true false).2) : a = b := by
+  simpa only [north_bit,decide_eq_decide,iff_true,true_iff,eq_self] using h
+
+end Storage
+
 /-- The restriction retains the original side and delay at every positive size. -/
 theorem compact_vn_exact {n : Nat} (hn : 0 < n)
     (f : Fin n → Fin n → Fin n → Fin n → Fin n → Fin n) :
     Runs small.step (VN f).step (13 * (half n : Nat)) (21 * period n) := by
-  obtain ⟨φ,hw,hg,inj,run⟩ := blocks13_exact
-  obtain ⟨hW,hG,inj',run'⟩ := waveRealizes hn f
-  let W := (half n : Int)
-  let code := fun (z : Fin n) i j =>
-    pack (φ (waveCode hn f z (i / 13) (j / 13)) (i % 13) (j % 13))
-  have good (c : Config (Fin n)) :
-      lift (enc (13 * W) code c) = enc 13 φ (enc W (waveCode hn f) c) := by
-    have h : enc (13 * W) code c = project (enc 13 φ (enc W (waveCode hn f) c)) := by
-      funext x y
-      simp only [enc,code,project,ediv_block _ _ _ hw,emod_block,emod_ediv_block _ _ _ hw]
-    obtain ⟨d,prev⟩ := predFull (enc W (waveCode hn f) c) (fun _ _ _ _ => ready_init hn f _ _ _)
-    rw [h,←prev,←run]
-    exact image _
-  refine ⟨code,Int.mul_pos hw hW,Nat.mul_pos hg hG,?_,?_⟩
-  · intro s t he
-    have eq : enc (13*W) code (fun _ _ => s) = enc (13*W) code (fun _ _ => t) := by
-      funext x y
-      have hpos := Int.mul_pos hw hW
-      exact he _ _ (Int.emod_nonneg _ (Int.ne_of_gt hpos)) (Int.emod_lt_of_pos _ hpos)
-        (Int.emod_nonneg _ (Int.ne_of_gt hpos)) (Int.emod_lt_of_pos _ hpos)
-    have e := congrArg lift eq
-    rw [good,good] at e
-    apply inj'
-    intro i j hi hi' hj hj'
-    apply inj
-    intro a b ha ha' hb hb'
-    have k := congrFun (congrFun e (a+13*i)) (b+13*j)
-    simpa only [enc,W,Int.add_mul_ediv_left _ _ (Int.ne_of_gt hw),
-      Int.add_mul_emod_self_left,Int.emod_eq_of_lt ha ha',Int.emod_eq_of_lt hb hb',
-      Int.ediv_eq_zero_of_lt ha ha',Int.ediv_eq_zero_of_lt hb hb',Int.zero_add,
-      Int.emod_eq_of_lt hi hi',Int.emod_eq_of_lt hj hj'] using k
-  · intro c
-    have e : lift (iter small.step (21*period n) (enc (13*W) code c)) =
-        lift (enc (13*W) code ((VN f).step c)) := by
-      rw [lift_iter,good,good,iter_scaled run,run']
-    funext x y
-    simpa only [lift,leftInverse] using congrArg pack (congrFun (congrFun e x) y)
+  refine ⟨Storage.code hn f, by unfold half; omega, by unfold period; omega, ?_, Storage.code_step hn f⟩
+  intro a b h
+  obtain ⟨hx,hx',hy,hy'⟩ := Storage.inside a
+  exact Storage.decoded hn f (congrArg (fun s : Cell => (s true false).2) (h _ _ hx hx' hy hy'))
 
 theorem compact_binary_exact (f : Fin 2 → Fin 2 → Fin 2 → Fin 2 → Fin 2 → Fin 2) :
     Runs small.step (VN f).step 1274 8232 :=

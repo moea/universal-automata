@@ -7,6 +7,8 @@ import Universal.Catalogue
 import Universal.D.R3784
 import Universal.D.R3808
 import Universal.Blink
+import Lean.Elab.Command
+import Lean.Util.CollectAxioms
 namespace CA
 
 /-- the numbers of the exchanged rules, as in the table of Section 9 -/
@@ -80,7 +82,13 @@ theorem theorem_D : ∀ n, n ∈ rulesD → RunsRule110 (Rule.ofNat n) ∧ RunsR
   obtain ⟨_, h, h'⟩ := table_D e he
   exact ⟨h.any, h'.any⟩
 
-#print axioms tableD_delay
-#print axioms theorem_D
-#print axioms table_D
 end CA
+
+open Lean in
+run_cmd do
+  for name in [``CA.tableD_delay, ``CA.theorem_D, ``CA.table_D, ``CA.tableD_rules, ``CA.exchange_numbers_D] do
+    let axioms ← collectAxioms name
+    for ax in axioms do
+      unless #[``propext, ``Classical.choice, ``Quot.sound].contains ax do
+        throwError "Unexpected axiom {ax} in {name}"
+    IO.println s!"{name} depends on {axioms}"

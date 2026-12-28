@@ -1,3 +1,4 @@
+import Host
 import HSafe
 /-! A geometric support formula for each instant of a physical path.
 The fixed part consists of radius-48 diamonds around device centers.
@@ -76,45 +77,45 @@ theorem staged_enclosed (a : Stage) (w : List Stage)
     exact d.imp_of_mem (fun {x y} hx hy g => stage_ind _ _ (h x hx) (h y hy) g)
 
 theorem quiet_run {a : Link} (h : Works a) (n : Nat) :
-    run 461 (2*n) (a.quiet 0) = a.quiet n := by
+    run hostRule (2*n) (a.quiet 0) = a.quiet n := by
   induction n with
   | zero => rfl
   | succ n ih =>
-    rw [Nat.mul_succ,show run 461 (2*n+2) (a.quiet 0) =
-      run 461 2 (run 461 (2*n) (a.quiet 0)) from iter_add _ _ _ _,ih,h.resting]
+    rw [Nat.mul_succ,show run hostRule (2*n+2) (a.quiet 0) =
+      run hostRule 2 (run hostRule (2*n) (a.quiet 0)) from iter_add _ _ _ _,ih,h.resting]
     simp
 
 def Link.initial (a : Link) (b : Bool) := draw (a.idle 0 ++ onBit b a.source)
 
 theorem Enclosed.even {a : Link} (z : Enclosed a) (h : Works a) (b : Bool)
     (k : Nat) (hk : k ≤ a.duration) (p : Point)
-    (hp : run 461 (2*k) (a.initial b) p.1 p.2 = true) : a.region k p := by
+    (hp : run hostRule (2*k) (a.initial b) p.1 p.2 = true) : a.region k p := by
   cases b
   · simp only [Link.initial,onBit,Bool.false_eq_true,ite_false,List.append_nil] at hp
-    change run 461 (2*k) (a.quiet 0) _ _ = true at hp
+    change run hostRule (2*k) (a.quiet 0) _ _ = true at hp
     rw [quiet_run h] at hp
     exact .inl (z.quiet _ ⟨_,hp⟩)
   · exact z.active k hk p hp
 
 theorem Enclosed.all_ticks {a : Link} (z : Enclosed a) (h : Works a) (b : Bool)
     (k : Nat) (hk : k ≤ 2*a.duration) (p : Point)
-    (hp : run 461 k (a.initial b) p.1 p.2 ≠ decide (k%2=1)) :
+    (hp : run hostRule k (a.initial b) p.1 p.2 ≠ decide (k%2=1)) :
     ∃ q, Close (k%2:Nat) p q ∧ a.region (k/2:Nat) q := by
   by_cases par : k%2=0
   · refine ⟨p,by unfold Close; omega,z.even h b _ (by omega) p ?_⟩
     rw [show 2*(k/2)=k by omega]
     simpa [par] using hp
   · have K : k = 2*(k/2)+1 := by omega
-    let f := run 461 (2*(k/2)) (a.initial b)
+    let f := run hostRule (2*(k/2)) (a.initial b)
     by_cases hit : ∃ q : Point, Close 1 p q ∧ f q.1 q.2 = true
     · obtain ⟨q,near,g⟩ := hit
       exact ⟨q,by rwa [show ((k%2:Nat):Int)=1 by omega],z.even h b _ (by omega) q g⟩
     · exfalso
       apply hp
       rw [decide_eq_true (by omega),K]
-      rw [show run 461 (2*(k/2)+1) (a.initial b) = run 461 1 f from iter_add _ _ _ _]
-      change (Rule.ofNat 461).ca.step f p.1 p.2 = true
-      rw [light1 461 f empty _ _ (by
+      rw [show run hostRule (2*(k/2)+1) (a.initial b) = run hostRule 1 f from iter_add _ _ _ _]
+      change (Rule.ofNat hostRule).ca.step f p.1 p.2 = true
+      rw [light1 hostRule f empty _ _ (by
         intro i j ij
         cases e : f i j
         · rfl

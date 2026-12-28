@@ -28,6 +28,8 @@ run_cmd do
     ``Detector.rule54_fixed_grid, ``Detector.full_geometry, ``Detector.nine_fixed_grid,
     ``Detector.nine_weak, ``Detector.exchanged, ``Detector.Periodic.additional,
     ``Detector.Pairs.additional, ``Detector.Pairs.total, ``Detector.Pairs.numbered,
+    ``CA.Weak.queue_agrees, ``Detector.Counts.fixed_counts,
+    ``Detector.Counts.confined, ``CA.Weak.Staggered.full_read, ``CA.Weak.Staggered.count,
     ``Detector.Counts.catalogue, ``Detector.Counts.extended, ``Detector.Counts.comparison, ``Detector.Counts.box,
     ``CA.Strip54.geometry_counts, ``CA.Strip54.strip_conditions, ``CA.Strip54.timing_conditions,
     ``CA.Strip54.Cone.four_ticks, ``CA.even_931, ``CA.Weak.strip, ``CA.Weak.strip931, ``CA.Weak.strip3156_universal,

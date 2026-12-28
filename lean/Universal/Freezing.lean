@@ -1,5 +1,5 @@
 /-
-Proposition 2 of the paper: a rule without births is not intrinsically universal, and neither is its exchange.
+Proposition 3 of the paper: a rule without births is not intrinsically universal, and neither is its exchange.
 Each cell changes at most once, so the rule cannot simulate the automaton whose cells switch between two states at every step.
 This holds for Definition 1 and also for the wider notion with rectangular blocks and a shift.
 -/
@@ -93,7 +93,7 @@ theorem no_births_no_switching {r : Rule} (h : ∀ k, r.born k = false) : ¬ Sim
       Int.add_mul_emod_self_left, ix, iy, mx, my, Int.mul_eq_zero, hW', hH', hz] using t
   exact Bool.eq_iff_iff.2 ⟨mono 0, mono 1⟩
 
-/-- **Proposition 2.** The four rules without births, and their exchanges, do not simulate the switching automaton, even with rectangular blocks and a shift. -/
+/-- **Proposition 3.** The four rules without births, and their exchanges, do not simulate the switching automaton, even with rectangular blocks and a shift. -/
 theorem proposition_2 : ∀ n ∈ [3200, 3264, 3712, 3776],
     ¬ SimulatesShifted (Rule.ofNat n).ca switching ∧ ¬ SimulatesShifted (Rule.ofNat n).exch.ca switching := by
   intro n hn

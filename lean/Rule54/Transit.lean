@@ -66,7 +66,7 @@ inductive Travel (X : Nat → BRow) (s : Sites) (i j : Int) (w : Word) (t n : Na
       (along : ∀ d ≤ n, ∃ a, X (t+d) = fly (Grid.row s) a w)
   | west (h : j < i) (a : Int)
       (lo : origin i - 200000 ≤ a) (hi : a ≤ origin i + 200000)
-      (dest : origin j ≤ a - n ∧ a - n ≤ origin j + 200000)
+      (dest : origin j ≤ a - n ∧ a - n ≤ origin j + 40005)
       (along : ∀ d ≤ n, X (t+d) = fly (Grid.row s) (a-d) w)
   | idle (ne : w ≠ B 1250) (along : ∀ d ≤ n, X (t+d) = Grid.row s)
 
@@ -108,6 +108,8 @@ theorem coast_all {X : Nat → BRow} (hist : History X) {t : Nat} {s : Sites} (g
       change ((pad v r.before).length:Int) ≤ (v:Int)+r.enterAt-1 at input
       rw [←arrive] at input
       change ParkedPart.stored o p.parked=[] ∨ (o:Int)+p.exitAt+(p.exitWave.length:Int)+1<0 at output
+      -- The entering word ends within 40000 digits, with displacement at most five.
+      have tight := rr.2.2.1
       refine Travel.west order a (by omega) (by omega) (by dsimp [b] at *; omega) ?_
       intro d hd
       have bg : ∀ x, a-(d:Int)-1 ≤ x → x ≤ a+(p.exitWave.length:Int)+1 → Grid.row s x=13 := by

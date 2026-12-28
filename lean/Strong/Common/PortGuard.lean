@@ -1,3 +1,4 @@
+import Host
 import PortMove
 import GateGuard
 
@@ -74,7 +75,7 @@ theorem unoccupied (i : Index) (a : Anchor) (bits : Nat → Bool) (c : Code)
     exact decide_eq_false (by omega)
 
 def Protects (v : Trip) :=
-  ∀ d : Traffic, ∀ i : Index, Fabric.Apart (moved (translate 1) d i 453 (by decide)) v.part
+  ∀ d : Traffic, ∀ i : Index, Fabric.Apart (moved (translate 1) d i hostRule (by decide)) v.part
 
 theorem valid (a : Anchor) (bits : Nat → Bool) (c : Code) (h : c.ok=true)
     (ok : inspect a c = true) : Protects (make a bits c h) := by

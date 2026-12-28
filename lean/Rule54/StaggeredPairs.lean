@@ -159,8 +159,8 @@ theorem universal (h : good s n) : Universal (Rule.ofNat n) := by
   rw [layout,probe_hit]
   refine (rule54_fixed_grid z.machine (z.state,z.tape)).trans ?_
   have at0 (u : Int → Bool) (t : Nat) (j : Int) := sample h u t (4*j+3) (by omega)
-  have at1 (u : Int → Bool) (t : Nat) (j : Int) := sample h u t (4*j+3+799998) (by omega)
-  have at2 (u : Int → Bool) (t : Nat) (j : Int) := sample h u t (4*j+3+839982) (by omega)
+  have at1 (u : Int → Bool) (t : Nat) (j : Int) := sample h u t (4*j+3+644346) (by omega)
+  have at2 (u : Int → Bool) (t : Nat) (j : Int) := sample h u t (4*j+3+684330) (by omega)
   have eq (a b : Bool) : (a ^^ b) = a ↔ b = false := by
     cases a <;> cases b <;> decide
   simp only [point,three,at0,at1,at2,eq,

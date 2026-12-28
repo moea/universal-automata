@@ -45,75 +45,6 @@ theorem many (q : Bool) (c : Config Cell) (g : Nat) :
   | zero => rfl
   | succ g ih => rw [iter,tick_view,ih,Nat.mul_succ,Nat.add_comm,iter_add]; rfl
 
-/-- An extra control state makes the projected normal symbols all
-distinguishable if even one pair is distinguishable. -/
-def extend {n : Nat} (f : Fin n → Fin n → Fin n → Fin n → Fin n → Fin n)
-    (o w e u d : Fin (n+1)) : Fin (n+1) :=
-  if ho : o.val < n then
-    if hw : w.val < n then
-      if he : e.val < n then
-        if hu : u.val < n then
-          if hd : d.val < n then
-            (f ⟨_,ho⟩ ⟨_,hw⟩ ⟨_,he⟩ ⟨_,hu⟩ ⟨_,hd⟩).castSucc
-          else o
-        else o
-      else if o = w then u else d
-    else o
-  else o
-
-def normal {n : Nat} (c : Config (Fin n)) : Config (Fin (n+1)) :=
-  fun x y => (c x y).castSucc
-
-theorem extend_normal {n : Nat} (f : Fin n → Fin n → Fin n → Fin n → Fin n → Fin n)
-    (c : Config (Fin n)) :
-    (VN (extend f)).step (normal c) = normal ((VN f).step c) := by
-  funext x y
-  simp [normal,VN_step,extend]
-
-variable {n : Nat} {f : Fin n → Fin n → Fin n → Fin n → Fin n → Fin n}
-         {W : Int}
-
-/-- If a projection confounds two normal states, its context closure
-confounds every pair. The east neighbour switches to a comparison. -/
-theorem collision {S R : Type} {F : Config R → Config S}
-    {ψ : Fin (n+1) → Int → Int → R}
-    {φ : Fin (n+1) → Int → Int → S}
-    (run : ∀ c, F (enc W ψ c) = enc W φ ((VN (extend f)).step c))
-    (bad : ¬BlockInjective W (fun z : Fin n => ψ z.castSucc))
-    (u d : Fin n) (i j : Int) (hi : 0 ≤ i) (hi' : i < W)
-    (hj : 0 ≤ j) (hj' : j < W) :
-    φ u.castSucc i j = φ d.castSucc i j := by
-  unfold BlockInjective at bad
-  obtain ⟨a,h⟩ := Classical.not_forall.mp bad
-  obtain ⟨b,t⟩ := Classical.not_forall.mp h
-  obtain ⟨e,ne⟩ := Classical.not_imp.mp t
-  have hw : 0 < W := by omega
-  let c := fun (z : Fin n) (x y : Int) =>
-    if x = 1 then Fin.last n else if x = -1 then a.castSucc else
-    if y = -1 then u.castSucc else if y = 1 then d.castSucc else z.castSucc
-  have ce : enc W ψ (c a) = enc W ψ (c b) := by
-    funext x y
-    simp only [enc,c]
-    split
-    · rfl
-    split
-    · rfl
-    split
-    · rfl
-    split
-    · rfl
-    exact e _ _ (Int.emod_nonneg _ (Int.ne_of_gt hw)) (Int.emod_lt_of_pos _ hw)
-      (Int.emod_nonneg _ (Int.ne_of_gt hw)) (Int.emod_lt_of_pos _ hw)
-  have ee := congrArg F ce
-  rw [run,run] at ee
-  have h := congrFun (congrFun ee i) j
-  have ne2 : b.castSucc ≠ a.castSucc := fun h => ne (Fin.ext (congrArg (fun x : Fin (n+1) => x.val) h.symm))
-  simpa [enc, Int.ediv_eq_zero_of_lt hi hi', Int.ediv_eq_zero_of_lt hj hj',
-    Int.emod_eq_of_lt hi hi', Int.emod_eq_of_lt hj hj', VN_step, c, extend, ne2] using h
-
-def pic (q : Bool) (φ : Fin (n+1) → Int → Int → Cell) (z : Fin n) (x y : Int) :=
-  cut q (φ z.castSucc x y)
-
 def localV (o w e u d : Cell) : Cell :=
   pack (quadRule Planar.out (expand o) (expand u) (expand e) (expand d) (expand w))
 
@@ -121,91 +52,6 @@ theorem localV_step (c : Config Cell) : (VN localV).step c = small.step c := by
   funext x y
   rw [VN_step]
   simp only [localV,small,Automaton.step,U,Street,List.get,Int.add_zero,Int.sub_eq_add_neg]
-
-/-- The off-diagonal part of the first update stays inside each quad. -/
-def after (s : Cell) := cut false (localV s s s s s)
-
-theorem after_view (c : Config Cell) :
-    (fun x y => after (c x y)) = view false (small.step c) := by
-  funext x y
-  apply Subtype.ext
-  funext i j
-  unfold view
-  rw [←localV_step,VN_step]
-  cases i <;> cases j <;> rfl
-
-theorem projected (hn : 0 < n)
-    (fn : Fin n → Fin n → Fin n → Fin n → Fin n → Fin n) :
-    Sim (tick false) (VN fn).step := by
-  obtain ⟨φ,hw,hg,inj,run⟩ := compact_vn_exact (Nat.succ_pos n) (extend fn)
-  let G := 21 * period (n+1)
-  let w := (13 : Int) * ↑(half (n+1))
-  have even : 2 * (G/2) = 21 * period (n+1) := by unfold G period; omega
-  have step (q : Bool) (c : Config (Fin (n+1))) :
-      iter (tick q) (G/2) (enc w (fun z x y => cut q (φ z x y)) c) =
-      enc w (fun z x y => cut q (φ z x y)) ((VN (extend fn)).step c) := by
-    change iter _ _ (view q (enc w φ c)) = _
-    rw [many,even,run]
-    rfl
-  have good : ∃ q, BlockInjective w (pic q φ) := by
-    apply Classical.byContradiction
-    intro none
-    simp only [not_exists] at none
-    have all (q : Bool) := collision (step q) (none q)
-    have n2 : 1 < n := by
-      apply Classical.byContradiction
-      intro z
-      apply none false
-      intro a b _
-      omega
-    let a : Fin n := ⟨0,hn⟩
-    let b : Fin n := ⟨1,n2⟩
-    have ab : a.castSucc = b.castSucc := by
-      apply inj
-      intro i j hi hi' hj hj'
-      funext u v
-      have e := all (u == v) a b i j hi hi' hj hj'
-      simpa [cut,mask] using congrFun (congrFun (congrArg Subtype.val e) u) v
-    exact (show a.castSucc ≠ b.castSucc by simp [a,b]) ab
-  obtain ⟨q,hq⟩ := good
-  have pos : 0 < G/2 := by change 0 < 21 * period (n+1) at hg; omega
-  cases q
-  · refine ⟨w,G/2,pic false φ,hw,pos,hq,?_⟩
-    intro c
-    have st := step false (normal c)
-    rw [extend_normal] at st
-    exact st
-  · let ψ := fun z i j => after (φ z i j)
-    have prev (c : Config (Fin (n+1))) :
-        enc w ψ c = view false (small.step (enc w φ c)) := after_view _
-    let F := fun d => view true (iter small.step (G-1) (forget false d))
-    have bridge (c : Config (Fin (n+1))) :
-        F (enc w ψ c) = enc w (fun z i j => cut true (φ z i j)) ((VN (extend fn)).step c) := by
-      rw [prev]
-      have h := alternate false (small.step (enc w φ c))
-      have pos2 : G-1 = (2*(G/2-1))+1 := by omega
-      unfold F
-      rw [pos2,iter,h,←many]
-      have mid : view true (forget (!false) (view (!false) (small.step (small.step (enc w φ c))))) =
-          view true (small.step (small.step (enc w φ c))) := by
-        funext x y
-        exact Subtype.ext (cut true _).property
-      rw [mid,many,show 2*(G/2-1) = G-2 by omega]
-      change view true (iter small.step (G-2) (iter small.step 2 (enc w φ c))) = _
-      rw [←iter_add,show 2+(G-2) = 21 * period (n+1) by omega,run]
-      rfl
-    refine ⟨w,G/2,fun z : Fin n => ψ z.castSucc,hw,pos,?_,?_⟩
-    · apply Classical.byContradiction
-      intro bad
-      apply bad
-      intro a b _
-      exact hq _ _ (collision bridge bad a b)
-    · intro c
-      change iter _ _ (enc w ψ (normal c)) = enc w ψ (normal ((VN fn).step c))
-      rw [prev,prev,many,even,←extend_normal,←run]
-      change view false (iter small.step _ (iter small.step 1 _)) =
-        view false (iter small.step 1 (iter small.step _ _))
-      rw [←iter_add,←iter_add,Nat.add_comm]
 
 /-- Check five rows of the truth table per oriented tile. -/
 def Checks40 (T : TileSet) (r : Rule) : Prop :=
@@ -286,20 +132,6 @@ theorem twice (hw : 0 < T.W) (hg : 0 < T.G) (runs : Checks40 T r)
     rw [iter_add, once hw runs, h, once hw runs, alternate, Bool.not_not]
     rfl
 
-theorem universal40 (hw : 0 < T.W) (hg : 0 < T.G) (runs : Checks40 T r)
-    (inj : BlockInjective (2*T.W) (fun s => T.quadPicture (expand s))) :
-    IntrinsicallyUniversal r.ca := by
-  apply universal_of_vn
-  intro m hm fn
-  exact Sim.trans ⟨_,_,twice hw hg runs inj false⟩ (projected hm fn)
-
-theorem four_pictures (hw : 0 < T.W) (hg : 0 < T.G) (runs : Checks40 T r)
-    (pictures : T.Distinguishes (fun i j (p : Planar × Bool) => shown i j p.1 p.2)) :
-    IntrinsicallyUniversal r.ca :=
-  universal40 hw hg runs (T.quadInjective hw pictures)
-
-#print axioms four_pictures
-
 /-- In any quad, its off-diagonal outputs use only the quad itself.
 A second update needs only those outputs from the four neighbouring quads. -/
 def layerRule (q : Bool) (o w e u d : Layer q) : Layer q :=
@@ -314,6 +146,146 @@ theorem layer_step (q : Bool) : (VN (layerRule q)).step = tick q := by
   apply congrArg (cut q)
   funext i j
   cases i <;> cases j <;> rfl
+
+end CA.SmallStreet.Checker
+
+namespace CA.SmallStreet.Storage
+open Checker
+variable {n : Nat} (hn : 0 < n)
+  (f : Fin n → Fin n → Fin n → Fin n → Fin n → Fin n)
+
+def oddCode (a : Fin n) (x y : Int) := cut false (code hn f a x y)
+
+theorem odd_step (c : Config (Fin n)) :
+    iter (tick false) (delay n / 2) (enc (width n) (oddCode hn f) c) =
+      enc (width n) (oddCode hn f) ((VN f).step c) := by
+  change iter (tick false) _ (view false (enc (width n) (code hn f) c)) = _
+  rw [Checker.many, show 2 * (delay n / 2) = delay n by unfold delay period; omega, code_step]
+  rfl
+
+section
+include hn
+/-- Retain only odd sites, sampling every second update. -/
+theorem checker_exact :
+    Runs (VN (layerRule false)).step (VN f).step (width n) (delay n / 2) := by
+  rw [layer_step]
+  refine ⟨fun z x y => cut false (code hn f z x y), by unfold width half; omega,
+    by unfold delay period; omega, ?_, ?_⟩
+  · intro a b h
+    obtain ⟨h1,h2,h3,h4⟩ := inside a
+    exact decoded hn f (congrArg (fun t : Layer false => (t.val true false).2)
+      (h _ _ h1 h2 h3 h4))
+  · exact odd_step hn f
+
+end
+
+/- The 40-run test can require just two different pictures, for a gate at
+one orientation. The same north exit provides a direct decoder. -/
+
+def paint (T : TileSet) (s : Layer false) := T.quadPicture (expand s.val)
+
+variable {T : TileSet} {r : Rule}
+
+theorem paint_step (hw : 0 < T.W) (runs : Checks40 T r) (c : Config (Layer false)) :
+    iter r.ca.step (T.G + T.G) (enc (2*T.W) (paint T) c) =
+    enc (2*T.W) (paint T) (tick false c) := by
+  change iter _ _ (plot T (forget false c)) = plot T (forget false (tick false c))
+  have h := alternate false (forget false c)
+  rw [forget_view] at h
+  rw [iter_add, once hw runs, h, once hw runs, alternate]
+  rfl
+
+def gatePixel (T : TileSet) (b : Bool) (x y : Int) :=
+  T.box.cell (T.pic true false ⟨.gate,b,b⟩) x y
+
+def seesGate (T : TileSet) : Prop :=
+  ∃ x y : Int, 0 ≤ x ∧ x < T.W ∧ 0 ≤ y ∧ y < T.W ∧
+    gatePixel T false x y ≠ gatePixel T true x y
+
+theorem observe (z a : Fin n) (x y : Int)
+    (hx : 0 ≤ x) (hx' : x < T.W) (hy : 0 ≤ y) (hy' : y < T.W) :
+    paint T (oddCode hn f a (i z) (j z)) (T.W+x) y =
+    gatePixel T (decide (z = a)) x y := by
+  have x0 := Int.ediv_eq_zero_of_lt hx hx'
+  have y0 := Int.ediv_eq_zero_of_lt hy hy'
+  have x1 : ((T.W:Int)+x) / T.W = 1 := by
+    rw [Int.add_ediv_of_dvd_left (Int.dvd_refl _), Int.ediv_self (by omega), x0, Int.add_zero]
+  have active : (oddCode hn f a (i z) (j z)).val true false = (.gate,decide (z = a)) :=
+    north_bit hn f z a
+  simp only [paint,TileSet.quadPicture,x1,y0,Int.add_emod_left,
+    Int.emod_eq_of_lt hx hx',Int.emod_eq_of_lt hy hy',show odd' 1 = true by rfl,
+    show odd' 0 = false by rfl,expand,active]
+  rfl
+
+
+private theorem locate {a b u v : Int} (ha : 0 < a) (hu : 0 ≤ u) (hu' : u < b)
+    (hv : 0 ≤ v) (hv' : v < a) :
+    0 ≤ v + a*u ∧ v + a*u < a*b ∧ (v + a*u) / a = u ∧ (v + a*u) % a = v := by
+  have lo := Int.mul_nonneg (Int.le_of_lt ha) hu
+  have hi : a * (u+1) ≤ a * b := Int.mul_le_mul_of_nonneg_left hu' (Int.le_of_lt ha)
+  rw [Int.mul_add,Int.mul_one] at hi
+  refine ⟨by omega,by omega,?_,?_⟩
+  · rw [Int.add_mul_ediv_left _ _ (Int.ne_of_gt ha), Int.ediv_eq_zero_of_lt hv hv',Int.zero_add]
+  · rw [Int.add_mul_emod_self_left,Int.emod_eq_of_lt hv hv']
+
+include hn in
+theorem physical (hw : 0 < T.W) (hg : 0 < T.G) (runs : Checks40 T r) (visible : seesGate T) :
+    Runs r.ca.step (VN f).step (2*T.W * width n) ((T.G+T.G) * (delay n / 2)) := by
+  let φ := fun a x y =>
+    paint T (oddCode hn f a (x/(2*T.W)) (y/(2*T.W))) (x%(2*T.W)) (y%(2*T.W))
+  have pos : (0 : Int) < 2*T.W := by omega
+  have both (c : Config (Fin n)) :
+      enc (2*T.W * width n) φ c = enc (2*T.W) (paint T) (enc (width n) (oddCode hn f) c) := by
+    funext x y
+    simp only [enc,φ,ediv_block _ _ _ pos,emod_block,emod_ediv_block _ _ _ pos]
+  refine ⟨φ, Int.mul_pos pos (by unfold width half; omega),
+    Nat.mul_pos (by omega) (by unfold delay period; omega),?_,?_⟩
+  · intro a b h
+    obtain ⟨x,y,hx,hx',hy,hy',diff⟩ := visible
+    obtain ⟨lo,hi,lo',hi'⟩ := inside a
+    obtain ⟨x1,x2,x3,x4⟩ := locate (b := width n) (u := i a) (v := T.W + x)
+      pos lo hi (by omega) (by omega)
+    obtain ⟨y1,y2,y3,y4⟩ := locate (b := width n) (u := j a) (v := y)
+      pos lo' hi' (by omega) (by omega)
+    have e := h _ _ x1 x2 y1 y2
+    by_cases eq : a = b
+    · exact eq
+    · simp only [φ,x3,y3,x4,y4,observe hn f _ _ _ _ hx hx' hy hy',eq,decide_false,
+        eq_self,decide_true] at e
+      exact False.elim (diff e.symm)
+  · intro c
+    rw [both,both,iter_scaled (paint_step hw runs),odd_step]
+
+/-- Forty local runs plus a single distinct pair suffice for intrinsic universality. -/
+theorem two_pictures (hw : 0 < T.W) (hg : 0 < T.G)
+    (runs : Checks40 T r) (visible : seesGate T) : IntrinsicallyUniversal r.ca :=
+  universal_of_vn fun h g => (physical h g hw hg runs visible).sim
+
+#print axioms two_pictures
+end CA.SmallStreet.Storage
+
+namespace CA.SmallStreet.Checker
+variable {T : TileSet} {r : Rule}
+
+theorem projected {n : Nat} (hn : 0 < n)
+    (fn : Fin n → Fin n → Fin n → Fin n → Fin n → Fin n) :
+    Sim (tick false) (VN fn).step := by
+  rw [← layer_step]
+  exact (Storage.checker_exact hn fn).sim
+
+theorem universal40 (hw : 0 < T.W) (hg : 0 < T.G) (runs : Checks40 T r)
+    (inj : BlockInjective (2*T.W) (fun s => T.quadPicture (expand s))) :
+    IntrinsicallyUniversal r.ca := by
+  apply universal_of_vn
+  intro m hm fn
+  exact Sim.trans ⟨_,_,twice hw hg runs inj false⟩ (projected hm fn)
+
+theorem four_pictures (hw : 0 < T.W) (hg : 0 < T.G) (runs : Checks40 T r)
+    (pictures : T.Distinguishes (fun i j (p : Planar × Bool) => shown i j p.1 p.2)) :
+    IntrinsicallyUniversal r.ca :=
+  universal40 hw hg runs (T.quadInjective hw pictures)
+
+#print axioms four_pictures
 
 /-- A specific intrinsically universal 64-state von Neumann rule. -/
 theorem one_layer : IntrinsicallyUniversal (VN (layerRule false)) := by

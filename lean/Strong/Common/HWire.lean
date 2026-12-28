@@ -1,6 +1,7 @@
+import Host
 import GateAssembly
 import HTrain
-/-! Sequential composition of physical wires in Rule 453.
+/-! Sequential composition of physical wires in the selected host.
 All times in this module count pairs of ticks. The signed quiet phase allows
 any initial alignment, including a passage starting in the middle of a chain. -/
 namespace CA.Wire
@@ -16,10 +17,10 @@ structure Link where
 
 def Link.quiet (a : Link) (t : Int) := draw (a.idle t)
 def Link.active (a : Link) (k : Nat) :=
-  run 453 (2*k) (draw (a.idle 0 ++ a.source))
+  run hostRule (2*k) (draw (a.idle 0 ++ a.source))
 
 structure Works (a : Link) : Prop where
-  resting : ∀ t, run 453 2 (a.quiet t) = a.quiet (t+1)
+  resting : ∀ t, run hostRule 2 (a.quiet t) = a.quiet (t+1)
   period : ∀ t, a.idle (t+2) = a.idle t
   transfer : a.active a.duration = draw (a.idle a.duration ++ a.target)
 
@@ -53,11 +54,11 @@ theorem chain_quiet (a b : Link) (t : Int) :
   union_draw _ _
 
 theorem twice (s t : Scene) (h : SeparateAt 4 s t) :
-    run 453 2 (join s t) = join (run 453 2 s) (run 453 2 t) :=
-  two 2 _ (light2 453) (diagonal_blank _ (by decide)) _ _ h
+    run hostRule 2 (join s t) = join (run hostRule 2 s) (run hostRule 2 t) :=
+  two 2 _ (light2 hostRule) (diagonal_blank _ (by decide)) _ _ h
 
 theorem active_step (a : Link) (k : Nat) :
-    a.active (k+1) = run 453 2 (a.active k) := by
+    a.active (k+1) = run hostRule 2 (a.active k) := by
   unfold Link.active
   rw [Nat.mul_succ]; exact iter_add _ _ _ _
 

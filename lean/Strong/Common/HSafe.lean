@@ -1,3 +1,4 @@
+import Host
 import HMount
 /-! Geometric criteria for serial hardware assembly. All projections are
 doubled diagonal coordinates. A route need not have a bounded length. -/
@@ -116,18 +117,18 @@ theorem staged_source (a : Stage) (w : List Stage) :
   cases a <;> rfl
 
 theorem serial_run {a : Link} (h : Works a) (b : Bool) :
-    run 453 (2*a.duration) (draw (a.idle 0 ++ onBit b a.source)) =
+    run hostRule (2*a.duration) (draw (a.idle 0 ++ onBit b a.source)) =
       draw (a.idle a.duration ++ onBit b a.target) := by
   cases b with
   | true => exact h.transfer
   | false =>
     simp only [onBit,Bool.false_eq_true,ite_false,List.append_nil]
-    have ih (n : Nat) : run 453 (2*n) (a.quiet 0) = a.quiet n := by
+    have ih (n : Nat) : run hostRule (2*n) (a.quiet 0) = a.quiet n := by
       induction n with
       | zero => rfl
       | succ n ih =>
-        rw [Nat.mul_succ,show run 453 (2*n+2) (a.quiet 0) =
-          run 453 2 (run 453 (2*n) (a.quiet 0)) from iter_add _ _ _ _,ih,h.resting]
+        rw [Nat.mul_succ,show run hostRule (2*n+2) (a.quiet 0) =
+          run hostRule 2 (run hostRule (2*n) (a.quiet 0)) from iter_add _ _ _ _,ih,h.resting]
         simp
     exact ih _
 

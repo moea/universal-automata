@@ -1,3 +1,4 @@
+import Host
 import GateRow
 
 /-! A simultaneous circuit row is itself a physical component, exposing
@@ -5,10 +6,10 @@ only H connections to other components. -/
 namespace CA.Fabric
 open Gate Gate.Assembly
 
-def signals (w : List (Part 453)) (f : Part 453 → Signal) (t : Nat) :=
+def signals (w : List (Part hostRule)) (f : Part hostRule → Signal) (t : Nat) :=
   cover (w.map (fun p => f p t))
 
-theorem distribute (w : List (Part 453)) (f : Part 453 → Signal) (t : Nat) :
+theorem distribute (w : List (Part hostRule)) (f : Part hostRule → Signal) (t : Nat) :
     join (signals w Part.body t) (signals w f t) =
     cover (w.map (fun p => join (p.body t) (f p t))) := by
   funext x y
@@ -22,7 +23,7 @@ theorem distribute (w : List (Part 453)) (f : Part 453 → Signal) (t : Nat) :
     rw [join,Bool.or_eq_true] at e
     exact e.elim (fun b => .inl ⟨p,h,b⟩) (fun b => .inr ⟨p,h,b⟩)
 
-def together (w : List (Part 453)) (hw : w.Pairwise Apart) : Part 453 where
+def together (w : List (Part hostRule)) (hw : w.Pairwise Apart) : Part hostRule where
   body := signals w Part.body
   receive := signals w Part.receive
   emit := signals w Part.emit
@@ -34,17 +35,17 @@ def together (w : List (Part 453)) (hw : w.Pairwise Apart) : Part 453 where
     exact a.finite
   step := by
     intro t
-    rw [distribute,distribute,many 2 _ (light2 453) (diagonal_blank 453 (by decide))]
+    rw [distribute,distribute,many 2 _ (light2 hostRule) (diagonal_blank hostRule (by decide))]
     · rw [List.map_map]
       apply congrArg cover
       exact List.map_congr_left (fun p _ => p.step t)
     · rw [List.pairwise_map]
       exact hw.imp (fun h => h t)
 
-theorem together_front (w : List (Part 453)) (hw : w.Pairwise Apart) (t : Nat) :
+theorem together_front (w : List (Part hostRule)) (hw : w.Pairwise Apart) (t : Nat) :
     front (together w hw) t = layer w t := distribute _ _ _
 
-theorem every {α : Type} (l : List α) (f : α → Part 453)
+theorem every {α : Type} (l : List α) (f : α → Part hostRule)
     (complete : ∀ i, i ∈ l) (hw : (l.map f).Pairwise Apart) (t : Nat) (x y : Int) :
     front (together (l.map f) hw) t x y = true ↔ ∃ i, front (f i) t x y = true := by
   rw [together_front,layer,List.map_map,components]
@@ -73,11 +74,11 @@ def group (a : Run) := u.indices.map (part a)
 theorem no_contact (a : Run) : (u.group a).Pairwise Apart := by
   rw [group,List.pairwise_map]
   exact u.distinct.imp (fun h => apart a _ _ h)
-def bank (a : Run) : Part 453 := together (u.group a) (u.no_contact a)
+def bank (a : Run) : Part hostRule := together (u.group a) (u.no_contact a)
 def arrivals := u.indices.flatMap (fun i => (cell i).inputs)
 def departures := u.indices.flatMap (fun i => (cell i).outputs)
 
-theorem exterior (a : Run) (f : Part 453 → Signal) (cs : Index → List Contact)
+theorem exterior (a : Run) (f : Part hostRule → Signal) (cs : Index → List Contact)
     (t : Nat) (h : ∀ i, f (part a i) t = present a.s t (cs i)) :
     signals (u.group a) f t = present a.s t (u.indices.flatMap cs) := by
   funext x y
@@ -108,7 +109,7 @@ theorem pixels (a : Run) (t : Nat) (x y : Int) :
     front (u.bank a) t x y = true ↔ ∃ i, front (part a i) t x y = true :=
   every u.indices (part a) u.complete (u.no_contact a) t x y
 
-theorem clearance (a : Run) (p : Part 453) (h : ∀ i, Apart (part a i) p) :
+theorem clearance (a : Run) (p : Part hostRule) (h : ∀ i, Apart (part a i) p) :
     Apart (u.bank a) p := by
   intro t x y e
   obtain ⟨i,hi⟩ := (u.pixels a _ _ _).mp e
@@ -129,17 +130,17 @@ theorem observer (a : Run) :
   · rintro ⟨t,h⟩
     exact ⟨t,(u.pixels a _ _ _).mpr ⟨1,h⟩⟩
 
-theorem closed (a : Run) (external : List (Part 453))
+theorem closed (a : Run) (external : List (Part hostRule))
     (wires : Fabric.Pins (u.bank a :: external))
     (disjoint : external.Pairwise Apart)
     (guard : ∀ p ∈ external, ∀ i, Apart (part a i) p)
     (privateSite : ∀ p ∈ external, ∀ t, front p t 0 0 = false) :
     Bounded (layer (u.bank a :: external) 0) ∧
-    ((∃ t, run 453 (2*t) (layer (u.bank a :: external) 0) 0 0 = true) ↔
+    ((∃ t, run hostRule (2*t) (layer (u.bank a :: external) 0) 0 0 = true) ↔
       ∃ q, Board.out_halt (a.e q) = true) := by
   have hw := List.pairwise_cons.mpr
     (And.intro (fun p hp => u.clearance a p (guard p hp)) disjoint)
-  have settled := compose (r:=453) (by decide) _ wires hw
+  have settled := compose (r:=hostRule) (by decide) _ wires hw
   refine ⟨settled.1,settled.2.2.trans (Iff.trans ?_ (u.observer a))⟩
   constructor
   · rintro ⟨t,p,hp,e⟩

@@ -25,7 +25,7 @@ theorem rule54_grid_range (gap : Gap) {n : Nat} (M : Tag.Machine (Fin n)) (z : F
   refine (halting_iff M z).trans ((bank.detect gap (full_geometry M z)).trans ?_)
   simp only [Bank.orbit,compiled,same_cycle,Stations.bit,Layout.bit,steps_ungroup,elementary]
 
-/-- Theorem E uses the smallest gap certified by the flight bounds. -/
+/-- Theorem E uses the lower endpoint allowed by the collision and flight bounds. -/
 theorem rule54_fixed_grid {n : Nat} (M : Tag.Machine (Fin n)) (z : Fin n × Tape) :
     (∃ k, Tag.StopsIn (sourceStep M) k z) ↔
     ∃ (t : Nat) (j : Int), three
@@ -73,7 +73,7 @@ def reaches (r : Rule) (c : Config Bool) (b : Bool) : Prop :=
   ∃ (t : Nat) (j : Int),
     let x := 4 * origin (bank.slot j) + 3
     let row := fun i => iter r.ca.step (4*t) c i 0
-    row x = b ∧ row (x+799998) = b ∧ row (x+839982) = b
+    row x = b ∧ row (x+644346) = b ∧ row (x+684330) = b
 
 theorem nine_weak (r : Nat) (hr : r ∈ rules)
     {n : Nat} (M : Tag.Machine (Fin n)) (z : Fin n × Tape) :

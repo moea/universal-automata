@@ -7,15 +7,15 @@ open Rule54 Rule54Lean Manifest
 
 def origin (j : Int) := j * Layout.P
 /-- Distance of the first train probe from the station, in grouped digits.
-The existing crossing theorem guarantees every position from 200000 to
-P − 200000. Since 40010 + 131072 < 200000, all these positions also avoid
-the collision intervals. -/
+The far probe is 9996 digits farther on. At the lower endpoint it is
+171083 digits from the slot, beyond the entire collision light cone.
+The upper endpoint leaves 200000 digits for the departure bound. -/
 structure Gap where
   val : Int
-  lower : 200000 ≤ val
+  lower : 161087 ≤ val
   upper : val ≤ 16577216
 
-def shortGap : Gap := ⟨200000, by decide, by decide⟩
+def shortGap : Gap := ⟨161087, by decide, by decide⟩
 
 def quiet (x : BRow) (r : Int) :=
   ∀ j i : Int, origin j + r < i → i < origin (j+1) - r → x i = 13
@@ -37,13 +37,13 @@ theorem collision {x : BRow} (h : quiet x 40010) {n : Nat} (nt : n ≤ 131072)
     induction n with
     | zero => rfl
     | succ n ih => rw [ticks, ih (by omega)]; funext i; exact H_ether
-  have eq : ticks n x (probe gap j) = ticks n (fun _ => 13) (probe gap j) := by
+  have eq : ticks n x (probe gap j + 9996) = ticks n (fun _ => 13) (probe gap j + 9996) := by
     apply ticks_local
     intro i lo hi
     apply h j i <;> simp only [probe,origin,Layout.P] at * <;> omega
   rw [fixed] at eq
   intro hit
-  have bad := hit.2.1
+  have bad := hit.2.2
   rw [eq] at bad
   exact absurd bad (show (13 : Nibble).getLsbD 2 ≠ false by decide)
 

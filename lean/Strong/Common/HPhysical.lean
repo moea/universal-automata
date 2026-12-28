@@ -1,3 +1,4 @@
+import Host
 import HRepeat
 import Trunk
 
@@ -42,7 +43,7 @@ theorem pocket_ok (D : Int) (lo : 511+316*(count:Int) ≤ D) (hi : D ≤ 2*(peri
 theorem pocket_run (D : Int) (lo : 511+316*(count:Int) ≤ D) (hi : D ≤ 2*(period:Int))
     (b : Bool) :
     let n := (span+14+D).toNat
-    run 461 (2*n) (draw ((pocket D).idle 0 ++ packet (-14,-14) .eye b)) =
+    run hostRule (2*n) (draw ((pocket D).idle 0 ++ packet (-14,-14) .eye b)) =
       draw ((pocket D).idle n ++ packet (span,span) .eye b) := by
   have h := (pocket_ok D lo hi).delivery.whole b
   simpa [westPort,port,Jack.showAt,packet] using h
@@ -77,7 +78,7 @@ theorem pocket_rectangle (D : Int) (lo : 511+316*(count:Int) ≤ D) (hi : D ≤ 
 
 theorem pocket_all_ticks (D : Int) (lo : 511+316*(count:Int) ≤ D) (hi : D ≤ 2*(period:Int))
     (b : Bool) (k : Nat) (hk : k ≤ 2*(span+14+D).toNat) (p : Point)
-    (hp : run 461 k ((pocket D).initial b) p.1 p.2 ≠ decide (k%2=1)) :
+    (hp : run hostRule k ((pocket D).initial b) p.1 p.2 ≠ decide (k%2=1)) :
     -128 ≤ p.1+p.2 ∧ p.1+p.2 ≤ 2*span+12 ∧
     -(4*(count:Int)+128) ≤ p.1-p.2 ∧ p.1-p.2 ≤ 128 := by
   obtain ⟨z,hz,h⟩ := (pocket_ok D lo hi).delivery.all_ticks b k (by omega) p hp

@@ -1,3 +1,4 @@
+import Host
 import HContactBase
 namespace CA.Fabric.Path
 open Gate Gate.Node
@@ -23,7 +24,7 @@ def bankRx (i : Fin 9) :=
     portTag i (w.pos (w.t-128)) w.dir (w.t-112) (crossId w.bus))
 
 theorem Alignment.loader (h : Alignment s d w) (i : Fin 10) :
-    (Loader.source 453 (by decide) (Loader.anchor (translate 1) i) (w i)).emit =
+    (Loader.source hostRule (by decide) (Loader.anchor (translate 1) i) (w i)).emit =
       Contact.signal s (Path.load i) := by
   simp only [Contact.signal,Path.load,h.load]
   rfl
@@ -46,14 +47,14 @@ theorem Alignment.from_cross (h : Alignment s d w) (i : Fin 9) (j : Echo.Port.Cr
   rfl
 
 theorem Alignment.bank_output (h : Alignment s d w) (i : Fin 9) (t : Nat) :
-    (moved (translate 1) d i 453 (by decide)).emit t = present s t (bankTx i) := by
+    (moved (translate 1) d i hostRule (by decide)).emit t = present s t (bankTx i) := by
   rw [moved_out]
   simp only [departures,bankTx,present,List.map_cons,List.map_map,Function.comp_def,
     replies,h.from_cross,moved_tag,h.read]
 
 theorem Alignment.bank_input (h : Alignment s d w) (clock : d.W 0 = CA.Echo.Port.clockWrite)
     (i : Fin 9) (t : Nat) :
-    (moved (translate 1) d i 453 (by decide)).receive t = present s t (bankRx i) := by
+    (moved (translate 1) d i hostRule (by decide)).receive t = present s t (bankRx i) := by
   rw [moved_in _ _ clock]
   by_cases c : i=0
   · subst i

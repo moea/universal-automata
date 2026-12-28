@@ -1,3 +1,4 @@
+import Host
 import HSignals
 import HSignalChain
 import GateAggregate
@@ -10,11 +11,11 @@ open Assembly Fabric Fabric.Path Echo.Port.Cross.Layout
 set_option maxHeartbeats 2200000
 set_option maxRecDepth 24000
 
-theorem execute (w : List (Part 461)) (clear : w.Pairwise Apart)
+theorem execute (w : List (Part hostRule)) (clear : w.Pairwise Apart)
     (hand : ∀ t, signals w Part.emit t = signals w Part.receive t) :
-    Bounded (layer w 0) ∧ ∀ t, run 461 (2*t) (layer w 0) = layer w t := by
+    Bounded (layer w 0) ∧ ∀ t, run hostRule (2*t) (layer w 0) = layer w t := by
   let g := together w clear
-  have step : ∀ t, run 461 2 (layer w t) = layer w (t+1) := by
+  have step : ∀ t, run hostRule 2 (layer w t) = layer w (t+1) := by
     intro t
     rw [←together_front _ clear,←together_front _ clear]
     exact (g.step t).trans (congrArg (join (g.body (t+1))) (hand (t+1)))
@@ -25,8 +26,8 @@ theorem execute (w : List (Part 461)) (clear : w.Pairwise Apart)
   induction t with
   | zero => rfl
   | succ t ih =>
-    rw [Nat.mul_succ,show run 461 (2*t+2) (layer w 0) =
-      run 461 2 (run 461 (2*t) (layer w 0)) from iter_add _ _ _ _,ih,step]
+    rw [Nat.mul_succ,show run hostRule (2*t+2) (layer w 0) =
+      run hostRule 2 (run hostRule (2*t) (layer w 0)) from iter_add _ _ _ _,ih,step]
 
 theorem cat {α : Type} (l r : List α) (f : α → Scene) :
     cover ((l++r).map f) = join (cover (l.map f)) (cover (r.map f)) := by
@@ -35,7 +36,7 @@ theorem cat {α : Type} (l r : List α) (f : α → Scene) :
   rw [components,join,Bool.or_eq_true,components,components]
   simp only [List.mem_append,or_and_right,exists_or]
 
-theorem append (l r : List (Part 461)) (f : Part 461 → Signal) (t : Nat) :
+theorem append (l r : List (Part hostRule)) (f : Part hostRule → Signal) (t : Nat) :
     signals (l++r) f t = join (signals l f t) (signals r f t) :=
   cat l r (fun x => f x t)
 
@@ -43,8 +44,8 @@ theorem present_append (s : Node.Streams) (t : Nat) (l r : List Contact) :
     present s t (l++r) = join (present s t l) (present s t r) :=
   cat l r (fun x => Contact.signal s x t)
 
-theorem import_map {α : Type} (l : List α) (f : α → Part 461)
-    (field : Part 461 → Signal) (t : Nat) (s : Node.Streams) (contacts : α → List Contact)
+theorem import_map {α : Type} (l : List α) (f : α → Part hostRule)
+    (field : Part hostRule → Signal) (t : Nat) (s : Node.Streams) (contacts : α → List Contact)
     (ok : ∀ i, field (f i) t = present s t (contacts i)) :
     signals (l.map f) field t = present s t (l.flatMap contacts) := by
   induction l with
@@ -55,9 +56,9 @@ theorem import_map {α : Type} (l : List α) (f : α → Part 461)
     rw [ok,ih]
 
 def loaded (w : Fin 10 → Loader.Train) :=
-  Loader.lanes 461 (by decide) (translate 1) w
+  Loader.lanes hostRule (by decide) (translate 1) w
 
-def banks (d : Traffic) := memory (translate 1) d 461 (by decide)
+def banks (d : Traffic) := memory (translate 1) d hostRule (by decide)
 
 def hubs (a : Row.Run) (d : Traffic) (w : Fin 10 → Loader.Train) :=
   ([Row.bank a] ++ loaded w) ++ banks d
@@ -95,7 +96,7 @@ theorem bank_receive (s : Node.Streams) (d : Traffic) (w : Fin 10 → Loader.Tra
   rw [banks,memory,Echo.Port.Cross.Layout.banks,List.map_map]
   exact import_map _ _ Part.receive t s bankRx (fun i => h.bank_input clock i t)
 
-theorem one (p : Part 461) (field : Part 461 → Signal) (t : Nat) :
+theorem one (p : Part hostRule) (field : Part hostRule → Signal) (t : Nat) :
     signals [p] field t = field p t := cover_one _
 
 theorem sends (a : Row.Run) (d : Traffic) (w : Fin 10 → Loader.Train)
@@ -118,7 +119,7 @@ def Matches (s : Node.Streams) : Prop :=
     ((∃ x ∈ allReceives, z = Contact.signal s x) ∨
       (∃ t ∈ network s, z = t.part.receive))
 
-theorem packet (s : Node.Streams) (l : List Contact) (f : Part 461 → Signal)
+theorem packet (s : Node.Streams) (l : List Contact) (f : Part hostRule → Signal)
     (t : Nat) (x y : Int) :
     join (present s t l) (signals (paths s) f t) x y = true ↔
     ∃ z : Signal, ((∃ p ∈ l, z = Contact.signal s p) ∨

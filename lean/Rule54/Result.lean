@@ -12,7 +12,7 @@ theorem same (t : Nat) (x : Row) : iter step54 t x = steps t x := by
     rfl
 
 def three (x : Row) (a : Int) :=
-  x a = false ∧ x (a+799998) = false ∧ x (a+839982) = false
+  x a = false ∧ x (a+644346) = false ∧ x (a+684330) = false
 
 section
 variable (gap : Gap)

@@ -82,6 +82,18 @@ Consequently the first valid pair and every pair through the end flag arrive at 
 \]
 After the end flag the controller finishes the pending pair and the two extra pairs without using further data. The \repofile{lean/Strong/Common/Slots.lean}{timing proof} holds for arbitrarily long runs. Old writes need never be erased.
 
+\runin{One move to the right.}Suppose the two pairs, nearest first, are $(0,1),(1,1)$, and the instruction writes a one. The first right bit becomes the scanned bit, namely one. The new left stack begins $1,0,1$ and the new right stack begins $1,0,0$. With $q=w(n,0)+T$ the sweep looks as follows.
+\begin{center}\small
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Slot & $q$ & $q+3$ & $q+6$ & $q+9$ & $q+12$ & $q+15$ \\\midrule
+Read & $(0,1)$ & $(1,1)$ & & & & \\
+Write & & & $(1,1)$ & $(0,0)$ & $(1,0)$ & $(0,0)$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+The end flag moves from the second input pair to the fourth output pair. The two zero pairs still carry a valid flag. Each three-slot interval here lasts $3Q$ memory steps, or $6Q$ ticks of the planar rule.
+
 \subsection{Closing the circuit}
 
 How can the controller use this schedule without a growing counter? The input loader supplies an enable pulse at $T_0$ with the first pair. A delay of six slots puts the initial word in bank~1 at precisely $w(0,i)$. The controller ignores the clock through $T_0$. From then on, each clock signal switches banks. The controller waits for the first valid pair and uses the end flag to finish the sweep. Extra echoes outside the sweep are ignored. The first instruction is tested at $2T_0$. At $2T_n$, while running, the controller either finds an instruction for the present state and scanned bit or sends a halt pulse and stops issuing writes.
@@ -96,7 +108,11 @@ To prove that the parts work together, describe the plane at each even tick as a
 
 \emph{Matching.} Every outgoing packet has an incoming counterpart at the other end of the handover, and conversely. Lean checks the position, orientation, time and signal carried, including the connections to the memory and the input. Thus \repofile{lean/Strong/Common/GateRealize.lean}{reassigning the packets} at a handover leaves the union unchanged.
 
-\emph{Separation.} At the start of each step, sites belonging to different pieces are more than four physical lattice edges apart. No cell can see two pieces within its radius-two past. For resting hardware and private routes the proof uses enclosing rectangles in diagonal coordinates. Where two flights can use the same space the proof checks their times. A flight crossing a memory line away from a port passes through the central gap. The \repofile{lean/Strong/Common/PortCross.lean}{crossing check} reserves the intervals $[5/16,7/16]$ and $[11/16,13/16]$ of a slot for this purpose. In either interval even the nearest power-of-two return of an earlier write is at least $3Q/16$ steps away, leaving room for passages within $|i|\le Q/32$.
+\emph{Separation.} At the start of each step, sites belonging to different pieces are more than four physical lattice edges apart. No cell can see two pieces within its radius-two past. For resting hardware and private routes the proof uses enclosing rectangles in diagonal coordinates. Where two flights can use the same space the proof checks their times. A flight crossing a memory line away from a port passes through the central gap. The \repofile{lean/Strong/Common/PortCross.lean}{crossing check} reserves the intervals $[5/16,7/16]$ and $[11/16,13/16]$ of a slot for this purpose. At step $qQ+d$ include any mark written at the start of slot $q$ itself. The \repofile{lean/Strong/Common/PairWindows.lean}{empty intervals} on the line in the two windows are, respectively,
+\[
+ 1+d-Q/2<i<Q/2-d,\qquad 1+d-Q<i<Q-d.
+\]
+The right endpoints are at least $Q/16$ and $3Q/16$ respectively. The left endpoints reflect the extra site of a mark. Both intervals leave room for passages within $|i|\le Q/32$. The crossing check keeps the scheduled passage at least 128 steps inside the time window.
 
 The \repofile{lean/Strong/Common/Fabric.lean}{assembly theorem} now applies at every step. Parts may change their grouping at the next step. Induction gives the actual orbit of the initial union. The spatial checks and the matching proof discharge the assembly hypotheses separately for \repofile{lean/Strong/Rule453/GateStrong.lean}{453} and \repofile{lean/Strong/Rule461/GateStrong.lean}{461}.
 
@@ -111,9 +127,9 @@ The \repofile{lean/Strong/Common/PhysicalSeed.lean}{initial-picture identity} pr
 \[
  |x|+|y|\le R,\qquad R=2^{160}+2(T_0+3b)Q.
 \]
-The \repofile{lean/Strong/Common/SeedList.lean}{encoder} tests every integer site in $[-R,R]^2$ and keeps the live ones. Each test uses the fixed device lists, the clock and routes, and the finite input lanes. Thus this is an effective procedure on the input table and tape. Lean proves that drawing the resulting list gives exactly the starting plane.
+The \repofile{lean/Strong/Common/SeedList.lean}{encoder} builds two lists. The panel, clock and wires are fixed for each host. Enumerate their live sites once in $[-2^{160},2^{160}]^2$. For the variable list test each of the $10b$ lane and pair positions. For each occupied position append the seven sites of its packet at the computed position. Lean proves that drawing the concatenated list gives exactly the starting plane. All operations are finite. The count $10b$ measures calls to the letter function, without a bound on the cost of a call.
 
 The controller equivalence, the assembly proof and the single-site test now give the claimed equivalence for \repofile{lean/Strong/Rule453/StrongPair.lean}{453} and \repofile{lean/Strong/Rule461/StrongPair.lean}{461}. Complementing the entire start and the observed bit gives the two exchanges. The grid is generated by $(0,0,2)$ from the origin and is independent of the input.
 \end{proof}
 
-\runin{How large is finite?}At most $3b+7$ input packets are needed, counting the six header lanes once, the two bits and valid flag for each pair, and the end flag once. Each packet has seven live sites. The enclosing square can be vastly larger. Consider the one-state machine that moves right over blanks and halts on a one. Compare a tape containing just a one under the head to an entirely blank tape. Both have compiled width $8{,}071$, giving $T_0=4{,}194{,}304$ and $2^{199}\le R<2^{200}$. Full enumeration would test over $2^{400}$ sites. The examples for \repofile{lean/Strong/Rule453/Examples.lean}{453} and \repofile{lean/Strong/Rule461/Examples.lean}{461} prove that the observer fires on the first input and stays dark at every even tick on the second by applying the theorem. No expansion of either list is needed.
+\runin{How large is finite?}At most $3b+7$ input packets are needed, counting the six header lanes once, the two bits and valid flag for each pair, and the end flag once. Each packet has seven live sites. The enclosing square can be vastly larger. Consider the one-state machine that moves right over blanks and halts on a one. Compare a tape containing just a one under the head to an entirely blank tape. Both have compiled width $8{,}071$, giving $T_0=4{,}194{,}304$ and $2^{199}\le R<2^{200}$. Enumerating the enclosing square would test over $2^{400}$ sites. Evaluating just the \repofile{lean/Strong/Common/OneState.lean}{variable lists} gives 59,353 and 59,073 entries respectively, before removing any duplicates. Even the fixed search of $(2^{161}+1)^2$ sites is impractical. The examples for \repofile{lean/Strong/Rule453/Examples.lean}{453} and \repofile{lean/Strong/Rule461/Examples.lean}{461} prove that the observer fires on the first input and stays dark at every even tick on the second by applying the theorem. The proofs need no expansion of the fixed list.

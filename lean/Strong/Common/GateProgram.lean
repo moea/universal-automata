@@ -1,3 +1,4 @@
+import Host
 import GateReality
 import ProgramWiring
 import Reduction
@@ -13,7 +14,7 @@ set_option maxRecDepth 30000
 
 variable {N : Nat} (M : Machine (Fin N)) (z : Fin N × Tape)
 
-def program := prepare (setup 453 (by decide)) M z
+def program := prepare (setup hostRule (by decide)) M z
 
 def word := Loader.ofFrame (Hardware.delay (Stream15.input M z).row.length)
     (Stream15.input M z) (Loader.width_pos M z)
@@ -25,14 +26,14 @@ def installed := seed (program M z).run (program M z).traffic (word M z).train
 theorem simulation (links : Matches (program M z).run.s)
     (clear : independent (program M z).run.s) :
     Assembly.Bounded (installed M z) ∧
-    ((∃ t, Gate.run 453 (2*t) (installed M z) 0 0 = true) ↔
+    ((∃ t, Gate.run hostRule (2*t) (installed M z) 0 0 = true) ↔
       ∃ k, StopsIn (U15Universal.sourceStep M) k z) := by
   let p := program M z
-  have writes : p.CorrectWrites := consistent (setup 453 (by decide)) M z
+  have writes : p.CorrectWrites := consistent (setup hostRule (by decide)) M z
   have realized := autonomous p.run p.traffic p.train
       (p.alignment writes) p.clock_mark links clear
   have detected : (∃ k, StopsIn (U15Universal.sourceStep M) k z) ↔
-      ∃ q, Board.out_halt (p.run.e q) = true := reduction (setup 453 (by decide)) M z
+      ∃ q, Board.out_halt (p.run.e q) = true := reduction (setup hostRule (by decide)) M z
   exact ⟨realized.1,realized.2.2.trans detected.symm⟩
 
 #print axioms word

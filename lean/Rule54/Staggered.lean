@@ -95,14 +95,14 @@ theorem universal (h : good s n) : Universal (Rule.ofNat n) := by
   refine (rule54_fixed_grid z.machine (z.state,z.tape)).trans ?_
   have at0 (u : Int → Bool) (t : Nat) (j : Int) := (sample h u t j).1
   have at1 (u : Int → Bool) (t : Nat) (j : Int) :
-      iter (Rule.ofNat n).ca.step (4*t) (paint s false u) (4*j+3+799998) 0 =
-        target s (Rule54.steps (4*t) u (4*j+3+799998)) := by
-    rw [show 4*j+3+799998 = 4*(j+200000)+1 by omega]
+      iter (Rule.ofNat n).ca.step (4*t) (paint s false u) (4*j+3+644346) 0 =
+        target s (Rule54.steps (4*t) u (4*j+3+644346)) := by
+    rw [show 4*j+3+644346 = 4*(j+161087)+1 by omega]
     exact (sample h u t _).2
   have at2 (u : Int → Bool) (t : Nat) (j : Int) :
-      iter (Rule.ofNat n).ca.step (4*t) (paint s false u) (4*j+3+839982) 0 =
-        target s (Rule54.steps (4*t) u (4*j+3+839982)) := by
-    rw [show 4*j+3+839982 = 4*(j+209996)+1 by omega]
+      iter (Rule.ofNat n).ca.step (4*t) (paint s false u) (4*j+3+684330) 0 =
+        target s (Rule54.steps (4*t) u (4*j+3+684330)) := by
+    rw [show 4*j+3+684330 = 4*(j+171083)+1 by omega]
     exact (sample h u t _).2
   have eq (x y : Bool) : target s x = target s y ↔ x = y := by
     unfold target

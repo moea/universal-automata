@@ -153,70 +153,72 @@ theorem faithful (i j : Bool) (a b : Site) :
   rcases a with ⟨(_|_),(_|_)⟩ <;> rcases b with ⟨(_|_),(_|_)⟩ <;>
     cases i <;> cases j <;> decide
 
-theorem recover {s r : Cell} (x y : Int)
-    (h : ∀ (t : Nat) (i j : Int), i/2 = x → j/2 = y →
-      paint (age t i j) (odd' i) (odd' j) (s (odd' i) (odd' j)) =
-      paint (age t i j) (odd' i) (odd' j) (r (odd' i) (odd' j))) : s = r := by
-  funext a b
-  let i := 2*x + (if a then 1 else 0)
-  let j := 2*y + (if b then 1 else 0)
-  let t := (layer i j % 4).toNat
-  have active : age t i j = 0 := by
-    apply Fin.ext
-    simp only [age,wrap,t,Fin.val_zero]
-    omega
-  have e := h t i j (by unfold i; split <;> omega) (by unfold j; split <;> omega)
-  have p (z : Int) (v : Bool) : odd' (2*z + (if v then 1 else 0)) = v := by
-    cases v <;> simp [odd'] <;> omega
-  rw [active,show odd' i = a from p _ _,show odd' j = b from p _ _] at e
-  exact faithful a b _ _ e
+end CA.SmallStreet.Four
 
-/-- Starting at each of the four possible phases, the projected blocks
-give commuting diagrams. If every projection lost a pair of symbols, the
-comparison rule in the extended alphabet would collapse every pair in each
-projection. Together the four phases recover the entire original block. -/
-theorem cross (hn : 0 < n) (fn : Fin n → Fin n → Fin n → Fin n → Fin n → Fin n) :
-    Simulates (VN rule) (VN fn) := by
-  obtain ⟨φ,hw,hg,inj,run⟩ := compact_vn_exact (Nat.succ_pos n) (extend fn)
-  let G := 21 * period (n+1)
-  let w := (13 : Int) * ↑(half (n+1))
-  change 0 < w at hw
-  have even : 2 ∣ w := by unfold w half; omega
-  have four : 4 ∣ G := by unfold G period; omega
-  have step (t : Nat) (c : Config (Fin (n+1))) :
-      iter (VN rule).step G (enc (2*w) (draw φ t) c) =
-      enc (2*w) (draw φ t) ((VN (extend fn)).step c) := by
-    rw [← layout hw even φ t 0 (by decide) c, Nat.add_zero, many]
-    rw [show G = 21 * period (n+1) by rfl, run]
-    exact layout hw even φ t G four _
-  have good : ∃ t, BlockInjective (2*w) (fun z : Fin n => draw φ t z.castSucc) := by
-    apply Classical.byContradiction
-    intro none
-    simp only [not_exists] at none
-    have n2 : 1 < n := by
-      apply Classical.byContradiction
-      intro z
-      apply none 0
-      intro a b _
-      omega
-    let a : Fin n := ⟨0,hn⟩
-    let b : Fin n := ⟨1,n2⟩
-    have ab : a.castSucc = b.castSucc := by
-      apply inj
-      intro x y hx hx' hy hy'
-      change x < w at hx'
-      change y < w at hy'
-      apply recover x y
-      intro t i j hi hj
-      have e := collision (step t) (none t) a b i j (by omega) (by omega) (by omega) (by omega)
-      simpa only [draw,hi,hj] using e
-    exact (show a.castSucc ≠ b.castSucc by simp [a,b]) ab
-  obtain ⟨t,ht⟩ := good
-  refine ⟨2*w,G,fun z => draw φ t z.castSucc,by omega,hg,ht,?_⟩
-  intro c
-  have st := step t (normal c)
-  rw [extend_normal] at st
-  exact st
+namespace CA.SmallStreet.Storage
+variable {n : Nat}
+
+/-- All storage operations lie on the same diagonal. Their north exits have
+odd column and even row, with coordinate sum 1 modulo 4. -/
+theorem phase (z : Fin n) : Four.age 1 (2*i z+1) (2*j z) = 0 := by
+  have parity : n * (n*n) % 2 = n * (n*(n*(n*n))) % 2 := by
+    have aux (a b : Nat) : (a * b) % 2 = (a%2 * (b%2)) % 2 := Nat.mul_mod _ _ _
+    rcases (show n % 2 = 0 ∨ n % 2 = 1 by omega) with h | h <;>
+      simp only [aux n,h] <;> decide
+  apply Fin.ext
+  simp only [Four.age,Four.layer,Four.wrap,Fin.val_zero,
+    show (2*j z) % 2 ≠ 1 by omega, and_false,ite_false]
+  unfold i j half
+  omega
+
+variable (hn : 0 < n)
+  (f : Fin n → Fin n → Fin n → Fin n → Fin n → Fin n)
+
+section
+include hn
+/-- At phase 1 all the exits are simultaneously visible. -/
+theorem four_exact :
+    Runs (VN Four.rule).step (VN f).step (2 * width n) (delay n) := by
+  have hw : 0 < width n := by unfold width half; omega
+  have even : 2 ∣ width n := by unfold width half; omega
+  have four : 4 ∣ delay n := by unfold delay period; omega
+  refine ⟨Four.draw (code hn f) 1, by omega, by unfold delay period; omega, ?_, ?_⟩
+  · intro a b h
+    obtain ⟨h1,h2,h3,h4⟩ := inside a
+    have e := h (2*i a+1) (2*j a) (by omega) (by omega) (by omega) (by omega)
+    simp only [Four.draw,phase,show (2*i a+1)/2 = i a by omega, show (2*j a)/2 = j a by omega,
+      show odd' (2*i a+1) = true by simp [odd'],
+      show odd' (2*j a) = false by simp [odd']] at e
+    exact decoded hn f (congrArg Prod.snd (Four.faithful _ _ _ _ e))
+  · intro c
+    rw [← Four.layout hw even (code hn f) 1 0 (by decide) c, Nat.add_zero,
+      Four.many,code_step,Four.layout hw even _ 1 _ four]
+
+/-- The first part exposes the 2 by 2, two-step witness of Six.simulates. -/
+theorem six_exact :
+    Runs (VN Six.rule).step (VN f).step (2 * width n) (delay n) := by
+  have r := Six.checker.trans (checker_exact hn f)
+  rw [show 2 * (delay n / 2) = delay n by unfold delay period; omega] at r
+  exact r
+
+omit hn in
+theorem binary (g : Fin 2 → Fin 2 → Fin 2 → Fin 2 → Fin 2 → Fin 2) :
+    Runs (VN Four.rule).step (VN g).step 2548 8232 ∧
+    Runs (VN Six.rule).step (VN g).step 2548 8232 :=
+  ⟨four_exact (by decide) g, six_exact (by decide) g⟩
+
+#print axioms four_exact
+#print axioms six_exact
+#print axioms binary
+end
+
+
+end CA.SmallStreet.Storage
+
+namespace CA.SmallStreet.Four
+
+theorem cross {n : Nat} (hn : 0 < n) (fn : Fin n → Fin n → Fin n → Fin n → Fin n → Fin n) :
+    Simulates (VN rule) (VN fn) := (Storage.four_exact hn fn).sim
 
 theorem universal_four : IntrinsicallyUniversal (VN rule) := universal_of_vn cross
 

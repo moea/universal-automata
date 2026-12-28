@@ -213,11 +213,13 @@ def check(write=False):
     assert len(new) == 167 and totals(new) == (167, 320)
     assert totals(direct) == (296, 572)
     assert totals(intrinsic + direct) == (309, 598)
-    assert totals(intrinsic + direct + D) == (334, 648)
+    unconditional = intrinsic + direct + D
+    assert totals(unconditional) == (334, 648)
+    assert totals(unconditional + [1121]) == (335, 650)
     assert not seen & classes([81, 1412, 1492, 1508, 1664, 1728, 1800, 1832, 1864,
                                1896, 1956, 2020, 2500, 3224, 3288, 3460])
     print('Staggered, all direct, without Cook, with Cook',
-          totals(new), totals(direct), totals(intrinsic+direct), totals(intrinsic+direct+D))
+          totals(new), totals(direct), totals(unconditional), totals(unconditional + [1121]))
     for path, data in [(HERE.parents[1] / 'data/staggered.csv', csv_text.getvalue()),
                        (HERE / 'StaggeredCodes.lean', lean_source(batches, pairs))]:
         if write:
