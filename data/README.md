@@ -16,7 +16,7 @@ This directory contains the patterns from [*Lower Bounds for Universality in Two
 | [`tiles/tiles_3312.json`](tiles/tiles_3312.json) | Section 7, rules 3312 and 3320 |
 | [`rule110.json`](rule110.json) | Section 9, the 25 rules of Theorem D |
 | [`towers.json`](../lean/Rule54/Circuits/towers.json) | Section 11, the Rule 54 blocks and caps for the 25 rules of Theorem G |
-| [`not-proved/`](not-proved/) | Section 14, examples that no theorem depends on |
+| [`not-proved/`](not-proved/) | Section 15, examples that no theorem depends on |
 
 **Timed particles in Rule 252.** Each tile has side 640 and takes 1,860 ticks. One cell of the street automaton consists of four such tiles. In [252.json](tiles/252.json), `tiles` is keyed by column and row parity, so `"10"` means odd column and even row. Each orientation gives both `gate` and `pass` with their output bits set to zero. The two outgoing particles are present even for zero. Changing a bit moves the corresponding particle.
 
@@ -116,7 +116,7 @@ The examples in [`not-proved/`](not-proved/) were tested in simulation and are n
 - [`life-block.json`](not-proved/life-block.json) gives a block for Conway's Game of Life in rules 3824, 3832, 3760 and 3768, with 384 × 384 cells and 5,472 steps per generation. `grid` is the block of a dead cell. For a live cell set the six cells in `register` to `live_cell`.
 - [`ring110_20_3832.rle`](not-proved/ring110_20_3832.rle) and [`rule3832.rule`](not-proved/rule3832.rule) give the pattern and rule file for running Rule 110 on a ring of 20 cells in rule 3832 with Golly.
 
-## More on the open questions of Section 14
+## More on the open questions of Section 15
 
 **Candidates for computational universality (question 3).** For these fifteen rules, up to exchange, we found a working set of single-use parts in our own tests, but did not assemble a complete circuit: 1412, 1492, 1508, 1664, 1728, 1800, 1832, 1864, 1896, 1956, 2020, 2500, 3224, 3288 and 3460.
 

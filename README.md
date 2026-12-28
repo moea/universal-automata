@@ -2,6 +2,8 @@
 
 This repository contains the paper, its proofs in Lean 4, and the patterns it uses.
 
+**Strong computational universality from finite starts.** In rules 453 and 461 there is an explicit finite list of live cells for each binary Turing machine and its input. The origin is live at some even time exactly if the machine halts. The uniform background alternates. Complementing the start and the test gives 1739 and 1227. These [two classes](lean/Strong/README.md) are also intrinsically universal. The finite-box argument in the paper excludes strong universality in the other eleven intrinsic classes. The [literature notes](paper/strong-literature.md) compare this result with earlier definitions and constructions.
+
 Lean proves weak computational universality for **334 exchange classes (648 numbered rules) unconditionally**. Thirteen intrinsic simulations, 296 direct codes and 25 single-use circuits all run Rule 54. In four classes the rules are provably incapable of intrinsic universality. A separate Rule 110 simulation in rule 1121 and its exchange 1949 gives **335 of 2,080 classes (650 of 4,096 rules)** assuming [Cook’s compiler theorem](lean/Rule54/Reduction.lean).
 
 Rule 3312 simplifies Banks’ intrinsically universal rule by counting live neighbours without regard to their arrangement. Rule 252 flips a cell exactly when at least two neighbours are live. Its simulation encodes a bit in the arrival time of a particle. Rule 990 counts all five cells alike and runs Rule 54.
@@ -11,11 +13,12 @@ Rule 3312 simplifies Banks’ intrinsically universal rule by counting live neig
 | [`paper/paper.pdf`](paper/paper.pdf) | the paper, typeset from [`paper/paper.tex`](paper/paper.tex) with the [Makefile](paper/Makefile) (`make -C paper`) |
 | [`lean/`](lean) | the main [Lake project](lean/lakefile.toml) for Theorems A–D |
 | [`lean/Rule54/`](lean/Rule54/README.md) | the proofs for Theorems E, F and G, the Rule 54 searches and the catalogue counts |
+| [`lean/Strong/`](lean/Strong/README.md) | Theorem H, the finite starts and the proofs of physical assembly |
 | [`data/`](data/README.md) | the patterns as text, for reading and for use in other programs |
 
 ## What is proved
 
-Run Lake commands in [`lean/`](lean) and the Python command from the repository root. The [build instructions](#checking-the-proofs) give the full sequence, timings and memory requirements.
+Run Lake commands in [`lean/`](lean) and the Python commands from the repository root. The [build instructions](#checking-the-proofs) give the full sequence, timings and memory requirements.
 
 | Result | Lean statements and files | Command |
 |---|---|---|
@@ -37,6 +40,7 @@ Run Lake commands in [`lean/`](lean) and the Python command from the repository 
 | **Theorem G**. All 25 classes of Theorem D run Rule 54 on separate layouts | `CA.Weak.circuits` and `CA.Weak.all_towers54` in [LowerBound.lean](lean/Rule54/LowerBound.lean). [UniversalCount.lean](lean/Rule54/UniversalCount.lean) proves `CA.Weak.separation` for four of them | Same Python command |
 | **Proposition 4**. Rule 1121 runs Rule 110 in a 21-row strip | `CA.Direct110.Shield.orbit` in [Shield.lean](lean/Rule54/Shield.lean) and `CA.Weak.strip110_read` in [ShieldTransfer.lean](lean/Rule54/ShieldTransfer.lean) | Same Python command |
 | Sections 1–3. Counting rules, exchange classes and comparisons with Banks | `CA.Weak.lower_bound` in [UniversalCount.lean](lean/Rule54/UniversalCount.lean), `Detector.Counts.catalogue` and `Detector.Counts.comparison` in [Counts.lean](lean/Rule54/Counts.lean) | Same Python command |
+| **Theorem H**. A finite start and one fixed observer in two exchange classes | `CA.Strong.rule453` and `rule1739` in [Rule453](lean/Strong/Rule453/StrongPair.lean), `rule461` and `rule1227` in [Rule461](lean/Strong/Rule461/StrongPair.lean) | `python3 -B lean/Strong/check.py --jobs 4` |
 | Section 9. How to read each cell of Rule 110 | `CA.RunsRule110With` in [Rule110.lean](lean/Universal/Rule110.lean) | `lake build TheoremD` |
 | Section 9. From finite checks to all generations | `CA.runs110_of_tower` in [Climb.lean](lean/Universal/Climb.lean) and the [finite checks for each rule](lean/Universal/D/) | `lake build TheoremD` |
 | Section 9. A cell in every lowest block of rule 3272 blinks forever on the all-ones input | `CA.R3272.blinks_forever`, `lowest_block` and `plane_blinks` in [Blink.lean](lean/Universal/Blink.lean) | `lake build TheoremD` |
@@ -73,7 +77,7 @@ Open [the local replay](data/461.html) in a browser and select [Rule 453](data/4
 
 ## Using the patterns
 
-The [data README](data/README.md) describes the [nine sets of tiles](data/tiles/), the [Rule 110 blocks](data/rule110.json) and the [examples in Section 14](data/not-proved/). For Rule 110, see the [coordinate conversion and worked example for rule 3744](data/README.md#coordinates-in-section-9). Run [`python3 data/check_patterns.py`](data/check_patterns.py) from the repository root to [compare the patterns with their Lean definitions](data/README.md#checking-the-patterns).
+The [data README](data/README.md) describes the [nine sets of tiles](data/tiles/), the [Rule 110 blocks](data/rule110.json) and the [examples in Section 15](data/not-proved/). For Rule 110, see the [coordinate conversion and worked example for rule 3744](data/README.md#coordinates-in-section-9). Run [`python3 data/check_patterns.py`](data/check_patterns.py) from the repository root to [compare the patterns with their Lean definitions](data/README.md#checking-the-patterns).
 
 ## Checking the proofs
 
@@ -102,6 +106,12 @@ python3 lean/Rule54/check.py --jobs 3
 ```
 
 To keep a build for local lemmas or reuse its collision proofs, see [Retaining a joint build](lean/Rule54/README.md#retaining-a-joint-build). The [ordered circuit searches](data/README.md#ordered-circuits) and [four-tick test](lean/Rule54/BlockSearch.md#four-ticks) explain the limits of two simplifications.
+
+The [finite-start checker](lean/Strong/README.md#reproduce) builds both pairs with Lean 4.23.0. It imports the pinned machine compiler and needs no Rule 54 collision checks. It generates the layout tables under a temporary directory and audits the resulting proofs. Use a trusted retained build with `--reuse DIR` to skip the prerequisite build.
+
+```sh
+python3 -B lean/Strong/check.py --jobs 4
+```
 
 ## What to read
 

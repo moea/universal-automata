@@ -1,0 +1,44 @@
+# Finite starts in two-state cellular automata
+
+Literature notes for [Theorem H](paper.pdf), 28 December 2026
+
+## What the search found
+
+The closest constructions make different choices about the available hardware. In the sources examined I found no earlier example with **all** of the following properties.
+
+- Every site on the square lattice uses one synchronous, isotropic binary rule on the centre and its four edge neighbours.
+- The input is a finite disturbance of a spatially uniform plane. The uniform orbit may alternate.
+- One effective construction applies to arbitrary finite binary Turing machines and inputs.
+- Halting is equivalent to seeing one specified colour at one fixed site on an input-independent schedule.
+
+Theorem H supplies two exchange classes with this combination. The search supports a qualified novelty claim. It does not establish historical priority. In particular, other authors use *strong universality* with additional requirements. Both of our rules lack a quiescent state. Sampling their two-step maps gives a quiescent background at the cost of allowing radius two.
+
+## The closest comparisons
+
+| Source | What matters for comparison |
+|---|---|
+| E. F. Codd, [*Cellular Automata*](https://openlibrary.org/books/OL5615248M/Cellular_automata), 1968, pp. 11–12 and Proposition 6 on p. 27 | A designated cell signals completion. Computation must also give the requested output on a tape. The definition requires passive tapes and a quiescent blank. Codd explicitly allows the machine to remain active. His binary impossibility result uses those tape requirements. |
+| E. R. Banks, [Universality in cellular automata](https://doi.org/10.1109/SWAT.1970.27), 1970, p. 200 | Banks proposes watching the first change of a designated cell. In 453 and 461 the uniform plane already changes on every tick. The observer has to select a phase. |
+| E. R. Banks, [*Information Processing and Transmission in Cellular Automata*](https://www.bitsavers.org/pdf/mit/lcs/tr/MIT-LCS-TR-0081.pdf#page=27), 1971, Chapters V–VII | The five-site binary example uses an infinite installation. The finite five-site register machine uses three states. Its wires grow and reflect a signal. Banks's minimum-state discussion on p. 27 assumes growth cannot continue without bound after computation. His finite binary construction uses a larger neighbourhood. |
+| M. Sipper, [*Evolution of Parallel Cellular Machines*](https://www.moshesipper.com/pubs/epcm_book.pdf#page=33), 1997, §§2.4–2.5 | A binary finite starting pattern on the same neighbourhood operates two registers. Their two semi-infinite columns have a different local rule from the surrounding cells. Section 2.5 reduces the number of distinct rules to two. In Theorem H the spatial assignment of rules is constant. |
+| K. Imai, H. Ishizaka and V. Poupet, [5-State Rotation-Symmetric Number-Conserving Cellular Automata are not Strongly Universal](https://arxiv.org/pdf/1610.00333), Definitions 1, 2 and 6 | The quiescent symbol is part of their automaton and defines which configurations are finite. Their definition asks to simulate Turing machines. Their impossibility theorem concerns a number-conserving family. |
+| I. Baburin et al., [Universality Frontier for Asynchronous Cellular Automata](https://arxiv.org/pdf/2502.05989), Appendix A | The synchronous comparison in Definition 30 permits a fixed ultimately periodic background and calls for output decoding. Theorem H restricts the background and asks for the halt bit. |
+
+## Which ingredients are older?
+
+The additive dynamics of Rule 90 are classical. [Martin, Odlyzko and Wolfram](https://www-users.cse.umn.edu/~odlyzko/doc/arch/cellular.automata.pdf) give the algebraic framework. The construction in the paper embeds this evolution on a diagonal, writes and probes it with particles and schedules successive words so earlier writes do not spoil the readout.
+
+The fixed interpreter is the machine of [Neary and Woods, Table 16](https://dna.hamilton.ie/assets/dw/NearyWoods-FI09.pdf#page=17). The [pinned Lean compiler proof](https://github.com/SpectralOP/rule54/blob/2be37e794e10230edf76c3546af7b595976b7c4c/lean/Rule54Lean/U15Universal.lean) provides the source reduction. The strong proof uses that machine result independently of the elementary Rule 54 simulation.
+
+For a formalisation comparison, [Myreen and Carneiro](https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.ITP.2025.25) verify Life in Life by circuits in HOL4. That is a self-simulation in the eight-neighbour model. Theorem H proves a different statement, from the finite machine and tape to the behaviour of one physical cell. The [Lean proof map](../lean/Strong/README.md) gives the exact dependencies.
+
+## Search scope and limits
+
+I searched indexed papers and preprints, followed references on small universal machines, and checked indexed community discussions of rules on this neighbourhood. Terms included “two-state five-neighbor”, “binary von Neumann”, “four-neighbour”, “finite configuration”, “strong universality”, “q-finite”, “alternating background”, “echo wire”, “quiescent” and “non-uniform”. Searches included both the original rules and their colour exchanges. The following aliases were computed from the 32 entries in each truth table using [Golly's MAP convention](https://golly.sourceforge.io/Help/Algorithms/QuickLife.html).
+
+| Rule | MAP | Exchange | MAP |
+|---|---|---|---|
+| 453 | `MAPn0wqiA` | 1739 | `MAP7qvNBg` |
+| 461 | `MAPn2xqiA` | 1227 | `MAP7qnJBg` |
+
+Rule numbers are not portable between catalogues. Exact-string searches miss unpublished constructions, unindexed patterns, alternative encodings and papers that describe a rule without naming it. Demonstrations of gliders, gates or large finite computations alone do not settle the all-input, unbounded-time question.
