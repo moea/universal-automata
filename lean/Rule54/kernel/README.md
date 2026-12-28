@@ -37,7 +37,7 @@ A separate traversal for each declaration would repeatedly read about 1.2 GiB of
 
 The proof uses Lean 4.23.0 and its kernel, including built-in natural-number reduction. The untrusted code that constructs terms runs during elaboration. The final declarations do not depend on `Lean.ofReduceBool`, `Lean.trustCompiler` or any admitted proposition. An independent implementation of the Lean kernel has not been used.
 
-The two unconditional roots in [LowerBound.lean](../LowerBound.lean) are `CA.Weak.rule54_bound` for 296 classes and `CA.Weak.unconditional_bound` for 308. The latter includes all twelve intrinsic simulations, including the alternating backgrounds of Rules 453 and 461. [`CA.Weak.lower_bound`](../UniversalCount.lean) takes [`CA.Weak.Cook`](../Reduction.lean) as its sole hypothesis and proves the reduction for all 333. Auditing the implication checks its proof without asserting the premise. Cook’s compiler theorem itself remains external.
+The two unconditional roots in [LowerBound.lean](../LowerBound.lean) are `CA.Weak.rule54_bound` for 296 classes and `CA.Weak.unconditional_bound` for 334. The latter includes all thirteen intrinsic simulations and 25 Rule 54 circuits. [Rule 252](../../Theorem252.lean) uses a background of temporal period four, while the uniform backgrounds of rules 453 and 461 alternate. [`CA.Weak.lower_bound`](../UniversalCount.lean) takes [`CA.Weak.Cook`](../Reduction.lean) as its sole hypothesis and proves the reduction for all 335, adding just 1121 and 1949. Auditing the implication checks its proof without asserting the premise. Cook’s compiler theorem itself remains external.
 
 ## Relation to upstream work
 

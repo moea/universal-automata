@@ -1,5 +1,5 @@
 /-
-The checker for Theorem D: a finite computation that proves "this rule runs Rule 110 forever, from every starting row".
+The tower checker handles any elementary local rule. Theorem D uses Rule 110, and Rule54/Climb54 uses Rule 54.
 Blocks are stacked in rows, one row for each generation. A block rests until the signals of its generation arrive; what happens then depends on a few nearby symbols, and it ends in a picture that stays, or alternates between two forms.
 A symbol says whether, and in which form, a signal enters a block: 0 is no signal, any other symbol is a 1 (it may arrive a few steps earlier or later, or leave the wire changed in another way).
 -/
@@ -169,19 +169,24 @@ def Tower.capSeams (T : Tower) (c : Row) : Seams := ⟨(T.C.at c).at, (T.C.at (c
 def Tower.start (T : Tower) (c : Row) : Nat := T.rest &&& T.b.inner ||| T.b.frame (T.seams c) 0
 def Tower.capStart (T : Tower) (c : Row) : Nat := T.cap (c 0 != 0) &&& T.b.inner ||| T.b.frame (T.capSeams c) 0
 
-def Tower.bitOf (T : Tower) (c : Row) : Bool := (110 : Nat).testBit (4 * (c (1 - T.s) != 0).toNat + 2 * (c (-T.s) != 0).toNat + (c (-1 - T.s) != 0).toNat)
+/-- The tower reverses the row and drifts by s columns at each generation. -/
+def Tower.bitOf (T : Tower) (f : Elementary) (c : Row) : Bool :=
+  f (c (1 - T.s) != 0) (c (-T.s) != 0) (c (-1 - T.s) != 0)
 
 /-- the check of a block that sees the symbols c -/
-def Tower.blockOk (T : Tower) (r : Rule) (c : Row) : Bool :=
+def Tower.checkBlock (T : Tower) (f : Elementary) (r : Rule) (c : Row) : Bool :=
   (T.V.at c).over T.L && (T.V.at (c.shift 1)).over T.L && (T.D.at (T.up c)).over (T.L - T.G) && (T.D.at c).over T.L &&
   ((r.packedStep T.b.w T.b.full (T.start c) &&& T.b.inner) ||| T.b.frame (T.seams c) 0) == T.start c &&
-  T.later.contains (T.N.at c) && (T.N.at c != 0) == T.bitOf c && ((T.D.at c).at T.d).testBit (T.px + 1) == (T.v ^^ (c 0 != 0)) &&
+  T.later.contains (T.N.at c) && (T.N.at c != 0) == T.bitOf f c && ((T.D.at c).at T.d).testBit (T.px + 1) == (T.v ^^ (c 0 != 0)) &&
   T.b.settles r (T.seams c) T.L 0 (T.start c)
+
+/-- The check used by the Rule 110 certificates. -/
+def Tower.blockOk (T : Tower) := T.checkBlock local110
 
 /-- a block that has passed the check stays as it is after step L, or alternates between two pictures -/
 theorem Tower.block_period (T : Tower) (r : Rule) (c : Row) (hGL : T.G ≤ T.L) (h : T.blockOk r c = true) (j : Nat) :
     T.b.state r (T.seams c) (T.start c) (T.L + j + 2) = T.b.state r (T.seams c) (T.start c) (T.L + j) := by
-  simp only [Tower.blockOk, Bool.and_eq_true] at h
+  simp only [Tower.blockOk, Tower.checkBlock, Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨o1, o2⟩, o3⟩, o4⟩, _⟩, _⟩, _⟩, _⟩, q5⟩ := h
   have := T.b.settles_period r (T.seams c) (T.start c) T.L 0 ?_ q5 j
   · rwa [Nat.zero_add] at this
@@ -246,13 +251,13 @@ def Tower.ev (T : Tower) (r : Rule) (c : Row) (i j : Int) (t : Nat) (x y : Int) 
   else false
 
 /-- The finite hypotheses supplied by each rule certificate. -/
-structure Tower.Valid (T : Tower) (r : Rule) : Prop where
+structure Tower.Valid (T : Tower) (r : Rule) (f : Elementary := local110) : Prop where
   quiet : r.born 0 = false
   shape : T.b.ok = true
   near : T.near = true
   caps : (rowsOver T.first T.K).all (T.capOk r) = true
-  first : (rowsOver T.first T.K).all (T.blockOk r) = true
-  later : (rowsOver T.later T.K).all (T.blockOk r) = true
+  first : (rowsOver T.first T.K).all (T.checkBlock f r) = true
+  later : (rowsOver T.later T.K).all (T.checkBlock f r) = true
 
 /-- Each column repeats above the cap and is dead below it. -/
 def Tower.picture (T : Tower) (u : Bool) (x y : Int) : Bool :=
@@ -264,7 +269,7 @@ def Tower.plane (T : Tower) (a : Int → Bool) : Config Bool :=
   fun x y => T.picture (a (-(x / (T.b.W : Int)))) (x % T.b.W) y
 
 namespace Tower.Valid
-variable {T : Tower} {r : Rule} (v : T.Valid r)
+variable {T : Tower} {r : Rule} {f : Elementary} (v : T.Valid r f)
 private theorem bottom_bit (hb : T.b.ok = true) : ∀ s f x y, y < 2 → x < T.b.W → (s >>> (T.b.H * T.b.w)) &&& T.b.umask = f → cellAt T.b.w s (x + 1) (y + T.b.H) = f.testBit (y * T.b.w + (x + 1)) := by
   intro s f x y hy hx e; rw [← e]; simp only [cellAt, Nat.testBit_and, Nat.testBit_shiftRight, T.b.ok_u hb x y hy hx, Bool.and_true]; congr 1; rw [Nat.add_mul]; omega
 
@@ -295,12 +300,12 @@ theorem parameters : T.G ≤ T.L ∧ 0 < T.G ∧ T.px < T.b.W ∧ 0 ∈ T.first 
   exact ⟨hn.1.1.1.1.2, hn.1.1.1.2, hn.1.1.2, hn.1.2, hn.2⟩
 
 /-- The seam films, next symbol and readout are correct for all local times. -/
-theorem block_sound : ∀ c, T.blockOk r c = true → (∀ t, T.b.seamsOk (T.seams c) t (T.b.state r (T.seams c) (T.start c) t) = true) ∧
-    ((r.packedStep T.b.w T.b.full (T.start c) &&& T.b.inner) ||| T.b.frame (T.seams c) 0) = T.start c ∧ T.N.at c ∈ T.later ∧ (T.N.at c != 0) = T.bitOf c ∧
+theorem block_sound : ∀ c, T.checkBlock f r c = true → (∀ t, T.b.seamsOk (T.seams c) t (T.b.state r (T.seams c) (T.start c) t) = true) ∧
+    ((r.packedStep T.b.w T.b.full (T.start c) &&& T.b.inner) ||| T.b.frame (T.seams c) 0) = T.start c ∧ T.N.at c ∈ T.later ∧ (T.N.at c != 0) = T.bitOf f c ∧
     ((T.D.at c).at T.d).testBit (T.px + 1) = (T.v ^^ (c 0 != 0)) := by
   have hGL := v.parameters.1
   intro c h
-  simp only [Tower.blockOk, Bool.and_eq_true, beq_iff_eq, List.contains_iff_mem] at h
+  simp only [Tower.checkBlock, Bool.and_eq_true, beq_iff_eq, List.contains_iff_mem] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨o1, o2⟩, o3⟩, o4⟩, q1⟩, q2⟩, q3⟩, q4⟩, q5⟩ := h
   refine ⟨fun t => T.b.settles_sound r _ _ T.L 0 ?_ q5 t (by omega), q1, q2, q3, q4⟩
   intro k hk
@@ -320,13 +325,13 @@ theorem cap_sound : ∀ c, T.capOk r c = true → ∀ t, T.b.seamsOk (T.capSeams
 /-- Lift the enumerated windows to every cap and every generation. -/
 theorem checked_rows :
     (∀ c : Row, (∀ i, c i ∈ T.first) → T.capOk r c = true) ∧
-    (∀ c : Row, (∀ i, c i ∈ T.first) → ∀ k i, T.blockOk r ((T.gen c k).shift i) = true) := by
+    (∀ c : Row, (∀ i, c i ∈ T.first) → ∀ k i, T.checkBlock f r ((T.gen c k).shift i) = true) := by
   have hn := v.near
   simp only [Tower.near, Bool.and_eq_true, List.all_eq_true, List.contains_iff_mem, beq_iff_eq, decide_eq_true_eq] at hn
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨k0, k1⟩, k2⟩, k3⟩, nV⟩, nC⟩, nN⟩, nD⟩, _⟩, _⟩, _⟩, _⟩, _⟩ := hn
   -- a check done for finitely many rows holds for all
   have transfer : ∀ c c' : Row, (∀ i, i ∈ T.K → c' i = c i) → T.V.at c' = T.V.at c ∧ T.V.at (c'.shift 1) = T.V.at (c.shift 1) ∧ T.C.at c' = T.C.at c ∧
-      T.C.at (c'.shift 1) = T.C.at (c.shift 1) ∧ T.N.at c' = T.N.at c ∧ T.D.at c' = T.D.at c ∧ T.D.at (T.up c') = T.D.at (T.up c) ∧ c' 0 = c 0 ∧ T.bitOf c' = T.bitOf c := by
+      T.C.at (c'.shift 1) = T.C.at (c.shift 1) ∧ T.N.at c' = T.N.at c ∧ T.D.at c' = T.D.at c ∧ T.D.at (T.up c') = T.D.at (T.up c) ∧ c' 0 = c 0 ∧ T.bitOf f c' = T.bitOf f c := by
     intro c c' h
     have hN : T.N.at c' = T.N.at c := T.N.congr _ _ fun i hi => h i (nN i hi)
     refine ⟨T.V.congr _ _ fun i hi => h i (nV i hi).1, T.V.congr _ _ fun i hi => h _ (nV i hi).2, T.C.congr _ _ fun i hi => h i (nC i hi).1,
@@ -334,12 +339,12 @@ theorem checked_rows :
     · rw [nD i hi]; exact h 0 k0
     · rw [nD i hi]; simp only [Tower.up, Row.shift_zero]; exact hN
     · simp only [Tower.bitOf, h _ k1, h _ k2, h _ k3]
-  have block : ∀ A, (rowsOver A T.K).all (T.blockOk r) = true → ∀ c : Row, (∀ i, c i ∈ A) → T.blockOk r c = true := by
+  have block : ∀ A, (rowsOver A T.K).all (T.checkBlock f r) = true → ∀ c : Row, (∀ i, c i ∈ A) → T.checkBlock f r c = true := by
     intro A hA c hc
     obtain ⟨c', m, e⟩ := rows_over_all A c hc T.K
     have := List.all_eq_true.1 hA c' m
     obtain ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9⟩ := transfer c c' e
-    simpa only [Tower.blockOk, Tower.start, Tower.seams, a1, a2, a3, a4, a5, a6, a7, a8, a9] using this
+    simpa only [Tower.checkBlock, Tower.start, Tower.seams, a1, a2, a3, a4, a5, a6, a7, a8, a9] using this
   have caps : ∀ c : Row, (∀ i, c i ∈ T.first) → T.capOk r c = true := by
     intro c hc
     obtain ⟨c', m, e⟩ := rows_over_all _ c hc T.K
@@ -442,8 +447,8 @@ theorem tiling : ∀ c : Row, (∀ i, c i ∈ T.first) → ∀ t, Tiling r T.b.W
     have := horiz i (j - 1) t x 0 (by omega) (by omega)
     rw [show ((0 + T.b.H : Nat) : Int) - 1 = T.b.H - 1 by omega, show ((0 : Nat) : Int) - 1 = -1 by omega, show j - 1 + 1 = j by omega] at this; exact this.symm
 
-/-- The nonzero symbols in the successive rows implement the drifting Rule 110 orbit. -/
-theorem bits : ∀ (a : Int → Bool) k i, (T.gen (fun j => (a (-j)).toNat) k i != 0) = iter rule110 k a (T.s * k - i) := by
+/-- The nonzero symbols in the successive rows implement the drifting source orbit. -/
+theorem bits : ∀ (a : Int → Bool) k i, (T.gen (fun j => (a (-j)).toNat) k i != 0) = iter (rowStep f) k a (T.s * k - i) := by
   obtain ⟨_, _, _, f0, f1⟩ := v.parameters
   intro a k
   have hc : ∀ i, (fun j => (a (-j)).toNat) i ∈ T.first := by intro i; show (a (-i)).toNat ∈ T.first; cases a (-i) <;> assumption
@@ -455,7 +460,7 @@ theorem bits : ∀ (a : Int → Bool) k i, (T.gen (fun j => (a (-j)).toNat) k i 
     rw [iter_succ']
     show (T.N.at ((T.gen _ k).shift i) != 0) = _
     rw [this]
-    simp only [Tower.bitOf, Row.shift, ih, rule110]
+    simp only [Tower.bitOf, Row.shift, ih, rowStep]
     have e : T.s * ((k + 1 : Nat) : Int) = T.s * k + T.s := by rw [Int.natCast_succ, Int.mul_add, Int.mul_one]
     rw [e, show T.s * (k : Int) - (i + (1 - T.s)) = T.s * k + T.s - i - 1 by omega, show T.s * (k : Int) - (i + -T.s) = T.s * k + T.s - i by omega,
       show T.s * (k : Int) - (i + (-1 - T.s)) = T.s * k + T.s - i + 1 by omega]
@@ -497,7 +502,7 @@ theorem assembly (a : Int → Bool) (t : Nat) :
 theorem decode (a : Int → Bool) (k : Nat) (i : Int) :
     iter r.ca.step (T.G * k + T.d) (T.plane a)
       (T.b.W * (T.s * k - i) + T.px) (T.b.H - 1 - T.b.H * k) =
-      (T.v ^^ iter rule110 k a i) := by
+      (T.v ^^ iter (rowStep f) k a i) := by
   have hb := v.shape
   obtain ⟨pW, pH⟩ := T.b.ok_pos hb
   obtain ⟨_, _, hpx, f0, f1⟩ := v.parameters
@@ -522,14 +527,9 @@ theorem decode (a : Int → Bool) (k : Nat) (i : Int) :
   rw [show T.s * (k : Int) - (T.s * k - i) = i by omega] at q3
   rw [← q3]; simp only [Row.shift, Int.add_zero]; rfl
 
-end Tower.Valid
-
-/-- **The checker for Theorem D.** -/
-theorem runs110_of_tower (r : Rule) (T : Tower) (r0 : r.born 0 = false) (hb : T.b.ok = true) (hn : T.near = true)
-    (h1 : (rowsOver T.first T.K).all (T.capOk r) = true) (h2 : (rowsOver T.first T.K).all (T.blockOk r) = true) (h3 : (rowsOver T.later T.K).all (T.blockOk r) = true) :
-    RunsRule110With r T.b.W T.b.H T.G T.d T.s T.px T.v := by
-  obtain ⟨pW, pH⟩ := T.b.ok_pos hb
-  have v : T.Valid r := ⟨r0, hb, hn, h1, h2, h3⟩
+/-- A finite certificate fixes the column pictures and the readout for all time. -/
+theorem runs : RunsRowWith (rowStep f) r T.b.W T.b.H T.G T.d T.s T.px T.v := by
+  obtain ⟨pW, pH⟩ := T.b.ok_pos v.shape
   obtain ⟨_, hG, hpx, _, _⟩ := v.parameters
   have hH : (0 : Int) < T.b.H := by omega
   refine ⟨pW, pH, hG, hpx, false, T.picture, ?_, ?_, v.decode⟩
@@ -542,6 +542,14 @@ theorem runs110_of_tower (r : Rule) (T : Tower) (r0 : r.born 0 = false) (hb : T.
   · intro u x y hy
     have h : 2 ≤ y / (T.b.H : Int) := Int.le_ediv_of_mul_le hH (by omega)
     simp only [Tower.picture, show ¬ y / (T.b.H : Int) ≤ 0 by omega, show ¬ y / (T.b.H : Int) = 1 by omega, ite_eq_right, not_false_iff]
+
+end Tower.Valid
+
+/-- **The checker for Theorem D.** -/
+theorem runs110_of_tower (r : Rule) (T : Tower) (r0 : r.born 0 = false) (hb : T.b.ok = true) (hn : T.near = true)
+    (h1 : (rowsOver T.first T.K).all (T.capOk r) = true) (h2 : (rowsOver T.first T.K).all (T.blockOk r) = true) (h3 : (rowsOver T.later T.K).all (T.blockOk r) = true) :
+    RunsRule110With r T.b.W T.b.H T.G T.d T.s T.px T.v :=
+  Tower.Valid.runs (f := local110) ⟨r0, hb, hn, h1, h2, h3⟩
 
 #print axioms runs110_of_tower
 end CA

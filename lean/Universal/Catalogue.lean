@@ -1,6 +1,6 @@
 /-! The ten wire constructions of Theorem A and the Rule 110 circuits of
 Theorem D. Both builds use these lists in Section 3.4. TheoremA.lean adds
-the two particle constructions to rulesA to obtain allIntrinsic. -/
+the three particle constructions to rulesA to obtain allIntrinsic. -/
 namespace CA
 
 def rulesA : List Nat := [3312, 3320, 3728, 3736, 3760, 3768, 3792, 3800, 3824, 3832]

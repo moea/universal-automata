@@ -4,6 +4,7 @@ This directory contains the patterns from [*Lower Bounds for Universality in Two
 
 | file | used in the paper for |
 |---|---|
+| [`tiles/252.json`](tiles/252.json) | Section 7, Rule 252 on the four-phase background. [Device coordinates and clock routes](search/rule252/layout.py) · [Certificate generator](search/rule252/generate.py) |
 | [`tiles/453.txt`](tiles/453.txt) | Section 7, Rule 453 on the alternating plane. [Device coordinates and routes](search/layout453.py) · [Interactive local replay](461.html#453) |
 | [`tiles/461.txt`](tiles/461.txt) | Section 7, Rule 461 on the alternating plane. [Interactive local replay](461.html) |
 | [`staggered.csv`](staggered.csv) | Section 10, 146 alternating column witnesses and 21 paired witnesses |
@@ -14,9 +15,35 @@ This directory contains the patterns from [*Lower Bounds for Universality in Two
 | [`tiles/tiles_3728.json`](tiles/tiles_3728.json) | Section 7, rule 3728 |
 | [`tiles/tiles_3312.json`](tiles/tiles_3312.json) | Section 7, rules 3312 and 3320 |
 | [`rule110.json`](rule110.json) | Section 9, the 25 rules of Theorem D |
-| [`not-proved/`](not-proved/) | Section 13, examples that no theorem depends on |
+| [`towers.json`](../lean/Rule54/Circuits/towers.json) | Section 11, the Rule 54 blocks and caps for the 25 rules of Theorem G |
+| [`not-proved/`](not-proved/) | Section 14, examples that no theorem depends on |
 
-**Particle tiles.** Rules 453 and 461 alternate between the empty and full backgrounds. Their files start with the half-width and duration. Two lists follow, gate then pass. Each starts with a count of occupied sites at rest, followed by that many signed x,y pairs. The origin (0,0) is the centre of rotation. Coordinates increase to the right and downwards.
+**Timed particles in Rule 252.** Each tile has side 640 and takes 1,860 ticks. One cell of the street automaton consists of four such tiles. In [252.json](tiles/252.json), `tiles` is keyed by column and row parity, so `"10"` means odd column and even row. Each orientation gives both `gate` and `pass` with their output bits set to zero. The two outgoing particles are present even for zero. Changing a bit moves the corresponding particle.
+
+The phase-zero background has live cells exactly where both coordinates are even. The four entries of `background` give the repeating 2 × 2 squares at successive phases, with bit index `x % 2 + 2*(y % 2)`. The lists in `rest`, `h` and `v` give sites to toggle using the zero-based index `640*y + x`, starting at the top left. The three `mark` pairs give the (x, y) coordinates where the horizontal bit, vertical bit and gate flag can be read. This example recovers the even-even gate with output bits 10.
+
+```python
+import json
+from pathlib import Path
+
+tile = json.loads(Path("data/tiles/252.json").read_text())["tiles"]["00"]
+changes = set(tile["rest"]["gate"]) ^ set(tile["h"])
+
+def live(x, y):
+    return (x % 2 == y % 2 == 0) ^ (640*y + x in changes)
+
+assert [live(x, y) for x, y in tile["mark"]] == [True, False, True]
+```
+
+Use `tile["v"]` in the same way for a vertical one. To reproduce the data, run the [generator](search/rule252/generate.py) with Python 3.10 or newer from the repository root. It tests the eleven station cases of Section 7.3, constructs the clocks, bends and stations, runs the four incoming pairs for each kind in the even-even orientation and derives the other orientations by rotation. It compares all three files byte for byte, including [the seam histories](../lean/Theorem252/Data.lean) and [the 32 intermediate pictures at tick 176](../lean/Theorem252/Cuts.lean).
+
+```sh
+python3 -B data/search/rule252/generate.py --check
+```
+
+To write copies to a separate directory, replace `--check` with `--output-dir DIR`.
+
+**Particles in Rules 453 and 461.** These rules alternate between the empty and full backgrounds. Their files start with the half-width and duration. Two lists follow, gate then pass. Each starts with a count of occupied sites at rest, followed by that many signed x,y pairs. The origin (0,0) is the centre of rotation. Coordinates increase to the right and downwards.
 
 | Rule | Side | Coordinates on each axis | Ticks | Gate sites | Pass sites | Lean data |
 |---|---:|---|---:|---:|---:|---|
@@ -39,7 +66,7 @@ python3 -B lean/Rule54/staggered.py
 
 The last command independently checks the [staggered witnesses](staggered.csv) and their Lean data. See [the search programs](search/README.md) for the procedures that produced the candidates.
 
-**JSON tiles.** `W` is the side of a tile in cells and `G` the number of steps. `tiles` has four entries, one for each orientation; the key `"10"` means odd column, even row. In each, `rest` gives the pattern of each of the two kinds (`pass`, `gate`) with both bits 0. `h` and `v` list the cells (row, column) that change when the bit shown along the row, or along the column, is 1.
+**Wire tiles in `tiles_*.json`.** `W` is the side of a tile in cells and `G` the number of steps. `tiles` has four entries, one for each orientation; the key `"10"` means odd column, even row. In each, `rest` gives the pattern of each of the two kinds (`pass`, `gate`) with both bits 0. `h` and `v` list the cells (row, column) that change when the bit shown along the row, or along the column, is 1.
 
 Use each orientation as supplied. Some are independent drawings. For example, in rule 3792 the clockwise rotation of the even-even pass differs from its next orientation at 234 cells. There are still only two logical kinds.
 
@@ -47,11 +74,11 @@ Section 10 gives the Rule 54 column codes directly. See [the proof notes](../lea
 
 ## Checking the patterns
 
-Run `python3 data/check_patterns.py` from the repository root. The [checker](check_patterns.py) uses only the Python standard library and reads the Lean sources directly. It checks the ten wire rules and 25 Rule 110 rules against the [shared lists](../lean/Universal/Catalogue.lean) and regenerates the two particle certificates. It also compares both layouts embedded in the browser replay with their text files. For the [twelve tile simulators](../lean/Universal/Tiles/) it checks the side, time, both resting pictures and both output masks in every orientation. For the [25 Rule 110 simulators](../lean/Universal/D/) it checks the dimensions, steps, shift, repeating block and both caps after the coordinate conversion below.
+Run `python3 data/check_patterns.py` from the repository root. The [checker](check_patterns.py) uses only the Python standard library and reads the Lean sources directly. It checks the ten wire rules and 25 Rule 110 rules against the [shared lists](../lean/Universal/Catalogue.lean) and regenerates the two alternating-background particle certificates. It also compares both layouts embedded in the browser replay with their text files. For the [twelve tile simulators](../lean/Universal/Tiles/) and [Rule 252](../lean/Theorem252/) it checks the side, time, both resting pictures and both output masks in every orientation. For the [25 Rule 110 simulators](../lean/Universal/D/) it checks the dimensions, steps, shift, repeating block and both caps after the coordinate conversion below. This includes the [Rule 252 check](search/rule252/generate.py) above.
 
 Lean numbers the least significant bit zero. In a block of width `W` the cell at row `y`, column `x` has index `(y+1)*(W+2)+x+1`, leaving a one-cell border. The checker reports the first differing coordinate in the Lean layout. The Lean proofs separately check the dynamics and seam histories.
 
-Run [`python3 data/replay_tiles.py`](replay_tiles.py) from the repository root with Python 3.10 or newer. It reads the [crossing witnesses](../lean/Universal/CrossingData.lean) and [physical tile literals](../lean/Universal/Tiles/) and independently evolves the even-even crossing with old outputs and inputs both 11. The numbers of horizontal and vertical bits differing from rest at steps 0, 1, 20 and 21 are (1, 2), (10, 12), (10, 12) and (1, 2). It checks every exit and the final picture. It also replays 128 runs per rule, checks seam histories and reset, counts unused rule entries for both sets of starts, and prints the changes along the 3824 vertical seam. The seam coordinates are (row including frame, column within seam).
+Run [`python3 data/replay_tiles.py`](replay_tiles.py) from the repository root with Python 3.10 or newer. It reads the [crossing witnesses](../lean/Universal/CrossingData.lean), [physical tile literals](../lean/Universal/Tiles/) and [Rule 252 data](../lean/Theorem252/Data.lean) and independently evolves the even-even crossing with old outputs and inputs both 11. The numbers of horizontal and vertical bits differing from rest at steps 0, 1, 20 and 21 are (1, 2), (10, 12), (10, 12) and (1, 2). It checks every exit and the final picture. It also replays 128 runs per rule, checks seam histories and reset, counts unused rule entries for both sets of starts, and prints the changes along the 3824 vertical seam. The seam coordinates are (row including frame, column within seam).
 
 These programs reproduce the certificates from the supplied witnesses. The search history and seeds that produced the witnesses are not required for replay.
 
@@ -89,10 +116,10 @@ The examples in [`not-proved/`](not-proved/) were tested in simulation and are n
 - [`life-block.json`](not-proved/life-block.json) gives a block for Conway's Game of Life in rules 3824, 3832, 3760 and 3768, with 384 × 384 cells and 5,472 steps per generation. `grid` is the block of a dead cell. For a live cell set the six cells in `register` to `live_cell`.
 - [`ring110_20_3832.rle`](not-proved/ring110_20_3832.rle) and [`rule3832.rule`](not-proved/rule3832.rule) give the pattern and rule file for running Rule 110 on a ring of 20 cells in rule 3832 with Golly.
 
-## More on the open questions of Section 13
+## More on the open questions of Section 14
 
 **Candidates for computational universality (question 3).** For these fifteen rules, up to exchange, we found a working set of single-use parts in our own tests, but did not assemble a complete circuit: 1412, 1492, 1508, 1664, 1728, 1800, 1832, 1864, 1896, 1956, 2020, 2500, 3224, 3288 and 3460.
 
 ## Ordered circuits
 
-Run `python3 -B data/circuit.py` and `python3 -B data/circuit54.py` from the repository root. The first checks a fourteen-operation path for Rule 110 and searches the ordered wire lists through depth twelve for every viable second message. Equal numbers of input and output wires force even length. The second checks an eighteen-operation Rule 54 path with XOR as the second message. The operations are adjacent veto in either direction, disjoint OR and duplication. Every wire must be used. These checks ignore delays and geometry. The Rule 54 path supplies no physical circuit or additional universality claim.
+Run `python3 -B data/circuit.py` and `python3 -B data/circuit54.py` from the repository root. The first checks a fourteen-operation path for Rule 110 and searches the ordered wire lists through depth twelve for every viable second message. Equal numbers of input and output wires force even length. The second checks two Rule 54 paths with XOR as the second message. The eighteen-operation path uses adjacent veto in either direction, disjoint OR and duplication. The ten-operation path also allows adjacent XOR. Every wire must be used. These checks ignore delays and geometry. Theorem G uses that path for seventeen hosts. In the other eight a timed XOR junction allows a shorter circuit. The [generator](../lean/Rule54/Circuits/generate.py) expands the selected pictures and [computes seam histories](../lean/Rule54/Circuits/films.cpp). The [Lean proof](../lean/Rule54/Climb54.lean) checks the resulting physical layouts on all eight triples and assembles the full evolution.

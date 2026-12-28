@@ -1,5 +1,6 @@
 """Check the Rule 54 certificates and the full lower bound in one Lean environment."""
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import nullcontext
 import hashlib
 import os
@@ -10,6 +11,7 @@ import subprocess
 import tarfile
 import tempfile
 import urllib.request
+from Circuits.generate import generate
 from kernel import replay
 
 HERE = Path(__file__).resolve().parent
@@ -17,8 +19,10 @@ PROJECT = HERE.parent
 REV = "2be37e794e10230edf76c3546af7b595976b7c4c"
 DIGEST = "9ccb93e7bd452aa1ceb53b490acb8c29633698625da544534e498d00c7a8a34a"
 LOCAL = """Strip54 TagDetector QueueDetector Halting Probe Orbit Program Result
-Transit RouteAudit Amplitudes ReadPhase Physical Complete Periodic Cone Window Pairs CatalogueSize Observation Reduction CookTransfer
-QueueTransfer Staggered StaggeredPairs StaggeredCodes LowerBound Counts UniversalCount""".split()
+Transit RouteAudit Amplitudes ReadPhase Physical Complete Periodic Cone Window PairTile Pairs
+CatalogueSize Observation Reduction CookTransfer
+QueueTransfer Staggered StaggeredPairs StaggeredCodes Climb54 TowerTransfer
+Direct110 Shield ShieldTransfer""".split()
 FILES = re.compile(
     r"(?:(?:Rule54Lean/)?\w+\.lean|BulkData/\w+\.txt|lake-manifest\.json|"
     r"lakefile\.toml|lean-toolchain|tools/(?:check|verify|native_check)\.py)"
@@ -66,10 +70,10 @@ def prepare(source, temp, upstream):
         dst.write_bytes(data)
 
 
-def check(module, folder, out, env):
+def check(module, folder, out, env, threads=2):
     print(f"Checking {module}", flush=True)
     result = subprocess.run(
-        ["lean", "-j2", "-s", "262144", "-o", str(out / f"{module}.olean"),
+        ["lean", f"-j{threads}", "-s", "262144", "-o", str(out / f"{module}.olean"),
          f"{module}.lean"], cwd=folder, env=env, text=True,
         stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     print(result.stdout, end="", flush=True)
@@ -79,19 +83,36 @@ def check(module, folder, out, env):
     return result.stdout
 
 
+def check_circuits(out, env, jobs):
+    """Regenerate the local witnesses even when reusing an upstream build."""
+    print("Generating Rule 54 towers (rule W H G d px v L)", flush=True)
+    files = generate(out / "Circuits")
+
+    def compile_tower(path):
+        module = path.relative_to(out).with_suffix("").as_posix()
+        check(module, out, out, env, threads=1)
+
+    with ThreadPoolExecutor(max_workers=jobs) as pool:
+        list(pool.map(compile_tower, sorted(files, key=lambda p: -p.stat().st_size)))
+
+
 def build_main(folder, env):
-    """Build A (including both particle simulations) and D with the upstream kernel, independently of 4.37 oleans."""
+    """Build the main dependencies with the upstream kernel, independently of 4.37 oleans."""
     folder.mkdir(exist_ok=True)
-    for name in ("lakefile.toml", "TheoremA.lean", "Theorem453.lean", "Theorem461.lean", "TheoremD.lean"):
+    for name in ("lakefile.toml", "TheoremA.lean", "Theorem252.lean", "Theorem453.lean",
+                 "Theorem461.lean"):
         shutil.copyfile(PROJECT / name, folder / name)
+    shutil.copytree(PROJECT / "Theorem252", folder / "Theorem252", dirs_exist_ok=True)
     modules = folder / "Universal"
-    shutil.copytree(PROJECT / "Universal", modules, dirs_exist_ok=True)
+    # The lower bound now uses separate Rule 54 circuits for every host of D.
+    shutil.copytree(PROJECT / "Universal", modules, dirs_exist_ok=True,
+                    ignore=shutil.ignore_patterns("D"))
     shutil.copyfile(HERE / "Legacy.lean", modules / "Legacy.lean")
     # Only add an import. All definitions and proofs are checked in full.
     for name in ("Street.lean", "Blocks.lean"):
         path = modules / name
         path.write_text("import Universal.Legacy\n" + path.read_text())
-    subprocess.run(["lake", "build", "TheoremA", "TheoremD"],
+    subprocess.run(["lake", "build", "TheoremA", "Universal.Climb", "Universal.Freezing"],
                    cwd=folder, env=env, check=True)
     return folder / ".lake/build/lib/lean"
 
@@ -149,7 +170,7 @@ def main():
         out.mkdir(exist_ok=bool(args.reuse))
         main_lib = build_main(temp / "main", env)
         if args.reuse:
-            finish(out, certificate, upstream, main_lib, env)
+            finish(out, certificate, upstream, main_lib, env, args.jobs)
             return
         if args.native:
             subprocess.run(["python3", "tools/verify.py", "--jobs", str(args.jobs)],
@@ -159,10 +180,10 @@ def main():
             subprocess.run(["python3", "tools/check.py", "--jobs", str(args.jobs), "Rule54Lean"],
                            cwd=upstream, env=env, check=True)
             certificate = replay.run(upstream, out, args.jobs, env)
-        finish(out, certificate, upstream, main_lib, env, args.native)
+        finish(out, certificate, upstream, main_lib, env, args.jobs, args.native)
 
 
-def finish(out, certificate, upstream, main_lib, env, native=False):
+def finish(out, certificate, upstream, main_lib, env, jobs, native=False):
     """Check the paper's rule definitions, the fixed-grid results and their dependencies."""
     env["LEAN_PATH"] = os.pathsep.join(map(str, (main_lib, out, certificate, upstream / ".verify")))
     for module in LOCAL:
@@ -172,6 +193,9 @@ def finish(out, certificate, upstream, main_lib, env, native=False):
             source = (HERE / f"{module}.lean").read_text()
             (out / f"{module}.lean").write_text(replay.defer_reports(source))
         check(module, folder, out, env)
+    check_circuits(out, env, jobs)
+    for module in ("LowerBound", "Counts", "UniversalCount"):
+        check(module, HERE, out, env)
     if not native:
         report = check("Audit", HERE / "kernel", out, env)
         if "Combined axioms:" not in report:
@@ -179,8 +203,9 @@ def finish(out, certificate, upstream, main_lib, env, native=False):
         print("Joint axiom audit passed. Only standard axioms occur in the reported theorems.")
     print("Verified fixed-grid halting for Rule 54.")
     print("Verified 296 direct Rule 54 classes (572 numbered rules), including 167 staggered.")
-    print("Verified 308 classes (596 numbered rules) without Cook.")
-    print("Verified 333 classes (646 numbered rules) assuming CA.Weak.Cook.")
+    print("Verified 25 further Rule 54 classes via circuits.")
+    print("Verified 334 classes (648 numbered rules) without Cook.")
+    print("Verified 335 classes (650 numbered rules) assuming CA.Weak.Cook.")
 
 
 if __name__ == "__main__":

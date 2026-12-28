@@ -7,6 +7,8 @@ from contextlib import redirect_stdout
 from io import StringIO
 import json
 import re
+import subprocess
+import sys
 from pathlib import Path
 
 
@@ -89,6 +91,10 @@ def check_tiles():
         rules.append(rule)
     tile_rules = {int(p.stem[1:]) for p in (LEAN / "Universal" / "Tiles").glob("T*.lean")}
     require(sorted(rules) == sorted(tile_rules), "Theorem A tile files and data differ")
+    # The four-phase tiles have their own data type and generator.
+    subprocess.run([sys.executable, "-B", str(DATA / "search/rule252/generate.py"), "--check"],
+                   check=True)
+    rules.append(252)
     print(f"Theorem A passed for {len(rules)} rules, both tile kinds and both masks in all four orientations.")
 
 

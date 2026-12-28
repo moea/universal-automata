@@ -95,10 +95,16 @@ theorem geometry_counts : straightRules.length = 512 ∧ independentRules.length
 theorem strip_conditions : ∀ n ∈ 3156 :: rules,
     Corner (Rule.ofNat n) ∧ (Rule.ofNat n).born 0 = false ∧ (Rule.ofNat n).born 1 = false := by
   decide +kernel
+
+/-- The moving pulses of rule 252 coexist with both restrictions on still supports. -/
+theorem timing_conditions :
+    Corner (Rule.ofNat 252) ∧ (Rule.ofNat 252).born 0 = false ∧ (Rule.ofNat 252).born 1 = false := by
+  decide +kernel
 end
 
 #print axioms geometry_counts
 #print axioms strip_conditions
+#print axioms timing_conditions
 #print axioms distinct_classes
 #print axioms truthTable
 #print axioms all_steps

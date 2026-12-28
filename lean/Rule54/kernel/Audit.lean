@@ -4,6 +4,10 @@ import Counts
 import UniversalCount
 import Lean.Util.CollectAxioms
 
+#check CA.Weak.unconditional_bound
+#check CA.Weak.separation
+#check CA.Weak.lower_bound
+
 /- Use the same dependency collector as #print axioms. Sharing its visited set
    lets us audit the entire family in one traversal of all 56 proof batches. -/
 open Lean
@@ -24,14 +28,21 @@ run_cmd do
     ``Detector.rule54_fixed_grid, ``Detector.full_geometry, ``Detector.nine_fixed_grid,
     ``Detector.nine_weak, ``Detector.exchanged, ``Detector.Periodic.additional,
     ``Detector.Pairs.additional, ``Detector.Pairs.total, ``Detector.Pairs.numbered,
-    ``Detector.Counts.catalogue, ``Detector.Counts.comparison, ``Detector.Counts.box,
-    ``CA.Strip54.geometry_counts, ``CA.Strip54.strip_conditions,
+    ``Detector.Counts.catalogue, ``Detector.Counts.extended, ``Detector.Counts.comparison, ``Detector.Counts.box,
+    ``CA.Strip54.geometry_counts, ``CA.Strip54.strip_conditions, ``CA.Strip54.timing_conditions,
     ``CA.Strip54.Cone.four_ticks, ``CA.even_931, ``CA.Weak.strip, ``CA.Weak.strip931, ``CA.Weak.strip3156_universal,
+    ``CA.R252Tiles.runs, ``CA.R252Tiles.binary_cross,
+    ``CA.R252Tiles.universal252, ``CA.R252Tiles.universal3087,
     ``CA.R453.universal453, ``CA.R453.universal1739,
     ``CA.R461.universal461, ``CA.R461.universal1227, ``CA.table_A, ``CA.theorem_A_all,
     ``CA.Weak.Staggered.valid, ``CA.Weak.Staggered.sample, ``CA.Weak.Staggered.universal,
     ``CA.Weak.Staggered.Double.valid, ``CA.Weak.Staggered.Double.sample,
     ``CA.Weak.Staggered.Double.universal, ``CA.Weak.staggered_counts,
+    ``CA.Tower.Valid.runs, ``CA.runs54_of_tower, ``CA.Weak.circuit54, ``CA.Weak.circuits,
+    ``CA.Weak.circuits_exchange, ``CA.Weak.all_towers54, ``CA.PairTile.two,
+    ``CA.Direct110.orbit, ``CA.Direct110.injective, ``CA.Direct110.sample, ``CA.Direct110.exchange_orbit,
+    ``CA.Direct110.Shield.orbit, ``CA.Direct110.Shield.sample, ``CA.Weak.strip110_outside,
+    ``CA.Weak.strip110_read, ``CA.Weak.strip110_universal, ``CA.Weak.separation,
     ``CA.Weak.rule54_bound, ``CA.Weak.unconditional_bound, ``CA.Weak.lower_bound]
   let env ← getEnv
   for n in names do

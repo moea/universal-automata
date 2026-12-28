@@ -3,12 +3,31 @@ Replay the crossing in §6 and the tile certificates in §7 using packed integer
 This is an independent diagnostic for the concrete inputs to the Lean proof.
 """
 from ast import literal_eval
+from functools import cache
 from itertools import product
 from pathlib import Path
 import re
 
 
-PARTICLE_RULES = {453, 461}
+PARTICLE_RULES = {252, 453, 461}
+
+
+def packed(s):
+    return sum(1 << int(x) for x in s.split())
+
+
+def timing_seams(source, tab):
+    """Read the four phases and the short list of changes for either input."""
+    for axis in 'VU':
+        bg = source.split('def back' + axis)[1].split('def signal')[0]
+        tab[axis, 'bg'] = [packed(x) for x in re.findall(r'packed% "([0-9 ]*)"', bg)]
+        assert len(tab[axis, 'bg']) == 4
+        body = source.split('def signal' + axis)[1].split('noncomputable def')[0]
+        for branch in body.split('\n  | ')[1:]:
+            args, rest = branch.split(', t =>')
+            key = tuple(i == 'true' for i in args.split(', '))
+            tab[axis, key] = {int(t): packed(x) for t, x in
+                              re.findall(r'(\d+) => packed% "([0-9 ]*)"', rest)}
 
 
 def crossing():
@@ -59,7 +78,7 @@ def crossing():
 
 def read_certificate(file):
     source = file.read_text()
-    rule = int(file.stem[1:])
+    rule = 252 if file.parent.name == "Theorem252" else int(file.stem[1:])
     size, ticks = map(int, re.search(r"W := (\d+)\s+G := (\d+)", source).groups())
     tab = {}
     name = "rest"
@@ -67,11 +86,18 @@ def read_certificate(file):
         if "=>" in line:
             args, data = line.split(" => ")
             key = tuple(i in ("true", ".gate") for i in args.strip("| ").split(", "))
+            if rule == 252:
+                tab[name, key] = packed(data.split('"')[1])
+                continue
             tab[name, key] = (sum(1 << x for x in literal_eval(data[5:]))
                               if data.startswith("bits ") else literal_eval(data))
         else:
             name = line.strip()
-    if rule in PARTICLE_RULES:
+    if rule == 252:
+        timing_seams(source, tab)
+        stride = size + 2
+        tab['bg'] = sum(1 << ((y+1)*stride+1) for y in range(0,size,2)) * (((1 << size)-1)//3)
+    elif rule in PARTICLE_RULES:
         for axis, field in [("V","cols"),("U","rows")]:
             body = source.split("def "+field+" : ")[1].split("\n\n")[0]
             for line in body.splitlines()[1:]:
@@ -90,7 +116,11 @@ def replay(file):
     inner, vert, horiz = (row << 1) * rep, rep * 3, (row << 1) * ((1 << stride) + 1)
     seen, reduced = set(), set()
 
+    @cache
     def seam(axis, x, y, signal):
+        if rule == 252:
+            bg, diff = tab[axis, 'bg'], tab[axis, (x, y, signal)]
+            return [bg[t % 4] ^ diff[t] if t in diff else bg[t % 4] for t in range(ticks+1)]
         base = tab.get((axis + '0', (x, y)), 0)
         moves = tab[axis + '1', (x, y)] if signal else []
         if rule in PARTICLE_RULES:
@@ -103,6 +133,15 @@ def replay(file):
         return tab['rest', (x, y, k)]
 
     def points(x, y, k):
+        if rule == 252:
+            bits = rest(x, y, k)
+            sites = set()
+            while bits:
+                p = bits & -bits
+                v, u = divmod(p.bit_length()-1, stride)
+                sites.add((u-1,v-1))
+                bits -= p
+            return sites
         return {(i, j) for i, j in product(range(size), repeat=2)
                 if rest(x, y, k) >> ((j+1)*stride+i+1) & 1}
 
@@ -136,7 +175,7 @@ def replay(file):
     pictures = {(i, j): set() for i, j in product((0, 1), repeat=2)}
     for i, j, k in product((0, 1), repeat=3):
         def picture(h, v):
-            return rest(i, j, k) ^ (h * tab['hm', (i, j)]) ^ (v * tab['vm', (i, j)])
+            return tab.get('bg', 0) ^ rest(i, j, k) ^ (h * tab['hm', (i, j)]) ^ (v * tab['vm', (i, j)])
 
         pictures[i, j].update(picture(h, v) for h, v in product((0, 1), repeat=2))
         for h, v, a, b in product((0, 1), repeat=4):
@@ -156,6 +195,11 @@ def replay(file):
                     break
                 n, s, w, e = grid << stride, grid >> stride, grid << 1, grid >> 1
                 ns, we = n | s, w | e
+                # Once every rule entry has occurred in the smaller test,
+                # only the update and checks are left. Rule 252 flips at ≥2.
+                if rule == 252 and len(reduced) == 12:
+                    old = (grid ^ ((n & s) | (w & e) | (ns & we))) & inner
+                    continue
                 # Class order is 0, 1, adjacent pair, opposite pair, 3, 4.
                 categories = (
                     ~(ns | we),
@@ -199,6 +243,7 @@ if __name__ == "__main__":
         raise SystemExit('Run without -O')
     crossing()
     files = sorted(Path('lean/Universal/Tiles').glob('T*.lean'))
-    assert len(files) == 12
+    files.append(Path('lean/Theorem252/Data.lean'))
+    assert len(files) == 13
     for file in files:
         replay(file)

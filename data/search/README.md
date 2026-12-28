@@ -5,6 +5,20 @@ column constructions. The proof builds use the checked pictures and lookup
 tables directly. Run the commands in this directory with a C++17 compiler
 and Python 3.10 or later.
 
+## Rule 252
+
+The [layout](rule252/layout.py) specifies the two-input timing stations,
+the paths connecting them and the three folded returns in each clock.
+The gate uses the arrival times of two pulses to compute a veto and to
+copy the result. Section 7.3 of the paper gives its timing table.
+The [generator](rule252/generate.py) replays the eleven station cases,
+reconstructs the final witnesses
+and checks the two Lean data files and the [tile patterns](../tiles/252.json).
+
+```sh
+python3 -B rule252/generate.py --check
+```
+
 ## Rule 461
 
 The first program mutates period-four oscillators and tests each oscillator
