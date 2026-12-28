@@ -1,0 +1,51 @@
+\subsection{Rule 252 carries a bit by its time of arrival}\label{subsec:252}
+
+A cell changes state exactly when at least two of its four neighbours are live. Start with just the sites having both coordinates even. The successive $2\times2$ squares of this periodic background, starting at an even--even site, are
+\[
+ \begin{pmatrix}1&0\\0&0\end{pmatrix},\quad
+ \begin{pmatrix}1&1\\1&0\end{pmatrix},\quad
+ \begin{pmatrix}0&0\\0&1\end{pmatrix},\quad
+ \begin{pmatrix}0&1\\1&1\end{pmatrix}.
+\]
+After four steps the first square returns. We describe pictures by giving the sites where they differ from this background.
+
+\runin{One particle for either bit.}At a multiple of four steps, a particle with centre $(x,y)$, both coordinates even, and direction $(i,j)$, $i,j\in\{-1,1\}$, consists of the three sites
+\[
+                 (x-i,y),\quad (x,y-j),\quad (x-i,y-j).
+\]
+In four steps it moves by $(2i,2j)$. Thus to reach a mark $p$ after $e$ steps, with $4\mid e$, put its centre at $p-\tfrac e2(i,j)$.
+
+Take $-320\le x,y<320$, with $y$ increasing downwards. In Figure~\ref{fig:252} the marks are the edge midpoints $(\pm320,0),(0,\pm320)$. The main input $a$ crosses the west edge in direction $(1,1)$ at step $164-128a$. The other input $b$ crosses the north edge in direction $(-1,1)$ at step $92-56b$. A one arrives earlier in both cases. Rotate about $(0,0)$ as for rule~461. The east exit feeds the \emph{other} input of the next tile, the south exit its \emph{main} input. Hence the two outputs use the same directions as the inputs but exchange the two time scales.
+
+\input{figures/fig-252}
+
+\runin{A station with two paths.}Two particles entering at nearly the same time take a shortcut and exchange their times of arrival. For widely separated arrivals each takes the long way round. Measure times at fixed marks on the incoming and outgoing paths, extending free flight to the marks. If the entries are at $t+p,t+q$, write the exits as $t+148$ plus the two components of
+\[
+ J(p,q)=
+ \begin{cases}
+   (q-56,p-56)& |p-q|\le28,\\
+   (p,q)& |p-q|\ge72.
+ \end{cases}
+\]
+Only the finite list of arrival pairs below is needed. The gate uses three such stations, with $t=512,712,1{,}404$ respectively. The flights between stations take 52 and 544 steps including turns, giving $512+148+52=712$ and $712+148+544=1{,}404$. Write $J_2$ for the second component. The connections give
+\[
+ u=J_2(-128a,28-56b),\qquad
+ v=J_2(u,44),\qquad
+ (s,e)=J(v,-28).
+\]
+\begin{center}\small
+\begin{tabular}{@{}ccrrrr@{}}
+\toprule
+$a$ & $b$ & $u$ & $v$ & south $s$ & east $e$ \\ \midrule
+0 & 0 & $-56$ & 44 & 44 & $-28$ \\
+0 & 1 & $-56$ & 44 & 44 & $-28$ \\
+1 & 0 & 28 & $-28$ & $-84$ & $-84$ \\
+1 & 1 & $-28$ & 44 & 44 & $-28$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+For example, on $10$ the second station sees $28$ and $44$. The gap is $16$, so it takes the shortcut and $v=28-56=-28$. In the other three cases the gap is at least $72$. Each exit path takes 428 steps. Adding $1{,}404+148+428$ to the last two columns gives $1{,}860+164-128g$ and $1{,}860+92-56g$, where $g=a\land\neg b$.
+
+The pass absorbs $a$. A clock supplies the first input of its station. The second output is $J_2(-72,-56b)=-128b$. The south path adds $1{,}336$ steps, so the particle arrives at $540+148+1{,}336-128b=1{,}860+164-128b$. A clock particle supplies the eastward zero. In both tiles absorbers take the unused outputs. Two clocks in each tile supply the fixed particles. At the heart of each clock three returning particles produce four. Three go round folded paths to repeat the process and one leaves for the circuit.
+
+\runin{Checking the complete tile.}The \repofile{data/tiles/252.json}{eight starting pictures} give both kinds in all four orientations with outputs $00$. Each includes the circulating clocks and two outgoing particles. The \repofile{lean/Theorem252/Data.lean}{masks} move these particles for outputs of one. By step 176 the four choices of old bits give the same picture for fixed kind, orientation and inputs. From then to reset the seams show only the background. The \repofile{lean/Theorem252/Split.lean}{four checks} can share the last $1{,}684$ steps. At step $1{,}860$ the hardware is restored and the particles carry the new bits. Thus \repofile{lean/Theorem252.lean}{one cell of $U$} needs a square of side $1{,}280$ in this construction.
