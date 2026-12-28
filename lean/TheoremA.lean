@@ -20,22 +20,29 @@ import Universal.Tiles.T3824
 import Universal.Tiles.T3832
 namespace CA
 
+/-- Each wire simulation supplies its own rule number. The projection to
+`rulesA` also checks that the catalogue contains precisely these witnesses. -/
+private def wireSimulations : List {r : Nat // Simulates (Rule.ofNat r).ca (Street Planar.out)} := [
+  ⟨_, T3312.simulates_U⟩,
+  ⟨_, T3320.simulates_U⟩,
+  ⟨_, T3728.simulates_U⟩,
+  ⟨_, T3736.simulates_U⟩,
+  ⟨_, T3760.simulates_U⟩,
+  ⟨_, T3768.simulates_U⟩,
+  ⟨_, T3792.simulates_U⟩,
+  ⟨_, T3800.simulates_U⟩,
+  ⟨_, T3824.simulates_U⟩,
+  ⟨_, T3832.simulates_U⟩]
+
 /-- **Theorem A**, for the ten stationary constructions and their exchanges of live and dead. -/
-theorem theorem_A : ∀ r ∈ rulesA, IntrinsicallyUniversal (Rule.ofNat r).ca ∧ IntrinsicallyUniversal (Rule.ofNat r).exch.ca := by
-  suffices h : ∀ r ∈ rulesA, IntrinsicallyUniversal (Rule.ofNat r).ca from fun r hr => ⟨h r hr, (h r hr).exch⟩
+theorem theorem_A : ∀ r ∈ rulesA, IntrinsicallyUniversal (Rule.ofNat r).ca ∧
+    IntrinsicallyUniversal (Rule.ofNat r).exch.ca := by
   intro r hr
-  simp only [rulesA, List.mem_cons, List.not_mem_nil, or_false] at hr
-  rcases hr with h | h | h | h | h | h | h | h | h | h <;> subst h
-  · exact planar_universal.of_simulates T3312.simulates_U
-  · exact planar_universal.of_simulates T3320.simulates_U
-  · exact planar_universal.of_simulates T3728.simulates_U
-  · exact planar_universal.of_simulates T3736.simulates_U
-  · exact planar_universal.of_simulates T3760.simulates_U
-  · exact planar_universal.of_simulates T3768.simulates_U
-  · exact planar_universal.of_simulates T3792.simulates_U
-  · exact planar_universal.of_simulates T3800.simulates_U
-  · exact planar_universal.of_simulates T3824.simulates_U
-  · exact planar_universal.of_simulates T3832.simulates_U
+  have index : wireSimulations.map Subtype.val = rulesA := rfl
+  rw [← index, List.mem_map] at hr
+  obtain ⟨w, _, rfl⟩ := hr
+  have h := planar_universal.of_simulates w.property
+  exact ⟨h, h.exch⟩
 
 /-- Three particle constructions followed by the ten wire constructions. -/
 def allIntrinsic : List Nat := 252 :: 453 :: 461 :: rulesA

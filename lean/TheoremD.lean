@@ -1,9 +1,10 @@
 /-
-Theorem D of the paper: twenty-five rules, and their exchanges, run Rule 110 forever, from every starting row.
-One file for each rule in Universal/D, with the patterns of data/rule110.json. The files were written by a program; Lean's kernel does all the runs itself.
+Theorem D of the paper: twenty-six rules, and their exchanges, run Rule 110 forever, from every starting row.
+Rule 81 is checked in Universal/Stripe81. The other 25 entries have one file each in Universal/D, with the patterns of data/rule110.json. The files were written by a program; Lean's kernel does all the runs itself.
 The files import one another in two chains, so that no more than two are checked at a time: a run needs one to four gigabytes of memory.
 -/
 import Universal.Catalogue
+import Universal.Stripe81
 import Universal.D.R3784
 import Universal.D.R3808
 import Universal.Blink
@@ -11,11 +12,11 @@ import Lean.Elab.Command
 import Lean.Util.CollectAxioms
 namespace CA
 
-/-- the numbers of the exchanged rules, as in the table of Section 9 -/
+/-- the numbers of the exchanged rules, as in the table of Theorem D -/
 theorem exchange_numbers_D : rulesD.map (fun n => (Rule.ofNat n).exch.number) =
-    [3787, 3785, 3525, 3953, 3441, 3921, 3409, 3777, 4076, 3564, 3948, 4012, 3500, 3884, 4044, 3532, 3916, 3980, 3468, 4068, 3556, 4004, 4036, 3524, 3972] := by decide
+    [1887, 3787, 3785, 3525, 3953, 3441, 3921, 3409, 3777, 4076, 3564, 3948, 4012, 3500, 3884, 4044, 3532, 3916, 3980, 3468, 4068, 3556, 4004, 4036, 3524, 3972] := by decide
 
-/-- a line of the table of Section 9: rule, exchange, width and height of the block, steps per generation, and the numbers d, s, p, v of the readout -/
+/-- a line of the table of Theorem D: rule, exchange, width and height of the block, steps per generation, and the numbers d, s, p, v of the readout -/
 structure Line where
   rule : Nat
   exchange : Nat
@@ -34,6 +35,7 @@ structure CertifiedLine where
   runs : RunsRule110With (Rule.ofNat line.rule) line.W line.H line.G line.d line.s line.p line.v
 
 def certifiedD : List CertifiedLine := [
+  ⟨⟨81, 1887, 64, 128, 516, 4, 0, 19, false⟩, by decide, Stripe.rule81⟩,
   ⟨⟨452, 3787, 190, 874, 1474, 199, -1, 9, false⟩, by decide, R452.runs⟩,
   ⟨⟨1476, 3785, 200, 1180, 1902, 199, -1, 11, false⟩, by decide, R1476.runs⟩,
   ⟨⟨1736, 3525, 200, 980, 1580, 199, -1, 9, true⟩, by decide, R1736.runs⟩,
@@ -62,7 +64,7 @@ def certifiedD : List CertifiedLine := [
 
 def tableD : List Line := certifiedD.map CertifiedLine.line
 
-/-- **The table of Section 9.** Every rule runs Rule 110 with the numbers of its line; so does its exchange, with v negated. -/
+/-- **The Rule 110 readout table in Paper III.** Every rule runs Rule 110 with the numbers of its line; so does its exchange, with v negated. -/
 theorem table_D : ∀ e, e ∈ tableD → (Rule.ofNat e.rule).exch.number = e.exchange ∧
     RunsRule110With (Rule.ofNat e.rule) e.W e.H e.G e.d e.s e.p e.v ∧ RunsRule110With (Rule.ofNat e.rule).exch e.W e.H e.G e.d e.s e.p (!e.v) := by
   intro e h

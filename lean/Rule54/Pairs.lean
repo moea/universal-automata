@@ -34,14 +34,14 @@ set_option maxHeartbeats 0
 theorem valid : ∀ z ∈ cert, good z.2 z.1 := by decide +kernel
 
 def allRules := Window.allRules ++ cert.map Prod.fst
-theorem total : allRules.length = 164 ∧ (allRules.map representative).Nodup := by decide +kernel
+theorem total : allRules.length = 165 ∧ (allRules.map representative).Nodup := by decide +kernel
 
 /-- Count the numbered rules as well. Exactly six are their own exchange. -/
 def exchangeNumber (r : Nat) := (Rule.ofNat r).exch.number
 
 theorem numbered :
     allRules.filter (fun r => exchangeNumber r == r) = [3164,931,2646,2614,1449,1481] ∧
-    (allRules ++ allRules.map exchangeNumber).eraseDups.length = 322 := by decide +kernel
+    (allRules ++ allRules.map exchangeNumber).eraseDups.length = 324 := by decide +kernel
 
 end
 

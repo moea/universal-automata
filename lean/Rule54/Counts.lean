@@ -18,12 +18,12 @@ def blinking (n : Nat) : Bool := n.testBit 0 && !(n.testBit 11)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem catalogue :
-    (Weak.allRules.filter outerTotalistic).length = 64 ∧
+    (Weak.allRules.filter outerTotalistic).length = 65 ∧
     allIntrinsic.filter outerTotalistic = [252,3312] ∧
     (Weak.extra.filter outerTotalistic).length = 53 ∧
     Weak.allRules.filter totalistic = [990,206,2254,1841] ∧
     [990,206,2254,1841].map exchangeNumber = [2115,2255,2254,1841] ∧
-    (Weak.allRules.filter blinking).length = 29 ∧
+    (Weak.allRules.filter blinking).length = 30 ∧
     Weak.allRules.filter (fun n => exchangeNumber n == n) =
       [3164,931,2646,2614,1449,1481,2254,679,2726,1369,3416,1589,1621,1841,
        2474,2506,599,3496,315,3780] := by decide +kernel
@@ -32,8 +32,8 @@ set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 /-- The Rule 110 strip contributes one blinking outer-totalistic class. -/
 theorem extended :
-    (Weak.augmented.filter outerTotalistic).length = 65 ∧
-    (Weak.augmented.filter blinking).length = 30 ∧
+    (Weak.augmented.filter outerTotalistic).length = 66 ∧
+    (Weak.augmented.filter blinking).length = 31 ∧
     Weak.augmented.filter totalistic = [990,206,2254,1841] ∧
     exchangeNumber 1121 = 1949 := by decide +kernel
 
@@ -66,7 +66,7 @@ theorem box :
     ((withExchanges Weak.allRules).filter bounded).length = 90 ∧
     extra.filter bounded =
       [3164,931,3156,188,679,724,1368,3416,599,1448,3496,315,3780] ∧
-    ((allIntrinsic ++ rulesD).filter fun n => !bounded n) = [453,461] ∧
+    ((allIntrinsic ++ rulesD).filter fun n => !bounded n) = [453,461,81] ∧
     (∀ n ∈ Weak.catalogue, bounded n = bounded (exchange n)) := by decide +kernel
 
 /-- The finite-change corollary uses these representatives. The
@@ -76,7 +76,7 @@ def fixedStarts := allIntrinsic ++ rulesD ++ Strip54.rules ++ [931,3156]
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem fixed_counts :
-    fixedStarts.length = 49 ∧ (withExchanges fixedStarts).length = 96 ∧
+    fixedStarts.length = 50 ∧ (withExchanges fixedStarts).length = 98 ∧
     (fixedStarts.map Strip54.representative).Nodup ∧
     (∀ n ∈ fixedStarts, n ∈ Weak.allRules) ∧
     (fixedStarts.filter bounded).length = 39 := by decide +kernel

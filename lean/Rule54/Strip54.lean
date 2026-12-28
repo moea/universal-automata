@@ -73,7 +73,7 @@ theorem exchanges : rules.map (fun n => (Rule.ofNat n).exch.number) =
 
 set_option maxHeartbeats 2000000 in
 theorem distinct_classes :
-    (previous ++ rules).length = 44 ∧
+    (previous ++ rules).length = 45 ∧
     ((previous ++ rules).map representative).Nodup := by decide
 
 /- The scope of Theorem B before quotienting by exchange. -/

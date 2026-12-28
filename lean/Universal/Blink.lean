@@ -1,5 +1,5 @@
 /-
-Section 9 of the paper: in rule 3272 the end caps settle, but with the starting row of all ones one cell in each of the lowest blocks keeps blinking.
+Theorem D in Paper III: in rule 3272 the end caps settle, but with the starting row of all ones one cell in each of the lowest blocks keeps blinking.
 -/
 import Universal.D.R3272
 namespace CA.R3272

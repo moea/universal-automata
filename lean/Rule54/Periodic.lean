@@ -97,7 +97,7 @@ set_option maxHeartbeats 0
 theorem valid : ∀ z ∈ cert, good z.2 z.1 := by decide +kernel
 
 def allRules := previous ++ cert.map Prod.fst
-theorem total : allRules.length = 117 ∧ (allRules.map representative).Nodup := by decide +kernel
+theorem total : allRules.length = 118 ∧ (allRules.map representative).Nodup := by decide +kernel
 
 end
 

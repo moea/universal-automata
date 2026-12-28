@@ -93,8 +93,8 @@ theorem no_births_no_switching {r : Rule} (h : ∀ k, r.born k = false) : ¬ Sim
       Int.add_mul_emod_self_left, ix, iy, mx, my, Int.mul_eq_zero, hW', hH', hz] using t
   exact Bool.eq_iff_iff.2 ⟨mono 0, mono 1⟩
 
-/-- **Proposition 3.** The four rules without births, and their exchanges, do not simulate the switching automaton, even with rectangular blocks and a shift. -/
-theorem proposition_2 : ∀ n ∈ [3200, 3264, 3712, 3776],
+/-- The four rules without births, and their exchanges, do not simulate the switching automaton, even with rectangular blocks and a shift. -/
+theorem freezing_no_shifted_switching : ∀ n ∈ [3200, 3264, 3712, 3776],
     ¬ SimulatesShifted (Rule.ofNat n).ca switching ∧ ¬ SimulatesShifted (Rule.ofNat n).exch.ca switching := by
   intro n hn
   have h : ¬ SimulatesShifted (Rule.ofNat n).ca switching := by
@@ -104,10 +104,18 @@ theorem proposition_2 : ∀ n ∈ [3200, 3264, 3712, 3776],
   exact ⟨h, fun e => h (by have := e.exch; rwa [Rule.exch_exch] at this)⟩
 
 /-- So they are not intrinsically universal, in particular not in the sense of Definition 1. -/
+theorem freezing_not_intrinsically_universal : ∀ n ∈ [3200, 3264, 3712, 3776],
+    ¬ IntrinsicallyUniversal (Rule.ofNat n).ca ∧ ¬ IntrinsicallyUniversal (Rule.ofNat n).exch.ca :=
+  fun n hn => ⟨fun u => (freezing_no_shifted_switching n hn).1 (u 2 switching).shifted, fun u => (freezing_no_shifted_switching n hn).2 (u 2 switching).shifted⟩
+
+-- Compatibility with the older proposition-number names.
+theorem proposition_2 : ∀ n ∈ [3200, 3264, 3712, 3776],
+    ¬ SimulatesShifted (Rule.ofNat n).ca switching ∧ ¬ SimulatesShifted (Rule.ofNat n).exch.ca switching :=
+  freezing_no_shifted_switching
 theorem proposition_2_definition_1 : ∀ n ∈ [3200, 3264, 3712, 3776],
     ¬ IntrinsicallyUniversal (Rule.ofNat n).ca ∧ ¬ IntrinsicallyUniversal (Rule.ofNat n).exch.ca :=
-  fun n hn => ⟨fun u => (proposition_2 n hn).1 (u 2 switching).shifted, fun u => (proposition_2 n hn).2 (u 2 switching).shifted⟩
+  freezing_not_intrinsically_universal
 
-#print axioms proposition_2
-#print axioms proposition_2_definition_1
+#print axioms freezing_no_shifted_switching
+#print axioms freezing_not_intrinsically_universal
 end CA

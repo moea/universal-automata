@@ -214,9 +214,10 @@ def check(write=False):
     assert totals(direct) == (296, 572)
     assert totals(intrinsic + direct) == (309, 598)
     unconditional = intrinsic + direct + D
-    assert totals(unconditional) == (334, 648)
-    assert totals(unconditional + [1121]) == (335, 650)
-    assert not seen & classes([81, 1412, 1492, 1508, 1664, 1728, 1800, 1832, 1864,
+    assert totals(unconditional) == (335, 650)
+    assert totals(unconditional + [1121]) == (336, 652)
+    assert 81 in seen and totals(D) == (26, 52)
+    assert not seen & classes([1412, 1492, 1508, 1664, 1728, 1800, 1832, 1864,
                                1896, 1956, 2020, 2500, 3224, 3288, 3460])
     print('Staggered, all direct, without Cook, with Cook',
           totals(new), totals(direct), totals(unconditional), totals(unconditional + [1121]))

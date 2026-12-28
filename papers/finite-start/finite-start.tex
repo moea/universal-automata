@@ -1,0 +1,608 @@
+\input{../shared/article-preamble}
+\hypersetup{pdftitle={Finite-Start Computation in Two-State Isotropic Cellular Automata on the Square Grid},pdfauthor={Moe Aboulkheir}}
+\begin{document}
+\title[Finite-Start Computation in Isotropic Cellular Automata]{Finite-Start Computation in Two-State Isotropic Cellular Automata on the Square Grid}
+\input{../shared/byline}
+\begin{abstract}
+We prove strong computational universality for two binary cellular automata on the square grid, rules~453 and~461. Every site uses the same isotropic rule on itself and its four edge neighbours. From a binary Turing machine and a finitely specified initial tape we compute a finite list of live sites on an otherwise dead plane. The origin is live at some even time if and only if the machine halts. The uniform background alternates, so neither state is quiescent. A collision writes a bit on a bare diagonal. Its evolution under elementary Rule~90 returns the bit at exponentially increasing intervals. Nine diagonals supply a clock and two alternating stores for the tape. Lean~4 verifies the reduction through the physical placement of the controller and the observation of a single cell. A confinement criterion excludes finite-start universality for eleven other intrinsically universal rules on the same neighbourhood.
+\end{abstract}
+\maketitle
+
+\section{A finite computer on the square grid}\label{sec:intro}
+
+A finite circuit can implement the transition table of a Turing machine. The difficulty lies in the tape. A finite pattern can supply only a bounded tape if each cell needs a length of wire installed in advance. In our construction the first write starts a growing disturbance. It repeatedly brings information back to a fixed region, where a finite controller reads and rewrites the tape.
+
+Only one cell need be watched. Number the two states 0 (dead) and 1 (live). Starting with finitely many live cells, inspect the origin at times $0,2,4,\ldots$ and report a hit on seeing a one. Even times have a particular significance here. In both 453 and 461 (numbered as in Section~\ref{sec:2.3}) the uniform dead plane becomes uniformly live in one tick and returns to dead in the next. At every fixed time the disturbance still differs at only finitely many sites from this alternating orbit, since it can spread by at most one lattice edge per tick.
+
+A configuration is a map $\mathbb Z^2\to\{0,1\}$. At each \emph{tick}
+all sites update simultaneously by the same local rule. This defines
+the global map on configurations.
+
+\input{../shared/rule-numbering}
+
+\runin{The two rules used here.}In rule~453 the birth classes are 0
+and 2a. The survival classes are 0, 1 and 2a. Rule~461 also permits
+birth between two opposite live neighbours. Thus
+\[
+\begin{aligned}
+ \textbf{B02a/S012a}   &\qquad 1+4+64+128+256=453,\\
+ \textbf{B02a2o/S012a} &\qquad 453+8=461.
+\end{aligned}
+\]
+Their exchanges are $453^*=1739$ and $461^*=1227$. Adding B2o in
+the original rule removes S2o in the exchange, subtracting 512.
+
+\subsection{The source problem and the observer}
+
+An instance $(M,z)$ consists of a finite partial transition table
+\[
+ M\colon D\times\{0,1\}\rightharpoonup
+       \{0,1\}\times\{\mathrm{left},\mathrm{right}\}\times D
+\]
+on a finite control set $D$, an initial control state and an initial tape, the latter two forming $z$. The tape is infinite in both directions. Specify the scanned bit and two finite lists of bits, nearest first, for the left and the right sides. All subsequent bits on both sides are zero. Each defined instruction writes a bit, moves the head one place and enters the new state. The machine halts at its first undefined transition, possibly before making any move.
+
+Halting in this convention is $\Sigma^0_1$-complete under computable many-one reductions. Here $\Sigma^0_1$ denotes the first existential level of the arithmetical hierarchy~\cite{computability}. For the usual reduction to a binary tape, encode each symbol by a fixed-length block with the blank encoded entirely by zeros. Finite control records the position in the block and the symbol read, rewrites the block and moves to the start of the next required block. A stationary move can be replaced by a step away and a step back, preserving the intermediate symbol. These changes preserve halting and the finite specification of the input.
+
+For a finite list $P$ of sites let $[P]$ be the configuration live exactly at the listed sites. Repetitions are immaterial. We use the theorem letter of the accompanying Lean development.
+
+\begin{lettered}{H}\label{thm:strong}
+For each $r\in\{453,461\}$ there is a total algorithm producing a finite list $P_r(M,z)$ such that for every instance
+\[
+ M\text{ halts on }z
+ \quad\Longleftrightarrow\quad
+ \exists t\in\mathbb N,\quad F_r^{2t}([P_r(M,z)])(0,0)=1 .
+\]
+Here $0\in\mathbb N$. For $r^*=1739,1227$, respectively, use $\iota[P_r(M,z)]$ and test for zero at the same place and times.
+\end{lettered}
+
+The exchanged rules start with a cofinite live set. Even an initially halted machine need only produce an eventual hit. The test requires no final tape or global cessation of activity.
+
+\begin{corollary}
+For each of these four fixed rules, given a finite list of exceptional sites, occurrence of the exceptional colour at the origin at some even time is $\Sigma^0_1$-complete.
+\end{corollary}
+\begin{proof}
+For each $t=0,1,\ldots$ compute the bit at time $2t$ from the finite diamond of radius $2t$ about the origin at time zero. Membership in the list determines the initial colour throughout this diamond. This enumerates positive instances, and Theorem~\ref{thm:strong} gives hardness.
+\end{proof}
+
+\needspace{9\baselineskip}
+\begin{definition}\label{def:strong}
+A host has \emph{strong computational universality} here if there are a fixed uniform starting colour, one total computable encoder of instances into finite changes of that colour, a fixed finite pattern $h$ and a fixed grid
+\[
+ \Gamma=\left\{u+\sum_{j=1}^m k_jv_j:k_j\in\mathbb Z\right\}
+                 \cap(\mathbb Z^2\times\mathbb N),
+ \qquad u,v_j\in\mathbb Z^3,
+\]
+such that for every instance the machine halts if and only if $h$ occurs at some point of $\Gamma$. At $(x,y,t)$ we test the prescribed colours at the offsets of $h$ from $(x,y)$ at time~$t$.
+\end{definition}
+
+Theorem~\ref{thm:strong} uses one offset and a grid generated by $(0,0,2)$ from the origin. The generality of Definition~\ref{def:strong} matters for the negative result in Section~\ref{sec:limits}. It also makes explicit how much work the observer may do. An unrestricted observer could run the machine itself and use the answer to select a site on a static plane. Here every allowable query is fixed in advance. For other approaches to restricted observation and model checking see~\cite{sutner,delvenne}.
+
+A \emph{quiescent} colour gives a fixed uniform plane. Some definitions of strong universality require one~\cite[Definitions~1, 2 and~6]{imai}. Neither of the two colours here is quiescent. Passing to $F_r^2$ would fix the dead plane and permit a test at every step of that map. Its neighbourhood can have radius two. The five-site claim concerns the original map $F_r$.
+
+\section{How the finite start supplies the computation}\label{sec:overview}
+
+Figure~\ref{fig:architecture} shows the construction. A compiler gives the initial state and tape of a fixed interpreter. Its state and scanned bit fit in a finite controller. Pair the remaining tape cells, one from each side of the head, nearest first. The controller processes this word in a single sweep per instruction. It reads one store while writing the next word into the other. The word grows by two pairs per sweep, including padding.
+
+Each store, called a bank, consists of four parallel diagonals. Two carry the bits of a pair. The other two indicate whether a pair is present and whether it is the last pair. There are no cells to install along a diagonal. A pair of particles collides at a fixed place on the line to write a one. Writing a zero requires no particles. The disturbance spreads along the line, and shortly before each power of two in its age the written bit can be read near the centre. We call such a return an \emph{echo}. A single write to a ninth line provides all the clock signals. Successive sweeps start twice as far apart, which eventually allows much more time than the growing word needs.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,
+  box/.style={draw=black!65,rounded corners=2pt,align=center,minimum height=1cm,inner sep=5pt},
+  flight/.style={->,>=stealth,very thick,draw=blue!50!black},
+  dep/.style={->,>=stealth,dashed,thick,draw=black!75}]
+\node[box,minimum width=3.4cm] (source) at (1.9,3.8) {machine and tape\\compiled to pairs};
+\node[box,minimum width=3.4cm,fill=blue!5] (input) at (1.9,1.75) {finite loader\\ten incoming lanes};
+\node[box,minimum width=3.4cm] (terminal) at (1.9,-.45) {absorbing terminal\\origin on approach};
+\node[box,minimum height=3.4cm,minimum width=3.2cm,fill=black!4] (ctrl) at (7,1.75) {controller\\[3pt]state and scan\\sweep logic\\delays\\[3pt]46 registers};
+\node[box,minimum width=3.6cm] (clock) at (12.35,3.8) {clock diagonal\\one initial write};
+\foreach \y/\n in {1.75/1,-.45/2} {
+  \node[box,minimum width=3.6cm,minimum height=1.42cm,fill=blue!5] at (12.35,\y) {};
+  \node at (12.35,\y+.38) {bank \n};
+  \foreach \s in {0,...,3} \draw[thick,black!65] (10.95,\y+.03-.16*\s)--(13.75,\y+.03-.16*\s);
+}
+\draw[dep] (source)--node[right,font=\footnotesize]{placement at tick 0}(input);
+\draw[flight] (input)--node[above,font=\footnotesize]{input}(ctrl);
+\draw[flight] (5.4,.48)--(4.55,.48)|-node[pos=.73,above,font=\footnotesize]{halt}(terminal.east);
+\draw[flight] (8.05,3.45)|-node[pos=.76,above,font=\footnotesize]{probe}(clock.west);
+\draw[flight] (11.15,3.27)--(11.15,2.87)--node[above,font=\footnotesize]{reply}(8.6,2.87);
+\draw[flight] (8.6,2.06)--node[above,font=\footnotesize]{send}(10.55,2.06);
+\draw[flight] (10.55,1.44)--node[below,font=\footnotesize]{reply}(8.6,1.44);
+\draw[flight] (8.6,.64)--(9.57,.64)|-node[pos=.74,above,font=\footnotesize]{send}(10.55,-.14);
+\draw[flight] (10.55,-.76)-|(7.65,.05);
+\node[font=\footnotesize] at (9.4,-1.03) {reply};
+\draw[black!40] (.15,-1.58)--(14.15,-1.58);
+\draw[->,>=stealth] (.4,-2.55)--(14.1,-2.55);
+\foreach \x/\abovetext/\belowtext in {1.0/{tick $0$}/{start},3.5/{slot $0$}/{clock mark},6.75/{$T_0$}/{enable},9.7/{$2T_0$}/{first test},12.65/{$4T_0$}/{next test}} {
+  \draw (\x,-2.66)--(\x,-2.44);
+  \node[above] at (\x,-2.44) {\abovetext};
+  \node[below] at (\x,-2.66) {\belowtext};
+}
+\draw[flight] (1,-3.67)--(14.1,-3.67);
+\node[fill=white] at (7.5,-3.67) {observe the origin at every even tick};
+\end{tikzpicture}
+\caption{Solid arrows in the circuit represent particle paths across interfaces. A send path carries probes or write traffic. The dashed arrow is a dependency in the computation of the start. Instruction tests are internal events. The lower arrow gives the entire observation schedule. Times are schematic.}\label{fig:architecture}
+\end{figure}
+
+\runin{Units and origin of time.}A \emph{memory step} takes two physical ticks. Each \emph{slot} takes $Q=2^{176}$ memory steps. The clock mark appears 16 memory steps after the initial picture, at the start of slot zero. Thus the start of slot $q$ falls at physical tick $2(16+qQ)$. A device can act at a fixed offset within a slot. In particular, the internal test of an instruction and the passage of a halt particle through the origin are distinct events.
+
+\runin{Why the start needs no knowledge of the future.}For the proof we describe a candidate orbit with all its writes, replies and controller signals. This description refers to the entire computation. At tick zero, however, its parts have particularly simple forms.
+\begin{enumerate}
+\item The gates are in prescribed phases with one pulse already in flight to supply a recurring logical one. The connecting routes have their fixed initial pictures.
+\item All data lines are blank. Two approaching particles will write the clock mark. Their positions are fixed.
+\item The loader contains packets for the compiled input alone. If $b$ is the number of pairs, the enable time $T_0$ is a computable function of $b$. Pair $i$ is due at slot $T_0+3i$. Place its packets by tracing free flight backwards $16+(T_0+3i)Q$ memory steps from the loader outlets.
+\end{enumerate}
+\needspace{11\baselineskip}
+The \repofile{lean/Strong/Common/PhysicalSeed.lean}{initial-picture identity} follows by taking the union of these three pictures. For the loader, a packet lies on the incoming part of its route at tick zero exactly when its corresponding letter is present. For the devices the startup equations give the required initial phases. Each connecting path has a strictly positive first launch time. Even on a delay longer than one slot, any pulse already in transit at tick zero would have come from a negative launch index. The \repofile{lean/Strong/Common/StaticPath.lean}{route equations} set the data at those indices to zero, leaving just the resting hardware. The memory calculation uses only the prescribed slot-zero writes. Consequently two candidate descriptions with these startup data agree at tick zero. Section~\ref{sec:list} gives the finite list and the support bound. The remaining problem is to prove that the prescribed future is the actual evolution from this picture.
+
+\section{Particles, gates and a diagonal memory}\label{sec:interface}
+
+\subsection{A bit in free flight}
+
+\begin{table}[!ht]
+\centering\small
+\caption{Next state of the centre for the flight and collision checks.
+The columns follow Figure~\ref{fig:1}. Only B2o differs.}\label{tab:rules}
+\begin{tabular}{@{}lrrrrrr@{\qquad}rrrrrr@{}}
+\toprule
+ & \multicolumn{6}{c}{B (centre dead)} & \multicolumn{6}{c}{S (centre live)}\\
+\cmidrule(lr){2-7}\cmidrule(lr){8-13}
+Rule & 0 & 1 & 2a & 2o & 3 & 4 & 0 & 1 & 2a & 2o & 3 & 4\\
+\midrule
+453 & 1 & 0 & 1 & \textbf{0} & 0 & 0 & 1 & 1 & 1 & 0 & 0 & 0\\
+461 & 1 & 0 & 1 & \textbf{1} & 0 & 0 & 1 & 1 & 1 & 0 & 0 & 0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+At any tick record the sites that differ from the current uniform background. If this set is $D$, the next such set is contained in $D$ together with its four translates by one lattice edge. Elsewhere the entire neighbourhood is uniform. Thus finite calculations give identities for the complete plane. In the calculations below the initial and final backgrounds are dead.
+
+Both rules admit the same seven-site particle,
+\[
+ H=\{(0,1),(1,0),(1,2),(2,1),(2,3),(3,2),(3,4)\},
+ \qquad F_r^2([H])=[(1,1)+H].
+\]
+To reproduce this and the following finite checks, start with the listed exceptions, let $b$ be the background bit and repeat the following operation once per tick. At each site of the enlarged set evaluate Table~\ref{tab:rules}, taking the input bits to be $b$ outside the old set and $1-b$ inside it. Keep the site if the result differs from $1-b$, then replace $b$ by $1-b$. Outside the enlarged set the result agrees with the new background by construction.
+
+Translations, rotations and reflections give the other positions and directions of travel. A bit is carried by the presence or absence of a copy of $H$ in the prescribed orientation and phase. We use the symmetries
+\[
+ X(x,y)=(-x,y),\quad Y(x,y)=(x,-y),\quad
+ S(x,y)=(y,x),\quad J(x,y)=(y,-x).
+\]
+In a set expression, $bA$ will denote $A$ if $b=1$ and the empty set if $b=0$.
+
+\runin{A complete gate calculation.}In $F_{461}$ put
+\[
+ V=\{(-2,0),(-1,-1),(-1,1),(0,0),(1,-1),(1,1),(2,0)\}.
+\]
+It returns to this picture after four ticks. The two input positions and the output position are
+\[
+ A=(-13,-15)+SH,\qquad B=(-13,7)+JH,\qquad O=(11,-17)+JH.
+\]
+The four calculations, for $a,b\in\{0,1\}$, give the identity
+\begin{equation}\label{eq:veto}
+ F_{461}^{48}([V\cup aA\cup bB])=[V\cup (b\land\neg a)O].
+\end{equation}
+With $a=1$ the gate absorbs all incident traffic. With $a=0$ it passes $b$. In each case it is ready to use again. In particular, setting $b=0$ produces a terminal that can take an input and release nothing. The particle on its approach will serve as the halt signal.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Some local interactions in the \repofile{lean/Strong/Common/GateLogic.lean}{particle library}. The durations are physical ticks between the specified input and output pictures. Each interaction restores its resting device.}\label{tab:gates}
+\begin{tabular}{@{}llrrl@{}}
+\toprule
+Rule & Device & Resting sites & Ticks & Logical output\\
+\midrule
+$461$ & Veto & 7 & 48 & $b\land\neg a$\\
+$453$ & Veto & 21 & 48 & $b\land\neg a$ after port exchange\\
+$461$ & Fork & 96 & 40 & $b,b$\\
+$453$ & Fork & 113 & 96 & $b,b$\\
+Both & Turn & 10 & 44 & $b$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A fork copies one input into two directions. A turn sends the particle along a different diagonal. For example, with the ten-site turn at rest, an input at $(-10,-11)+H$ produces an output at $(10,-9)+YH$ after 44 ticks in either rule. Table~\ref{tab:gates} gives the checks used for logic. Long paths also require delays and adjustments of phase. The \repofile{lean/Strong/Common/GateDevices.lean}{device proofs} bound every intermediate picture and extend the identities at both ends by free flight. Endpoints alone would give no guarantee against an unwanted collision halfway through a gate operation.
+
+\subsection{A diagonal that remembers}\label{sec:diagonal}
+
+Use diagonal coordinates $(i,j)$ for the physical position $(i+j,i-j)$. They can be half-integral. The updates still take place at every physical site. On the line $j=0$ a \emph{mark} at integer $i$ is the pair of live sites $(i,i)$ and $(i+1,i+1)$ in physical coordinates. Encode a binary row $a$ by a mark at each of its ones, requiring all ones to have indices of the same parity. Let $\mathcal D(a)$ denote the resulting plane.
+
+\begin{lemma}\label{lem:diagonal}
+For $r=453$ or $461$, a memory step on the diagonal implements elementary Rule~90,
+\[
+ F_r^2(\mathcal D(a))=\mathcal D(La),
+ \qquad (La)(i)=a(i-1)\oplus a(i+1).
+\]
+The allowed parity of the mark indices changes at each step.
+\end{lemma}
+\begin{proof}
+The values along the diagonal are $d(i)=a(i)\lor a(i-1)$. Since at most one summand is one, this is also $a(i)\oplus a(i-1)$. Thus $d$ consists of equal adjacent pairs in one of the two alignments. To check the output at $(x,y)$ take $d(x-2),\ldots,d(x+2)$, denoted by $a',b',c',d',e'$. Only the part of this string in the radius-two past can matter. For each $x-y$ from $-2$ to $2$ evaluate the two updates with all other sites initially dead. The \repofile{lean/Strong/Common/Pair.lean}{finite check} is
+\[
+\begin{array}{c|ccc}
+  \text{input string} & x-y=-2,-1 & x-y=0 & x-y=1,2\\ \hline
+  u,u,v,v,w & 0 & u\oplus v & 0\\
+  u,v,v,w,w & 0 & v\oplus w & 0
+\end{array}
+\]
+for the eight triples $u,v,w$ in each row. Farther away the uniform plane gives zero. The central column is $b'\oplus d'=d(x-1)\oplus d(x+1)$, which equals $(La)(x)\oplus(La)(x-1)$. The new indices have the opposite parity, so this is precisely the required marking.
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=.40cm,y=-.40cm,font=\small]
+  \node[anchor=east] at (-8.9,-1) {age};
+  \foreach \i in {-8,-4,0,4,8} \node at (\i,-1) {$\i$};
+  \foreach \t in {0,...,8} {
+    \node[anchor=east] at (-8.9,\t) {$\t$};
+    \foreach \i in {-8,...,9}
+      \fill[black!6] (\i-.44,\t-.44) rectangle (\i+.44,\t+.44);
+  }
+  \foreach \t/\bits in {0/{0},1/{-1,1},2/{-2,2},3/{-3,-1,1,3},4/{-4,4},5/{-5,-3,3,5},6/{-6,-2,2,6},7/{-7,-5,-3,-1,1,3,5,7},8/{-8,8}} {
+    \foreach \i in \bits {
+      \fill[blue!57!black] (\i-.44,\t-.44) rectangle (\i+.44,\t+.44);
+      \fill[blue!35] (\i+.56,\t-.44) rectangle (\i+1.44,\t+.44);
+    }
+  }
+  \draw[orange!85!black,thick] (-4.5,5.5) rectangle (3.5,7.5);
+  \foreach \t/\s in {0/{one mark},4/{two marks},6/{two live sites in four},7/{every site in the window live},8/{two marks, twice as far apart}} {
+    \draw[black!40] (9.8,\t)--(10.8,\t);
+    \node[anchor=west] at (11,\t) {\s};
+  }
+\end{tikzpicture}
+\caption{A single write. Each dark and light blue pair is one mark. The outlined window shows the two profiles just before age eight. At larger powers of two the same profiles extend over longer intervals.}\label{fig:echo}
+\end{figure}
+
+Write $\delta$ for a single one at the origin. The additive description of Rule~90~\cite{additive} gives two facts used throughout. For every power of two $P$, $L^P$ is the sum modulo two of shifts by $P$ and $-P$. Indeed, on squaring the sum the two middle terms cancel. At age $P\le t<2P$ the two copies of $L^{t-P}\delta$ leave a gap $|i|<2P-t$ in the bit positions. Just before the next split the picture has a particularly simple form. At age $P-1$ the bits occupy every other position from $-P+1$ to $P-1$. At age $P-2$, for $P\ge4$, they occupy every fourth position from $-P+2$ to $P-2$. Both descriptions follow by doubling $P$ and taking the two disjoint translates (Figure~\ref{fig:echo}).
+
+\subsection{Superposition of writes}
+
+Measure age in memory steps from the appearance of the clock mark. Allow writes at multiples of $Q=2^{176}$. At the start of slot $m$ add a mark at index zero if $W(m)=1$. First consider these additions algebraically. The bit row at age $t$ is
+\[
+ \bigoplus_{mQ\le t} W(m)L^{t-mQ}\delta.
+\]
+Since $Q$ is even, all surviving marks have the same parity of index. Thus the physical pictures of their contributions can also be added modulo two. This is a property of the encoded rows. It will require separate checks for the actual writing and reading particles.
+
+\begin{lemma}[echo law]\label{lem:echo}
+Immediately before slot $q>0$, define
+\begin{equation}\label{eq:strong-echo}
+ E(q)=\bigoplus_{\substack{a\ge0\\2^a\le q}}W(q-2^a).
+\end{equation}
+Throughout $1-Q<i<Q$ the physical diagonal at step $qQ-2$ is live just when $E(q)=1$ and $i\equiv2,3\pmod4$. At step $qQ-1$ every site in this interval has value $E(q)$.
+\end{lemma}
+\begin{proof}
+A write $h$ slots old has age $hQ-2$ or $hQ-1$. If $h$ is a power of two, the two profiles above apply with $P=hQ$. Remember that each bit covers its own and the following site. Otherwise the next power of two above $hQ$ is at least $Q$ away. The gap then covers the entire interval at both times. Adding all contributions proves the claim. The \repofile{lean/Strong/Common/PairEcho.lean}{superposition proof} works for every finite history of previous writes.
+\end{proof}
+
+For example, if the only writes of one were at slots one and four, a probe at slot five would see zero. Both writes echo and cancel. We shall have to exclude precisely this kind of interference to recover a tape. The clock has a simpler history. It receives a single mark at slot zero, so $E(q)=1$ exactly at $q=1,2,4,8,\ldots$.
+
+\subsection{Physical access to the diagonal}\label{sec:port}
+
+The following positions are physical coordinates relative to the site $(0,0)$ where a mark begins. They specify small calculations a reader can repeat using Table~\ref{tab:rules}. Define
+\[
+ U=(-4,5)+YH,\qquad D=(5,-4)+XH,\qquad A=(-4,7)+YH.
+\]
+The first two packets approach from opposite sides (Figure~\ref{fig:collision}). The third is a probe. Let $B$ be the diagonal sites $(i,i)$ with $-10\le i\le11$ and $i\equiv2,3\pmod4$. For both hosts the exact identities are
+\begin{align}
+ F_r^{8}([U\cup D])&=[\{(0,0),(1,1)\}],\label{eq:write}\\
+ F_r^{14}([A])&=[(7,-7)+A],\label{eq:pass}\\
+ F_r^{8}([B\cup A])&=F_r^{8}([B]).\label{eq:absorb}
+\end{align}
+The checks for \repofile{lean/Strong/Common/Ports453.lean}{453} and \repofile{lean/Strong/Common/Ports.lean}{461} use the same patterns. In~\eqref{eq:absorb}, after four memory steps the probe has disappeared and the diagonal has exactly its unprobed state.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=.245cm,y=-.245cm,font=\small]
+\foreach \t/\pixels in {
+  0/{-4/4,-3/3,-3/5,-2/2,-2/4,-1/1,-1/3,2/-2,2/0,3/-3,3/-1,4/-4,4/-2,5/-3},
+  1/{-3/3,-2/2,-2/4,-1/1,-1/3,0/0,0/2,1/-1,1/1,2/-2,2/0,3/-3,3/-1,4/-2},
+  2/{-2/2,-1/1,-1/3,0/0,0/2,1/-1,1/1,2/-2,2/0,3/-1},
+  3/{-1/1,0/0,0/2,1/-1,1/1,2/0},
+  4/{0/0,1/1}} {
+  \begin{scope}[shift={({12*\t},0)}]
+    \fill[black!4] (-4.5,-4.5) rectangle (5.5,5.5);
+    \foreach \i in {-4,...,5} \fill[black!18] (\i-.5,\i-.5) rectangle (\i+.5,\i+.5);
+    \foreach \x/\y in \pixels \fill[blue!57!black] (\x-.5,\y-.5) rectangle (\x+.5,\y+.5);
+    \foreach \i in {-4,...,5} \draw[white,thin] (\i-.5,-4.5)--(\i-.5,5.5) (-4.5,\i-.5)--(5.5,\i-.5);
+    \foreach \i in {0,1} \draw[orange!85!black,thick] (\i-.5,\i-.5) rectangle (\i+.5,\i+.5);
+    \node at (.5,6.75) {$\t$};
+  \end{scope}
+}
+\end{tikzpicture}
+\caption{Writing a mark. The five pictures show the live sites of~\eqref{eq:write} after zero through four memory steps. They agree in both rules. Grey marks the diagonal $x=y$, and the two outlined sites are the final mark. The horizontal and vertical axes increase to the right and down.}\label{fig:collision}
+\end{figure}
+
+\runin{Extending the checks to an arbitrary history.}If a change is supported on $a\le x+y\le b$, after $k$ physical ticks its effect is confined to $a-k\le x+y\le b+k$. Computing this effect requires knowing the original plane only on $a-2k\le x+y\le b+2k$. This follows by taking the past of the possible affected region. It works for the nonlinear planar rule, since we compare each perturbed evolution with its own unperturbed evolution.
+
+For instance, $2\le x+y\le4$ on $A$. At the start of the eight-tick absorption check we need agreement on $-14\le x+y\le20$. The diagonal there lies inside the finite profile $B$ when $E(q)=1$. For $E(q)=0$ the fourteen-tick check needs only $-26\le x+y\le32$, where the line is empty. Lemma~\ref{lem:echo} supplies both neighbourhoods when the probe begins at $qQ-2$. A translation along the line by a multiple of four preserves these profiles whenever the margins fit inside the window. The two layouts use a displacement of $10\,000$ diagonal positions from the write coordinate. The outgoing bit is therefore $\neg E(q)$. In either case the unprobed line continues to evolve unchanged.
+
+On each data line restrict writes to a single residue class of slots modulo three. At step $qQ-4$ before a write, every earlier write is a positive multiple of three slots old. None is a power of two slots old. The same gap estimate now covers the neighbourhood needed for~\eqref{eq:write}. Thus the two particles add one mark in four memory steps, exactly as in the algebraic description. A zero leaves the line alone. The \repofile{lean/Strong/Common/Interface.lean}{local comparisons} and the \repofile{lean/Strong/Common/Epoch.lean}{induction on slots} join the interactions to free propagation for arbitrarily many operations. Probes and writes on the same line always occupy different slots.
+
+\needspace{9\baselineskip}
+\section{Recovering a Turing tape}\label{sec:tape}
+
+\subsection{A fixed interpreter and a finite sweep}
+
+For the source reduction we use the 15-state, two-symbol interpreter of Neary and Woods~\cite[Table~16]{nearywoods}. Vukovic's verified compiler~\cite{rule54} gives, from $(M,z)$, a starting configuration of that fixed machine. It proves equivalence of halting. This is the only external machine simulation we need. We run the interpreter directly in the plane. The elementary Rule~54 dynamics and the fixed-grid detector of the companion article~\cite{companionCensus} play no part in the proof.
+
+The compiled configuration consists of a control state, a scanned bit and two nonnegative integers $\ell,\rho$ representing the two sides of the tape with nearest bits least significant. Take $b$ to be the greater bit length, with a minimum of one. Pad with zeros to form the word
+\[
+ x_0,\ldots,x_{b-1},\qquad x_i=(\ell_i,\rho_i).
+\]
+We call the state, scan and current word a \emph{frame}. At a right move writing $v$, the new scan is $\rho_0$ and the new left and right integers are $2\ell+v$ and $\lfloor \rho/2\rfloor$. At a left move the new scan is $\ell_0$, and the two integers become $\lfloor\ell/2\rfloor$ and $2\rho+v$.
+
+These operations need only one pair of lookahead. For a right move, initialize a carry to $v$. On reaching the successor of $x_i$, emit the carry and $\rho_{i+1}$, then replace the carry by $\ell_i$. Use a zero successor after the last pair, emit the remaining carry paired with zero and finish with one more zero pair. For a left move the roles of the sides are reversed. In each case the numerical update holds digit by digit. The word has grown by exactly two pairs and still contains all nonzero digits. Thus after $n$ moves its length is $b+2n$. The \repofile{lean/Strong/Common/U15.lean}{sweep proof} preserves the number of interpreter moves to a halt, whenever there is a halt.
+
+\subsection{A schedule for two banks}
+
+On each line of a bank, one slot carries the corresponding field of a pair. Use the fields in the order valid, last, left and right. The valid field distinguishes the actual pair $(0,0)$ from empty space. The last field singles out the final pair even if further echoes arrive. Denote the two banks by 1 and 2.
+
+Choose $T_0$ to be the least power of four \emph{strictly greater} than $24b+192$. Set
+\begin{equation}\label{eq:schedule}
+ T_n=2^nT_0,\qquad c_n=T_n\bmod 3,\qquad
+ w(n,i)=T_n+6(n+1)+3i .
+\end{equation}
+Number words and pairs from zero. Write pair $i$ of word $n$ to bank $c_n$ at slot $w(n,i)$. The banks alternate since doubling exchanges residues 1 and 2. Bank $c$ is written only in slots congruent to $c$ modulo three and probed at every positive slot congruent to $2c$. At the clock signal $2T_n$ begin looking for word $n$ in bank $c_n$, sampling every third slot.
+
+The slack in this schedule is expressed by the inequality
+\begin{equation}\label{eq:room}
+ 8\bigl(6(n+2)+3(b+2n+4)\bigr)=24b+192+96n<T_n.
+\end{equation}
+The choice of $T_0$ gives the base case. The left side increases by 96 at each move while the right side doubles. In particular all writes up to and including word $n$ occur before $9T_n/8$.
+
+\begin{lemma}[recovery]\label{lem:recover}
+Suppose the words have been written according to~\eqref{eq:schedule} through word $n$ and only the other bank receives new writes in the ensuing sweep. Write $T=T_n$. At the sampled slots from $2T$ through $9T/4$, the four echo bits of bank $c_n$ are exactly the fields written at $q-T$ in word $n$, with zeros where that word has no pair. Every pair is recovered in this interval.
+\end{lemma}
+\begin{proof}
+By~\eqref{eq:strong-echo} only earlier writes at delays equal to powers of two can contribute to slot $q$. A delay of at most $T/2$ requires a write at or after $3T/2$, too late. A delay of $2T$ requires a write in residue zero since $q\equiv2T\pmod3$. A delay of $4T$ or more reaches before startup. The only remaining power of two is $T$. Since $q-T\ge T$, no word earlier than $n$ contributes. Finally $2T\le w(n,i)+T<2T+T/8$ by~\eqref{eq:room}, and the residue is the required one. This proves both the recovery claim and the absence of a false valid flag before the first pair.
+\end{proof}
+
+Lookahead takes three slots, and the \repofile{lean/Strong/Common/Pipeline.lean}{output delay} takes another three. Therefore output pair $i$ reaches the opposite bank at
+\[
+ w(n,i)+T+6=w(n+1,i).
+\]
+For the last two output pairs the same formula extends the index $i$ beyond the input word. The last flag makes it possible to emit these pairs without consulting further data. Inequality~\eqref{eq:room} leaves time for both and for the output delay before the next clock signal. The \repofile{lean/Strong/Common/Slots.lean}{timing proof} applies no matter how long the computation runs. Old marks can remain on the lines indefinitely.
+
+\subsection{One move to the right}
+
+Consider the two pairs $(0,1),(1,1)$, nearest first, and a move to the right that writes one. The first right bit becomes the scanned bit, namely one. The new left stack begins $1,0,1$ and the new right stack begins $1,0,0$. To illustrate the schedule take $b=2$ and $n=0$ at the sweep interface. Then $T_0=256$, the original pairs were written at slots 262 and 265, and their echoes arrive at slots 518 and 521.
+
+\begin{center}\small
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Slot & 518 & 521 & 524 & 527 & 530 & 533 \\\midrule
+Read from bank 1 & $(0,1)$ & $(1,1)$ & & & & \\
+Write to bank 2 & & & $(1,1)$ & $(0,0)$ & $(1,0)$ & $(0,0)$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+At slot 521 the controller has seen both pairs and can issue the first command. Its result reaches bank~2 at slot 524. The last flag moves from the second input pair to the fourth output pair. Both zero pairs carry a valid flag. Each interval of three slots in the table lasts $3Q$ memory steps, or $6Q$ physical ticks.
+
+\section{The finite controller}\label{sec:controller}
+
+The formulas for $T_n$ and $w(n,i)$ describe the controller's behaviour. Storing either number would require a growing counter. Instead the controller uses the clock echoes, a counter modulo three and the two flags on each word.
+
+\subsection{Startup and instruction tests}
+
+The loader has ten lanes. With the first pair come the enable pulse, the scanned bit and four state bits. The remaining four lanes carry valid, last, left and right for every pair. Pair $i$ arrives at $T_0+3i$. A delay of six slots, consisting of five registers and a flight, puts the initial word in bank 1 at exactly $w(0,i)$. A command for a subsequent word passes through two registers and a flight, hence the three-slot output delay used above.
+
+The controller ignores clock signals up to and including the enable slot $T_0$. The first instruction test occurs at $2T_0$. At $2T_n$ the controller, if still running, consults the interpreter table using its current state and scanned bit. An undefined instruction raises a halt pulse and sets a permanent stop latch. A defined instruction gives the new state, a direction and a bit to write. The controller selects the other bank as destination and begins waiting for a valid sample on the source bank. It retains the new state and takes the new scan from the first valid pair.
+
+\runin{The sweep as a finite transducer.}On the selected residue the following operations suffice. The other two slots of every group leave the sweep unchanged.
+\begin{enumerate}
+\item While waiting, ignore empty samples. For the first valid pair, save the pair and the written bit as the initial carry. If it is already the last pair, go directly to the final steps below.
+\item For each following valid pair, issue the output for the saved pair with the present pair as lookahead. Update the carry and save the present pair. Continue until the last flag.
+\item On the next three selected samples, finish the pending pair with zero lookahead, issue the remaining carry paired with zero, then issue a zero pair with the last flag. Ignore the data at these three samples and at every subsequent sample until the next instruction.
+\end{enumerate}
+The \repofile{lean/Strong/Common/Engine.lean}{transducer proof} gives the output word for any number of initial empty samples and any three final samples. The \repofile{lean/Strong/Common/Long.lean}{continuation proof} shows that appending an arbitrary further string of samples changes neither the new scan nor the writes. In particular, we do not assume a silent line between sweeps.
+
+\subsection{Closing the feedback loops}
+
+The \repofile{lean/Strong/Common/Board.lean}{circuit} has 46 feedback registers. Of these, 28 serve the four fields of the delayed outputs, seven per field. The others implement the phase, the enable and stop latches, the control state and scan, the bank selection and the sweep logic. Veto gates compute $b\land\neg a$, forks copy bits and a circulating particle supplies a recurring one. Lean checks the \repofile{lean/Strong/Common/Certify.lean}{Boolean equations} against the interpreter table and transducer, including the case of a missing instruction.
+
+\begin{lemma}\label{lem:control}
+The scheduled memory histories, the replies to the prescribed probes and the controller outputs agree on every port. A halt pulse occurs in some slot if and only if the source instance halts.
+\end{lemma}
+\begin{proof}
+Construct candidate histories from successive frames, writing the initial frame and then each frame reached by a defined move. Stop adding words on reaching a missing instruction. Compute the replies to these histories by the echo law. The controller now has fully specified inputs. We must show it produces exactly the postulated writes.
+
+The \repofile{lean/Strong/Common/Launch.lean}{startup calculation} gives the first word and header and excludes a halt before $2T_0$. Induct from $2T_n$ to $2T_{n+1}$. For a running frame the registers at the first boundary contain exactly its control state and scan, and the source bank contains the scheduled word in its history. If the instruction exists, Lemma~\ref{lem:recover} supplies the whole word starting after $2(n+1)$ empty samples, since $w(n,0)+T_n=2T_n+6(n+1)$. The transducer gives the new state, scan and word, and the delays deliver exactly its scheduled writes. Extra samples cannot alter them. The timing margin puts the registers in readiness for the next boundary. A missing instruction instead sets the stop latch, with no subsequent writes. The stopped state persists even though the clock and probes continue.
+
+To cover all possible times, partition the slots after startup into the intervals $[2T_n,2T_{n+1})$. The clock has exactly one pulse in each such interval, at the left endpoint. The halt output requires this pulse, a running controller and an undefined instruction. The \repofile{lean/Strong/Common/Reduction.lean}{induction and coverage proof} therefore excludes any intervening false halt and detects the first missing instruction. The compiler equivalence gives the result for $(M,z)$. Finally, the \repofile{lean/Strong/Common/ProgramWiring.lean}{wiring identities} identify the nine probe and reply streams, the eight data writes and all ten loader lanes with the corresponding circuit signals.
+\end{proof}
+
+\section{Assembly on the plane}\label{sec:assembly}
+
+\subsection{From streams to a cellular automaton orbit}
+
+The two layouts use the same logical connections. Each controller contains 1292 devices. The particle $H$ can travel freely between them, turn or traverse a delay. The positive input of the physical veto comes first in rule 453, so the \repofile{lean/Strong/Rule453/GateNodes.lean}{port assignment} exchanges its inputs. One delay in this rule uses a fork and a half-turned veto at displacement $(5,13)$ to absorb the unwanted branch. Their supports overlap. Lean checks the \repofile{lean/Strong/Rule453/GateAdapter.lean}{combined device} directly over 96 physical ticks for both input values.
+
+We now explain the inference from these local calculations to an unbounded run of the entire installation. For a set of sites $D$ write $\Phi(D)$ for the live set after two ticks starting from $[D]$. At each memory step indexed by $s\ge0$ from tick zero, associate to each part $p$ three sets of sites, its body $B_p(s)$, its incoming packets $I_p(s)$ and its outgoing packets $O_p(s)$. A part may include a whole interaction between particles. Its local obligation is
+\begin{equation}\label{eq:part}
+ \Phi(B_p(s)\cup I_p(s))=B_p(s+1)\cup O_p(s+1).
+\end{equation}
+The starting plane at this cut of the computation has live set $D_s=\bigcup_p(B_p(s)\cup I_p(s))$. Incoming packets are assigned to the part about to process them.
+
+\needspace{12\baselineskip}
+\begin{lemma}[assembly]\label{lem:assembly}
+Suppose~\eqref{eq:part} holds for each of finitely many parts at all steps. Assume the following conditions.
+\begin{enumerate}
+\item At every $s+1$ the union of outgoing packets equals the union of incoming packets.
+\item At every $s$ the starting sets $B_p(s)\cup I_p(s)$ of distinct parts are more than four lattice edges apart.
+\end{enumerate}
+Then $F_r^{2s}([D_0])=[D_s]$ for every $s$.
+\end{lemma}
+\begin{proof}
+No radius-two past can meet two different starting sets. If it meets one, the two-tick calculation for that part gives the output. If it meets none, the dead background returns to dead. Therefore $\Phi(D_s)$ is the union of the individual results in~\eqref{eq:part}. Matching the packets gives $D_{s+1}$. Induction proves the assertion. The \repofile{lean/Strong/Common/Fabric.lean}{formal composition lemma} also propagates the equivalence between a hit in the union and a hit in some part.
+\end{proof}
+
+\subsection{Matching and separation in the two layouts}
+
+\runin{Matching.}The contact list for each route records the endpoints, orientations, times and Boolean signals. Lean checks that every outgoing packet has a receiving counterpart and conversely. The comparisons include the connections to the memory lines and to the input lanes. Times are essential. At controller offset $d$ in slot $q$, nominal entry is at memory step $16+qQ+d$. A station takes responsibility for incoming particles 128 steps before entry and releases its outputs 128 steps after entry. The check includes the change of slot for register delays. The \repofile{lean/Strong/Common/GateRealize.lean}{matching proof} then uses Lemma~\ref{lem:control} to identify the actual signals at these contacts.
+
+\runin{Separation.}For resting hardware and private routes, enclose the relevant sites in rectangles in diagonal coordinates. For shared flight regions compare the times as well. The layout reserves a separate interval for each long crossing of the controller. Two adjustable delays on a path allow the time of that crossing and the arrival time at the next device to be set independently. The \repofile{lean/Strong/road.py}{route generator} cuts paths at the memory lines. A \repofile{lean/Strong/zones.py}{tree of rectangles} lets the separation check discard a whole branch whenever the tested path is disjoint from its enclosing rectangle.
+
+The memory lines require additional care. Relative to a common translation they have diagonal coordinates $j=40k\cdot 2^{132}$ for $k=1,\ldots,9$, with the first line used for the clock. Even though a written disturbance may become arbitrarily wide along a line, there are predictable gaps near its centre. They permit particles for other destinations to cross it.
+
+At step $qQ+d$ from the clock mark, with $0\le d<Q$, consider the following two windows. The indicated open intervals are empty on the memory line, even including a possible write at the start of slot $q$.
+\begin{center}\small
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Fraction $d/Q$ of slot & Empty positions $i$ & Lower bound on right endpoint\\ \midrule
+$[5/16,7/16]$ & $1+d-Q/2<i<Q/2-d$ & $Q/16$\\
+$[11/16,13/16]$ & $1+d-Q<i<Q-d$ & $3Q/16$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For the fresh mark the gap calculation of Section~\ref{sec:diagonal} applies with $P=Q/4$ and $P=Q/2$, respectively. For every older contribution the next power of two is at least $Q-d$ steps away. The extra site of a mark accounts for the asymmetry on the left. These \repofile{lean/Strong/Common/PairWindows.lean}{gaps} allow crossings with column parameter of absolute value at most $Q/32$. The \repofile{lean/Strong/Common/PortCross.lean}{crossing check} places each crossing time at least 128 memory steps inside its window. A packet close enough to interfere with the line would be within eight steps of that time, with all potentially affected positions strictly inside the gap. Other packets crossing the line have their own separation check.
+
+The \repofile{lean/Strong/Common/GateReality.lean}{combined proof} handles the loader, the banks, the paths and the devices, including all intermediate memory steps. For the spatial index the kernel checks 22 batches covering 2097 route spans in each layout. The final applications for \repofile{lean/Strong/Rule453/GateStrong.lean}{453} and \repofile{lean/Strong/Rule461/GateStrong.lean}{461} discharge matching and separation. No geometric condition remains for the input to satisfy.
+
+\subsection{The terminal at every even tick}
+
+The halt line runs to the inhibitory input of a veto. The positive input is always empty. The gate absorbs the particle, which on approach passes through one specified site. The \repofile{lean/Strong/Rule453/GateTerminal.lean}{453 terminal} uses offset $(-106,101)$ from its reference point and the \repofile{lean/Strong/Rule461/GateTerminal.lean}{461 terminal} uses $(-108,-111)$. Translate the layout once to put this site at the origin.
+
+Here the two directions of the observation theorem require different checks. If a halt pulse arrives in slot $q$, at the terminal's local phase 32, exactly 96 memory steps before nominal entry, the incoming packet covers the specified site. In terms of the terminal offset $d$, this occurs at memory step
+\[
+ s=16+qQ+d-96=qQ+d-80
+\]
+from tick zero. The offset is at least 256, so this is a nonnegative time.
+
+Conversely, the idle terminal in either phase misses the specified site. In any activation interval with no halt pulse, both inputs are empty, and induction on the local phase makes the whole interval agree with the idle evolution. Outside the activation intervals the terminal is idle by definition. The guard checks exclude every other device, route, memory and loader packet at this site, including at startup. Thus a hit at \emph{any} even tick implies a halt pulse. This argument does not require the observer to know $q$, the offset or the time of any instruction test.
+
+\section{An explicit finite list}\label{sec:list}
+
+We finish by giving the finite encoder and its cost. The time-zero identity of Section~\ref{sec:overview} splits the list into a fixed and a variable part. After translating the sample to the origin the terminal reference point is $a_{453}=(106,-101)$ or $a_{461}=(108,111)$. For $0\le j<10$, the \repofile{lean/Strong/Common/Loader.lean}{outlet} of lane $j$ is at
+\[
+ p_j=a_r+2^{132}\bigl(6j-10\,490,\,6j+9\,370\bigr).
+\]
+Indeed, before translation the terminal reference point is $(960S+1,1160S)$ with $S=2^{132}$. The outlet has coordinates $(u_j+v+1,u_j-v)$ with $u_j=(500+6j)S$ and $v=-10\,030 S$. Taking the difference gives the formula above.
+For $0\le i<b$ put
+\[
+ d_i=16+(T_0+3i)Q .
+\]
+On testing the letter in lane $j$ for pair $i$, append the seven sites
+\begin{equation}\label{eq:loader}
+ p_j+(-d_i,d_i)+YH
+\end{equation}
+if the letter is one. The displacement is the negative of the free flight to the outlet. The ten lane definitions in \repofile{lean/Strong/Common/LoaderU15.lean}{the loader} give the enable, scan and four state bits only for $i=0$, and the four word fields for every $i$.
+
+\begin{proof}[Conclusion of the proof of Theorem~\ref{thm:strong}]
+The fixed part consists of the panel of gates, the fixed startup signals, the clock input and the initial route pictures. The \repofile{lean/Strong/Common/PhysicalSeed.lean}{support proof} places it in $[-2^{160},2^{160}]^2$ and bounds the support of the complete start by
+\[
+ |x|+|y|\le R,\qquad R=2^{160}+2(T_0+3b)Q .
+\]
+Enumerate the fixed live sites in the indicated square once per host. Concatenate that list with the packets from~\eqref{eq:loader}. Computing the compiled word, $T_0$, the finite hardware predicates, the loader letters and the translated coordinates uses only finite operations on the input and fixed data. The \repofile{lean/Strong/Common/SeedList.lean}{list theorem} proves that drawing this list gives exactly the initial picture of the assembled orbit.
+
+Lemma~\ref{lem:assembly} identifies every even-time slice of that orbit. The terminal equivalence and Lemma~\ref{lem:control} then equate a hit with halting on the source instance. The result for each exchanged rule follows from $F_{r^*}^k C=C F_r^k$ for all $k$, including zero.
+\end{proof}
+
+\subsection{How large is finite?}
+
+The variable part requires $10b$ letter tests. At most $3b+7$ input packets are present, since there are six header lanes, two bits and one valid flag per pair and one last flag. The count measures calls to the letter function, without bounding the time per call. Even the fixed scan of $(2^{161}+1)^2$ sites is impractical.
+
+There is a second way to use the encoder. In each build \code{CA.Strong.sites} returns the list, while \code{CA.Strong.cell} computes a single initial bit at any integer coordinates. The theorems \code{draw\_sites} and \code{cell\_correct} identify both with the same plane. The \repofile{lean/Strong/Common/FastSeed.lean}{point calculation} uses the finite wiring table and direct addressing within long banks of delays, with no scan over the intervening distances.
+
+For example, take the one-state machine that moves right over blanks, leaving them blank, and has no instruction on a one. On a tape with just a one under the head it halts immediately. On an empty tape it runs forever. Both \repofile{lean/Strong/Common/OneState.lean}{compiled examples} have width $8071$, hence
+\[
+ 24b+192=193\,896,\qquad T_0=262\,144,\qquad 2^{195}\le R<2^{196}.
+\]
+The variable lists have $59\,353$ and $59\,073$ entries, respectively, before removing any duplicates.
+
+\runin{A point query.}Scanning by pair and then lane, the first differing loader letter is in pair 86 on lane 9, the right bit. It is zero for the marked input and one for the blank input. Thus one site to inspect at tick zero is
+\[
+ p_9+(-d_{86},d_{86}-1),\qquad d_{86}=16+262\,402Q.
+\]
+This is the first site of the possible packet in~\eqref{eq:loader}. It lies outside the fixed hardware square, and the separation of the incoming lanes and successive packets excludes every other contribution there. The \repofile{lean/Strong/Common/OneState.lean}{calculation} applies \code{cell} to these coordinates on both inputs.
+
+The examples for \repofile{lean/Strong/Rule453/Examples.lean}{453} and \repofile{lean/Strong/Rule461/Examples.lean}{461} prove by Theorem~\ref{thm:strong} that the observer eventually fires on the first input and remains dark at every even tick on the second. Neither proof entails simulating the full installation or expanding the fixed list.
+
+\section{A confinement criterion}\label{sec:limits}
+
+The computation in Theorem~\ref{thm:strong} requires an unbounded region in which differences from the uniform orbit can spread. Many rules on the same neighbourhood can never supply such a region.
+
+\begin{proposition}\label{prop:confined}
+Let $\beta(0)=\mathrm{B0}$ and $\beta(1)=\mathrm{S4}$ be the update of a uniform colour. Suppose
+\[
+ 0\in\operatorname{im}\beta\ \Longrightarrow\ \mathrm{B1}=\mathrm{B0},
+ \qquad
+ 1\in\operatorname{im}\beta\ \Longrightarrow\ \mathrm{S3}=\mathrm{S4}.
+\]
+Then occurrence of any fixed pattern on any fixed grid of Definition~\ref{def:strong} is decidable from finite changes to either uniform colour. In particular the rule cannot be strongly computationally universal.
+\end{proposition}
+\begin{proof}
+Enclose the initial disturbance in a square and enlarge it by one cell on each side. After one tick all differences from the uniform orbit lie inside the enlarged square. From then on the background belongs to $\operatorname{im}\beta$. A site outside the enlarged square has the background colour and at most one neighbour in the square. The corresponding equality in the hypothesis forces the next background colour there. So the same square suffices forever.
+
+Track the square and the background colour together until the state repeats. This gives a finite transient and a period. For each of these finitely many pictures, the positions at which a translate of $h$ meets the square form a finite set. Test them directly. Every remaining translate sees just the background, so either all or none of these remaining positions qualify in this picture.
+
+For each picture, let $t_0$ be its first occurrence in this enumeration. The required time coordinate is $t_0$ in the transient and $t_0+kP$ for some integer $k\ge0$ in the periodic part, where $P$ is the period. Together with the grid equations and a finite list of allowed or excluded positions, these are Presburger conditions. Their satisfiability is decidable~\cite{presburger}. A computable reduction of halting to this test would therefore decide halting.
+\end{proof}
+
+For each constant $\beta$ the test fixes one further entry, leaving $2^9$ rules. For the identity and the swap it fixes two, leaving $2^8$ each. In a self-exchanged rule, B0 already determines S4, and the additional restriction determines B1 from B0, hence also S3. This leaves $2^5$ self-exchanges among the $1536$ qualifying rules. The criterion thus excludes $(1536+32)/2=784$ exchange classes. The \repofile{lean/Rule54/Counts.lean}{invariant and counts} are checked in Lean.
+
+\runin{Relation to intrinsic universality.}An intrinsic block simulation can replace every state of a simulated automaton by a square block of host cells, recovering the entire updated encoding after a fixed number of ticks. The image of the blank state can be a nonuniform block. In particular a computation on a blank tape with a finite input can require a spatially periodic installation extending through the whole plane. Ollinger discusses this distinction before Theorem~4 of~\cite{ollinger08}.
+
+Theorem~A of the companion article~\cite{companionIntrinsic} gives such simulations for every planar target in thirteen classes. Eleven of their representatives satisfy Proposition~\ref{prop:confined},
+\[
+ 252,\quad 3312,\quad 3320,\quad
+ 3728+8a+32b+64c\quad (a,b,c\in\{0,1\}).
+\]
+For the last ten, $\beta$ is the identity, B1 is off and S3 is on. For 252, $\beta$ is constant zero and B1 is off. The remaining representatives are 453 and 461. Thus Theorem~\ref{thm:strong} and Proposition~\ref{prop:confined} settle the finite-start question for all thirteen classes. The positive proof is independent of their intrinsic simulations.
+
+\section{Verification and reproduction}\label{sec:methods}
+
+Lean~4~\cite{lean4} checks Theorem~\ref{thm:strong} in two separate builds, one per physical layout. Each build also proves the result for the exchanged rule. The public statements in \repofile{lean/Strong/Rule453/StrongPair.lean}{\code{Rule453/StrongPair.lean}} and \repofile{lean/Strong/Rule461/StrongPair.lean}{\code{Rule461/StrongPair.lean}} take only the machine, initial state and tape. The table gives the main proof obligations. Unless a row specifies otherwise, the modules are in \repofile{lean/Strong/Common}{\code{lean/Strong/Common}}.
+
+\begin{center}\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.38\linewidth}>{\raggedright\arraybackslash}p{.58\linewidth}@{}}
+\toprule
+Modules & Checked assertion\\
+\midrule
+\code{U15}, \code{Engine}, \code{FSM} & A sweep implements one interpreter instruction, with a finite controller.\\
+\code{Pair}, \code{PairEcho}, \code{Interface}, \code{Epoch} & Diagonal evolution, superposition and actual particle interventions for every history allowed by the port.\\
+\code{Slots}, \code{Launch}, \code{Reduction} & Recovery, startup, agreement of every issued write and the halting equivalence.\\
+\code{Fabric}, \code{GateRealize}, \code{GateWorld}, \code{ZoneProof} & Composition, contact matching, separation throughout the run and coverage of the route data.\\
+\code{PhysicalSeed}, \code{SeedList} & The list and the point calculation both give the starting plane.\\
+\code{GateTerminal}, \code{GateStrong}, \code{StrongPair} (per host) & The terminal equivalence and complete reductions, including the colour exchanges.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+With Python 3.10 or later and the Lean toolchain manager \code{elan}, run the following commands from the repository root.
+\begin{verbatim}
+elan toolchain install leanprover/lean4:v4.23.0
+python3 -B lean/Strong/check.py --jobs 4
+\end{verbatim}
+The \repofile{lean/Strong/check.py}{checker} obtains the pinned machine library of~\cite{rule54}, verifies its digest and builds the compiler and dependencies needed for the source reduction. The checker builds the common physical modules separately with the data for each rule. The builds use overlapping declaration names, including \code{CA.Strong.sites}, so their import paths must be kept separate. The \repofile{lean/Strong/README.md}{reproduction notes} explain offline builds, per-rule targets, cached prerequisites and inspection of the results.
+
+The \repofile{lean/Strong/generate.py}{generator} proposes two large tables per host. One describes each route between contacts, the other indexes the spatial regions. The Lean kernel checks the tables and the coverage of the finite checks. The correctness of the Python routing heuristic is unnecessary for the theorem. The two audits allow at most \code{propext} and \code{Quot.sound} in the data definitions and additionally \code{Classical.choice} in the proofs.
+
+The separate \repofile{lean/Rule54/check.py}{census build} checks the confinement invariant and counts. The effectiveness argument for the finite encoder, the decision procedure following confinement and the computability-theoretic interpretation are written arguments. The example list lengths are evaluations. No running-time bound for the encoder is asserted.
+
+\needspace{9\baselineskip}
+To check the optional shared port of Section~\ref{sec:related}, add \code{-{}-keep DIR} to the fresh build command, using a new directory name. Set the shell variable \code{DIR} to its absolute path and run
+\begin{verbatim}
+export ELAN_TOOLCHAIN=leanprover/lean4:v4.23.0
+export LEAN_PATH="$DIR/Rule453:$DIR/main/.lake/build/lib/lean"
+export LEAN_PATH="$LEAN_PATH:$DIR/upstream/.verify"
+lean -s65536 lean/Strong/OnePort.lean
+\end{verbatim}
+One retained build supplies the imports. The result \code{CA.OnePort.port\_read} quantifies over both rules.
+
+\section{Earlier constructions and open problems}\label{sec:related}
+
+Codd~\cite[pp.~11--12]{codd} designates a cell and a stop state. He requires the machine to leave the value of the computed function on a tape. The machine may remain active, but the tape must stay fixed on a quiescent background even if any subset of its symbols is erased. His exclusion of all two-state rules on the von Neumann neighbourhood~\cite[Proposition~6, p.~27]{codd} uses these tape conditions. For example, if dead is quiescent and B1 is on, the rightmost live column of any nonempty finite pattern advances one cell per tick. This excludes a nonblank passive tape while leaving open the possibility of a halt signal.
+
+Banks~\cite[p.~200]{banks70} proposes watching for the first change of a specified cell. In our two rules even the empty plane changes at the first tick. Sampling the even phase removes this signal from the background. Banks' three-state construction~\cite[Chapter~VI, pp.~27--28]{banksthesis} sends a signal down a wire that grows by a fixed amount and returns an echo. Four such wires implement two registers. His minimum-state discussion assumes growth cannot continue without bound after computation. Here each written bit evolves by Rule~90 and may keep spreading after a halt.
+
+Sipper~\cite[Sections~2.4--2.5]{sipper} gives a two-state computation from a finite initial pattern on the same neighbourhood. Two semi-infinite columns are assigned Banks' rule. Most other cells have a different rule. In Theorem~\ref{thm:strong} the local map is spatially constant. The initial pattern determines even the placement of the memory lines. Other choices are possible for both the start and the output. The synchronous definition in Baburin et al.~\cite[full version, Appendix~A, Definition~30]{baburin} permits finite changes to a fixed ultimately periodic configuration, tests for a pattern anywhere and calls for output decoding.
+
+For comparison with other machine-checked constructions, Myreen and Carneiro~\cite{golingol} verify a circuit simulation of Conway's Game of Life within Life in HOL4. The quantification in Theorem~\ref{thm:strong} runs from arbitrary finite binary machine descriptions to the behaviour of one physical cell. Our \repofile{papers/finite-start/strong-literature.md}{literature search} found no earlier construction combining a homogeneous isotropic binary rule on this five-site neighbourhood, a finite disturbance of a spatially uniform plane and an input-independent halting test at a single site. The search was selective. It leaves open the same question with a quiescent exterior.
+
+\runin{Reducing the memory.}Can one retain a finite controller and use fewer diagonals? The \repofile{lean/Strong/Common/OneLine.lean}{isolated port} admits a scheme serializing all four fields on one data line at 48 slots per pair, with a separate clock. A further \repofile{lean/Strong/OnePort.lean}{port calculation} uses 24 slots per pair. With $m$ even, $2^m>8(126+24b)$, $T=2^{m+n}$ and field $a=4i+j$ for $0\le j<4$, it writes at
+\[
+ w=T+63(n+1)+6a
+\]
+and reads at $w+T$. The next write of that field is 63 slots after the read. Writes alternate between residues 1 and 2 modulo six and reads between 5 and 4. Potentially interfering writes of the next word differ from the selected reads by $3\bmod 6$, excluding power-of-two delays. For writing, it suffices that no two writes differ by a power of two. Equal residues give a multiple of six, and differing residues give an odd gap greater than one. A revised startup, controller and physical layout with a proof of separation remain to be constructed. Theorem~\ref{thm:strong} uses the nine diagonals of Figure~\ref{fig:architecture}.
+
+\input{../shared/article-references}
+\end{document}

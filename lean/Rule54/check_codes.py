@@ -34,7 +34,7 @@ def all_numbers(reps):
 
 
 A = [3312, 3320, 3728, 3736, 3760, 3768, 3792, 3800, 3824, 3832]
-D = [452, 1476, 1736, 1808, 1816, 1872, 1880, 1988, 3200, 3208, 3216, 3232,
+D = [81, 452, 1476, 1736, 1808, 1816, 1872, 1880, 1988, 3200, 3208, 3216, 3232,
      3240, 3248, 3264, 3272, 3280, 3296, 3304, 3712, 3720, 3744, 3776, 3784, 3808]
 F = [n for n in range(4096) if n & 3595 == 522] + [
     2708, 2716, 2740, 2748, 2772, 2780, 2804, 2812, 3164, 2709, 2741, 2773,
@@ -74,7 +74,7 @@ def totals(rules):
 def main():
     assert all(DUAL[DUAL[n]] == n for n in range(4096))
     assert len(classes(range(4096))) == 2080
-    assert totals(A + F) == (104, 206) and totals(A + F + D) == (129, 256)
+    assert totals(A + F) == (104, 206) and totals(A + F + D) == (130, 258)
     observed = classes(A + F + D)
     added = []
     for word, alternating in [('ab', False), ('aabb', False), ('a0ab0b', False),
@@ -97,15 +97,16 @@ def main():
     total = [n for n in outer if all(n >> i & 1 == n >> j & 1
                                     for i, j in [(1, 6), (2, 7), (4, 8), (5, 10)])]
     blinking = [n for n in extended if n & 1 and not n >> 11]
-    assert len(outer) == 43 and total == [990] and len(blinking) == 8
-    assert not extended & classes([81, 1412, 1492, 1508, 1664, 1728, 1800, 1832,
+    assert len(outer) == 44 and total == [990] and len(blinking) == 9
+    assert 81 in blinking and 81 in outer and DUAL[81] == 1887
+    assert not extended & classes([1412, 1492, 1508, 1664, 1728, 1800, 1832,
                                    1864, 1896, 1956, 2020, 2500, 3224, 3288, 3460])
     print('New self-exchanges', sorted(n for n in added if n == DUAL[n]))
     print('Window classes, direct classes before staggering', totals(added), totals(F+added))
     assert totals(added) == (35, 66)
     assert totals(F+added) == (129, 252)
     assert totals(A+F+added) == (139, 272)
-    assert totals(A+F+D+added) == (164, 322)
+    assert totals(A+F+D+added) == (165, 324)
 
 
 if __name__ == '__main__':

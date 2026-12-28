@@ -52,7 +52,7 @@ theorem free (r : Nat) (hr : r ∈ [453,461]) (k : Nat) (hk : 1 ≤ k)
     rw [evolve r hr k hk ws (t+d) x y,clear]
     simp [run]
 
-theorem archive_old {m L s : Nat} (big : 64*(L+3*(s+10)) ≤ 2^m)
+theorem archive_old {m L s : Nat} (big : 8*(2*L+3*(s+4))+1 ≤ 2^m)
     (bits : Data) (n i : Nat) (k : Nat) (hk : 2 ≤ k) :
     ∀ w ∈ archive m L s n bits, w*2^k ≤ (slot m L n i + start m n)*2^k-2 := by
   intro w hw
@@ -65,7 +65,7 @@ theorem archive_old {m L s : Nat} (big : 64*(L+3*(s+10)) ≤ 2^m)
   omega
 
 theorem read_line (r : Nat) (hr : r ∈ [453,461]) {m L s : Nat}
-    (big : 64*(L+3*(s+10)) ≤ 2^m) (p : L%3=0)
+    (big : 8*(2*L+3*(s+4))+1 ≤ 2^m) (p : L%3=0)
     (bits : Data) (n i : Nat) (ok : i < s+2*n) (k : Nat) (hk : 2 ≤ k)
     (u : Int) (hu : u%4=0)
     (xl : 1-(↑(2^k : Nat) : Int) < u-16) (xr : u+16 < (↑(2^k : Nat) : Int)) :
@@ -132,7 +132,7 @@ theorem append_mark (k : Nat) (hk : 1 ≤ k) (ws : List Nat) (h : Nat) :
     rfl
 
 theorem write_line (r : Nat) (hr : r ∈ [453,461]) {m L s : Nat}
-    (big : 64*(L+3*(s+10)) ≤ 2^m) (p : L%3=0)
+    (big : 8*(2*L+3*(s+4))+1 ≤ 2^m) (p : L%3=0)
     (bits : Data) (n i : Nat) (k : Nat) (hk : 1 ≤ k) (room : 32 ≤ 2^k) :
     let h := slot m L n i
     let input := slice k (prior m L s n i bits) (h*2^k-4) 0

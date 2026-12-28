@@ -1,16 +1,9 @@
 import Universal.Climb
+import Universal.Rule54
 
 /-! Rule 54 uses the same tower check as Rule 110. Only the truth table
 tested against the outgoing symbol changes. -/
 namespace CA
-
-def local54 (l m r : Bool) := m ^^ (l || r)
-def rule54 := rowStep local54
-def RunsRule54With := RunsRowWith rule54
-
-theorem RunsRule54With.exch {r : Rule} {W H G d : Nat} {s : Int} {p : Nat} {v : Bool}
-    (h : RunsRule54With r W H G d s p v) : RunsRule54With r.exch W H G d s p (!v) :=
-  RunsRowWith.exch h
 
 def Tower.block54Ok (T : Tower) := T.checkBlock local54
 

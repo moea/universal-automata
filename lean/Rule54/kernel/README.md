@@ -1,6 +1,6 @@
 # Kernel verification of the Rule 54 collisions
 
-This directory contains the collision proofs described in Section 11 of [*Lower Bounds for Universality in Two-State Isotropic Cellular Automata on the Square Grid*](../../../paper/paper.pdf). They support the [three-cell halting test and its planar simulations](../README.md#main-theorems) in Section 10.
+The collision proofs here support the [three-cell halting test and its planar simulations](../README.md#main-theorems) in [Paper III](../../../papers/census/census.pdf). See the section on verification for the proof boundary.
 
 Run [`python3 lean/Rule54/check.py --jobs 3`](../check.py) from the repository root. The [main proof notes](../README.md#reproduce-from-the-repository-root) give the two Lean versions and the pinned source revision. All proof generation happens in a temporary directory. Lower the job count to limit memory use.
 
@@ -37,7 +37,7 @@ A separate traversal for each declaration would repeatedly read about 1.2 GiB of
 
 The proof uses Lean 4.23.0 and its kernel, including built-in natural-number reduction. The untrusted code that constructs terms runs during elaboration. The final declarations do not depend on `Lean.ofReduceBool`, `Lean.trustCompiler` or any admitted proposition. An independent implementation of the Lean kernel has not been used.
 
-The two unconditional roots in [LowerBound.lean](../LowerBound.lean) are `CA.Weak.rule54_bound` for 296 classes and `CA.Weak.unconditional_bound` for 334. The latter includes all thirteen intrinsic simulations and 25 Rule 54 circuits. [Rule 252](../../Theorem252.lean) uses a background of temporal period four, while the uniform backgrounds of rules 453 and 461 alternate. [`CA.Weak.lower_bound`](../UniversalCount.lean) takes [`CA.Weak.Cook`](../Reduction.lean) as its sole hypothesis and proves the reduction for all 335, adding just 1121 and 1949. Auditing the implication checks its proof without asserting the premise. Cook’s compiler theorem itself remains external.
+The two unconditional roots in [LowerBound.lean](../LowerBound.lean) are `CA.Weak.rule54_bound` for 296 classes and `CA.Weak.unconditional_bound` for 335 classes (650 numbered rules). The latter adds all thirteen intrinsic simulations and 26 Rule 54 circuits. The audit includes all four [stripe theorems](../../Universal/Stripe81.lean) for 81 and 1887 alongside the [25 generated Rule 54 towers](../Circuits/towers.json). [Rule 252](../../Theorem252.lean) uses a background of temporal period four, while the uniform backgrounds of rules 453 and 461 alternate. [`CA.Weak.lower_bound`](../UniversalCount.lean) takes [`CA.Weak.Cook`](../Reduction.lean) as its sole hypothesis and proves the reduction for all 336 classes (652 numbered rules), adding just 1121 and 1949. Auditing the implication checks its proof without asserting the premise. Cook’s compiler theorem itself remains external.
 
 ## Relation to upstream work
 

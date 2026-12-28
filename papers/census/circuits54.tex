@@ -1,21 +1,21 @@
 \section{Rule~54 on fresh rows of circuits}\label{sec:tower54}
 
-The second bit sent across a block boundary in Section~\ref{sec:9} says whether two neighbours are both 1. Changing it to say whether they differ gives us two planar circuits for Rule~54 and access to the three-cell test of Theorem~\ref{thm:E}.
+In the 25 still-wire circuits the second bit sent across a block boundary in Section~\ref{sec:9} says whether two neighbours are both 1. Changing it to say whether they differ gives us two planar circuits for Rule~54 and access to the three-cell test of Theorem~\ref{thm:E}.
 
 \begin{lettered}{G}[proved in Lean]\label{thm:tower54}
-All twenty-five rules of Theorem~\ref{thm:D}, and their exchanges, run Rule~54 forever from every starting row. All are weakly computationally universal.
+All twenty-six rules of Theorem~\ref{thm:D}, and their exchanges, run Rule~54 forever from every starting row. All are weakly computationally universal.
 \end{lettered}
 
 \runin{Where to read.}For a row $a$ let $C_a$ be the following starting plane for the host $F$. Use the dimensions in Table~\ref{tab:tower54}, with $x$ increasing to the right and $y$ downwards. Column $j$ begins at $x=Wj$. Stack copies of one $W\times H$ block in this column, with the top of block $k$ at $y=-Hk$ for $k\ge0$. Put the end cap for bit $a(-j)$ in rows $H$ to $2H-1$. Leave the plane below the caps dead.
 
-Write $R$ for Rule~54. The common readout formula~\eqref{eq:read} now has $s=-1$. Every generation moves one block up and one block to the left. Thus for all $k\ge0$ and $i\in\mathbb Z$,
+Write $R$ for Rule~54. Every generation moves one block up. In the 25 still-wire circuits it also moves one block to the left ($s=-1$). In rule~81 it stays in the same column ($s=0$). Thus for all $k\ge0$ and $i\in\mathbb Z$,
 \begin{equation}\label{eq:tower54}
- R^k(a)(i)=v\oplus F^{Gk+d}(C_a)\bigl(p-W(k+i),\,H-1-Hk\bigr).
+ R^k(a)(i)=v\oplus F^{Gk+d}(C_a)\bigl(p+W(sk-i),\,H-1-Hk\bigr).
 \end{equation}
 For example, in rule~452 we read cell~0 at $(10,559)$ at step~16 and at $(-390,-1)$ at step~1,394. For an exchanged rule complement $C_a$ and $v$.
 
 \begin{table}[tbp]
-\caption{The 25 Rule~54 circuits. Each block has size $W\times H$. The first reading is at step $d$, then every $G$ steps, at offset $p$ with colour $v$ for zero. The seam checks end with a two-step return from time $L$. A dagger marks a circuit with XOR gates.}\label{tab:tower54}
+\caption{The 26 Rule~54 circuits. Read at offset $p$ at step $d$ and every $G$ steps thereafter, with colour $v$ for zero. The framed block returns to its state at $L$ after two steps, or six in rule~81. A dagger marks the eight still-wire layouts with XOR gates.}\label{tab:tower54}
 \centering\small
 \setlength{\tabcolsep}{3.3pt}
 \begin{tabular}{@{}rr@{$\times$}lrrrrr@{\qquad}rr@{$\times$}lrrrrr@{}}
@@ -23,6 +23,7 @@ For example, in rule~452 we read cell~0 at $(10,559)$ at step~16 and at $(-390,-
 rule & \multicolumn{2}{c}{block} & $G$ & $d$ & $p$ & $v$ & $L$ &
 rule & \multicolumn{2}{c}{block} & $G$ & $d$ & $p$ & $v$ & $L$ \\
 \cmidrule(r){1-8}\cmidrule(l){9-16}
+81 & 64 & 128 & 516 & 4 & 19 & 0 & 528 & 3240 & 320 & 920 & 1787 & 5 & 49 & 1 & 1793 \\
 452\rlap{$^\dagger$} & 400 & 560 & 1378 & 16 & 10 & 0 & 1480 & 3248\rlap{$^\dagger$} & 320 & 560 & 1222 & 34 & 8 & 1 & 1260 \\
 1476 & 440 & 640 & 1700 & 6 & 11 & 0 & 1709 & 3264\rlap{$^\dagger$} & 320 & 560 & 1252 & 33 & 8 & 1 & 1286 \\
 1736 & 440 & 520 & 1506 & 5 & 9 & 1 & 1512 & 3272 & 320 & 920 & 1720 & 5 & 49 & 1 & 1726 \\
@@ -35,12 +36,13 @@ rule & \multicolumn{2}{c}{block} & $G$ & $d$ & $p$ & $v$ & $L$ \\
 3208 & 320 & 920 & 1787 & 5 & 49 & 1 & 1793 & 3776 & 324 & 756 & 1494 & 5 & 8 & 1 & 1508 \\
 3216\rlap{$^\dagger$} & 320 & 560 & 1222 & 34 & 8 & 1 & 1260 & 3784 & 440 & 580 & 1644 & 5 & 9 & 1 & 1650 \\
 3232\rlap{$^\dagger$} & 320 & 560 & 1222 & 33 & 8 & 1 & 1259 & 3808 & 324 & 756 & 1494 & 5 & 8 & 1 & 1508 \\
-3240 & 320 & 920 & 1787 & 5 & 49 & 1 & 1793 & \multicolumn{8}{c}{} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\runin{The two circuits.}Let $r=c(j)$, $m=c(j+1)$ and $\ell=c(j+2)$ be the bits entering three successive blocks from below. The middle bit is updated in block $j$. Write $X=r\oplus m$ and $Q=m\oplus\ell$. Block $j$ receives $(m,Q)$ from its right, sends $(r,X)$ to its left and sends the result $b$ upwards. Thus the ordered wires must undergo
+\runin{The change in rule~81.}Keep the cap, readout and side histories of Naszvadi's layout. Add live cells at $(30,22)$, $(49,20)$ and $(40,32)$ to every copy of the component in Figure~\ref{fig:stripe81}. For example, the triple $011$ gives 1 under Rule~110 and 0 under Rule~54. The two \repofile{lean/Universal/Stripe81/Finite.lean}{checks} prescribe different output histories here even though the side histories agree.
+
+\runin{The two still-wire circuits.}Let $r=c(j)$, $m=c(j+1)$ and $\ell=c(j+2)$ be the bits entering three successive blocks from below. The middle bit is updated in block $j$. Write $X=r\oplus m$ and $Q=m\oplus\ell$. Block $j$ receives $(m,Q)$ from its right, sends $(r,X)$ to its left and sends the result $b$ upwards. Thus the ordered wires must undergo
 \[
  (r,m,Q)\longmapsto(r,X,b),\qquad b=m\oplus(r\lor\ell).
 \]
@@ -66,7 +68,7 @@ The second merge is safe too, and $Z=P\lor Q$. If $m=0$ the answer is $r\lor\ell
 \runin{From gates to a plane.}We took bends and junctions from the Rule~110 layouts, tested them in different orientations and searched for routes with the required delays. A veto must receive the blocking pulse early enough. At a disjoint merge either possible input must produce the output at the same time. Simulating the eight triples on a cylinder three blocks wide gives candidate histories for the seams. A cylinder alone could hide a dependence on a more distant bit. The proof checks one block at a time.
 
 \begin{proof}[Proof of Theorem~\ref{thm:tower54}]
-Lean uses the \repofile{lean/Universal/Climb.lean}{same assembly theorem} for both elementary rules, here with the \repofile{lean/Rule54/Climb54.lean}{Rule~54 truth table}. Each seam history records the two lines of cells straddling the edge. Four histories $V_{rm}$ and two $D_r$ prescribe the edges of block $j$ at local time $u$ as follows.
+The alternating construction in Section~\ref{sec:9} proves~\eqref{eq:tower54} for rule~81. For the remaining 25 rules Lean uses the \repofile{lean/Universal/Climb.lean}{same assembly theorem} as for Rule~110, here with the \repofile{lean/Universal/Rule54.lean}{Rule~54 truth table}. Each seam history records the two lines of cells straddling the edge. Four histories $V_{rm}$ and two $D_r$ prescribe the edges of block $j$ at local time $u$ as follows.
 \[
 \begin{array}{cccc}
 \text{left}&\text{right}&\text{bottom}&\text{top}\\
@@ -81,10 +83,10 @@ Seams are constant from $L$ onwards. Lean checks them through $L+1$ and verifies
 
 Now set $c_0(j)=a(-j)$ and $c_{k+1}(j)=c_k(j+1)\oplus(c_k(j)\lor c_k(j+2))$. Use $c_k$ in block row $k$ at local time $u_k=\max(0,t-Gk)$, with the caps at time $t$. Neighbours use the same $V$ on their common edge. Successive rows agree on $D$ because $u_{k+1}=\max(0,u_k-G)$, and the caps agree with row zero. The dead region below stays dead. Thus every cell follows $F$ at every step, giving the evolution of $C_a$. Induction gives $c_k(j)=R^k(a)(-k-j)$. Reading $j=-k-i$ at local time $d$ proves~\eqref{eq:tower54}.
 
-Finally take the starting row of Theorem~\ref{thm:E}. Its two periodic tails give periodic strips of caps, so the initial plane has the required finite description. The \repofile{lean/Rule54/TowerTransfer.lean}{three-cell test} asks for colour $v$ at all three points
+For all 26 rules take the starting row of Theorem~\ref{thm:E}. Its two periodic tails give periodic strips of caps, so the initial plane has the required finite description. The \repofile{lean/Rule54/TowerTransfer.lean}{three-cell test} asks for colour $v$ at all three points
 \[
-  \bigl(p-W(4t+x_j+\delta),\, H-1-4Ht,\, d+4Gt\bigr),
-  \qquad \delta\in\{0,644{,}346,684{,}330\}.
+  \bigl(p+W(4st-x_j-\delta),\, H-1-4Ht,\, d+4Gt\bigr),
+  \qquad \delta\in\{0, 644\,346, 684\,330\}.
 \]
 This is a fixed grid since $x_j$ is affine in $j$ and $0\le d<G$ restricts observations to $t\ge0$. By~\eqref{eq:tower54} the three colours match exactly when all three source bits are zero. By Theorem~\ref{thm:E} such a match occurs if and only if the machine halts.
 \end{proof}

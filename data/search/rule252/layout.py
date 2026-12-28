@@ -108,7 +108,7 @@ def station(r, s, a, b, discard=True):
 
 @cache
 def junction(p, q, discard=True):
-    """Replay one timing pair from Section 7.3, including the unused exit."""
+    """Replay one timing pair from Paper II, including the unused exit."""
     if abs(p-q) <= 28:
         left, right = q-56, p-56
     else:

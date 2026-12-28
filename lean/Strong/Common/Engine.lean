@@ -106,7 +106,7 @@ def reply (m s n : Nat) (rows : Rows) (q : Nat) : Sample :=
 
 def times (m n i : Nat) := slot m 6 n i + start m n
 
-theorem recovered {m s : Nat} (big : 64*(6+3*(s+10)) ≤ 2^m)
+theorem recovered {m s : Nat} (big : (8*(2*6+3*(s+4))+1) ≤ 2^m)
     (rows : Rows) (n i : Nat) (ok : i<s+2*n) :
     reply m s n rows (times m n i) = (packet (rows n)).getD i none := by
   have k (f : Sample → Bool) := read_archive big (by decide) (track f rows) n i ok
@@ -115,7 +115,7 @@ theorem recovered {m s : Nat} (big : 64*(6+3*(s+10)) ≤ 2^m)
   | none => rfl
   | some v => rfl
 
-theorem prior {m s : Nat} (big : 64*(6+3*(s+10)) ≤ 2^m)
+theorem prior {m s : Nat} (big : (8*(2*6+3*(s+4))+1) ≤ 2^m)
     (rows : Rows) (n i : Nat) (ok : i<2*(n+1)) :
     reply m s n rows (2*start m n+3*i) = none := by
   have t := canonical big (track valid rows) n
@@ -156,7 +156,7 @@ theorem split (f : Nat → Sample) (q a b : Nat) :
 def incoming (m s n : Nat) (rows : Rows) :=
   samples (reply m s n rows) (2*start m n) (2*(n+1)+(s+2*n)+3)
 
-theorem receive {m s : Nat} (big : 64*(6+3*(s+10)) ≤ 2^m)
+theorem receive {m s : Nat} (big : (8*(2*6+3*(s+4))+1) ≤ 2^m)
     (rows : Rows) (n : Nat) (len : (rows n).length=s+2*n) :
     ∃ a b c : Sample, incoming m s n rows =
       List.replicate (2*(n+1)) none ++ packet (rows n) ++ [a,b,c] := by
@@ -199,7 +199,7 @@ theorem physical_schedule (m n i : Nat) :
 /-- The real echo stream, including a growing quiet prefix and three
 unspecified samples after the end flag, drives the next command stream.
 No length, index or round number enters the finite-state function evaluate. -/
-theorem round {m s : Nat} (big : 64*(6+3*(s+10)) ≤ 2^m)
+theorem round {m s : Nat} (big : (8*(2*6+3*(s+4))+1) ≤ 2^m)
     (pos : 0<s) (rows : Rows) (n : Nat) (len : (rows n).length = s+2*n)
     (u : State) (bit : Bool) :
     evaluate u bit (incoming m s n rows) =
@@ -245,7 +245,7 @@ def report (m : Nat) (f : Frame) (n : Nat) :=
   evaluate g.state g.bit (incoming m f.row.length n (rowsOf f))
 
 theorem execution (m : Nat) (f : Frame) (n : Nat)
-    (big : 64*(6+3*(f.row.length+10)) ≤ 2^m) (pos : 0<f.row.length) :
+    (big : (8*(2*6+3*(f.row.length+4))+1) ≤ 2^m) (pos : 0<f.row.length) :
     report m f n = (advance (frame f n)).map (send n) :=
   round big pos (rowsOf f) n (size_frame f n) _ _
 
@@ -270,7 +270,7 @@ theorem halts (f : Frame) :
         exact ⟨k+1,.more e b⟩
 
 theorem echo_reduction {N : Nat} (M : Machine (Fin N)) (z : Fin N × Tape)
-    (m : Nat) (big : 64*(6+3*((input M z).row.length+10)) ≤ 2^m) :
+    (m : Nat) (big : (8*(2*6+3*((input M z).row.length+4))+1) ≤ 2^m) :
     (∃ t, StopsIn (U15Universal.sourceStep M) t z) ↔
       ∃ n, report m (input M z) n = none := by
   have pos : 0 < (input M z).row.length := by

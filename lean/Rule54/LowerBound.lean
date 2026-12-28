@@ -2,6 +2,7 @@ import CatalogueSize
 import Direct54
 import TheoremA
 import TowerTransfer
+import Universal.Stripe81
 import Circuits.R452
 import Circuits.R1476
 import Circuits.R1736
@@ -53,6 +54,7 @@ private def witness {n W H G d : Nat} {s : Int} {p : Nat} {v : Bool}
 
 /-- Each import supplies its own rule number, geometry and readout. -/
 private def certified : List {n : Nat // HasTower n} := [
+  witness Stripe.rule81_54 (by decide),
   witness Circuit452.runs (by decide),
   witness Circuit1476.runs (by decide),
   witness Circuit1736.runs (by decide),
@@ -116,7 +118,7 @@ private def roundTrip (n : Nat) : Prop :=
 
 private instance (n : Nat) : Decidable (roundTrip n) := by unfold roundTrip; infer_instance
 
-/-- Finite part of the counting argument, shared by the three bounds. -/
+/-- Finite part of the counting argument, shared by the bounds below. -/
 private def counts (xs : List Nat) (k m : Nat) : Prop :=
   xs.length = k ∧ (xs.map representative).Nodup ∧
     (withExchanges xs).length = m ∧ (withExchanges xs).Nodup ∧
@@ -136,8 +138,9 @@ theorem staggered_counts :
   by decide +kernel
 
 private theorem direct_counts : counts extra 296 572 := by decide +kernel
-private theorem combined_counts : counts allRules 334 648 := by decide +kernel
-private theorem augmented_counts : counts augmented 335 650 := by decide +kernel
+private theorem census_counts : counts (extra ++ rulesD) 322 624 := by decide +kernel
+private theorem combined_counts : counts allRules 335 650 := by decide +kernel
+private theorem augmented_counts : counts augmented 336 652 := by decide +kernel
 end
 
 private theorem include_exchanges (xs : List Nat) (numbers : ∀ n ∈ xs, roundTrip n)
@@ -176,12 +179,21 @@ private theorem from_list {xs : List Nat} {k m : Nat} (hc : counts xs k m)
 theorem rule54_bound : Bound extra 296 572 :=
   from_list direct_counts extra_rules
 
+/-- The direct codes and towers alone give the standalone Rule 54 census.
+This proof uses neither the intrinsic universality theorem nor Cook's compiler. -/
+theorem census_bound : Bound (extra ++ rulesD) 322 624 := by
+  apply from_list census_counts
+  intro n hn
+  rcases List.mem_append.mp hn with h | h
+  · exact extra_rules n h
+  · exact all_towers54 n h
+
 /-- The fixed three-cell Rule 54 detector suffices for the entire catalogue. -/
-theorem unconditional_bound : Bound allRules 334 648 :=
+theorem unconditional_bound : Bound allRules 335 650 :=
   from_list combined_counts unconditional_rules
 
 /-- Only the extra representative requires a separate reduction. -/
-theorem extend (h : Universal (Rule.ofNat 1121)) : Bound augmented 335 650 := by
+theorem extend (h : Universal (Rule.ofNat 1121)) : Bound augmented 336 652 := by
   apply from_list augmented_counts
   intro n hn
   rcases List.mem_cons.mp hn with rfl | hn

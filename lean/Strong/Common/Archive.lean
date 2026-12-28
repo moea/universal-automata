@@ -100,14 +100,14 @@ theorem prefix_order (m L n : Nat) (bits : Data) (old : List Nat) (len : Nat)
       · unfold slot at eq ⊢; omega
     exact ih
 
-theorem past_start {m L s : Nat} (big : 64*(L+3*(s+10)) ≤ 2^m)
+theorem past_start {m L s : Nat} (big : 8*(2*L+3*(s+4))+1 ≤ 2^m)
     (c : Nat) (bits : Data) (n : Nat) :
     ∀ w ∈ gather m L s c bits n, w < start m n := by
   intro w hw
   obtain ⟨k,i,ok,age,_,_,rfl⟩ := (gather_mem _ _ _ _ _ _ _).mp hw
   exact earlier big ok age
 
-theorem gather_order {m L s : Nat} (big : 64*(L+3*(s+10)) ≤ 2^m)
+theorem gather_order {m L s : Nat} (big : 8*(2*L+3*(s+4))+1 ≤ 2^m)
     (c : Nat) (bits : Data) (n : Nat) :
     (gather m L s c bits n).Pairwise (· > ·) := by
   induction n with
@@ -118,7 +118,7 @@ theorem gather_order {m L s : Nat} (big : 64*(L+3*(s+10)) ≤ 2^m)
     · exact prefix_order _ _ _ _ _ _ (past_start big c bits n) ih
     exact ih
 
-theorem canonical {m L s : Nat} (big : 64*(L+3*(s+10)) ≤ 2^m)
+theorem canonical {m L s : Nat} (big : 8*(2*L+3*(s+4))+1 ≤ 2^m)
     (bits : Data) (n : Nat) : Records m L s n bits (archive m L s n bits) := by
   constructor
   · have h := gather_order big (start m n % 3) bits (n+1)
@@ -128,7 +128,7 @@ theorem canonical {m L s : Nat} (big : 64*(L+3*(s+10)) ≤ 2^m)
     rw [gather_mem]
     simp only [Nat.lt_succ_iff]
 
-theorem read_archive {m L s : Nat} (big : 64*(L+3*(s+10)) ≤ 2^m)
+theorem read_archive {m L s : Nat} (big : 8*(2*L+3*(s+4))+1 ≤ 2^m)
     (p : L%3=0) (bits : Data) (n i : Nat) (ok : i < s+2*n) :
     echo (archive m L s n bits) (slot m L n i + start m n) = bits n i :=
   recover_bit big p (canonical big bits n) ok
@@ -143,7 +143,7 @@ namespace CA.Echo.Bank
 def prior (m L s n i : Nat) (bits : Data) :=
   prefixRow m L n bits (gather m L s (start m n % 3) bits n) i
 
-theorem prior_old {m L s : Nat} (big : 64*(L+3*(s+10)) ≤ 2^m)
+theorem prior_old {m L s : Nat} (big : 8*(2*L+3*(s+4))+1 ≤ 2^m)
     (p : L%3=0) (bits : Data) (n i : Nat) :
     ∀ w ∈ prior m L s n i bits,
       w < slot m L n i ∧ w%3 = slot m L n i%3 := by

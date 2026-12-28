@@ -35,9 +35,10 @@ def lift (c : Config Cell) : Config (Quad Planar) := fun x y => expand (c x y)
 def project (c : Config (Quad Planar)) : Config Cell := fun x y => pack (c x y)
 
 theorem image (c : Config (Quad Planar)) : lift (project (U.step c)) = U.step c := by
+  unfold U
   funext x y i j
   cases i <;> cases j <;>
-    simp only [lift, project, pack, expand, U, Street, Automaton.step, quadRule,
+    simp only [lift, project, pack, expand, Street, Automaton.step, quadRule,
       tileOut, List.get, ite_true, Bool.false_eq_true, ite_false, Int.add_zero] <;>
     split <;> simp_all [Planar.out]
 
@@ -291,9 +292,10 @@ def uniform (k : Planar) (c : Config Cell) : Prop :=
 
 theorem persists {k : Planar} {c : Config Cell} (h : uniform k c) :
     uniform k (small.step c) := by
+  unfold small U
   intro x y i j
   cases i <;> cases j <;>
-    simp only [small, pack, expand, Automaton.step, U, Street, quadRule,
+    simp only [pack, expand, Automaton.step, Street, quadRule,
       tileOut, List.get, ite_true, Bool.false_eq_true, ite_false, Int.add_zero] <;>
     split <;> simp_all [uniform]
 
@@ -304,9 +306,10 @@ theorem signal {k : Planar} {c : Config Cell} (h : uniform k c) (x y : Int)
       (c (if i = j then (if i then x+1 else x-1) else x) y (!i) j).2 = true ∧ i = j ∨
       (c x y i (!j)).2 = true ∧ i ≠ j
     else False := by
+  unfold small U
   unfold uniform at h
   cases k <;> cases i <;> cases j <;>
-    simp only [small,pack,expand,Automaton.step,U,Street,quadRule,tileOut,List.get,Planar.out,h,Int.add_zero] <;> simp [Int.sub_eq_add_neg] <;> exact fun a _ => a
+    simp only [pack,expand,Automaton.step,Street,quadRule,tileOut,List.get,Planar.out,h,Int.add_zero] <;> simp [Int.sub_eq_add_neg] <;> exact fun a _ => a
 
 theorem gate_four {c : Config Cell} (h : uniform .gate c) (x y : Int) (i j : Bool) :
     (iter small.step 4 c x y i j).2 = true → (c x y i j).2 = true := by

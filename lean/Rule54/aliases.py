@@ -1,4 +1,4 @@
-"""Check or regenerate the paper's index of the 335 exchange classes."""
+"""Check or regenerate the paper's index of the 336 exchange classes."""
 import argparse
 import base64
 import csv
@@ -40,7 +40,7 @@ def index():
     with (HERE.parents[1] / 'data/staggered.csv').open() as f:
         direct.extend(int(row['host']) for row in csv.DictReader(f))
     intrinsic = A + [252, 453, 461]
-    assert totals(intrinsic + direct + D) == (334, 648)
+    assert totals(intrinsic + direct + D) == (335, 650)
     rows = {}
     for family, hosts in [('A', intrinsic), ('F', direct), ('G', D), ('Cook', [1121])]:
         for n in hosts:
@@ -50,7 +50,7 @@ def index():
             status = 'H' if n in (453, 461) else 'excluded' if confined(n) else 'unresolved'
             rows.setdefault(key, (key, n, m, name(n), name(m), map_name(n), map_name(m),
                                   family, status))
-    assert len(rows) == 335 and totals(list(rows)) == (335, 650)
+    assert len(rows) == 336 and totals(list(rows)) == (336, 652)
     assert totals([n for n in rows if confined(n)]) == (49, 90)
     output = io.StringIO()
     writer = csv.writer(output, lineterminator='\n')
@@ -71,4 +71,4 @@ if __name__ == '__main__':
         path.write_text(table)
     else:
         assert path.read_text() == table, 'aliases.csv differs from generated index'
-    print('Checked 335 classes and 650 numbered rules')
+    print('Checked 336 classes and 652 numbered rules')

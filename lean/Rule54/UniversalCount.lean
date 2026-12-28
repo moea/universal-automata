@@ -13,12 +13,12 @@ theorem separation (n : Nat) (hn : n ∈ [3200,3264,3712,3776]) :
     simp only [List.mem_cons,List.not_mem_nil,or_false] at hn
     rcases hn with rfl | rfl | rfl | rfl <;> decide
   have u := all_towers54 n mem
-  obtain ⟨a,b⟩ := proposition_2_definition_1 n hn
+  obtain ⟨a,b⟩ := freezing_not_intrinsically_universal n hn
   exact ⟨⟨u,a⟩,u.exchange,b⟩
 
 /-- The Rule 110 extension. Cook's compiler is used only for the strip of
 1121 and its colour exchange 1949. -/
-theorem lower_bound (cook : Cook) : Bound augmented 335 650 :=
+theorem lower_bound (cook : Cook) : Bound augmented 336 652 :=
   extend (strip110_universal cook)
 
 end CA.Weak

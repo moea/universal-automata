@@ -1,0 +1,817 @@
+\input{../shared/article-preamble}
+\hypersetup{pdftitle={Intrinsic Universality in Thirteen Two-State Isotropic Cellular Automata},pdfauthor={Moe Aboulkheir}}
+\begin{document}
+\title[Intrinsic Universality in Thirteen Cellular Automata]{Intrinsic Universality in Thirteen Two-State Isotropic Cellular Automata}
+\input{../shared/byline}
+
+\begin{abstract}
+Thirteen two-state isotropic rules on the square grid simulate every two-dimensional cellular automaton. Each site reads itself and its four nearest neighbours. We encode each state by one square block. After a fixed number of steps the entire plane, including the workspace, is the encoding of the next configuration, with no translation. Lean~4 checks the simulations.
+
+The rules include Banks' automaton and a variant which drops its angular test. Ten constructions use signals on still wires. We classify the rules carrying two such signals and prove a geometric obstruction to bending the wires. Three constructions use moving particles. In one of these rules a site flips exactly when at least two neighbours are live, and a particle carries a bit by arriving early or late.
+
+A common intermediate automaton gives explicit costs and a finite test for adding another rule. Of the thirteen classes up to exchange of the states, exactly two admit a halting reduction from finite disturbances of a uniform plane with a fixed observation grid. The positive cases use a separate finite-start construction.
+\end{abstract}
+\maketitle
+
+\section{Introduction}\label{sec:1}
+
+In Banks' two-state cellular automaton, a dead cell is born with three or four live neighbours. A live cell dies if it has exactly two live neighbours and they are at right angles. What happens if we let it die with two live neighbours in either arrangement? This changes one entry of the rule table. Any permutation of the four neighbours now preserves the answer.
+
+The modified rule, 3312 in the notation of Section~\ref{sec:2.3}, can simulate any planar cellular automaton. Even the signal Banks sent down a wire still works, provided we widen the wire from three cells to four. Theorem~\ref{thm:A} gives thirteen such universal rules, including Banks' original rule~3824. With their exchanges of live and dead they account for 26 of the 4,096 two-state isotropic rules on this neighbourhood.
+
+Banks asked whether there are other universal two-state automata with this neighbourhood and infinite initial configurations~\cite[p.~47]{banksthesis}. We use a precise form of \emph{intrinsic universality}. The target may have any finite alphabet and any finite list of offsets. We choose a square block for each state and repeat the substitution independently over the entire plane. One round must restore the prescribed blocks of the new states, down to the last cell used for temporary signals. We call this \emph{exact reset}. In particular, when two different neighbourhoods give the same new state, the two circuits must end the round in identical configurations.
+
+\runin{A single construction for all targets.}We introduce an automaton $U$ on a grid of one-way streets. At every intersection a tile reads two bits and sends two bits on. One kind of tile passes a bit, the other uses one bit to veto the other. The proof factors through these two operations.
+\begin{enumerate}
+\item Theorem~\ref{thm:C} proves that $U$ is intrinsically universal. Two waves of signals traverse a pair of tables, select one output and clear the tables. For a binary target on the five-site cross, one block has side $1{,}274$ cells of $U$ and one round takes $8{,}232$ steps.
+\item Lemma~\ref{lem:5} proves that each of the thirteen rules simulates $U$. For each rule we check 128 finite evolutions. A check includes every intermediate state of the cells on either side of each boundary. This lets us assemble the evolutions on the infinite plane.
+\end{enumerate}
+The second step is the only one needed for a new rule. Sections~\ref{sec:small} and~\ref{sec:targets} give smaller universal automata, including one with four states, and tests requiring 64 or 40 evolutions.
+
+\runin{The role of the background.}Ten rules use gaps travelling along live wires. A classification of two signals in Section~\ref{sec:4} leads to Theorem~\ref{thm:B}, which forces thick components of certain still configurations to run straight across the plane. Rule~252 illustrates the scope of this obstruction. It satisfies the geometric restrictions and is intrinsically universal. Its circuits operate on a background of period four in time.
+
+The remaining two rules, 453 and 461, use particles travelling through an alternating uniform background. The simulated plane still contains an infinite array of devices. Section~\ref{sec:finite} shows why finite disturbances of a uniform plane cannot give a fixed-grid halting test in eleven classes and how a result of~\cite{companionFinite} settles the other two. The proofs of Theorems~\ref{thm:A}--\ref{thm:C} are independent of that result.
+
+\section{Rules and block simulations}\label{sec:2}
+
+\subsection{Cellular automata}\label{sec:2.1}
+
+A \emph{two-dimensional cellular automaton} consists of a finite set $S$ of states, a finite \emph{neighbourhood}, which is a list of offsets in $\mathbb{Z}^2$, and a \emph{local rule} giving the next state of a cell from the current states of the cells at those offsets from it. A \emph{configuration} assigns a state to every cell of the infinite grid $\mathbb{Z}^2$. All cells are updated at once. This defines the \emph{global map} $F$, which takes a configuration to the next.
+
+For a binary rule, call 1 \emph{live} and 0 \emph{dead}. A configuration is \emph{still} if $F$ leaves it unchanged. We take $x$ increasing eastwards and $y$ increasing southwards.
+
+\input{../shared/rule-numbering}
+
+\runin{The modification in the introduction.}Turning off S2o in
+Banks' rule gives $3824-512=3312$, or B34/S0134. Both arrangements
+of two live neighbours now kill a live centre. The exchanged rule
+gains B2o, giving $3312^*=3844+8=3852$.
+
+\subsection{Intrinsic universality}\label{sec:2.5}
+
+\begin{definition}[block simulation]\label{def:1}
+Let $F$ and $f$ be global maps on alphabets $A$ and $S$ respectively. Write $Q_w=\{0,\ldots,w-1\}^2$. We say $F$ \emph{simulates} $f$ with side $w$ and time $g$ if $w,g$ are positive integers and there is an injection $\phi:S\to A^{Q_w}$ such that
+\begin{equation}\label{eq:reset}
+ F^g(E(c))=E(f(c))\quad\text{for all }c\in S^{\mathbb Z^2},
+ \qquad E(c)(wp+u)=\phi(c(p))(u)
+\end{equation}
+for $p\in\mathbb Z^2$ and $u\in Q_w$. A cellular automaton is \emph{intrinsically universal} if it simulates every two-dimensional cellular automaton.
+\end{definition}
+
+The same $\phi$ is used at every site and in every round. Iterating~\eqref{eq:reset} gives $F^{gt}E=Ef^t$ for all $t\ge0$. The target is therefore a subautomaton of a rescaling of the host. This square, shift-free simulation suffices for injective bulking, whose general definition permits rectangular grouping and a translation~\cite[Definition~1]{ollinger08} (see also~\cite{bulking1,bulking2}).
+
+Simulations compose. If $f^{g'}D=Dh$ for an encoding $D$ of side $w'$, then $F^{gg'}ED=Ef^{g'}D=EDh$. The composite block has side $ww'$ and is injective because a differing cell of the inner pattern gives a differing block of the outer pattern. Also $\iota E$ is an encoding for the exchanged rule with the original costs.
+
+\section{The thirteen rules and a geometric obstruction}\label{sec:3}
+
+Starting from the \emph{core rule}~3728, we may choose B2o, B4 and S0 independently. In the numbering of Section~\ref{sec:2.3} this gives the eight rules
+\[
+3728+8a+32b+64c,\qquad a,b,c\in\{0,1\}.
+\]
+Switching off S2o in the two members with $b=c=1$ gives two more rules, $3312+8a$. Rules 453 and 461 differ from each other only in B2o. In both, the uniform planes change at every step. At even times a signal crossing a tile edge consists of seven sites that differ from this background. In rule~252 our chosen nonuniform $2\times2$ background repeats every four steps. The dead plane stays dead and the live plane becomes dead in one step. A three-site particle travels along each path for either value of the bit.
+
+\needspace{16\baselineskip}
+\begin{lettered}{A}[proved in Lean]\label{thm:A}
+The following thirteen rules, and their exchanges, are intrinsically universal.
+
+\begin{center}\normalfont\small
+\begin{tabular}{@{}llcccclcr@{}}
+\toprule
+rule & name & B2o & B4 & S0 & S2o & signal & wire & exchange \\\midrule
+\textbf{3824} (Banks) & B34/S012o34 &  & $\checkmark$ & $\checkmark$ & $\checkmark$ & Banks' & 3 & 3844 \\
+\textbf{3832} & B2o34/S012o34 & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & Banks' & 3 & 3332 \\
+\textbf{3760} & B34/S12o34 &  & $\checkmark$ &  & $\checkmark$ & Banks' & 3 & 3876 \\
+\textbf{3768} & B2o34/S12o34 & $\checkmark$ & $\checkmark$ &  & $\checkmark$ & Banks' & 3 & 3364 \\
+\textbf{3792} & B3/S012o34 &  &  & $\checkmark$ & $\checkmark$ & two-phase & 3 & 3908 \\
+\textbf{3800} & B2o3/S012o34 & $\checkmark$ &  & $\checkmark$ & $\checkmark$ & two-phase & 3 & 3396 \\
+\textbf{3736} & B2o3/S12o34 & $\checkmark$ &  &  & $\checkmark$ & two-phase & 3 & 3428 \\
+\textbf{3728} (core) & B3/S12o34 &  &  &  & $\checkmark$ & two-phase & 3 & 3940 \\\midrule
+\textbf{3312} & B34/S0134 &  & $\checkmark$ & $\checkmark$ &  & Banks' & 4 & 3852 \\
+\textbf{3320} & B2o34/S0134 & $\checkmark$ & $\checkmark$ & $\checkmark$ &  & Banks' & 4 & 3340 \\\midrule
+\textbf{252} & B2a2o34/S01 & $\checkmark$ & $\checkmark$ & $\checkmark$ & & timed & --- & 3087 \\
+\textbf{453} & B02a/S012a & & & $\checkmark$ & & particle & --- & 1739 \\
+\textbf{461} & B02a2o/S012a & $\checkmark$ & & $\checkmark$ & & particle & --- & 1227 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{lettered}
+
+The four middle columns give rule entries, with a check mark for an entry that is on. The \emph{wire} column gives the width in cells. Our tiles for Banks' rule also work unchanged in the next three rules. All thirteen simulate the same automaton $U$ (Section~\ref{sec:7}), defined in Section~\ref{sec:5}.
+
+\runin{Two outer-totalistic rules.}Rules~3312 and~252 need only the neighbour count and the centre. Rule~3312 drops S2o from Banks' survival rule, subtracting 512 from 3824. In rule~252 the centre flips if and only if at least two neighbours are live. Section~\ref{subsec:252} shows how the time of arrival of one particle can control the path of another.
+
+\runin{Restrictions on still wires.}Lemma~\ref{lem:1} gives exactly 24 rules that carry Banks' signal on wires at least three cells wide or the two-phase signal on wires three cells wide. Of the twelve with B2a off, only 3248 and 3256 are outside Theorem~\ref{thm:A}. The twelve with B2a on share a geometric restriction.
+
+For a still pattern, let $K$ consist of its live cells and its \emph{holes}, the dead cells with four live neighbours. A \emph{piece} is a connected component of $K$, using steps across shared edges.
+
+\begin{lettered}{B}[proved in Lean]\label{thm:B}
+For each of the twelve rules with B2a on in Lemma~\ref{lem:1}, every still pattern has the following properties.
+\begin{enumerate}
+\item Every piece containing a $2\times2$ square consists of whole rows or of whole columns.
+\item If two starting configurations have all their live cells in $K$ and agree on a piece, they agree on it forever.
+\end{enumerate}
+\end{lettered}
+
+Part~(1) needs only B2a and B3 on and S2a off. This leaves nine entries free, hence $2^9=512$ numbered rules. For part~(2) it suffices to turn off B0 and B1 as well, leaving $2^7=128$. Both counts are before exchange. Rule~252 belongs to the 128. Its time-dependent devices show that both restrictions on still patterns are compatible with intrinsic universality.
+
+In the twelve rules of Theorem~\ref{thm:B}, a still wire at least three cells wide, with holes filled, thus belongs to an endless straight band, a half-plane or the whole plane. Section~\ref{sec:8} proves the theorem and gives an example of signal absorption within a band.
+
+\section{The two signals on still wires}\label{sec:4}
+
+A \emph{wire} is a straight band of live cells with dead cells on both sides. At the ends, turns and junctions of our wires we place small still patterns. A \emph{turn} leads a signal round a corner, a \emph{splitter} copies it and a \emph{gate} controls its passage according to a second signal.
+
+A signal here is a group of dead cells travelling along a wire. Its \emph{side} is the edge of the wire that it cuts. Its \emph{centre} lies one row in from this edge, in the middle row on a wire three cells wide.
+
+\begin{definition}[Banks' signal]\label{def:3}
+\emph{Banks' signal} is the group of two dead cells consisting of a centre and the cell on the side edge one step ahead of it. A rule \emph{carries} it if the group moves one cell per step with unchanged shape and leaves the wire intact behind it.
+\end{definition}
+
+In Banks' words, ``The gap in the wire is the signal''~\cite[p.~13]{banksthesis}.
+
+\begin{definition}[two-phase signal]\label{def:4}
+The \emph{two-phase signal} alternates between a \emph{plain} shape, that of Banks' signal, and a \emph{trailing} shape, which has one more dead cell directly behind the centre. The centre moves one cell per step. A rule \emph{carries} it if the two shapes follow each other in this way and the wire is intact again behind the signal.
+\end{definition}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.73\textwidth]{figures/fig-signal-shapes.pdf}
+\caption{The two shapes aligned at the centre. All marked cells are dead. The hollow circle marks the extra cell in the trailing shape.}\label{fig:shapes}
+\end{figure}
+
+On a wider wire Banks' signal looks the same as in Figure~\ref{fig:shapes}, with more live rows on the far side.
+
+\begin{lemma}[signal classification]\label{lem:1}
+A rule carries the indicated signal on a wire of the given width if and only if B0, B1 and S2a are off, B3, S1, S3 and S4 are on, and B4 and S2o satisfy the table. B2a, B2o and S0 are free throughout.
+
+\begin{center}\normalfont\small
+\begin{tabular}{@{}lcccl@{}}
+\toprule
+signal & width & B4 & S2o & rule numbers \\ \midrule
+Banks' & 3 & on & on & 3760, 3764, 3768, 3772, 3824, 3828, 3832, 3836 \\
+Banks' & $\ge 4$ & on & free & the eight above together with \\
+       & & & & 3248, 3252, 3256, 3260, 3312, 3316, 3320, 3324 \\
+two-phase & 3 & off & on & 3728, 3732, 3736, 3740, 3792, 3796, 3800, 3804 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{lemma}
+
+\begin{proof}
+In Figure~\ref{fig:transitions} each cell is labelled with the entry that determines its next state. Start with the plain shape on the left. The two cells marked S2a must die and the cell marked B3 must be born. Only the fate of the centre differs between the signals. All other cells stay as they are, including the distant dead cells (B0).
+
+For Banks' signal the centre comes back to life (B4 on). For the two-phase signal it stays dead (B4 off), becoming the trailing cell. The right panel shows the return to the plain shape. All three births use B3 and both deaths use S2a. The unchanged cells impose no further conditions.
+
+Widening the wire in the left panel gives the cell below the centre a third live neighbour. This removes the only occurrence of S2o. The new edge uses S3 and the extra interior rows use S4. This accounts for every cell and leaves the unused entries free.
+\end{proof}
+
+Carrying a signal along a straight wire does not ensure that it can turn. Section~\ref{sec:8} gives an obstruction to bending a thick still wire.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.91\textwidth]{figures/fig-signal-transitions.pdf}
+\caption{One step to the right. In both panels the centre advances from $i$ to $i+1$.}\label{fig:transitions}
+\end{figure}
+
+\needspace{14\baselineskip}
+\section{The street automaton \texorpdfstring{$U$}{U}}\label{sec:5}
+
+\begin{definition}[the automaton $U$]\label{def:5}
+Each row and column of square \textbf{tiles} is a one-way street (Figure~\ref{fig:6}). Even rows run east, odd rows west, even columns south and odd columns north. Each tile has a fixed kind and shows one bit along each street. At every step all tiles read the bits from their two predecessors and replace their own bits simultaneously.
+
+At column $x$, row $y$ (counted downwards), the \emph{main} input $a$ comes along the row if $x+y$ is even and along the column otherwise. Call the other input $b$. In the directions of $a$ and $b$, respectively, the new bits are
+\[
+\textbf{pass}\quad (0,b) \qquad\qquad
+\textbf{gate}\quad (g,g),\qquad g=a\land\neg b.
+\]
+\end{definition}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.92\textwidth]{figures/fig-streets.pdf}
+\caption{One cell of $U$ with its four tile orientations. Looking along $a$, one sees $b$ entering from the left. The two tile kinds are drawn in the top left orientation.}\label{fig:6}
+\end{figure}
+
+The directions repeat every two tiles, so a cell of $U$ is a $2\times2$ square of tiles. Two kinds and two bits give eight states per tile, hence $8^4=4{,}096$ per cell. Inputs come from the von Neumann neighbourhood. We measure lengths in tiles.
+
+A single tile can neither cross two signals nor turn one without also sending a copy straight on. Section~\ref{sec:6} builds both operations from these tiles.
+
+\begin{lettered}{C}[proved in Lean]\label{thm:C}
+$U$ is intrinsically universal.
+\end{lettered}
+
+\section{\texorpdfstring{$U$}{U} is intrinsically universal}\label{sec:6}
+
+Build a circuit for one cell and repeat it across the plane. A signal from a neighbouring circuit must reach a gate at the same instant as one from just around the corner. For Theorem~\ref{thm:C} we arrange the travel in two waves. Appendix~\ref{app:clock} gives a common clock for general circuits, with equal delay on every wire. We compare their costs below.
+
+\subsection{Operations built from pass and gate}\label{sec:6.1}
+A \emph{tile} is one primitive intersection. An \emph{operation} is a square of tiles, and one \emph{tick} updates all the operations. In Section~\ref{sec:7} a tile occupies a square of side $W$ in a physical rule and takes $G$ physical steps per update.
+\begin{center}\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Unit & Side in tiles & Time in updates of $U$ \\\midrule
+One cell of $U$ & 2 & 1\\
+One operation & 13 & 21\\
+One target cell on the cross & $13L$ & $21\cdot 2L$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The two-wave layout has even side $L$ in operations. Thus $13L$ is even, as required for grouping tiles in twos. The physical side and time per generation are $13WL$ and $42GL$ respectively.
+
+\begin{lemma}\label{lem:2}
+A square of $13\times13$ tiles of $U$ implements each operation below in 21 steps. Ports are ordered main ($a$), other ($b$). We may also exchange the two inputs and simultaneously exchange the two outputs.
+\begin{center}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+ & cross & fork & and & join & straight & turn \\\midrule
+Outputs & $(a,b)$ & $(a,a)$ & $(a\land b,b)$ & $(a\lor b,0)$ & $(a,0)$ & $(b,0)$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{lemma}
+
+For example, a \textbf{fork} copies $a$ to both exits. Exchanging the ports gives a fork that copies $b$ instead. Each of the last five columns gives two operations in this way. A \textbf{cross} is unchanged, so there are $1+2\cdot5=11$ operations. Each is a pattern of passes and gates.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.58\textwidth]{figures/fig-crossing.pdf}
+\caption{A crossing in $U$. The large arrows mark the ports. Blue and red mark the main and other inputs, purple a gate, yellow the bits set at rest. Pale parts never carry a 1.}\label{fig:7}
+\end{figure}
+
+\begin{proof}
+The middle streets of square $(x,y)$ have coordinates $13x+6,13y+6$, hence the required directions. The two bits are shown at their exits. A gate showing the main output also sends a copy along the other street inside the square, so the initial picture must include the bits already showing.
+
+The \repofile{lean/Universal/CrossingData.lean}{44 patterns} specify the gate positions and the two resting bits at each tile. In each of the three masks, bit $13y+x$ represents local position $(x,y)$. For each pattern, \repofile{lean/Universal/CrossingBlocks.lean}{Lean checks} all four old output pairs and all four input pairs, giving 704 runs. Only the old outputs leave at the first step (Figure~\ref{fig:7}). The inputs enter then. No further bit leaves before step 21, when the square is back at rest with the new outputs showing. Thus adjacent squares agree at every step. The fixed arrangement of passes and gates identifies the operation in each orientation. The exits identify its bits.
+\end{proof}
+
+\runin{A crossing in four frames.}Take the even row and even column of blocks, with old outputs and arriving inputs both $11$. Count horizontal and vertical bits that differ from the quiet picture. The main exit is a gate, so its horizontal 1 also sets a vertical bit inside the block.
+\begin{center}\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Step & 0 & 1 & 20 & 21 \\\midrule
+Changed bits (horizontal, vertical) & $(1,2)$ & $(10,12)$ & $(10,12)$ & $(1,2)$ \\
+Bits showing at the exits & 11 & 00 & 00 & 11 \\
+\bottomrule
+\end{tabular}
+\end{center}
+The old bits leave on the first step. The exits stay quiet through step 20. Step 21 restores the entire picture.
+
+
+\subsection{Two waves and two tables}\label{sec:waves}
+
+Suppose a cell needs its own state and those of its four neighbours. We send two waves of pulses through two tables. The first wave travels east and south. Table A identifies the states of the cell and its west and north neighbours. The row matching those three states sends a pulse north. This pulse and those arriving from the east and south form the second wave, travelling west and north. Table B combines all five inputs and sends the new state back to storage.
+
+\runin{The layout.}Measure length in operations and time in ticks. For $q\ge1$ states put
+\[
+ L=4+16q+4q^3+4q^5,\qquad h=L/2,\qquad \sigma=h+4q+1.
+\]
+Give each target cell a square of side $L$, with $x$ increasing eastwards and $y$ southwards from its top left corner. To store state $z\in\{0,\ldots,q-1\}$ set both outgoing bits at
+\[
+ (4q-1-2z,\ h+2+2z)
+\]
+and no others. All state positions lie on $x+y=\sigma$.
+
+A pulse moves one unit per tick. An eastward or southward step increases $x+y$ by one. A westward or northward step decreases it by one.
+
+\runin{Selecting a row.}Write $o,w,e,n,s$ for the states here and to the west, east, north and south. Table A has $q^3$ eastbound rows. Each takes a copy of one west input and tests it against one local and one north input with two \textbf{and} gates. Only row $r=o+qw+q^2n$ sends a pulse north. Table B has $q^5$ westbound rows. Each takes a south input and tests it against an east input and a column from A. The surviving row, $r+q^3e+q^4s$, sends its pulse up the column for the new state $f(o,w,e,n,s)$.
+
+\runin{A plan of the square.}Figure~\ref{fig:plan} separates the streets that the timing diagram projects onto one line. Use one lane per state in each bundle, except that $T$ has one lane per row of A. Table~\ref{tab:plan} specifies the intersections.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=.95cm,y=-.79cm,font=\small,>=stealth,
+  send/.style={blue!65!black,thick},ret/.style={red!65!black,thick},
+  test/.style={draw,fill=white,inner sep=1.3pt,font=\scriptsize},
+  stop/.style={black,line width=1.1pt}]
+  \draw[black!38] (0,0) rectangle (13,8.6);
+  \fill[blue!6] (.08,4.84) rectangle (12.92,5.56);
+  \fill[red!6] (.08,3.24) rectangle (12.92,3.96);
+  \foreach \x/\lab in {1/W,2.6/Z,4/O,5.4/D,6.8/N,8.4/T,10/E,11.6/S}
+    {\node[above] at (\x,-.06) {$\lab$};}
+  \draw[send,->] (2.6,2) -- (2.6,.7) -- (4,.7) -- (4,6);
+  \draw[send,->] (2.6,2) -- (13.45,2) node[right] {east};
+  \draw[send,->] (5.4,2) -- (5.4,7.95) -- (6.8,7.95) -- (6.8,8.94);
+  \draw[send,->] (5.4,7) -- (-.42,7) node[left] {west};
+  \draw[send,->] (11.6,2) -- (11.6,-.05);
+  \draw[send,->] (-.35,2) -- (1,2) -- (1,6);
+  \draw[send,->] (6.8,0) -- (6.8,6);
+  \draw[send,->] (1,5.2) -- (8.4,5.2);
+  \draw[ret,->] (8.4,5.2) -- (8.4,2.8);
+  \draw[ret,->] (13.35,7) -- (10,7) -- (10,2.8);
+  \draw[ret,->] (11.6,8.7) -- (11.6,2);
+  \draw[ret,->] (11.6,3.6) -- (2.6,3.6) -- (2.6,2.24);
+  \foreach \x in {1,4,6.8} \draw[stop] (\x-.21,6.04) -- (\x+.21,6.04);
+  \foreach \x in {8.4,10} \draw[stop] (\x-.21,2.76) -- (\x+.21,2.76);
+  \foreach \x/\y in {5.4/2,11.6/2,5.4/7,1/5.2,11.6/3.6}
+    \fill (\x,\y) circle (2.2pt);
+  \foreach \x/\y in {4/5.2,6.8/5.2,8.4/3.6,10/3.6}
+    \node[test] at (\x,\y) {$\land$};
+  \node[test] at (2.6,3.6) {$\lor$};
+  \node[draw,fill=white,inner sep=2pt,font=\scriptsize] at (2.6,2) {store};
+  \node[right] at (8.8,5.2) {A $\rightarrow$};
+  \node[right] at (1.13,3.6) {$\leftarrow$ B};
+  \node[right,font=\scriptsize] at (2.69,1.28) {own};
+  \node[below,font=\scriptsize] at (6.8,8.95) {south};
+  \node[left,font=\scriptsize] at (11.38,.68) {north};
+\end{tikzpicture}
+\caption{Plan view, compressing each bundle to one lane. Blue distributes the stored state and reads A. Red returns through B. Dots copy a bit along both streets, bars stop a vertical bit, and unmarked intersections are crossings. Figure~\ref{fig:3312} follows three rows for rule~3312.}\label{fig:plan}
+\end{figure}
+
+\begin{table}[htbp]
+\caption{Wiring for one square, with $0\le z<q$, $0\le r<q^3$ and $0\le j<q^5$. Operations on a row are listed in travel order. Use $r=o+qw+q^2n$, $j=r+q^3e+q^4s$ and $z'=f(o,w,e,n,s)$. See Figure~\ref{fig:3312} for the case $q=2$, $r=1$, $j=9$.}\label{tab:plan}
+\centering\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Column & $x$ & Column & $x$\\\midrule
+$W_z$ & $2+2z$ & $N_z$ & $8q+2+2z$\\
+$Z_z$ & $4q-1-2z$ & $T_r$ & $10q+2q^3+1-2r$\\
+$O_z$ & $4q+2z$ & $E_z$ & $h+2q-1-2z$\\
+$D_z$ & $6q+2+2z$ & $S_z$ & $h+4q-1-2z$\\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\begin{tabular}{@{}lll@{}}
+\toprule
+Row & $y$ & Operations\\\midrule
+Own $\to$ & $2+2z$ & Turn from $Z_z$ and into $O_z$.\\
+Store $\to$ & $h+2+2z$ & Turn into $W_z$, copy from $Z_z$, copy to $D_z,S_z$.\\
+Clear B & $h+2q+2$ & Stop all $T,E$ lanes.\\
+B $\gets$ & $h+2q+3+2j$ & Copy from $S_s$, test $E_e,T_r$, join into $Z_{z'}$.\\
+A $\to$ & $h+2q+2q^5+2+2r$ & Copy from $W_w$, test $O_o,N_n$, turn into $T_r$.\\
+Clear A & $L-6q$ & Stop all $W,O,N$ lanes.\\
+West $\gets$ & $L-2q-1-2z$ & Turn into $E_z$, copy from $D_z$.\\
+South $\to$ & $L-2q+2z$ & Turn from $D_z$ and into $N_z$.\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In the table, \emph{from} takes a vertical input and \emph{into} or \emph{to} takes a horizontal input. A copy sets both outputs, a turn clears the unused one, and a test replaces the horizontal bit by the conjunction while passing the vertical bit. A join sends the disjunction north and clears the horizontal bit. A stop passes only the horizontal bit. Use a crossing everywhere else. These are the cases of \repofile{lean/Universal/Macro.lean}{\code{kindAt}}, with ports exchanged whenever the row input is the other port.
+
+Follow the two bits at $Z_z$ on the storage row. The northbound bit turns east and then south into $O_z$. The eastbound bit forks twice, at $D_z$ and $S_z$, then enters $W_z$ of the eastern neighbour. The copy on $S_z$ goes north. The copy on $D_z$ forks west and turns south via $N_z$. This accounts for the local input and all four outgoing messages. At the end of a round the join sends a single bit up a $Z$ lane. Its copy on the storage row restores both outgoing bits.
+
+\begin{center}
+\begin{tikzpicture}[x=2.3cm,y=.65cm,font=\small,>=stealth]
+  \foreach \t/\lab in {0/0,1/h,2/2h,3/3h,4/4h}
+    {\draw[black!17] (\t,-2.4) -- (\t,3.25);
+     \node[below] at (\t,-2.4) {$\lab$};}
+  \foreach \u/\lab in {-2/{\sigma-L},0/\sigma,1/{\sigma+h},3/{\sigma+3h}}
+    {\draw[black!17] (0,\u) -- (4,\u);
+     \node[left] at (0,\u) {$\lab$};}
+  \node[above left] at (0,3.3) {$x+y$};
+  \draw[->] (0,-2.4) -- (4.35,-2.4) node[right] {$t$};
+  \draw[very thick,blue!55!black,->] (0,-2) -- (3,1);
+  \draw[very thick,blue!55!black] (0,0) -- (1,-1);
+  \draw[very thick,blue!55!black,->] (0,2) -- (1,3);
+  \draw[very thick,red!65!black,->] (1,3) -- (4,0);
+  \fill (3,1) circle (2pt);
+  \node[above right] at (0,0) {own};
+  \node[below right] at (0,2) {east, south};
+  \node[below right] at (.94,-1.22) {west, north};
+  \node[below right] at (1.78,-.38) {A tests $w,o,n$};
+  \node[above right] at (3,1.1) {A turns};
+  \node[below] at (3.45,-.13) {B tests $s,e,r$};
+  \node[right] at (4,0) {new state};
+\end{tikzpicture}
+
+{\small Timing in the receiving square. Paths with equal $x+y$ at the same tick coincide in the drawing even on different streets.}
+\end{center}
+
+\runin{Why the pulses meet.}East and south steps preserve $t-x-y$. The west and north inputs start one square away, at $x+y=\sigma-L$ in our coordinates. The local pulse goes north for $h$ ticks before turning east. Since $2h=L$, all three reach A with $t=x+y+L-\sigma$. Row $r$ turns at
+\[
+ x=10q+2q^3+1-2r,\qquad y=h+2q+2q^5+2+2r.
+\]
+Increasing $r$ moves the turn two units west and two south. Thus $x+y=\sigma+h$ and the turn always comes at $t=3h$.
+
+North and west steps preserve $t+x+y$. At the turn this sum is $2L+\sigma$. The east and south inputs start at $x+y=\sigma+L$ in our coordinates. Each reverses after $h$ ticks. Indeed, in its own square the turn west on $D_z$ and the turn north on $S_z$ both have $x+y=L+4q+1=\sigma+h$. Thus $t+x+y$ in our coordinates is again $2L+\sigma$. All inputs to each test in B arrive together. The output reaches the state diagonal at $t=2L$, whichever row won.
+
+\runin{One update of rule~3312.}Take $(o,w,e,n,s)=(1,0,1,0,0)$. The centre has just one live neighbour, so it stays live. Here $L=196$, $h=98$ and $\sigma=107$. The digits of A's row number, least significant first, are $o,w,n$, though the pulse encounters the inputs in order $w,o,n$. A selects row 1 and B selects row $1+8=9$.
+
+\begin{center}
+\begin{minipage}{\linewidth}
+\captionsetup{type=figure}
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=stealth,font=\small]
+\definecolor{outward}{RGB}{27,82,149}
+\definecolor{inward}{RGB}{155,46,38}
+\draw[very thick,outward,->] (0,0) -- (5.8,0);
+\draw[very thick,inward,->] (5.8,0) -- (5.8,1.6);
+\draw[very thick,inward,->] (11.6,1.6) -- (1.35,1.6);
+\draw[very thick,inward,->] (1.35,1.6) -- (1.35,2.6);
+\foreach \x/\lab/\coord in {0/{fork $w$}/2,2/{and $o$}/10,3.9/{and $n$}/18,5.8/turn/35}{
+  \fill[outward] (\x,0) circle (2pt);
+  \node[below,align=center] at (\x,-.05) {\lab\\$x=\coord$};}
+\foreach \x/\lab/\coord in {11.6/{fork $s$}/105,9.5/{and $e$}/99,5.8/{and A}/35}{
+  \fill[inward] (\x,1.6) circle (2pt);
+  \node[above,align=center] at (\x,1.65) {\lab\\$x=\coord$};}
+\fill[inward] (1.35,1.6) circle (2pt);
+\node[above left,align=center] at (1.25,1.65) {join\\$x=5$};
+\node[right,outward] at (6.3,0) {A row 1, $y=170$, turn at $t=294$};
+\node[right,inward] at (6.3,1) {B row 9, $y=123$, meet at $t=341$};
+\node[above right,inward] at (1.45,2.55) {store 1 at $(5,102)$, $t=392$};
+\draw[thick,black!70,densely dashed,->] (0,-1.42) -- (4.36,-1.42);
+\foreach \x in {0,2} \draw[thick,fill=white] (\x,-1.42) circle (2pt);
+\draw[line width=1.2pt] (4.39,-1.55) -- (4.65,-1.29) (4.39,-1.29) -- (4.65,-1.55);
+\node[below] at (4.52,-1.53) {$N_1$, $x=20$};
+\node[right] at (6.3,-1.42) {A row 5, $y=178$, stop at $t=287$};
+\end{tikzpicture}
+\caption{Update in 3312. The solid paths on rows 1 and 9 return the new bit to storage. The dashed path starts from the same west input. Its pulse fails the second test at the cross. Distances are compressed.}\label{fig:3312}
+\end{minipage}
+\end{center}
+
+At $(35,170)$ the pulse from A turns at tick $35+170+89=294$. On the return, $t+x+y=499$, giving $t=341$ at $(35,123)$ and $392$ at the state position. Change just $w$ to 1. The two neighbours are now opposite. The winning rows become 3 and 11. In B, rule~3312 sends the result to the column for 0, Banks' rule to the column for 1. The total time is unchanged.
+
+\runin{Clearing the tables.}Each \textbf{and} gate tests the horizontal bit and lets the vertical bit continue to other rows. For instance, in Figure~\ref{fig:3312} row 5 of A tests $(w,o,n)=(0,1,1)$. The west pulse passes the test at $O_1$ but fails at $N_1$ at tick $20+178+89=287$. No pulse goes up $T_5$. The 1 on $O_1$ continues south through this and later tests to the clearing row at $y=184$.
+
+In general, each row starts by copying one vertical input, then dies at a failed test or turns into its designated column. Each vertical input has a separate stop. In A the $W,O,N$ columns end at $y=L-6q$ on a \textbf{straight} passing only the horizontal input. Since $x\le10q$, they clear by $t\le2L+4q-\sigma<2L$. In B the same operation stops the $T,E$ columns at $y=h+2q+2$. There $x\ge10q+3$, so $x+y>\sigma$ and $t=2L+\sigma-x-y<2L$. An incoming $S_z$ pulse ends on the storage row at the fork which copies only the horizontal input.
+
+Exactly one B row reaches its join with a pulse. This join clears the row and sends the pulse north. The other joins in that column pass it on. At $t=2L$ both bits at the new state position are set and every other bit is zero. Lean checks both outputs at every intersection on every tick, including the edges shared by neighbouring squares. The next round can start immediately.
+
+\runin{Nine operations suffice.}At each test the row and column are both even in A and both odd in B. The row input is therefore always $a$, so each \textbf{and} gate gives $(a\land b,b)$. The joins lie on odd rows and odd columns and send their result north, giving $(0,a\lor b)$. Forks, turns and straight paths each occur in both port orders. Together with the crossing this accounts for nine of the eleven operations of Lemma~\ref{lem:2}.
+
+\subsection{From a cross to any finite neighbourhood}\label{sec:radius}
+
+We first simulate the target by an automaton on the cross. The time unit here is one step of that automaton. Suppose the target has $q>0$ states and offsets $u_1,\ldots,u_m$. Take $r=\max(\{1\}\cup\{\|u_i\|_1:1\le i\le m\})$. For each offset walk horizontally, then vertically, then wait until step $r$. Each displacement $d_{i,t}$ on path $i$ is an axial unit vector or zero.
+
+Use the original symbol at phase zero. At intermediate phases $1,\ldots,r-1$ store a vector of $m$ symbols. At step one read the original symbol at displacement $d_{i,1}$ into register $i$. At each subsequent step take register $i$ from displacement $d_{i,t}$. By induction the value read at position $p$ on step $t$ is
+\[
+                 c\Bigl(p+\sum_{j=1}^{t}d_{i,j}\Bigr).
+\]
+Indeed the previous reads are translated by exactly the new displacement. On step $r$ apply the target rule directly to the values read and return to phase zero. This includes $r=1$ and an empty list of offsets. Values on inconsistent phases may be chosen arbitrarily. An empty alphabet has no configurations to simulate.
+
+Thus \repofile{lean/Universal/Radius.lean}{the reduction} takes $r$ steps and $q+(r-1)q^m$ states before the wave construction. For two binary offsets at distance three this means 10 states and three steps. Reducing the radius twice by first storing the five states on each cross would give $(2+2^5)+(2+2^5)^5=45{,}435{,}458$ states and four steps. For dense neighbourhoods another option is to collect whole Manhattan balls. Each ball of radius $i+1$ is the union of five translates of the radius-$i$ ball, so this uses $\sum_{i=0}^{r-1} q^{1+2i(i+1)}$ states. The general reduction uses the paths.
+
+\runin{Sharing registers.}Use sets of offsets $D_0=\{0\},D_1,\ldots,D_r$ with $D_r$ containing every requested offset and $D_{i+1}\subseteq D_i+C$, where $C$ is the unit cross. Store the symbols indexed by $D_i$ at intermediate stage $i$. For each $u\in D_{i+1}$ choose $v\in D_i$ and $w\in C$ with $u=v+w$. The field for $v$ at neighbour $w$ supplies the symbol for $u$. Evaluate the target directly at step $r$. This takes $\sum_{i<r}q^{|D_i|}$ states. In particular we can share common prefixes of paths, or take the whole balls above.
+
+For the full radius-three diamond let $D_1$ consist of the four unit arms and $D_2$ of the four doubled arms and the two horizontal unit arms. A cross of these six-symbol records covers the diamond. This \repofile{lean/Universal/RadiusThree.lean}{construction} takes $q+q^4+q^6$ states, giving 82 for a binary target, compared with 8,226 for whole balls. Storing sums modulo two halves the number of intermediate states in the binary case.
+
+\begin{proposition}[radius three, proved in Lean]\label{prop:42}
+Every $q$-state automaton with offsets of Manhattan norm at most three has a simulation with side one and time three on a cross automaton with $q+q^3+q^5$ states. For $q=2$ this gives 42 states.
+\end{proposition}
+\begin{proof}
+Assume $q\ge1$ and identify the alphabet with $\mathbb Z/q\mathbb Z$. Denote the original symbols by their displacements from the site under consideration. Thus $O$ is the centre, $W$ is one step west and $WNN$ one west and two north. Use three disjoint alphabets for the records
+\[
+  O,\qquad (W,E,N+S),\qquad (WW,EE,SS,W+NN,NW+E).
+\]
+The first step reads the neighbours directly. At step two the west field at the east neighbour gives $O$. Subtract it from the sums at $N$ and $S$ to recover $NN$ and $SS$. The remaining symbols are available directly.
+
+At step three the first three fields of the five records give the symbols at fifteen distinct positions. To recover the remaining ten, let $A_P,B_P$ be the fourth and fifth fields at displacement $P$. Read each row from left to right, using values already recovered.
+\[
+\begin{aligned}
+ WNN&=A_W-WW,& NN&=A_O-W,\\
+ O&=B_W-WWN,& NW&=B_O-E,& N&=B_E-EE,\\
+ NE&=B_N-WNN,& SE&=B_S-W,\\
+ NNN&=A_N-NW,& SW&=A_S-N,& ENN&=A_E-O.
+\end{aligned}
+\]
+This reconstructs the entire diamond, so we can read any list of offsets in the required order, including repetitions, and apply the target rule. The result is a phase-zero symbol. On a cross of mixed phases keep the centre unchanged. Cancellation works also for composite $q$. The \repofile{lean/Universal/Radius42.lean}{formal decoder} checks all 25 displacements.
+\end{proof}
+
+\runin{Bounds for these two ways of collecting symbols.}Suppose the first two updates are translation invariant, the record alphabets are disjoint full products, and the final cross must determine the entire diamond. For records of unmodified symbols, the four axial extremities force the four unit arms at step one and all four doubled arms at step two. The crosses about the latter miss the centre and its four diagonal neighbours. One more cross cannot contain all five. Thus at least four and six fields respectively are necessary.
+
+For linear records over a field, five second-step fields are necessary, since the five final sites must supply rank 25. Suppose two first-step fields suffice, with convolution kernels $A,B$ on the cross. The last two steps see at most the 26 field values on the radius-two diamond. At each of the five final sites commutativity gives the relation $B(Ac)-A(Bc)=0$. If either kernel is nonzero, these five relations are independent. A dependence would multiply that nonzero kernel by a nonzero Laurent polynomial supported on the cross and give zero. Thus the rank is at most 21, a contradiction. The zero kernels clearly fail. For linear maps modulo $q\ge2$, restrict the inputs to multiples of $q/p$ for a prime divisor $p$ and apply the same argument over the field of order $p$. These bounds concern full reconstruction in the stated models. Nonlinear encodings, reuse of phase alphabets and procedures tailored to one target function remain possibilities.
+
+\begin{proof}[Proof of Theorem~\ref{thm:C}]
+For any nonempty target alphabet, the path construction gives a cross rule with $Q=q+(r-1)q^m$ states. Section~\ref{sec:waves} simulates this rule with side $L(Q)$ in operations and time $2L(Q)$ ticks, where $L(Q)=4+16Q+4Q^3+4Q^5$. The storage positions distinguish the $Q$ states. By Lemma~\ref{lem:2} and the grouping into cells of $U$, the composite encoding has side $13L(Q)/2$ and time $42rL(Q)$. Each stage satisfies~\eqref{eq:reset}, so composition gives the claimed simulation. The empty alphabet is vacuous.
+\end{proof}
+
+\runin{Back to cells of $U$.}All state counts in the radius reduction concern the cross automaton before compilation into $U$. For a binary target already on the cross, $Q=2$ and $r=1$. The tables have 8 and 32 rows and $L=196$. The side is $13L/2=1{,}274$ cells and the time is $21(2L)=8{,}232$ steps.
+
+The common clock of Appendix~\ref{app:clock} adds detours to give every wire the same delay. The two-wave layout times arrivals by the direction of travel. The table shows how much space and time this saves for the same binary target.
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+ & side in cells & steps per generation \\ \midrule
+Common clock & $23\,296\,000$ & $5\,117\,952\,000$ \\
+Two waves & $1\,274$ & $8\,232$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\needspace{15\baselineskip}
+\subsection{One bit per tile}\label{sec:small}
+
+After one step a pass shows $(0,s)$ and a gate $(s,s)$ in main, other order. Keep just the kind and $s$. This gives a street automaton $V$ with $4^4=256$ states per cell. Write $I$ for restoring the missing bit and $P$ for discarding it. Then $PI=1$, $IPU=U$ and $V=PUI$, so $IV=UI$.
+
+\begin{corollary}
+$V$ is intrinsically universal. The two-wave costs above still apply.
+\end{corollary}
+\begin{proof}
+It suffices to handle cross rules, by Section~\ref{sec:radius}. In the two-wave start all operations show $00$ except for the storage forks showing $11$. This plane has a predecessor at the level of operations. Give each active fork the input it copies and set all other inputs to zero. These prescriptions fix distinct predecessor outputs, which may be set independently. By Lemma~\ref{lem:2} the encoded plane in $U$ is therefore an image under $U^{21}$. So $IP$ fixes it. This holds for every encoded configuration, hence $P$ on the blocks preserves injectivity and $IV=UI$ gives the same simulation times. This is \repofile{lean/Universal/SmallStreet.lean}{\code{compact\_vn\_exact}}.
+\end{proof}
+
+\runin{Both kinds are needed.}In $V$ with passes alone, each signal enters the main port of the next tile and is discarded in one step. In unrestricted $U$ a pass may initially display a main-output 1. It can enter the next tile on the other port and survive one step. All bits die by the second step. With gates alone, after one step each tile displays two equal bits. A 1 requires a 1 at its main predecessor. Four such backward steps return to the starting tile, so from then on the set of signals can only shrink every four steps. Consider the three uniform configurations of the cycle $0\to1\to2\to0$. Their encodings would all be images after a positive number of steps. Four simulated rounds advance this cycle by one, forcing the three signal sets to contain one another cyclically, contrary to injectivity.
+
+\input{targets}
+
+\needspace{18\baselineskip}
+\section{Thirteen rules simulate \texorpdfstring{$U$}{U}}\label{sec:7}
+
+\begin{lemma}\label{lem:5}
+Each rule in the table simulates $U$. A tile becomes a square of $W \times  W$ cells, and a step becomes $G$ steps. So a cell of $U$, in the sense of Definition~\ref{def:1}, becomes a square of side $2W$.
+\end{lemma}
+
+\begin{center}\normalfont
+\begin{tabular}{@{}llrrrrrrr@{}}
+\toprule
+rules & signal & wire & $W$ & $G$ & B2o & B4 & S0 & S2o \\ \midrule
+3824, 3832, 3760, 3768 & Banks' & 3 & 69 & 87 & free & on & free & on \\
+3792 & two-phase & 3 & 64 & 80 & off & off & on & on \\
+3800 & two-phase & 3 & 64 & 80 & on & off & on & on \\
+3736 & two-phase & 3 & 89 & 130 & on & off & off & on \\
+3728 & two-phase & 3 & 71 & 101 & off & off & off & on \\
+3312, 3320 & Banks' & 4 & 96 & 121 & free & on & on & off \\
+252 & timed & --- & 640 & 1860 & on & on & on & off \\
+453 & particle & --- & 280 & 1128 & off & off & on & off \\
+461 & particle & --- & 176 & 868 & on & off & on & off \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Signals on wires}
+
+Each row gives one set of tiles. For the first six rows the four orientations are supplied separately. For example, rotating the resting pass of rule~3792 through a quarter turn changes 234 cells relative to the supplied next orientation. The column \emph{wire} gives the width in cells. The last four columns show which entries the tiles use. An entry is \emph{free} if its case never occurs in the 128 runs below. Otherwise \emph{on} or \emph{off} gives the value needed to reproduce those runs.
+
+\begin{figure}[htbp]
+\centering
+\begin{minipage}[c]{.61\textwidth}
+\includegraphics[width=\linewidth]{figures/fig-tiles.pdf}
+\end{minipage}\hfill
+\begin{minipage}[c]{.355\textwidth}
+\captionsetup{margin=0pt,justification=raggedright}
+\caption{Tiles for rules~3824, 3832, 3760 and 3768 at rest, with both bits 0. Each tile has four orientations. Blue marks input $a$, red input $b$. The exits are offset because the next tile is turned by a quarter turn. The thick lines are wires. Dead ends absorb signals or supply a constant 0. Each output bit set to 1 changes two cells near its exit.}\label{fig:11}
+\end{minipage}
+\end{figure}
+
+\runin{What the extra entries do.}Rules~3792 and~3800 share a gate. Their \emph{pass} tiles differ in 55 cells and use opposite settings of B2o. In both rules S0 keeps isolated cells alive in the turns, splitters and gates. In~3736 there are no isolated cells at rest, but B2o supplies a few births as a signal passes.
+
+On wider wires S2o is free for Banks' signal alone (Lemma~\ref{lem:1}) yet must be off for the tiles of~3312 and~3320. These tiles also need S0 to keep isolated cells alive, which is why they fail in~3248 and~3256. Thus each of the four entries can be off in an intrinsically universal rule. Rule~3728 does without B2o, B4 and S0, and rule~3312 without S2o.
+
+\needspace{9\baselineskip}
+\runin{How the gates work.}In Figure~\ref{fig:gate-comparison}, $a$ comes from the left and $b$ from above. A signal on $b$ vanishes, taking $a$ with it if both arrive together. A signal on $a$ alone passes through. A splitter then sends $a$ \textsc{and not} $b$ to both exits, as $U$ requires.
+
+In Banks' rule $a$ jumps a gap and continues to the right. The corner is back at rest by step~42. In the core rule~3728, $a$ goes round the gap and leaves below, clearing the junction by step~50. On the wider wires of~3312 and~3320, $a$ spreads into the arms above and below the crossing and continues to the right. The crossing is back at rest by step~63.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig-gate-comparison.pdf}
+\caption{The signals meet at the corner of Figure~\ref{fig:11} in 3824 and just above the gap in 3728. Dark cells are live, pale cells dead. Orange marks changes from rest.}\label{fig:gate-comparison}
+\end{figure}
+
+\subsection{Particles on an alternating plane}
+\input{particles}
+
+\input{rule252}
+
+\needspace{17\baselineskip}
+\subsection{Checking the seams and the reset}
+
+\begin{proof}[Proof of Lemma~\ref{lem:5}]
+Run one square of side $W$ for $G$ steps with a prescribed frame one cell wide. Two kinds, four orientations, four pairs of old outputs and four pairs of incoming bits give $2\cdot4\cdot4\cdot4=128$ cases per rule. Lean checks two conditions.
+\begin{itemize}
+\item \emph{Seams.} At every step the two lines of cells straddling each edge follow a prescribed history depending only on its position in the $2\times2$ period and the bit crossing it.
+\item \emph{Reset.} The square returns to its original kind with the new bits prescribed by $U$.
+\end{itemize}
+
+Fix any configuration of $U$ and at each tile choose the run with its displayed bits and the two bits sent by its predecessors. The sender and receiver of each bit use the same history at their common edge. Induct on physical time from zero through $G$. At time zero the juxtaposed squares are exactly the encoding. If they agree with the global orbit at step $t<G$, each cell reads precisely the cross used in its local run. This includes a corner, which reads a cell across each of two edges and no diagonal neighbour. All the squares therefore agree at $t+1$. At time $G$ reset gives the encoding of the next configuration of $U$. Within each orientation the eight pictures are distinct, so the $2\times2$ groups give an injective code.
+\end{proof}
+
+\runin{Reading a certificate.}Lean recovers the kind and two bits at three marked cells. For 252, 453 and 461 the two signal cells give the bits directly. In the other ten cases they give the complements. Here are the rows that change from rest as a 1 crosses the left seam of the even--even tile in 3824. Row zero is the top of the frame.
+\begin{center}\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Step & 2 & 3 & 4 & all others \\\midrule
+Left column & 26 & 27 & --- & --- \\
+Right column & --- & 26 & 27 & --- \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\needspace{6\baselineskip}
+\runin{A smaller test for a new rule.}In $V$ each tile shows only one bit. Keep the same four incoming pairs. With positive $W,G$, check the same seams and reset in $2\cdot4\cdot2\cdot4=64$ runs and prove the grouped code injective. Four distinct pictures per orientation suffice. The assembly proof now applies to $V$. Replaying these runs for all thirteen certificates leaves the same entries free as in the table. Restricting further to the checkerboard of Section~\ref{sec:targets} reduces the test to 40 runs and one pair of distinct gate pictures. The formal 64- and 40-run criteria use the wire format for edge histories. The same induction works for time-dependent backgrounds because it uses only agreement at each tick.
+
+\begin{proof}[Proof of Theorem~\ref{thm:A}]
+By Lemma~\ref{lem:5} each of the thirteen rules simulates $U$, and by Theorem~\ref{thm:C}, $U$ simulates every automaton. Simulations compose. For the exchanged rules, exchange live and dead throughout.
+\end{proof}
+
+\runin{Sizes.}Simulations compose by multiplying the block sides and the times. Thus the table multiplies the sides in Section~\ref{sec:6} by $2W$ and the times by $G$. With the two-wave construction a $q$-state von Neumann automaton costs $13WL$ cells on a side and $42GL$ steps per generation. For a binary target in rule~3824 this gives $138\cdot1{,}274=175{,}812$ cells on a side and $87\cdot8{,}232=716{,}184$ steps. For the same target in rule~252 the \repofile{lean/Theorem252.lean}{corresponding bounds} are $1{,}630{,}720$ cells on a side and $15{,}311{,}520$ steps.
+
+\needspace{12\baselineskip}
+\section{When a thick still wire cannot bend}\label{sec:8}
+
+\begin{proof}[Proof of Theorem~\ref{thm:B}]
+We prove both assertions under the more general hypotheses following Theorem~\ref{thm:B}. Lemma~\ref{lem:1} supplies them for the twelve rules. First assume that B2a and B3 are on and S2a is off. \emph{A cell outside $K$ has at most one neighbour in $K$, or two opposite ones with B2o off}. Indeed, it is dead, so no neighbour is a hole. With four live neighbours it would itself be a hole, and with three or two at right angles it would be born.
+
+\emph{Shape.} In a path in $K$ we can swap consecutive perpendicular steps, since the other corner must lie in $K$. Moving all horizontal steps first or last puts $(u,y)$ and $(x,v)$ in the same piece as the endpoints $(x,y),(u,v)$. The projections are intervals, and the piece is their product.
+
+If the piece contains a $2\times2$ square then both intervals contain at least two points. If neither interval were the whole line, each would have an endpoint. At the resulting corner, the corner cell and its two neighbours inside would all be live, since each borders the exterior and hence cannot be a hole. The corner would die by S2a. Thus one interval is the whole line.
+
+\emph{Independence.} Now assume also that B0 and B1 are off. Outside $K$ no subset of the allowed neighbours can cause a birth, since B0 and B1 are off and an opposite pair requires B2o off. Thus the exterior stays dead whenever it starts dead. Each piece reads only itself and these dead cells, so agreement persists.
+\end{proof}
+
+\runin{An endless wire can stop a signal.}For each of the eight two-phase rules of Lemma~\ref{lem:1}, a wire three cells wide with one cell missing from its middle row is still. A signal in its plain phase centred three cells before the hole advances to the trailing phase. At the next step the \repofile{lean/Universal/Absorber.lean}{wire returns to rest} with only the original hole.
+
+\section{Finite starts in the thirteen classes}\label{sec:finite}
+
+A finite pattern on a uniform target plane may have a nonuniform periodic exterior after block substitution. Ollinger points this out immediately before Theorem~4 of~\cite{ollinger08}. It matters when interpreting undecidability of pattern occurrence for intrinsically universal automata~\cite[Theorem~9]{ollinger08}.
+
+For example, fix an automaton simulating a universal Turing machine along one row. A cell can store a tape symbol and, if present, the head with its control state. A neighbour receiving the head reads the transition from the old head cell, and a halting head produces a special symbol. Choose a blank state that stays blank on all other rows. The compiled machine and its input change finitely many cells of the blank target plane. In any host satisfying Definition~\ref{def:1}, look for the block of the special symbol at block origins at times $0,g,2g,\ldots$. By injectivity and~\eqref{eq:reset} this detects halting exactly. The host start differs at finitely many sites from a fixed \emph{periodic} plane. We now ask when the exterior can be uniform.
+
+\begin{definition}[computation from finite starts]\label{def:finite}
+An instance consists of a finite partial transition table over $\{0,1\}$, an initial control state and a two-way infinite tape. Specify the scanned symbol and two finite lists of symbols, nearest first, with zeros beyond them. Each defined transition writes a symbol, changes control state and moves one cell left or right. The machine halts at its first undefined transition, possibly at time zero.
+
+A rule computes from finite starts if there are a fixed uniform background, a total computable encoder into finite disturbances of it, a fixed finite pattern $h$ and a fixed grid
+\[
+ \left(u+\sum_{i=1}^m\mathbb Z v_i\right)\cap(\mathbb Z^2\times\mathbb N),
+ \qquad u,v_i\in\mathbb Z^3,
+\]
+such that for every instance the machine halts exactly when $h$ occurs on that grid in the encoded orbit. We include time zero. The first two coordinates specify the translate of $h$, the third its time.
+\end{definition}
+
+This is the strong convention of~\cite{companionFinite}. The background is spatially uniform and may evolve. Some definitions require it to be quiescent~\cite[Definitions~1, 2 and~6]{imai}.
+
+\begin{corollary}
+Among the thirteen classes of Theorem~\ref{thm:A}, exactly the classes of 453 and 461 compute from finite starts in the sense of Definition~\ref{def:finite}.
+\end{corollary}
+\begin{proof}
+By~\cite[Theorem~H]{companionFinite}, for 453 and 461 one can start with finitely many live sites on the dead plane and test for a live origin at some even time. The uniform planes alternate. For the exchanges, start on the live plane and test for zero.
+
+For the negative cases, put $\beta(0)=\mathrm{B0}$ and $\beta(1)=\mathrm{S4}$, the update of a uniform colour. Suppose that
+\[
+ 0\in\operatorname{im}\beta\ \Longrightarrow\ \mathrm{B1}=\mathrm{B0},
+ \qquad
+ 1\in\operatorname{im}\beta\ \Longrightarrow\ \mathrm{S3}=\mathrm{S4}.
+\]
+The ten wire rules satisfy both equalities, with $\beta$ the identity. For rule~252, $\beta$ is constantly zero and $\mathrm{B1}=\mathrm{B0}=0$.
+
+Enclose the initial disturbance in a square and enlarge it by one cell on each side. At time one it is contained in the enlarged square. Subsequently the background colour belongs to $\operatorname{im}\beta$. Outside the square a cell has that colour and at most one neighbour in the square. The equalities therefore keep every difference from the uniform orbit inside the square forever.
+
+Track the contents of this square and the background colour until a state repeats. The transient, including the initial state if transient, and one period describe the entire orbit. For each recorded state, finitely many translates of $h$ meet the square. Test these individually. Every other translate sees the same uniform colour, and excluding the finite list of translations is a linear arithmetic condition. The grid equations, the choice of a transient time or a time in a specified residue of the eventual period, and the resulting spatial alternatives are all expressible in Presburger arithmetic~\cite{presburger}. This decides whether $h$ ever occurs on the grid. A reduction as in Definition~\ref{def:finite} would decide halting~\cite{computability}. The conclusion is preserved by exchange.
+\end{proof}
+
+For each positive rule the occurrence problem for its fixed test on finite starts is $\Sigma^0_1$-complete under computable many-one reductions. Indeed, enumerate the times and evaluate the finite backward cone of the observed site. This gives computable enumerability, and the reduction from halting gives hardness. The decidability and completeness arguments here are written proofs.
+
+\section{Verification and search}\label{sec:10}
+
+\subsection{What the kernel checks}
+
+Lean~4~\cite{lean4} checks Theorems~\ref{thm:A}, \ref{thm:B} and~\ref{thm:C}. In \repofile{lean/Universal/Basic.lean}{\code{Basic.lean}}, \code{Runs} specifies~\eqref{eq:reset} for positive side and time, testing injectivity only inside the block. The quantifier in \code{IntrinsicallyUniversal} ranges over every automaton on $\code{Fin}\ n$, for every natural number $n$. Renaming the states covers all finite alphabets. No finiteness or periodicity condition is imposed on the simulated configuration.
+
+\begin{center}\small
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{.37\linewidth}>{\raggedright\arraybackslash}p{.39\linewidth}@{}}
+\toprule
+Result & Formal statement & What to check \\\midrule
+\ref{thm:A} & \repofile{lean/TheoremA.lean}{\code{CA.theorem\_A\_all}, \code{CA.table\_A}} & All thirteen and their exchanges, with 26 distinct numbers.\\
+\ref{thm:B} & \repofile{lean/Universal/Signals.lean}{\code{CA.theorem\_B}, \code{CA.theorem\_B\_independent}} & Shape of a filled component and agreement for all time.\\
+\ref{thm:C} & \repofile{lean/Universal/Crossing.lean}{\code{CA.planar\_universal}, \code{CA.planar\_binary\_exact}} & Arbitrary offsets and the binary cross costs.\\
+Prop.~\ref{prop:42} & \repofile{lean/Universal/Radius42.lean}{\code{CA.Radius42.bound}, \code{CA.Radius42.binary}} & Three cross updates, side one, including the 42-state instance.\\
+Appendix~\ref{app:clock} & \repofile{lean/Universal/Clock/Bound.lean}{\code{CA.Clock.Compiled.bound}} & Routing and costs for a supplied circuit, encoding and schedule.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The proof of Theorem~\ref{thm:C} uses the two waves. The \repofile{lean/Universal/Plane.lean}{global induction} checks the wiring, the states of every intersection at each tick and the four boundary conditions. Lean also checks \repofile{lean/Universal/WaveKinds.lean}{the nine operations and the example for 3312}, the \repofile{lean/Universal/SmallStreet.lean}{projection to $V$}, the \repofile{lean/Universal/Checker.lean}{checkerboard test} and the smaller rules of Proposition~\ref{prop:targets}. The lower bounds for restricted radius-three records and the construction of a scheduled circuit in Appendix~\ref{app:clock} are written arguments.
+
+For the ten rules on wires, \repofile{lean/Universal/Tiles.lean}{\code{TileSet.runs\_U}} assembles the certificates of Lemma~\ref{lem:5}. The \repofile{lean/Universal/BlinkTiles.lean}{version with time-dependent seams} covers all three particle constructions. In rule~252 the checker packs an entire square into one natural number. Two or more neighbours are live if and only if an opposite pair is live or both a horizontal and a vertical neighbour are live. The \repofile{lean/Theorem252/Fast.lean}{packed update} uses this identity bit by bit. The kernel checks the intermediate pictures as well as the complete simulation. The resulting universality proof depends only on \code{propext}, \code{Classical.choice} and \code{Quot.sound}.
+
+\runin{Reproduction.}With Lean~4.37.1, run \code{lake build Universal TheoremA} in the repository's \code{lean/} directory. The first target covers the general theory. The second includes \repofile{lean/Theorem252.lean}{\code{Theorem252}}, \repofile{lean/Theorem453.lean}{\code{Theorem453}} and \repofile{lean/Theorem461.lean}{\code{Theorem461}}, each of which may also be built separately. From the repository root run \repofile{data/replay_tiles.py}{\code{python3 data/replay\_tiles.py}} for an independent replay of the crossing, the seam of rule~3824 and the unused entries. See \repopath{data/README.md} for the patterns and coordinates. The replay, the interpretations of the individual devices and the searches below are outside the kernel proofs.
+
+\subsection{Finding the devices}
+
+Claude and Codex assisted with the proofs, programs and exposition. The searches supplied candidate pictures. Verification starts from the pictures, independently of the search history. No negative inference is drawn from a failed search.
+
+\runin{Still wires.}Most searches for parts and for the squares of Lemma~\ref{lem:2} used a SAT solver~\cite{cadical,pysat}. In rule~3728 a random search first found two signals that destroy each other inside a turn. The solver then found a way to bring the second signal in. For rules~3312 and 3320 the useful change was to allow wires four cells wide.
+
+\runin{Fewer states.}For the smaller automata of Section~\ref{sec:targets} we searched for labels on the different phases of a street tile. Whenever two crosses of labels agreed but their required outputs differed, we imposed the constraint that equal input labels must give equal outputs. The four-phase projection gave a four-state solution.
+
+\runin{Particles.}The still-wire search excluded rules~453 and~461 at the outset. For rule~461 we tracked only differences from the alternating plane. In the \repofile{data/search/evolve.cpp}{oscillator search} we changed a few cells, let the result evolve and retained patterns that returned to themselves in four steps. We sent particles past each candidate at several offsets. For a veto we wanted three empty exits and one undisturbed passage in the four input cases. For a \repofile{data/search/fanout.inc}{splitter} we rewarded two separating, translating components and penalised damage to the oscillator.
+
+In rule~461 the first useful split sent a particle back along the approach. A second device on that approach let the incoming $H$ through but turned the returning particle aside. A third device converted the other branch. Both branches now carried $H$. To close the layout we enumerated short sequences of turns, then solved integer equations for the intervening lengths of free flight. A length $k$ adds $(\pm k,\pm k)$ to the position and $2k$ to the time. Matching these totals can still put a particle through another device. The final check therefore runs the entire square, including all the oscillators, for each input and output combination.
+
+In rule~453 the particle $H$ and three of the four turns tested from rule~461 still worked. The old veto left a seven-cell residue when both inputs arrived. The old splitter gave only one usable output. Searching for a replacement splitter first gave two copies of $H$ from a smaller particle $K$. This changed the search problem. We needed an oscillator that turned $H$ into $K$ and returned to its original state. Once we had one, a second copy let us match the positions modulo two. The five routes, four for the gate and one for the pass, are given in \repopath{data/search/layout453.py}.
+
+In rule~252 we tried periodic backgrounds and followed small disturbances of the four phases in Section~\ref{subsec:252}. The useful collision gave two particles back. We recorded the two delays as we varied the separation between arrivals. This suggested keeping a particle on each path and coding a bit by the time difference. To search for a gate we wrote the four arrival times on a path as a vector in input order $00,01,10,11$. A change of path length adds the same constant to every entry. Subtracting the first entry let us identify equivalent vectors. We combined pairs of vectors at a station, varying the relative delay and keeping only cases in its tested ranges. Allowing the two input directions to have different time scales gave the three stations of Figure~\ref{fig:252}.
+
+For the clocks the difficulty was to give three paths the same return time in a small area. A straight flight of $(\pm k,\pm k)$ takes $2k$ steps and each turn adds 24. We folded the paths back and forth, letting straight flights cross at different times. The \repofile{data/search/rule252/layout.py}{final layout} specifies every turn. The \repofile{data/search/rule252/generate.py}{generator} produces both the tile pictures and the intermediate pictures used to shorten the checks.
+
+\section{Related work}\label{sec:11}
+
+With four neighbours von Neumann used 29 states~\cite{vonneumann}, Codd 8~\cite{codd} and Banks 2~\cite{banks70,banksthesis}. Banks' question on p.~47 of his thesis fixes B0 off. This leaves 2,048 of the 4,096 rules. Eleven representatives in Theorem~\ref{thm:A} meet this requirement. In both representatives of each of the other two classes the uniform planes alternate.
+
+\runin{Banks' rule.}Banks~\cite{banks70,banksthesis,banksmemo} gave the wire, signal, logic and crossover for 3824 and outlined how to wire up an arbitrary cell. Ollinger~\cite[Theorem~4]{ollinger08} states the result as intrinsic universality. For 3824 we supply a complete proof in Lean.
+
+Banks describes another construction obtained by embedding the machine in a region of zeros surrounded by ones~\cite[p.~47]{banksthesis}. This might be a different background for 3824. A later passage mentions a version with wires two cells wide~\cite[p.~61]{banksthesis}. Neither passage supplies a second rule table.
+
+\runin{The change to 3312.}Peter Naszvadi reported a unit cell for elementary Rule~110 in 3824, taking 256 steps per generation~\cite{naszvadi17}, and one in 3312, with a block 512 cells wide, using Layz Boi's components for B34/S0134V~\cite{layz3312,naszvadi25}. These reports concern a particular one-dimensional automaton. Theorem~\ref{thm:A} supplies a block simulation for every planar target. We have not verified the forum patterns.
+
+\runin{Reusable gates.}For the distinction between transient and repeatable circuits see Theyssier~\cite[Section~4]{mirage}. Goles, Montealegre, Perrot and Theyssier~\cite[Proposition~11]{signed} characterise a form of intrinsic universality in two dimensions by reusable square blocks that implement \textsc{and} and \textsc{or}. They synchronise signals by lengthening short wires and use timing to build a crossing~\cite[Lemma~8 and Theorem~4]{signed}. Their simulation allows several blocks for one state, so a block may retain traces of earlier rounds. They leave open whether this freedom is necessary.
+
+Definition~\ref{def:1} requires a single block per state. We give two ways to synchronise the circuits in $U$. One gives every wire a common delay (Lemma~\ref{lem:3}). The other times two waves by their directions of travel (Section~\ref{sec:waves}). For each rule Lean checks that the tile patterns are distinct within each orientation and that all 128 runs end with exactly the prescribed patterns (Lemma~\ref{lem:5}). Thus the block at the end of a round depends only on the new state.
+
+Goles et al.~\cite[Proposition~10 and Theorem~19]{signed} also give conditions under which single-use circuits can simulate every one-dimensional automaton, and show that intrinsic universality can fail in that setting. Within the binary isotropic family, \cite{companionCensus} gives four classes with a fixed-grid halting reduction that cannot simulate even the automaton flipping every bit at every step.
+
+\runin{Machine-checked simulations.}In Coq, Duprat~\cite{duprat} verified Mazoyer's firing squad construction and Jabbar~\cite{jabbar} showed how to build a cellular automaton for each Turing machine. In HOL4, Myreen and Carneiro~\cite{golingol} proved that Conway's Game of Life simulates itself from every starting configuration, using $3{,}150\times3{,}150$ cells per block. Theorem~\ref{thm:A} fixes the simulating rule and ranges over all two-dimensional cellular automata. We know of no earlier machine-checked proof with this quantifier and an injective square block code satisfying~\eqref{eq:reset}. Our search was selective. Among the thirteen classes we found a prior claim of intrinsic universality for 3824. We make no individual priority claims for the remaining rules.
+
+\runin{Other comparisons.}Gajardo and Goles~\cite{gajardo} exclude crossings of avalanches on a quiet sandpile with this neighbourhood. In $U$ we compute the two outputs of a crossing with gates. On the eight-cell neighbourhood Sapin et al.~\cite{sapin} found a universal rule by evolutionary search, using moving patterns in place of wires. For surveys see Ollinger~\cite{ollinger12} and Theyssier~\cite{mirage}.
+
+\section{Open questions}\label{sec:12}
+
+\runin{More rules.}The nearest candidates are 3248 and 3256, obtained from 3312 and 3320 by turning off S0. These are the only two wide-wire rules with B2a off outside Theorem~\ref{thm:A}. For both we have found reusable turns but so far no reusable splitter or gate. For the twelve rules of Theorem~\ref{thm:B}, the geometry of still patterns leaves open computation inside a band or with moving parts. Can any of these rules simulate $U$?
+
+\runin{Totalistic rules.}Rules~252 and 3312 still need to know the centre separately. Of the 64 totalistic rules on this cross, 206, 990, 1841 and 2254 admit fixed-grid halting reductions using constant or staggered columns~\cite{companionCensus}. Is any totalistic rule on the cross intrinsically universal?
+
+\runin{Smaller blocks.}For particular targets much smaller blocks can work. In 3824 and 3832 we tested a block for elementary Rule~110, 471 cells long, with seven gates and three clocks from Banks' own parts. Its wires are used again in every generation, taking 960 steps. In 3824, 3832, 3760 and 3768 we tested a block for Conway's Game of Life, $384\times384$ cells and 5,472 steps. Both are experimental observations. Can one obtain comparable costs across all binary cross targets?
+
+
+\appendix
+\section{A clock on the streets}\label{app:clock}
+The two-wave proof of Theorem~\ref{thm:C} synchronises signals by direction. Here we give a second proof in which every wire takes the same time. The \repofile{lean/Universal/Clock/Bound.lean}{formal result} starts from a periodic circuit, an injective encoding, a valid initial state and a schedule for every configuration. We supply these data by a written argument below.
+
+Use the first four operations of Lemma~\ref{lem:2} in the port order shown. Distances in this appendix count operations and one tick takes 21 steps of $U$. Colour the operation at $(x,y)$ by $x+y+2xy\pmod4$. A horizontal step adds $(-1)^y(1+2y)\equiv1$, and likewise vertically. Between gates of colour zero the delay is a multiple of four.
+
+\begin{lemma}\label{lem:3}
+Repeat at most $n$ gates and $n$ wires per square, $n\ge1$. A wire connects an east or south output to a west or north input in the same square or one of its eight neighbours. Use each port at most once. A square of side $M=6400n$ operations suffices, with delay $4M$ on every wire.
+\end{lemma}
+
+\runin{How a detour sets the time.}Consider just one wire, from the east output of $(0,0)$ to the north input of $(8,4)$. Rows point east when even and west when odd. Columns point south when even and north when odd. The solid route below obeys both rules.
+
+\begin{center}
+\begin{minipage}[c]{.49\linewidth}\centering
+\begin{tikzpicture}[x=.52cm,y=-.44cm,>=stealth,
+    route/.style={draw=blue!55!black,line width=1.1pt},
+    alt/.style={draw=red!70!black,densely dashed,line width=1pt},
+    every node/.style={font=\scriptsize}]
+  \draw[black!16,thin] (0,-2) grid (8,5);
+  \foreach \x in {0,...,8} \node[above] at (\x,-2.16) {\x};
+  \foreach \y in {-2,...,5} \node[left] at (-.13,\y) {$\y$};
+  \draw[alt,->] (6,3) -- (6,5) -- (4.5,5);
+  \draw[alt,->] (4.5,5) -- (3,5) -- (3,3.2);
+  \draw[route,->] (0,0) -- (6,0);
+  \draw[route,->] (6,0) -- (6,3);
+  \draw[route,->] (6,3) -- (3,3);
+  \draw[route,->] (3,3) -- (3,-2);
+  \draw[route,->] (3,-2) -- (8,-2);
+  \draw[route,->] (8,-2) -- (8,4);
+  \foreach \point in {(6,0),(6,3),(3,3),(3,-2),(8,-2)}
+    \fill[blue!55!black] \point circle (1.65pt);
+  \draw[blue!55!black,fill=white,line width=.9pt] (3,0) circle (3pt);
+  \node[above right] at (0,0) {$A$};
+  \node[right] at (8,4) {$B$};
+  \foreach \point in {(0,0),(8,4)}
+    \fill \point ++(-.13,-.15) rectangle ++(.26,.30);
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[c]{.49\linewidth}\small
+The wire takes $6+3+3+5+5+6=28$ ticks. Moving the westbound run from row 3 to row 5 adds two ticks on the way down and two on the way up. The dashed route therefore takes 32 ticks.
+
+At $(3,0)$ the two streets cross. A \textbf{cross} lets both bits through. At $(6,0)$ the bit turns south. The turn uses both streets, so no other wire may pass through that intersection.
+\end{minipage}
+\end{center}
+To do this for all wires at once, we reserve the streets on which each wire bends. We choose the lengths of its backwards runs to compensate for the displacement between its ends.
+
+\begin{proof}[Proof of Lemma~\ref{lem:3}]
+Number gates and wires separately from zero. Put $P=64n$ and gate $j$ at $(50P+64j,50P-64j)$. Every gate has colour zero, with the row as main input. For wire $e$ let $A,B$ be the endpoints including the translation $M(d_x,d_y)$ of the receiving square. Put
+\[
+ R_e(d)=64e(1,1,1,1)+P
+ \begin{cases}
+ (65,-10,10,-65)&d=-1,\\
+ (80,30,70,20)&d=0,\\
+ (95,70,130,105)&d=1.
+ \end{cases}
+\]
+From $A$ go four steps south first if using the south output. Alternate horizontal and vertical runs to coordinates $X_1,Y_1,\ldots,X_4,Y_4$, where
+\[
+ X=R_e(d_x)+(8,13,20,25),\qquad Y=R_e(d_y)+(13,8,25,20).
+\]
+Go east to $B_x$ if entering from the north, or $B_x-4$ if entering from the west. Go south to $B_y$ and east the remaining four steps if any.
+
+In each axis the five long runs have signs $+,-,+,-,+$ as required by the street parities. Ignoring indices and residues their lengths range from $15P$ to $75P$, and the adjustments move either end by at most $P$. For displacement $d$ in that axis the two backward lengths sum to $(1-d/2)M$, with corrections $-10$ horizontally and $+10$ vertically. The corrections cancel. The gate coordinates sum to $M$ in each square's frame, so the length is
+\[
+ M(d_x+d_y)+2M(2-d_x/2-d_y/2)=4M.
+\]
+
+The street residues $8,13,20,25$ modulo 64 identify the internal runs on each axis. Reduction modulo $P$ then identifies the wire. Residues $0,\pm4$ are reserved for gate lines and their offsets, with reduction modulo $P$ identifying the gate. Only a gate line may be shared. There a four-step stub and a run of length at most $77P$ can meet only at the gate, even modulo $M$. Thus no bend or gate is crossed. All remaining intersections use \textbf{cross}.
+
+A \textbf{join} with $a$ quiet turns $b$ into $a$. A \textbf{fork} turns $a$ into $b$, producing a spare straight copy. Discard this and any unused second output of \textbf{and} at the next intersection. Use \textbf{and} to kill a main bit, \textbf{fork} to kill the other bit. The companion input is quiet since no two permitted street residues are consecutive.
+\end{proof}
+
+\begin{lemma}\label{lem:4}
+Let the gates of Lemma~\ref{lem:3} form $H$ layers, each feeding the next cyclically, the first consisting of joins whose east outputs serve as registers. Unconnected outputs must be quiet or discarded. Then $U$ simulates one round with side $41\,600n$ cells and time $537\,600nH$ steps.
+\end{lemma}
+\begin{proof}
+Start with only the registers showing bits. Each tick advances every bit along its wire, independently at crossings. After $4M$ ticks only the next layer can show results, apart from spare outputs which die on the next tick. Induct on the layers. On returning to the registers no spare is produced, so the entire picture is restored with the new bits. A cell of $U$ contains $2\times2$ tiles. The costs are therefore $13M/2$ and $21\cdot4MH$.
+\end{proof}
+
+\begin{proof}[Alternative proof of Theorem~\ref{thm:C}]
+For each state $s\in S$ use one register $X_s(p)=[c(p)=s]$ at cell $p$. This gives an injective code. For neighbourhood list $(u_i)_{i=1}^m$ and local rule $f$ compute
+\[
+ X'_s(p)=\bigvee_{w\in S^m:\ f(w)=s}\ \bigwedge_{i=1}^m X_{w_i}(p+u_i).
+\]
+Exactly the actual neighbourhood word passes. An empty disjunction is quiet. For an empty neighbourhood add a dummy central argument. The empty alphabet is vacuous.
+
+Fork each bit into $m$ copies. Move copy $i$ by $-u_i$ in $\max_j\|u_j\|_\infty$ hops, allowing diagonal and stationary hops. Each hop ends at a join with one quiet input. Fork again for the $|S|^{m-1}$ words needing that copy, test each word and join the results by output state. Use binary trees throughout, padding shorter branches with joins with one quiet input. Return the results to the registers. Lemma~\ref{lem:4} now gives Definition~\ref{def:1}.
+\end{proof}
+
+\runin{The binary cross budget.}The \repofile{lean/Universal/Clock/README.md}{tree counts} can be checked by pairing successive inputs at each level and passing any unpaired bit through a join. With $q=2$ and $m=5$, the first two trees copy the two registers five times each in three layers, using $2(3+2+1)=12$ gates. A single layer gives all ten hops. The ten copies each feed $2^4=16$ words, taking four layers and $10\cdot15=150$ gates. The 32 tests use three layers and $32(3+2+1)=192$ gates. The two output trees take five layers, together using at most $\sum_{j=1}^5(32/2^j+1)=36$ gates. Including the return gives $H=3+1+4+3+5+1=17$. Including two registers gives at most 402 gates. Count one wire per gate plus a second for each of $2(5-1)+10(16-1)=158$ forks. Thus $n=560$ suffices. Lemma~\ref{lem:4} gives the costs in Section~\ref{sec:radius}.
+
+\input{../shared/article-references}
+\end{document}

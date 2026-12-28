@@ -1,4 +1,4 @@
-"""Compare the patterns and browser replay with the inputs used by Theorems A and D.
+"""Compare the pattern files for Theorems A and D and both rule 81 layouts.
 
 Run with Python 3 from any directory. This checks the literal representations.
 The Lean proofs check their dynamics.
@@ -100,7 +100,10 @@ def check_tiles():
 
 def check_towers():
     data = json.loads((DATA / "rule110.json").read_text())
-    check_rules("D", [entry["rule"] for entry in data])
+    # Rule 81 uses its own stripe certificate and has no JSON tower.
+    check_rules("D", [81] + [entry["rule"] for entry in data])
+    subprocess.run([sys.executable, "-B", str(DATA / "stripe81.py"), "--check-only"],
+                   check=True)
     for entry in data:
         rule, w, h = entry["rule"], entry["width"], entry["height"]
         src = (LEAN / "Universal" / "D" / f"R{rule}.lean").read_text()
@@ -123,7 +126,7 @@ def check_towers():
         for name, rows in (("restPic", rest), ("cap0", cap0), ("cap1", cap1)):
             literal = capture(src, rf"^def {name} : Nat := (0x[\da-f]+)$")
             compare(rows, w, h, literal, f"{rule} {name}")
-    print(f"Theorem D passed for {len(data)} rules, including both caps and the repeating block.")
+    print(f"Theorem D patterns passed for {len(data)} JSON towers and the rule 81 stripe.")
 
 
 if __name__ == "__main__":

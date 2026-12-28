@@ -104,7 +104,7 @@ theorem next_frame (x : Frame) (n : Nat) : frame x (n+1) = after (frame x n) := 
   | succ n ih => exact ih (after x)
 
 theorem cycle_ok (m : Nat) (x : Frame) (n : Nat)
-    (big : 64*(6+3*(x.row.length+10)) ≤ 2^m) (pos : 0<x.row.length) :
+    (big : (8*(2*6+3*(x.row.length+4))+1) ≤ 2^m) (pos : 0<x.row.length) :
     cycle m x.row.length n (expected m x n) =
     (advance (frame x n)).map (fun _ => expected m x (n+1)) := by
   change (report m x n).map (fun o =>
@@ -132,7 +132,7 @@ def execute (m : Nat) (x : Frame) : Nat → Option Plant
   | n+1 => (execute m x n).bind (cycle m x.row.length n)
 
 theorem invariant (m : Nat) (x : Frame)
-    (big : 64*(6+3*(x.row.length+10)) ≤ 2^m) (pos : 0<x.row.length)
+    (big : (8*(2*6+3*(x.row.length+4))+1) ≤ 2^m) (pos : 0<x.row.length)
     (n : Nat) :
     execute m x n = none ∨ execute m x n = some (expected m x n) := by
   induction n with
@@ -144,7 +144,7 @@ theorem invariant (m : Nat) (x : Frame)
       cases advance (frame x n) <;> simp
 
 theorem failure (m : Nat) (x : Frame)
-    (big : 64*(6+3*(x.row.length+10)) ≤ 2^m) (pos : 0<x.row.length)
+    (big : (8*(2*6+3*(x.row.length+4))+1) ≤ 2^m) (pos : 0<x.row.length)
     (n : Nat) :
     execute m x (n+1) = none ↔ execute m x n = none ∨ advance (frame x n)=none := by
   rcases invariant m x big pos n with e|e
@@ -156,7 +156,7 @@ theorem failure (m : Nat) (x : Frame)
 depend on M and z. execute computes every later command using the actual
 previously issued commands to both echo banks. -/
 theorem closed_loop {N : Nat} (M : Machine (Fin N)) (z : Fin N × Tape)
-    (m : Nat) (big : 64*(6+3*((input M z).row.length+10)) ≤ 2^m) :
+    (m : Nat) (big : (8*(2*6+3*((input M z).row.length+4))+1) ≤ 2^m) :
     (∃ t, StopsIn (U15Universal.sourceStep M) t z) ↔
       ∃ n, execute m (input M z) n = none := by
   have pos : 0 < (input M z).row.length := by simp [input,encode,length,width]
@@ -172,10 +172,10 @@ theorem closed_loop {N : Nat} (M : Machine (Fin N)) (z : Fin N × Tape)
       · exact ih p
       · exact ⟨n,p⟩
 
-def delay (s : Nat) := ((64*(6+3*(s+10))-1).log2/2+1)*2
+def delay (s : Nat) := (((8*(2*6+3*(s+4))+1)-1).log2/2+1)*2
 
-theorem delay_ok (s : Nat) : 64*(6+3*(s+10)) ≤ 2^delay s := by
-  let b := 64*(6+3*(s+10))
+theorem delay_ok (s : Nat) : (8*(2*6+3*(s+4))+1) ≤ 2^delay s := by
+  let b := (8*(2*6+3*(s+4))+1)
   have h := Nat.lt_log2_self (n:=b-1)
   have k := Nat.pow_le_pow_right (show 0 < 2 by decide)
     (show (b-1).log2+1 ≤ delay s by unfold delay b; omega)

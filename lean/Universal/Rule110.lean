@@ -1,5 +1,5 @@
 /-
-Rule 110, and what it means for one of our rules to run it (Section 9 of the paper).
+Rule 110, and what it means for one of our rules to run it (Theorem D in Paper III).
 -/
 import Universal.Rules
 namespace CA

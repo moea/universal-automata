@@ -18,10 +18,11 @@ HERE = Path(__file__).resolve().parent
 PROJECT = HERE.parent
 REV = "2be37e794e10230edf76c3546af7b595976b7c4c"
 DIGEST = "9ccb93e7bd452aa1ceb53b490acb8c29633698625da544534e498d00c7a8a34a"
-LOCAL = """Strip54 TagDetector QueueDetector Halting Probe Orbit Program Result
+LOCAL = """Strip54 TagDetector QueueDetector Halting Probe Orbit Program Offsets Result
 Transit RouteAudit Amplitudes ReadPhase Physical Complete Periodic Cone Window PairTile Pairs
 CatalogueSize Observation Reduction CookTransfer
-QueueTransfer Staggered StaggeredPairs StaggeredCodes Direct54 Climb54 TowerTransfer
+QueueTransfer Band BandTables BandOrbit BandTransfer
+Staggered StaggeredPairs StaggeredCodes Direct54 Climb54 TowerTransfer
 Direct110 Shield ShieldTransfer""".split()
 FILES = re.compile(
     r"(?:(?:Rule54Lean/)?\w+\.lean|BulkData/\w+\.txt|lake-manifest\.json|"
@@ -112,7 +113,7 @@ def build_main(folder, env):
     for name in ("Street.lean", "Blocks.lean"):
         path = modules / name
         path.write_text("import Universal.Legacy\n" + path.read_text())
-    subprocess.run(["lake", "build", "TheoremA", "Universal.Climb", "Universal.Freezing"],
+    subprocess.run(["lake", "build", "TheoremA", "Universal.Stripe81", "Universal.Freezing"],
                    cwd=folder, env=env, check=True)
     return folder / ".lake/build/lib/lean"
 
@@ -138,7 +139,7 @@ def main():
     if args.jobs < 1:
         parser.error("--jobs must be positive")
     # The direct simulation checks also compare the distributed CSV and Lean data.
-    for script in ("check_codes.py", "staggered.py", "aliases.py"):
+    for script in ("check_codes.py", "staggered.py", "aliases.py", "finite_changes.py"):
         subprocess.run(["python3", "-B", str(HERE / script)], check=True)
     # Verify the strip embedding in the paper's own environment as well.
     paper = dict(os.environ, ELAN_TOOLCHAIN=(PROJECT / "lean-toolchain").read_text().strip())
@@ -194,7 +195,7 @@ def finish(out, certificate, upstream, main_lib, env, jobs, native=False):
             (out / f"{module}.lean").write_text(replay.defer_reports(source))
         check(module, folder, out, env)
     check_circuits(out, env, jobs)
-    for module in ("LowerBound", "Counts", "UniversalCount"):
+    for module in ("LowerBound", "Counts", "BandCount", "UniversalCount"):
         check(module, HERE, out, env)
     if not native:
         report = check("Audit", HERE / "kernel", out, env)
@@ -203,9 +204,11 @@ def finish(out, certificate, upstream, main_lib, env, jobs, native=False):
         print("Joint axiom audit passed. Only standard axioms occur in the reported theorems.")
     print("Verified fixed-grid halting for Rule 54.")
     print("Verified 296 direct Rule 54 classes (572 numbered rules), including 167 staggered.")
-    print("Verified 25 further Rule 54 classes via circuits.")
-    print("Verified 334 classes (648 numbered rules) without Cook.")
-    print("Verified 335 classes (650 numbered rules) assuming CA.Weak.Cook.")
+    print("Verified 26 further Rule 54 classes via circuits, including 81/1887.")
+    print("Verified 322 classes (624 numbered rules) from direct codes and circuits alone.")
+    print("Verified 32 band constructions and the finite-change count of 82 classes (152 rules).")
+    print("Verified 335 classes (650 numbered rules) without Cook.")
+    print("Verified 336 classes (652 numbered rules) assuming CA.Weak.Cook.")
 
 
 if __name__ == "__main__":

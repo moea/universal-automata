@@ -10,7 +10,7 @@ and Python 3.10 or later.
 The [layout](rule252/layout.py) specifies the two-input timing stations,
 the paths connecting them and the three folded returns in each clock.
 The gate uses the arrival times of two pulses to compute a veto and to
-copy the result. Section 7.3 of the paper gives its timing table.
+copy the result. [Paper II](../../papers/intrinsic/intrinsic.pdf) gives its timing table.
 The [generator](rule252/generate.py) replays the eleven station cases,
 reconstructs the final witnesses
 and checks the two Lean data files and the [tile patterns](../tiles/252.json).
@@ -92,6 +92,8 @@ c++ -std=c++17 -O3 ../replay461.cpp -o "$out/replay"
 ```
 
 ## Periodic Rule 54 columns
+
+See also the [census search notes](census.md) for the scope of the searches and the checks of the accepted witnesses.
 
 ```sh
 out=$(mktemp -d)

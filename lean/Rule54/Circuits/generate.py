@@ -4,8 +4,9 @@ In towers.json each layout is named by its first host. A number before '.' or
 '#' repeats that cell, and trailing dead cells are omitted. The rows of the
 block come first, then the rows of its end cap (foot). Each signal entry gives
 [row, column, bit] in that combined picture for the cap encoding input one.
-All rules use drift -1. The compiler and simulator only suggest certificates,
-which are checked by Lean's kernel for all eight local inputs.
+The generated towers use drift -1. Rule 81 has a separate proof with zero drift.
+The compiler and simulator only suggest certificates, which are checked by
+Lean's kernel for all eight local inputs.
 """
 import argparse
 from collections import defaultdict
@@ -31,7 +32,8 @@ def circuits():
     data = json.loads((HERE / "towers.json").read_text())
     catalogue = (HERE.parents[1] / "Universal" / "Catalogue.lean").read_text()
     rules = re.search(r"def rulesD : List Nat := (\[[^\]]*\])", catalogue)
-    if not rules or json.loads(rules[1]) != [c["rule"] for c in data["circuits"]]:
+    generated = [c["rule"] for c in data["circuits"]]
+    if not rules or json.loads(rules[1]) != [81, *generated]:
         raise ValueError("Circuit hosts differ from rulesD")
     for c in data["circuits"]:
         w, h = c["width"], c["height"]

@@ -81,7 +81,7 @@ theorem boundary (z : Port.Setup) (j : Nat) (q : Nat)
   · exact fun h => ⟨j,h⟩
 
 theorem valid_window (z : Port.Setup) (m : Nat) (x : Frame)
-    (big : 64*(6+3*(x.row.length+10)) ≤ 2^m) (pos : 0<x.row.length)
+    (big : (8*(2*6+3*(x.row.length+4))+1) ≤ 2^m) (pos : 0<x.row.length)
     (n : Nat) :
     window z (2*start m n) (expected m x n) =
       cycle m x.row.length n (expected m x n) := by
@@ -120,7 +120,7 @@ def repeatFrom (z : Port.Setup) (initial : Nat × Plant) : Nat → Option (Nat �
 def launch (m : Nat) (x : Frame) := (2*start m 0,boot m x)
 
 theorem trace (z : Port.Setup) (m : Nat) (x : Frame)
-    (big : 64*(6+3*(x.row.length+10)) ≤ 2^m) (pos : 0<x.row.length)
+    (big : (8*(2*6+3*(x.row.length+4))+1) ≤ 2^m) (pos : 0<x.row.length)
     (n : Nat) :
     repeatFrom z (launch m x) n =
       (execute m x n).map (fun y => (2*start m n,y)) := by
@@ -145,7 +145,7 @@ theorem pulse (z : Port.Setup) (m n : Nat) (q : Nat)
 provided only at launch. The plant is a network of open planes.
 It is not the time iterate of a single initialized configuration. -/
 theorem reduction (z : Port.Setup) {N : Nat} (M : Machine (Fin N)) (x : Fin N × Tape)
-    (m : Nat) (big : 64*(6+3*((input M x).row.length+10)) ≤ 2^m) :
+    (m : Nat) (big : (8*(2*6+3*((input M x).row.length+4))+1) ≤ 2^m) :
     (∃ t, StopsIn (U15Universal.sourceStep M) t x) ↔
       ∃ n, repeatFrom z (launch m (input M x)) n = none := by
   have pos : 0 < (input M x).row.length := by simp [input,encode,length,width]

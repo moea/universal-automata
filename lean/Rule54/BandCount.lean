@@ -1,0 +1,25 @@
+import Counts
+import BandTables
+
+/-! Counts for the finite-change construction. BandTransfer proves the
+test and finite disagreement for the additions. The transport argument
+for the original list of 50 classes is given in the paper. -/
+namespace Detector.Counts
+open CA CA.Weak
+
+def additions := Band.casesList.flatMap Band.Code.hosts
+def bandStarts := fixedStarts ++ additions
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem band_count :
+    additions.length = 32 ∧ (withExchanges additions).length = 54 ∧
+    (∀ n ∈ additions, n ∈ extra) ∧
+    bandStarts.length = 82 ∧ (withExchanges bandStarts).length = 152 ∧
+    (bandStarts.map Strip54.representative).Nodup ∧ (withExchanges bandStarts).Nodup ∧
+    (∀ n ∈ bandStarts, n ∈ allRules) ∧ (bandStarts.filter bounded).length = 42 ∧
+    (bandStarts.filter fun n => !bounded n && (n == 453 || n == 461)) = [453, 461] ∧
+    (bandStarts.filter fun n => !bounded n && n != 453 && n != 461).length = 38 := by
+  decide +kernel
+
+end Detector.Counts

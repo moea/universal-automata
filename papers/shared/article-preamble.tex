@@ -1,0 +1,54 @@
+\documentclass[11pt,a4paper]{amsart}
+\usepackage{needspace}
+\usepackage{tikz}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[textwidth=6.2in,textheight=9.5in,centering]{geometry}
+\usepackage{amssymb,graphicx,booktabs,array,enumitem,xcolor,microtype,xurl}
+\usepackage[font=small,labelfont=bf,margin=1em]{caption}
+\usepackage[colorlinks,allcolors=blue!45!black]{hyperref}
+
+
+% Lemmas, definitions and propositions are numbered separately; theorems carry letters.
+\theoremstyle{plain}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem*{corollary}{Corollary}
+\newtheorem{theoremx}{Theorem}
+\newenvironment{lettered}[1]{\renewcommand{\thetheoremx}{#1}\renewcommand{\theHtheoremx}{#1}\begin{theoremx}}{\end{theoremx}}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+
+\newcommand{\code}[1]{\texttt{#1}}
+% Link to the proofs and data used for this version of the paper.
+\newcommand{\repourl}{https://github.com/moea/universal-automata}
+% For a release set this to the commit containing the accompanying proofs.
+\providecommand{\reporev}{main}
+\newcommand{\repofile}[2]{\href{\repourl/blob/\reporev/#1}{#2}}
+\newcommand{\repopath}[1]{\repofile{#1}{\nolinkurl{#1}}}
+\newcommand{\runin}[1]{\par\addvspace{.45\baselineskip}\noindent\textbf{#1}\hspace{.45em}}
+
+% subsection headings on a line of their own
+\makeatletter
+\renewcommand{\subsection}{\@startsection{subsection}{2}{\z@}{.8\linespacing\@plus.5\linespacing}{.4\linespacing}{\normalfont\bfseries}}
+\makeatother
+\setlist{leftmargin=2.2em,itemsep=3pt,topsep=4pt}
+\setcounter{tocdepth}{1}
+\emergencystretch=1.5em
+\renewcommand{\topfraction}{.9}
+\renewcommand{\bottomfraction}{.7}
+\renewcommand{\textfraction}{.08}
+\renewcommand{\floatpagefraction}{.75}
+
+\raggedbottom
+
+% During each run, LaTeX reads the preceding run's citation list from the
+% article's own .aux file. Keep the bibliography local to that article.
+\makeatletter
+\let\originalcitation\citation
+\renewcommand{\citation}[1]{%
+  \originalcitation{#1}%
+  \@for\workkey:=#1\do{\global\expandafter\let\csname used@\workkey\endcsname\empty}%
+  \global\let\havecitations\empty}
+\makeatother

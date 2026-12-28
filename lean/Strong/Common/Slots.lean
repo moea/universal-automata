@@ -47,7 +47,7 @@ theorem double (m n : Nat) : start m (n+1) = 2 * start m n := by
   unfold start
   rw [←Nat.add_assoc,Nat.pow_succ,Nat.mul_comm]
 
-theorem room {m L s : Nat} (big : 64*(L+3*(s+10)) ≤ 2^m) (n : Nat) :
+theorem room {m L s : Nat} (big : 8*(2*L+3*(s+4))+1 ≤ 2^m) (n : Nat) :
     8*((n+2)*L+3*(s+2*n+4)) < start m n := by
   induction n with
   | zero => unfold start; simp [Nat.mul_comm 2 L]; omega
@@ -58,7 +58,7 @@ theorem room {m L s : Nat} (big : 64*(L+3*(s+10)) ≤ 2^m) (n : Nat) :
     rw [Nat.one_mul] at h
     omega
 
-theorem fits {m L s : Nat} (big : 64*(L+3*(s+10)) ≤ 2^m)
+theorem fits {m L s : Nat} (big : 8*(2*L+3*(s+4))+1 ≤ 2^m)
     (n i : Nat) (ok : i < s+2*n) :
     start m n ≤ slot m L n i ∧ 8*slot m L n i < 9*start m n := by
   have h := room big n
@@ -78,7 +78,7 @@ theorem phase {m L : Nat} (p : L%3=0) (n i : Nat) :
   unfold slot
   omega
 
-theorem earlier {m L s : Nat} (big : 64*(L+3*(s+10)) ≤ 2^m)
+theorem earlier {m L s : Nat} (big : 8*(2*L+3*(s+4))+1 ≤ 2^m)
     {k n i : Nat} (ok : i < s+2*k) (prev : k<n) :
     slot m L k i < start m n := by
   have h := Nat.pow_le_pow_right (show 0 < 2 by decide)
@@ -90,7 +90,7 @@ theorem earlier {m L s : Nat} (big : 64*(L+3*(s+10)) ≤ 2^m)
 
 /-- Even arbitrary old rows, including a non-contiguous subset of their
 bits, cannot contaminate this read. j is the absolute slot in the frame. -/
-theorem recover {m L s : Nat} (big : 64*(L+3*(s+10)) ≤ 2^m)
+theorem recover {m L s : Nat} (big : 8*(2*L+3*(s+4))+1 ≤ 2^m)
     (p : L%3=0) {k n i j : Nat} (ok : i < s+2*k)
     (old : k≤n) (bank : start m k % 3 = start m n % 3)
     (lo : start m n ≤ j) (hi : 4*j ≤ 5*start m n) (res : j%3=start m n%3) :

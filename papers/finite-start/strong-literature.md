@@ -1,6 +1,6 @@
 # Finite starts in two-state cellular automata
 
-Literature notes for [Theorem H](paper.pdf), 28 December 2026
+Literature notes for [Theorem H](finite-start.pdf), 28 December 2026
 
 ## What the search found
 
@@ -30,7 +30,7 @@ The additive dynamics of Rule 90 are classical. [Martin, Odlyzko and Wolfram](ht
 
 The fixed interpreter is the machine of [Neary and Woods, Table 16](https://dna.hamilton.ie/assets/dw/NearyWoods-FI09.pdf#page=17). The [pinned Lean compiler proof](https://github.com/SpectralOP/rule54/blob/2be37e794e10230edf76c3546af7b595976b7c4c/lean/Rule54Lean/U15Universal.lean) provides the source reduction. The strong proof uses that machine result independently of the elementary Rule 54 simulation.
 
-For a formalisation comparison, [Myreen and Carneiro](https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.ITP.2025.25) verify Life in Life by circuits in HOL4. That is a self-simulation in the eight-neighbour model. Theorem H proves a different statement, from the finite machine and tape to the behaviour of one physical cell. The [Lean proof map](../lean/Strong/README.md) gives the exact dependencies.
+For a formalisation comparison, [Myreen and Carneiro](https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.ITP.2025.25) verify Life in Life by circuits in HOL4. That is a self-simulation in the eight-neighbour model. Theorem H proves a different statement, from the finite machine and tape to the behaviour of one physical cell. The [Lean proof map](../../lean/Strong/README.md) gives the exact dependencies.
 
 ## Search scope and limits
 
