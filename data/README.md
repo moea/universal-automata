@@ -1,5 +1,7 @@
 # The patterns
 
+The [unrestricted circuit observers](search/unrestricted-circuits.md) use the same 26 initial layouts as the fixed-grid census. [The replay script](check_circuit_occurrence.py) checks alignments and generates the wire proofs.
+
 The [intrinsic paper](../papers/intrinsic/intrinsic.pdf) uses the tiles below. The [fixed-grid paper](../papers/census/census.pdf) uses column codes, circuits and the stripe for 81. The [search notes](search/census.md) give the models and bounds. The Lean proofs contain their own copies of the patterns they use. In all grids `#` is a live cell and `.` a dead one. The first row is the top one.
 
 | file | used in the paper for |
@@ -37,7 +39,7 @@ def live(x, y):
 assert [live(x, y) for x, y in tile["mark"]] == [True, False, True]
 ```
 
-Use `tile["v"]` in the same way for a vertical one. To reproduce the data, run the [generator](search/rule252/generate.py) with Python 3.10 or newer from the repository root. It tests the eleven station cases in Paper II, constructs the clocks, bends and stations, runs the four incoming pairs for each kind in the even-even orientation and derives the other orientations by rotation. It compares all three files byte for byte, including [the seam histories](../lean/Theorem252/Data.lean) and [the 32 intermediate pictures at tick 176](../lean/Theorem252/Cuts.lean).
+Use `tile["v"]` in the same way for a vertical one. To reproduce the data, run the [generator](search/rule252/generate.py) with Python 3.10 or newer from the repository root. It tests both outputs on all eleven pairs of arrival times in Paper II, checks the stations with absorbers, constructs the clocks, bends and stations, runs the four incoming pairs for each kind in the even-even orientation and derives the other orientations by rotation. It compares all three files byte for byte, including [the seam histories](../lean/Theorem252/Data.lean) and [the 32 intermediate pictures at tick 176](../lean/Theorem252/Cuts.lean).
 
 ```sh
 python3 -B data/search/rule252/generate.py --check
@@ -82,14 +84,16 @@ Lean numbers the least significant bit zero. In a block of width `W` the cell at
 
 Run [`python3 data/replay_tiles.py`](replay_tiles.py) from the repository root with Python 3.10 or newer. It reads the [crossing witnesses](../lean/Universal/CrossingData.lean), [physical tile literals](../lean/Universal/Tiles/) and [Rule 252 data](../lean/Theorem252/Data.lean) and independently evolves the even-even crossing with old outputs and inputs both 11. The numbers of horizontal and vertical bits differing from rest at steps 0, 1, 20 and 21 are (1, 2), (10, 12), (10, 12) and (1, 2). It checks every exit and the final picture. It also replays 128 runs per rule, checks seam histories and reset, counts unused rule entries for both sets of starts, and prints the changes along the 3824 vertical seam. The seam coordinates are (row including frame, column within seam).
 
-Run [the scalar street checker](replay_rotations.py) with `python3 -B data/replay_rotations.py`. It checks all 832 runs for the 52 supplied triples, then repeats with four rotations of each of the 13 even-even triples. These are separate checks. Lean uses the supplied triples. To regenerate the two selective veto witnesses with the bundled CaDiCaL, run these commands from the repository root.
+Run [the scalar street checker](replay_rotations.py) with `python3 -B data/replay_rotations.py`. It checks all 832 runs for the 52 supplied triples, then repeats with four rotations of each of the 13 even-even triples. Lean uses the supplied triples. For the shorter argument in Lemma 2, run `python3 -B data/replay_rotations.py --generators-only`. This replays the 208 even-even cases, uses rotation for the other orientations and checks the north exit of the rotated storage fork. The other 39 supplied triples can be omitted in this mode.
+
+To regenerate the two selective veto witnesses with the bundled CaDiCaL, run these commands from the repository root.
 
 ```sh
 (cd lean && python3 -B ../data/synthesize.py vetoA)
 (cd lean && python3 -B ../data/synthesize.py vetoB)
 ```
 
-[The binary reconstruction test](binary_radius.py) checks the restricted lower bound in Paper II, Appendix A. [The finite examples](last_examples.py) check one full period of a 20-cell Rule 110 ring and a 4 × 4 Life torus. Run each with Python 3.10 or newer, without `-O`. These checks concern the listed examples only.
+[The binary reconstruction test](binary_radius.py) checks the restricted lower bound in Paper II, Appendix A. [The finite examples](last_examples.py) check one simulated generation each on a 20-cell Rule 110 ring and a 4 × 4 Life torus. Run each with Python 3.10 or newer, without `-O`. These checks concern the listed examples only.
 
 These programs reproduce the certificates from the supplied witnesses. The search history and seeds that produced the witnesses are not required for replay.
 

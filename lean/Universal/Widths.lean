@@ -56,6 +56,40 @@ theorem all_widths (w : Int) (hw : 3 ≤ w) (r : Rule) : Two w r ↔ CarriesTwoP
       rcases cols x i with hx | rfl | rfl | rfl | rfl | rfl | rfl | hx <;>
         simp (discharger := omega) only [decide_eq_true, decide_eq_false] <;> simp [Rule.next, cls, *]
 
+/-- It suffices to test the plain signal at width four and the two-phase
+signal at width three. Widening the plain wire from three to four drops
+the condition on survival with two opposite live neighbours (S2o). -/
+theorem carries_iff (r : Rule) :
+    (∃ w, 2 ≤ w ∧ (CarriesWide w r ∨ Two w r)) ↔
+      CarriesWide 4 r ∨ CarriesTwoPhase r := by
+  constructor
+  · rintro ⟨w, hw, signal⟩
+    by_cases two : w = 2
+    · subst w
+      exact (signal.elim (thin r).1 (thin r).2).elim
+    rw [all_widths w (by omega)] at signal
+    refine signal.imp_left fun plain => (carriesWide_iff 4 (by decide) r).2 ?_
+    by_cases three : w = 3
+    · subst w
+      obtain ⟨b0, b1, b3, b4, s1, s2a, _, s3, s4⟩ := (carriesBanks_iff r).1 plain
+      exact ⟨b0, b1, b3, b4, s1, s2a, s3, s4⟩
+    · exact (carriesWide_iff w (by omega) r).1 plain
+  · rintro (plain | phase)
+    · exact ⟨4, by decide, Or.inl plain⟩
+    · exact ⟨3, by decide, Or.inr phase⟩
+
+/-- **Lemma 1.** Exactly these 24 rules carry one of the two signals
+on some wire at least two cells wide. -/
+theorem signal_rules (n : Nat) (hn : n < 4096) :
+    (∃ w, 2 ≤ w ∧ (CarriesWide w (Rule.ofNat n) ∨ Two w (Rule.ofNat n))) ↔
+      n ∈ [3248, 3252, 3256, 3260, 3312, 3316, 3320, 3324,
+           3760, 3764, 3768, 3772, 3824, 3828, 3832, 3836,
+           3728, 3732, 3736, 3740, 3792, 3796, 3800, 3804] := by
+  rw [carries_iff, wide_signal_rules 4 (by decide) n hn, two_phase_rules n hn,
+    ← List.mem_append]
+  rfl
+
 #print axioms thin
 #print axioms all_widths
+#print axioms signal_rules
 end CA.Widths

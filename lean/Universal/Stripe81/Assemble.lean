@@ -5,13 +5,13 @@ downwards. Row `-k` contains generation `k`, with cell `-i` in column `i`.
 Its local clock starts at `-516*k` so all inactive strips start in phase. -/
 namespace CA.Stripe
 
-private def tile (f : Elementary) (a : Int → Bool) (i j : Int) : Kind :=
+def tile (f : Elementary) (a : Int → Bool) (i j : Int) : Kind :=
   if j ≤ 0 then
     let b := iter (rowStep f) (-j).toNat a
     .block (b (-i-1)) (b (-i)) (b (-i+1))
   else if j = 1 then .cap (a (-i)) else .blank
 
-private def phase (j : Int) (t : Nat) : Int :=
+def phase (j : Int) (t : Nat) : Int :=
   if j ≤ 0 then (t : Int) + 516*j else t
 
 private theorem allowed (f : Elementary) (a : Int → Bool) (i j : Int) (t : Nat) :
@@ -23,7 +23,7 @@ private theorem allowed (f : Elementary) (a : Int → Bool) (i j : Int) (t : Nat
 
 variable {f : Elementary}
 
-private def ev (v : Valid f) (a : Int → Bool) (i j : Int) (t : Nat) :=
+def ev (v : Valid f) (a : Int → Bool) (i j : Int) (t : Nat) :=
   v.view (tile f a i j) (phase j t)
 
 /- The two adjacent views agree on both cells straddling a seam. Horizontal
@@ -59,7 +59,7 @@ private theorem along (v : Valid f) (a : Int → Bool) (i j : Int) (t : Nat)
   · simp only [tile, phase, ite_eq_right (show ¬ j ≤ 0 by omega), ite_eq_right (show ¬ j+1 ≤ 0 by omega),
       ite_eq_right (show j ≠ 1 by omega), ite_eq_right (show j+1 ≠ 1 by omega)]
 
-private theorem tiling (v : Valid f) (a : Int → Bool) (G : Nat) :
+theorem tiling (v : Valid f) (a : Int → Bool) (G : Nat) :
     Tiling (Rule.ofNat 81) 64 128 G (ev v a) := by
   refine ⟨by decide, by decide, ?_, ?_, ?_, ?_, ?_⟩
   · intro i j t x y _ x0 x1 y0 y1
@@ -80,11 +80,11 @@ private theorem tiling (v : Valid f) (a : Int → Bool) (G : Nat) :
     rw [show j-1+1 = j by omega] at e
     exact e.symm
 
-private def picture (v : Valid f) (u : Bool) (x y : Int) : Bool :=
+def picture (v : Valid f) (u : Bool) (x y : Int) : Bool :=
   if y / 128 ≤ 0 then v.rest x (y % 128)
   else if y / 128 = 1 then v.seed u x (y % 128) else false
 
-private theorem begins (v : Valid f) (a : Int → Bool) :
+theorem begins (v : Valid f) (a : Int → Bool) :
     (fun x y => picture v (a (-(x / 64))) (x % 64) y) = whole 64 128 (ev v a) 0 := by
   funext x y
   simp only [whole, picture, ev, tile, phase]

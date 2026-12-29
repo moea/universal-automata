@@ -32,18 +32,20 @@ ORIENTATIONS = [(0, 0), (0, 1), (1, 1), (1, 0)]
 SITES = tuple(product(range(13), repeat=2))
 
 
-def read(path):
+def read(path, generators_only=False):
     text = path.read_text()
     rows = re.findall(r"\|\s*\.(\w+),\s*(false|true),\s*(false|true)\s*=>\s*(\([^()]+\))", text)
     masks = {}
     for op, i, j, triple in rows:
+        if generators_only and (i, j) != ("false", "false"):
+            continue
         key = (op, int(i == "true"), int(j == "true"))
         assert key not in masks, key
         masks[key] = literal_eval(triple)
         assert len(masks[key]) == 3 and all(0 <= n < (1 << 169) for n in masks[key])
     names = {op for op, _, _ in masks}
     assert names == set(OPERATIONS), names
-    assert len(masks) == 4 * len(names)
+    assert len(masks) == (1 if generators_only else 4) * len(names)
     return masks, list(OPERATIONS)
 
 
@@ -99,10 +101,10 @@ def check(masks, op, i, j):
         exits(h, v, *bits)
 
 
-def run(path):
+def run(path, generators_only=False):
     if not __debug__:
         raise SystemExit("Run without -O so assertions are checked.")
-    supplied, names = read(path)
+    supplied, names = read(path, generators_only)
     rotated = {}
     for op in names:
         triple = supplied[op, 0, 0]
@@ -110,16 +112,29 @@ def run(path):
             rotated[op, i, j] = triple
             triple = rotate(*triple)
         assert triple == supplied[op, 0, 0]
-    for title, cases in [("supplied", supplied), ("rotated", rotated)]:
-        for i, j in ORIENTATIONS:
+    if generators_only:
+        # Rotation preserves distinctness, silence and reset. Check the extra
+        # condition on the north exit of the rotated storage fork separately.
+        assert rotated["forkA", 1, 0][0] >> 6 & 1
+        families = [("even-even", supplied)]
+        orientations = [(0, 0)]
+    else:
+        families = [("supplied", supplied), ("rotated", rotated)]
+        orientations = ORIENTATIONS
+    for title, cases in families:
+        for i, j in orientations:
             assert len({cases[op, i, j][0] for op in names}) == len(names)
             for op in names:
                 check(cases[op, i, j], op, i, j)
         print(f"{title}: {len(names)} operations, {len(cases)*16} runs passed, all kind masks distinct within each orientation")
-    print("Triples changed by rotation:", sum(supplied[key] != rotated[key] for key in supplied), "of", len(supplied))
+    if not generators_only:
+        print("Triples changed by rotation:", sum(supplied[key] != rotated[key] for key in supplied), "of", len(supplied))
 
 
 if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path, nargs="?", default=Path("lean/Universal/CrossingData.lean"))
-    run(parser.parse_args().source)
+    parser.add_argument("--generators-only", action="store_true",
+                        help="check only the 13 even-even triples (208 runs) using the symmetry in Lemma 2")
+    args = parser.parse_args()
+    run(args.source, args.generators_only)

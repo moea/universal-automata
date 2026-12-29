@@ -1,0 +1,219 @@
+\section{Unrestricted occurrence in the plane}\label{sec:anywhere}
+
+In rule~990 we can copy the nineteen bits of Theorem~\ref{thm:word}
+straight into one row of the plane. Every row gives the same answer.
+What if the code alternates, or an intermediate step resembles an encoded
+row? A circuit presents a further difficulty. Its gates and even its end
+caps could happen to display the required bits.
+
+\begin{lettered}{K}[unrestricted occurrence in the plane]\label{thm:anywhere}
+Each of the 650 rules in the 335 classes of
+Proposition~\ref{prop:unconditional} admits a fixed nonempty finite
+pattern and a total computable encoder as in Definition~\ref{def:2}.
+The machine halts if and only if the pattern occurs at some integer
+translate at some time $t\ge0$. In the 322 direct and circuit classes
+the pattern specifies at most 456 cells. Assuming Cook's compiler, the
+unrestricted count rises to 336 classes and 652 rules.
+\end{lettered}
+
+We give the proof by construction. For all 322 classes use the original
+Rule~54 starts of Section~\ref{sec:word}. The encodings of
+Theorems~\ref{thm:F} and~\ref{thm:tower54} still give periodically tiled
+rectangles. Write $h_i$ for the prescribed bit at each of the nineteen
+offsets $i\in S$. The bound counts specified cells, regardless of their
+separation.
+
+\subsection{Direct codes}
+
+Use the vertically periodic versions throughout, including the two dead
+rows between copies of a strip in Table~\ref{tab:codes54}. Write $H$ for
+the vertical period and $q$ for the horizontal period in source sites.
+Each block occupies $g$ columns and a generation takes $g$ steps.
+Thus $q$ divides four and $gH\le24$.
+
+At each selected $i$ prescribe the entire $g\times H$ block starting at
+$(gi,0)$ in the even phase. To determine its colours use the three bits
+centred at $i$ in the full word of Theorem~\ref{thm:word}. This matters
+when a column depends on a neighbour outside the nineteen sites. The
+forward construction in Section~\ref{sec:word} gives the word with an
+extra bit at each end, at a time and origin both divisible by four.
+Hence the blocks occur together with the required assignment of columns.
+
+\runin{Which alignments can imitate the front?}Write the time of any
+putative match as $gt+u$ and the translate as $(gX+d,Y)$, where
+$0\le u,d<g$. The finite choices to test are
+\[
+  (t\bmod 2,\ u,\ d,\ X\bmod q,\ Y\bmod H).
+\]
+For such a choice let $A_i(L,M)$ mean that the intended block at $i$
+made from triple $L$ agrees with the candidate block made from triple
+$M$ centred at $X+i$ in source generation $t$. To form the candidate,
+use the assignment at $X+i$ and phase $t\bmod2$, take $u$ steps,
+then read columns $d$ through $d+g-1$ relative to that block and rows
+$Y$ through $Y+H-1$. Even for $u=d=1$ the triple suffices. The last
+column is then the first of the next pair, whose one-step neighbourhood
+ends at the second column of that pair.
+
+The front at offsets 3 through 6 is \code{0011}. Retain a choice only
+if some four bits $a,b,c,e$ give
+\[
+ A_4(\mathtt{001},abc)\quad\text{and}\quad A_5(\mathtt{011},bce).
+\]
+Every match passes, since the two actual triples overlap. For each
+retained choice compare the $gH$ cells for $0\le i<q$ and all pairs of
+triples with unequal middle bits. None agree throughout. Thus
+\[
+ A_i(\ell m r,\ell' m' r')\quad\Longrightarrow\quad m=m'.
+\]
+Periodicity extends this to every $i$. The alignment itself can remain
+ambiguous. In rule~157 shifting an odd picture by two rows gives exactly
+the even assignment. Either reading yields the same source bits.
+
+Thus generation $t$ contains all nineteen bits at origin $X$.
+Theorem~\ref{thm:word} gives halting. This proves the bound
+$19\cdot24=456$ for all 296 classes. The same proof allows a full
+rectangle by prescribing every intervening block of the word.
+
+\subsection{Circuits}
+
+Use Table~\ref{tab:tower54}, with the three-addition stripe for rule~81.
+For each $i$ prescribe $v\oplus h_i$ at $(p-Wi,H-1)$. Add the guards
+of Table~\ref{tab:guards} one block higher. A source occurrence at
+position $Z$ in generation $k$ gives the translate
+\[
+   \bigl(W(sk-Z),-Hk\bigr)\qquad\text{at time }Gk+d .
+\]
+Equation~\eqref{eq:read} supplies the data. The block above has signed
+local time $d-G<0$, so the guards see the idle picture, in its even
+phase for rule~81.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Guards for the nineteen data cells. Each listed pair $(x,y)$
+prescribes a live cell at offset $(x,y-H)$. Rule~81 also requires
+dead cells at $(57,71-H)$ and $(43,36-H)$.}\label{tab:guards}
+\begin{tabular}{@{}rcc@{\qquad}rcc@{}}
+\toprule
+Rule & First & Second & Rule & First & Second\\\midrule
+81 & $(54,42)$ & $(28,2)$ & 3240 & $(238,810)$ & $(211,45)$\\
+452 & $(200,48)$ & $(234,54)$ & 3248 & $(17,47)$ & $(190,51)$\\
+1476 & $(140,10)$ & $(324,47)$ & 3264 & $(162,48)$ & $(197,46)$\\
+1736 & $(322,50)$ & $(252,4)$ & 3272 & $(242,850)$ & $(169,44)$\\
+1808 & $(198,280)$ & $(108,26)$ & 3280 & $(17,47)$ & $(190,51)$\\
+1816 & $(197,283)$ & $(108,10)$ & 3296 & $(17,47)$ & $(190,51)$\\
+1872 & $(192,283)$ & $(109,9)$ & 3304 & $(242,850)$ & $(169,44)$\\
+1880 & $(152,29)$ & $(107,8)$ & 3712 & $(126,30)$ & $(103,9)$\\
+1988 & $(170,25)$ & $(13,8)$ & 3720 & $(162,27)$ & $(228,4)$\\
+3200 & $(160,47)$ & $(12,51)$ & 3744 & $(126,30)$ & $(103,9)$\\
+3208 & $(238,810)$ & $(211,45)$ & 3776 & $(126,30)$ & $(103,9)$\\
+3216 & $(17,47)$ & $(190,51)$ & 3784 & $(282,530)$ & $(245,4)$\\
+3232 & $(17,47)$ & $(190,51)$ & 3808 & $(126,30)$ & $(103,9)$\\\bottomrule
+\end{tabular}
+\end{table}
+
+\runin{Testing every displacement.}Work modulo $(W,H)$. Pool all
+times for a still-wire circuit. For rule~81 keep even and odd times
+separate. Since $G=516$ is even, all local clocks agree in parity,
+including those of waiting blocks.
+
+For each colour $b$ let $B_b$ be the set of residue pairs where $b$
+appears at least once in the eight block histories in the chosen group
+of times. Form $C_b$ likewise from the two cap histories. Let $U_b$
+be the whole residue rectangle if the uniform exterior has colour $b$,
+and empty otherwise. The exterior is dead on wires and alternates from
+dead in rule~81. Put
+\[
+ D=(B_0\cap B_1)\cup(C_0\cap C_1),\qquad
+ E_b=B_b\cup C_b\cup U_b .
+\]
+The data sites lie in one physical row at one common residue. They
+require both colours, so both must be possible within a single type of
+layer. Consequently the residue $a$ of the translate must satisfy
+\[
+ a+(p,H-1)\in D,\qquad
+ a+(x,y)\in E_b\quad\text{for each guard of colour $b$ at }(x,y-H).
+\]
+This test even allows different histories and times for every guard.
+Of the $5\,234\,264$ cases across all hosts and time groups, only
+$a=(0,0)$ survives for each host, and none survives at odd times in
+rule~81.
+
+\runin{Reading a used circuit.}At alignment both caps are dead at
+$(p,H-1)$ at every remaining clock. Thus the data must lie in circuit layer
+$k\ge0$, with common signed clock $u=t-Gk$. The same histories give
+the following complete test for the bottom cell at column $p$, with
+$c$ the bit entering the block from below.
+\begin{center}\small
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Host & Clocks giving $v\oplus c$ & Value at other clocks\\\midrule
+452, 1476 & $u=d,d+1$ & $v$\\
+Other 23 still-wire circuits & $u\ge d$ & $v$\\
+81, even clocks only & $u\ge4$ & $0$\\\bottomrule
+\end{tabular}
+\end{center}
+Both checks are finite. Include the idle pictures, scan through $L+1$
+on wires and through 533 in rule~81, then use the returns at $L+2$
+to $L$ and at 534 to 528 respectively. The latter return preserves
+parity.
+
+The data exclude a constant reading. A layer may have finished its
+computation long ago and still show the correct bits. For a translate
+$(X,Y)$ the sampled block columns are $X/W-i$, giving source generation
+$k$ at origin $sk-X/W$. This proves the converse by
+Theorem~\ref{thm:word}, with 21 specified cells on wires and 23 on
+the stripe.
+
+\subsection{The remaining classes}
+
+\runin{An alternating alarm.}For the thirteen intrinsic classes use
+the construction of~\cite[Proposition~2]{companionIntrinsic}. A fixed
+15-state interpreter runs along one row. A tape bit and either a control
+state or no head give 32 ordinary symbols. An undefined instruction
+starts an alarm of colour zero. At each step the alarm spreads by one
+layer on the cross and flips colour throughout its diamond. The encoded
+start differs only finitely from the encoding $B$ of the blank plane.
+
+For a simulation of block side $w$ and time $g$, let $A$ encode the
+uniform alarm-zero plane. Use a square of $A$ of side $2g+4w$ since the
+hosts have radius one. A halt gives arbitrarily large such regions.
+Otherwise advance any proposed match by $d<g$ steps to the next
+simulation time. Removing a margin of $d$ leaves side at least $4w$
+in agreement with a translate of $F^d A$. Outside the tape strip of
+height $w$ this contains a $w\times w$ square agreeing with $B$. Both
+planes have period $w$ in each direction, so they coincide everywhere
+up to translation. Since $F^g B=B$, we obtain $F^{g+d}A=F^d A$.
+Apply $F^{2g-d}$ and use $F^{2g}A=A$ to get $F^g A=A$, contradicting
+injectivity of the two alarm blocks.
+
+\runin{The conditional pair.}Use the nine-row periodic code of
+Section~\ref{sec:strip110} for rule~1121. Compare a proposed $2\times9$
+tile for either bit with all eight source triples at both time parities,
+both horizontal displacements and all nine vertical residues. Exactly
+eight of the $2\cdot8\cdot2\cdot2\cdot9$ comparisons give equality,
+one per triple, each at even time with both displacements zero modulo
+the tile dimensions and the intended middle bit. The $28\times9$
+rectangle of fourteen tiles therefore
+occurs exactly when Cook's word does.
+
+For every construction exchange both the start and all specified
+colours to cover the exchanged rule. The classes are precisely those
+counted in Section~\ref{sec:3.3}, giving $296+26+13=335$ classes and
+$572+52+26=650$ rules, with 1121 and 1949 additional under Cook's
+hypothesis. This proves Theorem~\ref{thm:anywhere}.
+
+\begin{corollary}
+For each of the 650 rules there is a fixed finite pattern whose
+unrestricted occurrence problem on the starts of Definition~\ref{def:2}
+is $\Sigma^0_1$-complete under computable many-one reductions. The
+same holds for the fixed word of Theorem~\ref{thm:word} on ultimately
+periodic Rule~54 rows.
+\end{corollary}
+\begin{proof}
+For hardness, apply Theorem~\ref{thm:anywhere} in the plane and
+Theorem~\ref{thm:word} on the line. Both reductions take the machine
+and its input together. For membership, enumerate the time and the
+translation jointly and evaluate the finite backward cone of each
+candidate match. A periodic tile or tail can be read at any given
+position from its finite description.
+\end{proof}

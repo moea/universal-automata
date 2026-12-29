@@ -25,7 +25,6 @@ theorem pitch (z : Point) (i j : Nat) (hij : i ≠ j) (a b : Kind) :
     ¬ Close 692 (position z i a) (position z j b) := by
   cases a <;> cases b <;> simp only [position,S,Close,Int.natCast_pow] <;> omega
 
-def observeOrigin : Point := (106,-101)
 def translate (i : Nat) : Point :=
   let p := position (0,0) i .veto
   (106-p.1,-101-p.2)

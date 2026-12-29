@@ -20,10 +20,19 @@ REV = "2be37e794e10230edf76c3546af7b595976b7c4c"
 DIGEST = "9ccb93e7bd452aa1ceb53b490acb8c29633698625da544534e498d00c7a8a34a"
 LOCAL = """Strip54 TagDetector QueueDetector Halting Probe Orbit Program Offsets Result
 Transit RouteAudit Amplitudes ReadPhase Normaliser ProbeFacts Physical Complete Periodic Cone Window PairTile Pairs
+StationLookup FreePhase FreeProgram FreeSamples FreeClock FreeAlign FreeWord Unrestricted
+Logspace LogspaceLoader LogspaceSchedule LogspaceSignal LogspaceSize LogspacePascal LogspacePhase EarlyRules EarlyMarker
 CatalogueSize Observation Reduction CookTransfer
-QueueTransfer Band BandTables BandOrbit BandTransfer
+AlarmMachine AlarmTarget IntrinsicAlarm UnrestrictedIntrinsic
+LogspacePrinter PrintLayout LogspaceRegisters LogspacePrimitives LogspaceExecution LogspaceControl
+LogspaceBits LogspaceCounting LogspaceWriters LogspaceCompile LogspaceMachine LogspaceLower
+Turing TuringProgram TuringControl TuringTracks TuringCmd TuringExpr TuringSim
+TuringArith TuringInput TuringRound TuringLiterals TuringCompile TuringLogspace TuringLower TuringTests
+QueueTransfer UnrestrictedWords Band BandTables BandOrbit BandTransfer
 Staggered StaggeredPairs StaggeredCodes Direct54 Climb54 TowerTransfer
-Direct110 Shield ShieldTransfer""".split()
+DirectOccurrenceCheck DirectOccurrence UnrestrictedDirect
+CircuitOccurrence CircuitMasks CircuitCoverage CircuitWire CircuitStripe CircuitStamp SparsePattern
+Direct110 Unrestricted110 Shield ShieldTransfer""".split()
 FILES = re.compile(
     r"(?:(?:Rule54Lean/)?\w+\.lean|BulkData/\w+\.txt|lake-manifest\.json|"
     r"lakefile\.toml|lean-toolchain|tools/(?:check|verify|native_check)\.py)"
@@ -84,7 +93,7 @@ def check(module, folder, out, env, threads=2):
     return result.stdout
 
 
-def check_circuits(out, env, jobs):
+def check_circuits(out, env, jobs, occurrence=False):
     """Regenerate the local witnesses even when reusing an upstream build."""
     print("Generating Rule 54 towers (rule W H G d px v L)", flush=True)
     files = generate(out / "Circuits")
@@ -94,7 +103,15 @@ def check_circuits(out, env, jobs):
         check(module, out, out, env, threads=1)
 
     with ThreadPoolExecutor(max_workers=jobs) as pool:
-        list(pool.map(compile_tower, sorted(files, key=lambda p: -p.stat().st_size)))
+        order = sorted(files, key=lambda p: -p.stat().st_size)
+        list(pool.map(compile_tower, order))
+        if occurrence:
+            # Masks are untrusted candidates. The generated modules prove
+            # alignment, coverage of the actual films and the readout in Lean.
+            witnesses = out / "WireOccurrence"
+            script = PROJECT.parent / "data" / "check_circuit_occurrence.py"
+            subprocess.run(["python3", "-B", str(script), "--wire-proofs", str(witnesses)], check=True)
+            list(pool.map(compile_tower, (witnesses / path.name for path in order)))
 
 
 def build_main(folder, env):
@@ -123,6 +140,8 @@ def main():
     parser.add_argument("source", nargs="?", type=Path,
                         help="upstream lean/ directory or pinned GitHub tar.gz")
     parser.add_argument("--jobs", type=int, default=2)
+    parser.add_argument("--occurrence", action="store_true",
+                        help="also replay the 25 additional wire proofs and unrestricted census")
     parser.add_argument("--native", action="store_true",
                         help="use the original upstream native verifier instead of kernel replay")
     cache = parser.add_mutually_exclusive_group()
@@ -171,7 +190,7 @@ def main():
         out.mkdir(exist_ok=bool(args.reuse))
         main_lib = build_main(temp / "main", env)
         if args.reuse:
-            finish(out, certificate, upstream, main_lib, env, args.jobs)
+            finish(out, certificate, upstream, main_lib, env, args.jobs, occurrence=args.occurrence)
             return
         if args.native:
             subprocess.run(["python3", "tools/verify.py", "--jobs", str(args.jobs)],
@@ -181,10 +200,28 @@ def main():
             subprocess.run(["python3", "tools/check.py", "--jobs", str(args.jobs), "Rule54Lean"],
                            cwd=upstream, env=env, check=True)
             certificate = replay.run(upstream, out, args.jobs, env)
-        finish(out, certificate, upstream, main_lib, env, args.jobs, args.native)
+        finish(out, certificate, upstream, main_lib, env, args.jobs, args.native, args.occurrence)
 
 
-def finish(out, certificate, upstream, main_lib, env, jobs, native=False):
+def audit(out, env, occurrence):
+    folder = HERE / "kernel"
+    if occurrence:
+        # Share the expensive dependency traversal with the paper audit.
+        source = (folder / "Audit.lean").read_text()
+        marker = "let names := #["
+        if source.count(marker) != 1:
+            raise RuntimeError("Cannot extend the axiom audit")
+        extra = ("\n    ``CA.Weak.unrestricted_census, ``CA.Weak.unrestricted_bound,"
+                 " ``CA.Weak.unrestricted_lower_bound,")
+        (out / "Audit.lean").write_text("import UnrestrictedCount\n" + source.replace(marker, marker + extra))
+        folder = out
+    report = check("Audit", folder, out, env)
+    if "Combined axioms:" not in report:
+        raise SystemExit("Missing final kernel axiom report")
+    print("Joint axiom audit passed. Only standard axioms occur in the reported theorems.")
+
+
+def finish(out, certificate, upstream, main_lib, env, jobs, native=False, occurrence=False):
     """Check the paper's rule definitions, the fixed-grid results and their dependencies."""
     env["LEAN_PATH"] = os.pathsep.join(map(str, (main_lib, out, certificate, upstream / ".verify")))
     for module in LOCAL:
@@ -194,20 +231,27 @@ def finish(out, certificate, upstream, main_lib, env, jobs, native=False):
             source = (HERE / f"{module}.lean").read_text()
             (out / f"{module}.lean").write_text(replay.defer_reports(source))
         check(module, folder, out, env)
-    check_circuits(out, env, jobs)
-    for module in ("LowerBound", "Counts", "Box", "BandCount", "UniversalCount"):
+    check_circuits(out, env, jobs, occurrence)
+    for module in ("LowerBound", "Counts", "Box", "BandCount", "Diamond", "UniversalCount"):
         check(module, HERE, out, env)
+    if occurrence:
+        check("UnrestrictedCensus", HERE, out, env)
+        check("UnrestrictedCount", HERE, out, env)
     if not native:
-        report = check("Audit", HERE / "kernel", out, env)
-        if "Combined axioms:" not in report:
-            raise SystemExit("Missing final kernel axiom report")
-        print("Joint axiom audit passed. Only standard axioms occur in the reported theorems.")
+        audit(out, env, occurrence)
+    if occurrence:
+        print("Verified unrestricted occurrence in 322 classes (624 rules), at most 456 cells each.")
+        print("Verified unrestricted occurrence in 335 classes (650 rules), or 336 (652) assuming Cook.")
+    print("Verified the intrinsic alarm and the Cook-conditional 28 by 9 pattern.")
+    print("Verified both printer bounds on a single work tape. Run variants.py loader for the alternate physical orbit.")
     print("Verified fixed-grid halting for Rule 54.")
+    print("Verified unrestricted halting for Rule 54 with 19 bits and with one contiguous word.")
+    print("Verified unrestricted pattern occurrence in the 296 direct classes and their exchanges.")
     print("Verified 296 direct Rule 54 classes (572 numbered rules), including 167 staggered.")
     print("Verified 26 further Rule 54 classes via circuits, including 81/1887.")
     print("Verified 322 classes (624 numbered rules) from direct codes and circuits alone.")
     print("Verified 32 band constructions and the finite-change count of 82 classes (152 rules).")
-    print("Verified confinement for 793 classes (1554 numbered rules).")
+    print("Verified confinement for 804 classes (1576 numbered rules), including 49 of 335 and 42 of 82.")
     print("Verified 335 classes (650 numbered rules) without Cook.")
     print("Verified 336 classes (652 numbered rules) assuming CA.Weak.Cook.")
 

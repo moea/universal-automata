@@ -29,20 +29,15 @@ private theorem firstSub (n : Nat) :
   rw [Int.natCast_zero,Int.sub_zero,←List.head?_eq_getElem?,h] at e
   exact e
 
-/-- The current front is intact. Between it and the receiver bank
-there are only vacant slots and records, which may be displaced. -/
-def Intact (s : Sites) (L R : Int) : Prop :=
-  s L = subtractor 3 ∧ ∀ j, L < j → j < R → s j = [] ∨ ∃ m, s j = markWord m
-
 theorem Intact.read {s L R} (h : Intact s L R) : Bank.records (Grid.row s) L R := by
   have cell (j : Int) : Grid.row s (origin j) = Layout.atDigit (s j) 0 := by
     rw [Grid.row,show origin j / Grid.P = j by simp only [origin,Grid.P,Layout.P]; omega,
       show origin j % Grid.P = 0 by simp only [origin,Grid.P,Layout.P]; omega]
   constructor
-  · rw [cell,h.1]; rfl
+  · rw [cell,h.2.1]; rfl
   intro j a b
   rw [cell]
-  rcases h.2 j a b with e|⟨m,e⟩
+  rcases h.2.2 j a b with e|⟨m,e⟩
   · rw [e]; left; rfl
   rw [e]
   unfold markWord
@@ -50,16 +45,21 @@ theorem Intact.read {s L R} (h : Intact s L R) : Bank.records (Grid.row s) L R :
 
 theorem Intact.put {s L R i w} (h : Intact s L R) (hi : L < i)
     (hw : w = [] ∨ ∃ m, w = markWord m) : Intact (Grid.put s i w) L R := by
-  refine ⟨by simp [Grid.put,Int.ne_of_gt hi,h.1],?_⟩
+  refine ⟨?_,by simp [Grid.put,Int.ne_of_gt hi,h.2.1],?_⟩
+  · intro j jl
+    rw [Grid.put, if_neg (by omega)]
+    exact h.1 j jl
   intro j a b
   unfold Grid.put
   split
   · exact hw
-  · exact h.2 j a b
+  · exact h.2.2 j a b
 
 theorem at_front (s : Strip) (n : Nat) (e : s.left = -(price 0 n:Int)) :
     Intact (stripSites s) s.left s.right := by
-  constructor
+  refine ⟨?_,?_,?_⟩
+  · intro j le
+    rw [stripSites, if_pos le]
   · rw [stripSites,if_pos (by omega),e,firstSub]
   intro j a b
   rw [stripSites,if_neg (by omega),if_neg (by omega)]
@@ -98,7 +98,7 @@ private theorem canonical {u : List Bool} {n : Nat} {s : Sites} {i L R : Int} {x
     cases x
     · exact .step (.small (.inl (small_train (n:=1242) (by decide)))) safe.plan
     · apply Audit.step _ (safe.plan)
-      exact .bus rfl one cur intact.read (by simp) (by rw [located_slot]; exact lb)
+      exact .bus rfl one cur intact.read intact (by simp) (by rw [located_slot]; exact lb)
         rb (.inl (located_slot ..))
   | cons m ms ih =>
     obtain ⟨l,h⟩ := bounds m (.head _)
@@ -111,7 +111,7 @@ private theorem canonical {u : List Bool} {n : Nat} {s : Sites} {i L R : Int} {x
     apply Audit.step (later:=x)
     · cases x
       · exact .small (.inl (small_train (n:=1242) (by decide)))
-      · exact .bus rfl one cur intact.read (by rw [marked_slot];omega)
+      · exact .bus rfl one cur intact.read intact (by rw [marked_slot];omega)
           (by rw [marked_slot];exact h) rb (.inr rfl)
     · rw [show f.slot=m.slot from slot] at rest ⊢
       exact rest

@@ -1,8 +1,18 @@
-# The common clock in Appendix C
+# A common clock on the streets
 
-These are the coordinates for Lemma 4 and the gate count behind the comparison in Section 6.3. Distances count squares of 13 by 13 primitive tiles. One tick takes 21 steps of U. The side is $M=6400n$, where $n$ bounds both gates and wires per square. The displacement of a wire is the receiving square’s offset $(d_x,d_y)$.
+This supplement to [Paper II](../../../papers/intrinsic/intrinsic.pdf) gives an alternative proof of Theorem C. The paper synchronises two waves by direction. Here every wire, even one that goes to a neighbouring square, has the same delay.
+
+Use **cross**, **fork**, **and** and **join** in the port order of Lemma 2. One operation occupies a square of 13 by 13 primitive tiles. One tick takes 21 steps of $U$. The [formal bound](Bound.lean) assumes a periodic circuit, an injective code, a valid start and a schedule for every configuration. The construction of the schedule from a local rule below is a written argument. To check the routing, costs and [auxiliary facts](Logic.lean), run `lake build Universal.Clock` in `lean/`.
+
+## How a detour sets the time
+
+Even rows run east, odd rows west, even columns south and odd columns north. Colour the operation at $(x,y)$ by $x+y+2xy$ modulo four. A horizontal step adds $(-1)^y(1+2y)\equiv1$ and a vertical step adds $(-1)^x(1+2x)\equiv1$. Wires between gates of colour zero therefore take a multiple of four ticks.
+
+Consider a wire from the east output at $(0,0)$ to the north input at $(8,4)$. Travel through $(6,0),(6,3),(3,3),(3,-2),(8,-2)$ in order. The delay is $6+3+3+5+5+6=28$ ticks. Moving the westbound run from row 3 to row 5 adds two ticks on the way down and two on the way up. The delay becomes 32. The two streets cross at $(3,0)$, where a **cross** passes both signals. The turn at $(6,0)$ uses both streets, so we must reserve that intersection.
 
 ## Routing
+
+Repeat a circuit with at most $n$ gates and $n$ wires per square, $n\ge1$. Each wire connects an east or south output to a west or north input in the same square or one of its eight neighbours. Each port is used at most once. Take side $M=6400n$ operations. Write $(d_x,d_y)$ for the receiving square’s displacement from the sending square.
 
 Number gates and wires separately from zero, using indices below $n$. Put $P=64n$ and gate $j$ at $(50P+64j,50P-64j)$. Both coordinates are multiples of four, so its colour is zero and its main input comes from the west. For wire $e$ let $A,B$ be its endpoints, including the translation $M(d_x,d_y)$ of the receiving square. Write
 $$
@@ -28,9 +38,27 @@ To check intersections, reduce the coordinate of a street modulo 64. The four in
 
 Turn $b$ into $a$ by a join with $a$ quiet. Turn $a$ into $b$ by a fork, discarding the straight copy. Also discard the second output of **and**. The next tile kills a main bit by **and** and the other bit by **fork**. Its companion input is quiet because the possible street residues $-4,0,4,8,13,20,25$ are never consecutive. This works simultaneously for every translate.
 
+## A scheduled round
+
+Arrange $H$ layers cyclically, each feeding the next. The first consists of joins whose east outputs serve as registers. Leave unused inputs quiet and discard spare outputs. Initially only registers show bits. Each tick advances every bit along its wire, independently at crossings. After $4M$ ticks only the next layer can show results, apart from spare outputs which die on the next tick. Induct on the layers. At the return to the registers no spare is produced, so the picture is restored with the new bits.
+
+Each cell of $U$ contains two by two primitive tiles. Thus the side is $13M/2=41\,600n$ cells and the time is $21\cdot4MH=537\,600nH$ steps. In `CA.Clock.Compiled.bound` the parameter $h$ counts layers before the return, so $H=h+1$.
+
+## From a local rule to a schedule
+
+For each state $s\in S$ use one register $X_s(p)=[c(p)=s]$ at target cell $p$. This gives an injective code. With neighbourhood list $(u_i)_{i=1}^m$ and local rule $f$, compute
+
+$$
+ X'_s(p)=\bigvee_{w\in S^m:\ f(w)=s}\ \bigwedge_{i=1}^m X_{w_i}(p+u_i).
+$$
+
+Exactly the actual neighbourhood word passes. An empty disjunction is quiet. For an empty neighbourhood add a dummy central argument. An empty alphabet has no configurations to simulate.
+
+Fork each bit into $m$ copies. Move copy $i$ by $-u_i$ in $K=\max_j\|u_j\|_\infty$ hops, allowing diagonal and stationary hops. Each hop ends at a join with one quiet input. Fork again for the $|S|^{m-1}$ words needing that copy, test each word and join the results by output state. Use binary trees throughout, padding shorter branches with joins with one quiet input. Return the results to the registers. Every register is now the required indicator of the next state, and the same schedule works for every starting configuration.
+
 ## Sizes
 
-For a neighbourhood list of length $m$ with offsets $u_i$, put $q=|S|\ge1$, $r=q^m$, $K=\max_i\|u_i\|_\infty$ and $\ell(k)=\lceil\log_2 k\rceil$. The five stages and the return give
+Put $q=|S|\ge1$, $r=q^m$ and $\ell(k)=\lceil\log_2 k\rceil$. The five stages and the return give
 $$
  H=2\ell(m)+K+\ell(q^{m-1})+\ell(r)+1,\qquad n\le qmK+5mr+q\ell(r).
 $$
@@ -38,4 +66,9 @@ Indeed, pairing consecutive bits reduces $k$ inputs to $\lceil k/2^j\rceil$ afte
 
 ## Binary targets
 
-For two states and the von Neumann neighbourhood, $H=17$. The first four stages use $12,10,150,192$ gates and the two output trees together at most $\sum_{j=1}^5(32/2^j+1)=36$. Including the registers and extra wires gives $n=560$ as a uniform bound.
+For two states on the cross, $H=3+1+4+3+5+1=17$. Making five copies of each register uses $2(3+2+1)=12$ gates. The hops take 10. Each copy feeds 16 words, using $10\cdot15=150$ gates. The 32 tests take $32(3+2+1)=192$ gates and the two output trees together at most $\sum_{j=1}^5(32/2^j+1)=36$. Including the two registers gives at most 402 gates. Add a second wire for each of the $2(5-1)+10(16-1)=158$ forks, giving $n=560$ as a uniform bound.
+
+| Construction | Side in cells of $U$ | Steps per generation |
+|---|---:|---:|
+| [Common clock](../Clock.lean) | 23,296,000 | 5,117,952,000 |
+| [Two waves](../Crossing.lean) | 650 | 4,200 |

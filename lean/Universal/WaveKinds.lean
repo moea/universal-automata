@@ -3,13 +3,16 @@ import Universal.Rules
 
 /-! The operations needed by the two-wave layout and the worked example in Section 6.2. -/
 namespace CA
+open WaveGeometry
 
 /-- Parity puts all veto operations on the main input and all joins on the other. -/
-theorem wave_omits (e : Env) (r : StRow) (c : StCol) (x y : Int)
-    (hr : r.At e y) (hc : c.At e x) :
+theorem wave_omits (e : WaveProgram) (r : StRow) (c : StCol) (x y : Int)
+    (hr : r.At e.toWaveGeometry y) (hc : c.At e.toWaveGeometry x) :
     dress x y (kindAt e r c) ≠ .andA ∧ dress x y (kindAt e r c) ≠ .andB ∧ dress x y (kindAt e r c) ≠ .joinA ∧ dress x y (kindAt e r c) ≠ .vetoB := by
   cases r <;> cases c <;>
-    simp [StRow.At, StCol.At, Env.h, Env.B, dress, kindAt] at * <;>
+    simp [StRow.At, StCol.At, xW, xZ, xO, xD, xN, xT, xE, xS,
+      yOwn, yStore, yEndB, yB, yA, yEndA, yWest, ySouth, WaveGeometry.h, WaveGeometry.B,
+      dress, kindAt] at * <;>
     (repeat' split) <;> first | omega | simp [Full.sw]
 
 #print axioms wave_omits
@@ -18,8 +21,7 @@ theorem wave_omits (e : Env) (r : StRow) (c : StCol) (x y : Int)
 theorem wave_kinds {n : Nat} (hn : 0 < n) (f : Fin n → Fin n → Fin n → Fin n → Fin n → Fin n)
     (z : Fin n) (x y : Int) :
     (patT hn f z x y).kind ≠ .andA ∧ (patT hn f z x y).kind ≠ .andB ∧ (patT hn f z x y).kind ≠ .joinA ∧ (patT hn f z x y).kind ≠ .vetoB :=
-  wave_omits _ _ _ _ _ (rowOf_at hn f ⟨0,hn⟩ ⟨0,hn⟩ ⟨0,hn⟩ ⟨0,hn⟩ ⟨0,hn⟩ y)
-    (colOf_at hn f ⟨0,hn⟩ ⟨0,hn⟩ ⟨0,hn⟩ ⟨0,hn⟩ ⟨0,hn⟩ x)
+  wave_omits (programOf hn f) _ _ _ _ (rowOf_at n y) (colOf_at n x)
 
 /-- Witnesses on a binary constant-zero target, taken directly from the layout. -/
 private def atXY (x y : Int) : Full :=

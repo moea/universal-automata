@@ -1,14 +1,17 @@
 # Three papers on the same square grid
 
-Each paper introduces its own definitions and examples. Theorem letters
-match the [Lean index](proofs.md) across the series. Section, lemma and
-proposition numbers are local.
+Each PDF opens with a linked table of contents. Each paper introduces
+its own definitions and examples. The separate [proof index](proofs.md)
+gives Lean declarations and source links by theorem letter, result number
+and PDF page. Section, lemma and proposition numbers are local.
+The abstracts spell out the mathematics in plain text. The only markup
+inside them is `\emph` and `\textbf` for emphasis in the PDFs.
 
 | Paper | Main question and starting point | Sources |
 |---|---|---|
-| I · [Finite-Start Computation in Two-State Isotropic Cellular Automata on the Square Grid](finite-start/finite-start.pdf) | Can a machine run from a finite list of live sites? Theorem H gives the list for 453 and 461. Observe the origin at even times. | [TeX](finite-start/finite-start.tex) · [Literature](finite-start/strong-literature.md) · [Lean](../lean/Strong/README.md) |
-| II · [Intrinsic Universality in Thirteen Two-State Isotropic Cellular Automata](intrinsic/intrinsic.pdf) | Can a rule reproduce every planar cellular automaton by exact block replacement? Theorems A–C give the construction, a geometric obstruction and the intermediate street automaton. | [TeX](intrinsic/intrinsic.tex) · [Patterns](../data/README.md) · [Lean](../lean/TheoremA.lean) |
-| III · [Fixed-Grid Halting in Elementary Rule 54 and 335 Classes of Planar Cellular Automata](census/census.pdf) | How much can a fixed observer detect? Start with the five-cell count in 990. Theorems D–G treat Rule 110 circuits, the Rule 54 detector, direct codes and Rule 54 circuits. | [TeX](census/census.tex) · [Searches](../data/search/census.md) · [Lean](../lean/Rule54/README.md) |
+| I · [Finite-Start Computation in Two-State Isotropic Cellular Automata on the Square Grid](finite-start/finite-start.pdf) | Can a machine run from a finite list of live sites? Theorems H and H′ give separate lists for 453 and 461. Observe the origin at even times or at any time. | [TeX](finite-start/finite-start.tex) · [Literature](finite-start/strong-literature.md) · [Lean](../lean/Strong/README.md) |
+| II · [Intrinsic Universality in Thirteen Two-State Isotropic Cellular Automata](intrinsic/intrinsic.pdf) | Can a rule reproduce every planar cellular automaton by exact block replacement? Theorems A–C give the construction, a geometric obstruction and the intermediate street automaton. | [TeX](intrinsic/intrinsic.tex) · [Patterns](../data/README.md) · [Lean](../lean/TheoremA.lean) · [Clock supplement](../lean/Universal/Clock/README.md) |
+| III · [Halting by Pattern Occurrence in Elementary Rule 54 and 335 Classes of Planar Cellular Automata](census/census.pdf) | Can a pattern detect halting anywhere at any time? Start with rule 990. Theorems D–G give the simulations and grid test. Theorems I–K give the word, logspace compiler and unrestricted planar count. | [TeX](census/census.tex) · [Searches](../data/search/census.md) · [Lean](../lean/Rule54/README.md) · [Occurrence](../lean/Rule54/Unrestricted.md) · [Logspace](../lean/Rule54/Logspace.md) |
 
 ## Reading a rule number
 
@@ -20,8 +23,8 @@ The worked examples in each paper then use its own rules.
 ## Which results depend on one another?
 
 - Paper I proves its finite-start result independently. Paper II proves its block simulations independently. Their comparison uses both results and a confinement test.
-- Paper III gives 296 direct classes and 26 circuit classes, or **322 classes and 624 numbered rules**. Applying its detector to Theorem A gives **335 and 650**. Cook’s Rule 110 compiler is an explicit hypothesis for the extra class 1121/1949, bringing the totals to **336 and 652**. The all-row simulations themselves require no compiler.
-- Finite changes to a fixed patterned plane are possible in **82 classes and 152 rules**. Of those 82, confinement rules out a uniform background in 42 and Theorem H supplies one in two. Paper III explains why these arguments leave 38 undecided.
+- Paper III gives 296 direct classes and 26 circuit classes, or **322 classes and 624 numbered rules**. The thirteen hosts of Theorem A give **335 and 650** for both observation problems. They use a pixel of an encoded row for the grid test and the alternating alarm of Paper II for unrestricted occurrence. Cook’s Rule 110 compiler is an explicit hypothesis for the extra class 1121/1949, bringing the totals to **336 and 652**. The all-row simulations themselves require no compiler.
+- With the grid test, finite changes to a fixed patterned plane are possible in **82 classes and 152 rules**. Of those 82, confinement rules out a uniform background in 42 and Theorems H and H′ supply one in two. Paper III explains why these arguments leave 38 undecided.
 
 ## Build
 
@@ -31,7 +34,7 @@ From the repository root, with latexmk and pdfLaTeX on PATH, run
 `latexmk -pdf census.tex` from the census directory, and analogously for
 the other two. To package one article, keep its folder alongside
 [shared](shared), which holds the common preamble, author information,
-references, rule numbering and neighbourhood diagram. The article’s bibliography includes
+acknowledgment, references, rule numbering and neighbourhood diagram. The article’s bibliography includes
 only cited items.
 
 Run `make -C papers index` with Python 3 to rebuild the articles and
@@ -45,11 +48,33 @@ use the [verification instructions](../README.md#checking-the-proofs).
 |---|---|
 | Main · Lean 4.37.1 | `(cd lean && lake build Audit)` |
 | Joint · Lean 4.23.0 | `python3 -B lean/Rule54/check.py --jobs 3` |
-| 453 and 461 · Lean 4.23.0, separate import paths | `python3 -B lean/Strong/check.py --jobs 4` |
+| 453 and 461 · nine lines, Lean 4.23.0 | `python3 -B lean/Strong/check.py --jobs 4` |
+| Serial · one line in both hosts, Lean 4.23.0 | `python3 -B lean/Strong/check.py --serial --jobs 4` |
 
-All three papers cite [proof revision f1c3ed7](https://github.com/moea/universal-automata/tree/f1c3ed785d223d6840aa0ce34356943e53197b39).
-The [shared preamble](shared/article-preamble.tex) uses the full commit hash
-for file links. The [byline](shared/byline.tex) prints its short form.
+Both finite-start commands run the [**Bounds** audit](../lean/Strong/Common/OptimalAudit.lean).
+Each also checks the concrete support bounds for the corresponding memory design.
+
+For the **Occurrence** and **Loader** entries, run the following from
+the repository root. Choose a new directory for the first build.
+
+```sh
+BUILD="$(mktemp -d)/joint"
+python3 -B lean/Rule54/check.py --occurrence --jobs 2 --keep "$BUILD"
+python3 -B lean/Rule54/variants.py loader --reuse "$BUILD"
+python3 -B lean/Rule54/variants.py early --reuse "$BUILD"
+```
+
+The first command after setting the directory includes the Joint audit
+and adds the 25 wire certificates for Theorem K. For a trusted retained
+build, replace `--keep` with `--reuse`. The next two commands check the
+logspace loader of Theorem J and the shorter marker of Section 4 in
+separate environments. The [verification guide](../lean/Rule54/Unrestricted.md#reproduction)
+explains how to inspect the generated sources. The proof index links
+the scripts that extend the corresponding audit lists.
+
+The [shared preamble](shared/article-preamble.tex) currently uses the
+main branch for links to data and companion PDFs. The draft byline
+links the repository as a whole.
 
 ## Temporary comparison copy
 

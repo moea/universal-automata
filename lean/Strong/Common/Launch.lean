@@ -11,6 +11,37 @@ def running (x : Frame) : Nat → Bool
   | 0 => true
   | n+1 => running x n && (advance (frame x n)).isSome
 
+private theorem running_step (x : Frame) (n : Nat) :
+    running x (n+1) = ((advance x).isSome && running (after x) n) := by
+  induction n with
+  | zero => simp [running,frame]
+  | succ n ih =>
+    rw [running,ih,frame,Bool.and_assoc]
+    rfl
+
+theorem stops_iff (x : Frame) (n : Nat) :
+    StopsIn advance n x ↔ running x n = true ∧ advance (frame x n) = none := by
+  induction n generalizing x with
+  | zero =>
+    constructor
+    · rintro ⟨h⟩
+      exact ⟨rfl,h⟩
+    · exact fun h => .stop h.2
+  | succ n ih =>
+    rw [running_step,frame,Bool.and_eq_true]
+    constructor
+    · intro h
+      cases h with
+      | more e rest =>
+        obtain ⟨a,b⟩ := (ih _).mp rest
+        simp only [Stream15.after,e,Option.getD_some,Option.isSome_some,a,b,and_self]
+    · rintro ⟨⟨live,on⟩,halt⟩
+      cases e : advance x with
+      | none => simp [e] at live
+      | some y =>
+        simp only [Stream15.after,e,Option.getD_some] at on halt
+        exact .more e ((ih y).mpr ⟨on,halt⟩)
+
 def written (x : Frame) (n : Nat) : List Stream15.Letter :=
   if running x n then (frame x n).row else []
 

@@ -110,8 +110,10 @@ class End:
 class Graph:
     """Turn register feedback and gate fanout into timed, directed links."""
 
-    def __init__(self):
-        net = Circuit().build().graph()
+    def __init__(self, serial=None):
+        self.net = net = Circuit().build().graph() if serial is None else serial
+        self.banks = BANKS if serial is None else ["line"]
+        self.lanes = LANE if serial is None else ["first", "load"]
         self.use = defaultdict(list)
         self.src = {}
         self.kind = {CLOCK: "fork", "detector": "veto"}
@@ -119,8 +121,11 @@ class Graph:
         self.src["1"] = End(CLOCK, "side")
         self.links.append((End(CLOCK, "straight"), End(CLOCK, "in", 1)))
         for name in net["inputs"]:
-            if name in LANE:
+            if name in self.lanes:
                 self.src[name] = End(name, "loader")
+            elif serial is not None:
+                assert name == "reply"
+                self.src[name] = End("line", "reply")
             else:
                 assert name == "clockReturn" or name in BANKS
                 self.src[name] = End(
@@ -139,6 +144,9 @@ class Graph:
         for name, v in net["outputs"].items():
             if name == "halt":
                 self.use[v].append(End("detector", "A"))
+            elif serial is not None:
+                roles = {"probe": ("probe",), "write": ("top", "bottom")}
+                self.use[v].extend(End("line", role, 1) for role in roles[name])
             elif name.startswith("probe"):
                 for bank in BANKS:
                     if (name == "probeClock" and bank == "clock") or (
@@ -232,7 +240,7 @@ class Plan:
         self.g = graph
         self.top = (-300 - 5 * len(graph.links)) * S
         self.load = {
-            p: ((500 + 6 * j) * S, self.top - 50 * S) for j, p in enumerate(LANE)
+            p: ((500 + 6 * j) * S, self.top - 50 * S) for j, p in enumerate(graph.lanes)
         }
 
         for i, (a, b) in enumerate(graph.links):
@@ -246,8 +254,8 @@ class Plan:
         n, role, lag = end.owner, end.role, end.lag
         if role == "loader":
             return 0, anchor(*self.load[n]), Y
-        if n in BANKS:
-            line = (1 + BANKS.index(n)) * 40 * S
+        if n in self.g.banks:
+            line = (1 + self.g.banks.index(n)) * 40 * S
             t, p, f = {
                 "top": (-4, (-4, 5), Y),
                 "bottom": (-4, (5, -4), X),
@@ -286,8 +294,8 @@ class Plan:
         if role == "loader":
             assert sign == SOUTH
             return [(x, y)], 0
-        if n in BANKS:
-            i = BANKS.index(n)
+        if n in self.g.banks:
+            i = self.g.banks.index(n)
             v = -1 if role in ("top", "probe") else 1
             u = -1 if role in ("top", "bottom") else 1
             assert sign == (0, v)

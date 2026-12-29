@@ -1,6 +1,7 @@
 import Halting
 import Probe
 import Strip54
+import Rule54Lean.Checkpoint
 
 /-! From a geometric description of all flights and collision intervals
 to the three-cell test of Definition 2. The two trajectory hypotheses
@@ -11,6 +12,12 @@ open Rule54 Rule54Lean SourceMachine Manifest
 structure Bank where
   batch : Nat → List Word
   positive : ∀ p, 0 < (batch p).length
+
+/-- The unused program remains intact through the front. Further east,
+before the receivers, only records and empty slots are possible. -/
+def Intact (s : Int → Word) (L R : Int) : Prop :=
+  (∀ j, j ≤ L → s j = Layout.leftWord Stations.cycle j) ∧
+  s L = subtractor 3 ∧ ∀ j, L < j → j < R → s j = [] ∨ ∃ m, s j = Checkpoint.markWord m
 
 namespace Bank
 variable (b : Bank)
@@ -68,23 +75,26 @@ def records (x : BRow) (L R : Int) :=
   x (origin L) = 12 ∧
   ∀ j, L < j → j < R → x (origin j) = 13 ∨ x (origin j) = 15
 
+def preserved (x : BRow) (L R : Int) : Prop :=
+  ∃ s, x = Grid.row s ∧ Grid.Parked s ∧ Intact s L R
+
 /-- During a full-amplitude westward flight the first subtraction of
 the current pop is still ahead. All earlier occupied slots are records. -/
 def incoming (u : List Bool) (x : BRow) (a : Int) :=
   ∃ i L R, (pop u i).2.head? = some true ∧ b.cursor (pop u i).1 L ∧
-    origin L ≤ a ∧ a < origin R ∧ records x L R
+    origin L ≤ a ∧ a < origin R ∧ preserved x L R ∧ records x L R
 
 /-- Descriptions of possible grouped rows. No reference to the probes. -/
 inductive View (u : List Bool) : BRow → Prop where
   | localStep {x n} : quiet x 40010 → n ≤ 131072 → View u (ticks n x)
-  | eastward {x a w} : quiet x 4096 → View u (fly x a (Manifest.east w))
+  | eastward {x a w} : quiet x 4096 → (Manifest.east w).length ≤ 80000 → View u (fly x a (Manifest.east w))
   | short {x a w} : quiet x 4096 → w.length ≤ 9996 → View u (fly x a w)
   | full {x a} : quiet x 4096 → b.incoming u x a → View u (fly x a (B 1250))
 
 /-- The final flight from the westernmost remaining record to the intact
 bank traverses the gap at one digit per tick. Bounds allow displaced records. -/
 def crossing (u : List Bool) (p : Nat) :=
-  ∃ L t x hi lo, b.cursor p L ∧ x (origin L) = (12 : Nibble) ∧
+  ∃ L t x hi lo, b.cursor p L ∧ x (origin L) = (12 : Nibble) ∧ (∃ R, preserved x L R) ∧
     origin (L+1) - 200000 ≤ hi ∧ lo ≤ origin L + 40005 ∧
     ∀ d : Nat, lo ≤ hi - d → b.orbit u (t+d) = fly x (hi-d) (B 1250)
 
@@ -100,12 +110,12 @@ theorem unique {u x j} (v : b.View u x) (hit : test gap x (b.slot j)) :
   have hiGap := gap.upper
   cases v with
   | localStep h n => exact (collision gap h n _ hit).elim
-  | eastward h => exact (invisible gap h _ _ _ hit).elim
+  | eastward h _ => exact (invisible gap h _ _ _ hit).elim
   | short h len =>
     have := (aligned gap h (by omega) hit).1
     omega
   | @full x a h data =>
-    obtain ⟨i,L,R,one,c,lo,hi,_,rec⟩ := data
+    obtain ⟨i,L,R,one,c,lo,hi,_,_,rec⟩ := data
     have len := (train_shape 1249).1
     obtain ⟨_,anchor,hdr⟩ := aligned gap h (by exact Nat.le_of_eq len) hit
     have ends : L ≤ b.slot j ∧ b.slot j < R := by
@@ -125,7 +135,7 @@ theorem detect {u : List Bool} (geom : b.Geometry u) :
   have hiGap := gap.upper
   constructor
   · rintro ⟨i,phase98,bit⟩
-    obtain ⟨L,t,x,hi,lo,c,hdr,hr,hl,flight⟩ := geom.lastFlight i bit
+    obtain ⟨L,t,x,hi,lo,c,hdr,_,hr,hl,flight⟩ := geom.lastFlight i bit
     obtain ⟨j,eq⟩ := (b.phase c).mpr phase98
     let d := (hi-probe gap L).toNat
     have atProbe : hi - (d:Int) = probe gap L := by

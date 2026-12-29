@@ -7,8 +7,13 @@ LEAN = ROOT.parent / "lean"
 AUDITS = {
     "Main": "Audit.lean",
     "Joint": "Rule54/kernel/Audit.lean",
+    # These scripts extend the joint and variant audit lists at build time.
+    "Occurrence": "Rule54/check.py",
+    "Loader": "Rule54/variants.py",
     "453": "Strong/Rule453/AuditStrong.lean",
     "461": "Strong/Rule461/AuditStrong.lean",
+    "Serial": "Strong/Serial/SerialAudit.lean",
+    "Bounds": "Strong/Common/OptimalAudit.lean",
 }
 # Each row identifies a typeset label, a checker and one public entry point.
 # A declaration may be written relative to an enclosing namespace.
@@ -19,16 +24,106 @@ RESULTS = {
         ("thm:strong", "461", "Strong/Rule461/StrongPair", "CA.Strong.rule461"),
         ("thm:strong", "461", "Strong/Rule461/StrongPair", "CA.Strong.rule1227"),
         ("prop:confined", "Joint", "Rule54/Counts", "Detector.Counts.confined"),
-        ("prop:confined", "Joint", "Rule54/Box", "Detector.Counts.TwoStep.more"),
-        ("prop:confined", "Joint", "Rule54/Box", "Detector.Counts.TwoStep.total"),
-        ("sec:related", "453", "Strong/Common/NoLast", "Stream15.NoLast.extended"),
-        ("sec:related", "453", "Strong/Common/OneLine", "CA.OneLine.port_read"),
-        ("sec:related", "453", "Strong/OnePort", "CA.OnePort.port_read"),
-        ("sec:related", "453", "Strong/Common/Together", "CA.Together.clock"),
-        ("sec:related", "453", "Strong/Common/Together", "CA.Together.prefixQuiet"),
-        ("sec:related", "453", "Strong/Common/Together", "CA.Together.data"),
-        ("sec:related", "453", "Strong/Common/Together", "CA.Together.blank"),
-        ("sec:related", "453", "Strong/Common/Together", "CA.Together.timing"),
+        ("thm:anytick", "453", "Strong/Rule453/StrongPair", "CA.Strong.anyTick453"),
+        ("thm:anytick", "453", "Strong/Rule453/StrongPair", "CA.Strong.anyTick1739"),
+        ("thm:anytick", "461", "Strong/Rule461/StrongPair", "CA.Strong.anyTick461"),
+        ("thm:anytick", "461", "Strong/Rule461/StrongPair", "CA.Strong.anyTick1227"),
+        ("lem:control", "453", "Strong/Common/Launch", "CA.Board.stops_iff"),
+        ("lem:control", "453", "Strong/Common/Reduction", "CA.Board.Program.fires_at"),
+        ("lem:assembly", "453", "Strong/Common/GateAggregate", "CA.Fabric.together"),
+        ("lem:assembly", "453", "Strong/Common/GateSystem", "CA.Gate.Node.System.execute"),
+        ("lem:assembly", "453", "Strong/Common/GateRealize", "CA.Gate.Node.System.matching"),
+        ("lem:assembly", "453", "Strong/Common/GateReality", "CA.Gate.Node.System.full"),
+        ("lem:assembly", "453", "Strong/Common/GateReality", "CA.Gate.Node.System.autonomous"),
+        ("sec:assembly", "453", "Strong/Common/HEntrance", "CA.Wire.guarded_ok"),
+        ("sec:beacon", "453", "Strong/Common/AnyTick", "CA.AnyTick.new_encoder"),
+        ("sec:beacon", "453", "Strong/Common/AnyTick", "CA.AnyTick.cell_correct"),
+        ("sec:beacon", "453", "Strong/Common/Interior", "CA.AnyTick.terminal_only"),
+        ("fig:impact", "453", "Strong/Common/Beacon", "CA.AnyTick.impact_trace"),
+        ("sec:beacon", "453", "Strong/Common/RunBeacon", "CA.AnyTick.first_hit"),
+        ("sec:beacon", "453", "Strong/Common/FirstHit", "CA.AnyTick.first_time"),
+        ("sec:beacon", "453", "Strong/Common/FirstHit", "CA.AnyTick.first_time_dual"),
+        ("sec:beacon", "461", "Strong/Common/FirstHit", "CA.AnyTick.first_time"),
+        ("sec:beacon", "461", "Strong/Common/FirstHit", "CA.AnyTick.first_time_dual"),
+        ("sec:count", "453", "Strong/Common/DistinctPackets", "CA.Strong.live_count"),
+        ("sec:count", "453", "Strong/Common/DistinctPackets", "CA.AnyTick.extra_sites"),
+        ("sec:count", "461", "Strong/Common/DistinctPackets", "CA.AnyTick.extra_sites"),
+        ("prop:diamond", "Joint", "Rule54/Box", "Detector.Counts.TwoStep.more"),
+        ("prop:diamond", "Joint", "Rule54/Diamond", "Detector.Counts.Diamond.confined"),
+        ("prop:diamond", "Joint", "Rule54/Diamond", "Detector.Counts.Diamond.covered"),
+        ("prop:diamond", "Joint", "Rule54/Diamond", "Detector.Counts.Diamond.total"),
+        ("prop:serial", "453", "Strong/Common/NoLast", "Stream15.NoLast.extended"),
+        ("prop:serial", "453", "Strong/OnePort", "CA.OnePort.port_read"),
+        ("prop:serial", "453", "Strong/Common/Together", "CA.Together.clock"),
+        ("prop:serial", "453", "Strong/Common/Together", "CA.Together.data"),
+        ("prop:serial", "453", "Strong/Common/Together", "CA.Together.timing"),
+        ("prop:serial", "453", "Strong/Common/Serial", "Stream15.Serial.round"),
+        ("prop:serial", "453", "Strong/Common/SerialSlots", "Stream15.Serial.block"),
+        ("prop:serial", "453", "Strong/Common/SerialClock", "Stream15.Serial.timer"),
+        ("prop:serial", "453", "Strong/Common/SerialCompact", "Stream15.Serial.compact"),
+        ("prop:serial", "453", "Strong/Common/SerialRegister", "Stream15.Serial.register"),
+        ("prop:serial", "453", "Strong/Common/SerialTiming", "CA.SerialLine.scan"),
+        ("prop:serial", "453", "Strong/Common/SerialFeedback", "CA.SerialLine.feedback"),
+        ("prop:serial", "453", "Strong/Common/SerialMachine", "CA.SerialLine.consistent"),
+        ("prop:serial", "453", "Strong/Common/SerialMachine", "CA.SerialLine.universal"),
+        ("prop:serial", "453", "Strong/Common/SerialHandover", "CA.SerialLine.Handover.slot"),
+        ("prop:serial", "453", "Strong/Common/SerialHandover", "CA.SerialLine.Handover.reply_bit"),
+        ("prop:serial", "453", "Strong/Common/SerialHandover", "CA.SerialLine.Handover.universal"),
+        ("prop:serial", "461", "Strong/Common/SerialHandover", "CA.SerialLine.Handover.universal"),
+        ("prop:autonomous", "Serial", "Strong/Serial/Logic", "CA.SerialLine.Logic.outputs"),
+        ("prop:autonomous", "Serial", "Strong/Serial/SerialStart", "CA.SerialLine.Planar.starts"),
+        ("prop:autonomous", "Serial", "Strong/Serial/SerialObserve", "CA.SerialLine.Planar.draw_sites"),
+        ("prop:autonomous", "Serial", "Strong/Serial/SerialObserve", "CA.SerialLine.Planar.any_correct"),
+        ("prop:autonomous", "Serial", "Strong/Serial/SerialObserve", "CA.SerialLine.Planar.cell_correct"),
+        ("prop:autonomous", "Serial", "Strong/Serial/SerialObserve", "CA.SerialLine.Planar.cellAtAnyTick_correct"),
+        ("prop:autonomous", "Serial", "Strong/Serial/SerialCount", "CA.SerialLine.Planar.count"),
+        ("prop:autonomous", "Serial", "Strong/Serial/SerialCount", "CA.SerialLine.Planar.startup_bound"),
+        ("prop:autonomous", "Serial", "Strong/Serial/SerialCount", "CA.SerialLine.Planar.radius_bound"),
+        ("prop:autonomous", "Serial", "Strong/Serial/SerialCount", "CA.SerialLine.Planar.any_radius_bound"),
+        ("prop:autonomous", "Serial", "Strong/Serial/SerialFinal", "CA.SerialLine.Planar.autonomous"),
+        ("prop:autonomous", "Serial", "Strong/Serial/SerialFinal", "CA.SerialLine.Planar.even"),
+        ("prop:autonomous", "Serial", "Strong/Serial/SerialFinal", "CA.SerialLine.Planar.even_dual"),
+        ("prop:autonomous", "Serial", "Strong/Serial/SerialFinal", "CA.SerialLine.Planar.any_tick"),
+        ("prop:autonomous", "Serial", "Strong/Serial/SerialFinal", "CA.SerialLine.Planar.any_tick_dual"),
+        ("prop:autonomous", "Serial", "Strong/Serial/SerialFinal", "CA.SerialLine.Planar.first_time"),
+        ("prop:autonomous", "Serial", "Strong/Serial/SerialFinal", "CA.SerialLine.Planar.first_time_dual"),
+        ("prop:storage", "Bounds", "Strong/Common/MemoryLower", "CA.MemoryLower.Controller.periodic"),
+        ("prop:storage", "Bounds", "Strong/Common/MemoryLower", "CA.MemoryLower.Controller.decide_hit"),
+        ("prop:storage", "Bounds", "Strong/Common/MemoryLower", "CA.MemoryLower.no_finite_reduction"),
+        ("prop:storage", "Bounds", "Strong/Common/MemoryLower", "CA.MemoryLower.nine_clock"),
+        ("prop:storage", "Bounds", "Strong/Common/MemoryLower", "CA.MemoryLower.single_clock"),
+        ("prop:storage", "Bounds", "Strong/Common/MemoryLower", "CA.MemoryLower.write_bound"),
+        ("prop:storage", "Bounds", "Strong/Common/MemoryLower", "CA.MemoryLower.nine_full"),
+        ("prop:stride", "Bounds", "Strong/Common/SerialStride", "CA.SerialLine.Stride.rigid"),
+        ("prop:stride", "Bounds", "Strong/Common/SerialStride", "CA.SerialLine.Stride.minimum"),
+        ("prop:stride", "Bounds", "Strong/Common/SerialStride", "CA.SerialLine.Stride.minimum_overlap"),
+        ("prop:stride", "Bounds", "Strong/Common/SerialStride", "CA.SerialLine.Stride.optimal"),
+        ("prop:stride", "Bounds", "Strong/Common/SerialStride", "CA.SerialLine.Stride.overlap_attained"),
+        ("prop:stride", "Bounds", "Strong/Common/FieldCount", "CA.SerialLine.FieldCount.minimum"),
+        ("prop:stride", "Bounds", "Strong/Common/FieldCount", "CA.SerialLine.FieldCount.attained"),
+        ("prop:stride", "Bounds", "Strong/Common/FieldCount", "CA.SerialLine.FieldCount.actual"),
+        ("prop:stride", "Bounds", "Strong/Common/FieldCount", "CA.SerialLine.FieldCount.pair_bound"),
+        ("prop:stride", "Bounds", "Strong/Common/FieldCount", "CA.SerialLine.FieldCount.pair_bound_overlap"),
+        ("prop:radius", "Bounds", "Strong/Common/RadiusLower", "CA.RadiusLower.same_spec"),
+        ("prop:radius", "Bounds", "Strong/Common/RadiusLower", "CA.RadiusLower.first_spec"),
+        ("prop:radius", "Bounds", "Strong/Common/RadiusLower", "CA.RadiusLower.separate"),
+        ("prop:radius", "Bounds", "Strong/Common/RadiusLower", "CA.RadiusLower.capacity"),
+        ("prop:radius", "Bounds", "Strong/Common/RadiusLower", "CA.RadiusLower.bounds"),
+        ("prop:radius", "Bounds", "Strong/Common/RadiusLower", "CA.RadiusLower.budget"),
+        ("prop:radius", "Bounds", "Strong/Common/WidthLower", "CA.RadiusLower.frame_size"),
+        ("prop:radius", "Bounds", "Strong/Common/WidthLower", "CA.RadiusLower.queue_size"),
+        ("prop:radius", "Bounds", "Strong/Common/WidthLower", "CA.RadiusLower.width_lower"),
+        ("prop:radius", "Bounds", "Strong/Common/InputWidth", "CA.RadiusLower.width_exact"),
+        ("prop:radius", "Bounds", "Strong/Common/InputWidth", "CA.RadiusLower.input_width"),
+        ("prop:radius", "453", "Strong/Common/NineSpace", "CA.Strong.space"),
+        ("prop:radius", "453", "Strong/Common/NineSpace", "CA.Strong.any_space"),
+        ("prop:radius", "453", "Strong/Common/NineSpace", "CA.Strong.required"),
+        ("prop:radius", "461", "Strong/Common/NineSpace", "CA.Strong.space"),
+        ("prop:radius", "461", "Strong/Common/NineSpace", "CA.Strong.any_space"),
+        ("prop:radius", "461", "Strong/Common/NineSpace", "CA.Strong.required"),
+        ("prop:radius", "Serial", "Strong/Serial/SerialSpace", "CA.SerialLine.Planar.space"),
+        ("prop:radius", "Serial", "Strong/Serial/SerialSpace", "CA.SerialLine.Planar.any_space"),
+        ("prop:radius", "Serial", "Strong/Serial/SerialSpace", "CA.SerialLine.Planar.required"),
         ("prop:flight", "453", "Strong/Common/Flight", "CA.Gate.Flight.unique"),
         ("sec:list", "453", "Strong/Common/SeedList", "CA.Strong.sites_eq"),
         ("sec:list", "453", "Strong/Common/SeedList", "CA.Strong.cell_correct"),
@@ -36,6 +131,7 @@ RESULTS = {
     ],
     "intrinsic": [
         ("thm:A", "Main", "TheoremA", "CA.theorem_A_all"),
+        ("thm:A", "Main", "TheoremA", "CA.theorem_A_numbered"),
         ("thm:A", "Main", "TheoremA", "CA.table_A"),
         ("thm:A", "Main", "TheoremA", "CA.hostCosts_distinct"),
         ("thm:A", "Main", "TheoremA", "CA.rows_valid"),
@@ -43,12 +139,14 @@ RESULTS = {
         ("thm:A", "Main", "TheoremA", "CA.banks_binary_exact"),
         ("thm:B", "Main", "Universal/Signals", "CA.theorem_B"),
         ("thm:B", "Main", "Universal/Signals", "CA.theorem_B_independent"),
+        ("prop:periodic", "Joint", "Rule54/UnrestrictedIntrinsic", "CA.Weak.Alarm.periodic"),
         ("sec:8", "Main", "Universal/Independence", "CA.Independence.simple"),
         ("sec:8", "Main", "Universal/Independence", "CA.Independence.independent"),
         ("sec:8", "Main", "Universal/Independence", "CA.Independence.low_bits"),
         ("sec:8", "Main", "Universal/Independence", "CA.Independence.count"),
         ("lem:1", "Main", "Universal/Widths", "CA.Widths.thin"),
         ("lem:1", "Main", "Universal/Widths", "CA.Widths.all_widths"),
+        ("lem:1", "Main", "Universal/Widths", "CA.Widths.signal_rules"),
         ("lem:1", "Main", "Universal/Signals", "CA.banks_signal_rules"),
         ("lem:1", "Main", "Universal/Signals", "CA.wide_signal_rules"),
         ("lem:1", "Main", "Universal/Signals", "CA.two_phase_rules"),
@@ -82,11 +180,24 @@ RESULTS = {
         ("prop:targets", "Main", "Universal/Four", "CA.SmallStreet.Storage.binary"),
         ("lem:5", "Main", "Universal/Tiles", "CA.TileSet.runs_U"),
         ("lem:5", "Main", "Universal/BlinkTiles", "CA.BlinkTiles.runs_U"),
-        ("lem:4", "Main", "Universal/Clock/Bound", "CA.Clock.Compiled.bound"),
+        ("sec:10", "Main", "Universal/Clock/Bound", "CA.Clock.Compiled.bound"),
+        ("sec:10", "Main", "Universal/Clock", "CA.Clock.Compiled.binary_budget"),
     ],
     "census": [
         ("thm:E", "Joint", "Rule54/Complete", "Detector.rule54_fixed_grid"),
         ("thm:E", "Joint", "Rule54/Offsets", "Detector.Program.offsets"),
+        ("thm:word", "Joint", "Rule54/FreeWord", "Detector.Unrestricted.support"),
+        ("thm:word", "Joint", "Rule54/Unrestricted", "Detector.Unrestricted.sparse"),
+        ("thm:word", "Joint", "Rule54/Unrestricted", "Detector.Unrestricted.contiguous"),
+        ("thm:word", "Joint", "Rule54/Unrestricted", "Detector.Unrestricted.width"),
+        ("thm:word", "Joint", "Rule54/UnrestrictedWords", "Detector.Unrestricted.three_words"),
+        ("sec:word", "Joint", "Rule54/EarlyMarker", "Detector.EarlyMarker.phase_test"),
+        ("thm:loader", "Joint", "Rule54/TuringLogspace", "Detector.Loader.Logspace.to_turing"),
+        ("thm:loader", "Loader", "Rule54/variants/LoaderAudit", "Detector.Loader.middle_linear"),
+        ("thm:loader", "Loader", "Rule54/variants/LoaderAudit", "Detector.Loader.tape_words"),
+        ("thm:loader", "Loader", "Rule54/variants/LoaderAudit", "Detector.Loader.tape_serialized"),
+        ("prop:output", "Joint", "Rule54/Logspace", "Detector.InputSize.middle_lower"),
+        ("prop:output", "Joint", "Rule54/TuringLower", "Detector.InputSize.not_turing_logspace"),
         ("thm:F", "Joint", "Rule54/Direct54", "CA.Weak.Staggered.certified"),
         ("thm:F", "Joint", "Rule54/Direct54", "CA.Weak.Staggered.full_read"),
         ("thm:F", "Joint", "Rule54/LowerBound", "CA.Weak.rule54_bound"),
@@ -105,10 +216,16 @@ RESULTS = {
         ("prop:2", "Joint", "Rule54/UniversalCount", "CA.Weak.separation"),
         ("prop:strip110", "Joint", "Rule54/ShieldTransfer", "CA.Weak.strip110_read"),
         ("sec:strip110", "Joint", "Rule54/UniversalCount", "CA.Weak.lower_bound"),
+        ("thm:anywhere", "Joint", "Rule54/UnrestrictedDirect", "CA.Weak.Occurrence.unrestricted"),
+        ("thm:anywhere", "Joint", "Rule54/UnrestrictedIntrinsic", "CA.Weak.Alarm.catalogue"),
+        ("thm:anywhere", "Joint", "Rule54/Unrestricted110", "CA.Weak.Unrestricted110.unrestricted"),
+        ("thm:anywhere", "Occurrence", "Rule54/UnrestrictedCensus", "CA.Weak.unrestricted_census"),
+        ("thm:anywhere", "Occurrence", "Rule54/UnrestrictedCount", "CA.Weak.unrestricted_bound"),
+        ("thm:anywhere", "Occurrence", "Rule54/UnrestrictedCount", "CA.Weak.unrestricted_lower_bound"),
         ("sec:finite", "Joint", "Rule54/BandTransfer", "CA.Band.extra"),
         ("sec:finite", "Joint", "Rule54/BandCount", "Detector.Counts.band_count"),
-        ("sec:finite", "Joint", "Rule54/Box", "Detector.Counts.TwoStep.more"),
-        ("sec:finite", "Joint", "Rule54/Box", "Detector.Counts.TwoStep.total"),
+        ("sec:finite", "Joint", "Rule54/Diamond", "Detector.Counts.Diamond.covered"),
+        ("sec:finite", "Joint", "Rule54/Diamond", "Detector.Counts.Diamond.total"),
     ],
 }
 KINDS = {"thm": "Theorem", "lem": "Lemma", "prop": "Proposition", "sec": "Section",
@@ -117,7 +234,7 @@ KINDS = {"thm": "Theorem", "lem": "Lemma", "prop": "Proposition", "sec": "Sectio
 
 def link(file, name, audit):
     path = LEAN / (file + ".lean")
-    decl = re.search(r"^theorem ((?:\w+\.)*" + name.split(".")[-1] + r")\b", path.read_text(), re.M)
+    decl = re.search(r"^(?:theorem|def) ((?:\w+\.)*" + name.split(".")[-1] + r")\b", path.read_text(), re.M)
     if not decl or not name.endswith(decl[1]):
         raise ValueError(f"Cannot locate {name} in {path}")
     checker = LEAN / AUDITS[audit]
@@ -138,7 +255,7 @@ def check_intrinsic_tables():
                 yield [col.strip() for col in row.split(r"\\", 1)[0].split("&")]
 
     def plain(text):
-        return re.sub(r"\\textbf\{([^{}]+)\}", r"\1", text)
+        return re.sub(r"\\(?:textbf|lookupcell)\{([^{}]+)\}", r"\1", text)
 
     rows = []
     for j, digits, *cells in table("tab:3312"):
@@ -188,13 +305,22 @@ def generate():
         for label, audit, file, name in sorted(rows, key=lambda row: int(labels[row[0]][1])):
             kind = KINDS[label.split(":")[0]]
             result, page = labels[label]
+            result = result.replace("'", "′")
             decl = link(file, name, audit)
             yield (f"| {kind} {result} | [{page}]({doc}.pdf#page={page}) | "
                    f"{decl} | [{audit}](../lean/{AUDITS[audit]}) |")
         yield ""
     yield ("The confinement entries prove the invariants and counts. Paper I gives the decision "
-           "procedure and logspace bound. The port results assume scheduled inputs. "
-           "The clock bound assumes a valid schedule. The larger census bound assumes Cook’s compiler. "
+           "procedure and logspace bound. The [Serial build](../lean/Strong/README.md#autonomous-installation) "
+           "checks the one-diagonal installation separately for each host and its exchange. "
+           "Both memory builds run the Bounds audit. The general radius proof assumes the source can execute "
+           "bounded searches using the encoder. The compiler width and concrete support bounds are unconditional. "
+           "For Paper II’s periodic exterior, Lean proves the reduction from halting. "
+           "The computability classification is a written argument. The [common clock](../lean/Universal/Clock/README.md) "
+           "bound assumes a valid schedule. For Paper III, [replay both changes to the station "
+           "program](../lean/Rule54/Unrestricted.md#reproduction) separately. The loader audit "
+           "checks the transducer and resulting orbit together. The 336-class bound assumes Cook’s "
+           "compiler for both observation problems. "
            "The band theorem treats the 32 additions. The transfer for the original 50 and the "
            "point-prediction result are written arguments.\n")
 

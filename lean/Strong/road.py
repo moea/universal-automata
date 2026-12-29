@@ -20,7 +20,7 @@ def advance(z, n):
 
 
 def labelmap(g):
-    net = L.Circuit().build().graph()
+    net = g.net
     names = [
         "0",
         "1",
@@ -29,7 +29,9 @@ def labelmap(g):
         *(v for v, a, b in net["veto"]),
     ]
     number = {v: i for i, v in enumerate(names)}
-    assert len(number) == len(names) == 686
+    assert len(number) == len(names)
+    if g.banks == L.BANKS:
+        assert len(names) == 686
     bits = {src: number[v] for v, src in g.src.items()}
     bits[L.End("clockGen", "straight")] = 1
     for a, b in g.links:
@@ -41,9 +43,9 @@ def labelmap(g):
 class Roads(L.Plan):
     """Split every scheduled path into spans with exact endpoint events."""
 
-    def __init__(self, host):
+    def __init__(self, host, serial=None):
         self.host = host
-        g = L.Graph()
+        g = L.Graph(serial)
         self.ids = labelmap(g)
         self.spans = []
         self.tx = L.offset(
@@ -53,7 +55,9 @@ class Roads(L.Plan):
         )
         self.through = []
         super().__init__(g)
-        assert len(self.spans) == 2097 and len(self.through) == 161
+        assert len(self.spans) == len(g.links) + len(self.through)
+        if serial is None:
+            assert len(self.spans) == 2097 and len(self.through) == 161
         assert all(len(c) for i, j, a, b, c, x, y in self.spans)
 
     def encode(self, z):
@@ -109,7 +113,8 @@ class Roads(L.Plan):
                 lines = (
                     []
                     if v[0]
-                    else sorted(((j + 1) * 40 * L.S - y) * v[1] for j in range(9))
+                    else sorted(((j + 1) * 40 * L.S - y) * v[1]
+                                for j in range(len(self.g.banks)))
                 )
                 prev = 0
                 for dist in lines:

@@ -20,30 +20,6 @@ import Universal.Tiles.T3824
 import Universal.Tiles.T3832
 namespace CA
 
-/-- Each wire simulation supplies its own rule number. The projection to
-`rulesA` also checks that the catalogue contains precisely these witnesses. -/
-private def wireSimulations : List {r : Nat // Simulates (Rule.ofNat r).ca (Street Planar.out)} := [
-  ⟨_, T3312.simulates_U⟩,
-  ⟨_, T3320.simulates_U⟩,
-  ⟨_, T3728.simulates_U⟩,
-  ⟨_, T3736.simulates_U⟩,
-  ⟨_, T3760.simulates_U⟩,
-  ⟨_, T3768.simulates_U⟩,
-  ⟨_, T3792.simulates_U⟩,
-  ⟨_, T3800.simulates_U⟩,
-  ⟨_, T3824.simulates_U⟩,
-  ⟨_, T3832.simulates_U⟩]
-
-/-- **Theorem A**, for the ten stationary constructions and their exchanges of live and dead. -/
-theorem theorem_A : ∀ r ∈ rulesA, IntrinsicallyUniversal (Rule.ofNat r).ca ∧
-    IntrinsicallyUniversal (Rule.ofNat r).exch.ca := by
-  intro r hr
-  have index : wireSimulations.map Subtype.val = rulesA := rfl
-  rw [← index, List.mem_map] at hr
-  obtain ⟨w, _, rfl⟩ := hr
-  have h := planar_universal.of_simulates w.property
-  exact ⟨h, h.exch⟩
-
 /-- Three particle constructions followed by the ten wire constructions. -/
 def allIntrinsic : List Nat := 252 :: 453 :: 461 :: rulesA
 
@@ -54,17 +30,6 @@ theorem table_A :
     let numbered := allIntrinsic ++ exchanged
     exchanged = [3087, 1739, 1227, 3852, 3340, 3940, 3428, 3876, 3364, 3908, 3396, 3844, 3332] ∧
     allIntrinsic.length = 13 ∧ numbered.length = 26 ∧ numbered.Nodup := by decide
-
-theorem theorem_A_all : ∀ r ∈ allIntrinsic, IntrinsicallyUniversal (Rule.ofNat r).ca ∧
-    IntrinsicallyUniversal (Rule.ofNat r).exch.ca := by
-  intro r hr
-  rcases List.mem_cons.mp hr with rfl | hr
-  · exact ⟨R252Tiles.universal252, R252Tiles.universal252.exch⟩
-  rcases List.mem_cons.mp hr with rfl | hr
-  · exact ⟨R453.universal453, R453.universal453.exch⟩
-  rcases List.mem_cons.mp hr with rfl | hr
-  · exact ⟨R461.universal461, R461.universal461.exch⟩
-  exact theorem_A r hr
 
 /-- Section 7, including the grouping factor of two in Banks' rule. -/
 theorem banks_binary_exact (f : Fin 2 → Fin 2 → Fin 2 → Fin 2 → Fin 2 → Fin 2) :
@@ -122,6 +87,33 @@ theorem rows_valid : ∀ (d : HostCost), d ∈ hostCosts →
   · exact T3824.runs_U
   · exact T3832.runs_U
 
+/-- **Theorem A**, for both numbered members of every row of the cost table. -/
+theorem theorem_A_numbered : ∀ n ∈ hostCosts.flatMap (fun d => [d.rule, d.exchange]),
+    IntrinsicallyUniversal (Rule.ofNat n).ca := by
+  intro n hn
+  obtain ⟨d, hd, h⟩ := List.mem_flatMap.mp hn
+  obtain ⟨exchanged, run⟩ := rows_valid d hd
+  have universal := planar_universal.of_simulates run.sim
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at h
+  rcases h with rfl | rfl
+  · exact universal
+  · rw [← exchanged]
+    exact universal.exch
+
+/-- The same result indexed by the thirteen representatives used in the census. -/
+theorem theorem_A_all : ∀ r ∈ allIntrinsic, IntrinsicallyUniversal (Rule.ofNat r).ca ∧
+    IntrinsicallyUniversal (Rule.ofNat r).exch.ca := by
+  intro r hr
+  rw [← hostCosts_distinct.1, List.mem_map] at hr
+  obtain ⟨d, hd, rfl⟩ := hr
+  have h := theorem_A_numbered d.rule (List.mem_flatMap.mpr ⟨d, hd, by simp⟩)
+  exact ⟨h, h.exch⟩
+
+/-- The ten stationary constructions and their exchanges of live and dead. -/
+theorem theorem_A : ∀ r ∈ rulesA, IntrinsicallyUniversal (Rule.ofNat r).ca ∧
+    IntrinsicallyUniversal (Rule.ofNat r).exch.ca :=
+  fun r hr => theorem_A_all r (by simp [allIntrinsic, hr])
+
 def waveSide (q : Nat) : Nat := 4 + 16*q + 8*q^3
 
 theorem wave_dimensions (q : Nat) :
@@ -160,4 +152,5 @@ theorem printed_costs (r e : Nat) (w : Int) (g : Nat) (h : ⟨r,e,w,g⟩ ∈ hos
 #print axioms theorem_A
 #print axioms table_A
 #print axioms theorem_A_all
+#print axioms theorem_A_numbered
 end CA

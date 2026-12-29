@@ -64,40 +64,34 @@ end CA.SmallStreet
 Every initial Full tile is dark or a fork displaying two ones.
 Such configurations have predecessors even when the target has none. -/
 namespace CA.SmallStreet
+open WaveGeometry
 section
 variable {n : Nat} (hn : 0 < n) (f : Fin n → Fin n → Fin n → Fin n → Fin n → Fin n)
 def ready (t : Tile Full) : Prop :=
   (t.h = false ∧ t.v = false) ∨ ((t.kind = .forkA ∨ t.kind = .forkB) ∧ t.h = true ∧ t.v = true)
 
+/-- Read the two street labels at a storage site from the geometry alone. -/
+private theorem store_classes (z : Fin n) :
+    rowOf n ((geometry n).yStore z.val) = .st z.val ∧
+    colOf n ((geometry n).xZ z.val) = .cOut z.val := by
+  have hr := rowOf_at n ((geometry n).yStore z.val)
+  have hc := colOf_at n ((geometry n).xZ z.val)
+  constructor
+  · generalize rowOf n _ = r at *
+    cases r <;> simp only [StRow.At, yOwn, yStore, yEndB, yB, yA, yEndA, yWest, ySouth,
+      WaveGeometry.h, WaveGeometry.B, geometry, StRow.st.injEq] at hr ⊢ <;> omega
+  · generalize colOf n _ = c at *
+    cases c <;> simp only [StCol.At, xW, xZ, xO, xD, xN, xT, xE, xS,
+      WaveGeometry.h, geometry, StCol.cOut.injEq] at hc ⊢ <;> omega
+
 theorem ready_init (z : Fin n) (x y : Int) : ready (patT hn f z x y) := by
-  have hr := rowOf_at hn f z z z z z y
-  have hc := colOf_at hn f z z z z z x
-  have st : startH n z.val (rowOf hn y) x ∨ startV (half n : Nat) z.val (colOf hn x) y →
-      rowOf hn y = .st z.val ∧ colOf hn x = .cOut z.val := by
-    rw [← envOf_h hn f z z z z z]
-    generalize rowOf hn y = r at *
-    generalize colOf hn x = c at *
-    cases r <;> cases c <;> simp only [startH,startV,or_self,false_or,or_false] <;>
-      try exact False.elim
-    all_goals
-      simp only [StRow.At,StCol.At,Env.h,Env.B,envOf,StRow.st.injEq,StCol.cOut.injEq] at *
-      have bound : (n : Int) ≤ (↑(n * (n * n)) : Int) :=
-        (envOf_ok hn f z z z z z).big
-      omega
-  unfold ready patT
-  by_cases h : startH n z.val (rowOf hn y) x ∨ startV (half n : Nat) z.val (colOf hn x) y
-  · obtain ⟨r,c⟩ := st h
-    right
-    refine ⟨?_,decide_eq_true ?_,decide_eq_true ?_⟩
-    · simp only [r,c,kindOf,kindAt,ite_true,dress]
-      split <;> simp [Full.sw]
-    · rw [r]
-      rw [c] at hc
-      exact ⟨rfl,hc.1⟩
-    · rw [c]
-      rw [r] at hr
-      exact ⟨rfl,by rw [← envOf_h hn f z z z z z]; exact hr.1⟩
-  · exact .inl ⟨decide_eq_false (fun a => h (.inl a)),decide_eq_false (fun a => h (.inr a))⟩
+  by_cases lit : (geometry n).stores z.val x y
+  · refine .inr ⟨?_, decide_eq_true lit, decide_eq_true lit⟩
+    obtain ⟨rfl, rfl⟩ := lit
+    obtain ⟨hr, hc⟩ := store_classes z
+    simp only [patT, hr, hc, kindOf, kindAt, ite_true, dress]
+    split <;> simp [Full.sw]
+  · exact .inl ⟨decide_eq_false lit, decide_eq_false lit⟩
 
 end
 
@@ -188,17 +182,10 @@ theorem north_bit (z a : Fin n) :
   apply congrArg (Prod.mk Planar.gate)
   simp only [waveCode,patT,Bool.false_eq_true,ite_true,ite_false]
   apply decide_eq_decide.mpr
-  have r := rowOf_at hn f z z z z z (2 * (j z / 13) + 0)
-  unfold i j half at *
-  revert r
-  generalize rowOf hn _ = w
-  intro r
-  cases w with
-  | st k =>
-    simp only [StRow.At, envOf, Env.h] at r
-    simp only [startH, Fin.ext_iff]
-    omega
-  | _ => exfalso; simp only [StRow.At,envOf,Env.h,Env.B] at r; omega
+  simp only [WaveGeometry.stores, WaveGeometry.xZ, WaveGeometry.yStore,
+    WaveGeometry.h, geometry, Fin.ext_iff]
+  unfold i j half
+  omega
 
 theorem decoded {a b : Fin n} (h : (code hn f a (i a) (j a) true false).2 =
     (code hn f b (i a) (j a) true false).2) : a = b := by

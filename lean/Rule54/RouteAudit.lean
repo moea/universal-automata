@@ -15,7 +15,7 @@ inductive Leg (u : List Bool) (n : Nat) (s : Sites) (i : Int) (f : Located) :
   | small {flag} : light (incoming f) → Leg u n s i f flag flag
   | bus {L R : Int} {later : Bool} :
       incoming f = B 1250 → (Bank.pop u n).2.head? = some true →
-      bank.cursor (Bank.pop u n).1 L → Bank.records (Grid.row s) L R →
+      bank.cursor (Bank.pop u n).1 L → Bank.records (Grid.row s) L R → Intact s L R →
       L ≤ f.slot → f.slot < i → i < R → (f.slot = L ∨ later = true) →
       Leg u n s i f true later
 
@@ -43,6 +43,7 @@ theorem history (u : List Bool) : History (bank.orbit u) := by
   rw [←Trajectory.grouped,←Trajectory.grouped,HashLife.evolve_add]
 
 theorem Leg.check {u n s i f now later t m} (l : Leg u n s i f now later)
+    (incoming_short : (incoming f).length ≤ 80000)
     (g : Grid.Parked s) (travel : Travel (bank.orbit u) s i f.slot (incoming f) t m) :
     Covered u t m ∧ (now=true → later=true ∨ bank.crossing u (Bank.pop u n).1) := by
   have bg := idle_gap g
@@ -52,7 +53,7 @@ theorem Leg.check {u n s i f now later t m} (l : Leg u n s i f now later)
     have safe (a : Int) : bank.View u (fly (Grid.row s) a (incoming f)) := by
       rcases h with len | ⟨v,eq⟩
       · exact .short bg len
-      · rw [eq]; exact .eastward bg
+      · rw [eq] at incoming_short ⊢; exact .eastward bg incoming_short
     intro d hd
     cases travel with
     | east _ along =>
@@ -62,7 +63,7 @@ theorem Leg.check {u n s i f now later t m} (l : Leg u n s i f now later)
     | idle _ along =>
       rw [along d (by omega)]
       exact Bank.View.localStep (n:=0) (fun j x a b => bg j x (by omega) (by omega)) (by decide)
-  | @bus L R later eq one cur rec left order right need =>
+  | @bus L R later eq one cur rec full left order right need =>
     rw [eq] at travel
     cases travel with
     | east h _ => omega
@@ -72,12 +73,12 @@ theorem Leg.check {u n s i f now later t m} (l : Leg u n s i f now later)
       · intro d hd
         rw [along d (by omega)]
         apply Bank.View.full bg
-        refine ⟨n,L,R,one,cur,?_,?_,rec⟩ <;>
+        refine ⟨n,L,R,one,cur,?_,?_,⟨s,rfl,g,full⟩,rec⟩ <;>
           simp only [origin,Layout.P] at hi dest ⊢ <;> omega
       · intro _
         rcases need with same|done
         · right
-          refine ⟨L,t,Grid.row s,a,a-m,cur,rec.1,?_,?_,fun d h => along d (by omega)⟩ <;>
+          refine ⟨L,t,Grid.row s,a,a-m,cur,rec.1,⟨R,s,rfl,g,full⟩,?_,?_,fun d h => along d (by omega)⟩ <;>
             simp only [origin,Layout.P] at lo dest ⊢ <;> omega
         · exact Or.inl done
 
@@ -120,7 +121,11 @@ theorem audit_route {u : List Bool} {n t : Nat} {flag : Bool}
           mv mr hp.2.1 hr.2.1 o v' (prior.trans pf.new) (old.trans rf.old) wave ord inside
           (by simpa only [departure,pf.atOut,pf.outgoing] using atStart)
         rw [←eq,←rf.incoming] at coast
-        obtain ⟨front,progress⟩ := leg.check g coast
+        have length : (incoming f).length ≤ 80000 := by
+          rw [rf.incoming]
+          obtain ⟨_,lo,hi,_⟩ := hr.2.1
+          omega
+        obtain ⟨front,progress⟩ := leg.check length g coast
         have arr : bank.orbit u (t+coastTicks e f) = arrival s f := by
           rw [history,atStart,eq]
           have h := (coast_clock s g _ _ _ _ _ _ _ _ _ _ mv mr hp.2.1 hr.2.1 o v'

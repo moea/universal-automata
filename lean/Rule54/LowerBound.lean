@@ -143,13 +143,13 @@ private theorem combined_counts : counts allRules 335 650 := by decide +kernel
 private theorem augmented_counts : counts augmented 336 652 := by decide +kernel
 end
 
-private theorem include_exchanges (xs : List Nat) (numbers : ∀ n ∈ xs, roundTrip n)
-    (h : ∀ n ∈ xs, Universal (Rule.ofNat n)) :
-    ∀ n ∈ withExchanges xs, Universal (Rule.ofNat n) := by
+private theorem include_exchanges {P : Rule → Prop} (xs : List Nat) (numbers : ∀ n ∈ xs, roundTrip n)
+    (h : ∀ n ∈ xs, P (Rule.ofNat n) ∧ P (Rule.ofNat n).exch) :
+    ∀ n ∈ withExchanges xs, P (Rule.ofNat n) := by
   intro n hn
   rw [withExchanges,List.mem_append,List.mem_map] at hn
   rcases hn with hn|⟨m,hm,rfl⟩
-  · exact h _ hn
+  · exact (h _ hn).1
   have mem := (List.mem_filter.mp hm).1
   have e := numbers m mem
   have eq : Rule.ofNat (exchange m) = (Rule.ofNat m).exch := by
@@ -158,22 +158,49 @@ private theorem include_exchanges (xs : List Nat) (numbers : ∀ n ∈ xs, round
     exact (congrArg (fun f => Rule.mk f (Rule.ofNat (exchange m)).surv) b).trans
       (congrArg (Rule.mk (Rule.ofNat m).exch.born) s)
   rw [eq]
-  exact (h m mem).exchange
+  exact (h m mem).2
 
-/-- Both counts are accompanied by proofs of membership in the rule space,
-distinctness and a halting reduction for every listed rule number. -/
-def Bound (xs : List Nat) (count numbered : Nat) : Prop :=
+/-- Reuse the checked decoding of exchanged numbers for other observers. -/
+theorem census_numbers {P : Rule → Prop}
+    (h : ∀ n ∈ extra ++ rulesD, P (Rule.ofNat n) ∧ P (Rule.ofNat n).exch) :
+    ∀ n ∈ withExchanges (extra ++ rulesD), P (Rule.ofNat n) :=
+  include_exchanges _ census_counts.2.2.2.2.2 h
+
+/-- Both counts come with certificates of membership in the rule space,
+distinctness and the specified property for every listed rule number. -/
+def BoundFor (P : Rule → Prop) (xs : List Nat) (count numbered : Nat) : Prop :=
   classes.length = 2080 ∧ xs.length = count ∧ (xs.map representative).Nodup ∧
   (∀ n ∈ xs, representative n ∈ classes) ∧
   (withExchanges xs).length = numbered ∧ (withExchanges xs).Nodup ∧
-  ∀ n ∈ withExchanges xs, n < 4096 ∧ Universal (Rule.ofNat n)
+  ∀ n ∈ withExchanges xs, n < 4096 ∧ P (Rule.ofNat n)
 
-private theorem from_list {xs : List Nat} {k m : Nat} (hc : counts xs k m)
-    (proved : ∀ n ∈ xs, Universal (Rule.ofNat n)) : Bound xs k m := by
+private theorem from_pairs {P : Rule → Prop} {xs : List Nat} {k m : Nat} (hc : counts xs k m)
+    (proved : ∀ n ∈ xs, P (Rule.ofNat n) ∧ P (Rule.ofNat n).exch) : BoundFor P xs k m := by
   obtain ⟨len,distinct,size,unique,range,numbers⟩ := hc
   exact ⟨catalogue_size.1,len,distinct,fun n hn =>
     representative_mem (range n (List.mem_append.mpr (.inl hn))),size,unique,
     fun n hn => ⟨range n hn,include_exchanges xs numbers proved n hn⟩⟩
+
+theorem BoundFor.all {P : Rule → Prop}
+    (h : ∀ n ∈ allRules, P (Rule.ofNat n) ∧ P (Rule.ofNat n).exch) :
+    BoundFor P allRules 335 650 := from_pairs combined_counts h
+
+theorem BoundFor.add1121 {P : Rule → Prop}
+    (h : ∀ n ∈ allRules, P (Rule.ofNat n) ∧ P (Rule.ofNat n).exch)
+    (extraPair : P (Rule.ofNat 1121) ∧ P (Rule.ofNat 1121).exch) :
+    BoundFor P augmented 336 652 := by
+  apply from_pairs augmented_counts
+  intro n hn
+  rcases List.mem_cons.mp hn with rfl | hn
+  · exact extraPair
+  · exact h n hn
+
+/-- Fixed-grid halting reductions. -/
+def Bound := BoundFor Universal
+
+private theorem from_list {xs : List Nat} {k m : Nat} (hc : counts xs k m)
+    (proved : ∀ n ∈ xs, Universal (Rule.ofNat n)) : Bound xs k m :=
+  from_pairs hc fun i hi => ⟨proved i hi,(proved i hi).exchange⟩
 
 /-- The direct Rule 54 codes with their exchanges. -/
 theorem rule54_bound : Bound extra 296 572 :=

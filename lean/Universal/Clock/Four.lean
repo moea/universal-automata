@@ -1,4 +1,4 @@
-/- The four intermediate operations used by the clock in Appendix C. -/
+/- The four intermediate operations used in the clock supplement. -/
 import Universal.CrossingBlocks
 
 namespace CA.FourStreets

@@ -18,27 +18,29 @@ theorem earlier_hit (n : Nat) (off : running P.x n=false) : ∃ k, P.hit k := by
       | none => rfl
       | some y => simp [running,prev,f] at off
 
+theorem fires_at (size : P.Size) (rows : P.rows=written P.x) (q : Nat) :
+    out_halt (E P q)=true ↔ ∃ n, StopsIn advance n P.x ∧ q=P.checkAt n := by
+  constructor
+  · intro h
+    by_cases early : q<P.checkAt 0
+    · rw [(P.launch.2 q early).1] at h; contradiction
+    obtain ⟨n,i,rfl,hi⟩ := P.cover q (by omega)
+    by_cases first : i=0
+    · rw [first,Nat.add_zero] at h ⊢
+      exact ⟨n,(stops_iff _ _).mpr ((P.valid size rows n).fires.mp h),rfl⟩
+    have off := (P.clear n (P.checkAt n+i) (by omega) (by omega)).2
+    simp [out_halt,node_halt,node_edge,off] at h
+  · rintro ⟨n,h,rfl⟩
+    exact (P.valid size rows n).fires.mpr ((stops_iff _ _).mp h)
+
 theorem detects (size : P.Size) (rows : P.rows=written P.x) :
     (∃ k, StopsIn advance k P.x) ↔ ∃ q, out_halt (E P q)=true := by
-  rw [halts]
   constructor
   · rintro ⟨n,h⟩
-    have k : ∃ i, P.hit i := by
-      cases run : running P.x n with
-      | false => exact P.earlier_hit n run
-      | true => exact ⟨n,run,h⟩
-    obtain ⟨i,hit⟩ := k
-    exact ⟨_,(P.valid size rows i).fires.mpr hit⟩
-  rintro ⟨q,h⟩
-  by_cases early : q<P.checkAt 0
-  · rw [(P.launch.2 q early).1] at h; contradiction
-  obtain ⟨n,i,rfl,hi⟩ := P.cover q (by omega)
-  refine ⟨n,?_⟩
-  by_cases first : i=0
-  · rw [first,Nat.add_zero] at h
-    exact ((P.valid size rows n).fires.mp h).2
-  have off := (P.clear n (P.checkAt n+i) (by omega) (by omega)).2
-  simp [out_halt,node_halt,node_edge,off] at h
+    exact ⟨_,(P.fires_at size rows _).mpr ⟨n,h,rfl⟩⟩
+  · rintro ⟨q,h⟩
+    obtain ⟨n,stop,_⟩ := (P.fires_at size rows q).mp h
+    exact ⟨n,stop⟩
 
 def prepare (a : Port.Setup) {N : Nat} (M : Machine (Fin N)) (z : Fin N × Tape) : Program where
   x := Stream15.input M z

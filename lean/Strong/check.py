@@ -20,17 +20,28 @@ from Rule54 import check as pinned
 MANIFEST = json.loads((HERE / "manifest.json").read_text())
 EXCHANGE = {453: 1739, 461: 1227}
 ROOTS = ("Examples", "AuditStrong")
+SERIAL_ROOTS = ("SerialExample", "SerialAudit")
+SERIAL_RESULTS = [f"CA.SerialLine.Planar.{name}"
+                  for name in ("even", "even_dual", "any_tick", "any_tick_dual")]
+
+
+def declarations(rule):
+    return [f"CA.Strong.{test}{host}" for test in ("rule", "anyTick")
+            for host in (rule, EXCHANGE[rule])]
 
 
 def check_manifest():
     """A missing entry in the published index must never skip a proof."""
     hosts = [
         {"rule": rule, "exchange": exchange,
-         "declarations": [f"CA.Strong.rule{rule}", f"CA.Strong.rule{exchange}"]}
+         "declarations": declarations(rule)}
         for rule, exchange in EXCHANGE.items()
     ]
     if (MANIFEST["hosts"] != hosts or MANIFEST["public_import"] != "StrongPair"
-            or MANIFEST["roots"] != list(ROOTS)):
+            or MANIFEST["roots"] != list(ROOTS)
+            or MANIFEST["serial"]["public_import"] != "SerialFinal"
+            or MANIFEST["serial"]["roots"] != list(SERIAL_ROOTS)
+            or MANIFEST["serial"]["declarations"] != SERIAL_RESULTS):
         raise SystemExit("manifest.json and the finite-start build targets disagree")
 
 
@@ -76,7 +87,7 @@ def generate(rule, out):
     return files
 
 
-def plan(rules, work, base, reuse):
+def plan(rules, work, base, reuse, serial=False):
     """Follow both roots per rule. Share only the imported prerequisite libraries."""
     upstream = base / "upstream"
     main = base / "main/.lake/build/lib/lean"
@@ -109,21 +120,59 @@ def plan(rules, work, base, reuse):
 
     for rule in rules:
         out = work / f"Rule{rule}"
-        files = generate(rule, out)
-        for root in ROOTS:
+        if serial:
+            from Serial.build import generate_serial
+            files = generate_serial(rule, out)
+            roots = SERIAL_ROOTS
+        else:
+            files = generate(rule, out)
+            roots = ROOTS
+        for root in roots:
             visit(root, files, out)
     return graph, (main, machine)
 
 
-def check_examples(label, report):
+def check_serial_examples(rule, report):
+    """Compute the serial packet positions independently of the Lean decoder."""
+    expected = MANIFEST["serial"]
+    width = MANIFEST["one_state"]["sample"][0]
+    period = expected["period"]
+    samples = [(width, period, count) for count in expected["variable_entries"]]
+    # Right bit of pair 86 on lane 1, one slot before the first word is written.
+    field = 3*86 + 2
+    slot = 2*period + 132 + 12*field
+    d = 16 + slot*2**176
+    x = (6 - 6285)*2**132 - d
+    y = (6 + 5165)*2**132 + d - 1
+    origin, aim = {453: ((106, -101), (-2, 1)), 461: ((108, 111), (-8, -7))}[rule]
+    p = (x + origin[0], y + origin[1])
+    t = (x - aim[0], y - aim[1])
+    want = f"{samples}\nsome {(field, slot, p, t, False, True, False, True)}".lower()
+    if "".join(want.split()) != "".join(report.split()):
+        raise SystemExit(f"Unexpected serial evaluation for rule {rule}\nExpected:\n{want}\nGot:\n{report}")
+
+
+def check_examples(rule, report):
     """Compare the printed evaluations to the figures in section 7."""
     expected = MANIFEST["one_state"]
     samples = [tuple(expected["sample"])] * len(expected["inputs"])
     details = [tuple(row) for row in expected["detail"]]
-    compact = "".join(report.split())
-    for value in (samples, expected["variable_entries"], details):
-        if "".join(str(value).lower().split()) not in compact:
-            raise SystemExit(f"Unexpected evaluation for {label}, expected {value}\n{report}")
+
+    # First site of YH in the first differing packet. Compute it from the
+    # placement formula independently of the Lean point and list encoders.
+    i, j = 86, 9
+    s, q = 2**132, 2**176
+    d = 16 + (expected["sample"][1] + 3*i)*q
+    x = (6*j - 10490)*s - d
+    y = (6*j + 9370)*s + d - 1
+    origin, aim = {453: ((106, -101), (-2, 1)), 461: ((108, 111), (-8, -7))}[rule]
+    even_site = (x + origin[0], y + origin[1])
+    any_site = (x - aim[0], y - aim[1])
+    values = (samples, f"some {(i, j, even_site, False, True)}",
+              f"some {(i, j, any_site, False, True)}", expected["variable_entries"], details)
+    want = "\n".join(map(str, values)).lower()
+    if "".join(want.split()) != "".join(report.split()):
+        raise SystemExit(f"Unexpected evaluation for rule {rule}\nExpected:\n{want}\nGot:\n{report}")
 
 
 def check(module, libraries, env):
@@ -140,15 +189,26 @@ def check(module, libraries, env):
     report = result.stdout
     if result.returncode or "sorryAx" in report or "declaration uses 'sorry'" in report:
         raise SystemExit(f"Failed {label}\n{report}")
+    if module.name == "OptimalAudit":
+        if "Resource bounds audited" not in report:
+            raise SystemExit(f"Missing resource audit for {label}\n{report}")
+        print(f"{label}\n{report}", end="", flush=True)
+    if module.name == "SerialExample":
+        check_serial_examples(int(dest.name.removeprefix("Rule")), report)
     if module.name == "OneState":
-        check_examples(label, report)
+        check_examples(int(dest.name.removeprefix("Rule")), report)
     if module.name == "AuditStrong":
         rule = int(dest.name.removeprefix("Rule"))
-        required = ("Encoder axioms #[", "Combined axioms #[", f"Auditing CA.Strong.rule{rule}",
-                    f"Auditing CA.Strong.rule{EXCHANGE[rule]}")
+        required = ["Encoder axioms #[", "Combined axioms #["]
+        required.extend(f"Auditing {name}" for name in declarations(rule))
         if not all(marker in report for marker in required):
             raise SystemExit(f"Incomplete axiom audit for {label}\n{report}")
-    if module.name in ("OneState", "Examples", "AuditStrong"):
+    if module.name == "SerialAudit":
+        required = ["Encoder axioms #[", "Combined axioms #[", "Serial audit passed"]
+        required.extend(f"{name} " for name in SERIAL_RESULTS)
+        if not all(marker in report for marker in required):
+            raise SystemExit(f"Incomplete serial audit for {label}\n{report}")
+    if module.name in ("OneState", "Examples", "AuditStrong", *SERIAL_ROOTS):
         print(f"{label}\n{report}", end="", flush=True)
 
 
@@ -177,6 +237,7 @@ def main():
     inputs.add_argument("--source", type=Path, help="offline pinned Rule 54 lean/ directory or archive")
     inputs.add_argument("--reuse", type=Path, help="trust prerequisites from a retained Strong or Rule54 build")
     parser.add_argument("--keep", type=Path, help="write the new build to an unused directory and retain it")
+    parser.add_argument("--serial", action="store_true", help="check the one-diagonal installation")
     parser.add_argument("--rule", type=int, choices=EXCHANGE, help="check one pair only (default both)")
     parser.add_argument("--jobs", type=int, default=4, help="maximum parallel Lean processes (default 4)")
     args = parser.parse_args()
@@ -201,10 +262,11 @@ def main():
             pinned.prepare(args.source, temp, upstream)
         env = dict(os.environ, ELAN_TOOLCHAIN=(upstream / "lean-toolchain").read_text().strip())
         subprocess.run(["lean", "--version"], env=env, check=True)
-        graph, libraries = plan(rules, work, base, bool(args.reuse))
+        graph, libraries = plan(rules, work, base, bool(args.reuse), args.serial)
         replay(graph, args.jobs, libraries, env)
         for rule in rules:
-            print(f"Verified finite-start simulations and axiom audits for {rule} and {EXCHANGE[rule]}.")
+            design = "single-diagonal" if args.serial else "nine-diagonal"
+            print(f"Verified {design} finite-start simulations and axiom audits for {rule} and {EXCHANGE[rule]}.")
 
 
 if __name__ == "__main__":

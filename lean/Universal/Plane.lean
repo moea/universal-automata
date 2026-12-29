@@ -48,11 +48,16 @@ theorem code3_dg (r : Nat) (h : r < n * (n * n)) : r = code3 (dg n hn 0 r) (dg n
   show r = r % n + n * (r / n % n + n * (r / n / n % n))
   rw [e, b, a]
 
-/-- The tables and the states around a cell. A row of the first table has the digits own, west, north; a row of the second has the digits candidate output, east, south. -/
-def envOf (o w e u d : Fin n) : Env where
+/-- The dimensions and lane positions depend on the alphabet size alone. -/
+def geometry (n : Nat) : WaveGeometry where
   n := n
   A := (n * (n * n) : Nat)
   N := (n * (n * n) : Nat)
+
+/-- Compile the fixed table for f. An A row has digits own, west, north.
+A B row has digits candidate output, east, south. -/
+def programOf : WaveProgram where
+  toWaveGeometry := geometry n
   aO r := (dg n hn 0 r.toNat).val
   aW r := (dg n hn 1 r.toNat).val
   aN r := (dg n hn 2 r.toNat).val
@@ -60,6 +65,17 @@ def envOf (o w e u d : Fin n) : Env where
   bE q := (dg n hn 1 q.toNat).val
   bS q := (dg n hn 2 q.toNat).val
   F q := (dg n hn 0 q.toNat).val
+
+theorem programOf_valid : (programOf hn f).Valid where
+  digA r _ _ := by simp only [programOf, geometry]; omega
+  digB q _ _ := by simp only [programOf, geometry]; omega
+  big := by
+    have := Nat.le_mul_of_pos_right n (Nat.mul_pos hn hn)
+    simp only [programOf, geometry]; omega
+
+/-- The pulse description for the five symbols seen in a particular update. -/
+def envOf (o w e u d : Fin n) : Env where
+  toWaveProgram := programOf hn f
   zO := o.val
   zW := w.val
   zE := e.val
@@ -70,17 +86,16 @@ def envOf (o w e u d : Fin n) : Env where
   rhoB := (code3 (f o w e u d) e d : Nat)
 
 theorem envOf_ok (o w e u d : Fin n) : (envOf hn f o w e u d).Ok where
-  digA r _ _ := by simp only [envOf]; omega
-  digB q _ _ := by simp only [envOf]; omega
-  rhoA0 := by simp only [envOf]; omega
-  rhoA1 := by have := code3_lt o w u; simp only [envOf]; omega
-  rhoB0 := by simp only [envOf]; omega
-  rhoB1 := by have := code3_lt (f o w e u d) e d; simp only [envOf]; omega
+  toValid := programOf_valid hn f
+  rhoA0 := by simp only [envOf, programOf, geometry]; omega
+  rhoA1 := by have := code3_lt o w u; simp only [envOf, programOf, geometry]; omega
+  rhoB0 := by simp only [envOf, programOf, geometry]; omega
+  rhoB1 := by have := code3_lt (f o w e u d) e d; simp only [envOf, programOf, geometry]; omega
   fitsA := by
     obtain ⟨a, b, c⟩ := dg_code3 hn o w u
-    simp only [envOf, Int.toNat_natCast, a, b, c, and_self]
+    simp only [envOf, programOf, geometry, Int.toNat_natCast, a, b, c, and_self]
   onlyA r h0 h1 a b c := by
-    simp only [envOf] at *
+    simp only [envOf, programOf, geometry] at *
     have k := code3_dg hn r.toNat (by omega)
     have t : ∀ {i j : Fin n}, ((i.val : Nat) : Int) = (j.val : Nat) → i = j := fun h => Fin.ext (by omega)
     rw [t a, t b, t c] at k
@@ -88,18 +103,15 @@ theorem envOf_ok (o w e u d : Fin n) : (envOf hn f o w e u d).Ok where
   fitsB := by
     obtain ⟨a, b, c⟩ := dg_code3 hn o w u
     obtain ⟨z, v, p⟩ := dg_code3 hn (f o w e u d) e d
-    simp only [envOf, Int.toNat_natCast, a, b, c, z, v, p, and_self]
+    simp only [envOf, programOf, geometry, Int.toNat_natCast, a, b, c, z, v, p, and_self]
   onlyB q h0 h1 a b c := by
     obtain ⟨p0, p1, p2⟩ := dg_code3 hn o w u
-    simp only [envOf, Int.toNat_natCast, p0, p1, p2] at *
+    simp only [envOf, programOf, geometry, Int.toNat_natCast, p0, p1, p2] at *
     have t : ∀ {i j : Fin n}, ((i.val : Nat) : Int) = (j.val : Nat) → i = j := fun h => Fin.ext (by omega)
     have k := code3_dg hn q.toNat (by omega)
     rw [t b, t c] at a
     rw [← t a, t b, t c] at k
     omega
-  big := by
-    have := Nat.le_mul_of_pos_right n (Nat.mul_pos hn hn)
-    simp only [envOf]; omega
 
 def envAt (c : Config (Fin n)) (X Y : Int) : Env := envOf hn f (c X Y) (c (X - 1) Y) (c (X + 1) Y) (c X (Y - 1)) (c X (Y + 1))
 
@@ -108,30 +120,29 @@ def half (n : Nat) : Nat := 2 + 8 * n + 4 * (n * (n * n))
 def side (n : Nat) : Int := 2 * (half n : Nat)
 def period (n : Nat) : Nat := 8 + 32 * n + 16 * (n * (n * n))
 
-theorem envAt_B (c : Config (Fin n)) (X Y : Int) : (envAt hn f c X Y).B = side n := by simp only [envAt, envOf, Env.B, side, half]; omega
-theorem envAt_G (c : Config (Fin n)) (X Y : Int) : (envAt hn f c X Y).G = (period n : Nat) := by simp only [envAt, envOf, Env.G, period]; omega
-theorem envOf_h (o w e u d : Fin n) : (envOf hn f o w e u d).h = (half n : Nat) := by simp only [envOf, Env.h, half]; omega
+theorem geometry_B (n : Nat) : (geometry n).B = side n := by
+  simp only [geometry, WaveGeometry.B, side, half]; omega
 
-/-- The wiring depends on the alphabet size alone until the output joins. -/
-def geometry (hn : 0 < n) : Env := envOf hn (fun a _ _ _ _ => a) ⟨0, hn⟩ ⟨0, hn⟩ ⟨0, hn⟩ ⟨0, hn⟩ ⟨0, hn⟩
+theorem geometry_G (n : Nat) : (geometry n).G = (period n : Nat) := by
+  simp only [geometry, WaveGeometry.G, period]; omega
 
-def rowOf (y : Int) : StRow := (classifyRow (geometry hn) y).val
-def colOf (x : Int) : StCol := (classifyCol (geometry hn) x).val
+theorem geometry_h (n : Nat) : (geometry n).h = (half n : Nat) := by
+  simp only [geometry, WaveGeometry.h, half]; omega
 
-theorem rowOf_at (o w e u d : Fin n) (y : Int) : (rowOf hn y).At (envOf hn f o w e u d) y := by
-  have h : (rowOf hn y).At (geometry hn) y := (classifyRow (geometry hn) y).property
-  revert h
-  cases rowOf hn y <;> exact id
+def rowOf (n : Nat) (y : Int) : StRow := (classifyRow (geometry n) y).val
+def colOf (n : Nat) (x : Int) : StCol := (classifyCol (geometry n) x).val
 
-theorem colOf_at (o w e u d : Fin n) (x : Int) : (colOf hn x).At (envOf hn f o w e u d) x := by
-  have h : (colOf hn x).At (geometry hn) x := (classifyCol (geometry hn) x).property
-  revert h
-  cases colOf hn x <;> exact id
+theorem rowOf_at (n : Nat) (y : Int) : (rowOf n y).At (geometry n) y :=
+  (classifyRow (geometry n) y).property
 
-/-- the kind of a tile does not depend on the states -/
-def kindOf (r : StRow) (c : StCol) : Full := kindAt (envOf hn f ⟨0, hn⟩ ⟨0, hn⟩ ⟨0, hn⟩ ⟨0, hn⟩ ⟨0, hn⟩) r c
-theorem kindOf_eq (o w e u d : Fin n) (r : StRow) (c : StCol) : kindAt (envOf hn f o w e u d) r c = kindOf hn f r c := by
-  cases r <;> cases c <;> rfl
+theorem colOf_at (n : Nat) (x : Int) : (colOf n x).At (geometry n) x :=
+  (classifyCol (geometry n) x).property
+
+/-- Only the fixed program selects operations. -/
+def kindOf : StRow → StCol → Full := kindAt (programOf hn f)
+
+theorem kindOf_eq (o w e u d : Fin n) (r : StRow) (c : StCol) :
+    kindAt (envOf hn f o w e u d).toWaveProgram r c = kindOf hn f r c := rfl
 
 def dress (lx ly : Int) (k : Full) : Full := if (lx + ly) % 2 == 0 then k else k.sw
 
@@ -141,7 +152,7 @@ noncomputable def pic (c : Config (Fin n)) (t : Int) : Config (Tile Full) := fun
   let lx := x % side n
   let ly := y % side n
   let e := envAt hn f c (x / side n) (y / side n)
-  ⟨dress lx ly (kindOf hn f (rowOf hn ly) (colOf hn lx)), decide (hb e (rowOf hn ly) lx t), decide (vb e (colOf hn lx) ly t)⟩
+  ⟨dress lx ly (kindOf hn f (rowOf n ly) (colOf n lx)), decide (hb e (rowOf n ly) lx t), decide (vb e (colOf n lx) ly t)⟩
 
 theorem side_pos (n : Nat) : 0 < side n := by simp only [side, half]; omega
 
@@ -161,19 +172,17 @@ theorem pic_step (c : Config (Fin n)) (t : Int) (t0 : 0 ≤ t) (t1 : t < (period
   have px : x % side n % 2 = x % 2 := Int.emod_emod_of_dvd x ⟨(half n : Nat), rfl⟩
   have py : y % side n % 2 = y % 2 := Int.emod_emod_of_dvd y ⟨(half n : Nat), rfl⟩
   have ok : ∀ X Y, (envAt hn f c X Y).Ok := fun X Y => envOf_ok hn f _ _ _ _ _
-  have hB : ∀ X Y, (envAt hn f c X Y).B = side n := envAt_B hn f c
-  have hG : ∀ X Y, (envAt hn f c X Y).G = (period n : Nat) := envAt_G hn f c
-  have rA : ∀ X Y ly, (rowOf hn ly).At (envAt hn f c X Y) ly := fun X Y ly => rowOf_at hn f _ _ _ _ _ ly
-  have cA : ∀ X Y lx, (colOf hn lx).At (envAt hn f c X Y) lx := fun X Y lx => colOf_at hn f _ _ _ _ _ lx
+  have hB : ∀ X Y, (envAt hn f c X Y).B = side n := fun _ _ => geometry_B n
+  have hG : ∀ X Y, (envAt hn f c X Y).G = (period n : Nat) := fun _ _ => geometry_G n
   have hin : (if y % 2 = 0 then (pic hn f c t (x - 1) y).h else (pic hn f c t (x + 1) y).h) =
-      decide (hb (envAt hn f c (x / side n) (y / side n)) (rowOf hn (y % side n)) (before (y % side n) (x % side n)) t) := by
+      decide (hb (envAt hn f c (x / side n) (y / side n)) (rowOf n (y % side n)) (before (y % side n) (x % side n)) t) := by
     by_cases ev : y % 2 = 0
     · rw [ite_eq_left ev]
       simp only [before, py, ev, ite_true]
       rcases split_pred x (side n) hs with ⟨_, a, b⟩ | ⟨k, a, b⟩
       · simp only [pic, a, b]
       · simp only [pic, a, b, k]
-        have := edge_west _ (ok (x / side n) (y / side n)) _ (ok (x / side n - 1) (y / side n)) rfl rfl rfl rfl _ _ t (rA _ _ (y % side n)) (by omega) t0 (by rw [hG]; exact t1)
+        have := edge_west _ (ok (x / side n) (y / side n)) _ (ok (x / side n - 1) (y / side n)) rfl rfl rfl rfl _ _ t (rowOf_at n (y % side n)) (by omega) t0 (by rw [hG]; exact t1)
         rw [hB] at this
         exact decide_eq_decide.2 this.symm
     · rw [ite_eq_right ev]
@@ -181,18 +190,18 @@ theorem pic_step (c : Config (Fin n)) (t : Int) (t0 : 0 ≤ t) (t1 : t < (period
       rcases split_succ x (side n) hs with ⟨_, a, b⟩ | ⟨k, a, b⟩
       · simp only [pic, a, b]
       · simp only [pic, a, b, k]
-        have := edge_east _ (ok (x / side n) (y / side n)) _ (ok (x / side n + 1) (y / side n)) rfl rfl rfl rfl _ _ t (rA _ _ (y % side n)) (by omega) t0 (by rw [hG]; exact t1)
+        have := edge_east _ (ok (x / side n) (y / side n)) _ (ok (x / side n + 1) (y / side n)) rfl rfl rfl rfl _ _ t (rowOf_at n (y % side n)) (by omega) t0 (by rw [hG]; exact t1)
         rw [hB] at this
         exact decide_eq_decide.2 this.symm
   have vin : (if x % 2 = 0 then (pic hn f c t x (y - 1)).v else (pic hn f c t x (y + 1)).v) =
-      decide (vb (envAt hn f c (x / side n) (y / side n)) (colOf hn (x % side n)) (before (x % side n) (y % side n)) t) := by
+      decide (vb (envAt hn f c (x / side n) (y / side n)) (colOf n (x % side n)) (before (x % side n) (y % side n)) t) := by
     by_cases ev : x % 2 = 0
     · rw [ite_eq_left ev]
       simp only [before, px, ev, ite_true]
       rcases split_pred y (side n) hs with ⟨_, a, b⟩ | ⟨k, a, b⟩
       · simp only [pic, a, b]
       · simp only [pic, a, b, k]
-        have := edge_north _ (ok (x / side n) (y / side n)) _ (ok (x / side n) (y / side n - 1)) rfl rfl rfl rfl _ _ t (cA _ _ (x % side n)) (by omega) t0 (by rw [hG]; exact t1)
+        have := edge_north _ (ok (x / side n) (y / side n)) _ (ok (x / side n) (y / side n - 1)) rfl rfl rfl rfl _ _ t (colOf_at n (x % side n)) (by omega) t0 (by rw [hG]; exact t1)
         rw [hB] at this
         exact decide_eq_decide.2 this.symm
     · rw [ite_eq_right ev]
@@ -200,34 +209,32 @@ theorem pic_step (c : Config (Fin n)) (t : Int) (t0 : 0 ≤ t) (t1 : t < (period
       rcases split_succ y (side n) hs with ⟨_, a, b⟩ | ⟨k, a, b⟩
       · simp only [pic, a, b]
       · simp only [pic, a, b, k]
-        have := edge_south _ (ok (x / side n) (y / side n)) _ (ok (x / side n) (y / side n + 1)) rfl rfl rfl rfl _ _ t (cA _ _ (x % side n)) (by omega) t0 (by rw [hG]; exact t1)
+        have := edge_south _ (ok (x / side n) (y / side n)) _ (ok (x / side n) (y / side n + 1)) rfl rfl rfl rfl _ _ t (colOf_at n (x % side n)) (by omega) t0 (by rw [hG]; exact t1)
         rw [hB] at this
         exact decide_eq_decide.2 this.symm
   have eo := ok (x / side n) (y / side n)
-  have H := h_step _ eo _ _ _ _ t (rA _ _ (y % side n)) (cA _ _ (x % side n)) hx0 (by rw [hB]; exact hx1) hy0 (by rw [hB]; exact hy1) t0 (by rw [hG]; exact t1)
-  have V := v_step _ eo _ _ _ _ t (rA _ _ (y % side n)) (cA _ _ (x % side n)) hx0 (by rw [hB]; exact hx1) hy0 (by rw [hB]; exact hy1) t0 (by rw [hG]; exact t1)
-  have K : kindAt (envAt hn f c (x / side n) (y / side n)) (rowOf hn (y % side n)) (colOf hn (x % side n)) = kindOf hn f (rowOf hn (y % side n)) (colOf hn (x % side n)) := kindOf_eq hn f _ _ _ _ _ _ _
+  have H := h_step _ eo _ _ _ _ t (rowOf_at n (y % side n)) (colOf_at n (x % side n)) hx0 (by rw [hB]; exact hx1) hy0 (by rw [hB]; exact hy1) t0 (by rw [hG]; exact t1)
+  have V := v_step _ eo _ _ _ _ t (rowOf_at n (y % side n)) (colOf_at n (x % side n)) hx0 (by rw [hB]; exact hx1) hy0 (by rw [hB]; exact hy1) t0 (by rw [hG]; exact t1)
   have par : (x + y) % 2 = (x % side n + y % side n) % 2 := by omega
   show tileOut Full.out ((x + y) % 2 == 0) (dress (x % side n) (y % side n) _) _ _ = _
   rw [hin, vin, par, dress, tileOut_sw, out_dec]
   simp only [pic, dress]
-  rw [K] at H V
   congr 1
   · exact decide_eq_decide.2 H.symm
   · exact decide_eq_decide.2 V.symm
 
 /-- the tile at local place (lx, ly) of the pattern for state z -/
 def patT (z : Fin n) (lx ly : Int) : Tile Full :=
-  ⟨dress lx ly (kindOf hn f (rowOf hn ly) (colOf hn lx)), decide (startH n z.val (rowOf hn ly) lx), decide (startV (half n : Nat) z.val (colOf hn lx) ly)⟩
+  let bit := decide ((geometry n).stores z.val lx ly)
+  ⟨dress lx ly (kindOf hn f (rowOf n ly) (colOf n lx)), bit, bit⟩
 
 theorem pic_zero (c : Config (Fin n)) (x y : Int) : pic hn f c 0 x y = patT hn f (c (x / side n) (y / side n)) (x % side n) (y % side n) := by
   classical
   have hs := side_pos n
   have ok := envOf_ok hn f (c (x / side n) (y / side n)) (c (x / side n - 1) (y / side n)) (c (x / side n + 1) (y / side n)) (c (x / side n) (y / side n - 1)) (c (x / side n) (y / side n + 1))
-  have hB := envAt_B hn f c (x / side n) (y / side n)
-  have H := h_start _ ok _ _ _ (rowOf_at hn f _ _ _ _ _ (y % side n)) (Int.emod_nonneg x (Int.ne_of_gt hs)) (Int.lt_of_lt_of_le (Int.emod_lt_of_pos x hs) (Int.le_of_eq hB.symm))
-  have V := v_start _ ok _ _ _ (colOf_at hn f _ _ _ _ _ (x % side n)) (Int.emod_nonneg y (Int.ne_of_gt hs)) (Int.lt_of_lt_of_le (Int.emod_lt_of_pos y hs) (Int.le_of_eq hB.symm))
-  rw [envOf_h] at V
+  have hB := geometry_B n
+  have H := h_start _ ok _ _ _ (rowOf_at n (y % side n)) (Int.emod_nonneg x (Int.ne_of_gt hs)) (Int.lt_of_lt_of_le (Int.emod_lt_of_pos x hs) (Int.le_of_eq hB.symm))
+  have V := v_start _ ok _ _ _ (colOf_at n (x % side n)) (Int.emod_nonneg y (Int.ne_of_gt hs)) (Int.lt_of_lt_of_le (Int.emod_lt_of_pos y hs) (Int.le_of_eq hB.symm))
   simp only [pic, patT]
   congr 1
   · exact decide_eq_decide.2 H
@@ -237,11 +244,10 @@ theorem pic_end (c : Config (Fin n)) (x y : Int) : pic hn f c (period n : Nat) x
   classical
   have hs := side_pos n
   have ok := envOf_ok hn f (c (x / side n) (y / side n)) (c (x / side n - 1) (y / side n)) (c (x / side n + 1) (y / side n)) (c (x / side n) (y / side n - 1)) (c (x / side n) (y / side n + 1))
-  have hB := envAt_B hn f c (x / side n) (y / side n)
-  have hG := envAt_G hn f c (x / side n) (y / side n)
-  have H := h_end _ ok _ _ _ (rowOf_at hn f _ _ _ _ _ (y % side n)) (Int.emod_nonneg x (Int.ne_of_gt hs)) (Int.lt_of_lt_of_le (Int.emod_lt_of_pos x hs) (Int.le_of_eq hB.symm))
-  have V := v_end _ ok _ _ _ (colOf_at hn f _ _ _ _ _ (x % side n)) (Int.emod_nonneg y (Int.ne_of_gt hs)) (Int.lt_of_lt_of_le (Int.emod_lt_of_pos y hs) (Int.le_of_eq hB.symm))
-  rw [envOf_h] at V
+  have hB := geometry_B n
+  have hG := geometry_G n
+  have H := h_end _ ok _ _ _ (rowOf_at n (y % side n)) (Int.emod_nonneg x (Int.ne_of_gt hs)) (Int.lt_of_lt_of_le (Int.emod_lt_of_pos x hs) (Int.le_of_eq hB.symm))
+  have V := v_end _ ok _ _ _ (colOf_at n (x % side n)) (Int.emod_nonneg y (Int.ne_of_gt hs)) (Int.lt_of_lt_of_le (Int.emod_lt_of_pos y hs) (Int.le_of_eq hB.symm))
   rw [VN_step]
   simp only [pic, patT]
   rw [← hG]
@@ -284,17 +290,9 @@ theorem waveRealizes : 0 < (half n : Int) ∧ 0 < period n ∧
     have e := congrArg (fun q : Quad Full => (q true false).h) e
     simp only [waveCode, patT] at e
     have e := decide_eq_decide.1 e
-    simp only [Bool.false_eq_true, ite_false, ite_true] at e
-    have r := rowOf_at hn f s s s s s (2 * j + 0)
-    revert e; revert r
-    generalize rowOf hn (2 * j + 0) = w
-    intro r e
-    cases w with
-    | st z =>
-      simp only [StRow.At, envOf, Env.h] at r
-      simp only [startH] at e
-      exact Fin.ext (by omega)
-    | _ => exfalso; simp only [StRow.At, envOf, Env.h, Env.B] at r; omega
+    simp only [Bool.false_eq_true, ite_false, ite_true, WaveGeometry.stores,
+      WaveGeometry.xZ, WaveGeometry.yStore, WaveGeometry.h, geometry] at e
+    exact Fin.ext (by omega)
   · intro c
     rw [← key (pic hn f c 0) c (pic_zero hn f c), ← key (pic hn f c (period n : Nat)) _ (pic_end hn f c)]
     have := pic_run hn f c (period n) 0 (by omega)

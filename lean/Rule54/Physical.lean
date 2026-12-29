@@ -28,7 +28,7 @@ private theorem initial (u : List Bool) : Covered u 0 8454129 := by
   rw [Nat.zero_add]
   by_cases early : d≤8388593
   · rw [move d early,overlay_eq (fun x l h => gap x (by omega) (by omega))]
-    exact .eastward (idle_gap g)
+    exact .eastward (idle_gap g) (by decide)
   obtain ⟨j,rfl⟩ := Nat.exists_eq_add_of_le (by omega : 8388593≤d)
   rw [history,move _ (by decide),Trajectory.grouped]
   exact .localStep (quiet_at g i (by dsimp [a];omega) (by dsimp [a];omega)) (by omega)

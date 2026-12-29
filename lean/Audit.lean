@@ -10,7 +10,7 @@ open Lean
 set_option maxHeartbeats 0 in
 run_cmd do
   let roots := #[
-    ``CA.theorem_A_all, ``CA.table_A, ``CA.banks_binary_exact,
+    ``CA.theorem_A_numbered, ``CA.theorem_A_all, ``CA.table_A, ``CA.banks_binary_exact,
     ``CA.theorem_B, ``CA.theorem_B_independent,
     ``CA.banks_signal_rules, ``CA.wide_signal_rules, ``CA.two_phase_rules,
     ``CA.absorber, ``CA.planar_universal, ``CA.planar_binary_exact,
@@ -28,8 +28,9 @@ run_cmd do
     ``CA.WaveExample.example_update, ``CA.RadiusThree.binary, ``CA.R252Tiles.binary_cross,
     ``CA.planar_vn_exact, ``CA.Route.size, ``CA.R252Tiles.universal3087, ``CA.R453.universal1739, ``CA.R461.universal1227,
     ``CA.printed_costs, ``CA.hostCosts_distinct, ``CA.rows_valid, ``CA.planar_exact,
-    ``CA.Widths.thin, ``CA.Widths.all_widths, ``CA.Independence.independent,
-    ``CA.Independence.low_bits, ``CA.Independence.count, ``CA.Independence.simple,
+    ``CA.Widths.thin, ``CA.Widths.all_widths, ``CA.Widths.signal_rules,
+    ``CA.Independence.independent, ``CA.Independence.low_bits,
+    ``CA.Independence.count, ``CA.Independence.simple,
     ``CA.SmallStreet.noSingleKindU, ``CA.blocks13_exact, ``CA.BlinkTiles.runs_U,
     ``CA.Stripe.Two.readout, ``CA.Stripe.Two.runs, ``CA.Stripe.Two.exchanged,
     ``CA.freezing_no_shifted_switching, ``CA.freezing_not_intrinsically_universal]

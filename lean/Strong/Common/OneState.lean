@@ -1,4 +1,4 @@
-import SeedList
+import AnyTick
 
 /-! The same single-state program halts on a marked input and
 moves forever on the empty tape. -/
@@ -37,17 +37,23 @@ def sample (b : Bool) :=
 #eval [sample true,sample false]
 open Gate Gate.Node Fabric Wire
 
-def difference :=
+def probeDifference (query : Bool → Scene) (move : Point) :=
   let w := word search (initial true)
   let v := word search (initial false)
   let lanes := (List.range w.width).flatMap fun i => (List.finRange 10).map fun j => (i,j)
   (lanes.find? fun (i,j) => w.letter i j != v.letter i j).map fun (i,j) =>
     let atInput := alongLine (Loader.anchor (translate 1) j) .Y
           (-16-((w.T+3*i : Nat):Int)*Fabric.Q)
-    let p := (pose atInput .Y H).headD (0,0)
-    (i,j,p,cell search (initial true) p.1 p.2,cell search (initial false) p.1 p.2)
+    let site := (pose atInput .Y H).headD (0,0)
+    let p := (site.1 - move.1,site.2 - move.2)
+    (i,j,p,query true p.1 p.2,query false p.1 p.2)
+
+def difference := probeDifference (fun b => cell search (initial b)) (0,0)
+def anyTickDifference := probeDifference (fun b => AnyTick.cell search (initial b))
+  (observeOrigin.1 + AnyTick.aim.1, observeOrigin.2 + AnyTick.aim.2)
 
 #eval difference
+#eval anyTickDifference
 
 -- List lengths before any deduplication, in marked and blank order.
 #eval [true,false].map fun b => (packets (word search (initial b))).length
@@ -64,4 +70,22 @@ def detail (b : Bool) :=
    l.length,r.length,l.count true,r.count true)
 
 #eval [detail true, detail false]
+
+/-- The replacement terminal distinguishes the same two inputs at a
+single fixed site, without any restriction on the observation time. -/
+theorem anyTickFires :
+    ∃ t, run hostRule t (draw (AnyTick.sites search (initial true))) 0 0 = true :=
+  (AnyTick.rule _ _).mp marked
+
+theorem anyTickSilent (t : Nat) :
+    run hostRule t (draw (AnyTick.sites search (initial false))) 0 0 = false := by
+  apply Bool.eq_false_iff.mpr
+  exact fun h => forever ((AnyTick.rule _ _).mpr ⟨t,h⟩)
+
+theorem anyTickDifferent :
+    AnyTick.sites search (initial true) ≠ AnyTick.sites search (initial false) := by
+  intro eq
+  obtain ⟨t,h⟩ := anyTickFires
+  rw [eq,anyTickSilent] at h
+  exact Bool.false_ne_true h
 end CA.Strong.Example

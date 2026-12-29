@@ -4,7 +4,7 @@ import U15
 Each token consists of validity and two payload bits. The first blank
 after any valid data flushes the pending pair, so a separate last bit
 is unnecessary. This is a sweep theorem independent of serialization
-and geometry. The installed circuit still uses Engine.lean. -/
+and geometry. The nine-line circuit uses Engine.lean. -/
 namespace Stream15.NoLast
 open Rule54Lean Tag SourceMachine
 

@@ -96,7 +96,7 @@ theorem read_step (r : Nat) (hr : r ∈ [453,461]) (k : Nat) (hk : 2 ≤ k)
   omega
 
 theorem arrive (r : Nat) (hr : r ∈ [453,461]) (k : Nat) (hk : 2 ≤ k)
-    (big : 32 ≤ 2^k) (W A : Stream) (ok : Allowed W A)
+    (big : 32 ≤ 2^k) (W A : Stream) (ok : AllowedGap W A)
     (q : Nat) (s : Int) (d : Nat) (hd : d+1 ≤ 2^k) (lo : 4 ≤ d) :
     run r 2 (start k W A q s (d+1)) = start k W A q s d := by
   unfold start inbound
@@ -119,13 +119,13 @@ theorem arrive (r : Nat) (hr : r ∈ [453,461]) (k : Nat) (hk : 2 ≤ k)
       rw [waiting_zero] at a
       contradiction
     subst y
-    have quiet := quiet_mod k (by omega) (history W q) q (d+1) (by omega) (by omega) hd
+    have quiet := quiet_before k (by omega) (history W q) q (d+1) (by omega) (by omega) hd
       (fun m hm lt => phase m lt ((in_history _ _ _).mp hm).2)
       (x-20+0) (by omega) (by omega)
     exact Bool.false_ne_true (quiet.symm.trans a)
 
 theorem depart (r : Nat) (hr : r ∈ [453,461]) (k : Nat) (hk : 2 ≤ k)
-    (big : 32 ≤ 2^k) (W A : Stream) (ok : Allowed W A)
+    (big : 32 ≤ 2^k) (W A : Stream) (ok : AllowedGap W A)
     (q : Nat) (s : Int)
     (xl : 1-(↑(2^k : Nat) : Int)<s-16) (xr : s+16<(↑(2^k : Nat) : Int))
     (d : Nat) (_lo : 5 ≤ d) :
@@ -161,7 +161,7 @@ private theorem or_mix (k : Nat) (ws : List Nat) (t : Nat) (p : C)
   rfl
 
 theorem center_in (r : Nat) (hr : r ∈ [453,461]) (k : Nat) (hk : 2 ≤ k)
-    (big : 32 ≤ 2^k) (W A : Stream) (ok : Allowed W A)
+    (big : 32 ≤ 2^k) (W A : Stream) (ok : AllowedGap W A)
     (q : Nat) (s : Int) :
     run r 18 (start k W A q s 4) =
       flight r s (W q) (A q) (before k W q) := by
@@ -202,7 +202,7 @@ theorem center_in (r : Nat) (hr : r ∈ [453,461]) (k : Nat) (hk : 2 ≤ k)
     omega
 
 theorem center_zero (r : Nat) (hr : r ∈ [453,461]) (k : Nat) (hk : 2 ≤ k)
-    (W A : Stream) (ok : Allowed W A) (s : Int) :
+    (W A : Stream) (ok : AllowedGap W A) (s : Int) :
     run r 18 (start k W A 0 s 4) = finish k W A 0 s 5 := by
   have blank : slice k [] 0 0 = dark := waiting_zero k W 4
   have seed : run r 8 (writeCut (W 0)) = spent k W 0 0 := by
@@ -222,14 +222,14 @@ theorem center_zero (r : Nat) (hr : r ∈ [453,461]) (k : Nat) (hk : 2 ≤ k)
   rw [←write_eq,glue,seed,spent_free r hr k hk]
 
 theorem center (r : Nat) (hr : r ∈ [453,461]) (k : Nat) (hk : 2 ≤ k)
-    (big : 32 ≤ 2^k) (W A : Stream) (ok : Allowed W A)
+    (big : 32 ≤ 2^k) (W A : Stream) (ok : AllowedGap W A)
     (q : Nat) (s : Int) (hs : s%4=0)
     (xl : 1-(↑(2^k : Nat) : Int)<s-16) (xr : s+16<(↑(2^k : Nat) : Int)) :
     run r 18 (start k W A q s 4) = finish k W A q s 5 := by
   by_cases z : q=0
   · subst q
     exact center_zero r hr k hk W A ok s
-  rw [center_in r hr k hk big W A ok,transaction r hr k hk big W A ok _ (by omega) s hs xl xr,
+  rw [center_in r hr k hk big W A ok,transactionGap r hr k hk big W A ok _ (by omega) s hs xl xr,
     send_eq]
   symm
   apply or_mix
@@ -239,8 +239,8 @@ theorem center (r : Nat) (hr : r ∈ [453,461]) (k : Nat) (hk : 2 ≤ k)
 
 #print axioms center
 
-theorem approach (r : Nat) (hr : r ∈ [453,461]) (k : Nat) (hk : 2 ≤ k)
-    (big : 32 ≤ 2^k) (W A : Stream) (ok : Allowed W A)
+theorem approachGap (r : Nat) (hr : r ∈ [453,461]) (k : Nat) (hk : 2 ≤ k)
+    (big : 32 ≤ 2^k) (W A : Stream) (ok : AllowedGap W A)
     (q : Nat) (s : Int) (d n : Nat) (lo : 4 ≤ d) (hi : d+n ≤ 2^k) :
     run r (2*n) (start k W A q s (d+n)) = start k W A q s d := by
   induction n with
@@ -250,8 +250,14 @@ theorem approach (r : Nat) (hr : r ∈ [453,461]) (k : Nat) (hk : 2 ≤ k)
       arrive r hr k hk big W A ok q s _ (by omega) (by omega)]
     exact ih (by omega)
 
-theorem departure (r : Nat) (hr : r ∈ [453,461]) (k : Nat) (hk : 2 ≤ k)
+theorem approach (r : Nat) (hr : r ∈ [453,461]) (k : Nat) (hk : 2 ≤ k)
     (big : 32 ≤ 2^k) (W A : Stream) (ok : Allowed W A)
+    (q : Nat) (s : Int) (d n : Nat) (lo : 4 ≤ d) (hi : d+n ≤ 2^k) :
+    run r (2*n) (start k W A q s (d+n)) = start k W A q s d :=
+  approachGap r hr k hk big W A ok.gap q s d n lo hi
+
+theorem departure (r : Nat) (hr : r ∈ [453,461]) (k : Nat) (hk : 2 ≤ k)
+    (big : 32 ≤ 2^k) (W A : Stream) (ok : AllowedGap W A)
     (q : Nat) (s : Int)
     (xl : 1-(↑(2^k : Nat) : Int)<s-16) (xr : s+16<(↑(2^k : Nat) : Int))
     (d n : Nat) (lo : 5 ≤ d) :
@@ -264,18 +270,26 @@ theorem departure (r : Nat) (hr : r ∈ [453,461]) (k : Nat) (hk : 2 ≤ k)
 /-- A whole memory operation with common initial and final cuts.
 The input lead can be as long as Q diagonal steps. The reply lead can
 have arbitrary length. Slot zero obeys the same equations. -/
-theorem slot (r : Nat) (hr : r ∈ [453,461]) (k : Nat) (hk : 2 ≤ k)
-    (big : 32 ≤ 2^k) (W A : Stream) (ok : Allowed W A)
+theorem slotGap (r : Nat) (hr : r ∈ [453,461]) (k : Nat) (hk : 2 ≤ k)
+    (big : 32 ≤ 2^k) (W A : Stream) (ok : AllowedGap W A)
     (q : Nat) (s : Int) (hs : s%4=0)
     (xl : 1-(↑(2^k : Nat) : Int)<s-16) (xr : s+16<(↑(2^k : Nat) : Int))
     (d e : Nat) (hd : 4 ≤ d) (hi : d ≤ 2^k) (he : 5 ≤ e) :
     run r (2*(d+e)) (start k W A q s d) = finish k W A q s e := by
-  have a := approach r hr k hk big W A ok q s 4 (d-4) (by decide) (by omega)
+  have a := approachGap r hr k hk big W A ok q s 4 (d-4) (by decide) (by omega)
   have b := departure r hr k hk big W A ok q s xl xr 5 (e-5) (by decide)
   rw [show 4+(d-4)=d by omega] at a
   rw [show 5+(e-5)=e by omega] at b
   rw [show 2*(d+e)=2*(d-4)+(18+2*(e-5)) by omega,glue,a,glue,
     center r hr k hk big W A ok q s hs xl xr,b]
+
+theorem slot (r : Nat) (hr : r ∈ [453,461]) (k : Nat) (hk : 2 ≤ k)
+    (big : 32 ≤ 2^k) (W A : Stream) (ok : Allowed W A)
+    (q : Nat) (s : Int) (hs : s%4=0)
+    (xl : 1-(↑(2^k : Nat) : Int)<s-16) (xr : s+16<(↑(2^k : Nat) : Int))
+    (d e : Nat) (hd : 4 ≤ d) (hi : d ≤ 2^k) (he : 5 ≤ e) :
+    run r (2*(d+e)) (start k W A q s d) = finish k W A q s e :=
+  slotGap r hr k hk big W A ok.gap q s hs xl xr d e hd hi he
 
 def film (r k : Nat) (W A : Stream) (q : Nat) (s : Int) (d t : Nat) :=
   run r (2*t) (start k W A q s d)
@@ -311,6 +325,7 @@ theorem finite (k : Nat) (W A : Stream) (ok : Allowed W A) (s : Int) (d : Nat) :
   unfold Gate.dist at far
   omega
 
+#print axioms slotGap
 #print axioms slot
 #print axioms cut
 #print axioms finite

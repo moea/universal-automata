@@ -86,7 +86,7 @@ theorem short_masks {n d : Nat} (hn : n ≤ 1250) (hd : d ≤ 1231) :
   have y : (hex "11ddd11d").length = 8 := by decide
   refine ⟨by rw [Y, List.length_append,y,run,List.length_replicate]; decide,?_,?_,?_⟩ <;> simp only [R,run,List.length_append,List.length_replicate,t,r] <;> omega
 
-private theorem east_bit (p : Bool) (w : Word) :
+theorem east_bit (p : Bool) (w : Word) :
     ∀ b ∈ eastWith p w, b.getLsbD 2 = true := by
   induction w generalizing p with
   | nil => cases p <;> simp [eastWith,Rule54.east] <;> decide
@@ -115,7 +115,7 @@ theorem invisible {x : BRow} (q : quiet x 4096) (a : Int) (w : Word) (j : Int) :
   · rw [q j _ (by unfold probe; omega) (by simp only [probe,origin,Layout.P]; omega)] at bad
     contradiction
 
-private theorem inside {x : BRow} {a i : Int} {w : Word}
+theorem inside_flight {x : BRow} {a i : Int} {w : Word}
     (bg : x i = 13) (hit : (fly x a w i).getLsbD 2 = false) :
     a ≤ i ∧ i < a + w.length := by
   unfold fly at hit
@@ -128,9 +128,9 @@ theorem aligned {x : BRow} {a j : Int} {w : Word} (q : quiet x 4096)
     w.length = 9997 ∧ a = probe gap j ∧ (x (origin j)).getLsbD 0 = false := by
   have loGap := gap.lower
   have hiGap := gap.upper
-  have u := inside (q j _ (by unfold probe; omega)
+  have u := inside_flight (q j _ (by unfold probe; omega)
     (by simp only [probe,origin,Layout.P]; omega)) hit.2.1
-  have v := inside (q j _ (by unfold probe; omega)
+  have v := inside_flight (q j _ (by unfold probe; omega)
     (by simp only [probe,origin,Layout.P]; omega)) hit.2.2
   refine ⟨by omega,by omega,?_⟩
   have e : origin j < a := by unfold probe at *; omega

@@ -1,0 +1,349 @@
+\section{Printing the Rule~54 input in logarithmic space}\label{sec:loader}
+
+Theorem~\ref{thm:word} removes the restrictions on where and when to
+look. There is a further requirement in Richard's formulation of
+universality~\cite[Definition~1.1]{richard}. Once we fix the machine,
+we must be able to print the initial row as three explicit finite words
+in logarithmic space. The row of Theorem~\ref{thm:E} takes exponentially
+many bits to describe this way. We move one expansion from the encoder
+into the evolution of Rule~54.
+
+Fix a binary source machine $M$ with $s$ states and initial state $i$.
+On input $w$ of length $n$ the head scans the first bit, with the
+remaining bits to its right and zeros elsewhere. The left list is empty.
+The right list includes all remaining bits, even trailing zeros.
+The empty input gives
+the all-zero tape. The source sees no endmarkers. Put
+$m=\max(n-1,0)$, the number of input bits beyond the head.
+
+The encoder is a deterministic transducer with finite control, a
+read-only input between two endmarkers, one initially blank semi-infinite
+work tape over a finite alphabet, and a write-only binary output.
+Each transition sees the scanned symbols and whether the work head is
+at the origin. It writes one work symbol, moves each head by at most
+one cell and emits at most one bit. We bound the number of work cells
+visited, including the initial and final configurations.
+
+\begin{lettered}{J}[logspace input for Rule~54]\label{thm:loader}
+For each $M,i$ there is such a transducer which on every $w$ prints
+three words $a_-,v(w),a_+$ in increasing spatial order and halts, using
+$O(\log(n+2))$ work cells. The nonempty periods $a_-,a_+$ are independent
+of the input and $|v(w)|=O(n+1)$. On the row
+\[
+                   \cdots a_-a_-\,v(w)\,a_+a_+\cdots
+\]
+the word $W$ of Theorem~\ref{thm:word} occurs at some position at some
+nonnegative elementary time if and only if $M$ halts on $w$ from $i$.
+The same equivalence holds for a simultaneous match at the nineteen
+offsets in $S$.
+\end{lettered}
+
+For a single binary output we print each data bit $e$ as $0e$ and
+terminate each word with a single one. The three words can also be
+printed separately. The constants in the space and length bounds may
+depend on $M,i$. The target $W$ is common to all machines.
+
+\subsection{The cost of the original row}
+
+\begin{proposition}[printed length]\label{prop:output}
+In every presentation of the starting row of Theorem~\ref{thm:E} on
+this input by two periodic tails and a finite middle, the middle has
+at least $2^{28m+155}$ cells. This holds for arbitrary cuts, positive
+periods and translations. Even the middle alone cannot be printed in
+deterministic logarithmic space for all inputs.
+\end{proposition}
+
+\begin{proof}
+We first count the bits on the right of the 15-state interpreter's
+head. Write $\alpha$ for the scanned source bit, using zero on empty
+input, and $\beta_1,\ldots,\beta_m$ for the remaining bits. Number
+the states from zero. In order from the interpreter head outwards
+the right tape in~\cite{rule54} is
+\[
+ \rho=(01)^{40(6i+\alpha+1)}F_0
+          F_{1+\beta_1}\cdots F_{1+\beta_m}F_3,
+ \qquad F_j=(01)^{10j+3}11 .
+\]
+Indeed the initial control has index $6i+\alpha$ among six controls
+per state. Its frame has $40(6i+\alpha+1)$ zeros. The four further
+frame types encode a mark, zero, one and a boundary, in that order.
+The encoding replaces each frame zero by $01$ and keeps each one.
+The control therefore costs between $80$ and $480s$ bits, and the
+four frame lengths are $8,28,48,68$. Thus $d=|\rho|$ satisfies
+\[
+             28m+156\ \le d\le\ 48m+480s+76 .
+\]
+The first bit of $\rho$ is least significant and the last is one.
+Its numerical value $r_*$ is at least $2^{d-1}$. The tag encoding
+uses two letters per unit of $r_*$ and the binary queue uses 198 bits
+per letter. Thus there are $u\ge396\cdot2^{28m+155}$ data slots.
+
+Consider elementary cell $z_j=4Pj+2$ in slot $j$, with $P=2^{24}$
+and $C=56{,}897{,}671$ as in Theorem~\ref{thm:E}. It is one for
+$1\le j\le u$ since both records start with $\mathtt f$. It is zero
+for $j>u$ and for nonpositive multiples of $C$, since the receivers
+and the first subtractor of each cycle start with $\mathtt c$.
+If a left tail of period $p>0$ included $z_C$, stepping back $4PC$
+periods would give the same bit at $z_{C-Cp}$, a contradiction.
+Similarly a right tail of period $q>0$ including $z_u$ would give
+the same bit $4P$ periods later at $z_{u+q}$. Hence the middle
+contains $[z_C,z_u]$, of length $4P(u-C)+1\ge2^{28m+155}$.
+Translating the row translates both witnesses.
+
+On a fixed input, a transducer with $H$ control states, work alphabet
+of size $A$ and space bound $S$ has at most $H(n+2)S A^S$
+configurations. All cells beyond the bound remain blank and the output
+cannot affect a transition. A repeated configuration would prevent
+termination. Thus a halting logspace transducer emits at most
+polynomially many bits.
+\end{proof}
+
+\subsection{Building the counter during the computation}
+
+\begin{proof}[Proof of Theorem~\ref{thm:loader}]
+The interpreter starts scanning zero. Its left tape contains the
+program and has a numerical value $l$ depending only on $M$. We can
+afford to print this counter in unary. For the variable counter $r_*$
+we print two short binary streams. One supplies its digits, most
+significant first. The other tells the tag system exactly when to
+release the completed counter to the interpreter.
+
+\runin{Making room in the alphabet.}Write $\pi$ for the original
+deletion-two productions on codes $0,\ldots,150$. In each row of the
+table the old productions of $j$ and $f(j)$ coincide. The map $f$ fixes
+every unlisted code. We give the seventeen freed codes new names and
+productions $\pi'$ as shown. Typewriter letters denote these codes
+only within the loader.
+
+\begin{center}\small
+\begin{tabular}{@{}crrl@{\qquad\qquad}crrl@{}}
+\toprule
+Name & $j$ & $f(j)$ & $\pi'(j)$ & Name & $j$ & $f(j)$ & $\pi'(j)$\\
+\midrule
+$\mathtt H$ &18& 8&$\mathtt{VV}$  & $\mathtt B$ &58&48&$\mathtt{AZ}$\\
+$\mathtt J$ &19& 9&$\mathtt{01}$  & $\mathtt D$ &59&49&$\mathtt{CZ}$\\
+$\mathtt V$ &20&10&$\mathtt{HJ}$  & $\mathtt P$ &60&50&$\mathtt{IF}$\\
+$\mathtt U$ &39&29&$\mathtt{WW}$  & $\mathtt I$ &69&26&$\mathtt{PZ}$\\
+$\mathtt L$ &40&30&$\mathtt{22}$  & $\mathtt F$ &70&27&$\mathtt{PZRE}$\\
+$\mathtt W$ &46& 9&$\mathtt{UL}$  & $\mathtt R$ &78&68&$\mathtt{TT}$\\
+$\mathtt A$ &47&10&$\mathtt{BD}$  & $\mathtt E$ &79&26&$\mathtt{33}$\\
+$\mathtt C$ &56&49&$\mathtt{DBZ}$ & $\mathtt T$ &80&27&$\mathtt{RERE}$\\
+$\mathtt Z$ &57&50&$\varepsilon$  &             &  &  &\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+On retained letters put $\pi'(j)=f(\pi(j))$, applying $f$ letter by
+letter. Since $f$ is idempotent, $\pi'(f(j))=f(\pi(j))$ for every $j$.
+Thus deleting two letters and appending the production of the first
+commutes with folding by $f$. Also $f(j)=98$ exactly for $j=98$, so
+folding preserves the event that signals a halt. The retained codes
+$\mathtt{0},\mathtt{1},\mathtt{2},\mathtt{3}$ are the guard, head and
+two counter letters used at interpreter state zero. In particular
+$\mathtt{0}$ produces $\mathtt{00}$.
+
+\runin{Two sweeps per digit.}Let $\sigma$ replace a zero by $\mathtt{AZ}$
+and a one by $\mathtt{CZ}$. At the start of a pair of sweeps the tag
+word has the form
+\[
+  \mathtt{HJ}\,(\mathtt{UL})^l\,\mathtt{00}\,\sigma(x)\,
+  \mathtt{PZ}\,(\mathtt{RE})^r\,\sigma(y).
+\]
+Initially $r=0$. A sweep deletes all letters present at its start.
+For an odd number of letters the last pair includes the first letter
+of the accumulated output, which is thereby discarded. The first
+deletion of every sweep here produces a nonempty word, so this last
+pair always exists.
+
+The first sweep gives
+\[
+  \mathtt{VV}\,(\mathtt{WW})^l\,\mathtt{00}\,\tau(x)\,
+  \mathtt{IF}\,(\mathtt{TT})^r\,\tau(y),
+  \qquad \tau(0)=\mathtt{BD},\quad \tau(1)=\mathtt{DBZ},
+\]
+extending $\tau$ by concatenation. In the second sweep the parity of
+the number of letters preceding a stream block is the XOR of all
+earlier stream bits, continuing across the two streams. At even
+parity the two blocks emit $\mathtt{AZ}$ and $\mathtt{CZ}$
+respectively, since $\mathtt Z$ emits nothing. At odd parity the
+outputs exchange. Thus the new joint stream is the inclusive prefix
+XOR of $xy$.
+
+Write $e$ for the last bit of the new first stream and $h'$ for the
+last bit overall. At $\mathtt{IF}$ the selected letter is $\mathtt I$
+if $e=0$ and $\mathtt F$ if $e=1$, giving $\mathtt{PZ}$ followed by
+$e$ copies of $\mathtt{RE}$. Each $\mathtt{TT}$ gives two copies at
+either parity. The counter therefore becomes $2r+e$. The second
+sweep restores the starting form when $h'=0$. When $h'=1$ the
+intermediate word has odd length and the leading $\mathtt H$ is lost.
+
+Once $\mathtt H$ disappears, $\mathtt J$ leads the next sweep. It
+produces $\mathtt{01}$ and the second letter of each remaining pair
+is now active. The stream pairs and $\mathtt{PZ}$ all select
+$\mathtt Z$. The sweep has odd length, so it discards the first
+$\mathtt 0$ of the output and leaves
+\[
+               \mathtt 1\,(\mathtt{22})^l\,\mathtt{00}\,
+                     (\mathtt{33})^r .
+\]
+This is the folded interpreter input when $r=r_*$. Every active
+letter up to this point was a loader letter or the guard. In
+particular the release sweep itself cannot select 98.
+
+\runin{Scheduling the digits and release.}Let $N$ be the least power
+of two at least $d$. Pad the binary representation of $r_*$ on the
+left with zeros to $N$ digits $b_1,\ldots,b_N$, most significant
+first. Write $j\preceq k$ if every set bit of $j$ is set in $k$.
+Use the Pascal transform modulo two to choose the initial streams
+\[
+       x_{N-k}=\bigoplus_{j\preceq k} b_{N-j},\qquad
+       y_{N-k}=1\oplus x_{N-k}\qquad (0\le k<N).
+\]
+For example, for the four digits $1011$ the successive pairs of
+streams and counters are
+\[
+\begin{array}{c|ccccc}
+\text{pairs of sweeps} &0&1&2&3&4\\ \hline
+x &1101&1001&1110&1011&1101\\
+y &0010&1100&1000&0000&1111\\
+r &0&1&2&5&11
+\end{array}
+\]
+The last bit of $y$ becomes one at the fourth update.
+
+To verify the schedule, work on $2N$ coordinates over $\mathbb F_2$.
+Let $D_0$ shift right by one, inserting zero on the left. Inclusive
+prefix XOR is $T=(I+D_0)^{-1}$. Since $D_0^{2N}=0$, repeated squaring
+gives $T^N=(I+D_0^N)^{-1}=I+D_0^N$. Thus
+\[
+        T^{N-k}(xy)=(I+D_0)^k(x\,1^N)
+                  =\bigoplus_{j\preceq k}D_0^j(x\,1^N)
+                  \qquad (0\le k<N).
+\]
+The expansion chooses one of $I,D_0^{2^a}$ for each set bit $a$ of
+$k$. Coordinate $N$ is $\bigoplus_{j\preceq k}x_{N-j}=b_{N-k}$.
+Indeed on substitution the multiplicity of $b_{N-i}$ counts the
+intermediate sets $i\preceq j\preceq k$. This is even for every strict
+subset and one for $i=k$. Coordinate $2N$ is the parity of the number
+of subsets of the set bits of $k$, hence one only for $k=0$.
+As $k$ decreases from $N-1$ to zero, the counter receives exactly
+$b_1,\ldots,b_N$ and the first release occurs at $r=r_*$.
+
+\runin{The new station program.}We retain the 198-bit frames and
+396 phases of Section~\ref{sec:detector}. Use $\pi'$ in place of $\pi$ with the same padding
+rule. The appendants still have weight $1{,}233$ and end in one.
+The initial tag word again carries three padding tokens.
+There are always at least
+three ones in the queue. Padding takes a whole cycle and cannot
+signal. The pair argument of Theorem~\ref{thm:E} therefore applies
+throughout loading and then to each folded interpreter step. The
+queue deletes a one at phase 98 exactly in the halting case.
+
+We must check the physical observation again since the left bank
+has changed. Applying the station recurrence of Section~\ref{sec:detector}
+to the new appendants gives
+\[
+       C'=56{,}933{,}154,\qquad D'=20{,}864{,}914
+\]
+stations per cycle and before phase 98 respectively. The same weights,
+final bits, pitch and lower bound on surviving ones give the same
+flight and collision bounds. In particular, the first subtraction
+still has charge three, and every later passive return has amplitude
+at most $1{,}235$. Repeating the route induction with these appendants
+covers startup and every intervening tick. For each phase $p$ take
+station $K=106{,}009$ counting from zero in the batch for $p$
+followed by that for $(p+1)\bmod396$. The result is the charge-three
+subtractor in 393 cases, the zero and one candidate stations at 41
+and 92 respectively, and the charge-five subtractor at 98. Thus
+the tenth elementary bit is zero exactly at phase 98, including
+the check across the end of the cycle. Moreover $\pi'(98)$ is still
+the single letter 99. The entire phase-98 batch of $165{,}819$
+stations is unchanged and contains the whole program portion of $W$.
+The proof of Theorem~\ref{thm:word} now gives both occurrence tests
+at unrestricted elementary times and positions on this new orbit.
+
+\runin{What to print.}The initial tag word has $4N+2l+6$ letters.
+Including padding, the new queue length $u'$ satisfies
+\[
+\begin{aligned}
+ u' &= 792N+396l+2{,}376\\
+    &\le 76{,}032m+396l+760{,}320s+123{,}552 ,
+\end{aligned}
+\]
+using $N\le2d+1$ and the upper bound on $d$. Cut the row just
+after elementary cell 3 and just before cell $4P(u'+1)$. The left
+period consists of the $4PC'$ cells ending at cell 3, read left to
+right. The right period is one receiver slot of $4P$ cells. The
+middle starts with the remaining $4P-4$ cells of slot zero, then
+has one $4P$-cell block per queue bit in reverse queue order. Only
+the final block, for the queue head, carries the trigger at digit
+$P/2$ within the slot. Hence $|v(w)|=4P(u'+1)-4$. Repetition of
+the two periods restores the precise initial row up to translation.
+
+\runin{Computing one output bit.}For each intermediate word we
+construct two expressions, one for its length and one for its bit
+at a given index. The input and fixed tables admit both operations.
+For concatenation compare the index with the first length and
+subtract that length on the second branch. Reversal and dropping
+the first bit just change the index. To replace bits by either of
+two fixed blocks of possibly unequal lengths, sum their lengths.
+For a bit request recompute prefix lengths to locate the containing
+block and use the residual index within it.
+
+These operations give indexed access to $\rho$ from the frame
+formula above. Round $d$ up by doubling from one. To compute
+$x_{N-k}$, count down from $k$ through zero, accumulating the XOR
+of bit $j$ of $\rho$ (numbered from zero, extended by zeros)
+whenever the bitwise AND of $j$ and $k$ equals $j$. Complementing
+the result gives the other stream. Substituting the fixed frame
+pairs gives the queue. Drop its head, reverse the rest, substitute
+record blocks and append the special block selected by the head.
+Together with the fixed prefix and periods this gives the three
+words and, by one more substitution and concatenation, the binary
+output described above. The outer loop requests successive bits
+from index zero up to the computed length, exclusive.
+
+\runin{Compiling to one work tape.}All lengths, indices and partial
+length sums here are bounded by a constant times $n+1$. Concatenation
+adds the constants, block substitution multiplies by the largest
+block length and rounding takes at most twice its argument plus
+one. Choose a fixed $c$ large enough for all expressions and use
+registers capped at $B=(c+1)(n+1)$. In particular the printer never
+stores the numerical value $r_*$.
+
+Allocate registers statically. To evaluate an expression into
+register $j$, keep its arguments below $j$ and use higher registers
+for temporaries. A binary operation evaluates its operands into $j$
+and $j+1$ in turn. A sum or parity loop keeps a descending index
+and accumulator at $j,j+1$ and evaluates its body at $j+2$, reusing
+the same registers each time. By induction on expressions this
+preserves the registers below $j$ and returns the requested value.
+The finite expression tree thus determines a fixed number of
+registers. Branches and loop returns are part of finite control.
+
+One work symbol stores one binary digit of every register, with
+least significant digits at the origin. A separate blank marks
+unallocated columns. A scan of the input gives $n$, and a fixed
+number of additions gives $B$. An indexed input request advances
+to the requested bit or the endmarker and rewinds. Work tape sweeps
+perform copies, bitwise AND, addition and subtraction, carrying a
+single carry or borrow in the control. The final borrow tests strict
+inequality. We compare before subtracting, cap sums after addition
+and build literals by doubling and adding a bit with the same cap.
+Each routine returns the heads to their starting positions at the
+command boundary. Induction on the commands therefore preserves
+the emitted bits in order.
+
+Even during doubling or a literal construction the largest temporary
+is at most $2B+1$. For $z>0$ let $\lambda(z)=1+\lfloor\log_2 z\rfloor$.
+Then
+\[
+       2B+1<2^{\lambda(2(c+1)+1)+\lambda(n+1)} .
+\]
+Only a carry into the first blank can require a new high column.
+Thus $\lambda(2(c+1)+1)+\lambda(n+1)$ columns and one further blank
+suffice throughout the run, including initialisation on empty input.
+The machine needs no advance space allocation. This proves the
+bound for the encoder, with no restriction on how long the subsequent
+Rule~54 computation takes.
+\end{proof}

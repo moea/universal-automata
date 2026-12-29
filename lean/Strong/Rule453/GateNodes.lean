@@ -65,6 +65,9 @@ theorem quiet (c : Kind) (i j : Nat) (h : i%2 ≠ j%2) :
 def Q : Nat := 2^176
 def S : Nat := 2^132
 
+/-- Place station 1 here to sample its incoming halt packet at the origin. -/
+def observeOrigin : Point := (106,-101)
+
 structure Station where
   c : Kind
   p : Point

@@ -131,14 +131,25 @@ def junction(p, q, discard=True):
 
 
 def check_logic():
-    """Check the timing table and the pass before routing the complete tiles."""
+    """Check both exits, then replay the stations that absorb their first exit."""
+    pairs = set()
+
+    def station_pair(p, q, discard=True):
+        pairs.add((p, q))
+        result = junction(p, q, False)
+        if discard:
+            assert junction(p, q) == result
+        return result
+
     for a, b in product(range(2), repeat=2):
-        u = junction(-128*a, 28-56*b)[1]
-        v = junction(u, 44)[1]
-        south, east = junction(v, -28, False)
+        u = station_pair(-128*a, 28-56*b)[1]
+        v = station_pair(u, 44)[1]
+        south, east = station_pair(v, -28, False)
         g = a and not b
         assert (south, east) == (44-128*g, -28-56*g)
-        assert junction(-72, -56*b)[1] == -128*b
+        assert station_pair(-72, -56*b)[1] == -128*b
+    assert len(pairs) == 11
+    assert {abs(p-q) for p, q in pairs} == {0, 16, 28, 72, 100, 156}
 
 
 # The three clock returns each take exactly PERIOD ticks. Straight segments

@@ -1,59 +1,18 @@
-\subsection{Point prediction at a prescribed time}
-The Rule~110 layouts yield a consequence even if we set aside the compiler.
-For a fixed host, give an explicit square centred at the origin, initially
-zero outside that square, a time $T$ in unary and a bit $b$. Does the
-origin have state $b$ at $T$?
-
-\begin{corollary}[point prediction, written proof]
-This problem is P-complete under logarithmic-space many-one reductions
-for each of 40 classes (80 numbered rules).
-\end{corollary}
-\begin{proof}
-Simulating the backward cone takes polynomial time. For hardness reduce
-from Rule~110 prediction~\cite[Definition~1 and Theorem~1]{predict110}.
-For source index $i$ and unary time $k$, place the input bit at $i+u$
-at source position $u$, for $-k\le u\le k$. Use the specified initial
-word and its prescribed padding in this interval, filling with zeros
-where the input has a zero exterior. Set all sites farther away to zero.
-The answer is now the bit at source position zero after $k$ steps.
-For the thirteen
-classes of~\cite[Theorem~A]{companionIntrinsic}, run independent Rule~110
-rows and read a pixel distinguishing the two blocks. For the 26 classes
-of Theorem~\ref{thm:D}, use~\eqref{eq:read}, including the displacement
-and delay. For 1121 use the nine-row code of
-Section~\ref{sec:strip110}, reading $(0,4)$ at time $2k$. The physical time
-$T$ is affine in the source time with fixed coefficients.
-
-Translate the readout to the origin. Output the square $[-T,T]^2$ of that
-translated initial plane. Radius one guarantees that the zero exterior
-cannot affect the answer. Two coordinate counters, arithmetic with fixed
-constants and a fresh scan of the input per pixel suffice in logarithmic
-space. If $i$ is given in binary, compare it to candidate positions
-in the input word plus offsets of magnitude at most $k$. Large indices
-outside that range need never be stored. Choose $b$ according to the readout
-polarity. For an exchanged host complement the square and the requested bit.
-The three lists are disjoint up to exchange and none contains a self-exchange.
-\end{proof}
-The same conclusion holds if the question always asks for a one, by reducing
-from the complement of Rule~110 prediction when the readout is
-inverted. That language is also P-complete by closure under complement. The square depends
-on the time bound. This argument supplies no single finite start for
-an unbounded halting question.
-
 \section{Finite changes to a fixed plane}\label{sec:finite}
+We now return to the grid test of Definition~\ref{def:2}.
 For rule~990, changing one input bit changes a whole column of the
 displayed encoding. For which hosts can we arrange for all inputs to
 agree with one reference start outside a finite rectangle that may grow
 with the input? The following list includes two totalistic hosts, 1841
 and 2254. It leaves this question open for 990.
 
-\begin{corollary}[finite changes]
+\begin{corollary}[finite changes with a grid]
 In at least 82 classes (152 numbered rules), a single piecewise-periodic
 plane can be fixed for each rule. Each start in Definition~\ref{def:2}
 then requires only finitely many changes to that plane.
 \end{corollary}
 \begin{proof}
-Fix a reference input. The left tail of the Rule~54 row is a fixed word repeated with a fixed phase, since the program cycle is the same for every input. On the right, the seed determines where agreement with a second fixed word begins. These are the identities \code{left\_agrees} and \code{right\_agrees} in \href{https://github.com/SpectralOP/rule54/blob/2be37e794e10230edf76c3546af7b595976b7c4c/lean/Rule54Lean/Layout.lean}{\code{Layout.lean}} of~\cite{rule54}. The lemma \repofile{lean/Rule54/QueueTransfer.lean}{\code{queue\_agrees}} applies both identities to the compiled words. Thus only finitely many source sites change.
+Fix a reference input. The left tail of the Rule~54 row is a fixed word repeated with a fixed phase, since the program cycle is the same for every input. On the right, the seed determines where agreement with a second fixed word begins. In the initial layout of~\cite{rule54} the receiver stations repeat at the same absolute slot positions once the queue has ended. Thus only finitely many source sites change.
 
 For the thirteen intrinsic classes use just one source row as in Section~\ref{sec:3.3}. For the 26 single-use circuits only finitely many end caps change. This deals with $13+26=39$ classes.
 
@@ -103,7 +62,7 @@ In every entry, rows $c$ and $c+1$ are independent of the source at
 \emph{every physical tick}. The
 \repofile{data/search/band_cuts.py}{finite check} tests both phases,
 each horizontal residue and all eight source triples, or all 32 five-bit
-windows for 3156. The \repofile{lean/Rule54/BandTables.lean}{kernel checks}
+windows for 3156. The kernel checks
 cover the 32 classes below the table's dividing line. For $w=2$ the
 tests include both columns and the intermediate tick.
 Checking only the restored pictures would leave a gap here.
@@ -119,13 +78,12 @@ Fix \emph{one compiled instance} inside the reference band. A zero source
 row there would generally have the wrong tails. By the common-tail
 argument, the two starts agree outside a finite rectangle. The tails,
 finite middle and periodic exterior give the required rectangles and
-an effective bound on the changes. The theorem
-\repofile{lean/Rule54/BandTransfer.lean}{\code{CA.Band.extra}} proves
+an effective bound on the changes. Lean checks
 the observation equivalence and bounded disagreement for these 32
 classes and their exchanges. Transfer for the other 50 is a written
 argument. Two of the eleven strip classes (3164 and 931) and ten of
 the 32 additions are self-exchanges. The
-\repofile{lean/Rule54/BandCount.lean}{count} is $39+43=82$ classes
+count is $39+43=82$ classes
 and $2\cdot82-12=152$ rules.
 \end{proof}
 
@@ -154,25 +112,31 @@ two linear alternatives. Existentially quantify the integers $k_j,n$.
 Presburger arithmetic~\cite{presburger} decides this disjunction even
 for dependent generators. A halting reduction would make halting decidable.
 
-For each constant $\beta$ the test fixes one further entry, leaving $2^9$ rules. For the identity and the swap it fixes two, leaving $2^8$ each. This excludes strong universality for 1,536 rules in 784 exchange classes. Among our 335 classes it excludes \textbf{49 classes} (90 rules). These comprise the eleven classes of Theorem~A of~\cite{companionIntrinsic} other than 453 and 461, all of Theorem~\ref{thm:D} except rule~81, and thirteen direct codes. Lean checks the \repofile{lean/Rule54/Counts.lean}{confinement invariant and counts}.
+For each constant $\beta$ the test fixes one further entry, leaving $2^9$ rules. For the identity and the swap it fixes two, leaving $2^8$ each. This excludes strong universality for 1,536 rules in 784 exchange classes. Among our 335 classes it excludes \textbf{49 classes} (90 rules). These comprise the eleven classes of Theorem~A of~\cite{companionIntrinsic} other than 453 and 461, all of Theorem~\ref{thm:D} except rule~81, and thirteen direct codes. Lean checks the confinement invariant and counts.
 
-\runin{Two steps.}For the additional representatives
-$1,9,33,41,65,73,513,545,577$ the uniform orbit alternates.
-After two steps a dark exterior half-plane is dark again. For any
-exterior site take the parallel half-plane with its boundary through
-that site. At most four positions of its two-step cone lie on the
-unconstrained side. Testing all sixteen assignments gives zero. Starting on
-the light phase costs at most one extra row of margin, and a second
-row covers the intermediate step. Applying this at each edge and
-exchanging colours gives \textbf{793 classes (1,554 rules)} in all.
-See \cite{companionFinite} for the proof and
-\repofile{lean/Rule54/Box.lean}{\code{TwoStep.more} and \code{TwoStep.total}}
-for the invariant and count. None of the added classes belongs to the
-335, so the intersection remains 49.
+\runin{Two steps.}A diagonal boundary gives twenty more classes.
+Take $\mathrm{B0}=1$ and
+$\mathrm{B1}=\mathrm{B2a}=\mathrm{B3}=\mathrm{S2a}=\mathrm{S3}=\mathrm{S4}=0$.
+If $\mathrm{B4}=1$, require $\mathrm{S0}=\mathrm{S1}=0$ as well.
+When $x+y>R$ is dark, at most five sites in the two-step past of
+any exterior site lie on the unconstrained side. All 32 assignments
+at the boundary give zero after two steps. A live exterior becomes
+dark in one step. Applying this to all four sides of a diamond
+confines the disturbance within one extra layer at every step.
+Including the exchanges gives a lower bound of
+\textbf{804 classes (1,576 rules)} in all~\cite{companionFinite}.
+None of the twenty additional classes belongs to the 335, so the
+intersection remains 49.
 
-Of the 82 finite-change classes, exactly 42 pass this confinement test,
-so their fixed backgrounds cannot be uniform. Two others, 453 and 461,
-admit a uniform background by~\cite[Theorem~H]{companionFinite}. That
-leaves 38 in this list undecided by these arguments. The finite-change
-result refines the 335-class lower bound without adding any classes.
+Of the 82 finite-change classes, exactly 42 pass the combined confinement
+test, so their fixed backgrounds cannot be uniform. Two others, 453 and
+461, admit a uniform background. With one encoding we test the origin
+at even times. A second encoding allows a hit at the same fixed site
+at any time~\cite[Theorems~H and~H$'$]{companionFinite}.
+These arguments leave the remaining 38
+classes undecided. The 82-class result concerns the grid test. The unrestricted
+reductions also use finite changes for the thirteen alarm simulations
+and the 26 circuits, since in the latter only finitely many caps
+change. The vertically repeated direct codes in
+Section~\ref{sec:anywhere} need not have this property.
 The conditional class of 1121 plays no part in this count.

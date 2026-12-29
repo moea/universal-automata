@@ -1,5 +1,5 @@
 \input{../shared/article-preamble}
-\hypersetup{pdftitle={Fixed-Grid Halting in Elementary Rule 54 and 335 Classes of Planar Cellular Automata},pdfauthor={Moe Aboulkheir}}
+\hypersetup{pdftitle={Halting by Pattern Occurrence in Elementary Rule 54 and 335 Classes of Planar Cellular Automata},pdfauthor={Moe Aboulkheir}}
 % Display the full-page circuit in landscape orientation.
 \usepackage{refcount}
 \usepackage{placeins}
@@ -10,52 +10,75 @@
     \global\pdfpageattr{}%
   \fi}
 \begin{document}
-\title[Fixed-Grid Halting in Elementary Rule 54]{Fixed-Grid Halting in Elementary Rule 54 and 335 Classes of Planar Cellular Automata}
+\title[Halting by Pattern Occurrence in Elementary Rule 54]{Halting by Pattern Occurrence in Elementary Rule 54 and 335 Classes of Planar Cellular Automata}
 \input{../shared/byline}
 
 \begin{abstract}
-For each of \textbf{335 exchange classes} of binary isotropic von Neumann
-rules, occurrence of a fixed pattern on a fixed spacetime grid is
-computably enumerable complete. An instance describes the initial plane
-by finitely many periodically tiled rectangles, possibly unbounded.
-The encoder is total computable with no resource bound. The reduction
-detects halting and requires no decoding of the final tape.
+A fixed word occurs somewhere in the evolution of elementary Rule 54
+exactly when the encoded Turing machine halts. The word has
+7,114,177,158,185 bits. On Vukovic's original starting row it suffices
+to test \emph{nineteen} of them simultaneously, with no restriction on position
+or time. Three bits suffice on a fixed spacetime grid. In the original
+encoding the finite middle between two periodic tails grows exponentially
+with input length. We change the program to build a counter during the
+evolution. For each fixed machine and initial state a deterministic
+logspace transducer can then print both periods and a middle of linear
+length. The target word stays the same.
 
-On Vukovic's elementary Rule~54 orbit we test three prescribed offsets
-simultaneously, at every fourth step and every position in one arithmetic
-progression. The proof excludes accidental matches between simulated
-instructions. Direct row encodings transfer the test to 296 classes.
-Circuits using a fresh row of blocks per generation add 26 more. In planar
-rule~81, adding just two live cells per block to Naszvadi's Rule~110
-layout suffices for Rule~54 at the same speed.
-
-These 322 classes and thirteen intrinsic simulations from a companion
-paper give 650 of the 4,096 numbered rules. In at least 82 classes only
-finitely many cells of a fixed patterned plane change with the input.
-The extra class of 1121 and 1949 uses Cook's Rule~110 compiler as an
-external premise. Lean~4 checks the orbit identities, tests and counts.
+We also study two-state isotropic rules on the square grid with the
+von Neumann neighbourhood. For each rule in \textbf{335 classes} up to state
+exchange, we give a fixed pattern whose occurrence problem on
+piecewise-periodic starts is complete for the computably enumerable
+sets under many-one reductions. Matches are allowed \emph{anywhere at any
+time}. Direct encodings and circuits give 322 classes with at most 456
+specified cells. Thirteen intrinsic simulations use a spreading alarm.
+Together these give 650 of the 4,096 numbered rules. Assuming Cook's
+Rule 110 compiler theorem, we obtain one additional class. With a
+fixed observation grid, 82 classes admit finite changes to a fixed
+patterned plane. Lean 4 checks the halting reductions, the transducer
+bounds and the counts.
 \end{abstract}
 \maketitle
+\pdfbookmark[1]{\contentsname}{contents}
 \tableofcontents
 \clearpage
 
-\section{What can three cells tell us?}\label{sec:1}
+\section{How can a pattern tell time?}\label{sec:1}
 
-Suppose we can follow a Turing machine in the evolution of a cellular
-automaton. At the end of each simulated operation we know how to compute
-the time of the next one. Can we discard that computation and detect
-halting just by watching for the same pattern at regularly spaced places
-and times?
+Suppose a cellular automaton simulates a Turing machine. At the end
+of each operation we can calculate when to look for the next one.
+Can we recognise halting without following that calculation? More
+stringently, can we give a single word and accept every occurrence,
+wherever and whenever it appears?
 
-For the Rule~54 simulation of Vukovic~\cite{rule54} the answer is yes.
-The machine and tape determine the initial row. Following the queue
-from one completed operation to the next requires computing observation
-times from the changing queue. For the halting question we can dispense
-with this computation. We inspect all translates on one progression,
-with a fixed period in time. One pair of probes recognises
-a travelling signal by its length. The third probe identifies a station
-ahead of it. The three observations must agree at a single instant. A
-spurious match, even during the first collision, would invalidate the test.
+In the elementary Rule~54 simulation of Vukovic~\cite{rule54}, a queue
+changes length as the computation proceeds. This makes the time
+between operations variable. We look for a train of moving signals
+while it is crossing a gap between stations. Two dead cells identify
+a train by its length. A third dead cell identifies the station it
+is approaching. For this test we must look every fourth step, on a
+particular arithmetic progression of positions
+(Theorem~\ref{thm:E}).
+
+To dispense with the grid, the pattern must do some work that the
+observer did before. A patch of background tells us the phase of
+the clock. The shape of a station tells us where the train is headed.
+One more bit, over seven trillion cells away, tells us whether
+the current instruction is the one that signals a halt. In all we prescribe nineteen bits. We can
+even fill the gaps with fixed bits to obtain one contiguous word
+(Theorem~\ref{thm:word}). The difficulty in either direction is
+timing. Every halt must display the prescribed picture at one
+instant, and even a partial collision must never imitate it on a
+nonhalting run.
+
+\runin{The cost of an input.}The starting row has a finite middle
+between two periodic tails. Writing out the original middle requires
+exponentially many bits even if we move the cuts and choose new
+periods (Proposition~\ref{prop:output}). We change the cyclic program
+to load a large counter from its binary digits. The new middle has
+linear length for each fixed machine, and a logspace transducer can
+print the three words. The target word stays the same
+(Theorem~\ref{thm:loader}).
 
 \runin{A planar example.}Write $R$ for elementary Rule~54. Its next bit
 on a triple $\ell,m,r$ is $m\oplus(\ell\lor r)$, where $\oplus$ denotes
@@ -66,43 +89,45 @@ $3m+\ell+r$, which lies in that range exactly when $m\oplus(\ell\lor r)=1$.
 The columns stay constant. This rule, 990 in the notation of Section~\ref{sec:2.3}, inherits the
 same halting test along a single row. It even treats all five sites alike.
 
-\runin{The lower bound.}The examples below allow infinite periodic regions
-in the start. We count a rule and its simultaneous exchange of both colours
-as one class. The construction families below are disjoint up to exchange.
-We distinguish eventual
-halting from bounded prediction and a circuit consumed in one computation
-from a gate that can be used repeatedly~\cite{mirage}.
+\runin{The planar count.}A rule and its simultaneous exchange of both
+colours count as one class. The following families are disjoint up to
+exchange. Each admits a halting test on a prescribed grid and also a
+test allowing every translate and time. The starts and patterns may
+differ between the two tests.
 
 \begin{center}\small
 \begin{tabular}{@{}lrrl@{}}
 \toprule
-Construction & Classes & Rules & Halting reduction\\\midrule
-Column encodings &296&572& Theorems~\ref{thm:E} and~\ref{thm:F}\\
-Single-use circuits &26&52& Theorems~\ref{thm:E} and~\ref{thm:tower54}\\
-\emph{Subtotal here} &322&624&\\\midrule
-Intrinsic simulations &13&26& Theorem~\ref{thm:E} and~\cite[Theorem~A]{companionIntrinsic}\\
+Construction & Classes & Rules & Unrestricted pattern\\\midrule
+Column encodings &296&572& At most 456 cells\\
+Single-use circuits &26&52& 21 or 23 cells\\
+\emph{Subtotal} &322&624&\\\midrule
+Intrinsic simulations &13&26& A square in the alarm plane\\
 \textbf{Unconditional bound}&\textbf{335}&\textbf{650}&\\\midrule
-One protected strip &1&2& Proposition~\ref{prop:strip110} and Cook~\cite{cook09}\\
+Rule~110 in 1121 and 1949 &1&2& A $28\times9$ rectangle\\
 With Cook's compiler &336&652&\\
 \bottomrule
 \end{tabular}
 \end{center}
 
-Theorem~\ref{thm:D} gives a second simulation, of elementary Rule~110,
-in the same 26 circuit classes. We count each class once. Running a prescribed
-row of either elementary rule needs no Turing machine compiler. To derive
-a halting reduction we also need an effective choice of row and a fixed
-observer. For Rule~54 we prove that equivalence here. For Rule~110 the
-corresponding premise in Lean is explicitly conditional on Cook.
+For the 335 unconditional classes the grid test needs only three
+output cells in each simulation. For unrestricted occurrence we must also rule out
+matches in the wrong columns, in idle hardware and between simulated
+steps. Theorems~\ref{thm:F} and~\ref{thm:tower54} supply the direct
+codes and circuits. Section~\ref{sec:3.3} counts the classes for the
+grid test. Theorem~\ref{thm:anywhere} proves the unrestricted bound,
+using the original Rule~54 row for the first 322 classes and a
+different computation for the thirteen intrinsic hosts
+of~\cite{companionIntrinsic}. The logspace assertion of
+Theorem~\ref{thm:loader} concerns elementary Rule~54 alone.
 
-The proof proceeds from the observer (Section~\ref{sec:detector}) to
-columns (Section~\ref{sec:54}) and circuits
-(Sections~\ref{sec:9} and~\ref{sec:tower54}). Section~\ref{sec:3.3}
-assembles the count. Section~\ref{sec:finite} asks how much of a starting
-plane must change with the input. A fixed patterned background
-works in 82 classes. A uniform background is impossible in 49 of the
-335 classes by confinement. The sets overlap in 42 classes.
-For two classes a uniform background suffices~\cite{companionFinite}.
+The same 26 circuit classes also run Rule~110 (Theorem~\ref{thm:D}).
+The additional class in the last two lines uses Cook's compiler
+theorem~\cite{cook09} as a premise. No part of the bound of 335
+depends on it. In Section~\ref{sec:finite} we restrict the starts
+instead. With a grid, 82 classes allow finite changes to one fixed
+plane per host. Confinement excludes a uniform plane in 42 of these
+classes. In two others a uniform plane suffices~\cite{companionFinite}.
 
 \section{Planar rules and the observation problem}\label{sec:2}
 A \emph{two-dimensional cellular automaton} consists of a finite set $S$ of states, a finite \emph{neighbourhood}, which is a list of offsets in $\mathbb{Z}^2$, and a \emph{local rule} giving the next state of a cell from the current states of the cells at those offsets from it. A \emph{configuration} assigns a state to every cell of the infinite grid $\mathbb{Z}^2$. All cells are updated at once. This defines the \emph{global map} $F$, which takes a configuration to the next.
@@ -172,26 +197,41 @@ this occurrence problem $\Sigma^0_1$-complete under computable many-one
 reductions. This is a statement about eventual occurrence, without a
 computational time bound on the encoder.
 
-\runin{Restrictions on observation.}Sutner~\cite[pp.~228--229]{sutner}
-discusses how much computation an observer can contribute. Delvenne,
-K\r{u}rka and Blondel~\cite{delvenne} describe universality through model
-checking. Here the only question after encoding is whether a fixed pattern
-ever occurs on one fixed grid. An observer allowed to run the source machine
-could report a halt even while watching a static plane. Our grid forbids
-that choice of observation times.
+\runin{Unrestricted occurrence.}Take the origin and the three unit
+generators in Definition~\ref{def:2}. This allows every translate in
+$\mathbb Z^2$ at every time $t\ge0$. All specified cells must agree
+simultaneously. We call this \emph{unrestricted occurrence}. In one
+dimension we allow every integer translate. A \emph{word} prescribes
+every bit of a finite interval. Extending the set of allowed matches
+can introduce false positives, so a grid reduction need not give an
+unrestricted one.
 
-Richard~\cite[Definition~1.1]{richard} uses a contiguous word that can
-appear anywhere in a Rule~110 orbit. Each machine can have its own word
-and logspace encoding of inputs into ultimately periodic rows. Here the
-same pattern and encoder work for all machine--input pairs, with sparse
-offsets allowed, a grid restriction on matches and unrestricted computable
-preprocessing. The synchronous definition of Durand and Róka~\cite{durandroka}
-as presented by Baburin et al.~\cite[full version, Appendix~A, Definition~30]{baburin} starts with a finite change to a fixed ultimately periodic configuration. It detects a pattern anywhere and requires an output decoder. Here a changed input bit may change an entire infinite column. Our grid filters occurrences and the answer is only whether the machine halts.
+Sutner~\cite[pp.~228--229]{sutner} discusses how much computation an
+observer can contribute. Delvenne, K\r{u}rka and Blondel~\cite{delvenne}
+describe universality through model checking. In our two tests the
+encoder chooses the initial configuration. The choice of pattern
+and of allowed locations and times precedes the input.
 
+Richard~\cite[Definition~1.1]{richard} fixes the machine first and
+requires a logspace encoding of inputs into ultimately periodic rows
+and a contiguous word detectable anywhere. Theorem~\ref{thm:loader}
+gives this form of reduction for binary machines with the input
+convention in Section~\ref{sec:loader}. The same word works for every
+machine. Definition~\ref{def:2} uses one encoder for all
+machines and imposes no space bound. The synchronous definition of
+Durand and Róka~\cite{durandroka} as presented by Baburin et
+al.~\cite[full version, Appendix~A, Definition~30]{baburin} requires
+a finite change to a fixed ultimately periodic configuration,
+occurrence anywhere and an output decoder. Here a changed input
+bit may change a whole column of the plane, and the only question
+is whether the machine halts.
 
 \input{census-detector}
+\input{census-word}
+\input{census-loader}
 
-\subsection{Transferring the observer}\label{sec:transfer}
+\section{Direct encodings of rows}\label{sec:54}
+\subsection{Transferring the grid test}\label{sec:transfer}
 There are three ways to carry Theorem~\ref{thm:E} to a plane. A direct
 code restores a whole row encoding. A circuit reveals bits in successive
 rows of fresh hardware. An intrinsic block simulation restores a whole
@@ -245,9 +285,9 @@ the finitely many vertical regions use one vertical period or the entire
 finite height. Each middle block gives a separate rectangle per region.
 This constructs the description effectively from finite data.
 
-\section{Direct encodings of rows}\label{sec:54}
+\subsection{The direct simulations}
 
-\begin{lettered}{F}[planar Rule~54 simulations, proved in Lean]\label{thm:F}
+\begin{lettered}{F}[planar Rule~54 simulations]\label{thm:F}
 The following 296 rules, and their exchanges, are computationally universal in the weak sense of Definition~\ref{def:2}. Sixty-four have numbers
 \begin{equation}\label{eq:family54}
  522+4a+16b+32c+64d+128e+256f,\qquad a,b,c,d,e,f\in\{0,1\}.
@@ -372,11 +412,11 @@ Only the last word needs the left bit as well. Its second row precomputes the bi
 \input{staggered}
 
 \begin{proof}[Proof of Theorem~\ref{thm:F}]
-The truth table proves the restoration identity for constant columns. For Table~\ref{tab:codes54} it suffices to try the eight triples $l,m,r$ in each phase. Indeed, in $g$ steps a cell of the middle block sees no farther horizontally than the two adjacent blocks. Vertically we check one period, or all rows of a strip and the first exterior row on either side. All more distant rows of the latter stay dead by B0. For Table~\ref{tab:windows} the three columns read overlapping triples. Thus five consecutive source bits determine the whole neighbourhood and also the three updated source bits needed for the new middle column. Test all 32 words for each row residue and phase. \repofile{lean/Rule54/Window.lean}{Lean checks the tables} and lifts the identities to arbitrary rows, integer coordinates and all generations.
+The truth table proves the restoration identity for constant columns. For Table~\ref{tab:codes54} it suffices to try the eight triples $l,m,r$ in each phase. Indeed, in $g$ steps a cell of the middle block sees no farther horizontally than the two adjacent blocks. Vertically we check one period, or all rows of a strip and the first exterior row on either side. All more distant rows of the latter stay dead by B0. For Table~\ref{tab:windows} the three columns read overlapping triples. Thus five consecutive source bits determine the whole neighbourhood and also the three updated source bits needed for the new middle column. Test all 32 words for each row residue and phase. Lean checks the tables and lifts the identities to arbitrary rows, integer coordinates and all generations.
 
-For the \repofile{lean/Rule54/StaggeredCodes.lean}{146 staggered one-step codes} use the same five-bit test at each residue of the source column. In Table~\ref{tab:spacer} a data column after one step depends only on its source bit, and a spacer on the two bits it separates. The second step thus needs at most three consecutive source bits. Check the eight triples at both parities for each row of the vertical period, including restoration of every spacer. These \repofile{lean/Rule54/StaggeredPairs.lean}{two-step checks} give the same identity.
+For the 146 staggered one-step codes use the same five-bit test at each residue of the source column. In Table~\ref{tab:spacer} a data column after one step depends only on its source bit, and a spacer on the two bits it separates. The second step thus needs at most three consecutive source bits. Check the eight triples at both parities for each row of the vertical period, including restoration of every spacer. These two-step checks give the same identity.
 
-The \repofile{lean/Rule54/Direct54.lean}{common certificate \code{certified}} binds the fixed-grid test and full-row decoder to the same encoding. It treats the 82 single-bit columns and 35 window codes as tables of horizontal period one. Together with the 146 staggered tables this gives 263 one-step codes. The group of 82 counts single-bit one-step encodings.
+The common certificate binds the fixed-grid test and full-row decoder to the same encoding. It treats the 82 single-bit columns and 35 window codes as tables of horizontal period one. Together with the 146 staggered tables this gives 263 one-step codes. The group of 82 counts single-bit one-step encodings.
 The finite-change list of 82 in Section~\ref{sec:finite} is different.
 For example, the copy code for 990 changes a whole column for a single
 changed bit. For all 296 codes, including the 33 two-step codes, Lean also checks that for every phase $p$ and column $i$ some height $y$ and bit $b$, independent of $a$, satisfy
@@ -398,7 +438,7 @@ bound one can go straight from the shared construction below to the
 alternating stripe and Section~\ref{sec:tower54}. Rule~110 also gives a
 bounded prediction result and a separate route using Cook's compiler.
 
-\begin{lettered}{D}[proved in Lean]\label{thm:D}
+\begin{lettered}{D}\label{thm:D}
 The following twenty-six rules, and their exchanges, can run Rule~110 forever, from every starting row, with the readout in~\eqref{eq:read}.
 
 \begin{quote}\normalfont 81, 452, 1476, 1736, 1808, 1816, 1872, 1880, 1988, 3200, 3208, 3216, 3232, 3240, 3248, 3264, 3272, 3280, 3296, 3304, 3712, 3720, 3744, 3776, 3784, 3808\end{quote}
@@ -603,7 +643,7 @@ This gives a consistent picture at every time. Every cell obeys the rule, so the
 
 \input{stripe81}
 
-\begin{proposition}[two additions, proved in Lean]\label{prop:two81}
+\begin{proposition}[two additions]\label{prop:two81}
 Adding just $(30,22)$ and $(49,20)$ in each component of
 Figure~\ref{fig:stripe81} gives the same Rule~54 readout in 81.
 Complementing the layout and the observed bit gives it in 1887.
@@ -628,11 +668,11 @@ condition persists.
 At a port use the live history four ticks late for 2. On the lateral
 seam the first channel carries the middle pulse. The second fires on
 unequal symbols, four ticks late if neither is prompt.
-The \repofile{lean/Universal/Stripe81/TwoFinite.lean}{local checks}
+The local checks
 cover all 17 triples, both caps, the blank tile, waiting cycle, readout
 at 4 and both lines of each seam through tick 534. From 528 the seam
 data depend only on parity, and the framed states at 528 and 534 agree.
-The \repofile{lean/Universal/Stripe81/Two.lean}{signed-clock assembly}
+The signed-clock assembly
 therefore applies for all generations.
 \end{proof}
 
@@ -664,8 +704,6 @@ Definition~\ref{def:2}.
 Theorems~\ref{thm:F} and~\ref{thm:tower54} give the first two families.
 Their representatives are disjoint up to exchange and the only twenty
 self-exchanges are direct codes. Thus $296+26=322$ and $2\cdot322-20=624$.
-The proof of \repofile{lean/Rule54/LowerBound.lean}{\code{census\_bound}}
-uses only these two simulation families.
 
 For the remaining thirteen we use the precise input stated in
 Definition~\ref{def:1}, proved for
@@ -678,7 +716,7 @@ distinguishing the two blocks. Lemma~\ref{lem:readout} with $q=1$,
 $d=0$ and the intrinsic parameters gives the reduction.
 
 One can also leave all source rows except row zero dead. Rule~54 preserves the zero row, and the same block pixels still work. For inputs with the two tails fixed and aligned this variant changes only finitely many physical cells. The formal witness for the count uses vertical repetition.
-The \repofile{lean/Rule54/LowerBound.lean}{catalogue checks} put all thirteen
+The catalogue checks put all thirteen
 new representatives in distinct classes outside the first two families.
 None is its own exchange. This gives $322+13=335$ classes and
 $624+26=650$ rules.
@@ -687,7 +725,7 @@ $624+26=650$ rules.
 \subsection{A separation from intrinsic universality}
 A fresh gate per generation can support unbounded computation even
 when the same gate cannot operate twice~\cite{mirage}.
-\begin{proposition}[proved in Lean]\label{prop:2}
+\begin{proposition}\label{prop:2}
 The rules~3200, 3264, 3712 and 3776, and their exchanges, are not intrinsically universal. This holds for Definition~\ref{def:1}, and also for the wider notion in which blocks may be rectangles and the picture may be shifted by a fixed distance in every simulated step.
 \end{proposition}
 
@@ -722,7 +760,7 @@ Rule~1121 (B04/S03V) runs Rule~110 in place. Start with a pair of columns nine c
 \[
  01,\quad 00,\quad 00,\quad 01,\quad 11,\quad 01,\quad 00,\quad 00,\quad 01.
 \]
-For a one erase the left cell of the central pair and the right cell of each adjacent pair. Repeat vertically. Checking eight triples gives the new pair after two steps. It encodes the Rule~110 output. In fact we can stack \repofile{lean/Rule54/Direct110.lean}{independent rows} of input. The only sites that depend on the bit are three or more rows from either edge. Hence no change in another band can affect our band within two steps. The left cell of the central pair recovers the complemented bit, so the encoding is injective.
+For a one erase the left cell of the central pair and the right cell of each adjacent pair. Repeat vertically. Checking eight triples gives the new pair after two steps. It encodes the Rule~110 output. In fact we can stack independent rows of input. The only sites that depend on the bit are three or more rows from either edge. Hence no change in another band can affect our band within two steps. The left cell of the central pair recovers the complemented bit, so the encoding is injective.
 
 This nine-row code already gives point prediction and the conditional
 halting reduction. Test the complement of Cook's word at $(2i+2j,4,2k)$
@@ -737,22 +775,67 @@ Number the rows from 0 to 20. For the zero symbol write the following pairs in c
 \]
 For a one erase the same three cells as before. Write $S(a)$ for the resulting strip, with the rest of the plane initially dead.
 
-\begin{proposition}[proved in Lean]\label{prop:strip110}
+\begin{proposition}\label{prop:strip110}
 If a plane agrees with $S(a)$ on the strip, after two steps it agrees there with $S(F_{110}(a))$. In particular at time $2k$ the cell $(2i,10)$ has state $1-a_k(i)$.
 \end{proposition}
 \begin{proof}
-First repeat the strip vertically. In two steps the two output columns can see only the input pair and the pair on either side. For each of the eight triples, applying B04/S03V for two steps on the 42 sites of the middle block gives the pair of columns for the Rule~110 output (in order $000$ to $111$, the outputs are $0,1,1,1,0,1,1,0$). The \repofile{lean/Rule54/PairTile.lean}{two-step check} is shared with the paired encodings of Rule~54. The proof in \repofile{lean/Rule54/Shield.lean}{\code{Shield.lean}} also verifies that at the intermediate step each edge row is dead with a live row immediately inside it. This is true initially too. Hence an exterior neighbour can change the number of live neighbours of an edge cell only between one and two. Neither count gives birth. The two steps therefore work for every exterior, and induction gives the readout.
+First repeat the strip vertically. In two steps the two output columns can see only the input pair and the pair on either side. For each of the eight triples, applying B04/S03V for two steps on the 42 sites of the middle block gives the pair of columns for the Rule~110 output (in order $000$ to $111$, the outputs are $0,1,1,1,0,1,1,0$). The two-step check is shared with the paired encodings of Rule~54. At the intermediate step each edge row is dead with a live row immediately inside it. This is true initially too. Hence an exterior neighbour can change the number of live neighbours of an edge cell only between one and two. Neither count gives birth. The two steps therefore work for every exterior, and induction gives the readout.
 \end{proof}
 
-\runin{Can this strip be shorter?}An \repofile{lean/Rule54/strip_minimum.py}{exhaustive search} found minimum height 21 for two distinct fixed pictures of width two, with full restoration after two ticks, no shift and arbitrary initial exterior. Encode each row of the two pictures by four bits. Two exterior markers at each end suffice. A radius-two calculation tests each five-row window for every triple of source bits and all exterior values in the past of each output. Breadth-first search retains the last four rows and whether the two pictures have differed yet. These determine all legal continuations. After the first trailing marker only another marker is allowed. The first accepted height is therefore minimal in this model. This is a computational result. The Lean proof above checks the witness independently.
+\runin{Can this strip be shorter?}An exhaustive search found minimum height 21 for two distinct fixed pictures of width two, with full restoration after two ticks, no shift and arbitrary initial exterior. Encode each row of the two pictures by four bits. Two exterior markers at each end suffice. A radius-two calculation tests each five-row window for every triple of source bits and all exterior values in the past of each output. Breadth-first search retains the last four rows and whether the two pictures have differed yet. These determine all legal continuations. After the first trailing marker only another marker is allowed. The first accepted height is therefore minimal in this model. This is a computational result. The Lean proof above checks the witness independently.
 
-For the protected strip use the same test at $(2i+2j,10,2k)$ for $0\le j<14$. The fixed test and its exchange give the last line of the table in Section~\ref{sec:1}. The strip still extends infinitely in both directions along the row. The two periodic tails are part of the input.
+For the protected strip use the same test at $(2i+2j,10,2k)$ for $0\le j<14$. This gives the grid test for the additional class in Section~\ref{sec:1}. The strip still extends infinitely in both directions along the row. The two periodic tails are part of the input.
 
 Lean checks that neither 1121 nor its exchange 1949 occurs in the
 unconditional list. With Cook's hypothesis we obtain $335+1=336$ classes
 and $650+2=652$ numbered rules.
 
+\subsection{Point prediction at a prescribed time}
+The Rule~110 layouts yield a consequence even if we set aside the compiler.
+For a fixed host, give an explicit square centred at the origin, initially
+zero outside that square, a time $T$ in unary and a bit $b$. Does the
+origin have state $b$ at $T$?
+
+\begin{corollary}[point prediction]
+This problem is P-complete under logarithmic-space many-one reductions
+for each of 40 classes (80 numbered rules).
+\end{corollary}
+\begin{proof}
+Simulating the backward cone takes polynomial time. For hardness reduce
+from Rule~110 prediction~\cite[Definition~1 and Theorem~1]{predict110}.
+For source index $i$ and unary time $k$, place the input bit at $i+u$
+at source position $u$, for $-k\le u\le k$. Use the specified initial
+word and its prescribed padding in this interval, filling with zeros
+where the input has a zero exterior. Set all sites farther away to zero.
+The answer is now the bit at source position zero after $k$ steps.
+For the thirteen
+classes of~\cite[Theorem~A]{companionIntrinsic}, run independent Rule~110
+rows and read a pixel distinguishing the two blocks. For the 26 classes
+of Theorem~\ref{thm:D}, use~\eqref{eq:read}, including the displacement
+and delay. For 1121 use the nine-row code of
+Section~\ref{sec:strip110}, reading $(0,4)$ at time $2k$. The physical time
+$T$ is affine in the source time with fixed coefficients.
+
+Translate the readout to the origin. Output the square $[-T,T]^2$ of that
+translated initial plane. Radius one guarantees that the zero exterior
+cannot affect the answer. Two coordinate counters, arithmetic with fixed
+constants and a fresh scan of the input per pixel suffice in logarithmic
+space. If $i$ is given in binary, compare it to candidate positions
+in the input word plus offsets of magnitude at most $k$. Large indices
+outside that range need never be stored. Choose $b$ according to the readout
+polarity. For an exchanged host complement the square and the requested bit.
+The three lists are disjoint up to exchange and none contains a self-exchange.
+\end{proof}
+The same conclusion holds if the question always asks for a one, by reducing
+from the complement of Rule~110 prediction when the readout is
+inverted. That language is also P-complete by closure under complement. The square depends
+on the time bound. This argument supplies no single finite start for
+an unbounded halting question.
+
+\input{census-anywhere}
 \input{census-bands}
 \input{census-notes}
+\input{../shared/acknowledgment}
+
 \input{../shared/article-references}
 \end{document}

@@ -19,7 +19,7 @@ In four steps it moves by $(2i,2j)$. Thus to reach a mark $p$ after $e$ steps, w
 
 Take $-320\le x,y<320$, with $y$ increasing downwards. In Figure~\ref{fig:252} the marks are the edge midpoints $(\pm320,0),(0,\pm320)$. The main input $a$ crosses the west edge in direction $(1,1)$ at step $164-128a$. The other input $b$ crosses the north edge in direction $(-1,1)$ at step $92-56b$. A one arrives earlier in both cases. Rotate about $(0,0)$ as for rule~461. The east exit feeds the \emph{other} input of the next tile, the south exit its \emph{main} input. Hence the two outputs use the same directions as the inputs but exchange the two time scales.
 
-\runin{A station with two paths.}Two particles entering at nearly the same time take a shortcut and exchange their times of arrival. For widely separated arrivals each takes the long way round. Measure times at fixed marks on the incoming and outgoing paths, extending free flight to the marks. If the entries are at $t+d_1,t+d_2$, write the exits as $t+148$ plus the two components of
+\runin{A station with two paths.}Measure times at fixed marks on the incoming and outgoing paths, extending free flight to the marks. The \repofile{data/search/rule252/layout.py}{isolated station replay} starts two particles on the incoming diagonals and checks the entire picture after they leave. The eleven input pairs used by the gate and pass give just six absolute gaps. At gaps 72, 100 and 156 each particle takes 148 steps between marks. At gaps 0, 16 and 28 the two paths exchange the arrival times and take only 92 steps, a saving of 56. Thus for entries at $t+d_1,t+d_2$ the exits are at $t+148$ plus the two components of
 \[
  J(d_1,d_2)=
  \begin{cases}
@@ -27,7 +27,9 @@ Take $-320\le x,y<320$, with $y$ increasing downwards. In Figure~\ref{fig:252} t
    (d_1,d_2)& |d_1-d_2|\ge72.
  \end{cases}
 \]
-This is a partial specification for the finite list of arrival pairs used below. No claim about intermediate gaps of 29 to 71 steps is needed. The gate uses three such stations, with $t=512,712,1{,}404$ respectively. The flights between stations take 52 and 544 steps including turns, giving $512+148+52=712$ and $712+148+544=1{,}404$. Write $J_2$ for the second component. The connections give
+The inequalities apply only to those tested pairs. In particular we need no interpolation between 28 and 72. To see how the gate selects the first pair, count two steps per diagonal unit and 24 extra per turn. The west path takes $2(21+141)+24=348$ steps, the north path $2(96+43+61)+48=448$. The zero arrivals are therefore at $164+348=512$ and $92+448=540$. Relative to 512 the north input is $28-56b$.
+
+The next flights take 52 and 544 steps including turns, giving reference times $512+148+52=712$ and $712+148+544=1{,}404$. Clock particles enter these stations at offsets $44$ and $-28$ respectively. Write $J_2$ for the second component. The connections give
 \[
  u=J_2(-128a,28-56b),\qquad
  v=J_2(u,44),\qquad
@@ -51,4 +53,4 @@ For example, on $10$ the second station sees $28$ and $44$. The gap is $16$, so 
 
 The pass absorbs $a$. A clock supplies the first input of its station. The second output is $J_2(-72,-56b)=-128b$. The south path adds $1{,}336$ steps, so the particle arrives at $540+148+1{,}336-128b=1{,}860+164-128b$. A clock particle supplies the eastward zero. In both tiles absorbers take the unused outputs. Two clocks in each tile supply the fixed particles. At the heart of each clock three returning particles produce four. Three go round folded paths to repeat the process and one leaves for the circuit.
 
-\runin{Checking the complete tile.}The \repofile{data/tiles/252.json}{eight starting pictures} give both kinds in all four orientations with outputs $00$. Each includes the circulating clocks and two outgoing particles. The \repofile{lean/Theorem252/Data.lean}{masks} move these particles for outputs of one. By step 176 the four choices of old bits give the same picture for fixed kind, orientation and inputs. From then to reset the seams show only the background. The \repofile{lean/Theorem252/Split.lean}{four checks} can share the last $1{,}684$ steps. At step $1{,}860$ the hardware is restored and the particles carry the new bits. Thus \repofile{lean/Theorem252.lean}{one cell of $U$} needs a square of side $1{,}280$ in this construction.
+\runin{Checking the complete tile.}The \repofile{data/tiles/252.json}{eight starting pictures} give both kinds in all four orientations with outputs $00$. Each includes the circulating clocks and two outgoing particles. The masks move these particles for outputs of one. By step 176 the four choices of old bits give the same picture for fixed kind, orientation and inputs. From then to reset the seams show only the background. The four checks can share the last $1{,}684$ steps. At step $1{,}860$ the hardware is restored and the particles carry the new bits. Thus one cell of $U$ needs a square of side $1{,}280$ in this construction.

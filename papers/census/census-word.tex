@@ -1,0 +1,227 @@
+\section{One word anywhere in Rule~54}\label{sec:word}
+
+Why keep a grid at all? In the gaps between stations the initial
+background repeats $\mathtt{1101}$. After a single elementary step
+it repeats $\mathtt{0010}$ away from the edges. Both nonzero offsets
+in Theorem~\ref{thm:E} are $2\bmod 4$. Starting at residue one
+therefore gives three dead cells in every sufficiently long gap,
+even for a machine that runs forever. Every initial program bank
+has such gaps, since the pitch is $4P$ elementary cells.
+
+The grid in Theorem~\ref{thm:E} supplies three pieces of information.
+We know when a grouped tick begins, where a slot begins and which slots
+can start phase~98. We now let the pattern itself supply all three.
+The moving train still signals a one. A sample of the background helps
+recover the clock, the shape of the first subtractor locates the front,
+and one bit far to the west identifies the phase.
+
+Keep the row $a$ of Theorem~\ref{thm:E} and the pitch $P=2^{24}$ in
+digits. Set $g=P/2$ and $K=106{,}009$. At an arbitrary elementary cell
+$X$, read each string below from left to right starting at $X$ plus
+the indicated \emph{signed offset in cells}. All five strings must
+match at the same time.
+
+\begin{center}
+\begin{tabular}{@{}rcl@{}}
+\toprule
+First offset & Required bits & Role\\\midrule
+$-4KP+9$           & $\mathtt{0}$      & Phase of the unused program\\
+$3$                & $\mathtt{001111}$ & Front of the left bank\\
+$P$                & $\mathtt{110}$    & Background clock\\
+$4g-3$             & $\mathtt{10100}$  & Leading end of the train\\
+$4(g+9{,}996)-2$   & $\mathtt{0100}$   & Trailing end of the train\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Thus the clock is a quarter of a slot pitch from $X$ and the train
+about half a pitch away. Write $S$ for the set of 19 specified offsets.
+Its first and last elements are
+\[
+  \ell=-4KP+9,\qquad h=4(g+9{,}996)+1.
+\]
+
+\begin{lettered}{I}[unrestricted occurrence]\label{thm:word}
+Fix the binary word $W$ on $[\ell,h]\cap\mathbb Z$ constructed below.
+Its length is $7{,}114{,}177{,}158{,}185$ and its restriction to $S$
+is the table above. For every binary machine and input the following
+are equivalent.
+\begin{enumerate}
+\item The machine halts.
+\item For some $t\in\mathbb N$ and $X\in\mathbb Z$,
+      $R^t(a)_{X+i}=W_i$ for all $i\in S$.
+\item For some $t\in\mathbb N$ and $X\in\mathbb Z$,
+      $R^t(a)_{X+i}=W_i$ for all $\ell\le i\le h$.
+\end{enumerate}
+Both tests allow time zero and every integer translation.
+If the machine halts, the full word occurs with $4\mid t$ and
+$4\mid X$ and with one further prescribed bit at each end.
+\end{lettered}
+
+\begin{proof}
+Place the first station of phase~98 at digit zero. Lay out its batch
+of stations westwards, one every $P$ digits, with each station word written eastwards as usual.
+Fill the gaps with $\mathtt d$ and place $B_{1250}$ starting at
+digit $g$. Expand each digit into four bits, most significant first,
+and restrict to $[\ell,h]$. This defines $W$ by indexing a finite
+picture. Use the same picture to prescribe the bits at $\ell-1$
+and $h+1$. The batch has 165,819 stations, so it supplies even the
+westernmost bit. The eastern end lies strictly before digit $P$.
+
+If the machine halts, the queue reads a one at phase~98 by Claim~1
+of Theorem~\ref{thm:E}. By Claim~2 the final westward flight crosses
+digit $LP+g$ with the unused program intact, where $L$ is the front
+slot. The picture therefore occurs with $X=4LP$ at a grouped tick,
+including the two extra cells. Encodings that inspect neighbours
+will use these cells in Theorem~\ref{thm:anywhere}.
+
+The front begins with $\mathtt{c7c}$, the clock sees $\mathtt d$,
+and the two train windows straddle the digit pairs $\mathtt{d1}$
+and $\mathtt{11}$. These give the last four lines of the table.
+We check the remaining bit for all phases now, for use in both
+directions of the proof.
+
+\runin{Reading the program.}At the start of a phase $p$, number the
+unused stations from zero in encounter order, towards the west.
+The station of index $K$ is at slot $L-K$. Its tenth bit, counting
+from one, is the fours bit of its third digit. The station recurrence
+in Section~\ref{sec:detector} gives the following exhaustive table.
+\begin{center}\small
+\begin{tabular}{@{}rlll@{}}
+\toprule
+$p$ & Station at index $K$ & First three digits & Tenth bit\\\midrule
+$98$ & Subtractor of charge five & $\mathtt{c71}$ & 0\\
+$92$ & Candidate for one & $\mathtt{f87}$ & 1\\
+$41$ & Candidate for zero & $\mathtt{c7e}$ & 1\\
+All other phases & Subtractor of charge three & $\mathtt{c7c}$ & 1\\
+\bottomrule
+\end{tabular}
+\end{center}
+To reproduce the check, start a counter at $K$ for each $0\le p<396$.
+For each program bit subtract the number of stations it costs if
+the counter is at least that large. Otherwise use the counter as
+an index into the subtractors, candidate and terminal for that bit.
+On exhausting a phase continue with the residual counter and fresh
+amplitudes in phase $(p+1)\bmod396$. Two consecutive batches always
+suffice, including the pair $395,0$. This proves $W_\ell=0$ and hence
+that the contiguous word implies the sparse test.
+
+\runin{Recovering the clock.}Suppose now that the sparse test succeeds
+at $t=4u+s$, $0\le s<4$. At time $4u$ every digit differing from
+$\mathtt d$ lies within $171{,}082$ digits of a slot origin or in
+one moving interval of length at most $80{,}000$ digits. This follows
+from the collision bound of Claim~2 and the entry conditions for
+each flight's next encounter. Relative to the encounter point, the
+incoming word fits in $[-40{,}000,40{,}000)$, and its length stays
+constant in flight.
+
+On pure background the four elementary rows starting at a grouped
+tick repeat the respective periods
+\[
+  \mathtt{1101},\qquad \mathtt{0010},\qquad
+  \mathtt{0111},\qquad \mathtt{1000}.
+\]
+Neither the front string nor the leading train string occurs in any
+cyclic shift of these rows. Each must therefore have a departure from
+background in its backward cone at time $4u$.
+
+For a window of at most six cells starting at $y$, every digit $j$
+in that cone satisfies $y-6\le 4j\le y+8$. Apply this bound at the
+front, clock and leading end. Modulo $P$ in digits their cones are
+separated pairwise by at least $P/4-6$. This exceeds both
+$2\cdot171{,}082$ and $80{,}000$. Hence at most one cone can meet
+the union of the slot neighbourhoods, and at most one can meet the
+moving interval. The front and leading end account for both.
+The clock must see pure background. Since $4\mid P$, its string
+$\mathtt{110}$ leaves exactly two possibilities,
+\[
+  (s,X\bmod4)=(0,0)\quad\text{or}\quad(2,2).
+\]
+
+\runin{Two possible alignments.}In the first case put $4q=X$ and
+$i=q+g$. At this grouped tick the six front bits start at $4q+3$
+and the fours bits of digits $i$ and $i+9{,}996$ are zero.
+
+In the second case advance two elementary steps to the next grouped
+tick and put $4q=X+2$, $i=q+g-1$. Now the three bits at $4q+3$
+through $4q+5$ are $\mathtt{100}$ and the fours bits at digits $i$
+and $i+9{,}996$ are again zero. The table gives the effect of
+applying Rule~54 twice, numbering positions in each window from zero.
+\begin{center}\small
+\begin{tabular}{@{}ccc@{}}
+\toprule
+Window at $t$ & Positions read at $t+2$ & Forced bits\\\midrule
+$\mathtt{001111}$ & $2,3,4$ & $\mathtt{100}$\\
+$\mathtt{10100}$ & $2$ & $\mathtt{0}$\\
+$\mathtt{0100}$ & $1$ & $\mathtt{0}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The first and last lines hold for either value of the unknown
+neighbour on the right and left respectively. We need no information
+about the program bit two steps later.
+
+\runin{Forcing the train.}At the grouped tick under consideration
+at least one of digits $q,q+1$ differs from $\mathtt d$ in either
+alignment. Both endpoint digits differ from $\mathtt d$ as well.
+A collision is impossible since the front departure and first
+endpoint are at least $g-2>2\cdot171{,}082$ digits apart modulo $P$.
+In flight the stationary departures from background are confined
+to within $4{,}096$ digits
+of slot origins. Two such departures cannot be $9{,}996$ digits
+apart, since
+\[
+  2\cdot4{,}096<9{,}996<P-2\cdot4{,}096.
+\]
+At least one endpoint therefore lies on the moving word. An eastbound
+word has every fours bit set, so the word travels west.
+
+Its length is at most $9{,}997$. Thus it misses the front digits
+$q,q+1,q+2$, which are stationary. It follows that $q$ is within
+$4{,}097$ digits of some $kP$. Now \emph{both} endpoint positions
+lie in the quiet gap between the slot neighbourhoods at $k$ and
+$k+1$. The moving word must cover them both. Only $B_{1250}$ can
+do so and it must start exactly at $i$. This proves a one was read.
+
+\runin{Identifying the station.}Write $H$ for the front slot of
+the right bank. Since $LP\le i<HP$ and $kP<i<(k+1)P$, we have
+$L\le k<H$. Near this slot the stationary possibilities are the
+first subtractor, a blank or a record, possibly displaced by five
+digits. The nonempty words in hexadecimal are
+\[
+  \mathtt{c7c3f77777ef},\qquad
+  \mathtt{f8}\,\mathtt{7}^{\,r}\,\mathtt{e1}
+  \quad(r=2\text{ or }18),
+\]
+surrounded by $\mathtt d$. The second alignment would require an
+odd digit followed by one beginning in binary $\mathtt{00}$.
+The only such following digits are $\mathtt 3$ and $\mathtt 1$,
+preceded respectively by $\mathtt c$ and $\mathtt e$, both even.
+The first alignment requires an even digit, then $\mathtt 7$, then
+a digit with high bit set. In a record the $\mathtt 8$ is followed
+by two sevens. Only the initial $\mathtt{c7c}$ of the subtractor
+passes. Thus $q=LP$ and $X=4LP$ at the original time.
+
+The western probe now reads exactly the tenth bit at slot $L-K$.
+The program table forces phase~98, so the machine halts by Claim~1
+of Theorem~\ref{thm:E}.
+\end{proof}
+
+\runin{Why look so far west?}The first $106{,}008$ stations of
+phases 92 and 98 agree, as the same recurrence shows. No test
+confined to that prefix of the unused program can distinguish
+the two. This restriction leaves open the use of other parts of
+the orbit.
+
+\runin{A shorter span with a different program.}Replace the single
+letter 99 appended for letter 98 by letter 4. The queue transitions
+agree up to the first signal, since only a one at phase~98 can use
+the changed appendant. The physical program differs from time zero,
+so we separately replayed the orbit and occurrence proofs in Lean
+for this start. At station index $2{,}049$ the charge is four in
+phase~98 and three in every other phase. The high bit of the third
+digit distinguishes them. Moving just the western probe to
+$-4\cdot2{,}049P+8$ gives 19 bits spanning $137{,}539{,}656{,}746$
+cells and a contiguous word of that length. This variant changes
+the left period and is independent of the input construction in
+Section~\ref{sec:loader}.

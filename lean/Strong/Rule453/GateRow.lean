@@ -3,7 +3,7 @@ import GateTable
 import Board
 
 /-! A concrete physical controller row. All 1,292 owners are placed at
-their actual pitch, timed in 2^160-step slots and linked to the streams
+their actual pitch, timed in 2^176-step slots and linked to the streams
 of CA.Board. The 1,936 intervening routes, bank accesses and loader
 remain separate components. -/
 namespace CA.Gate.Node.Row

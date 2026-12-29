@@ -2,8 +2,8 @@ import OnePort
 
 /- The four-field schedule covers a
 strictly larger interval than three fields plus a silent sentinel. Reuse its
-recovery theorem, reinterpreting the field index. The new serial controller,
-routing and the proof that its generated writes obey this schedule are open. -/
+recovery theorem, reinterpreting the field index. SerialFeedback checks the
+writes of the serial controller. Serial/SerialFinal.lean closes the planar reduction. -/
 namespace CA.OnePort.Three
 open CA CA.Echo CA.Echo.Port CA.Diagonal.Pair CA.Diagonal.Pair.Echo
 
