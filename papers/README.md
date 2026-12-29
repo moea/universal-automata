@@ -92,12 +92,11 @@ entire interval. The [verification guide](../lean/Rule54/Unrestricted.md#reprodu
 explains how to inspect the generated sources. The proof index links
 the scripts that extend the corresponding audit lists.
 
-All three papers cite [proof revision 2520539](https://github.com/moea/universal-automata/tree/2520539b22abf062965d63e2f1069735991ab561).
+All three papers cite [proof revision 3455494](https://github.com/moea/universal-automata/tree/3455494c30e78470fcbba1d07314ebd6c0f8053a).
 The [shared preamble](shared/article-preamble.tex) uses the full commit hash
 for links to proofs, data and companion PDFs. The [byline](shared/byline.tex)
-identifies this baseline. Use the accompanying source tree to reproduce
-the revised proofs, including the shared first-hit argument, the explicit
-alarm costs and the combined Rule 54 program.
+prints the short hash. This revision contains the source for the shared
+first-hit argument, the explicit alarm costs and the combined Rule 54 program.
 
 ## Temporary comparison copy
 
