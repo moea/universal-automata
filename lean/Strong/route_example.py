@@ -21,8 +21,36 @@ def duration(instruction):
     raise ValueError(f"Unknown instruction {instruction}")
 
 
+def check_layout(plan, build):
+    """Check the delay count and both handovers at every memory crossing."""
+    delays = Counter()
+    handovers = Counter()
+    dx, dy = plan.tx
+    for link, _, start, end, instructions, source, target in plan.spans:
+        delays[link] += sum(op[0] == "pack" for op in instructions)
+        for crossing, point, dt in ((source, start, 128), (target, end, -128)):
+            if isinstance(crossing, layout.End):
+                continue
+            line, time, column, rotation, bus = crossing
+            assert bus == link
+            # Before translation the centre anchor has i=c+1/2 and j=h+1/2.
+            height = (line + 1) * 40 * S
+            x, y = column + height + 1, column - height
+            step = {"cw": -1, "ccw": 1}[rotation] * dt
+            assert point == (dx + x + step, dy + y - step, rotation, 16 + time + dt)
+            handovers[crossing, dt] += 1
+    assert delays == Counter({i: 2 for i in range(len(plan.g.links))})
+    assert handovers == Counter((w, dt) for w in plan.through for dt in (-128, 128))
+    if build:
+        table = build / f"Rule{plan.host}/HTable.lean"
+        assert table.read_text() == road.generate(plan.spans), table
+    print(f"Rule {plan.host} verified {sum(delays.values())} packed delays "
+          f"and {len(plan.through)} crossing anchors")
+
+
 def check(host, build):
     plan = road.Roads(host)
+    check_layout(plan, build)
     grid = plan.g
     assert Q == 1 << 176 and S == 1 << 132
     assert (len(grid.kind), len(grid.links), len(plan.through), len(plan.spans)) == (
@@ -46,10 +74,6 @@ def check(host, build):
     assert x == 1287 * Q // 4096 and d == 31879 * Q // 65536
     spans = [span for span in plan.spans if span[0] == link]
     assert [span[1] for span in spans] == [54] * 3
-    if build:
-        table = (build / f"Rule{host}/HTable.lean").read_text()
-        assert all(road.record(span) in table for span in request + spans)
-
     c1, c0 = x + 55 * S - 9992, x + 95 * S - 9992
     through = [(j, t, c, m) for j, t, c, m, k in plan.through if k == link]
     assert through == [(1, c1, 47 * S, "cw"), (0, c0, 47 * S, "cw")]
@@ -77,6 +101,7 @@ def check_serial(host, build):
     import zones
 
     plan = road.Roads(host, logic.net)
+    check_layout(plan, build)
     pitch = Q // 65536
     assert pitch == zones.pitch
     assert plan.g.when["detector"] == 31916 * pitch
@@ -104,9 +129,6 @@ def check_serial(host, build):
     assert any(max(a[0], b[0]) <= min(a[2], b[2]) and max(a[1], b[1]) <= min(a[3], b[3])
                for a in shared(0) for b in shared(1))
     assert [plan.g.trunk[i] // pitch for i in (0, 1)] == [45072, 30721]
-    if build:
-        table = (build / f"Rule{host}/HTable.lean").read_text()
-        assert all(road.record(s) in table for s in plan.spans if s[0] in {0, 1, *leads})
     print(f"Rule {host} verified serial crossings 190 and 973, pruning and phases 45072, 30721")
 
 

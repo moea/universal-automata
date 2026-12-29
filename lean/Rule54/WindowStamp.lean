@@ -38,7 +38,7 @@ namespace Occurrence.Sparse
 
 /-- A literal list of coloured offsets. No restriction on the time or origin. -/
 def Reads (r : Rule) (f : Rule54.Row → Config Bool) : Prop :=
-  ∃ l : List (Int × Int × Bool), l.length ≤ 12 ∧ ∀ z : Instance,
+  ∃ l : List (Int × Int × Bool), l.length ≤ 11 ∧ ∀ z : Instance,
     z.halts ↔ ∃ (k : Nat) (X Y : Int), ∀ p ∈ l,
       iter r.ca.step k (f (queueWords (input z.machine (z.state,z.tape))).read)
         (X+p.1) (Y+p.2.1) = p.2.2

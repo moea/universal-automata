@@ -26,9 +26,9 @@ set_option maxHeartbeats 0
 
 theorem histogram :
     sizes.length = 296 ∧ (sizes.map Prod.fst).Nodup ∧
-    (∀ z ∈ sizes, z.1 ∈ extra ∧ 8 ≤ z.2 ∧ z.2 ≤ 12) ∧
+    (∀ z ∈ sizes, z.1 ∈ extra ∧ 8 ≤ z.2 ∧ z.2 ≤ 11) ∧
     ([8,9,10,11,12].map fun k => (sizes.filter fun z => z.2 == k).length) =
-      [243,18,25,5,5] := by decide +kernel
+      [243,20,28,5,0] := by decide +kernel
 
 private theorem sources : ∀ n ∈ extra,
     n ∈ (translated ++ cert).map Prod.fst ∨ n ∈ Pairs.cert.map Prod.fst ∨
@@ -46,7 +46,7 @@ def Repeats (w : WindowStamp) : Prop :=
 private theorem wrap {v : View} {r : Rule} {E : Bool → Rule54.Row → Config Bool}
     {ps : List Probe} (m : v.Models r E) (layout : QueueRealizes r (E false))
     (ok : valid v none ps) :
-    ∃ w : WindowStamp, Repeats w ∧ ps.length ≤ 12 ∧ ReadsAt r w.paint ps.length := by
+    ∃ w : WindowStamp, Repeats w ∧ ps.length ≤ 11 ∧ ReadsAt r w.paint ps.length := by
   obtain ⟨s,_,eq,_⟩ := layout
   refine ⟨⟨s,none⟩,⟨rfl,v.h,m.height,?_⟩,ok.1.1,?_⟩
   · intro a x y
@@ -64,7 +64,7 @@ private theorem wrap {v : View} {r : Rule} {E : Bool → Rule54.Row → Config B
 /-- All 296 periodic implementations, even those for which we also
 give a single-band code. -/
 private theorem full {n : Nat} (hn : n ∈ extra) :
-    ∃ w : WindowStamp, ∃ k, (n,k) ∈ periodicSizes ∧ Repeats w ∧ k ≤ 12 ∧
+    ∃ w : WindowStamp, ∃ k, (n,k) ∈ periodicSizes ∧ Repeats w ∧ k ≤ 11 ∧
       ReadsAt (Rule.ofNat n) w.paint k := by
   rcases sources n hn with h|h|h
   · obtain ⟨z,hz,rfl⟩ := List.mem_map.mp h

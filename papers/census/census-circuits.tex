@@ -1,259 +1,208 @@
-\section{Rule 110 circuits and further applications}\label{app:circuits}
+\section{Alternative circuits, Rule 110 and prediction}\label{app:circuits}
 
+Only the Rule~110 halting reductions in this appendix assume Cook's compiler.
+
+\begin{proposition}[two additions]\label{prop:two81}
+Adding only $(30,22)$ and $(49,20)$ in each component of
+Figure~\ref{fig:stripe81} preserves the Rule~54 readout in 81,
+and by complementation in 1887.
+\end{proposition}
+\begin{proof}
+A zero can now travel as a pulse four ticks late. On the
+\repofile{data/stripe81.py}{eight-lane cylinder} $00010111$ all outputs
+are correct at step 520, yet at 521 the cell $(131,451)$ of lane 7
+(input $011$) is dead where the binary history requires a live cell.
+
+In increasing source order encode silence, a prompt pulse and a late
+pulse by $0,1,2$. Only 1 decodes to one. Initially all symbols are
+binary. Allow 2 only immediately after 1. Send 1 whenever the decoded
+Rule~54 output is one, 2 on $011,211,200$ and 0 otherwise. Checking
+overlapping triples on each legal four-letter word preserves adjacency.
+
+Use the live port history delayed by four ticks for 2. The first
+lateral channel carries the middle pulse, the second fires on unequal
+symbols, four ticks late if neither is prompt. Lean checks the 17 triples,
+caps, blank, waiting cycle, readout at 4 and seams through 534.
+Parity determines the seams from 528 and the framed states at 528
+and 534 agree. The signed-clock proof of Section~\ref{sec:9} applies.
+\end{proof}
+
+\subsection{Rule~110 on fresh circuits}
+Rule~110 gives one when the centre or right bit is one and the triple
+is not $111$. Write $F_{110}$ for its global map.
 \begin{lettered}{D}[Rule~110 on single-use circuits]\label{thm:D}
 The 26 rules of Table~\ref{tab:110} and their exchanges run Rule~110
 forever from every starting row with readout~\eqref{eq:read}.
 \end{lettered}
 
-\subsection{The Rule~110 circuit}
-The hosts are those of Theorem~\ref{thm:tower54}, with different
-layouts. In rule~3744 we read cell~0 at $(8,791)$ at step~199 and $(-172,-1)$ at step~1,501.
-A dead cell at the second sample means $a_1(0)=1$. In the distributed patterns the
-two rows are 786 and $-6$. The \repofile{data/README.md}{coordinate
-guide} explains the change of origin.
-
-\FloatBarrier
 \begin{table}[htbp]
-\caption{The 26 single-use Rule~110 circuits. Block size is $W\times H$ and the other parameters are those of~\eqref{eq:read}. The delay $d$ is 4 in rule~81, 14 in rule~3272 and 199 elsewhere.}\label{tab:110}
-
-\begin{center}\normalfont\small
-\begin{tabular}{@{}rlrr@{${}\times{}$}lrrrr@{}}
+\caption{Rule~110 layouts. Each pair lists the host and its exchange.
+Parameters are for the host. Complement the layout and $v$ for the exchange.
+The delay $d$ is 4 in rule~81, 14 in rule~3272 and 199 elsewhere.}\label{tab:110}
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}rr@{$\times$}lrrrr@{\qquad}rr@{$\times$}lrrrr@{}}
 \toprule
-rule & name & exchange & \multicolumn{2}{c}{block} & $G$ & $s$ & $p$ & $v$ \\\midrule
-81 & B03/S0 & 1887 & 64 & 128 & 516 & 0 & 19 & 0 \\
-452 & B2a/S012a & 3787 & 190 & 874 & 1474 & $-1$ & 9 & 0 \\
-1476 & B2a/S012a3 & 3785 & 200 & 1180 & 1902 & $-1$ & 11 & 0 \\
-1736 & B2o/S012o3 & 3525 & 200 & 980 & 1580 & $-1$ & 9 & 1 \\
-1808 & B3/S2a2o3 & 3953 & 170 & 748 & 1250 & $-1$ & 8 & 1 \\
-1816 & B2o3/S2a2o3 & 3441 & 170 & 748 & 1262 & $-1$ & 8 & 1 \\
-1872 & B3/S02a2o3 & 3921 & 170 & 748 & 1258 & $-1$ & 8 & 1 \\
-1880 & B2o3/S02a2o3 & 3409 & 170 & 714 & 1224 & $-1$ & 8 & 1 \\
-1988 & B2a/S012a2o3 & 3777 & 170 & 918 & 1504 & $-1$ & 9 & 0 \\
-3200 & B/S134 & 4076 & 180 & 990 & 1668 & 0 & 9 & 1 \\
-3208 & B2o/S134 & 3564 & 200 & 1240 & 2010 & $-1$ & 15 & 1 \\
-3216 & B3/S134 & 3948 & 180 & 900 & 1462 & $-1$ & 9 & 1 \\
-3232 & B4/S134 & 4012 & 180 & 918 & 1512 & 0 & 9 & 1 \\
-3240 & B2o4/S134 & 3500 & 200 & 1280 & 2030 & 0 & 10 & 1 \\
-3248 & B34/S134 & 3884 & 220 & 1078 & 1712 & $-1$ & 11 & 1 \\
-3264 & B/S0134 & 4044 & 180 & 882 & 1446 & $-1$ & 8 & 1 \\
-3272 & B2o/S0134 & 3532 & 200 & 1120 & 1823 & 0 & 10 & 1 \\
-3280 & B3/S0134 & 3916 & 200 & 1200 & 1902 & 0 & 10 & 1 \\
-3296 & B4/S0134 & 3980 & 180 & 846 & 1408 & 0 & 8 & 1 \\
-3304 & B2o4/S0134 & 3468 & 200 & 1120 & 1825 & 0 & 10 & 1 \\
-3712 & B/S12o34 & 4068 & 180 & 828 & 1392 & 0 & 8 & 1 \\
-3720 & B2o/S12o34 & 3556 & 180 & 864 & 1450 & $-1$ & 8 & 1 \\
-3744 & B4/S12o34 & 4004 & 180 & 792 & 1302 & $-1$ & 8 & 1 \\
-3776 & B/S012o34 & 4036 & 180 & 864 & 1434 & 0 & 8 & 1 \\
-3784 & B2o/S012o34 & 3524 & 200 & 1180 & 1952 & 0 & 9 & 1 \\
-3808 & B4/S012o34 & 3972 & 180 & 792 & 1322 & $-1$ & 8 & 1 \\
+Rules & \multicolumn{2}{c}{Block} & $G$ & $s$ & $p$ & $v$ &
+Rules & \multicolumn{2}{c}{Block} & $G$ & $s$ & $p$ & $v$ \\\midrule
+81/1887 & 64 & 128 & 516 & 0 & 19 & 0 & 3240/3500 & 200 & 1280 & 2030 & 0 & 10 & 1 \\
+452/3787 & 190 & 874 & 1474 & $-1$ & 9 & 0 & 3248/3884 & 220 & 1078 & 1712 & $-1$ & 11 & 1 \\
+1476/3785 & 200 & 1180 & 1902 & $-1$ & 11 & 0 & 3264/4044 & 180 & 882 & 1446 & $-1$ & 8 & 1 \\
+1736/3525 & 200 & 980 & 1580 & $-1$ & 9 & 1 & 3272/3532 & 200 & 1120 & 1823 & 0 & 10 & 1 \\
+1808/3953 & 170 & 748 & 1250 & $-1$ & 8 & 1 & 3280/3916 & 200 & 1200 & 1902 & 0 & 10 & 1 \\
+1816/3441 & 170 & 748 & 1262 & $-1$ & 8 & 1 & 3296/3980 & 180 & 846 & 1408 & 0 & 8 & 1 \\
+1872/3921 & 170 & 748 & 1258 & $-1$ & 8 & 1 & 3304/3468 & 200 & 1120 & 1825 & 0 & 10 & 1 \\
+1880/3409 & 170 & 714 & 1224 & $-1$ & 8 & 1 & 3712/4068 & 180 & 828 & 1392 & 0 & 8 & 1 \\
+1988/3777 & 170 & 918 & 1504 & $-1$ & 9 & 0 & 3720/3556 & 180 & 864 & 1450 & $-1$ & 8 & 1 \\
+3200/4076 & 180 & 990 & 1668 & 0 & 9 & 1 & 3744/4004 & 180 & 792 & 1302 & $-1$ & 8 & 1 \\
+3208/3564 & 200 & 1240 & 2010 & $-1$ & 15 & 1 & 3776/4036 & 180 & 864 & 1434 & 0 & 8 & 1 \\
+3216/3948 & 180 & 900 & 1462 & $-1$ & 9 & 1 & 3784/3524 & 200 & 1180 & 1952 & 0 & 9 & 1 \\
+3232/4012 & 180 & 918 & 1512 & 0 & 9 & 1 & 3808/3972 & 180 & 792 & 1322 & $-1$ & 8 & 1 \\
 \bottomrule
 \end{tabular}
-\end{center}
-
 \end{table}
 
-\runin{The still-wire circuit.}In all 25 rules other than 81 the caps
-launch signals along still wires one to three cells wide, some with
-a repeating texture. Each block has seven splits, five vetoes and two
-merges, with no crossing. Rule~81 uses Figure~\ref{fig:stripe81}.
+In 3744 read cell~0 at $(8,791)$ at step 199 and $(-172,-1)$ at
+step 1,501. A dead cell then means $a_1(0)=1$. The
+\repofile{data/README.md}{distributed patterns} use rows 786 and $-6$.
 
-Capital letters in Figure~\ref{fig:14} denote wire values.
-The block receives $m$ and $R(j+1)=m\land\ell$ from its right neighbour and sends $r$ and $R(j)=r\land m$ to its left. In the figure $P,R$ have index $j$ and $Q,X,T,Y$ have index $j+1$.
-
-\begin{center}
-\begin{tikzpicture}[x=1cm,y=1cm,>=stealth,font=\small]
-\draw[fill=blue!5] (-1.35,-.48) rectangle (1.35,.48);
-\node at (0,0) {block $j$};
-\draw[->] (0,-1) -- (0,-.48);
-\node[anchor=east] at (-.05,-.8) {$r=c(j)$};
-\draw[->] (0,.48) -- (0,1.05);
-\node[anchor=west] at (.08,.78) {$b$};
-\draw[->] (4,.24) -- (1.35,.24) node[midway,above] {$m$};
-\draw[->] (4,-.24) -- (1.35,-.24) node[midway,below] {$m\land\ell$};
-\draw[->] (-1.35,.24) -- (-4,.24) node[midway,above] {$r$};
-\draw[->] (-1.35,-.24) -- (-4,-.24) node[midway,below] {$r\land m$};
-\node[anchor=west] at (4,0) {$j+1$};
-\node[anchor=east] at (-4,0) {$j-1$};
-\end{tikzpicture}
-\end{center}
-
-\begin{proof}[Correctness of the Boolean circuit]
-The first veto gives $P=r\land\neg m$, so $P$ and $m$ can safely merge. Following the wires gives
-\[
-\begin{aligned}
- Q&=P\lor m=r\lor m, & R&=r\land\neg P=r\land m,\\
- X&=Q\land\neg R=r\oplus m, & T&=Q\land\neg X=r\land m.
-\end{aligned}
-\]
-Thus $Y=T\land\neg R(j+1)=r\land m\land\neg\ell$. The final merge $X\lor Y$ is safe too. $X$ is 1 when $m$ and $r$ differ, and $Y$ is 1 when both are 1 and $\ell=0$. These are precisely the two disjoint cases in which Rule~110 gives 1.
-\end{proof}
-
-\runin{Why compute $r\land m$ twice?}Forking $R$ directly to $Y$ would
-join $R(j)$ to $R(j+1)$ through the fork and $Y$. That path and the
-path from $m$ through $Q,X$ to the result must be disjoint, yet their
-endpoints alternate on the boundary. Recomputing $T$ avoids the crossing.
-
-In fifteen single-use layouts the result exits above block $j$,
-one column left of $j+1$ ($s=-1$). In ten a final wire returns it
-to column $j+1$ ($s=0$).
-
-\begin{proof}[Proof of Theorem~\ref{thm:D}]
-Section~\ref{sec:9} gives~\eqref{eq:read} for rule~81. In the 25 still-wire
-circuits three or four adjacent inputs determine the seam histories.
-Zero means silence. A one has one form in row zero and up to two
-later, differing in timing or residual trace. This gives 8 to 97
-block cases and 8 or 16 cap cases per rule. The maximum occurs
-in 3272 with $2^4+3^4=97$ block cases and $2^4=16$ caps.
-
-As in Section~\ref{sec:9}, overlapping inputs give matching histories.
-Caps start row zero. Each higher row receives the checked outputs
-of the preceding row, including timing variants.
-
-Once the seams settle, Lean checks two further steps that preserve
-them and restore the packed picture. These steps can repeat forever.
-The interior can still change. On all ones in rule~3272 the cell at
-offset $(9,1116)$ in every row-zero block flips at each step from
-step 1,839 onwards. The assembled picture obeys the rule everywhere,
-so induction on $k$ identifies row $k$ with generation $k$ of Rule~110
-with the stated drift. Reading at local time $d$ gives~\eqref{eq:read}.
-\end{proof}
-
-\clearpage
-\thispagestyle{empty}
-\noindent\rotatebox{90}{\begin{minipage}{.98\textheight}
-\centering
-\includegraphics[width=\textwidth]{figures/fig-rule110.pdf}
-\captionsetup{hypcap=false}\captionof{figure}{The circuit of one block and its realisation in rule~3744 at the same scale. Both are turned so that the calculation runs from left to right. Wires crossing the top and bottom edges connect neighbouring blocks. At the leftmost veto, $m$ blocks $r$, giving the orange wire $P=r\land\neg m$. Zigzags delay signals. See the \repofile{papers/census/figures/fig-rule110.pdf}{full-size drawing}.}\label{fig:14}
-\end{minipage}}
-\clearpage
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=.39\linewidth,trim=151bp 341bp 667bp 83bp,clip]{figures/fig-rule110.pdf}
-\quad
-\includegraphics[width=.39\linewidth,trim=151bp 66bp 667bp 358bp,clip]{figures/fig-rule110.pdf}
-
-\begin{tikzpicture}[font=\small,baseline=0]
-\draw[very thick] (0,0)--(.72,0);
-\fill (.36,0) circle (2.4pt);
-\draw[very thick] (.36,0)--(.36,.24);
-\node[right] at (.8,0){split};
-\draw[very thick] (2.6,0)--(3.4,0) (3,.22)--(3,0);
-\draw[fill=white,thick] (2.91,-.09) rectangle (3.09,.09);
-\fill (2.78,0) circle (2.4pt);
-\node[right] at (3.5,0){veto (dot blocks)};
-\draw[very thick] (7.3,0)--(8.2,0);
-\draw[fill=white,thick] (7.75,0) circle (.14);
-\draw[thick] (7.66,0)--(7.84,0) (7.75,-.09)--(7.75,.09);
-\node[right] at (8.3,0){merge};
-\end{tikzpicture}
-\caption{First veto in Figure~\ref{fig:14}. The marked input $m$ arrives from the left and can stop $r$ arriving from above. The surviving bit $P$ splits immediately to the right. The right-hand detail shows the physical junction in rule~3744.}
+\includegraphics[width=.91\linewidth]{figures/fig-rule110.pdf}
+\caption{One block in rule~3744, with the circuit and physical layout
+at the same scale. Signals run to the right. Top and bottom wires
+join adjacent blocks. At the first veto the marked input $m$ blocks
+$r$, giving the orange wire $P$. Zigzags delay signals.
+\repofile{papers/census/figures/fig-rule110.pdf}{Open the full-size vector drawing}.}\label{fig:14}
 \end{figure}
 
+\begin{proof}
+Rule~81 is covered in Section~\ref{sec:9}. In each of the other
+25 layouts, still wires one to three cells wide carry signals through
+seven splits, five vetoes and two disjoint merges (Figure~\ref{fig:14}).
+Block $j$ receives $m$ and $R(j+1)=m\land\ell$ from the right
+and sends $r$ and $R(j)=r\land m$ to the left. In this block,
+\[
+\begin{aligned}
+ P&=r\land\neg m,& Q&=P\lor m=r\lor m,& R&=r\land\neg P=r\land m,\\
+ X&=Q\land\neg R=r\oplus m,& T&=Q\land\neg X=r\land m,&
+ Y&=T\land\neg R(j+1).
+\end{aligned}
+\]
+The inputs to $Q$ are disjoint. So are $X$ and
+$Y=r\land m\land\neg\ell$. Their merge $X\lor Y$ gives Rule~110.
+Recomputing $T$
+avoids a crossing. A fork from $R$ to $Y$ would connect $R(j)$ to
+$R(j+1)$ across the path from $m$ through $Q,X$ to the output,
+since their endpoints alternate on the boundary.
 
-\subsection{A second Rule~54 layout for rule~81}
-The census uses the three additions in Figure~\ref{fig:stripe81}.
-Saving one live cell per component increases the number of compatible
-triples from eight to seventeen.
+The output goes to column $j$ in fifteen layouts and $j+1$ in ten.
+Three or four adjacent symbols determine each seam. Zero is silent,
+one has one form initially and up to two later, differing in timing
+or residual trace. Thus there are 8 to 97 block cases and 8 or 16
+cap cases, with $2^4+3^4=97$ and $2^4=16$ in 3272. Overlapping inputs
+give matching seams. After these settle Lean verifies the framed
+picture returns two steps later. The interior can still oscillate,
+as at $(9,1116)$ in every row-zero block of 3272 from step 1,839
+on all ones. The assembly argument of Section~\ref{sec:9} now
+identifies each row by induction, including timing variants,
+and gives~\eqref{eq:read} with the stated drift.
+\end{proof}
 
-\begin{proposition}[two additions]\label{prop:two81}
-Adding just $(30,22)$ and $(49,20)$ in each component of
-Figure~\ref{fig:stripe81} gives the same Rule~54 readout in 81.
-Complementing the layout and the observed bit gives it in 1887.
+\subsection{One additional class under Cook's hypothesis}\label{sec:strip110}
+
+Assume Cook's compiler~\cite[Section~1]{cook09} effectively gives
+a row with two periodic tails on which $\mathtt{01101001101000}$
+occurs somewhere at some time exactly on halting.
+
+For rule~1121 (B04/S03V) use two columns per bit. For zero take the
+following pairs from the centre outwards in both directions. For one
+erase the left cell of the central pair and the right cell of its
+two adjacent pairs.
+\[
+\begin{array}{rl}
+ \text{Nine rows, repeated vertically}&11,\ 01,\ 00,\ 00,\ 01\\
+ \text{Protected strip }S(a)&11,\ 01,\ 00,\ 00,\ 01,\ 01,\ 10,\ 00,\ 11,\ 11,\ 00
+\end{array}
+\]
+Number rows from zero and start $S(a)$ with dead exterior.
+The nine-row code allows
+independent inputs in successive bands, since the variable sites lie
+at least three rows from either edge. In each central pair the left
+site recovers the complemented bit.
+
+\begin{proposition}\label{prop:strip110}
+If a plane agrees with $S(a)$ on the strip, after two steps it agrees there with $S(F_{110}(a))$. In particular at time $2k$ the cell $(2i,10)$ has state $1-a_k(i)$.
 \end{proposition}
 \begin{proof}
-The \repofile{data/stripe81.py}{eight-lane cylinder} with input
-$00010111$ from top to bottom illustrates the difficulty. With just
-these two additions all eight outputs are correct at step 520. Yet at
-step 521, in lane 7 with input $011$, the cell at $(131,451)$ is dead
-where the binary history for output zero requires a live cell.
-The discrepancy is a pulse four ticks late. It still encodes zero.
-
-In increasing \emph{source} order, opposite lane order, use symbols
-$0,1,2$ for silence, a prompt pulse and a late pulse. Decode only 1 as
-one. Initially all symbols are binary. Allow a 2 only immediately after
-a 1. Of the 17 compatible triples, send a 1 whenever Rule~54 gives
-one on the decoded bits. Otherwise send 2 on $011,211,200$ and 0 on
-the rest. This commutes with decoding. Checking the two overlapping
-triples of each legal four-letter word shows that the adjacency
-condition persists.
-
-At a port use the live history four ticks late for 2. On the lateral
-seam the first channel carries the middle pulse. The second fires on
-unequal symbols, four ticks late if neither is prompt.
-The local checks
-cover all 17 triples, both caps, the blank tile, waiting cycle, readout
-at 4 and both lines of each seam through tick 534. From 528 the seam
-data depend only on parity, and the framed states at 528 and 534 agree.
-The signed-clock assembly
-therefore applies for all generations.
+Repeat each layout vertically. In two steps only three input
+pairs of columns can affect the middle pair. Updating every site there
+on triples $000$ through $111$ restores the code for
+$0,1,1,1,0,1,1,0$ respectively. For the 21-row strip both initially
+and after one step the edge rows are dead and their inner neighbours
+live. Arbitrary exterior bits change the live count there only between
+one and two, both with birth off. Induct on pairs of steps.
 \end{proof}
 
-\subsection{An alternative reduction using Rule~110}\label{sec:cook}
-Cook's premise in Section~\ref{sec:strip110} yields another fixed-grid
-test for the circuit hosts.
-\begin{proof}
-As in Section~\ref{sec:transfer}, lay out the compiled row as caps
-between a periodic half-plane of blocks and a uniform half-plane.
-Both tails of the cap row are periodic. By~\eqref{eq:read} Cook's
-word is visible, with each bit XORed with $v$, at the fourteen
-offsets $(-Wj,0)$, $0\le j<14$, from
-\[
- (W(sk-i)+p,\ H-1-Hk,\ Gk+d),\qquad k\ge0,\ i\in\mathbb Z .
-\]
-Since $0\le d<G$, nonnegative time is equivalent to $k\ge0$.
-This is a grid as in Definition~\ref{def:2}, and the bits there
-are exactly the corresponding source bits with the stated polarity.
-\end{proof}
+Read the complement of Cook's word at $(2i+2j,y,2k)$, $0\le j<14$,
+$i\in\mathbb Z$, $k\ge0$, with $y=4$ or $10$ respectively.
+For unrestricted occurrence compare either nine-row tile with
+the eight triples at both time parities, both horizontal residues
+and all nine vertical residues. Of $2\cdot8\cdot2\cdot2\cdot9$ checks
+exactly eight match, one per triple, with the correct bit and all
+residues zero. Thus for any nonempty word of length $n$ the
+$2n\times9$ rectangle occurs at $(X,Y,t)$ exactly when $X,t$ are
+even, $9\mid Y$ and the word starts at $X/2$ at generation $t/2$.
+The first tile fixes alignment, each further tile reads one bit.
 
-\subsection{Point prediction at a prescribed time}
-The Rule~110 layouts yield a consequence even if we set aside the compiler.
-For a fixed host, give an explicit square centred at the origin, initially
-zero outside that square, a time $T$ in unary and a bit $b$. Does the
-origin have state $b$ at $T$?
+Complementing gives rule~1949. Lean checks the class is new, so
+Cook's word gives $28\times9$ rectangles and totals of 336 classes
+and 652 rules. Richard's formulation~\cite[Definition~1.1 and
+Theorem~1.2]{richard} also suffices without a specific size. Fix a
+universal machine reading the instance. Its test word is nonempty
+because some inputs never halt.
+
+\phantomsection\label{sec:cook}\runin{A second grid test for the circuits.}%
+Under the same premise, lay out Cook's row as caps as in
+Section~\ref{sec:transfer}. By Theorem~\ref{thm:D} read the word
+XORed with $v$ at offsets $(-Wj,0)$, $0\le j<14$, from
+$(W(sk-i)+p,H-1-Hk,Gk+d)$. With $i,k\in\mathbb Z$ the time is
+nonnegative exactly when $k\ge0$, giving a grid.
+
+\subsection{Point prediction without a compiler}
+For a fixed host give a square centred at the origin with zero
+exterior, a unary time $T$ and a bit $b$. Does the origin equal $b$
+at $T$?
 
 \begin{corollary}[point prediction]
-For each of 40 classes (80 numbered rules), point prediction is in P
-and Rule~110 point prediction reduces to it by a logarithmic-space
-many-one reduction. In particular, P-completeness transfers under the
-same reduction convention as for Rule~110.
+For 40 classes (80 rules) this problem lies in P and admits a logspace
+many-one reduction from Rule~110 point prediction. If the latter is
+P-hard under logspace many-one reductions with a single accepting point
+query, the host problem is P-complete under that convention. Under
+logspace Turing hardness it is P-complete under Turing reductions in
+logspace. Both conclusions hold also for fixed $b=1$.
 \end{corollary}
 \begin{proof}
-Simulating the backward cone takes polynomial time. The source question
-of Neary and Woods~\cite[Definition~1]{predict110} asks whether one
-specified cell is in state 1 at a specified unary time $k$. Their
-construction~\cite[Lemma~3]{predict110} supplies a bounded word with
-repetitions of the two side patterns. A counter and rescans suffice
-to copy the $2k+1$ cells centred on the query in logarithmic space,
-including any prescribed padding. Radius one makes these cells
-sufficient. This is the finite-word prediction problem
-of~\cite[Definition~3 and Section~5.1]{invasion}. Place the centre at
-source index zero and put zeros outside the interval.
+A backward cone costs polynomial time. To test for a one in Rule~110 at
+unary time $k$~\cite[Definition~1]{predict110}, copy the $2k+1$ initial cells
+centred on the query to $[-k,k]$, with zeros beyond. Counters and rescans
+suffice for an explicit word and any prescribed periodic padding
+as in~\cite[Lemma~3]{predict110}, giving the finite-word problem
+of~\cite[Definition~3 and Section~5.1]{invasion}.
 
-For the thirteen
-classes of~\cite[Theorem~A]{companionIntrinsic}, run independent Rule~110
-rows and read a pixel distinguishing the two blocks. For the 26 classes
-of Theorem~\ref{thm:D}, use~\eqref{eq:read}, including the displacement
-and delay. For 1121 use the nine-row code of
-Section~\ref{sec:strip110}, reading $(0,4)$ at time $2k$. The physical time
-$T$ is affine in the source time with fixed coefficients.
-
-Translate the readout to the origin. Output the square $[-T,T]^2$ of that
-translated initial plane. Radius one guarantees that the zero exterior
-cannot affect the answer. Two coordinate counters, arithmetic with fixed
-constants and a fresh scan of the input per pixel suffice in logarithmic
-space. Choose $b$ according to the readout
-polarity. For an exchanged host complement the square and the requested bit.
-The three lists are disjoint up to exchange and none contains a self-exchange.
+Use a distinguishing pixel of independent Rule~110 rows for the
+thirteen intrinsic classes, \eqref{eq:read} for the 26 circuit classes
+and $(0,4)$ at time $2k$ for 1121. These lists are disjoint up to
+exchange with no self-exchanges. Translate the readout to zero.
+The time $T$ is affine in $k$. Output $[-T,T]^2$ of the translated
+start using coordinate counters and rescans. Radius one excludes
+exterior influence. Choose $b$ by polarity, complementing square
+and bit for the exchanged rule. With fixed $b=1$ and inverted
+polarity, reduce from the complementary source language, which
+inherits P-completeness by closure of P under complement.
 \end{proof}
-For P-completeness under logarithmic-space many-one reductions we
-invoke Neary and Woods~\cite[Theorem~1]{predict110} in that sense,
-with a single accepting point query. Richard~\cite[p.~151]{richard}
-states the result in terms of Turing reducibility. Under that reading
-the same construction translates each oracle query and gives
-P-completeness under logarithmic-space Turing reductions.
 
-The same conclusions hold if the host question always asks for a one.
-For inverted readout reduce from the complement of Rule~110 prediction,
-which is P-complete by closure of P under complement. The square depends
-on the time bound. This argument supplies no single finite start for
-an unbounded halting question.
+Neary and Woods~\cite[Theorem~1]{predict110} state logspace
+completeness. Their Lemma~3 describes the initial word. Richard
+\cite[p.~151]{richard} uses Turing reducibility, for which we translate
+each oracle query separately. Generating an initial word alone does not identify an accepting point.

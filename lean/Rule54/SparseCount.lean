@@ -64,7 +64,7 @@ theorem circuit (h : CircuitOccurrence.Recognises r) : PatternWithin 12 Plan.fix
   exact tails z reference
 
 theorem direct {w : WindowStamp} (h : Reads r w.paint) (q : Q (.window w)) :
-    PatternWithin 12 Q r := by
+    PatternWithin 11 Q r := by
   obtain ⟨l,len,f⟩ := h
   have d : Detects r (.window w) l := by
     intro z
@@ -85,6 +85,22 @@ end PatternWithin
 
 open Detector
 
+private theorem direct_pair {n : Nat} (hn : n ∈ extra) :
+    let Q := fun e : Plan => n ∈ Counts.bandStarts → e.fixedExterior
+    PatternWithin 11 Q (Rule.ofNat n) ∧ PatternWithin 11 Q (Rule.ofNat n).exch := by
+  dsimp only
+  obtain ⟨w,read,band⟩ := Occurrence.Sparse.catalogue hn
+  exact ⟨.direct read (fun m => PatternWithin.band w (band m)),
+    .direct read.exchange (fun m => PatternWithin.band w.flip (band m))⟩
+
+/-- The direct family alone needs at most eleven specified sites. -/
+theorem sparse_direct_bound : BoundFor (PatternWithin 11 (fun _ => True)) extra 296 572 := by
+  obtain ⟨_,cl,dist,_,len,nodup,_⟩ := rule54_bound
+  apply BoundFor.sublist (by intro n hn; simp [allRules,hn]) ⟨cl,dist,len,nodup⟩
+  intro n hn
+  obtain ⟨a,b⟩ := direct_pair hn
+  exact ⟨a.weaken (by decide) (fun _ _ => trivial), b.weaken (by decide) (fun _ _ => trivial)⟩
+
 /-- The implication keeps the two obligations on a common witness.
 In particular there is no second encoding when we restrict to the 82. -/
 private theorem sparse_pair {n : Nat} (hn : n ∈ allRules) :
@@ -98,9 +114,8 @@ private theorem sparse_pair {n : Nat} (hn : n ∈ allRules) :
   rcases hn with (h | h) | h
   · obtain ⟨a,b⟩ := theorem_A_all n h
     exact ⟨lift (.intrinsic a) (by decide),lift (.intrinsic b) (by decide)⟩
-  · obtain ⟨w,read,band⟩ := Occurrence.Sparse.catalogue h
-    exact ⟨.direct read (fun m => PatternWithin.band w (band m)),
-      .direct read.exchange (fun m => PatternWithin.band w.flip (band m))⟩
+  · obtain ⟨a,b⟩ := direct_pair h
+    exact ⟨a.weaken (by decide) (fun _ q => q), b.weaken (by decide) (fun _ q => q)⟩
   · obtain ⟨a,b⟩ := CircuitOccurrence.catalogue h
     exact ⟨lift (.circuit a) (by decide),lift (.circuit b) (by decide)⟩
 

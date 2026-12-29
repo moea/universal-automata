@@ -20,7 +20,7 @@ Keep the original row $a$ of Theorem~\ref{thm:E}.
 The pitch is $P=2^{24}$ digits. Look for the train halfway across
 a gap, at $g=P/2$ digits
 from the station. In elementary cells the distance to its first
-digit is $G=4g$ and the distance from its first digit to its last
+digit is $4g=2P$ and the distance from its first digit to its last
 is $J=4\cdot9{,}996$. Put $K=106{,}009$.
 
 Write $S_8$ for the eight offsets below. Add the same integer $X$ to
@@ -32,8 +32,8 @@ the bits are given in the order of the offsets.
 Role & Offsets in elementary cells & Bits\\\midrule
 Program & $-4KP+9$ & $\mathtt{0}$\\
 Station & $0,\ 12,\ 43$ & $\mathtt{100}$\\
-Leading end & $G-4,\ G$ & $\mathtt{10}$\\
-Trailing end & $G+J-7,\ G+J+1$ & $\mathtt{10}$\\
+Leading end & $2P-4,\ 2P$ & $\mathtt{10}$\\
+Trailing end & $2P+J-7,\ 2P+J+1$ & $\mathtt{10}$\\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -41,7 +41,7 @@ Trailing end & $G+J-7,\ G+J+1$ & $\mathtt{10}$\\
 \begin{lettered}{I}[unrestricted occurrence on the original row]\label{thm:word}
 There is a fixed binary word $W$ on $[\ell,h]\cap\mathbb Z$, where
 \[
- \ell=-4KP+9,\qquad h=G+J+1,\qquad h-\ell+1=7{,}114{,}177{,}158{,}185,
+ \ell=-4KP+9,\qquad h=2P+J+1,\qquad h-\ell+1=7{,}114{,}177{,}158{,}185,
 \]
 whose restriction to $S_8$ is the table above. For every binary
 machine and input the following are equivalent.
@@ -68,7 +68,8 @@ picture. Use the same picture to prescribe the bits at $\ell-1$
 and $h+1$. The batch has 165,819 stations, so it supplies even the
 westernmost bit. The eastern end lies strictly before digit $P$.
 
-If the machine halts, the queue reads a one at phase~98 by Lemma~\ref{lem:signal}. By Lemma~\ref{lem:geometry} the final westward flight crosses
+If the machine halts, the queue reads a one at phase~98 by
+Lemma~\ref{lem:signal}. By Lemma~\ref{lem:geometry} the final westward flight crosses
 digit $LP+g$ with the unused program intact, where $L$ is the front
 slot. The picture therefore occurs with $X=4LP$ at a grouped tick,
 including the two extra cells. Encodings that inspect neighbours
@@ -79,14 +80,14 @@ read the high bits of $\mathtt c$ and $\mathtt 3$ and the low bit of
 $\mathtt e$, giving $\mathtt{100}$. We will also use
 $W_3W_4W_5W_6=\mathtt{0011}$. The leading probes read the high bits
 of the last background digit $\mathtt d$ and the first train digit
-$\mathtt 1$. The trailing probes read the fours bits of $\mathtt d$
+$\mathtt 1$. The trailing probes read the bits of weight four in $\mathtt d$
 and the final $\mathtt 1$ in the last copy of $\mathtt{11d11}$.
 Both pairs give $\mathtt{10}$.
 
 \runin{Reading the program.}At the start of a phase $p$, number the
 unused stations from zero in encounter order, towards the west.
 The station of index $K$ is at slot $L-K$. Its tenth bit, counting
-from one, is the fours bit of its third digit. The station recurrence
+from one, is the bit of weight four in its third digit. The station recurrence
 in Section~\ref{sec:detector} gives the following exhaustive table.
 \begin{center}\small
 \begin{tabular}{@{}rlll@{}}
@@ -106,7 +107,8 @@ and terminal of this bit. At a phase boundary keep the counter and
 reset the amplitudes. Two batches suffice even across the wrap from
 395 to 0. Thus $W_\ell=0$, completing the check of all eight entries.
 
-\runin{Finding the train.}Conversely, suppose the eight probes match at
+\runin{Finding the train.}A match of $W$ includes all eight probes.
+For the converse suppose only that the probes match at
 $t=4u+s$, $0\le s<4$. At the station, offsets 0 and 12 require
 opposite bits at equal residues modulo four. The same holds for the
 two probes at each end of the train. Pure background preserves period
@@ -134,10 +136,10 @@ diameter of any word of at most $9{,}989$ digits. By Lemma~\ref{lem:geometry} on
 $B_{1250}$ remains, so the queue has read a one.
 
 \runin{Recovering the clock.}Let $a'$ be the train's anchor in digits
-and put $z=X+G-4a'$ in cells. The first and last digits start at
+and put $z=X+2P-4a'$ in cells. The first and last digits start at
 $4a'$ and $4a'+J$. The cone bounds give
 \[
- 4a'\le4l\le X+G+3,\qquad X+G+J-13\le4r\le4a'+J,
+ 4a'\le4l\le X+2P+3,\qquad X+2P+J-13\le4r\le4a'+J,
 \]
 so $-3\le z\le13$. The first and last copies of $\mathtt{11d11}$
 start $39{,}968$ cells apart. For this range of $z$ each end sees

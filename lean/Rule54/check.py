@@ -247,7 +247,7 @@ def audit(out, env, occurrence):
                  "\n    ``CA.Weak.Occurrence.Sparse.splice_models, ``CA.Weak.Occurrence.Sparse.seam_models,"
                  "\n    ``CA.Weak.Occurrence.Sparse.band_models,"
                  "\n    ``CA.Weak.Occurrence.Sparse.allPeriodic, ``CA.Weak.Occurrence.Sparse.histogram, ``CA.Weak.Occurrence.Sparse.catalogueExact,"
-                 "\n    ``CA.Weak.sparse_bound, ``CA.Weak.sparse_finite_bound,")
+                 "\n    ``CA.Weak.sparse_direct_bound, ``CA.Weak.sparse_bound, ``CA.Weak.sparse_finite_bound,")
         (out / "Audit.lean").write_text("import SparseCount\n" + source.replace(marker, marker + extra))
         folder = out
     report = check("Audit", folder, out, env)
@@ -287,6 +287,7 @@ def finish(out, certificate, upstream, main_lib, env, jobs, native=False, occurr
     write_sources(out, "original", selected)
     print("Verified finite-cone search and affine-grid decision for 804 classes (1576 rules).")
     if occurrence:
+        print("Verified at most 11 cells for the 296 direct classes (572 rules).")
         print("Verified unrestricted occurrence with at most 12 cells in 335 classes (650 rules).")
         print("The same test permits a fixed exterior in 82 classes (152 rules).")
         print("Assuming Cook, a 28 by 9 rectangle adds the 336th class (652 rules).")

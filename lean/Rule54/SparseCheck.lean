@@ -68,7 +68,7 @@ def physical (v : View) (q : Probe) : Int × Int × Bool :=
 
 /-- Count distinct physical positions, without regard to colour. -/
 def valid (v : View) (cut : Option Int) (ps : List Probe) : Prop :=
-  (ps.length ≤ 12 ∧ ((ps.map (physical v)).map fun p => (p.1,p.2.1)).Nodup) ∧
+  (ps.length ≤ 11 ∧ ((ps.map (physical v)).map fun p => (p.1,p.2.1)).Nodup) ∧
   (∀ q ∈ ps, forced v cut q) ∧
   ∀ p : Bool, ∀ u ∈ List.range v.g, ∀ d ∈ List.range v.g, ∀ x ∈ List.range v.w,
     ∀ y ∈ shifts v cut, decodes v cut ps p u d x y

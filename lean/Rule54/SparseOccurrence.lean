@@ -161,7 +161,7 @@ def ReadsAt (r : Rule) (f : Rule54.Row → Config Bool) (k : Nat) : Prop :=
         (X+p.1) (Y+p.2.1) = p.2.2
 
 theorem ReadsAt.bounded {f : Rule54.Row → Config Bool} {k : Nat}
-    (obs : ReadsAt r f k) (hk : k ≤ 12) : Reads r f := by
+    (obs : ReadsAt r f k) (hk : k ≤ 11) : Reads r f := by
   obtain ⟨l,rfl,_,h⟩ := obs
   exact ⟨l,hk,h⟩
 
@@ -185,7 +185,7 @@ theorem transferExact (m : Models v cut r E) (h : valid v cut ps) : ReadsAt r (E
     intro q hq
     exact (ok q.1 (List.mem_map_of_mem hq)).trans (mask q hq).symm
 
-/-- One list of at most 12 probes, independent of the input, recognises
+/-- One list of at most 11 probes, independent of the input, recognises
 halting at arbitrary integer positions and arbitrary physical times. -/
 theorem transfer (m : Models v cut r E) (h : valid v cut ps) : Reads r (E false) :=
   (transferExact m h).bounded h.1.1

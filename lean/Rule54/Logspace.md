@@ -24,11 +24,13 @@ A second program loads the right counter during the evolution. It uses
 fixed source machine. The [separate Lean replay](variants.py) verifies
 the resulting elementary Rule 54 orbit and the unrestricted target word.
 Lean checks the printer down to individual transitions on a single work
-tape. In [`Detector.Loader.tape_serialized`](variants/LoaderAudit.lean),
-each fixed binary machine and initial control have a deterministic
-logspace transducer whose binary output decodes to the required Rule 54
-row. The theorem `tape_eight` verifies the same reduction for the
-[eight-site observer](Unrestricted.md#the-eight-elementary-bits) on that output.
+tape. [`Detector.Loader.tape_both`](variants/LoaderAudit.lean) fixes the
+machine and initial control before choosing one transducer and two nonempty
+periods. For every input it identifies the exact output packet, bounds the
+middle length and proves both halting equivalences on the decoded row.
+The word and the [eight probes](Unrestricted.md#the-eight-elementary-bits)
+can match at different times and positions. The separate statements
+`tape_serialized` and `tape_eight` are corollaries.
 The companion theorem [`tape_words`](variants/LoaderPrinter.lean) also gives a transducer for each
 word separately. The [lower bound](TuringLower.lean) uses the same model.
 For the original marker, both proofs use [the same literal target](LiteralWord.lean).

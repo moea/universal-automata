@@ -2,7 +2,7 @@ import SparseCheck
 import SparseBandView
 
 /-! Sparse patterns for the direct codes. The first column of each of the
-eight selected blocks carries one probe. At most four more probes are needed.
+eight selected blocks carries one probe. At most three more probes are needed.
 The lists are witnesses only. The kernel checks their sizes, colours and
 decoding implications, including the discarded phases and alignments. -/
 namespace CA.Weak.Occurrence.Sparse
@@ -22,8 +22,8 @@ private def inverted := basis 0 0 true true
 selects a pattern. The check below always uses the table itself. -/
 private def oneTick (n : Nat) : List Probe :=
   if n ∈ [3164,931,3156] then ⟨lo,0,3,true⟩ :: straight
-  else if n = 2614 then ⟨lo,0,1,true⟩ :: ⟨lo,0,2,false⟩ :: straight
-  else if n = 1417 then ⟨lo,0,1,true⟩ :: ⟨lo,0,2,false⟩ :: ⟨4,0,0,false⟩ :: ⟨5,0,3,false⟩ :: straight
+  -- The same two guards also work for the alternating code of 1417, 1449 and 1481.
+  else if n ∈ [2614,1417] then ⟨lo,0,1,true⟩ :: ⟨lo,0,2,false⟩ :: straight
   else if n = 10 then basis 1 0 false false
   else if n = 42 then basis 2 0 false false
   else if n = 678 then ⟨lo,0,1,false⟩ :: basis 1 0 true false
@@ -47,7 +47,7 @@ def spacerProbes (n : Nat) : List Probe :=
   if n ∈ [1205,1269] then
     ⟨lo,0,1,true⟩ :: ⟨lo,0,5,true⟩ :: basis 2 0 false false
   else if n ∈ [1362,3410] then
-    [⟨lo,0,1,false⟩,⟨lo,0,4,true⟩,⟨lo,1,1,false⟩,⟨lo,1,3,false⟩] ++ basis 4 0 true true
+    ⟨0,1,4,false⟩ :: basis 4 2 true true
   else if n = 1194 then ⟨lo,0,1,false⟩ :: basis 6 0 false false
   else ⟨lo,0,3,true⟩ :: ⟨0,1,0,true⟩ :: basis 4 1 false false
 

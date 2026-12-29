@@ -46,7 +46,16 @@ RESULTS = {
         ("thm:anytick", "461", "Strong/Rule461/StrongPair", "CA.Strong.anyTick1227"),
         ("thm:anytick", "453", "Strong/Common/FirstHit", "CA.AnyTick.first_even"),
         ("thm:anytick", "461", "Strong/Common/FirstHit", "CA.AnyTick.first_even"),
+        ("lem:diagonal", "453", "Strong/Common/Pair", "CA.Diagonal.Pair.advance"),
+        ("lem:diagonal", "453", "Strong/Common/Pair", "CA.Diagonal.Pair.alternate"),
+        ("lem:echo", "453", "Strong/Common/PairEcho", "CA.Diagonal.Pair.Echo.tap_spec"),
+        ("lem:echo", "453", "Strong/Common/PairEcho", "CA.Diagonal.Pair.Echo.probe"),
+        ("sec:port", "453", "Strong/Common/Epoch", "CA.Echo.Port.read_shift"),
+        ("sec:port", "453", "Strong/Common/Epoch", "CA.Echo.Port.transactionGap"),
+        ("lem:recover", "453", "Strong/Common/Slots", "CA.Echo.recover"),
+        ("lem:recover", "453", "Strong/Common/Bank", "CA.Echo.Bank.read"),
         ("lem:control", "453", "Strong/Common/Launch", "CA.Board.stops_iff"),
+        ("lem:control", "453", "Strong/Common/Reduction", "CA.Board.Program.consistent"),
         ("lem:control", "453", "Strong/Common/Reduction", "CA.Board.Program.fires_at"),
         ("lem:assembly", "453", "Strong/Common/Fabric", "CA.Fabric.compose"),
         ("lem:certificate", "453", "Strong/Common/Fabric", "CA.Fabric.protect"),
@@ -230,6 +239,7 @@ RESULTS = {
         ("prop:targets", "Main", "Universal/Four", "CA.SmallStreet.Four.fixed"),
         ("prop:targets", "Main", "Universal/Six", "CA.SmallStreet.Six.fixed"),
         ("prop:targets", "Main", "Universal/Six", "CA.SmallStreet.Six.checker"),
+        ("prop:targets", "Main", "Universal/Six", "CA.SmallStreet.Six.numbered_checker"),
         ("prop:targets", "Main", "Universal/Four", "CA.SmallStreet.Storage.binary"),
         ("lem:5", "Main", "Universal/Tiles", "CA.TileSet.runs_U"),
         ("lem:5", "Main", "Universal/BlinkTiles", "CA.BlinkTiles.runs_U"),
@@ -238,6 +248,10 @@ RESULTS = {
     ],
     "census": [
         ("thm:E", "Joint", "Rule54/Complete", "Detector.rule54_fixed_grid"),
+        ("lem:observe", "Joint", "Rule54/Orbit", "Detector.Bank.detect"),
+        ("lem:signal", "Joint", "Rule54/Halting", "Detector.halting_iff"),
+        ("lem:readout", "Joint", "Rule54/Complete", "Detector.rule54_grid_range"),
+        ("lem:readout", "Joint", "Rule54/QueueTransfer", "CA.Weak.probe_hit"),
         ("thm:E", "Joint", "Rule54/Offsets", "Detector.Program.offsets"),
         ("lem:geometry", "Joint", "Rule54/Orbit", "Detector.Bank.View"),
         ("lem:geometry", "Joint", "Rule54/Orbit", "Detector.Bank.Geometry"),
@@ -279,6 +293,7 @@ RESULTS = {
         ("thm:loader", "Loader", "Rule54/variants/LoaderAudit", "Detector.Loader.tape_eight"),
         ("thm:loader", "Loader", "Rule54/variants/LoaderPrinter", "Detector.Loader.middle_linear"),
         ("thm:loader", "Loader", "Rule54/variants/LoaderPrinter", "Detector.Loader.tape_words"),
+        ("thm:loader", "Loader", "Rule54/variants/LoaderAudit", "Detector.Loader.tape_both"),
         ("thm:loader", "Loader", "Rule54/variants/LoaderAudit", "Detector.Loader.tape_serialized"),
         ("prop:output", "Joint", "Rule54/Logspace", "Detector.InputSize.middle_lower"),
         ("prop:output", "Joint", "Rule54/TuringLower", "Detector.InputSize.not_turing_logspace"),
@@ -304,10 +319,11 @@ RESULTS = {
         ("prop:strip110", "Joint", "Rule54/ShieldTransfer", "CA.Weak.strip110_read"),
         ("sec:strip110", "Joint", "Rule54/UniversalCount", "CA.Weak.lower_bound"),
         ("thm:anywhere", "Joint", "Rule54/FourCells", "CA.Weak.FourCells.four"),
-        ("thm:anywhere", "Occurrence", "Rule54/SparseOccurrence", "CA.Weak.Occurrence.Sparse.transfer"),
-        ("thm:anywhere", "Occurrence", "Rule54/SparseCatalogue", "CA.Weak.Occurrence.Sparse.allPeriodic"),
-        ("thm:anywhere", "Occurrence", "Rule54/SparseCatalogue", "CA.Weak.Occurrence.Sparse.catalogueExact"),
-        ("thm:anywhere", "Occurrence", "Rule54/SparseCatalogue", "CA.Weak.Occurrence.Sparse.histogram"),
+        ("sec:direct-guards", "Occurrence", "Rule54/SparseOccurrence", "CA.Weak.Occurrence.Sparse.transfer"),
+        ("sec:direct-guards", "Occurrence", "Rule54/SparseCatalogue", "CA.Weak.Occurrence.Sparse.allPeriodic"),
+        ("sec:direct-guards", "Occurrence", "Rule54/SparseCatalogue", "CA.Weak.Occurrence.Sparse.catalogueExact"),
+        ("sec:direct-guards", "Occurrence", "Rule54/SparseCatalogue", "CA.Weak.Occurrence.Sparse.histogram"),
+        ("sec:direct-guards", "Occurrence", "Rule54/SparseCount", "CA.Weak.sparse_direct_bound"),
         ("thm:anywhere", "Occurrence", "Rule54/SparseCount", "CA.Weak.sparse_bound"),
         ("sec:finite", "Occurrence", "Rule54/SparseCount", "CA.Weak.sparse_finite_bound"),
         ("thm:anywhere", "Joint", "Rule54/UnrestrictedDirect", "CA.Weak.Occurrence.unrestricted"),
@@ -328,8 +344,8 @@ RESULTS = {
         ("tab:cuts", "Joint", "Rule54/BandTables", "CA.Band.all_cases"),
         ("sec:finite", "Joint", "Rule54/BandTransfer", "CA.Band.extra"),
         ("sec:finite", "Joint", "Rule54/BandCount", "Detector.Counts.band_count"),
-        ("sec:finite", "Joint", "Rule54/Diamond", "Detector.Counts.Diamond.covered"),
-        ("sec:finite", "Joint", "Rule54/Diamond", "Detector.Counts.Diamond.total"),
+        ("app:limits", "Joint", "Rule54/Diamond", "Detector.Counts.Diamond.covered"),
+        ("app:limits", "Joint", "Rule54/Diamond", "Detector.Counts.Diamond.total"),
     ],
 }
 KINDS = {"app": "Appendix", "thm": "Theorem", "lem": "Lemma", "prop": "Proposition", "sec": "Section",
@@ -356,6 +372,26 @@ def link(file, name, audit):
     if audit in {"Early", "Loader", "Combined"} or file == "Rule54/CommonWord":
         name = f"{audit} · {name}"
     return f"[{name}](../lean/{file}.lean#L{line})"
+
+
+def check_direct_histogram():
+    """Match the printed sizes with all nonzero counts in the kernel theorem."""
+    tex = (ROOT / "census/census-anywhere.tex").read_text()
+    lean = (LEAN / "Rule54/SparseCatalogue.lean").read_text()
+    statement = lean.split("theorem histogram", 1)[1].split(":= by", 1)[0]
+    sizes, counts = (list(map(int, row.split(",")))
+                     for row in re.findall(r"\[([\d,\s]+)\]", statement))
+    if len(sizes) != len(counts) or not counts:
+        raise ValueError("Malformed Sparse.histogram")
+    expected = [(k, count) for k, count in zip(sizes, counts) if count]
+
+    def cells(label):
+        row = tex.split(label, 1)[1].split(r"\\", 1)[0]
+        return [int(value) for value in row.split("&")[1:]]
+
+    if (cells("Specified cells") != [k for k, _ in expected] or
+            cells("Direct classes") != [count for _, count in expected]):
+        raise ValueError("The printed direct witness counts differ from Sparse.histogram")
 
 
 def check_intrinsic_tables():
@@ -459,19 +495,22 @@ drift, the computability classification and the decision procedure on
 uniform exteriors are arguments in the text.""",
     "census": """Read the **Audit** column with the declaration name. **Joint** uses the
 original Rule 54 program. **Early** changes the signalling production.
-**Loader** changes the input encoding. **Combined** makes both changes,
-with one packet for both unrestricted tests. Shared files link to the
+**Loader** changes the input encoding. **Combined** makes both changes.
+Each exports a theorem named `tape_both` giving one packet for both tests. Shared files link to the
 templates for the [separate replays](../lean/Rule54/Unrestricted.md#reproduction).
 Joint and Loader check the [long word](../lean/Rule54/LiteralWord.lean).
 Early and Combined check the [short word](../lean/Rule54/ShortLiteral.lean).
 Both comparisons include one padding cell at each end. Joint also
 checks three distinct grid sites in each of the 335 classes.
 
-**Occurrence** adds the 25 wire certificates and checks the twelve-cell
+**Occurrence** checks the eleven-cell bound for all 296 direct classes.
+Adding the 25 wire certificates, stripe and intrinsic alarm gives a twelve-cell
 bound in 335 classes, including the fixed exterior in 82. Only the extra
 class taking the count to 336 assumes Cook's compiler. Paper III gives
 the finite-alphabet framing argument for Theorem J, the computability
-arguments for the census and the proof of point prediction.""",
+arguments for the census and the general affine readout lemma. The entries
+for that lemma check the grid range and transfer to a planar probe.
+The point prediction application states its source reduction hypothesis.""",
 }
 
 
@@ -563,6 +602,7 @@ def strong_sources(nine, serial):
 
 def generate():
     check_intrinsic_tables()
+    check_direct_histogram()
     yield "# From each paper to Lean\n"
     yield ("[I · Finite starts](#paper-i) · [II · Intrinsic universality](#paper-ii) · "
            "[III · Census](#paper-iii) · [Build instructions](README.md#build)\n")

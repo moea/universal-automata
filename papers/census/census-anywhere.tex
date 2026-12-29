@@ -1,11 +1,7 @@
-\section{Unrestricted occurrence in the plane}\label{sec:anywhere}
-
-For the direct codes and circuits we transfer the eight probes
-of Theorem~\ref{thm:word} on the original Rule~54 row. Write
-$h_i=W_i$ for their colours, $i\in S_8$. The thirteen intrinsic
+\subsection{Direct codes}\label{sec:direct-guards}
+For unrestricted occurrence transfer the eight bits $h_i=W_i$,
+$i\in S_8$, for the direct codes and circuits. The thirteen intrinsic
 classes use a separate alarm.
-
-\subsection{Direct codes}
 
 From here on we count lengths in host cells unless a source unit is
 specified. Write $H$ for the vertical period and $q$ for the horizontal period
@@ -39,8 +35,8 @@ row cannot match since the pattern uses both colours.
 
 In the 16 classes represented by $642+16i+2048j$ in
 Table~\ref{tab:staggered}, row zero alone would mix the two origins.
-The offsets requiring ones in $S_8$ are $0$, $u=G-4$ (even)
-and $v=G+J-7$ (odd), in the notation of Section~\ref{sec:word}. At time zero let an arbitrary source row
+The offsets requiring ones in $S_8$ are $0$, $u=2P-4$ (even)
+and $v=2P+J-7$ (odd), in the notation of Section~\ref{sec:word}. At time zero let an arbitrary source row
 have ones only at $1,u+1,v$. Row zero reads the right neighbour in
 even columns and the current bit in odd columns. It passes the test
 at the origin, yet no source translate fits, since the outermost
@@ -55,7 +51,33 @@ between successive columns. At the intended alignment this letter
 is $a$. Again any match gives origin $X$ or $X+1$. These four
 tables give eight-cell patterns in $12+12+6+16=46$ classes.
 
-\runin{Checking the converse.}Write any proposed time and translate
+\runin{Two extra sites resolve the phase.}For 1417, 1449 and 1481
+the column is \code{a1aB0B} at even times and its complement at odd
+times, with $a$ the current bit and $B$ the complement of the next.
+Read $h_i$ at $(i,0)$ for every $i\in S_8$. Add a live cell at
+$(\ell,1)$ and a dead one at $(\ell,2)$. At the aligned occurrence
+$h_\ell=0$, so the western column indeed begins with \code{010}.
+
+Conversely, rows 1 and 4 modulo six are constant and cannot display
+both colours. Of the other starting rows, 3 and 5 fail in even phase.
+Row 3 gives \code{B0B}, with the wrong middle bit, and row 5 gives
+\code{Ba1}, with the wrong last bit. In odd phase rows 0 and 2 fail
+by the same two tests. Thus every surviving translate reads $a$
+throughout (even phase, rows 0 or 2) or the next bit throughout
+(odd phase, rows 3 or 5). Either way the eight bits occur in the source.
+
+\runin{Rejecting an intermediate tick.}In 1362 and 3410 use
+Table~\ref{tab:spacer}. Read $1-h_i$ in column $2i$ at height 4 for
+even $i$ and 2 for odd $i$. Add a dead cell at $(1,4)$.
+To see its purpose, take the first intermediate tick with a shift of
+one column to the right. At offset zero the proposed sample is now a
+spacer at $(1,4)$. Its initial horizontal neighbours are $1-a$ and
+1, its vertical neighbours zero. Since B1 is on and B2o off, the
+sample reads $a$. For $a=0$ it gives the required $1-h_0=0$ for the
+wrong reason. But the extra sample at $(2,4)$ sees a surviving isolated
+one by S0. This rejects the shift for either value of $a$.
+
+\runin{Checking every alignment.}Write any proposed time and translate
 as $gt+u$ and $(gX+d,Y)$, with $0\le u,d<g$. Test all choices of
 \[
         t\bmod2,\qquad u,\qquad d,\qquad X\bmod q,\qquad Y .
@@ -81,29 +103,41 @@ discard an actual occurrence. For each surviving choice require
 one $\delta\in\{0,1\}$ such that
 \[
  \text{for each }i\in S_8,\qquad
-      (\ell,m,r)\text{ in the list at }i \ \Longrightarrow\
-      \begin{cases}m=h_i & \delta=0,\\ r=h_i & \delta=1.\end{cases}
+      (a_{-1},a_0,a_1)\text{ in the list at }i \ \Longrightarrow\
+      a_\delta=h_i.
 \]
 The same $\delta$ must work for all eight offsets. Thus the actual
 source row has the eight specified bits at $X+\delta$ and
 Theorem~\ref{thm:word} gives halting.
 
-The finite search can start with all allowed samples and delete a
-sample whenever the converse still passes. The proof checks the
-resulting lists directly. In the following count we use one band
+\runin{Why compare overlapping triples?}In 599, 1448 and 3496
+read $h_i$ at $(i,0)$ for $i\in S_8\setminus\{\ell\}$, inverting
+the colour for even $i$. Require zeros at $(\ell,2),(\ell,4)$ and
+ones at $(4,0),(5,1)$. At even times translate down three rows.
+Each offset now has compatible triples in isolation. But the last two
+samples read $B$ in column 4 and $a$ in column 5 of
+Table~\ref{tab:staggered}. They demand that the same source bit
+be both zero and one. The overlap check rejects this alignment.
+
+The two other eleven-site patterns, for 315 and 3780, read all
+$h_i$ at $(i,0)$, inverting at residues 1 and 2 modulo four.
+Require $\mathtt{010}$ at $(\ell,1),(\ell,4),(0,4)$ respectively.
+Lean checks the \repofile{lean/Rule54/SparseTables.lean}{witness lists}
+against the preceding test, giving these upper bounds with a band
 wherever available.
 \begin{center}\small
-\begin{tabular}{@{}lrrrrr@{}}
+\begin{tabular}{@{}lrrrr@{}}
 \toprule
-Specified cells & 8 & 9 & 10 & 11 & 12\\\midrule
-Direct classes &243&18&25&5&5\\
+Specified cells & 8 & 9 & 10 & 11\\\midrule
+Direct classes &243&20&28&5\\
 \bottomrule
 \end{tabular}
 \end{center}
-These are upper bounds. The same twelve-cell limit also holds for
-the vertically periodic implementation of all 296 classes.
 
-\runin{A filled rectangle.}For a vertically repeated code take one
+\runin{A filled rectangle.}For all 296 classes use the separately
+checked witnesses for vertical repetition, each with at most eleven
+sites. These can differ from the band witnesses in the 43 classes
+that have both, as in rule~398. Take one
 full period of rows and every block from $\ell$ to $h$. The word
 $W$ with its two padding bits determines this entire rectangle at
 the aligned occurrence supplied by Theorem~\ref{thm:word}. Conversely,
@@ -200,9 +234,8 @@ $k$ at origin $sk-X/W$. This proves the converse by
 Theorem~\ref{thm:word}, with ten specified cells on wires and twelve on
 the stripe.
 
-\subsection{The remaining classes}
-
-\runin{Four collinear cells.}The filled alarm square of
+\subsection{Four collinear cells in the intrinsic hosts}
+The filled alarm square of
 \cite[Proposition~2]{companionIntrinsic} is useful when every site
 of a square must be specified. Allowing gaps gives a simpler test.
 Use the same 15-state interpreter along row zero. A tape bit and
@@ -236,30 +269,6 @@ of each colour remains. They must agree since the evolving blank
 encoding has period $w$ and $w$ divides $D$. This contradiction
 excludes every false match. The initial plane changes only finitely
 many blocks of the blank encoding.
-
-\runin{The conditional pair.}Use the nine-row periodic code of
-Section~\ref{sec:strip110} for rule~1121. Compare a proposed $2\times9$
-tile for either bit with all eight source triples at both time parities,
-both horizontal displacements and all nine vertical residues. Exactly
-eight of the $2\cdot8\cdot2\cdot2\cdot9$ comparisons give equality,
-one per triple, each at even time with both displacements zero modulo
-the tile dimensions and the intended middle bit.
-
-More generally, take any nonempty binary word of length $n$ and
-any initial row. Its $2n\times9$ rectangle matches at $(X,Y,t)$
-exactly when $X,t$ are even, $9\mid Y$, and the word starts at
-$X/2$ at generation $t/2$ of Rule~110. The first tile forces all
-three residues. Each successive tile reads one more source bit.
-Complementing both the initial plane and the rectangle gives the
-same equivalence for 1949. Cook's fourteen bits give 252 cells.
-
-If only the extra class matters, Cook's theorem in the form
-given by Richard~\cite[Definition~1.1 and Theorem~1.2]{richard}
-also suffices. Fix a universal machine reading a description of
-our instance. The resulting Rule~110 word is nonempty, since
-some inputs never halt. The preceding transfer applies whatever
-its length. This written argument retains an external premise and
-gives no specific dimensions.
 
 Complement the starts and prescribed colours for exchanged hosts.
 This covers precisely the rules counted in Section~\ref{sec:3.3}.

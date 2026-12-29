@@ -2,11 +2,9 @@
 \appendix
 \section{A nineteen-site test with a separate clock}\label{app:clock}
 
-Keep $W,P,g,K,\ell,h$ from Section~\ref{sec:word}. A separate clock
-a quarter of a pitch from the front leaves only two alignments.
-Each string below starts at the listed offset. Their combined
-support $S_{19}$ contains both endpoints of $W$.
-
+The Lean proof of the contiguous test uses the following intermediate
+test. It separates the clock from the train. Keep the notation of
+Section~\ref{sec:word}. Each string starts at the given offset.
 \begin{center}
 \begin{tabular}{@{}rcl@{}}
 \toprule
@@ -21,52 +19,31 @@ $4(g+9{,}996)-2$   & $\mathtt{0100}$   & Trailing end of the train\\
 \end{center}
 
 \begin{corollary}
-On the row of Theorem~\ref{thm:word} the machine halts if and only if,
-at some time $t\ge0$ and some integer translate $X$, all nineteen
-entries match simultaneously. They are the restriction of $W$ to
-$S_{19}$.
+These nineteen sites are a restriction of $W$ including both endpoints.
+They occur together at some time and translate on the row of
+Theorem~\ref{thm:word} exactly when the machine halts.
 \end{corollary}
-
 \begin{proof}
-The western bit is $W_\ell$. The front begins with $\mathtt{c7c}$,
-the clock sees $\mathtt d$, and the two train windows straddle
-the digit pairs $\mathtt{d1}$ and $\mathtt{11}$. Expanding these
-digits gives the table. Thus the full word supplied on halting
-also supplies the nineteen bits.
+The five strings come from the marker, $\mathtt{c7c}$, $\mathtt d$,
+$\mathtt{d1}$ and $\mathtt{11}$ in the forward picture of
+Theorem~\ref{thm:word}. Suppose they occur at $X$ and $t=4u+s$,
+$0\le s<4$. The background cycles through
+$\mathtt{1101},\mathtt{0010},\mathtt{0111},\mathtt{1000}$.
+Neither the front nor the leading string occurs in any rotation.
+Both therefore require departures from background at $4u$.
 
-\runin{Recovering the clock.}Suppose now that the test on $S_{19}$ succeeds
-at $t=4u+s$, $0\le s<4$. At time $4u$ every digit differing from
-$\mathtt d$ lies within $171{,}082$ digits of a slot origin or in
-one moving interval of length at most $9{,}997$ digits, by Lemma~\ref{lem:geometry}.
+In the backward cone of a window of at most six cells starting at
+$y$, every digit $j$ satisfies $y-6\le4j\le y+8$. Modulo the pitch
+$P$ the front, clock and leading cones are at least $P/4-6$ digits
+apart. By Lemma~\ref{lem:geometry} at most one can meet the slot
+neighbourhoods of radius $171{,}082$ and at most one the moving
+interval of length at most $9{,}997$. The front and leading cones
+use both. The clock sees pure background, so $\mathtt{110}$ forces
+$(s,X\bmod4)=(0,0)$ or $(2,2)$.
 
-From a grouped tick the four background rows repeat
-$\mathtt{1101},\mathtt{0010},\mathtt{0111},\mathtt{1000}$ in order.
-Neither the front string nor the leading train string occurs in any
-cyclic shift of these rows. Each must therefore have a departure from
-background in its backward cone at time $4u$.
-
-For a window of at most six cells starting at $y$, every digit $j$
-in that cone satisfies $y-6\le 4j\le y+8$. Apply this bound at the
-front, clock and leading end. Modulo $P$ in digits their cones are
-separated pairwise by at least $P/4-6$. This exceeds both
-$2\cdot171{,}082$ and $9{,}997$. Hence at most one cone can meet
-the union of the slot neighbourhoods, and at most one can meet the
-moving interval. The front and leading end account for both.
-The clock must see pure background. Since $4\mid P$, its string
-$\mathtt{110}$ leaves exactly two possibilities,
-\[
-  (s,X\bmod4)=(0,0)\quad\text{or}\quad(2,2).
-\]
-
-\runin{Two possible alignments.}In the first case put $4q=X$ and
-$i=q+g$. At this grouped tick the six front bits start at $4q+3$
-and the fours bits of digits $i$ and $i+9{,}996$ are zero.
-
-In the second case advance two elementary steps to the next grouped
-tick and put $4q=X+2$, $i=q+g-1$. Now the three bits at $4q+3$
-through $4q+5$ are $\mathtt{100}$ and the fours bits at digits $i$
-and $i+9{,}996$ are again zero. The table gives the effect of
-applying Rule~54 twice, numbering positions in each window from zero.
+In the first case set $4q=X$, $i=q+g$. In the second advance two steps
+and set $4q=X+2$, $i=q+g-1$. The local calculation in the latter case,
+indexing each window from zero, is
 \begin{center}\small
 \begin{tabular}{@{}ccc@{}}
 \toprule
@@ -77,56 +54,33 @@ $\mathtt{0100}$ & $1$ & $\mathtt{0}$\\
 \bottomrule
 \end{tabular}
 \end{center}
-The first and last lines hold for either value of the unknown
-neighbour on the right and left respectively. We need no information
-about the program bit two steps later.
+The first and last lines allow either unknown neighbour on the right
+and left respectively. At the selected grouped tick the bits of weight four in
+digits $i$ and $i+9{,}996$ vanish in both cases. Among $q,q+1$ at least
+one digit differs from $\mathtt d$, by the front bits starting at
+$4q+3$. Its distance from $i$ modulo $P$ is at least $g-2$, excluding
+a collision.
 
-\runin{Forcing the train.}At the grouped tick under consideration
-at least one of digits $q,q+1$ differs from $\mathtt d$ in either
-alignment. Both endpoint digits differ from $\mathtt d$ as well.
-A collision is impossible since the front departure and first
-endpoint are at least $g-2>2\cdot171{,}082$ digits apart modulo $P$.
-In flight the stationary departures from background are confined
-to within $4{,}096$ digits
-of slot origins. Two such departures cannot be $9{,}996$ digits
-apart, since
-\[
-  2\cdot4{,}096<9{,}996<P-2\cdot4{,}096.
-\]
-At least one endpoint therefore lies on the moving word. An eastbound
-word has every fours bit set, so the word travels west.
+The endpoints differ from background and their separation is
+between $2\cdot4096$ and $P-2\cdot4096$. They cannot both lie near
+slots. At least one lies on the moving word, which is then too far
+from the front to disturb it. Thus $|q-kP|\le4097$ for some slot $k$.
+Since $g=P/2$, both endpoints lie more than 4,096 digits from either
+end of its eastern gap. Only the moving word can change either bit.
+Every eastbound digit has its bit of weight four set. The shorter
+words span at most 9,989 digits, but the endpoints require 9,997.
+Only $B_{1250}$ remains. Its exact length forces its anchor to be
+$i$, hence $L\le k<H$.
 
-Its length is at most $9{,}997$. Thus it misses the front digits
-$q,q+1,q+2$, which are stationary. It follows that $q$ is within
-$4{,}097$ digits of some $kP$. Now \emph{both} endpoint positions
-lie in the quiet gap between the slot neighbourhoods at $k$ and
-$k+1$. The moving word must cover them both. Only $B_{1250}$ can
-do so and it must start exactly at $i$. This proves a one was read.
-
-\runin{Identifying the station.}Write $H$ for the front slot of
-the right bank. Since $LP\le i<HP$ and $kP<i<(k+1)P$, we have
-$L\le k<H$. Near this slot the stationary possibilities are the
-first subtractor, a blank or a record, possibly displaced by five
-digits. The nonempty words in hexadecimal are
-\[
-  \mathtt{c7c3f77777ef},\qquad
-  \mathtt{f8}\,\mathtt{7}^{\,r}\,\mathtt{e1}
-  \quad(r=2\text{ or }18),
-\]
-surrounded by $\mathtt d$. The second alignment would require an
-odd digit followed by one beginning in binary $\mathtt{00}$.
-The only such following digits are $\mathtt 3$ and $\mathtt 1$,
-preceded respectively by $\mathtt c$ and $\mathtt e$, both even.
-The first alignment requires an even digit, then $\mathtt 7$, then
-a digit with high bit set. In a record the $\mathtt 8$ is followed
-by two sevens. Only the initial $\mathtt{c7c}$ of the subtractor
-passes. Thus $q=LP$ and $X=4LP$ at the original time.
-
-The western probe now reads exactly the tenth bit at slot $L-K$.
-The program table in Section~\ref{sec:word} forces phase~98, so the
-machine halts by Lemma~\ref{lem:signal}.
+For the second alignment $\mathtt{100}$ requires an odd digit before
+one beginning in $\mathtt{00}$. In the subtractor and records of
+Lemma~\ref{lem:geometry} the only candidates, $\mathtt3$ and $\mathtt1$,
+follow the even digits $\mathtt c$ and $\mathtt e$. For the first
+alignment $\mathtt{001111}$ requires an even digit, a seven and a
+digit with high bit set. A record's $\mathtt8$ precedes two sevens.
+Only the initial $\mathtt{c7c}$ of the subtractor passes. Thus
+$X=4LP$ at the original tick. The western bit forces phase~98 and
+Lemma~\ref{lem:signal} gives halting.
 \end{proof}
-
-The same proof works on the row of Theorem~\ref{thm:loader}.
-For the corollary on page~\pageref{cor:short-marker}, only the
-western probe moves.
+This argument also applies to the compact row. For the shorter word
+on page~\pageref{cor:short-marker} move only the western probe.

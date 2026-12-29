@@ -10,6 +10,7 @@ import argparse
 from contextlib import nullcontext
 from difflib import unified_diff
 from functools import lru_cache
+import json
 import os
 from pathlib import Path
 import re
@@ -107,14 +108,20 @@ def adapt(module, text, program):
         if module == "FreePhase":
             text = (TEMPLATES / "EarlyPhase.lean").read_text()
         for token, replacement, counts in [
-            ("106009", "2049", dict(FreeProgram=3, FreeAlign=2, FreeWord=4,
-                                     FreeSamples=1, ShortDetector=2, CommonWord=2)),
-            ("bit9", "bit8", dict(FreeProgram=1)),
+            ("L-106009", "L-2049", dict(FreeProgram=1, FreeAlign=2, ShortDetector=2)),
+            ("((106009:Nat):Int) = 106009 by rfl", "((2049:Nat):Int) = 2049 by rfl",
+             dict(FreeProgram=1, FreeWord=1)),
+            ("reference (-106009)", "reference (-2049)", dict(FreeWord=1)),
+            ("(-reach+2)/Grid.P = -106009 by", "(-reach+2)/Grid.P = -2049 by", dict(FreeWord=1)),
+            ("-106009 ≤", "-2049 ≤", dict(CommonWord=2)),
+            ("reach : Int := 106009 * Layout.P", "reach : Int := 2049 * Layout.P", dict(FreeSamples=1)),
+            ("bit9 (Layout.leftWord", "bit8 (Layout.leftWord", dict(FreeProgram=1)),
             ("reach+9", "reach+8", dict(FreeWord=2, FreeSamples=2, ShortSamples=1, ShortDetector=4)),
             ("reach+2)).getLsbD 2", "reach+2)).getLsbD 3", dict(FreeWord=2, FreeSamples=1)),
             ("(pos _ _).1,show 4*(q-reach+2)+1", "(pos _ _).2.2,show 4*(q-reach+2)", dict(FreeSamples=1)),
             ("reach+8)%4 = 1", "reach+8)%4 = 0", dict(ShortDetector=1)),
-            ("7114177158185", "137539656746", dict(Unrestricted=1, CommonWord=1)),
+            ("length : Nat := 7114177158185\n", "length : Nat := 137539656746\n", dict(Unrestricted=1)),
+            ("Fin 7114177158185,", "Fin 137539656746,", dict(CommonWord=1)),
         ]:
             if module in counts:
                 edit(token, replacement, counts[module])
@@ -122,8 +129,28 @@ def adapt(module, text, program):
             edit("import LiteralWord", "import ShortLiteral")
             edit("Literal.", "ShortLiteral.", 20)
             edit("ShortLiteral.expand", "Literal.expand", 2)
-            edit("165819", "165534")
+            edit("ShortLiteral.batch.length = 165819 :=", "ShortLiteral.batch.length = 165534 :=")
     return defer_reports(text)
+
+
+def compare_targets(out, reference):
+    """Check that both proofs use the same literal target and its support code."""
+    current = json.loads((out / "sources.json").read_text())
+    other = json.loads((reference / "sources.json").read_text())
+    short = current["program"] == "combined"
+    expected = "early" if short else "original"
+    if other["program"] != expected:
+        raise ValueError(f"{reference}: expected the {expected} program")
+    for key in ("upstream", "upstream_sha256"):
+        if current[key] != other[key]:
+            raise ValueError(f"Different {key} in {out} and {reference}")
+    # ShortLiteral imports LiteralWord for the expansion into stations.
+    modules = ("LiteralWord", "ShortLiteral") if short else ("LiteralWord",)
+    for name in modules:
+        digest = current["module_sha256"][name]
+        if digest != other["module_sha256"][name]:
+            raise ValueError(f"Different {name} in {out} and {reference}")
+        print(f"{name} matches {expected} (SHA-256 {digest})")
 
 
 def replay(cache, out, program):
@@ -193,7 +220,7 @@ def replay(cache, out, program):
             extra += ("\n    ``Detector.Combined.emission, ``Detector.Combined.first_signal,"
                       "\n    ``Detector.Combined.offsets, ``Detector.Combined.tape_both,")
         else:
-            extra += "\n    ``Detector.Loader.tape_serialized, ``Detector.Loader.tape_eight,"
+            extra += "\n    ``Detector.Loader.tape_both, ``Detector.Loader.tape_serialized, ``Detector.Loader.tape_eight,"
     selected["Audit"] = out / "Audit.lean"
     selected["Audit"].write_text(f"import {entry}\nimport Variant.CommonWord\n" +
                                  source.replace(marker, marker + extra))
@@ -208,8 +235,15 @@ if __name__ == "__main__":
     parser.add_argument("program", choices=["early", "loader", "combined"])
     parser.add_argument("--reuse", type=Path, required=True)
     parser.add_argument("--keep", type=Path, help="new directory for generated files")
+    parser.add_argument("--compare", type=Path, metavar="DIR",
+                        help="check target hashes against the original proofs/ directory "
+                             "(loader) or the early build directory (combined)")
     args = parser.parse_args()
+    if args.compare and args.program == "early":
+        parser.error("--compare applies only to loader and combined")
     if args.keep:
         args.keep.mkdir()
     with (nullcontext(args.keep) if args.keep else tempfile.TemporaryDirectory()) as work:
         replay(args.reuse.resolve(), Path(work).resolve(), args.program)
+        if args.compare:
+            compare_targets(Path(work), args.compare)

@@ -175,7 +175,25 @@ theorem simulates : Simulates (VN rule) (VN (layerRule false)) := checker.sim
 theorem universal_six : IntrinsicallyUniversal (VN rule) :=
   one_layer.of_simulates simulates
 
+/-- All six-bit words name a checkerboard cell. Together with
+`sixBits.dec_enc` this identifies the two alphabets in Appendix B. -/
+theorem encode_decode : ∀ z : Fin sixBits.m, sixBits.enc (sixBits.dec z) = z := by
+  decide +kernel
+
+/-- Proposition 4 for the numbered checkerboard rule, with the same
+two-by-two blocks and two-step delay as for the semantic alphabet. -/
+theorem numbered_checker : Runs (VN rule).step (VN rule64).step 2 2 := by
+  have read : Runs (VN (layerRule false)).step (VN packed).step 1 1 := by
+    refine Runs.cellwise sixBits.dec ?_ 1 (by decide) ?_
+    · intro s t eq
+      rw [← encode_decode s, eq, encode_decode]
+    · intro c
+      funext x y
+      simp only [iter, VN_step, packed, sixBits.dec_enc]
+  exact checker.trans read
+
 #print axioms fixed
 #print axioms universal_six
+#print axioms numbered_checker
 
 end CA.SmallStreet.Six

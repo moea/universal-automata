@@ -1,5 +1,5 @@
 /- A cross can read any finite neighbourhood by routing one register
-per offset. Section 6.3 uses this reduction for both U and V. -/
+per offset. Section 6.4 uses this reduction for U, and Appendix B reuses it for V. -/
 import Universal.Plane
 namespace CA
 

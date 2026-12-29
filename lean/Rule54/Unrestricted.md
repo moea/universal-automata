@@ -12,14 +12,14 @@ printer in Theorem J is fixed per machine and initial state.
 | Construction | Observation | Lean entry point |
 |---|---|---|
 | Original elementary Rule 54 start | Eight specified bits, 19 specified bits, or one contiguous word of length 7,114,177,158,185 | [`Short.eight`](ShortDetector.lean), [`Unrestricted.sparse` and `contiguous`](Unrestricted.lean) |
-| 296 direct classes, 572 numbered rules | 8–12 cells, including 43 single-band encodings | [`Sparse.catalogueExact`](SparseCatalogue.lean) |
+| 296 direct classes, 572 numbered rules | 8–11 cells, including 43 single-band encodings | [`Sparse.catalogueExact`](SparseCatalogue.lean), [`sparse_direct_bound`](SparseCount.lean) |
 | 25 wire classes and the stripe for 81 | 10 cells on wires, 12 on the stripe | [`CircuitOccurrence.unrestricted`](UnrestrictedCensus.lean) |
 | 13 intrinsic classes, 26 numbered rules | Four collinear cells, or a filled square, with a periodic exterior | [`FourCells.four`](FourCells.lean), [`Alarm.catalogue`](UnrestrictedIntrinsic.lean) |
 | All unconditional families | At most 12 cells in 335 classes (650 rules) | [`CA.Weak.sparse_bound`](SparseCount.lean) |
 | With a fixed exterior | The same bound in 82 classes (152 rules) | [`CA.Weak.sparse_finite_bound`](SparseCount.lean) |
 | 1121 and 1949, assuming Cook | A 28 by 9 rectangle, bringing the totals to 336 classes and 652 rules | [`Unrestricted110.unrestricted`](Unrestricted110.lean), [`unrestricted_lower_bound`](UnrestrictedCount.lean) |
 | Shorter program marker | Eight or 19 bits spanning 137,539,656,746 cells | [Early program](EarlyRules.lean) and [separate replay](variants.py) |
-| Compact input loader | Logarithmic workspace per fixed machine and initial control, with the same eight probes as the original row | [`Loader.tape_eight`](variants/LoaderAudit.lean) and [proof guide](Logspace.md) |
+| Compact input loader | Logarithmic workspace per fixed machine and initial control, with the same eight probes as the original row | [`Loader.tape_both`](variants/LoaderAudit.lean) and [proof guide](Logspace.md) |
 
 The planar count uses the original Rule 54 starts on the direct and circuit
 hosts. The [combined construction](variants/CombinedAudit.lean) gives
@@ -35,7 +35,7 @@ a starting row.
 | Program | Production at 98 | Seed | Result to inspect |
 |---|---|---|---|
 | `original` (Joint) | 99 | Original compiler | [`literal_occurrence`](CommonWord.lean) |
-| `loader` | 99 | Compact counter | [`tape_serialized`](variants/LoaderAudit.lean) |
+| `loader` | 99 | Compact counter | [`tape_both`](variants/LoaderAudit.lean) |
 | `early` | 4 | Original compiler | [Row and probe checks](variants/EarlyAudit.lean) and [occurrence audit](variants/Audit.lean) |
 | `combined` | 4 | Compact counter | [`tape_both`](variants/CombinedAudit.lean) |
 
@@ -219,9 +219,12 @@ Either every compatible triple has the required centre bit or every
 compatible triple has the required right bit. This saves two cells
 in 46 classes. [SparseOccurrence](SparseOccurrence.lean)
 proves this suffices for the full orbit, including cuts through a band.
-[SparseCatalogue](SparseCatalogue.lean) checks 243, 18, 25, 5 and 5
-direct classes using 8, 9, 10, 11 and 12 cells respectively, choosing
-the 43 bands wherever available. It also proves the twelve-cell bound
+[SparseCatalogue](SparseCatalogue.lean) checks 243, 20, 28 and 5
+direct classes using 8, 9, 10 and 11 cells respectively, choosing the
+43 bands wherever available. In 1417, 1449 and 1481 two vertical
+guards suffice to fix the phase up to a common change of origin.
+In 1362 and 3410 one guard suffices when odd and even probes are at
+different heights. The catalogue also proves the eleven-cell bound
 with vertical repetition in all 296 classes. The [full-block proof](DirectOccurrence.lean)
 remains available for rectangles.
 
@@ -289,9 +292,11 @@ Each retained build records a `sources.json` manifest with the program
 label, pinned upstream revision and digest, and SHA-256 hashes of the
 local Lean sources selected for that run. For the original program it
 is under `$BUILD/proofs/`. For each alternate program it is at the top of
-the directory supplied to `--keep`. Compare the `LiteralWord` entries
-in the original and loader manifests, and `ShortLiteral` in the early
-and combined manifests. Within each pair, the two occurrences of
+the directory supplied to `--keep`. Use the
+[paired replay commands](../../papers/README.md#build) to check the
+target hashes with `--compare`. The loader must match the original
+`LiteralWord`. The combined build must match both `ShortLiteral` and its
+dependency `LiteralWord` in the early build. Within each pair, the two versions of
 `CommonWord` differ in the import of `UnrestrictedWords`, which selects
 the compiler. The Lean equalities above establish the comparison of
 the words.

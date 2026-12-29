@@ -24,7 +24,7 @@ The theorem `Detector.Counts.Diamond.source_decider` converts a proposed halting
 
 ## Start with a point query
 
-The fixed hardware fits in a square whose side is 2¹⁶¹ + 1. To test the encoder without enumerating that square, use the one-state machine in [Section 7.2](../../papers/finite-start/finite-start.pdf#page=18). It halts immediately on a single one at the head and moves right forever on blanks. From the repository root, with Python 3.10 or later and elan, use a new output directory.
+The fixed hardware fits in a square whose side is 2¹⁶¹ + 1. To test the encoder without enumerating that square, use the one-state machine in [Section 7.2](../../papers/finite-start/finite-start.pdf#page=19). It halts immediately on a single one at the head and moves right forever on blanks. From the repository root, with Python 3.10 or later and elan, use a new output directory.
 
 ```sh
 elan toolchain install leanprover/lean4:v4.23.0
@@ -106,7 +106,7 @@ The [source map](../../papers/finite-start/builds.md) lists the selected module 
 
 Each `--keep` directory contains a `Rule453/sources.json` or `Rule461/sources.json` file for every selected host. It records the host, colour exchange, layout, Lean toolchain, pinned machine revision and digest, roots and public declarations. The checker prints the SHA-256 digest of each manifest. Under `sources`, each selected `Strong` module has a selected path, direct imports and a SHA-256 hash. Paths are relative to `lean/Strong`, except for `generated/`, which denotes that host's output directory. These files describe the planned local graph. Check for the final verification message before treating a retained build as complete. They do not authenticate reused object files.
 
-The [serial builder](Serial/build.py) checks the owning template and the replacement for every shadowed module. It rejects unexpected or missing replacements. The nine-diagonal build rejects duplicate module names. The checker reads the simple import headers in this project, then invokes Lean on each selected local module.
+The [serial builder](Serial/build.py) checks the owning template and the replacement for every shadowed module. It rejects unexpected or missing replacements. The [physical assembly generator](Serial/physical.py) also checks each declaration boundary and the expected number of occurrences of each fragment it replaces. The nine-diagonal build rejects duplicate module names. The checker reads the simple import headers in this project, then invokes Lean on each selected local module.
 
 The [453](Rule453/Host.lean) and [461](Rule461/Host.lean) host modules supply scoped numerals for the common physical proofs. The public statements give the rule numbers explicitly. The two proofs use overlapping Lean module and declaration names. The [manifest](manifest.json) lists public targets and the expected one-state evaluations shared by both builds. The checker compiles [Common](Common) once per host with that host's modules and generated tables, in **separate** import paths. To import a result in a local lemma after a fresh retained build, choose one directory at a time. For example, use the following commands after replacing the directory name.
 
@@ -154,7 +154,7 @@ The first two rows describe data ports with a prescribed schedule. In the first,
 [SerialFinal](Serial/SerialFinal.lean) takes just the source machine and its input. In the namespace `CA.SerialLine.Planar`, `even` and `even_dual` prove the two even-tick reductions. On the very same list `anySites`, the all-tick reductions are `any_tick` and `any_tick_dual`. Here too `first_even` quantifies over every earlier tick. If the compiled interpreter stops after n moves, `first_time` and `first_time_dual` give the first hit at tick 2(16 + 4TₙQ + 31916 · 2¹⁶⁰) + 10. The construction uses T₀ equal to the least power of four strictly above 36b + 49 for nonempty inputs, Tₙ = 2ⁿT₀ and Q = 2¹⁷⁶.
 
 - [Logic](Serial/Logic.lean) proves the Boolean equations for the [circuit](serial_netlist.py) from the all-zero reset. Its `register_count` theorem identifies the 27 physical register pins with the direct representation of circuit state. These store six phase bits, one enable bit, 17 sweep bits, two timing flags and one holding bit. The abstract 22-bit bound uses mixed radices. A slot q takes the enable and reply for q and the initial data bit for q + 1. It sends the write pair and probe for q + 1 and reports a halt in q. The initial clock pair is fixed. No probe returns at slot zero.
-- [CircuitRow](Serial/CircuitRow.lean) and [SerialPorts](Serial/SerialPorts.lean) connect the register and gate equations to the physical ports. [SerialAssembly](Serial/SerialAssembly.lean) applies the assembly theorem to the certified drawing. [SerialHardware](Serial/SerialHardware.lean) checks the installed devices by role. Its 657 devices comprise 27 registers, 314 combinational vetoes, one terminal and 315 forks.
+- [CircuitRow](Serial/CircuitRow.lean) and [SerialPorts](Serial/SerialPorts.lean) connect the register and gate equations to the physical ports. [SerialAssembly](Serial/SerialAssembly.lean) applies the assembly theorem to the certified drawing. [SerialHardware](Serial/SerialHardware.lean) checks the installed devices by role. Its 657 panel devices comprise 27 registers, 314 combinational vetoes, one terminal and 315 forks.
 - [SerialStart](Serial/SerialStart.lean) identifies the time-zero plane independently of the signal history. [SerialObserve](Serial/SerialObserve.lean) supplies the common list `anySites` and point query `cellAtAnyTick`. The intermediate absorber layout uses `sites` and `cell`. [SerialCount](Serial/SerialCount.lean) proves the distinct site counts and linear radius bounds.
 - [SerialAudit](Serial/SerialAudit.lean) checks the axiom sets. The [builder](Serial/build.py) generates a separate import tree for each host, including the tables, paths, contact checks and terminal geometry. The build compares the [Boolean graph](Serial/logic.py) with the checked-in Lean sources before kernel checking.
 
@@ -175,7 +175,7 @@ These smaller checks can isolate routing errors. Use `check.py --serial` for the
 
 ## Resource bounds
 
-[Section 11](../../papers/finite-start/finite-start.pdf#page=26) distinguishes the memory left after loading, the rate during one word and the space occupied at tick zero. Both checker commands run [OptimalAudit](Common/OptimalAudit.lean). Each host audit also checks the concrete loader positions for its memory design.
+[Section 11](../../papers/finite-start/finite-start.pdf#page=27) distinguishes the memory left after loading, the rate during one word and the space occupied at tick zero. Both checker commands run [OptimalAudit](Common/OptimalAudit.lean). Each host audit also checks the concrete loader positions for its memory design.
 
 | Result | Checked claims and scope |
 |---|---|
@@ -193,9 +193,10 @@ Lemma 6 uses the following checks in both layouts.
 
 | Check | Proof |
 |---|---|
-| Local orbit and matching | [Fabric](Common/Fabric.lean) packages each local two-tick equation and its initial bound as a `Part`. A `Pins` certificate identifies the arrivals and departures at positive times as unions over the same signal set. |
+| Local orbit and matching | [Fabric](Common/Fabric.lean) packages each local two-tick equation and its initial bound as a `Part`. A `Pins` certificate identifies the arrivals and departures at positive times as unions over the same set of packet histories. Each history maps a memory step to a picture on the whole plane. |
 | A span reaches its endpoint | [HCompiler](Common/HCompiler.lean) verifies the instructions and durations. The packaged physical calculations give disjointness across handovers. [HScan](Common/HScan.lean) checks the other legs of the same link. |
 | Separation of different links | [ZonesBase](Common/ZonesBase.lean) proves the tree-pruning rule. [Zones](Common/Zones.lean) combines it with the exclusive phase test. [HNetwork](Common/HNetwork.lean) joins the two separation checks. |
+| Clearance from the rest of the installation | [PortCross](Common/PortCross.lean) checks the gaps during crossings. [PortGuard](Common/PortGuard.lean) checks every leg against the memory strips. For rule 453, [GateAisle](Rule453/GateAisle.lean) handles the loader and [GateGuard](Rule453/GateGuard.lean) handles the panel. Rule 461 has its own [loader](Rule461/GateAisle.lean) and [panel](Rule461/GateGuard.lean) bounds. |
 | Global orbit | In [Fabric](Common/Fabric.lean), `protect` separates components using shared space at distinct phases and `compose` combines `Pins` and pairwise `Apart`. For the one-line build [SerialFinal](Serial/SerialFinal.lean) discharges the Boolean equations in `pins` and derives `autonomous`. |
 
 ## The large finite tables for nine lines
@@ -213,18 +214,18 @@ python3 -B lean/Strong/route_example.py NINE_DIR
 python3 -B lean/Strong/route_example.py --serial SERIAL_DIR
 ```
 
-The first command checks the request on link 755 and the reply on link 734 in [Figure 5](../../papers/finite-start/finite-start.pdf#page=16). It sums the actual leg durations in all three spans and verifies both memory crossings. The second command checks the crossings and two rectangle tests below. These examples illustrate particular decisions of the checker. Lean verifies the entire installation.
+Both commands check that each link has two packed delays and recover both handovers of every crossing from its anchor. With a build directory they compare the complete span table to the retained `HTable.lean`. The first command checks the request on link 755 and the reply on link 734 in [Figure 5](../../papers/finite-start/finite-start.pdf#page=16). It sums the actual leg durations in all three spans and verifies both memory crossings. The second command checks the crossings and two rectangle tests below. These examples illustrate particular decisions of the checker. Lean verifies the entire installation.
 
 ### Both crossings on one diagonal
 
 Take S = 2¹³², P = 2¹⁶⁰ and Q = 65,536P. The probe (396) and upper write arm (972) turn towards the port at j = 36S. The reply (190) heads out and the lower write arm (973) turns towards the port at j = 44S. Only those last two leads cross the memory at j = 40S.
 
-| Link | Column i | Crossing centre in memory steps from slot start | Window |
+| Link | Column label c | Crossing centre in memory steps from slot start | Window |
 |---|---:|---|---|
 | 190 | 27S | 20,528P + 35S − 9,992 | 20,480P to 28,672P |
 | 973 | −27S | 45,552P + 50,475S + ε | 45,056P to 53,248P |
 
-Here ε is −7 for 453 and +7 for 461. Both corrections to the multiples of P lie between zero and P/10. Both centres clear their window boundaries by more than 128 memory steps and both columns satisfy |i| < Q/32.
+Here ε is −7 for 453 and +7 for 461. Both corrections to the multiples of P lie between zero and P/10. Both centres clear their window boundaries by more than 128 memory steps and both labels satisfy |c| < Q/32. Before translation the anchor is at (c + h + 1, c − h) with h = 40S. In diagonal coordinates it has i = c + ½ and j = h + ½. The packet occupies columns c and c + 1.
 
 - **Pruning.** The first padded box on link 0 has x + y < −100S throughout in reference coordinates. The right child of the rectangle tree's root has x + y > 36,000S throughout. A single comparison skips the entire subtree.
 - **Phase separation.** The two outgoing links of the feedback fork, 0 and 1, have intersecting boxes in shared space. Their flights occupy distinct phases 45,072 and 30,721. The corresponding intervals last ⌊P/10⌋ steps each and are disjoint modulo Q.

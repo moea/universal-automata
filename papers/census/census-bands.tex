@@ -1,17 +1,12 @@
 \section{Finite changes to a fixed plane}\label{sec:finite}
-We finish Theorem~\ref{thm:anywhere} by restricting the starts
-while keeping the unrestricted test.
-For rule~990, changing one input bit changes a whole column of the
-displayed encoding. For which hosts can we arrange for all inputs to
-agree with one reference start outside a finite rectangle that may grow
-with the input? The following list includes two totalistic hosts, 1841
-and 2254. It leaves this question open for 990.
+Changing one bit of the row in the code for 990 changes an entire
+column. Can a fixed exterior suffice? We obtain this for 82 classes,
+including the totalistic rules 1841 and 2254. The case of 990 remains open.
 
 \begin{corollary}[finite changes and unrestricted occurrence]
-In at least 82 classes (152 numbered rules), a single piecewise-periodic
-plane can be fixed for each rule. Each start produced by the encoder
-then requires only finitely many changes to that plane. The test
-specifies at most twelve cells and allows all positions and times.
+For 82 classes (152 rules) in Theorem~\ref{thm:anywhere}, the encoder
+can output a finite list of changes to a fixed piecewise-periodic
+plane per rule, retaining the same unrestricted test.
 \end{corollary}
 \begin{proof}
 Fix a reference input. The left tail of the Rule~54 row is a fixed word repeated with a fixed phase, since the program cycle is the same for every input. On the right, the seed determines where agreement with a second fixed word begins. In the initial layout of~\cite{rule54} the receiver stations repeat at the same absolute slot positions once the queue has ended. Thus only finitely many source sites change.
@@ -156,64 +151,20 @@ per bit, one or two. Each of the three source positions $x$ in
 Theorem~\ref{thm:E} is odd. At time $4wt$ the cell $(wx,0)$ gives the
 corresponding source bit at $4t$, up to one fixed inversion for the code.
 
-Fix \emph{one compiled instance} inside the reference band. A zero source
-row there would generally have the wrong tails. By the common-tail
-argument, the two starts agree outside a finite rectangle. The tails,
-finite middle and periodic exterior give the required rectangles and
-an effective bound on the changes. Lean checks the unrestricted equivalence and bounded
-disagreement for all three families, including exchanges.
+Use a fixed compiled instance in the reference band, since a zero
+row generally has different tails. By the common-tail argument the
+two starts agree outside a finite rectangle. Lean checks finite
+disagreement for all three families and their exchanges.
+
+\runin{Printing the changes.}Overlay the rectangular descriptions of
+the start and the reference plane. On each intersection the two tiles
+repeat with common periods given by the least common multiples along
+each axis. A discrepancy in an unbounded rectangle would recur
+infinitely along an unbounded axis. Thus it suffices to enumerate the
+bounded rectangles and print the sites where the tiles differ. This
+algorithm needs no bound on the disagreement as input.
+
 The $39+33+10=82$ classes include twelve self-exchanges,
 all in Table~\ref{tab:cuts}. Each contributes just one rule,
 giving $2\cdot82-12=152$ numbered rules.
 \end{proof}
-
-\subsection{What changes on a uniform background?}
-\runin{A confinement test.}Let $\beta(0)=\mathrm{B0}$ and $\beta(1)=\mathrm{S4}$ be the update of a uniform colour. Impose
-\[
- 0\in\operatorname{im}\beta\ \Longrightarrow\ \mathrm{B1}=\mathrm{B0},
- \qquad
- 1\in\operatorname{im}\beta\ \Longrightarrow\ \mathrm{S3}=\mathrm{S4}.
-\]
-Enclose the initial disturbance in a square and enlarge it by one cell on each side. After one step all differences from the uniform orbit lie inside the enlarged square. From then on the background colour belongs to $\operatorname{im}\beta$. A site outside the square has that colour and at most one neighbour in the square. The corresponding equality forces the next background colour there. Thus the same square suffices forever.
-
-Track the square and the background until a state repeats with
-period $p$. Write $(X,Y,T)=u+\sum_j k_jv_j$ for a grid point. For each
-time $t_0$ in the transient or first period impose $T=t_0+pn$, with
-$n=0$ in the transient and $n\ge0$ otherwise. There are finitely many
-placements meeting the square. List those matching at $t_0$ and test
-$(X,Y)$ against this list. For the remaining placements require the
-background colour at $t_0$ at every target site and, for each offset
-$(a,b)$, impose
-\[
- |X+a|>R\quad\text{or}\quad |Y+b|>R
-\]
-for a square $[-R,R]^2$. Each absolute value condition expands into
-two linear alternatives. Existentially quantify the integers $k_j,n$.
-Presburger arithmetic~\cite{presburger} decides this disjunction even
-for dependent generators. A halting reduction would make halting decidable.
-
-For each constant $\beta$ the test fixes one further entry, leaving $2^9$ rules. For the identity and the swap it fixes two, leaving $2^8$ each. This excludes strong universality for 1,536 rules in 784 exchange classes. Among our 335 classes it excludes \textbf{49 classes} (90 rules). These comprise the eleven classes of Theorem~A of~\cite{companionIntrinsic} other than 453 and 461, the 25 still-wire classes of Theorem~\ref{thm:tower54}, and thirteen direct codes. Lean checks the confinement invariant and counts.
-
-\runin{Two steps.}A diagonal boundary gives twenty more classes.
-Take $\mathrm{B0}=1$ and
-$\mathrm{B1}=\mathrm{B2a}=\mathrm{B3}=\mathrm{S2a}=\mathrm{S3}=\mathrm{S4}=0$.
-If $\mathrm{B4}=1$, require $\mathrm{S0}=\mathrm{S1}=0$ as well.
-When $x+y>R$ is dark, at most five sites in the two-step past of
-any exterior site lie on the unconstrained side. All 32 assignments
-at the boundary give zero after two steps. A live exterior becomes
-dark in one step. Applying this to all four sides of a diamond
-confines the disturbance within one extra layer at every step.
-Including the exchanges gives a lower bound of
-\textbf{804 classes (1,576 rules)} in all~\cite{companionFinite}.
-None of the twenty additional classes belongs to the 335, so the
-intersection remains 49.
-
-Of the 82 finite-change classes, exactly 42 pass the combined confinement
-test, so their fixed backgrounds cannot be uniform. If the observer
-can fix the location, 453 and 461 admit a uniform background. For
-each rule the same encoding works whether we test the origin at even
-times or at any time~\cite[Theorems~H and~H$'$]{companionFinite}.
-These arguments leave 38 classes unsettled for a fixed grid and
-$82-42=40$ for unrestricted occurrence on a uniform background.
-The finite-change result permits a varying rectangle of unbounded
-size. The conditional class of 1121 plays no part in this count.

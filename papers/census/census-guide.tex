@@ -1,77 +1,49 @@
-\clearpage
-\subsection*{How the results fit together}
 \phantomsection\label{sec:guide}
-\noindent The unrestricted proof needs the geometry of the entire
-Rule~54 orbit. The grid theorem alone leaves open accidental matches
-off the grid.
-
-\begin{center}
-\begin{tikzpicture}[x=1cm,y=-1.17cm,>=stealth,font=\small,
- box/.style={align=center,draw=black!55,rounded corners=2pt,
- minimum height=1.47cm,text width=4.25cm,inner sep=3pt},
- main/.style={box,fill=blue!5},path/.style={->,thick,draw=blue!50!black}]
- \node[main] (geom) at (0,0) {\textbf{Original Rule~54 row}\\
- Signal and all flights\\Section~\ref{sec:detector}};
- \node[box] (planar) at (5,0) {\textbf{All-row simulations}\\
- Direct codes \ref{thm:F} and circuits \ref{thm:tower54}\\
- Sections~\ref{sec:54}--\ref{sec:tower54}};
- \node[box] (intrinsic) at (10,0) {\textbf{Intrinsic simulations}\\
- Thirteen hosts\\Theorem~A of~\cite{companionIntrinsic}};
- \node[main] (grid) at (0,2) {\textbf{Grid test \ref{thm:E}}\\Three bits on a grid\\Section~\ref{sec:detector}};
- \node[main] (count) at (5,2) {\textbf{Grid count}\\
- $296+26+13=335$\\Section~\ref{sec:3.3}};
- \node[box] (repeat) at (10,2) {\textbf{Independent rows}\\
- Repeat the Rule~54 input\\in every row};
- \node[main] (word) at (0,4.35) {\textbf{Unrestricted test \ref{thm:word}}\\
- Eight bits or a filled word\\Section~\ref{sec:word}};
- \node[main] (shift) at (5,4.35) {\textbf{Exclude false matches}\\
- Check every position and\\clock phase in 322 classes};
- \node[box] (alarm) at (10,4.35) {\textbf{Separate alarm}\\
- Four cells in a line\\in thirteen classes};
- \node[main] (any) at (5,6.45) {\textbf{Unrestricted count \ref{thm:anywhere}}\\
- At most twelve sites\\Section~\ref{sec:anywhere}};
- \node[box] (finite) at (10,6.45) {\textbf{Finite changes}\\
- 82 of the 335 classes\\Section~\ref{sec:finite}};
- \draw[path] (geom) -- (grid);
- \draw[path] (geom.west) -- ++(-.25,0) |- (word.west);
- \draw[path] (grid) -- (count);
- \draw[path] (planar) -- (count);
- \draw[path] (planar.east) -- ++(.24,0) |- (shift.east);
- \draw[path] (intrinsic) -- (repeat);
- \draw[path,preaction={draw=white,line width=3pt,-}] (repeat) -- (count);
- \draw[path] (intrinsic.east) -- ++(.24,0) |- (alarm.east);
- \draw[path] (word) -- (shift);
- \draw[path] (shift) -- (any);
- \draw[path] (alarm.south) -- ++(0,.38) -| ([xshift=1.5cm]any.north);
- \draw[path] (any) -- (finite);
+\medskip\begin{center}\small
+\begin{tikzpicture}[x=1cm,y=1cm,>=stealth,font=\small,
+ b/.style={draw=black!50,rounded corners=2pt,align=center,text width=3.8cm,minimum height=1.03cm},
+ path/.style={->,thick,draw=blue!55!black}]
+\node[b,fill=blue!5] (orbit) at (0,0) {All flights and collisions\\Lemma~\ref{lem:geometry}};
+\node[b] (grid) at (4.8,0) {Three bits on a grid\\Theorem~\ref{thm:E}};
+\node[b] (gc) at (9.6,0) {335 grid tests\\Proposition~\ref{prop:unconditional}};
+\node[b,fill=blue!5] (word) at (0,-1.6) {Eight bits or a word\\Theorem~\ref{thm:word}};
+\node[b,fill=blue!5] (any) at (4.8,-1.6) {335 unrestricted tests\\Theorem~\ref{thm:anywhere}};
+\node[b,fill=blue!5] (band) at (9.6,-1.6) {82 fixed exteriors\\Section~\ref{sec:finite}};
+\draw[path] (orbit)--(grid);
+\draw[path] (grid)--(gc);
+\draw[path] (orbit)--(word);
+\draw[path] (word)--(any);
+\draw[path] (any)--(band);
 \end{tikzpicture}
 \end{center}
 
-\medskip\noindent The grid test uses three sites in each of the
-335 classes. For unrestricted occurrence we count specified sites
-regardless of their separation. The last column counts classes for
-which the same test works on finite changes to a fixed plane.
-\begin{center}\small
+\medskip\runin{Reading the proof.}The shaded path starts with the
+flights and the halting signal in Section~\ref{sec:detector}.
+Section~\ref{sec:word} recovers the clock. Sections~\ref{sec:54}--\ref{sec:9}
+build the planar codes and circuits. The unrestricted transfer resumes
+in Section~\ref{sec:direct-guards} and ends with the fixed exteriors
+in Section~\ref{sec:finite}. For the thirteen intrinsic hosts the grid
+test uses independent rows and unrestricted occurrence uses a separate
+alarm. The two encoders can differ.
+
+\medskip\begin{center}\small
 \begin{tabular}{@{}lrrlr@{}}
 \toprule
-Unrestricted input & Classes & Rules & Pattern & Finite changes\\\midrule
-Rule~54 columns &296&572& 8 to 12 cells &43\\
-Rule~54 circuits &26&52& 10 or 12 cells &26\\
-\emph{Subtotal} &322&624&&69\\\midrule
-Intrinsic alarm &13&26& 4 collinear cells &13\\
-\textbf{Unconditional bound}&\textbf{335}&\textbf{650}&&\textbf{82}\\\midrule
-Rule~110 in 1121 and 1949 &1&2& A $28\times9$ rectangle&---\\
-With Cook's compiler &336&652&&\\
+Unrestricted test & Classes & Rules & Specified cells & Fixed exterior\\\midrule
+Direct codes (\ref{thm:F}) &296&572& 8 to 11 &43\\
+Circuits (\ref{thm:tower54}) &26&52& 10 or 12 &26\\
+Intrinsic alarm &13&26& 4 in a line &13\\\midrule
+\textbf{Total} &\textbf{335}&\textbf{650}& &\textbf{82}\\
 \bottomrule
 \end{tabular}
 \end{center}
 
-\runin{Which input?}All 335 grid tests use the original Rule~54 program.
-The logspace encoder of Theorem~\ref{thm:loader} is needed for Richard's
-definition of universality, independently of the planar count.
+\medskip For the logspace result go straight from Theorem~\ref{thm:word} to
+Section~\ref{sec:loader}. All counts above are independent of that
+construction and of Cook's compiler. The latter adds one conditional
+class in Section~\ref{sec:strip110}.
 
-\runin{Where does Rule~110 enter?}Only the extra pair uses Cook's
-compiler~\cite{cook09}. Appendix~\ref{app:circuits} gives Rule~110
-circuits for the 26 circuit hosts and a bounded-time prediction
-result. Both are independent of the 335-class proof.
-\clearpage
+The theorem letters are shared with the companion articles.
+Theorem~\ref{thm:anywhere} states the census in Section~\ref{sec:2}.
+Appendix~\ref{app:limits} explains why 42 of the 82 fixed exteriors
+must be nonuniform.

@@ -23,15 +23,18 @@ and receiver. A destructive read then proceeds west.
  \underbrace{N+1\quad N+2\quad\cdots}_{\text{receivers}}
 \]
 
-Mart\'{\i}nez, Adamatzky and McIntosh~\cite{martinez} describe how to recognise moving patterns in Rule~54 and analyse their collisions. Here we need to know what a pattern means at every possible time in a computation.
+Boccara et al.~\cite{boccara} and Mart\'{\i}nez et al.~\cite{martinez}
+analyse particles and their collisions. Redeker~\cite{redeker}
+classifies pairwise interactions on a periodic background. Here we
+must also exclude false matches \emph{during} collisions involving
+long trains. We do this by bounding the entire region a collision
+can disturb.
 
-In Vukovic's compiler~\cite{rule54} one operation removes the head
-bit of a queue, appends a prescribed word if that bit was one, and
-advances a cyclic program by one phase. The queue sits between two
-banks of stationary patterns called stations. Our test catches a
-train in the gap between stations. First we prove that a match on
-the grid is equivalent to a read of one at phase~98. Only then do
-we use the tag productions to identify this event with halting.
+Vukovic's queue~\cite{rule54} lies between two banks of stationary
+patterns called stations. A read removes the head bit, appends the
+current phase word if that bit was one and advances the program
+by one phase. We first recognise a read of one at phase~98, then
+prove that this event means halting.
 
 \subsection{The queue and the stations}
 Number the phases from 0 to 395, cyclically. Write $x$ for the bit
@@ -114,6 +117,7 @@ of its first digit. The westbound train $B_n$ of amplitude $n\ge1$
 consists of $n$ copies of $\mathtt{11d11}$ separated by $\mathtt{ddd}$.
 It has length $8n-3$.
 
+\needspace{10\baselineskip}
 \begin{lemma}[flights and collisions]\label{lem:geometry}
 At every grouped tick of the compiled orbit at least one of the
 following descriptions applies.
@@ -139,10 +143,29 @@ every integer from $(L+1)P-200{,}000$ down to $LP+161{,}087$.
 \end{lemma}
 
 \begin{proof}
-We use the collision identities of~\cite{rule54}. We must also control
-the intermediate rows on which these identities say nothing about the
-shape of the signals. The Lean files named below are in
-\nolinkurl{lean/Rule54/}.
+The induction follows one read from checkpoint $t_i$ to $t_{i+1}$.
+The upper path below gives its endpoints~\cite{rule54}. The lower
+path accounts for every intervening tick, including times when a
+collision destroys the recognisable shape of a packet.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,>=stealth,font=\small,
+ b/.style={draw=black!50,rounded corners=2pt,align=center,text width=3.75cm,minimum height=1cm},
+ path/.style={->,draw=blue!55!black,thick}]
+\node[b] (start) at (0,0) {Checkpoint $t_i$\\Queue and bank fronts};
+\node[b] (route) at (4.85,0) {Verified route\\Encounters and gaps};
+\node[b] (end) at (9.7,0) {Checkpoint $t_{i+1}$\\Updated queue};
+\node[b,fill=blue!5] (size) at (0,-1.65) {Read bit and phase\\Bound packet lengths};
+\node[b,fill=blue!5] (audit) at (4.85,-1.65) {Each flight or collision\\Bound disturbed sites};
+\node[b,fill=blue!5] (cross) at (9.7,-1.65) {Coverage on $[t_i,t_{i+1})$\\Crossing for a one};
+\draw[path] (start)--(route);
+\draw[path] (route)--(end);
+\draw[path] (start)--(size);
+\draw[path] (route)--(audit);
+\draw[path] (size)--(audit);
+\draw[path] (audit)--(cross);
+\end{tikzpicture}
+\end{center}
 
 \emph{Route of one read.} The seed contains three padding tokens contributing
 at least three ones. Deleting a zero preserves the number of ones,
@@ -299,7 +322,7 @@ extends the last two assertions, and the checkpoint identity
 of~\cite{rule54} supplies the first at $t_{i+1}$. The duration is
 finite and positive, since even the head encounter alone takes
 65,536 ticks. Thus $t_{i}\ge i$, so taking $i=t+1$ covers an arbitrary
-tick $t$. In \code{Physical.lean}, \code{indexed\_crossing} retains
+tick $t$. In \repofile{lean/Rule54/Physical.lean}{\code{Physical.lean}}, \code{indexed\_crossing} retains
 both checkpoints for each read. The detector uses only the consequence
 that a crossing exists at the required program phase.
 \end{proof}
@@ -314,9 +337,9 @@ at phase~98.
 \begin{tabular}{@{}lll@{}}
 \toprule
 Digit position & Bit tested & Purpose \\\midrule
-$kP$ & units & Identify the front station \\
-$kP+g$ & fours & Find the start of a train \\
-$kP+g+9{,}996$ & fours & Find its end \\
+$kP$ & weight one & Identify the front station \\
+$kP+g$ & weight four & Find the start of a train \\
+$kP+g+9{,}996$ & weight four & Find its end \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -325,21 +348,8 @@ $kP+g+9{,}996$ & fours & Find its end \\
 \begin{proof}
 In elementary cells these are the last cell of the first digit and the second cell of each of the other two. Relative to $x_j=4kP+3$ the offsets are $0$, $4g-2$ and $4g+39{,}982$. At $g=161{,}087$ the largest offset is 684,330 cells. A midpoint choice $g=P/2$ would give 33,594,414. We use the lower endpoint of the proved interval, with no claim of optimality.
 
-Consider the four cases of Lemma~\ref{lem:geometry}.
-
-\begin{center}\small
-\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{.68\linewidth}@{}}
-\toprule
-At the sampled tick & Can the three tests all succeed? \\\midrule
-Collision & No. The disturbance cannot reach the second train probe. \\
-Eastbound flight & No. Every moving digit has its fours bit set. \\
-Short westbound flight & No. The probes are 9,996 places apart, so we need 9,997 digits. \\
-Full westbound train & Only $B_{1250}$ spans all 9,997 positions. The station bit and the grid then identify a one at phase 98. \\
-\bottomrule
-\end{tabular}
-\end{center}
-
-In a collision the disturbance can reach at most $40{,}010+131{,}072=171{,}082$ digits from a slot origin. The second train probe is at least $161{,}087+9{,}996=171{,}083$ digits from this origin and at least $200{,}000-9{,}996$ from the next. Radius-one propagation therefore leaves the second train probe at $\mathtt d$, with fours bit one. In flight both probes are more than 4,096 digits from any slot origin, even allowing for the second probe's extra 9,996 digits. For a hit, both must therefore see the moving word. The eastbound alphabet has fours bit one throughout. Only $B_{1250}$ is long enough among the westbound words. Its exact length of 9,997 forces its anchor to be $kP+g$. Both ends are $1=0001$, with fours bit zero.
+Apply Lemma~\ref{lem:geometry}.
+In a collision the disturbance can reach at most $40{,}010+131{,}072=171{,}082$ digits from a slot origin. The second train probe is at least $161{,}087+9{,}996=171{,}083$ digits from this origin and at least $200{,}000-9{,}996$ from the next. Radius-one propagation therefore leaves the second train probe at $\mathtt d=1101$, whose second bit is one. In flight both probes are more than 4,096 digits from any slot origin, even allowing for the second probe's extra 9,996 digits. For a hit, both must therefore see the moving word. Every eastbound digit has second bit one. Only $B_{1250}$ is long enough among the westbound words. Its exact length of 9,997 forces its anchor to be $kP+g$. Both ends are $1=0001$, with second bit zero.
 
 Now $LP\le kP+g<HP$ gives $L\le k<H$. The station probe reads the units bit at $kP$. At the forced alignment the train starts strictly to its right. Only $k=L$ gives a zero, since $\mathtt c=1100$ ends in zero and both $\mathtt f=1111$ and $\mathtt d=1101$ end in one. The cursor progression identifies phase 98, and the maximal amplitude identifies a one. Conversely, whenever a one is read at that phase the final flight crosses $LP+g$. All three bits are then zero.
 \end{proof}
@@ -450,7 +460,7 @@ are $4g-2=644{,}346$ and $4g+39{,}982=684{,}330$.
 
 \runin{A uniform choice of bit (written variant).}Keep the two train
 probes and move the station probe from $4kP+3$ to $4kP+13$.
-It now tests the fours bit of the fourth digit, hence the same bit
+It now tests the bit of weight four in the fourth digit, hence the same bit
 as the other probes. At the forced alignment the train lies to its
 right. The fourth digit is $3$ at the front, $7$ in an undisplaced
 record, and $\mathtt d$ for an empty slot or a record displaced by

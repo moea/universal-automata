@@ -83,6 +83,7 @@ run_cmd do
     ``Census.ProbeFacts.first_writer, ``Census.ProbeFacts.returning_writer,
     ``Census.ProbeFacts.rejected_empty,
     ``Detector.Program.offsets, ``Detector.rule54_grid_range, ``Detector.Window.sample, ``Detector.Window.valid,
+    ``Detector.Bank.detect, ``Detector.halting_iff, ``CA.Weak.probe_hit,
     ``Detector.Bank.View, ``Detector.Bank.Geometry, ``Detector.coast_all, ``Detector.audit_route,
     ``Detector.CrossingDuring, ``Detector.indexed_crossing,
     ``Detector.first_debit, ``Detector.classify, ``Detector.prefix_all, ``Detector.geometry,
