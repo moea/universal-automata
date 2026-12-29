@@ -819,7 +819,10 @@ All $g$ preceding samples are zero by the window calculation. The controller sim
 The controller already holds $x_{i-1}$ and $x_i$. On a valid triple it advances these two bits to $x_i$ and $x$. For a move to the left the new scan is $x_0$ and the output is $(1,h\land x,y_{i-1})$, with the analogous initialization of $y_{-1}$. In both directions the first missing validity finishes the last pending pair with zero lookahead, even if $l=1$. Follow it with two valid pairs, the remaining carry paired with zero and then two zeros. No reply after the missing validity affects this sweep.
 
 Thus each field is computed three sample intervals after its own input. Hold that bit for six slots to put it in a write phase. The lag is $3\cdot12+6=42$ slots, and the bit leaves before the next sample.
-\runin{The same move on one line.}Take the two pairs $(0,1),(1,1)$ and the right move writing one from Section~\ref{sec:rightmove}. Here $b=2$, $T_0=256$ and $C_0=1024$. Times in the table are slot offsets from $C_0$. A triple starting at $s$ occupies $s,s+12,s+24$. Each output field reaches the port six slots after it is computed.
+\runin{The same move on one line.}Take the two pairs $(0,1),(1,1)$ and the right move writing one from Section~\ref{sec:rightmove}. Here $b=2$, $T_0=256$ and $C_0=1024$.\footnote{The \emph{Machine} visualization traces the echo from the write in
+slot~621 to the read in slot~1133, $2^9$ slots later.
+See~\visualizationurl{machine}.}
+Times in the table are slot offsets from $C_0$. A triple starting at $s$ occupies $s,s+12,s+24$. Each output field reaches the port six slots after it is computed.
 \begin{center}\small
 \begin{tabular}{@{}rclcr@{}}
 \toprule
