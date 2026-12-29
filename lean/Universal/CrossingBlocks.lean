@@ -9,6 +9,7 @@ For the runs the whole block is two numbers and a step a few operations on them 
 -/
 import Universal.CrossingData
 import Universal.Blocks
+import Universal.Grouping
 namespace CA
 
 /-- the number with binary digits f 0, .., f (n - 1) -/
@@ -295,7 +296,7 @@ variable (c : Config (Tile Full))
 def rowIn (x y : Int) : Bool := if y % 2 = 0 then (c (x - 1) y).h else (c (x + 1) y).h
 def colIn (x y : Int) : Bool := if x % 2 = 0 then (c x (y - 1)).v else (c x (y + 1)).v
 
-def oddB (x : Int) : Bool := x % 2 == 1
+abbrev oddB := odd'
 
 /-- block (X, Y) at time t, tile (lx, ly) -/
 def block13 (X Y : Int) (t : Nat) (lx ly : Nat) : Tile Planar :=
@@ -308,10 +309,10 @@ def plane13 (t : Nat) : Config (Tile Planar) := fun x y => block13 c (x / 13) (y
 theorem even13 (y : Int) : evenAt (oddB (y / 13)) (y % 13).toNat = (y % 2 == 0) := by
   have h : ((y % 13).toNat % 2 = 0) ↔ ((y % 13) % 2 = 0) := by omega
   rcases (show (y / 13) % 2 = 0 ∨ (y / 13) % 2 = 1 by omega) with a | a <;> rcases (show (y % 13) % 2 = 0 ∨ (y % 13) % 2 = 1 by omega) with b | b
-  · rw [show (y % 2 == 0) = true by simp; omega]; simp [evenAt, oddB, a, h.2 b]
-  · rw [show (y % 2 == 0) = false by simp; omega]; simp [evenAt, oddB, a, show (y % 13).toNat % 2 = 1 by omega]
-  · rw [show (y % 2 == 0) = false by simp; omega]; simp [evenAt, oddB, a, h.2 b]
-  · rw [show (y % 2 == 0) = true by simp; omega]; simp [evenAt, oddB, a, show (y % 13).toNat % 2 = 1 by omega]
+  · rw [show (y % 2 == 0) = true by simp; omega]; simp [evenAt, oddB, odd', a, h.2 b]
+  · rw [show (y % 2 == 0) = false by simp; omega]; simp [evenAt, oddB, odd', a, show (y % 13).toNat % 2 = 1 by omega]
+  · rw [show (y % 2 == 0) = false by simp; omega]; simp [evenAt, oddB, odd', a, h.2 b]
+  · rw [show (y % 2 == 0) = true by simp; omega]; simp [evenAt, oddB, odd', a, show (y % 13).toNat % 2 = 1 by omega]
 
 /-- the state of block (X, Y) at time t -/
 abbrev st (X Y : Int) (t : Nat) : Nat × Nat :=
@@ -338,7 +339,7 @@ theorem in_row (t : Nat) (ht : t < 21) (x y : Int) :
       rw [q]
       cases o : oddB (y / 13) with
       | false =>
-        rw [show rowIn c (x / 13) (y / 13) = (c (x / 13 - 1) (y / 13)).h by simp only [rowIn]; rw [ite_eq_left (by simp [oddB] at o; omega)]]
+        rw [show rowIn c (x / 13) (y / 13) = (c (x / 13 - 1) (y / 13)).h by simp only [rowIn]; rw [ite_eq_left (by simp [oddB, odd'] at o; omega)]]
       | true =>
         rw [o] at ev; simp only [evenAt] at ev; simp at ev
         have h2 : ((y % 13).toNat == 6) = false := by simp; omega
@@ -355,7 +356,7 @@ theorem in_row (t : Nat) (ht : t < 21) (x y : Int) :
       rw [q]
       cases o : oddB (y / 13) with
       | true =>
-        rw [show rowIn c (x / 13) (y / 13) = (c (x / 13 + 1) (y / 13)).h by simp only [rowIn]; rw [ite_eq_right (by simp [oddB] at o; omega)]]
+        rw [show rowIn c (x / 13) (y / 13) = (c (x / 13 + 1) (y / 13)).h by simp only [rowIn]; rw [ite_eq_right (by simp [oddB, odd'] at o; omega)]]
       | false =>
         rw [o] at ev; simp only [evenAt] at ev; simp at ev
         have h2 : ((y % 13).toNat == 6) = false := by simp; omega
@@ -379,7 +380,7 @@ theorem in_col (t : Nat) (ht : t < 21) (x y : Int) :
       rw [q]
       cases o : oddB (x / 13) with
       | false =>
-        rw [show colIn c (x / 13) (y / 13) = (c (x / 13) (y / 13 - 1)).v by simp only [colIn]; rw [ite_eq_left (by simp [oddB] at o; omega)]]
+        rw [show colIn c (x / 13) (y / 13) = (c (x / 13) (y / 13 - 1)).v by simp only [colIn]; rw [ite_eq_left (by simp [oddB, odd'] at o; omega)]]
       | true =>
         rw [o] at ev; simp only [evenAt] at ev; simp at ev
         have h2 : ((x % 13).toNat == 6) = false := by simp; omega
@@ -396,7 +397,7 @@ theorem in_col (t : Nat) (ht : t < 21) (x y : Int) :
       rw [q]
       cases o : oddB (x / 13) with
       | true =>
-        rw [show colIn c (x / 13) (y / 13) = (c (x / 13) (y / 13 + 1)).v by simp only [colIn]; rw [ite_eq_right (by simp [oddB] at o; omega)]]
+        rw [show colIn c (x / 13) (y / 13) = (c (x / 13) (y / 13 + 1)).v by simp only [colIn]; rw [ite_eq_right (by simp [oddB, odd'] at o; omega)]]
       | false =>
         rw [o] at ev; simp only [evenAt] at ev; simp at ev
         have h2 : ((x % 13).toNat == 6) = false := by simp; omega
@@ -421,7 +422,7 @@ theorem plane13_step (t : Nat) (ht : t < 21) : streetStep Planar.out (plane13 c 
 theorem plane13_end : plane13 c 21 = plane13 (streetStep Full.out c) 0 := by
   funext x y
   have par : (oddB (x / 13) == oddB (y / 13)) = ((x / 13 + y / 13) % 2 == 0) := by
-    simp only [oddB]
+    simp only [oddB, odd']
     rcases (show (x / 13) % 2 = 0 ∨ (x / 13) % 2 = 1 by omega) with a | a <;> rcases (show (y / 13) % 2 = 0 ∨ (y / 13) % 2 = 1 by omega) with b | b <;> simp [a, b] <;> omega
   have r := (run13_ok (c (x / 13) (y / 13)).kind (oddB (x / 13)) (oddB (y / 13)) (c (x / 13) (y / 13)).h (c (x / 13) (y / 13)).v (rowIn c (x / 13) (y / 13)) (colIn c (x / 13) (y / 13))).2
   rw [par] at r
@@ -478,23 +479,9 @@ def quad13 : Quad Full → Int → Int → Quad Planar := fun q i j a b =>
 
 theorem assemble13 : ∀ d : Config (Tile Full), quads (plane13 d 0) = enc 13 quad13 (quads d) := by
   intro d; funext x y a b
-  have A : (0 : Int) ≤ (if a then 1 else 0) ∧ (if a then (1 : Int) else 0) < 2 := by cases a <;> simp
-  have B : (0 : Int) ≤ (if b then 1 else 0) ∧ (if b then (1 : Int) else 0) < 2 := by cases b <;> simp
-  simp only [quads, plane13_zero, enc, quad13]
-  generalize (if a then (1 : Int) else 0) = a' at *
-  generalize (if b then (1 : Int) else 0) = b' at *
-  have o : ∀ (x a' : Int), 0 ≤ a' → a' < 2 →
-      oddB ((2 * x + a') / 13) = oddB ((2 * (x % 13) + a') / 13) ∧
-      (2 * x + a') % 13 = (2 * (x % 13) + a') % 13 ∧
-      (2 * x + a') / 13 = 2 * (x / 13) + (if oddB ((2 * (x % 13) + a') / 13) then 1 else 0) := by
-    intro x a' h0 h1
-    have e : (2 * x + a') / 13 = 2 * (x / 13) + (2 * (x % 13) + a') / 13 := by omega
-    have l : (2 * (x % 13) + a') / 13 = 0 ∨ (2 * (x % 13) + a') / 13 = 1 := by omega
-    refine ⟨?_, by omega, ?_⟩
-    · simp only [oddB]; congr 1; omega
-    · rw [e]; rcases l with l | l <;> rw [l] <;> rfl
-  obtain ⟨x1, x2, x3⟩ := o x a' A.1 A.2
-  obtain ⟨y1, y2, y3⟩ := o y b' B.1 B.2
+  simp only [quads, plane13_zero, enc, quad13, oddB]
+  obtain ⟨x1, x2, x3⟩ := quad_split 13 x (by decide) a
+  obtain ⟨y1, y2, y3⟩ := quad_split 13 y (by decide) b
   rw [x1, y1, x2, y2, x3, y3]
 
 theorem quad13_step (q : Config (Quad Full)) :
@@ -515,13 +502,11 @@ theorem quad13_injective : BlockInjective 13 quad13 := by
   have hX : X / 13 = (if ox then 1 else 0) ∧ X % 13 = x ∧ 0 ≤ X ∧ X < 26 := by simp only [X]; cases ox <;> simp <;> omega
   have hY : Y / 13 = (if oy then 1 else 0) ∧ Y % 13 = y ∧ 0 ≤ Y ∧ Y < 26 := by simp only [Y]; cases oy <;> simp <;> omega
   have e := congrFun (congrFun (h (X / 2) (Y / 2) (by omega) (by omega) (by omega) (by omega)) (oddB X)) (oddB Y)
-  have rX : 2 * (X / 2) + (if oddB X then 1 else 0) = X := by
-    rcases (show X % 2 = 0 ∨ X % 2 = 1 by omega) with a | a <;> simp [oddB, a] <;> omega
-  have rY : 2 * (Y / 2) + (if oddB Y then 1 else 0) = Y := by
-    rcases (show Y % 2 = 0 ∨ Y % 2 = 1 by omega) with a | a <;> simp [oddB, a] <;> omega
-  have oX : oddB (X / 13) = ox := by rw [hX.1]; cases ox <;> rfl
-  have oY : oddB (Y / 13) = oy := by rw [hY.1]; cases oy <;> rfl
-  simp only [quad13, rX, rY, oX, oY, hX.2.1, hY.2.1, Int.toNat_natCast] at e
+  have rX := join_parity X
+  have rY := join_parity Y
+  have oX : odd' (X / 13) = ox := by rw [hX.1]; cases ox <;> rfl
+  have oY : odd' (Y / 13) = oy := by rw [hY.1]; cases oy <;> rfl
+  simp only [quad13, oddB, rX, rY, oX, oY, hX.2.1, hY.2.1, Int.toNat_natCast] at e
   exact e
 
 /-- **Lemma 2.** U simulates the street automaton with crossings. -/

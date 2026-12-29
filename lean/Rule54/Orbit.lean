@@ -87,8 +87,8 @@ def incoming (u : List Bool) (x : BRow) (a : Int) :=
 /-- Descriptions of possible grouped rows. No reference to the probes. -/
 inductive View (u : List Bool) : BRow → Prop where
   | localStep {x n} : quiet x 40010 → n ≤ 131072 → View u (ticks n x)
-  | eastward {x a w} : quiet x 4096 → (Manifest.east w).length ≤ 80000 → View u (fly x a (Manifest.east w))
-  | short {x a w} : quiet x 4096 → w.length ≤ 9996 → View u (fly x a w)
+  | eastward {x a w} : quiet x 4096 → (Manifest.east w).length ≤ 9942 → View u (fly x a (Manifest.east w))
+  | short {x a w} : quiet x 4096 → w.length ≤ 9989 → View u (fly x a w)
   | full {x a} : quiet x 4096 → b.incoming u x a → View u (fly x a (B 1250))
 
 /-- The final flight from the westernmost remaining record to the intact

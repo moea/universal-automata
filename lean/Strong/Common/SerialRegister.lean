@@ -70,48 +70,35 @@ private def mode : Code NoLast.Mode 10 :=
          | .inr (.inr (.inr (.inl _))) => .pad
          | .inr (.inr (.inr (.inr _))) => .done)
     (fun x => by cases x <;> rfl)
-private def token : Code Token 5 :=
-  (one.union (flag.pair flag)).via
-    (fun | none => .inl () | some p => .inr p)
-    (fun | .inl _ => none | .inr p => some p) (fun x => by cases x <;> rfl)
 private def phase : Code Phase 7 :=
   (one.union (flag.union (flag.pair flag))).via
     (fun | .valid => .inl () | .left v => .inr (.inl v) | .right v x => .inr (.inr (v,x)))
     (fun | .inl _ => .valid | .inr (.inl v) => .left v | .inr (.inr (v,x)) => .right v x)
     (fun x => by cases x <;> rfl)
 
-private def core : Code Circuit 21091 :=
+private def core : Code Circuit 4291 :=
   let q := index 14
   let seek := q.pair (dir.pair flag)
-  let busy := q.pair (dir.pair (flag.pair (mode.pair (token.pair phase))))
+  let busy := q.pair (dir.pair (flag.pair (mode.pair phase)))
   (one.union (seek.union (busy.union (q.pair flag)))).via
     (fun | .stop => .inl ()
          | .seek i d w => .inr (.inl (i,d,w))
-         | .busy i d b m o p => .inr (.inr (.inl (i,d,b,m,o,p)))
+         | .busy i d b m p => .inr (.inr (.inl (i,d,b,m,p)))
          | .done i b => .inr (.inr (.inr (i,b))))
     (fun | .inl _ => .stop
          | .inr (.inl (i,d,w)) => .seek i d w
-         | .inr (.inr (.inl (i,d,b,m,o,p))) => .busy i d b m o p
+         | .inr (.inr (.inl (i,d,b,m,p))) => .busy i d b m p
          | .inr (.inr (.inr (i,b))) => .done i b)
     (fun x => by cases x <;> rfl)
 
-private def pipe : Code (Fin 5 → Bool) 32 :=
-  (flag.pair (flag.pair (flag.pair (flag.pair flag)))).via
-    (fun p => (p 0,p 1,p 2,p 3,p 4))
-    (fun (a,b,c,d,e) i => match i.val with | 0 => a | 1 => b | 2 => c | 3 => d | _ => e)
-    (fun p => by
-      funext i
-      have : i=0 ∨ i=1 ∨ i=2 ∨ i=3 ∨ i=4 := by omega
-      rcases this with h|h|h|h|h <;> rw [h] <;> rfl)
-
-private def device : Code Device 210572544 :=
-  ((index 11).pair (flag.pair (core.pair ((index 12).pair pipe)))).via
+private def device : Code Device 2677584 :=
+  ((index 11).pair (flag.pair (core.pair ((index 12).pair flag)))).via
     (fun d => (d.timer.phase,d.timer.enabled,d.core,d.wait,d.pending))
     (fun (p,b,s,w,t) => ⟨⟨p,b⟩,s,w,t⟩)
     (fun _ => rfl)
 end Code
 
-abbrev Register := Fin (2^28)
+abbrev Register := Fin (2^22)
 
 def pack (s : Device) : Register :=
   ⟨Code.device.put s, Nat.lt_trans (Code.device.bound s) (by decide)⟩

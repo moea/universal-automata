@@ -8,7 +8,7 @@ namespace Detector
 open Rule54 Rule54Lean Encounters Manifest WriterGrid Route
 open Program (bank)
 
-def light (w : Word) := w.length ≤ 9996 ∨ ∃ v, w = Manifest.east v
+def light (w : Word) := w.length ≤ 9989 ∨ ∃ v, w = Manifest.east v ∧ (Manifest.east v).length ≤ 9942
 
 inductive Leg (u : List Bool) (n : Nat) (s : Sites) (i : Int) (f : Located) :
     Bool → Bool → Prop where
@@ -43,7 +43,6 @@ theorem history (u : List Bool) : History (bank.orbit u) := by
   rw [←Trajectory.grouped,←Trajectory.grouped,HashLife.evolve_add]
 
 theorem Leg.check {u n s i f now later t m} (l : Leg u n s i f now later)
-    (incoming_short : (incoming f).length ≤ 80000)
     (g : Grid.Parked s) (travel : Travel (bank.orbit u) s i f.slot (incoming f) t m) :
     Covered u t m ∧ (now=true → later=true ∨ bank.crossing u (Bank.pop u n).1) := by
   have bg := idle_gap g
@@ -51,9 +50,9 @@ theorem Leg.check {u n s i f now later t m} (l : Leg u n s i f now later)
   | small h =>
     refine ⟨?_,fun e => Or.inl e⟩
     have safe (a : Int) : bank.View u (fly (Grid.row s) a (incoming f)) := by
-      rcases h with len | ⟨v,eq⟩
+      rcases h with len | ⟨v,eq,len⟩
       · exact .short bg len
-      · rw [eq] at incoming_short ⊢; exact .eastward bg incoming_short
+      · rw [eq]; exact .eastward bg len
     intro d hd
     cases travel with
     | east _ along =>
@@ -121,11 +120,7 @@ theorem audit_route {u : List Bool} {n t : Nat} {flag : Bool}
           mv mr hp.2.1 hr.2.1 o v' (prior.trans pf.new) (old.trans rf.old) wave ord inside
           (by simpa only [departure,pf.atOut,pf.outgoing] using atStart)
         rw [←eq,←rf.incoming] at coast
-        have length : (incoming f).length ≤ 80000 := by
-          rw [rf.incoming]
-          obtain ⟨_,lo,hi,_⟩ := hr.2.1
-          omega
-        obtain ⟨front,progress⟩ := leg.check length g coast
+        obtain ⟨front,progress⟩ := leg.check g coast
         have arr : bank.orbit u (t+coastTicks e f) = arrival s f := by
           rw [history,atStart,eq]
           have h := (coast_clock s g _ _ _ _ _ _ _ _ _ _ mv mr hp.2.1 hr.2.1 o v'

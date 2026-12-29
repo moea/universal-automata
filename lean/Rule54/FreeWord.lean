@@ -32,19 +32,21 @@ private theorem vacant (i : Int) (l : 12 ≤ i) (r : i < gap) : picture i = 13 :
   rw [firstSlot i (by omega) r, Layout.atDigit, List.getElem?_eq_none (by omega)]
   rfl
 
-private theorem penultimate (n : Nat) : (B (n+1))[8*n+3]? = some 1 := by
+/-- A train agrees with a single copy from the start of its last copy
+onward. This also covers the background past its end. -/
+theorem last_copy (n i : Nat) : (B (n+1))[8*n+i]? = (B 1)[i]? := by
   induction n with
-  | zero => decide
+  | zero => simp
   | succ n ih =>
     have eq : B (n+2) = hex "11d11ddd" ++ B (n+1) := by
       simp [B,List.replicate_succ,List.intercalate]
       rfl
     have len : (hex "11d11ddd").length = 8 := by decide
     rw [eq,List.getElem?_append_right (by omega),len,
-        show 8*(n+1)+3-8=8*n+3 by omega,ih]
+        show 8*(n+1)+i-8=8*n+i by omega,ih]
 
-private theorem train (n : Nat) (h : (B 1250)[n]? = some 1) :
-    picture (gap + n) = 1 := by
+private theorem train (n : Nat) {v : Nibble} (h : (B 1250)[n]? = some v) :
+    picture (gap + n) = v := by
   obtain ⟨l,_⟩ := List.getElem?_eq_some_iff.mp h
   rw [picture,fly,if_pos (by omega),show (gap + (n:Int)-gap).toNat = n by omega,h]
   rfl
@@ -82,8 +84,25 @@ private theorem samples (x : BRow)
 theorem word_match : Match word 0 := by
   refine samples picture ?_ ?_ ?_ (vacant _ (by decide) (by decide))
     (vacant _ (by decide) (by decide)) (train 0 (train_shape 1249).2.1)
-    (train 9995 (penultimate 1249)) (train 9996 (train_shape 1249).2.2) program_bit
+    (train 9995 (last_copy 1249 3)) (train 9996 (train_shape 1249).2.2) program_bit
   all_goals rw [firstSlot _ (by decide) (by decide)]; rfl
+
+/-- Seven bits for the shorter detector, in addition to the same marker.
+The last two probes read the central 13 and the final 1 of the last copy. -/
+theorem short_bits :
+    word 0 = true ∧ word 12 = false ∧ word 43 = false ∧
+    word (4*gap-4) = true ∧ word (4*gap) = false ∧
+    word (4*gap+39984-7) = true ∧ word (4*gap+39984+1) = false := by
+  change (picture 0).getLsbD 3 = true ∧ (picture 3).getLsbD 3 = false ∧
+    (picture 10).getLsbD 0 = false ∧ (picture (gap-1)).getLsbD 3 = true ∧
+    (picture (gap+↑(0:Nat))).getLsbD 3 = false ∧
+    (picture (gap+↑(9994:Nat))).getLsbD 2 = true ∧
+    (picture (gap+↑(9996:Nat))).getLsbD 2 = false
+  rw [firstSlot 0 (by decide) (by decide), firstSlot 3 (by decide) (by decide),
+      firstSlot 10 (by decide) (by decide), vacant _ (by decide) (by decide),
+      train 0 (train_shape 1249).2.1, train 9994 (v:=13) (last_copy 1249 2),
+      train 9996 (train_shape 1249).2.2]
+  decide
 
 theorem front_bits : (word 3,word 4,word 5,word 6) = (false,false,true,true) := by
   have h := word_match.front

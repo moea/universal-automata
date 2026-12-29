@@ -27,12 +27,12 @@ def balanced(rows, start=0):
 
 def table(routes):
     g = routes.g
-    assert len(g.kind) == 740
+    assert len(g.kind) == 657
     entries = []
     for i, owner in enumerate(g.kind):
         d, rem = divmod(g.when[owner], layout.Q // 65536)
         assert not rem
-        f = routes.ids[layout.End(owner, "side")] if i >= 388 else 0
+        f = routes.ids[layout.End(owner, "side")] if i >= 343 else 0
         entries.append((d, f))
     static = template("GateTable").split("def legal", 1)[1]
     return """import Std
@@ -40,26 +40,26 @@ def table(routes):
 namespace CA.Gate.Node.Row
 set_option maxHeartbeats 0
 set_option maxRecDepth 24000
-abbrev Index := Fin 740
+abbrev Index := Fin 657
 def entry (i : Index) : Nat × Nat :=
  let j := i.val
- """ + balanced(entries) + "\n\ndef legal" + static.replace("667","388").replace("686","391")
+ """ + balanced(entries) + "\n\ndef legal" + static.replace("667","343").replace("686","346")
 
 
 CONSTRAINTS = """open CA.SerialLine.Logic
 
-/-- Indices 2 to 35 are registers, 36 to 38 are external inputs and
-39 to 390 are veto outputs. A register gets its input one slot late. -/
-def driver (i : Nat) := source ⟨(i-2)%34,Nat.mod_lt _ (by decide)⟩
-def legs (i : Nat) := veto ⟨(i-39)%352,Nat.mod_lt _ (by decide)⟩
+/-- Indices 2 to 28 are registers, 29 to 31 are external inputs and
+32 to 345 are veto outputs. A register gets its input one slot late. -/
+def driver (i : Nat) := source ⟨(i-2)%27,Nat.mod_lt _ (by decide)⟩
+def legs (i : Nat) := veto ⟨(i-32)%314,Nat.mod_lt _ (by decide)⟩
 
 structure Run where
   s : Streams
   zero : ∀ q, s 0 q = false
   one : ∀ q, s 1 q = true
-  start : ∀ i, 2 ≤ i → i < 36 → s i 0 = false
-  tick : ∀ q i, 2 ≤ i → i < 36 → s i (q+1) = s (driver i) q
-  gates : ∀ q i, 39 ≤ i → i < 391 → s i q = (s (legs i).2 q && !s (legs i).1 q)
+  start : ∀ i, 2 ≤ i → i < 29 → s i 0 = false
+  tick : ∀ q i, 2 ≤ i → i < 29 → s i (q+1) = s (driver i) q
+  gates : ∀ q i, 32 ≤ i → i < 346 → s i q = (s (legs i).2 q && !s (legs i).1 q)
 
 """
 REGISTER_LAW = """    cases q with
@@ -81,16 +81,16 @@ def row(host):
     src = src[:src.index("    change Board.signal")] + REGISTER_LAW + src[src.index("def part ("):]
     src = src[:src.index("  have halt :")] + "  simp only [scene]\n  exact obs\n\n" + src[src.index("#print axioms valid"):]
     return (src
-            .replace("Board.out_halt (a.e q)", "a.s 92 q")
+            .replace("Board.out_halt (a.e q)", "a.s 85 q")
             .replace("Board.driver", "driver").replace("Board.legs","legs")
-            .replace("1292","740").replace("165","92").replace("i < 48","i < 36")
-            .replace("i < 667","i < 388").replace("i+19","i+3"))
+            .replace("1292","657").replace("165","85").replace("i < 48","i < 29")
+            .replace("i < 667","i < 343").replace("i+19","i+3"))
 
 
 def startup(host):
     src = template("GateStartup",host)
     src = src[:src.index("private def trial")] + src[src.index("theorem boundary"):]
-    return src.replace("1292","740").replace("theorem boundary ", "theorem boundary (trial : Run) ")
+    return src.replace("1292","657").replace("theorem boundary ", "theorem boundary (trial : Run) ")
 
 
 def gates(routes, out):
@@ -98,12 +98,12 @@ def gates(routes, out):
     (out / "GateTable.lean").write_text(table(routes))
     (out / "GateRow.lean").write_text(row(host))
     (out / "GateAggregate.lean").write_text(
-        template("GateAggregate").replace("1292","740").replace("Board.out_halt (a.e q)", "a.s 92 q"))
+        template("GateAggregate").replace("1292","657").replace("Board.out_halt (a.e q)", "a.s 85 q"))
     (out / "GateStartup.lean").write_text(startup(host))
 
 
 def adapt(src):
-    return (src.replace("1292","740").replace("Fin 10","Fin 2").replace("Fin 9","Fin 1")
+    return (src.replace("1292","657").replace("Fin 10","Fin 2").replace("Fin 9","Fin 1")
             .replace("finRange 10","finRange 2").replace("finRange 9","finRange 1")
             .replace("Loader.anchor", "SerialLoader.anchor").replace("Loader.lanes", "SerialLoader.lanes")
             .replace(" (clock : d.W 0 = Echo.Port.clockWrite)", "")
@@ -112,13 +112,13 @@ def adapt(src):
 
 def base_contacts():
     src = adapt(template("HContactBase"))
-    src = (src[:src.index("def loaderId")] + "def loaderId (j : Fin 2) := j.val+36\n"
+    src = (src[:src.index("def loaderId")] + "def loaderId (j : Fin 2) := j.val+29\n"
            + src[src.index("def load ("):src.index("def readId")] + """
-def readId (_ : Fin 1) := 38
-def writeId (_ : Fin 1) := 390
-def probeId (_ : Fin 1) := 49
+def readId (_ : Fin 1) := 31
+def writeId (_ : Fin 1) := 345
+def probeId (_ : Fin 1) := 42
 def crossId (i : Nat) : Nat :=
-  if i=226 then 38 else if i=1094 then 390 else 0
+  if i=190 then 31 else if i=973 then 345 else 0
 
 """ + src[src.index("def portTag"):])
     return src.replace("  if i.val=0 then [] else\n    [portTag", "  [portTag")
@@ -148,13 +148,13 @@ def system():
 def gate_refs(r, tx):
     """The address of the external contact adjoining each route span."""
     owners = {k: 2*i for i, k in enumerate(r.g.kind)}
-    loaders = {k: 1480+i for i, k in enumerate(r.g.lanes)}
-    memory = {"reply": 1482, "probe": 1482, "top": 1483, "bottom": 1484}
+    loaders = {k: 1314+i for i, k in enumerate(r.g.lanes)}
+    memory = {"reply": 1316, "probe": 1316, "top": 1317, "bottom": 1318}
     inhibitory = {b.owner for _, b in r.g.links if b.role == "A"}
     for span in r.spans:
         end = span[5 if tx else 6]
         if isinstance(end, tuple):
-            yield 1482 + (1 if tx else 3) + r.through.index(end)
+            yield 1316 + (1 if tx else 3) + r.through.index(end)
         elif end.owner in loaders:
             yield loaders[end.owner]
         elif end.owner == "line":
@@ -172,7 +172,7 @@ def references(r):
             (True, "sender", "source", "starts", "allSends"),
             (False, "receiver", "target", "stops", "allReceives")):
         keys = list(gate_refs(r, tx))
-        assert len(keys) == len(set(keys)) == 1097
+        assert len(keys) == len(set(keys)) == 976
         flag = str(tx).lower()
         for i in range(0, len(keys), 32):
             k = i // 32
@@ -196,7 +196,7 @@ def contacts(r, out):
     (out / "HSignals.lean").write_text(signals())
     (out / "GateSystem.lean").write_text(system())
     (out / "HDict.lean").write_text(
-        adapt(template("HDict")).replace("2584","1480").replace("2594","1482")
+        adapt(template("HDict")).replace("2584","1314").replace("2594","1316")
         .replace("< 10 then","< 2 then").replace("< 9 then","< 1 then"))
     (out / "HRef.lean").write_text(references(r))
     (out / "GateRealize.lean").write_text(adapt(template("GateRealize")).replace("a d w h clock", "a d w h"))
@@ -215,15 +215,13 @@ def fixed_parts(rule, out):
         fast.replace("import PhysicalSeed","import FixedClock") + "end CA.Gate.Node.System\n")
     panel = template("Literal",rule).split("def literal (",1)[0]
     (out / "Literal.lean").write_text(
-        panel.replace("1292","740") + "end CA.Gate.Node.System\n")
+        panel.replace("1292","657") + "end CA.Gate.Node.System\n")
 
 
 def observe(out):
     """Use the same detector alteration and colour conjugacy as the nine-line build."""
-    change = template("AnyTick")
-    change = change[change.index("def changed "):change.index("variable {N")]
     dual = template("GateUniversal")
     dual = dual[dual.index("theorem exchange"):dual.index("#print axioms encode")]
     (out / "SerialTerminal.lean").write_text(
-        "import RunBeacon\n\nnamespace CA.SerialLine.Planar\n"
-        "open Gate Gate.Node CA.AnyTick\n" + change + dual + "end CA.SerialLine.Planar\n")
+        "import TerminalFacts\n\nnamespace CA.SerialLine.Planar\n"
+        "open Gate Gate.Node CA.AnyTick\n" + dual + "end CA.SerialLine.Planar\n")

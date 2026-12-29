@@ -69,14 +69,14 @@ theorem train_shape (n : Nat) :
           show 8*(n+1)+4-8=8*n+4 by omega]
       exact ih.2.2
 
-theorem small_train {n : Nat} (h : n < 1250) : (B n).length ≤ 9996 := by
+theorem small_train {n : Nat} (h : n < 1250) : (B n).length ≤ 9989 := by
   cases n with
   | zero => decide
   | succ n => rw [(train_shape n).1]; omega
 
 theorem short_masks {n d : Nat} (hn : n ≤ 1250) (hd : d ≤ 1231) :
-    (Y q).length ≤ 9996 ∧ (R n).length ≤ 9996 ∧
-    (run 1 (4*n)).length ≤ 9996 ∧ (hex "1dddddd" ++ B d).length ≤ 9996 := by
+    (Y q).length ≤ 9989 ∧ (R n).length ≤ 9989 ∧
+    (run 1 (4*n)).length ≤ 9989 ∧ (hex "1dddddd" ++ B d).length ≤ 9989 := by
   have b : (B d).length ≤ 9845 := by
     cases d with
     | zero => decide

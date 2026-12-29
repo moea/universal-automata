@@ -7,24 +7,25 @@ bounds concern printing the input before the first step of Rule~54.
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{.24\linewidth}>{\raggedright\arraybackslash}p{.70\linewidth}@{}}
 \toprule
 Result & Scope of the formal proof\\\midrule
-Theorems~\ref{thm:E} and~\ref{thm:word} &
+Theorems~\ref{thm:E}, \ref{thm:word} and Appendix~\ref{app:clock} &
 The compiler event, coverage between checkpoints, forced crossing,
-three grid probes, nineteen unrestricted probes and the contiguous word.\\
+three grid probes, eight unrestricted probes, the contiguous word and the separate clock test.\\
 Proposition~\ref{prop:output} &
 The middle length for arbitrary cuts and periods, and the resulting
 impossibility for a deterministic logspace transducer.\\
 Theorem~\ref{thm:loader} &
-The new program and seed, linear middle length, the single work tape
-and its space bound, decoding the output and occurrence on the resulting orbit.\\
+The new program and seed, linear middle length, single work tape and
+space bound, output decoding, equality of the target words and
+occurrence on the resulting orbit.\\
 Theorems~\ref{thm:D}, \ref{thm:F} and~\ref{thm:tower54} &
 Local checks, assembly for arbitrary starting rows, readout at every
 generation and colour exchange.\\
 Proposition~\ref{prop:unconditional} and Theorem~\ref{thm:anywhere} &
-The input constructions, fixed tests and counts for both observation
-problems, including the conditional extension to 1121 and 1949.\\
+The input plans, twelve-cell bound, four-cell alarm, direct pattern
+sizes, counts and conditional extension to 1121 and 1949.\\
 Section~\ref{sec:finite} &
-Common tails, bounded disagreement and grid tests for 32 additional
-classes, confinement invariants and counts.\\
+Unrestricted tests with a fixed exterior for all 82 classes,
+including both interfaces of each band, confinement and counts.\\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -36,6 +37,12 @@ halting equivalence. Counting the smaller member of each exchange
 pair, including ties, gives the class count. We check the number
 of distinct rules separately.
 
+\runin{Two proofs of the converse.}For the eight probes Lean checks
+the clock and station together as in Section~\ref{sec:word}. For
+the contiguous word and the filled rectangles in the direct codes,
+the formal proofs use the nineteen-site test of Appendix~\ref{app:clock}.
+Both tests use the same occurrence of the full word on halting.
+
 \runin{Effectivity.}The row constructions use three finite words
 and a table indexed by three consecutive bits, column residue and
 position in a block or band. The alarm uses a block table on the
@@ -43,8 +50,9 @@ position in a block or band. The alarm uses a block table on the
 Section~\ref{sec:transfer} explains the passage to effective
 rectangular descriptions. This step and the computability
 classification are written arguments. For Theorem~\ref{thm:loader}
-the kernel checks individual transducer transitions, including
-initialisation, space for temporary values and the exact output stream.
+Lean checks that the length and bit expressions give the exact
+output at the cap computed by the transducer. It verifies every
+work tape transition, including initialisation and temporary storage.
 
 \runin{The external premise.}For 1121 and 1949 we assume a terminating
 counter program with read access to the input that produces three
@@ -61,15 +69,22 @@ we supply kernel proofs. Each join combines five evolutions on
 overlapping intervals. We compare boundary words of equal length
 as base-16 integers and check that 56 batches concatenate to the
 prescribed 28,314 cases. Separate builds check each change of station
-program through to elementary cells. The equality of target words in
-Theorem~\ref{thm:loader} follows from the unchanged phase-98 production.
-We evaluated the new cycle length and phase offset independently.
-The repository includes a proof index and reproduction instructions.
+program through to elementary cells. The original and loader builds
+both identify the eight probes with the same explicit list of
+positions and colours. For the full word of Theorem~\ref{thm:loader}
+the two builds have different program banks. In \code{LiteralWord.lean}
+we construct a reference word directly from the literal appendant of
+phase~98, independently of the other productions. In each build
+\code{CommonWord.lean} proves pointwise equality to this same reference
+on $[\ell-1,h+1]$, including both padding bits. The proof index
+identifies the two checks separately. We evaluated the new cycle
+length and phase offset independently.
 
 \runin{Other arguments.}The alternative use of Cook with Rule~110
-circuits combines separately verified results. The first 50
-finite-change transfers, decidability under confinement and the
-complexity classification of point prediction are written arguments.
+circuits combines separately verified results. The extension to finite
+input alphabets after Theorem~\ref{thm:loader}, decidability under
+confinement and the complexity classification of point prediction
+are written arguments.
 
 \subsection{Limits of the searches}
 The negative results below are computational and limited to the
@@ -80,7 +95,7 @@ give the programs and the history of the circuit search.
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{.55\linewidth}>{\raggedright\arraybackslash}p{.39\linewidth}@{}}
 \toprule
 Search domain & Result\\\midrule
-Ordered Rule~110 wires, Section~\ref{sec:9} & Minimum 14 operations\\
+Ordered Rule~110 wires, Appendix~\ref{app:ordered} & Minimum 14 operations\\
 Ordered Rule~54 wires without or with XOR & Minimum 18 or 10 operations\\
 Rule~81, fixed markers, clock and sampling & No repeated single toggle in either alignment\\
 Width two in 1121, two ticks, no shift, arbitrary exterior and full restoration & Minimum height 21\\
@@ -89,18 +104,6 @@ Intermediate elementary rules, word lengths and times below & Only Rules 54 and 
 \bottomrule
 \end{tabular}
 \end{center}
-
-\runin{Why nineteen bits?}We minimised each of the four local tests
-in Section~\ref{sec:word} separately. We allowed subsets of the first
-18 front bits, the five bits at offsets $-3$ through $1$ from each
-train endpoint, and one four-bit clock period. The front must exclude
-pure background, isolate the first subtractor among the stationary
-words and exclude them all after the two-step correction. Each
-endpoint must force its zero bit in both alignments, and the leading
-end must exclude background. The clock must leave precisely the two
-stated residues. Exhaustive subset tests give minima of 6, 5, 4 and
-3 bits respectively. The program bit brings the total to 19.
-Other ways to recover the alignment could use fewer bits.
 
 \runin{Why widen the input window?}Suppose every pixel at time $t$ has the form $f_{t,y}((R^tu)(x))$ at $(x,y)$. The labels $f_{t,y}$ may vary arbitrarily in time and height but are independent of $x$ and the input. Allow one physical tick per generation, no drift, and require a distinguishing row at tick four. In this precise model the following computation leaves just the 82 classes already realised by single-bit columns. The count happens to match the
 finite-change bound in Section~\ref{sec:finite}. The lists differ, for
@@ -119,13 +122,28 @@ We also tried using another elementary automaton between Rule~54 and the plane. 
 \section{Related work and open questions}
 
 \runin{Rule~54.}The simulation of Turing machines, its compiler and its collision data are due to Andrej Vukovic~\cite{rule54}. The observer there computes the time of the next queue checkpoint from the current one, allowing it to recover more than the halt bit. On that same orbit we recover the halt bit from three sites on a
-grid or nineteen sites with no grid. The fixed contiguous word and
+grid or eight sites with no grid. The fixed contiguous word and
 the logspace input map address different parts of
 Richard's definition~\cite{richard}. Obtaining the space bound
 requires changing the initial program. In the plane the grid
 reduction uses Rule~54 for every unconditional class, whereas the
-unrestricted test uses the alternating alarm in the thirteen
+unrestricted test uses a downward-growing alarm in the thirteen
 intrinsic classes.
+
+\runin{What the loader must preserve.}Cocke and Minsky~\cite{cockeminsky}
+gave a universal tag-system construction with deletion number two.
+Woods and Neary~\cite{woodsneary06} showed how two-tag systems can
+simulate Turing machines in polynomial time. Cook and
+Neary~\cite{cookneary19} explicitly optimise the input encoding.
+Their two-tag construction uses $n+O(\log n)$ prescribed bits and as
+many padding bits whose values can be arbitrary. Here even the padding
+must fit the Rule~54 collision data. The loader in Theorem~\ref{thm:loader}
+uses only the 151 available letter codes. It preserves the 198-bit
+frames, the weight 1,233 of each phase word and the phase-98 marker. Proposition~\ref{prop:output} is an obstruction to printing
+one compiler's initial row with \emph{any} cuts and periods. It
+places no lower bound on other tag encodings. Theorem~\ref{thm:loader}
+bounds the space to print the row and makes no claim of an efficient
+simulation time.
 
 \runin{Planar emulations.}Rowland~\cite[pp.~175--181]{rowland} uses cylinders and strips to emulate 65 elementary automata in the two-dimensional totalistic rule with code~52. Rule~54 is absent from his list. We fix Rule~54 and vary the planar rule. Of the 296 direct encodings in Theorem~\ref{thm:F}, 64 need only constant columns. This family includes rule~990, whose totalistic code is $2^1+2^2+2^3=14$. For this example we searched for Rule~54 simulations under the totalistic code and the name B123/S012V, including reports on ConwayLife.com. This check addresses only the example of rule~990. We make no priority claim for each individual code.
 
@@ -155,6 +173,7 @@ the previous state on a tie. Their boundary conditions differ from
 those of our point-prediction problem. This rule also fails the wider
 intrinsic universality test of~\cite[Theorem~14]{signed}.
 
+\needspace{8\baselineskip}
 \runin{Questions left by the census.}
 Can one replace the use of Cook for 1121 by a Rule~54 layout or another
 direct halting reduction? For fifteen further rules listed in
@@ -168,9 +187,10 @@ and 2254.
 \runin{Can the unrestricted word be shorter?}Even the shorter
 program in Section~\ref{sec:word} uses a distant station to distinguish
 the phase. Can a nearby marker serve the same purpose while retaining
-a linear middle and a logspace printer? In the plane, can we obtain
-the unrestricted test and a finite change to one fixed plane
-simultaneously for all 82 classes of Section~\ref{sec:finite}?
+a linear middle and a logspace printer? Can one reduce the eight-site test on the original row while
+retaining unrestricted occurrence? In the plane, can eight sites
+suffice in all 335 classes, with finite changes retained in the 82
+classes of Section~\ref{sec:finite}?
 
 \runin{Could one probe suffice on the grid?}One candidate is a single live cell at
 $4kP-6$ at time $4t$, with $k=-D-413-jC$. The tested bit, the twos

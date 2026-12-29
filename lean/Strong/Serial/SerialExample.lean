@@ -1,7 +1,7 @@
 import SerialObserve
 
 /-! Reproduce the width, initial period, variable site counts and a
-    distinguishing site of the two one-state inputs in Section 10. -/
+    distinguishing site of the two one-state inputs in Section 8.2. -/
 namespace CA.SerialLine.Planar.Example
 open Gate Gate.Node Gate.Node.System Rule54Lean Tag SourceMachine
 

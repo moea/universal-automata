@@ -128,13 +128,10 @@ def draw (φ : Fin n → Int → Int → Cell) (t : Nat) (z : Fin n) (x y : Int)
 private theorem coords {w : Int} (hw : 0 < w) (he : 2 ∣ w) (x : Int) :
     x / (2*w) = x/2/w ∧ x % (2*w) / 2 = x/2%w ∧
     x % (2*w) % 2 = x%2 ∧ x % (2*w) % 4 = x%4 := by
-  have e := two_div w (x/2) hw (x%2) (by omega) (by omega)
-  rw [show 2*(x/2) + x%2 = x by omega] at e
-  have rem := Int.emod_add_mul_ediv x (2*w)
+  refine ⟨ediv_block x 2 w (by decide) hw, emod_ediv_block x 2 w (by decide) hw,
+    emod_block x 2 w, Int.emod_emod_of_dvd x ?_⟩
   obtain ⟨k,rfl⟩ := he
-  have aux (z : Int) : (2*(2*k))*z = 4*(k*z) := by rw [Int.mul_assoc, Int.mul_assoc, ← Int.mul_assoc 2 2]; rfl
-  rw [aux] at rem
-  omega
+  exact ⟨k, (Int.mul_assoc 2 2 k).symm⟩
 
 theorem layout {w : Int} (hw : 0 < w) (he : 2 ∣ w)
     (φ : Fin n → Int → Int → Cell) (t g : Nat) (hg : 4 ∣ g) (c : Config (Fin n)) :

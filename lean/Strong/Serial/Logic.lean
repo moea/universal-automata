@@ -10,6 +10,22 @@ open CA.Echo.Port
 set_option maxHeartbeats 3200000
 set_option maxRecDepth 18000
 
+/-- The 27 register wires are exactly the stored bits. Reading them
+recovers all state, and every assignment is represented independently
+of the three current inputs. This counts the implementation registers,
+separately from the compact encoding of abstract control. -/
+theorem register_count :
+    ∃ install : (Fin 27 → Bool) → Bits,
+      (∀ b : Bus, install (fun j => pin b (j.val+2)) = b.r) ∧
+      ∀ (w : Fin 27 → Bool) (f l v : Bool) (j : Fin 27),
+        pin ⟨install w,f,l,v⟩ (j.val+2) = w j := by
+  refine ⟨fun w => ⟨w 0,w 1,w 2,w 3,w 4,w 5,w 6,w 7,w 8,w 9,w 10,w 11,w 12,
+    w 13,w 14,w 15,w 16,w 17,w 18,w 19,w 20,w 21,w 22,w 23,w 24,w 25,w 26⟩,
+    fun _ => rfl,?_⟩
+  intro w f l v
+  iterate 27 refine Fin.cases rfl ?_
+  exact fun i => Fin.elim0 i
+
 private theorem pulse (r m : Nat) (x : Frame) (q : Nat) :
     (chip r m x q).timer.commandOut (reads r m x q) = cmd r m x q := by
   rw [timer]
@@ -21,7 +37,7 @@ private theorem step (r m : Nat) (x : Frame) (q : Nat) :
   rw [←pulse,chip]
   rfl
 
-variable (r m : Nat) (x : Frame) (big : 8*(126+24*x.row.length)+1 ≤ 2^m)
+variable (r m : Nat) (x : Frame) (big : max 114 (36*x.row.length+49)+1 ≤ 2^m)
     (even : m%2=0) (hr : r ∈ [453,461])
 include big even hr
 
@@ -131,12 +147,12 @@ private theorem written (q : Nat) :
   rwa [Nat.add_sub_of_le (by omega)] at h
 
 theorem outputs (q : Nat) :
-    wires r m x 36 q = decide (q=enable m) ∧
-    wires r m x 37 q = inputWrites m x (q+1) ∧
-    wires r m x 38 q = reply (writes m x) Together.query q ∧
-    wires r m x 49 q = Together.query (q+1) ∧
-    wires r m x 92 q = signal r m x q ∧
-    wires r m x 390 q = writes m x (q+1) := by
+    wires r m x 29 q = decide (q=enable m) ∧
+    wires r m x 30 q = inputWrites m x (q+1) ∧
+    wires r m x 31 q = reply (writes m x) Together.query q ∧
+    wires r m x 42 q = Together.query (q+1) ∧
+    wires r m x 85 q = signal r m x q ∧
+    wires r m x 345 q = writes m x (q+1) := by
   obtain ⟨a,b,c,d,e,f⟩ := pins r m x q
   rw [launched r m x big even hr pos st sc] at e
   rw [written r m x big even hr pos st sc,SerialLine.outputs big even r hr pos] at f
@@ -149,5 +165,6 @@ theorem outputs (q : Nat) :
       (Together.safe big even (scheduled m x)) 0 (by decide) (by decide)
       (by decide) _ (by omega)
 
+#print axioms register_count
 #print axioms outputs
 end CA.SerialLine.Logic

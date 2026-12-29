@@ -11,24 +11,51 @@ input encoder are fixed before the source machine and its input are chosen.
 
 | Construction | Observation | Lean entry point |
 |---|---|---|
-| Original elementary Rule 54 start | 19 specified bits, or one contiguous word of length 7,114,177,158,185 | [`Unrestricted.sparse` and `contiguous`](Unrestricted.lean) |
-| 296 direct classes, 572 numbered rules | At most 456 cells, or a full rectangle | [`Occurrence.unrestricted`](UnrestrictedDirect.lean) |
-| 25 wire classes and the stripe for 81 | 21 cells on wires, 23 on the stripe | [`CircuitOccurrence.unrestricted`](UnrestrictedCensus.lean) |
-| Direct and circuit classes together | 322 classes, 624 distinct numbered rules, at most 456 cells each | [`CA.Weak.unrestricted_census`](UnrestrictedCensus.lean) |
-| 13 intrinsic classes, 26 numbered rules | A fixed square on a finite change to a periodic background | [`Alarm.catalogue`](UnrestrictedIntrinsic.lean) |
-| 1121 and 1949, assuming Cook | A 28 by 9 rectangle | [`Unrestricted110.unrestricted`](Unrestricted110.lean) |
-| All families | 335 classes (650 rules), or 336 (652) assuming Cook | [`unrestricted_bound` and `unrestricted_lower_bound`](UnrestrictedCount.lean) |
-| Shorter program marker | 19 bits spanning 137,539,656,746 cells | [Early program](EarlyRules.lean) and [separate replay](variants.py) |
-| Compact input loader | Logarithmic workspace per fixed machine and initial control, original observer span | [Tape compiler](TuringLogspace.lean), [separate replay](variants/LoaderAudit.lean) and [proof guide](Logspace.md) |
+| Original elementary Rule 54 start | Eight specified bits, 19 specified bits, or one contiguous word of length 7,114,177,158,185 | [`Short.eight`](ShortDetector.lean), [`Unrestricted.sparse` and `contiguous`](Unrestricted.lean) |
+| 296 direct classes, 572 numbered rules | 8–12 cells, including 43 single-band encodings | [`Sparse.catalogueExact`](SparseCatalogue.lean) |
+| 25 wire classes and the stripe for 81 | 10 cells on wires, 12 on the stripe | [`CircuitOccurrence.unrestricted`](UnrestrictedCensus.lean) |
+| 13 intrinsic classes, 26 numbered rules | Four collinear cells, or a filled square, with a periodic exterior | [`FourCells.four`](FourCells.lean), [`Alarm.catalogue`](UnrestrictedIntrinsic.lean) |
+| All unconditional families | At most 12 cells in 335 classes (650 rules) | [`CA.Weak.sparse_bound`](SparseCount.lean) |
+| With a fixed exterior | The same bound in 82 classes (152 rules) | [`CA.Weak.sparse_finite_bound`](SparseCount.lean) |
+| 1121 and 1949, assuming Cook | A 28 by 9 rectangle, bringing the totals to 336 classes and 652 rules | [`Unrestricted110.unrestricted`](Unrestricted110.lean), [`unrestricted_lower_bound`](UnrestrictedCount.lean) |
+| Shorter program marker | Eight or 19 bits spanning 137,539,656,746 cells | [Early program](EarlyRules.lean) and [separate replay](variants.py) |
+| Compact input loader | Logarithmic workspace per fixed machine and initial control, with the same eight probes as the original row | [`Loader.tape_eight`](variants/LoaderAudit.lean) and [proof guide](Logspace.md) |
 
-The first four rows use the original Rule 54 compiler. The last two use
-different fixed left periods and have separate proofs. The loader
-also changes the middle. Its space theorem concerns elementary Rule 54.
-The planar count uses the original starts on the direct and circuit hosts.
+The planar count uses the original Rule 54 starts on the direct and circuit
+hosts. Each of the last two rows has a different fixed left period and a
+separate proof. The loader also changes the middle.
+
+## How the programs are compared
+
+The labels below identify separate Lean environments. Every build has
+its own `Stations.bit`, so a declaration name alone does not identify
+a starting row.
+
+| Program | Production at 98 | Seed | Result to inspect |
+|---|---|---|---|
+| `original` (Joint) | 99 | Original compiler | [`literal_occurrence`](CommonWord.lean) |
+| `loader` | 99 | Compact counter | [`tape_serialized`](variants/LoaderAudit.lean) |
+| `early` | 4 | Original compiler | [Row and probe checks](variants/EarlyAudit.lean) and [occurrence audit](variants/Audit.lean) |
+
+The first two builds compile [LiteralWord.lean](LiteralWord.lean) unchanged.
+It imports neither program. It expands the literal real token 99 and
+one padding token, places the resulting stations westwards and overlays
+the train halfway across the gap. Its bit function indexes the result
+without constructing a list of 7,114,177,158,185 bits.
+
+In each build [`batch_literal`](CommonWord.lean) identifies the actual
+phase-98 batch with these 165,819 stations. For any position in the
+padded interval the station index is between 0 and 106,009, so no bit
+can depend on another phase. The theorem `padded_literal` covers the
+whole interval, including one extra bit at each end. Then
+`target_literal` identifies the finite word as a function on indices.
+This is why the new loader can keep Theorem I's target even though
+its program period changes. The shorter marker in `early` changes
+the production itself and uses a different word.
 
 ## One reduction for each numbered rule
 
-[`PatternReduction`](UnrestrictedCount.lean) fixes a finite input plan and a
+[`PatternWithin`](SparseCount.lean) fixes a finite input plan and a
 nonempty list of coloured offsets before quantifying over machines and
 tapes. The compiler must finish on every instance. For every completed
 output the machine halts iff the pattern occurs somewhere in its orbit.
@@ -37,13 +64,25 @@ or a finite block table on a specific interpreter tape. This prevents
 the input map from concealing a halting oracle.
 
 The [same counting proof](LowerBound.lean) checks distinctness and colour
-exchange for both the fixed-grid and unrestricted bounds. The 456-cell
-bound applies to the 322 direct and circuit classes. In particular, a
-direct code may repeat vertically. The count of 82 classes admitting
-finite changes to a fixed plane concerns a separate restriction on starts.
+exchange for both the fixed-grid and unrestricted bounds. [The fixed-exterior condition](SparseCount.lean)
+uses a reference machine with one state, no transitions and a blank
+tape. In each of the 82 classes every input produces the same plane
+outside some finite square as this reference input. The unrestricted
+detector and this agreement use one and the same encoder.
 
 ### The intrinsic hosts
 
+[FourCells](FourCells.lean) simulates a tape on row zero and propagates
+one alarm symbol south after halting. Choose a pixel where the alarm
+block and the blank block have different colours $a,b$. With block
+width $w$, time $g$ and vertical radius bound $R$, sample $a,a,b,b$
+down one column at spacing $w(2Rg+1)$. On nonhalting runs at most one
+sample can see the disturbed strip at any tick. The remaining samples
+include both colours but agree by periodicity. On halting runs the
+growing alarm supplies the first two samples while the next two are
+still blank.
+
+The filled-square proof is independent.
 [`AlarmMachine.simulation`](AlarmMachine.lean) runs the verified 15-state
 interpreter on one row. A cell holds a tape bit and either no head or
 one of the 15 controls. A missing instruction triggers exactly once,
@@ -53,12 +92,14 @@ colour everywhere in its diamond.
 
 For a host of radius at most $R$ with simulation side $w$ and time $g$,
 [`Alarm.periodic_of_bound`](UnrestrictedIntrinsic.lean) gives a fixed
-square of side $2Rg+4w$. The start differs only finitely from a doubly
+square of side $2Rg+2w$. The start differs only finitely from a doubly
 periodic plane. [The exclusion proof](IntrinsicAlarm.lean) advances an
-arbitrarily translated candidate to the next simulation time. A surviving
-square outside the simulated tape would force the alternating alarm plane
-to be fixed after $g$ steps, contradicting block injectivity. This proves
-the halting reduction of [Paper II, Proposition 2](../../papers/intrinsic/intrinsic.pdf#page=20)
+arbitrarily translated candidate to the next simulation time. After
+discarding the margins, each residue pair modulo $w$ occurs in two
+rows $w$ apart. At least one lies outside the tape strip. On a nonhalting
+run, periodicity would therefore make the evolved alarm plane a translate
+of the blank plane, contradicting the alternation of the alarm. This proves
+the halting reduction of [Paper II, Proposition 2](../../papers/intrinsic/intrinsic.pdf#page=22)
 for any intrinsically universal host. The usual computability argument
 for completeness remains external.
 
@@ -72,10 +113,37 @@ detect Cook's word under arbitrary translation and time. The proof for
 1949 complements the table and all 252 cells. Only the existence of the
 source compiler in [`Cook`](Reduction.lean) is assumed.
 
-## The 19 elementary bits
+## The eight elementary bits
 
 Write $P=2^{24}$ for the station pitch in **four-bit digits**, $g=P/2$,
-$K=106009$. Let $X$ be any elementary position. In each row below read the
+$K=106009$, $G=4g$ and $J=39984$. Read each row at its listed
+offsets from a common origin. The sites within a row may be separated.
+
+| Offsets in elementary cells | Required bits | Role |
+|---|---|---|
+| $-4KP+9$ | `0` | Program phase |
+| $0,12,43$ | `100` | First unused subtractor |
+| $G-4,G$ | `10` | Leading end |
+| $G+J-7,G+J+1$ | `10` | Trailing end |
+
+[ShortDetector](ShortDetector.lean) proves that all eight positions
+are distinct, agree with the full word, and together detect halting.
+The interior offsets differ from the 19-bit pattern below.
+
+1. [ShortFlights](ShortFlights.lean) uses opposite bits at equal
+   residues modulo four to find departures from the periodic background.
+   The separation of the two ends forces the longest westward packet.
+2. [ShortTables](ShortTables.lean) checks the four elementary times
+   and 17 possible shifts of the train. Four cases survive. At the
+   station only the aligned charge-three subtractor survives the
+   three station probes and the residue forced by the train.
+3. The western probe now reads the program at the known slot.
+   [FreePhase](FreePhase.lean) forces phase 98. For the converse
+   the existing full-word occurrence supplies the eight bits.
+
+## The 19 elementary bits
+
+Let $X$ be any elementary position. In each row below read the
 indicated string from left to right starting at $X$ plus the given offset.
 
 | Offset in elementary cells | Required bits | Role |
@@ -97,7 +165,7 @@ Checking the proof never requires materialising a seven-trillion-bit file.
 
 1. At a multiple of four steps, [the orbit classification](Orbit.lean)
    bounds every disturbance by distance 171,082 from a station origin
-   or places it inside one moving interval of length at most 80,000,
+   or places it inside one moving interval of length at most 9,997,
    in grouped digits. The front and leading end each disagree with
    every possible background reading. Their backward light cones are
    separated by half a pitch. The two disturbances account for the
@@ -127,16 +195,20 @@ outwards from its right endpoint. The finite middle begins at coordinate
 
 ### Why the planar patterns work
 
-[DirectOccurrenceCheck](DirectOccurrenceCheck.lean) tests each interpretation
-of the adjacent source triples `001` and `011` at offsets 4 and 5.
-For each surviving translation and clock phase, the centre bit of every
-observed block is unique, even if its neighbours are unknown. Two-tick
-codes include the intermediate tick and a one-column displacement.
-[DirectOccurrence](DirectOccurrence.lean) lifts these finite tests to arbitrary
-input rows. The same proof works with the whole interval or just the 19
-selected blocks. Each block contains at most 24 cells.
+[SparseCheck](SparseCheck.lean) tries every relevant clock phase and
+translation of a direct pattern. The eight probes and four extra known
+bits at offsets 3 through 6 restrict the possible source triples.
+A match must admit overlapping triples at offsets 4 and 5. For every
+surviving alignment every compatible centre bit at each of the eight
+probes must be correct. [SparseOccurrence](SparseOccurrence.lean)
+proves this suffices for the full orbit, including cuts through a band.
+[SparseCatalogue](SparseCatalogue.lean) checks 197, 18, 71, 5 and 5
+direct classes using 8, 9, 10, 11 and 12 cells respectively, choosing
+the 43 bands wherever available. It also proves the twelve-cell bound
+with vertical repetition in all 296 classes. The [full-block proof](DirectOccurrence.lean)
+remains available for rectangles.
 
-For circuits the 19 probes are reflected and spaced by a block width.
+For circuits the eight probes are reflected and spaced by a block width.
 Two or four fixed guards above the data row determine alignment.
 [The circuit note](../../data/search/unrestricted-circuits.md) explains
 the mask test and the checks on all clocks, caps and exterior cells.
@@ -147,7 +219,7 @@ as a finite list of signed offsets and colours, plus a fixed input table.
 
 [observer.py](observer.py) searches the first 18 front positions, the
 five positions around each train end and one background period. For the
-local requirements in this proof it finds minima of 6, 5, 4 and 3 bits,
+local requirements in the 19-bit proof it finds minima of 6, 5, 4 and 3 bits,
 respectively. The program bit brings the total to 19. This search gives
 no global lower bound. Phases 92 and 98 of the original bank have
 identical first 106,008 stations. Reading their common prefix alone
@@ -156,7 +228,7 @@ cannot separate them.
 [EarlyRules](EarlyRules.lean) changes the appendant of letter 98 from
 `[99]` to `[4]`. The queue trajectories agree through the first signal.
 The [new marker](EarlyMarker.lean) uses $K=2049$ and offset $-4KP+8$.
-The remaining 18 probes are unchanged. The physical replay is essential
+Only the western probe changes in each test. The physical replay is essential
 because the modified program is present in the initial row, even before
 the first signal.
 
@@ -190,3 +262,13 @@ geometry and observer theorems. [EarlyAudit](variants/EarlyAudit.lean)
 and [LoaderAudit](variants/LoaderAudit.lean) check the exact starting rows.
 The latter also proves that a single logspace writer prints a decodable
 binary representation of all three words.
+
+Each retained build records a `sources.json` manifest with the program
+label, pinned upstream revision and digest, and SHA-256 hashes of the
+local Lean sources selected for that run. For the original program it
+is under `$BUILD/proofs/`. For each alternate program it is at the top of
+the directory supplied to `--keep`. Compare the `LiteralWord` entries
+in the original and loader manifests. The two occurrences of
+`CommonWord` differ in the import of `UnrestrictedWords`, which selects
+the compiler. The Lean equalities above establish the comparison of
+the words.

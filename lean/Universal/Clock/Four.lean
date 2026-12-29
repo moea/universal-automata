@@ -102,9 +102,8 @@ theorem quad_runs {S K : Type} {f : Kinds K} {B : Config S → Config S} {m : In
   refine ⟨φ,by omega,hg,?_,?_⟩
   · intro s t e
     apply hi; intro i j il iu jl ju
-    have eq := congrFun (congrFun (e (i/2) (j/2) (by omega) (by omega) (by omega) (by omega)) (oddB i)) (oddB j)
-    have recov (x : Int) : 2*(x/2)+(if oddB x then 1 else 0) = x := by unfold oddB; split <;> simp_all only [beq_iff_eq] <;> omega
-    simpa only [φ,recov] using eq
+    have eq := congrFun (congrFun (e (i/2) (j/2) (by omega) (by omega) (by omega) (by omega)) (odd' i)) (odd' j)
+    simpa only [φ,join_parity] using eq
   · intro c
     have run (n : Nat) (u : Config (Tile K)) :
         iter (Street f).step n (quads u) = quads (iter (streetStep f) n u) := by

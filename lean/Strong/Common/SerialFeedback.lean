@@ -26,8 +26,8 @@ theorem steps (r m : Nat) (x : Frame) (t : Nat) :
 
 theorem finite_delay (s : Serial.Circuit) (u : Nat → Bool) (xs : List Letter)
     (g c k : Nat)
-    (out : ∀ i, Serial.write s u i = if i < g+6 then false else Serial.bit xs (i-(g+6))) :
-    Serial.delayed s u (offset c) k = burst (c+offset c+54+12*(g+6)) xs (c+k) := by
+    (out : ∀ i, Serial.write s u i = if i < g+3 then false else Serial.bit xs (i-(g+3))) :
+    Serial.delayed s u (offset c) k = burst (c+offset c+6+12*(g+3)) xs (c+k) := by
   unfold Serial.delayed burst
   split
   · rw [out]
@@ -41,7 +41,7 @@ theorem stopped_delay (u : Nat → Bool) (j k : Nat) : Serial.delayed .stop u j 
   · exact (Serial.stopped u _).2
   · rfl
 
-variable {m : Nat} {x : Frame} (big : 8*(126+24*x.row.length)+1 ≤ 2^m)
+variable {m : Nat} {x : Frame} (big : max 114 (36*x.row.length+49)+1 ≤ 2^m)
     (even : m%2=0) (r : Nat) (hr : r ∈ [453,461])
 include big even hr
 
@@ -142,7 +142,7 @@ theorem sweep (n : Nat)
       have run : Board.running x (n+1) = true := by simp [Board.running,on,e]
       have nonempty : (frame x n).row ≠ [] := by
         intro z; have h := size_frame x n; rw [z,List.length_nil] at h; omega
-      obtain ⟨pre,data,endMark⟩ := scan big even r hr n on pos
+      obtain ⟨pre,data,endMark⟩ := scan big even r hr n on
       have trans := Serial.round _ y e nonempty _ _ pre data endMark
       constructor
       · rw [init,trans.1 _ (by rw [size_frame]; exact enough big n),reg,if_pos run,next]

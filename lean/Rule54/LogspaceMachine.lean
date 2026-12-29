@@ -1,9 +1,8 @@
 import LogspaceBits
-import LogspaceCounting
-import LogspaceCompile
-import PrintLayout
+import LogspaceLower
+import TuringLogspace
 
-/-! The physical printer as a deterministic transducer. Every transition
+/-! An independent register execution of the physical printer. Every transition
 emits at most one bit, the program is independent of the input and the
 complete reachable configurations admit logarithmic encodings. -/
 namespace Detector.Loader
@@ -87,47 +86,45 @@ theorem Printable.logspace {f : List Bool → List Bool} (h : Printable f) : Log
   exact ⟨h w B enough pos ▸ runs p w pos,code,fun x y hx hy =>
     inj x y (reachable pos hx) (reachable pos hy)⟩
 
-/-- Prefix each data bit by zero and terminate a word with one. -/
-def field (xs : List Bool) := xs.flatMap (fun b => [false,b]) ++ [true]
-
-def packet (t : List Bool × List Bool × List Bool) :=
-  field t.1 ++ (field t.2.1 ++ field t.2.2)
-
-private def takeField : List Bool → List Bool × List Bool
-  | false :: b :: xs => let (a,r) := takeField xs; (b::a,r)
-  | true :: xs => ([],xs)
-  | _ => ([],[])
-
-private theorem take_field (a b : List Bool) : takeField (field a ++ b) = (a,b) := by
-  induction a with
-  | nil => rfl
-  | cons h a ih =>
-    change ((h :: (takeField (field a ++ b)).1), (takeField (field a ++ b)).2) = _
-    rw [ih]
-
-def unpack (xs : List Bool) : List Bool × List Bool × List Bool :=
-  let (a,ys) := takeField xs
-  let (b,zs) := takeField ys
-  (a,b,(takeField zs).1)
-
-theorem unpack_packet (t : List Bool × List Bool × List Bool) : unpack (packet t) = t := by
-  have endWord (a) : takeField (field a) = (a,[]) := by simpa using take_field a []
-  simp only [unpack,packet,take_field,endWord]
-
-private theorem marked {f : List Bool → List Bool} (h : Generates f) :
-    Generates (fun w => field (f w)) :=
-  (h.expand (fun b => [false,b])).append (Generates.fixed [true])
-
-/-- The three individual outputs in spatial order and a single writer
-for their self-delimiting binary serialization. -/
-def Three (f : List Bool → CA.Weak.Words) : Prop :=
-  Logspace (fun w => (f w).spatial.1) ∧ Logspace (fun w => (f w).spatial.2.1) ∧
-  Logspace (fun w => (f w).spatial.2.2) ∧ Logspace (fun w => packet (f w).spatial)
+def Three := PrintsThree Logspace
 
 theorem print_compact {n : Nat} (M : Rule54Lean.Tag.Machine (Fin n)) (i : Fin n) :
-    Three (fun w => CA.Weak.queueWords (inputSeed M i w)) := by
-  obtain ⟨l,m,r⟩ := generates_layout M i CA.Weak.queueWords CA.Weak.PrintLayout.decomposition
-  exact ⟨l.printable.logspace,m.printable.logspace,r.printable.logspace,
-    ((marked l).append ((marked m).append (marked r))).printable.logspace⟩
+    Three (fun w => CA.Weak.queueWords (inputSeed M i w)) :=
+  (printable_compact M i).map Printable.logspace
+
+/-- Every writer certified by the register semantics compiles. The
+proof uses the syntax of its program and uniqueness of the transcript.
+A cardinality bound on arbitrary configurations alone would not suffice. -/
+theorem Logspace.to_turing {f : List Bool → List Bool} (h : Logspace f) :
+    TM.TuringLogspace f := by
+  obtain ⟨p,c,_,h⟩ := h
+  have eq : f = fun w => p.output w ((c+1)*(w.length+1)) := by
+    funext w
+    have pos : 1 ≤ (c+1)*(w.length+1) := Nat.mul_pos (by omega) (by omega)
+    exact (h w).1.unique (Execution.runs p w pos)
+  rw [eq]
+  exact TM.writer_logspace p c
+
+theorem Three.to_turing {f : List Bool → CA.Weak.Words} (h : Three f) : TapeThree f :=
+  PrintsThree.map h Logspace.to_turing
 
 end Detector.Loader
+
+namespace Detector.InputSize
+open Rule54Lean Rule54 SourceMachine U15Universal
+open Detector.Program (bank)
+
+/-- In particular no writer in the model used by the compact loader
+can print even the middle of the original starting rows. -/
+theorem not_logspace {n : Nat} (M : Tag.Machine (Fin n)) (i : Fin n)
+    (f : List Bool → List Bool)
+    (presents : ∀ w, ∃ x y p q : Int,
+      LeftPeriodic (Layout.bit bank.cycle (input M (i,Loader.inputTape w))) x p ∧
+      RightPeriodic (Layout.bit bank.cycle (input M (i,Loader.inputTape w))) y q ∧
+      (y-x-1).toNat ≤ (f w).length) : ¬Loader.Logspace f := by
+  rintro ⟨writer,c,C,h⟩
+  obtain ⟨w,short⟩ := no_small_printer M i C
+  obtain ⟨x,y,p,q,l,r,enough⟩ := presents w
+  exact Nat.not_lt_of_ge enough (short x y p q l r _ _ _ _ (h w).1 (h w).2)
+
+end Detector.InputSize

@@ -20,7 +20,7 @@ theorem space : Linear (fun t => sites M (q,t)) 4 := by
     intro t p hp
     obtain ⟨s,_,h⟩ := List.mem_flatMap.mp hp
     exact List.mem_flatMap.mpr ⟨s.1, (by decide : ∀ i : Fin 2, i ∈ List.finRange 2) s.1, packet_tracks _ _ _ h⟩
-  · refine ⟨2^160 + 256*(126+24*bound M 0)*2^176, 256*24*48*2^176, ?_⟩
+  · refine ⟨2^160 + 32*max 114 (36*bound M 0+49)*2^176, 32*36*48*2^176, ?_⟩
     intro t x y far
     rw [draw_sites]
     apply exterior
@@ -31,7 +31,7 @@ theorem space : Linear (fun t => sites M (q,t)) 4 := by
 theorem any_space : Linear (fun t => anySites M (q,t)) 4 := by
   apply patched (space M q)
   intro t
-  rw [anySites,draw_pose,changed_eq]
+  rw [anySites,draw_pose,AnyTick.changed_eq]
   rfl
 
 /-- The enable packet alone forces linear radius on every input. -/
@@ -47,7 +47,7 @@ theorem required (t : Tape) (r : Nat)
     exact List.mem_flatMap.mpr ⟨(0,enable w.m),List.mem_cons_self,h⟩
   have eq : draw (anySites M (q,t)) =
       shift (-AnyTick.aim.1) (-AnyTick.aim.2) (AnyTick.patch 0 (AnyTick.localView (draw (sites M (q,t))))) := by
-    rw [anySites,draw_pose,changed_eq]
+    rw [anySites,draw_pose,AnyTick.changed_eq]
     rfl
   have hit := witness (a:=a) (k:=enable w.m) (by decide) pkt eq r fits
   have e : 28*RadiusLower.size t ≤ enable w.m := by

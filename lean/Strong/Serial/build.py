@@ -1,8 +1,7 @@
 """Build the serial drawing on its own Lean import path.
 
 Original and serial installations specialize several of the same modules.
-A generated source takes precedence over a template. Only sources in the
-transitive closure of the serial audit are compiled.
+Only explicit replacements may shadow a template.
 """
 from pathlib import Path
 
@@ -12,6 +11,36 @@ from serial_routes_check import proof_sources
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
+
+GENERATED = {
+    "Common": """FastSeed GateAggregate GateDrawing GateLoad GateReality GateRealize
+        GateSystem GateTable HContactBase HDict HRef HScan HSignals Interior Patch
+        PortBanks PortDrawing PortFabric PortFence PortGuard PortMove PortPins RunBeacon""",
+    "Host": "GateAisle GateGuard GateRow GateStartup Literal",
+    "Serial": "PortLayout SerialLoader SerialPacketCount SerialPackets SerialPorts",
+}
+
+
+def sources(rule, out):
+    """Each shadowed name must have the expected owner on both sides."""
+    files = {"OnePort": ROOT / "OnePort.lean"}
+    host = ROOT / f"Rule{rule}"
+    folders = {"Common": ROOT / "Common", "Host": host, "Serial": HERE}
+
+    def select(folder, expected):
+        layer = {p.stem: p for p in folder.glob("*.lean")}
+        replaced = {n: files[n].parent for n in layer.keys() & files.keys()}
+        if replaced != expected:
+            wrong = {n for n in replaced.keys() | expected.keys()
+                     if replaced.get(n) != expected.get(n)}
+            raise SystemExit(f"Unexpected template replacements in {folder}: {sorted(wrong)}")
+        files.update(layer)
+
+    select(folders["Common"], {})
+    select(host, {})
+    select(HERE, {"PortLayout": host})
+    select(out, {n: folders[src] for src, names in GENERATED.items() for n in names.split()})
+    return files
 
 
 def generate_serial(rule, out):
@@ -28,8 +57,4 @@ def generate_serial(rule, out):
     physical.observe(out)
     ports.generate(rule, out)
     geometry.generate(rule, out)
-    files = {"OnePort": ROOT / "OnePort.lean"}
-    for folder in (ROOT / "Common", ROOT / f"Rule{rule}", HERE, out):
-        for path in folder.glob("*.lean"):
-            files[path.stem] = path
-    return files
+    return sources(rule, out)

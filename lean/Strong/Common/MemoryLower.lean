@@ -196,7 +196,7 @@ theorem nine_clock (c : Controller) (s : c.Seed) (z : Setup) :
 
 /-- The command times recovered from the single shared line. -/
 theorem single_clock (c : Controller) (s : c.Seed) (r m : Nat) (x : Frame)
-    (big : 8*(126+24*x.row.length)+1 ≤ 2^m) (even : m%2 = 0) (hr : r ∈ [453,461]) :
+    (big : max 114 (36*x.row.length+49)+1 ≤ 2^m) (even : m%2 = 0) (hr : r ∈ [453,461]) :
     c.output s ≠ fun q => (SerialLine.cmd r m x q).isSome := by
   apply no_clock
   intro b

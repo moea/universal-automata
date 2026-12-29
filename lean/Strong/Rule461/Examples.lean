@@ -5,17 +5,17 @@ open Gate
 
 /-- The observer fires on the marked input. -/
 theorem fires :
-    ∃ t, run 461 (2*t) (draw (sites search (initial true))) 0 0 = true :=
+    ∃ t, run 461 (2*t) (draw (AnyTick.sites search (initial true))) 0 0 = true :=
   (rule461 _ _).mp marked
 
 /-- On the empty tape the same cell stays dark at every sampling time. -/
 theorem silent (t : Nat) :
-    run 461 (2*t) (draw (sites search (initial false))) 0 0 = false := by
+    run 461 (2*t) (draw (AnyTick.sites search (initial false))) 0 0 = false := by
   apply Bool.eq_false_iff.mpr
   exact fun h => forever ((rule461 _ _).mpr ⟨t,h⟩)
 
 /-- The fixed physical observation distinguishes the two finite starts. -/
-theorem different : sites search (initial true) ≠ sites search (initial false) := by
+theorem different : AnyTick.sites search (initial true) ≠ AnyTick.sites search (initial false) := by
   intro eq
   obtain ⟨t,h⟩ := fires
   rw [eq,silent] at h

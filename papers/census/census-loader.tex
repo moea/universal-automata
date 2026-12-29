@@ -12,8 +12,9 @@ Fix a binary source machine $M$ with $s$ states and initial state $i$.
 On input $w$ of length $n$ the head scans the first bit, with the
 remaining bits to its right and zeros elsewhere. The left list is empty.
 The right list includes all remaining bits, even trailing zeros.
-The empty input gives
-the all-zero tape. The source sees no endmarkers. Put
+The empty input gives the all-zero tape. The transducer knows the
+input length. The source machine sees no endmarkers, so it cannot
+distinguish $\varepsilon$ from $0$, or $w$ from $w0$. Put
 $m=\max(n-1,0)$, the number of input bits beyond the head.
 
 The encoder is a deterministic transducer with finite control, a
@@ -34,14 +35,46 @@ of the input and $|v(w)|=O(n+1)$. On the row
 \]
 the word $W$ of Theorem~\ref{thm:word} occurs at some position at some
 nonnegative elementary time if and only if $M$ halts on $w$ from $i$.
-The same equivalence holds for a simultaneous match at the nineteen
-offsets in $S$.
+The same equivalence holds for a simultaneous match at the eight
+offsets in $S_8$.
 \end{lettered}
 
 For a single binary output we print each data bit $e$ as $0e$ and
 terminate each word with a single one. The three words can also be
 printed separately. The constants in the space and length bounds may
 depend on $M,i$. The target $W$ is common to all machines.
+The loader changes the program in the western bank. To compare
+the two constructions we use the literal phase-98 picture in the proof
+of Theorem~\ref{thm:word}. In each Lean build we check equality to
+that picture at every offset from $\ell-1$ to $h+1$, including both
+extra bits. The shorter word on page~\pageref{sec:short-marker} uses a
+different phase-98 production.
+
+\begin{corollary}[finite input alphabets]
+Rule~54 is Turing universal in the sense of Richard~\cite[Definition~1.1]{richard}.
+For every fixed Turing machine on finite words, a logspace map prints
+two fixed periods and a middle of linear length. The same $W$ detects
+halting on this input at arbitrary positions and times.
+\end{corollary}
+\begin{proof}
+Choose a fixed block length $b$ with enough binary blocks for the tape
+alphabet. Reserve $0^b$ for blank and give every other symbol its own
+nonzero block. For binary inputs, for example, encode the letters 0
+and 1 by $01$ and $10$. A final zero now differs from a blank, and an
+empty input presents a blank block at the origin.
+
+Start a binary machine at the first bit of the scanned block. Its
+finite control reads the block, remembers its symbol and returns to
+the first bit. A missing instruction halts the machine. Otherwise it
+rewrites the block and moves to the first bit of the required neighbour,
+or back to the same block for a stationary move. Each of these finite
+routines uses only left and right moves. Thus every simulated step
+restores alignment and halting is preserved in both directions.
+Concatenating the input blocks multiplies length by $b$. Simulate
+the transducer of Theorem~\ref{thm:loader} with an input position
+counter and a rescan for each requested bit. This still takes
+logarithmic space.
+\end{proof}
 
 \subsection{The cost of the original row}
 
@@ -235,7 +268,7 @@ rule. The appendants still have weight $1{,}233$ and end in one.
 The initial tag word again carries three padding tokens.
 There are always at least
 three ones in the queue. Padding takes a whole cycle and cannot
-signal. The pair argument of Theorem~\ref{thm:E} therefore applies
+signal. The pair argument of Lemma~\ref{lem:signal} therefore applies
 throughout loading and then to each folded interpreter step. The
 queue deletes a one at phase 98 exactly in the halting case.
 
@@ -257,8 +290,11 @@ subtractor in 393 cases, the zero and one candidate stations at 41
 and 92 respectively, and the charge-five subtractor at 98. Thus
 the tenth elementary bit is zero exactly at phase 98, including
 the check across the end of the cycle. Moreover $\pi'(98)$ is still
-the single letter 99. The entire phase-98 batch of $165{,}819$
-stations is unchanged and contains the whole program portion of $W$.
+the single letter 99. Hence the same padding rule produces the same
+bit string, and the station recurrence gives all $165{,}819$ stations
+of that batch unchanged. Even $\ell-1$ lies in station $106{,}009$
+of this batch. East of the front the gap and the passing train agree
+through $h+1$, which is still strictly before the next slot.
 The proof of Theorem~\ref{thm:word} now gives both occurrence tests
 at unrestricted elementary times and positions on this new orbit.
 
@@ -303,13 +339,15 @@ words and, by one more substitution and concatenation, the binary
 output described above. The outer loop requests successive bits
 from index zero up to the computed length, exclusive.
 
-\runin{Compiling to one work tape.}All lengths, indices and partial
-length sums here are bounded by a constant times $n+1$. Concatenation
-adds the constants, block substitution multiplies by the largest
-block length and rounding takes at most twice its argument plus
-one. Choose a fixed $c$ large enough for all expressions and use
-registers capped at $B=(c+1)(n+1)$. In particular the printer never
-stores the numerical value $r_*$.
+\runin{Compiling to one work tape.}Cap each arithmetic result at $B$.
+For each of the three words and their joint encoding there is a
+constant $c$ for which every positive $B\ge c(n+1)$ gives the exact
+output. Indeed, concatenation adds the length bounds, substitution
+multiplies by at most the longest block length and rounding sends
+$d$ to at most $2d+1$. These bounds cover all indices and partial
+sums. The printer never stores the numerical value $r_*$.
+We can therefore compile each pair of expressions directly with
+$B=(c+1)(n+1)$, which is positive even on empty input.
 
 Allocate registers statically. To evaluate an expression into
 register $j$, keep its arguments below $j$ and use higher registers

@@ -26,3 +26,34 @@ theorem Words.restore_spatial (a : Words) : restore a.spatial = a := by
   simp only [assemble,back]
 
 end CA.Weak
+
+namespace Detector.Loader
+
+/-- Prefix each data bit by zero and terminate a word with one. -/
+def field (xs : List Bool) := xs.flatMap (fun b => [false,b]) ++ [true]
+
+def packet (t : List Bool × List Bool × List Bool) :=
+  field t.1 ++ (field t.2.1 ++ field t.2.2)
+
+private def takeField : List Bool → List Bool × List Bool
+  | false :: b :: xs => let (a,r) := takeField xs; (b::a,r)
+  | true :: xs => ([],xs)
+  | _ => ([],[])
+
+private theorem take_field (a b : List Bool) : takeField (field a ++ b) = (a,b) := by
+  induction a with
+  | nil => rfl
+  | cons h a ih =>
+    change ((h :: (takeField (field a ++ b)).1), (takeField (field a ++ b)).2) = _
+    rw [ih]
+
+def unpack (xs : List Bool) : List Bool × List Bool × List Bool :=
+  let (a,ys) := takeField xs
+  let (b,zs) := takeField ys
+  (a,b,(takeField zs).1)
+
+theorem unpack_packet (t : List Bool × List Bool × List Bool) : unpack (packet t) = t := by
+  have endWord (a) : takeField (field a) = (a,[]) := by simpa using take_field a []
+  simp only [unpack,packet,take_field,endWord]
+
+end Detector.Loader

@@ -12,9 +12,9 @@ abbrev Streams := Index → Stream
 def routes (_ : Index) : List Wire :=
   let s := 2^132
   let p := 2^176/4096
-  let t := 2854*p + 56665*s
-  [⟨1283*p + 35*s - 9992, 27*(s:Int), .cw, 226⟩,
-   ⟨if hostRule = 453 then t-7 else t+7, -27*(s:Int), .ccw, 1094⟩]
+  let t := 2847*p + 50475*s
+  [⟨1283*p + 35*s - 9992, 27*(s:Int), .cw, 190⟩,
+   ⟨if hostRule = 453 then t-7 else t+7, -27*(s:Int), .ccw, 973⟩]
 
 theorem checked (i : Index) : check (2^176) (routes i) = true := by
   unfold routes

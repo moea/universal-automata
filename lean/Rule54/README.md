@@ -2,7 +2,7 @@
 
 [Complete.lean](Complete.lean) proves a fixed test for halting in elementary Rule 54. A finite-state binary Turing machine halts on its input exactly when three specified cells are simultaneously dead somewhere on a fixed spacetime grid. The grid and pattern work for every machine and input. The [census paper](../../papers/census/census.pdf) gives the argument, and the [repository README](../../README.md#what-is-proved) maps the results to their Lean statements.
 
-**Theorems I–K of Paper III.** [The unrestricted observer](Unrestricted.md) allows every position and every elementary time. It uses 19 bits on the original Rule 54 row. The direct and circuit transfers give at most 456 specified cells in 322 classes. The [combined theorem](UnrestrictedCount.lean) adds the 13 intrinsic classes and a further class under Cook’s hypothesis. Check these totals with `--occurrence`. The [logspace analysis](Logspace.md) proves an output obstruction for the original compiler and verifies a second compiler with a compact seed. Both space theorems use the [same Turing transducer model](Turing.lean) with one work tape.
+**Theorems I–K of Paper III.** [The unrestricted observer](Unrestricted.md) allows every position and every elementary time. [Eight bits](ShortDetector.lean) suffice on the original Rule 54 row. The [combined theorem](SparseCount.lean) bounds every unrestricted test in the 335 classes by 12 specified cells. The [conditional extension](UnrestrictedCount.lean) adds a class under Cook’s hypothesis with a separate rectangle. Check these totals with `--occurrence`. The [logspace analysis](Logspace.md) proves an output obstruction for the original compiler and verifies a second compiler with a compact seed. Both space theorems use the [same Turing transducer model](Turing.lean) with one work tape.
 
 **335 exchange classes and 650 numbered rules work without Cook.** The thirteen intrinsic classes from [Theorem A](../TheoremA.lean) can simulate Rule 54 on every row. One pixel distinguishes the two encoded values. Another 296 classes support direct encodings. Of these, 263 use one tick per generation and 33 use two. [Direct54](Direct54.lean) packages each encoding with its phase update, local decoder and the detector using that same starting map in `CA.Weak.Staggered.certified`. Theorem G supplies separate Rule 54 circuits in all 26 classes of [Theorem D](../TheoremD.lean). These families are disjoint up to exchange, giving 13 + 296 + 26 = 335 classes. Twenty classes are their own exchanges, so there are 2 × 335 − 20 = 650 numbered rules. [Counts.lean](Counts.lean) checks their list. A strip for Rule 110 adds one more class with Cook’s compiler theorem, giving **336 of 2,080 exchange classes and 652 of 4,096 numbered rules**.
 
@@ -27,13 +27,19 @@ The finite-box argument excludes strong universality for at least **804 classes 
 
 ### Finite changes to a fixed plane
 
-For the grid test **82 classes (152 rules)** admit starts differing only finitely from one fixed piecewise-periodic plane per host. The initial 50 classes (98 rules) are 13 intrinsic codes using one row, 26 circuits with variable end caps and 11 finite-height strips. Lean checks the aligned common tails and counts. The transfer for these 50 is a written argument in Paper III.
+For **82 classes (152 rules)** the same reduction allows every position and time, uses at most 12 specified cells and changes only finitely many sites of a fixed plane per host. [SparseCount](SparseCount.lean) proves `CA.Weak.sparse_finite_bound` by choosing a reference input and using its output as the common exterior. The [43 single-band codes](SparseCatalogue.lean), [26 circuits](CircuitStamp.lean) and [13 intrinsic hosts](FourCells.lean) account for the full list.
 
-For 32 further classes use one vertical period of the actual source, with a zero source encoded above and below it. Both rows at each interface agree at every tick. [BandTables](BandTables.lean) checks all cuts including the intermediate tick for paired codes. [BandOrbit](BandOrbit.lean) lifts the local checks to whole orbits. [BandTransfer](BandTransfer.lean) proves halting equivalence and finite disagreement for the explicit starts and exchanges. Fix one compiled instance inside the reference strip so the tails agree. Replay the tables with `python3 -B lean/Rule54/finite_changes.py`. The [combined replay](../../data/search/band_cuts.py) checks the same splice for the eleven finite-height codes in the first group, including all five-bit windows for 3156. This gives one proof for all 43 direct codes, then 26 cap and 13 intrinsic codes.
+The [worked example with rule 2254](../../papers/census/census.pdf#page=35) shows how to choose two adjacent rows that do not depend on the input. The [column table](../../papers/census/census.pdf#page=36) underlines these rows. [BandTables](BandTables.lean) and [BandOrbit](BandOrbit.lean) check 32 of the cuts, including the intermediate tick for paired codes. [SparseBandView](SparseBandView.lean) and [SparseBand](SparseBand.lean) include the other eleven and transfer the periodic evolutions to both sides of each cut. The source row fills one vertical period with the zero source encoded above and below it. The [combined replay](../../data/search/band_cuts.py) tests the splices independently. The earlier [grid transfer](BandTransfer.lean) for the 32 additions remains available in the default build.
 
-Of the 82 classes, [42 satisfy confinement](BandCount.lean), so they cannot use a uniform background. Two admit finite starts on a uniform background by Theorems H and H′. These results leave 38 of the 82 undecided.
+Of the 82 classes, [42 satisfy confinement](BandCount.lean), so they cannot use a uniform background. For the separate problem of detection at a fixed location on a uniform background, Theorems H and H′ supply two positive cases at the origin. These results leave 38 of the 82 undecided for that problem.
 
 The default build checks the 28,314 collision fixtures with [kernel proof terms](kernel/README.md). The axiom audit covers the upstream universality theorems, the fixed-grid detector and the planar transfers. Only `propext`, `Classical.choice` and `Quot.sound` occur.
+
+For the two programs in Theorems I and J, [LiteralWord](LiteralWord.lean)
+defines a single target independently of either program. In each build
+[CommonWord](CommonWord.lean) identifies every bit of the padded interval
+with that definition. The [replay guide](Unrestricted.md#reproduction)
+explains how to compare the source manifests of the two proofs.
 
 ## The combined lower bound
 
@@ -80,7 +86,7 @@ The [smaller layout](../Universal/Stripe81/Two.lean) omits (40,32) and uses the 
 | `Counts.catalogue` | The 335 unconditional classes include 65 outer-totalistic classes, four totalistic classes and 30 blinking classes. |
 | `Counts.confined` | A finite disturbance stays within the original square enlarged by one under the `bounded` test. |
 | `Counts.box` | Counts of the classes and rule numbers passing that test. |
-| `Counts.fixed_counts` | The first 50 classes in the finite-change proof. |
+| `Counts.fixed_counts` | The 50 classes from intrinsic simulations, circuits and finite-height strips. |
 | `Counts.band_count` | All 82 finite-change classes, exchanges and intersection with confinement. |
 
 The staggered results are in `CA.Weak.Staggered`. Both `valid` and `Double.valid` check finite local witnesses. The corresponding `universal` theorems construct the finite stamp and test, and prove the equivalence to source halting. In [Direct54](Direct54.lean), `full_read` proves that every source bit is recoverable at both encoding phases, in every direct class and its exchange. The older lists in `Detector.Periodic`, `Detector.Window` and `Detector.Pairs` give intermediate counts. Use `CA.Weak.allRules` for the complete union.

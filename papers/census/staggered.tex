@@ -55,14 +55,24 @@ probes lie on odd columns in the even phase, where row zero carries
 the bit itself. The \repofile{data/staggered.csv}{code table} gives
 the periods and probe colours.
 
-Table~\ref{tab:staggered} lists 49 representatives, including these three. Together with the checkerboard and bands this gives $49+55+42=146$. The last 21 use two physical columns and two steps per generation, with a fixed spacer between successive data columns. In Table~\ref{tab:spacer} the four low bits of each integer give the data pixel and bit four gives the spacer. For example, 8 has only bit three set. Its data pixel is one precisely when both the parity and the source bit are one.
+Table~\ref{tab:staggered} lists 49 representatives, including these three.
+Together with the checkerboard and bands this gives $49+55+42=146$.
+The last 21 use two physical columns and two steps per generation,
+with a fixed spacer between successive data columns.
+
+\runin{Reading a pair.}Each integer in Table~\ref{tab:spacer} specifies
+one row of a pair. For rule~1205 the first is $27=\code{11011}_2$.
+Number the bits from zero at the right. At $x=1$ and $t=0$ the parity
+is one, so bit 2 gives the data cell for a zero and bit 3 for a one.
+Bit 4 gives the spacer in either case. Thus at row zero the cells in
+columns 2 and 3 read \code{01} for a zero and \code{11} for a one.
 
 \begin{table}[htbp]
 \centering\small
-\caption{Pairs with a spacer. At source position $x$ and generation $t$ let $m$ be the source bit and $p=(x+t)\bmod2$. For each row number in the middle column, read bit $2p+m$ at $2x$ and bit four at $2x+1$, numbering from zero. Repeat vertically from row zero. The last column gives the sampling row and the colour of zero there for odd $x$ and even $t$.}\label{tab:spacer}
+\caption{Pairs with a spacer. At source position $x$ and generation $t$ let $m$ be the source bit and $p=(x+t)\bmod2$. For each mask write bit $2p+m$ at $2x$ and bit four at $2x+1$, numbering from zero on the right. Read the masks in order from row zero and repeat vertically. The last column gives the sampling row and the colour of zero there for odd $x$ and even $t$.}\label{tab:spacer}
 \begin{tabular}{@{}llc@{}}
 \toprule
-Rules & Rows & Sample \\\midrule
+Rules & Row masks & Sample \\\midrule
 $789+32i+2048j$ & 31, 8, 8, 31, 2, 2 & $(1,0)$ \\
 1362, 3410 & 7, 0, 7, 0, 13, 0, 13, 0 & $(0,1)$ \\
 1194 & 24, 0, 16, 0, 24, 15, 18, 0, 16, 0, 18, 15 & $(0,0)$ \\

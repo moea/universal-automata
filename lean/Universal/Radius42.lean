@@ -113,36 +113,50 @@ def update (B : Automaton (Fin q)) (o w e n s : State q) : State q :=
       .inl (B.rule fun i => decode u a b c d (B.nbhd.get i))
   | _, _, _, _, _ => o
 
-theorem simulation (B : Automaton (Fin q))
-    (small : ∀ p ∈ B.nbhd, p.1.natAbs + p.2.natAbs ≤ 3) :
-    Runs (VN (update B)).step B.step 1 3 := by
-  refine ⟨fun a _ _ => .inl a, by decide, by decide, ?_, ?_⟩
-  · intro a b e
-    exact Sum.inl.inj (e 0 0 (by decide) (by decide) (by decide) (by decide))
+/-- The three phases may share states. On a cross of first records, the
+two copies of the original centre agree, and the sum at the west neighbour
+equals the sum of the west fields at the north and south neighbours. -/
+theorem runs_of_phases {S : Type} (B : Automaton (Fin q))
+    (small : ∀ p ∈ B.nbhd, p.1.natAbs + p.2.natAbs ≤ 3)
+    (f : S → S → S → S → S → S)
+    (raw : Fin q → S) (put : Triple q → S) (store : Five q → S)
+    (inj : ∀ x y, raw x = raw y → x = y)
+    (first : ∀ o w e n s, f (raw o) (raw w) (raw e) (raw n) (raw s) = put (one w e n s))
+    (second : ∀ o w e n s : Triple q, w.2.1 = e.1 → w.2.2 = n.1 + s.1 →
+      f (put o) (put w) (put e) (put n) (put s) = store (two o w e n s))
+    (third : ∀ o w e n s, f (store o) (store w) (store e) (store n) (store s) =
+      raw (B.rule fun i => decode o w e n s (B.nbhd.get i))) :
+    Runs (VN f).step B.step 1 3 := by
+  apply Runs.cellwise raw inj 3 (by decide)
   intro c
-  let a : Config (State q) := fun x y => .inl (c x y)
-  let b : Config (State q) := fun x y =>
-    .inr (.inl (one (c (x-1) y) (c (x+1) y) (c x (y-1)) (c x (y+1))))
-  let d : Config (State q) := fun x y => .inr (.inr (record c x y))
-  have step1 : (VN (update B)).step a = b := by
+  let a : Config S := fun x y => raw (c x y)
+  let b : Config S := fun x y =>
+    put (one (c (x-1) y) (c (x+1) y) (c x (y-1)) (c x (y+1)))
+  let d : Config S := fun x y => store (record c x y)
+  have step1 : (VN f).step a = b := by
     funext x y
     rw [VN_step]
-    rfl
-  have step2 : (VN (update B)).step b = d := by
+    exact first _ _ _ _ _
+  have step2 : (VN f).step b = d := by
+    funext x y
+    simp only [VN_step, b]
+    rw [second _ _ _ _ _ (by simp [one]) (by rfl)]
+    simp [d, one, two, record, Int.sub_eq_add_neg, Int.add_assoc, cancelR, cancelL]
+  have step3 : (VN f).step d = fun x y => raw (B.step c x y) := by
     funext x y
     rw [VN_step]
-    simp [b, d, update, one, two, record, Int.sub_eq_add_neg, Int.add_assoc, cancelR, cancelL]
-  have step3 : (VN (update B)).step d = fun x y => Sum.inl (B.step c x y) := by
-    funext x y
-    rw [VN_step]
-    simp only [update, d, Automaton.step]
+    simp only [d, third, Automaton.step]
     congr 2
     funext i
     exact decode_record c x y (B.nbhd.get i) (small _ (List.get_mem _ _))
-  unfold enc
-  simp only [iter, Int.ediv_one]
-  change (VN (update B)).step ((VN (update B)).step ((VN (update B)).step a)) = _
+  change (VN f).step ((VN f).step ((VN f).step a)) = _
   rw [step1, step2, step3]
+
+theorem simulation (B : Automaton (Fin q))
+    (small : ∀ p ∈ B.nbhd, p.1.natAbs + p.2.natAbs ≤ 3) :
+    Runs (VN (update B)).step B.step 1 3 :=
+  runs_of_phases B small (update B) Sum.inl (fun t => .inr (.inl t)) (fun t => .inr (.inr t))
+    (fun _ _ => Sum.inl.inj) (by intros; rfl) (by intros; rfl) (by intros; rfl)
 
 /-- Number the disjoint phase alphabets to obtain a cross rule on
 `q + q^3 + q^5` states. The neighbourhood list may repeat offsets. -/

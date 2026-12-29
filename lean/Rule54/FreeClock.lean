@@ -39,10 +39,10 @@ theorem collision_near {x : BRow} {n : Nat} {i : Int}
   exact e
 
 private def Split (x : BRow) :=
-  ∃ a : Int, ∀ i, x i ≠ 13 → Near 171082 i ∨ (a ≤ i ∧ i < a + 80000)
+  ∃ a : Int, ∀ i, x i ≠ 13 → Near 171082 i ∨ (a ≤ i ∧ i < a + 9997)
 
 private theorem flying {x : BRow} (bg : quiet x 4096) (a : Int) {w : Word}
-    (len : w.length ≤ 80000) : Split (fly x a w) := by
+    (len : w.length ≤ 9997) : Split (fly x a w) := by
   refine ⟨a, fun i h => ?_⟩
   unfold fly at h
   split at h
@@ -53,7 +53,7 @@ private theorem flying {x : BRow} (bg : quiet x 4096) (a : Int) {w : Word}
 private theorem coverage {u x} (v : bank.View u x) : Split x := by
   cases v with
   | localStep q n => exact ⟨0,fun _ h => Or.inl (collision_near q n h)⟩
-  | eastward q l => exact flying q _ l
+  | eastward q l => exact flying q _ (by omega)
   | short q l => exact flying q _ (by omega)
   | full q _ => exact flying q _ (by rw [(train_shape 1249).1]; decide)
 

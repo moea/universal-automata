@@ -203,7 +203,7 @@ theorem field_time (m n i j : Nat) :
   omega
 
 theorem lag_time (m n : Nat) :
-    first m (n+1) = first m n + 2^(m+1+n) + 126 := by
+    first m (n+1) = first m n + 2^(m+1+n) + 42 := by
   rw [show m+1+n=m+n+1 by omega,Nat.pow_succ]
   unfold first atSlot Three.field OnePort.write
   rw [double]
@@ -212,9 +212,9 @@ theorem lag_time (m n : Nat) :
 
 /-- The phase logic of the installed board is a raw clock for the same
 set of potential fields as in the three-field port theorem. -/
-theorem attained {m b : Nat} (big : 8*(126+24*b)+1 ≤ 2^m) (even : m%2 = 0) :
+theorem attained {m b : Nat} (big : max 114 (36*b+49)+1 ≤ 2^m) (even : m%2 = 0) :
     Shared 12 (first m) (fun n => 3*(b+2*n)) clockPhase ∧ FixedLag (first m) := by
-  refine ⟨⟨by decide,?_,?_,?_,?_,?_⟩,m+1,126,lag_time m⟩
+  refine ⟨⟨by decide,?_,?_,?_,?_,?_⟩,m+1,42,lag_time m⟩
   · exact fun e => power_mod 12 e rfl
   · intro B
     refine ⟨B,?_⟩
@@ -242,7 +242,7 @@ theorem attained {m b : Nat} (big : 8*(126+24*b)+1 ≤ 2^m) (even : m%2 = 0) :
     simp [echo,fold,none]
 
 /-- For late words the first field of the next word lies well inside
-the current read interval. It is 126 slots after the first read, so
+the current read interval. It is 42 slots after the first read, so
 every subsequent sample is a multiple of three slots after it. -/
 theorem overlap_attained (m b : Nat) : Overlap 12 (first m) (fun n => 3*(b+2*n)) := by
   intro N
@@ -254,7 +254,7 @@ theorem overlap_attained (m b : Nat) : Overlap 12 (first m) (fun n => 3*(b+2*n))
   rw [lag_time m n,show 2^(m+1+n) = T from rfl]
   refine ⟨by omega,by omega,?_⟩
   intro i _
-  have clear : tap (first m n+T+12*i) (first m n+T+126) = false := by
+  have clear : tap (first m n+T+12*i) (first m n+T+42) = false := by
     apply Bool.eq_false_iff.mpr
     intro yes
     have no := power_mod _ ((tap_spec _ _).mp yes).2

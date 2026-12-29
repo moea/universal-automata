@@ -64,28 +64,71 @@ theorem hostCosts_distinct :
     hostCosts.map HostCost.rule = allIntrinsic ∧
     (hostCosts.flatMap fun d => [d.rule,d.exchange]).Nodup := by decide
 
+/-- Each physical witness proves its own exchange, width and running time.
+The lookup in `rows_valid` matches these records independently of list order. -/
+def HostCost.Valid (d : HostCost) : Prop :=
+  (Rule.ofNat d.rule).exch = Rule.ofNat d.exchange ∧
+  Runs (Rule.ofNat d.rule).ca.step (Street Planar.out).step (2*d.width) d.ticks
+
+namespace HostCost
+
+private theorem certify {r e : Nat} {w : Int} {g : Nat}
+    (birth : ∀ k, (Rule.ofNat r).exch.born k = (Rule.ofNat e).born k)
+    (survival : ∀ k, (Rule.ofNat r).exch.surv k = (Rule.ofNat e).surv k)
+    (run : Runs (Rule.ofNat r).ca.step (Street Planar.out).step (2*w) g) :
+    Valid ⟨r,e,w,g⟩ :=
+  ⟨congr (congrArg Rule.mk (funext birth)) (funext survival), run⟩
+
+theorem valid252 : Valid ⟨252,3087,640,1860⟩ :=
+  certify (by decide) (by decide) R252Tiles.runs
+
+theorem valid453 : Valid ⟨453,1739,280,1128⟩ :=
+  certify (by decide) (by decide) R453.runs
+
+theorem valid461 : Valid ⟨461,1227,176,868⟩ :=
+  certify (by decide) (by decide) R461.runs
+
+theorem valid3312 : Valid ⟨3312,3852,96,121⟩ :=
+  certify (by decide) (by decide) T3312.runs_U
+
+theorem valid3320 : Valid ⟨3320,3340,96,121⟩ :=
+  certify (by decide) (by decide) T3320.runs_U
+
+theorem valid3728 : Valid ⟨3728,3940,71,101⟩ :=
+  certify (by decide) (by decide) T3728.runs_U
+
+theorem valid3736 : Valid ⟨3736,3428,89,130⟩ :=
+  certify (by decide) (by decide) T3736.runs_U
+
+theorem valid3760 : Valid ⟨3760,3876,69,87⟩ :=
+  certify (by decide) (by decide) T3760.runs_U
+
+theorem valid3768 : Valid ⟨3768,3364,69,87⟩ :=
+  certify (by decide) (by decide) T3768.runs_U
+
+theorem valid3792 : Valid ⟨3792,3908,64,80⟩ :=
+  certify (by decide) (by decide) T3792.runs_U
+
+theorem valid3800 : Valid ⟨3800,3396,64,80⟩ :=
+  certify (by decide) (by decide) T3800.runs_U
+
+theorem valid3824 : Valid ⟨3824,3844,69,87⟩ :=
+  certify (by decide) (by decide) T3824.runs_U
+
+theorem valid3832 : Valid ⟨3832,3332,69,87⟩ :=
+  certify (by decide) (by decide) T3832.runs_U
+
+end HostCost
+
+open HostCost in
 theorem rows_valid : ∀ (d : HostCost), d ∈ hostCosts →
     (Rule.ofNat d.rule).exch = Rule.ofNat d.exchange ∧
     Runs (Rule.ofNat d.rule).ca.step (Street Planar.out).step (2*d.width) d.ticks := by
-  have eq : ∀ f g : Fin 6 → Bool, (∀ i, f i = g i) → f = g :=
-    fun _ _ h => funext h
-  intro d hd
-  simp only [hostCosts, List.mem_cons, List.not_mem_nil, or_false] at hd
-  rcases hd with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> constructor
-  all_goals try (unfold Rule.exch Rule.ofNat; congr 1 <;> apply eq <;> decide)
-  · exact R252Tiles.runs
-  · exact R453.runs
-  · exact R461.runs
-  · exact T3312.runs_U
-  · exact T3320.runs_U
-  · exact T3728.runs_U
-  · exact T3736.runs_U
-  · exact T3760.runs_U
-  · exact T3768.runs_U
-  · exact T3792.runs_U
-  · exact T3800.runs_U
-  · exact T3824.runs_U
-  · exact T3832.runs_U
+  change ∀ d ∈ hostCosts, d.Valid
+  simp [hostCosts,
+    valid252, valid453, valid461, valid3312, valid3320,
+    valid3728, valid3736, valid3760, valid3768, valid3792,
+    valid3800, valid3824, valid3832]
 
 /-- **Theorem A**, for both numbered members of every row of the cost table. -/
 theorem theorem_A_numbered : ∀ n ∈ hostCosts.flatMap (fun d => [d.rule, d.exchange]),

@@ -56,7 +56,7 @@ theorem start (r m : Nat) (x : Frame) :
   rw [trajectory,initial,expected,h,List.drop_add_one_eq_tail_drop, List.drop_zero]
   rfl
 
-variable {m : Nat} {x : Frame} (big : 8*(126+24*x.row.length)+1 ≤ 2^m)
+variable {m : Nat} {x : Frame} (big : max 114 (36*x.row.length+49)+1 ≤ 2^m)
 include big
 
 theorem supply (q : Nat) :

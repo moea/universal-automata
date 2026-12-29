@@ -3,7 +3,7 @@ import OneLine
 
 /-! Put a clock at 0 and move the serialized three-field writes from
 q to 2q+7. The data step is inherited from Scan.lean.
-This proves an isolated physical port with a fixed 126-slot lag. -/
+This proves an isolated physical port with a fixed 42-slot lag. -/
 namespace CA.Together
 open CA.Diagonal.Pair
 
@@ -82,7 +82,7 @@ theorem scaled (l : List Nat) (q : Nat) :
     change (tap (atSlot q) (atSlot x) ^^ echo _ _) = (tap q x ^^ echo xs q)
     rw [e,ih]
 
-variable {m b : Nat} (big : 8*(126+24*b)+1 ≤ 2^m) (even : m%2=0)
+variable {m b : Nat} (big : max 114 (36*b+49)+1 ≤ 2^m) (even : m%2=0)
   {W : Stream} (sw : Scheduled3 m b W)
 include big even sw
 
@@ -105,7 +105,7 @@ theorem safe : AllowedGap (stored W) query := by
     unfold atSlot at *
     omega
   rw [show atSlot j-atSlot i=2*(j-i) by unfold atSlot; omega,dyadic] at bad
-  exact (admissible big even (widen sw) Three.phase).2 j w |>.2 i
+  exact (admissible big even sw Three.phase).2 j w |>.2 i
     (by unfold atSlot at lt; omega) v bad
 
 variable (r : Nat) (hr : r ∈ [453,461])
@@ -148,7 +148,7 @@ theorem recover {q : Nat} (on : poll q = true) :
   have h : query (atSlot q) = true := decide_eq_true (by unfold atSlot; omega)
   rw [sampledGap r hr 176 (by decide) (by decide) _ _ (safe big even sw)
        0 (by decide) (by decide) (by decide) _ (by unfold atSlot; omega),
-      sampledGap r hr 176 (by decide) (by decide) _ _ (admissible big even (widen sw) Three.phase)
+      sampledGap r hr 176 (by decide) (by decide) _ _ (admissible big even sw Three.phase)
        0 (by decide) (by decide) (by decide) _ (by omega),reply,reply,on,h,mapped,scaled]
 
 theorem prefixQuiet (n q : Nat) (s : sample (start m n) q) (early : q < probe m n 0 0) :
@@ -159,14 +159,14 @@ theorem data (n i j : Nat) (hi : i < b+2*n) (hj : j<3) :
     result r 176 0 (stored W) query (atSlot (probe m n i j)) = !(W (field m n i j)) := by
   rw [recover big even sw r hr (phaseOn big even _ _ _ (by omega)),dataScan big even sw r hr _ _ _ hi hj]
 
-theorem blank (n : Nat) (pos : 0<b) :
+theorem blank (n : Nat) :
     result r 176 0 (stored W) query (atSlot (probe m n (b+2*n) 0)) = true := by
-  rw [recover big even sw r hr (phaseOn big even _ _ _ (by omega)),blankScan big even sw r hr _ pos]
+  rw [recover big even sw r hr (phaseOn big even _ _ _ (by omega)),blankScan big even sw r hr _]
 
 omit big even sw hr in
 theorem timing (n i j : Nat) :
     atSlot (field m n (i+1) j) = atSlot (field m n i j)+36 ∧
-    atSlot (field m (n+1) i j) = atSlot (probe m n i j)+126 := by
+    atSlot (field m (n+1) i j) = atSlot (probe m n i j)+42 := by
   have := cadence m n i j
   unfold atSlot
   omega

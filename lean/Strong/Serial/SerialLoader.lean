@@ -13,7 +13,9 @@ set_option maxHeartbeats 1800000
 abbrev Index := Fin 2
 
 def column (j : Index) : Int := (500+6*(j.val:Int))*2^132
-def row : Int := -5825*2^132
+-- The 974-link layout has its top at −(300 + 5·974) units.
+-- The loader inputs stand 50 units above that row.
+def row : Int := -5220*2^132
 def anchor (z : Point) (j : Index) : Point :=
   (z.1+column j+row+1,z.2+column j-row)
 
@@ -45,7 +47,7 @@ theorem separated (r : Nat) (hr : r ∈ [453,461]) (z : Point) (bs : Index → T
 structure Word where
   m : Nat
   x : Stream15.Frame
-  big : 8*(126+24*x.row.length)+1 ≤ 2^m
+  big : max 114 (36*x.row.length+49)+1 ≤ 2^m
 
 def Word.size (w : Word) := edge w.m 0
 

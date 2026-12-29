@@ -18,7 +18,8 @@ def generate(host, circuit, out):
     routes = road.Roads(host, circuit)
     graph = routes.g
     # Lock the device count and check that the 12-bit atlas ranks fit.
-    assert (len(graph.kind), len(graph.links), len(routes.spans)) == (740, 1095, 1097)
+    assert (len(graph.kind), len(graph.links), len(routes.spans)) == (657, 974, 976)
+    assert all(row == -5220 * layout.S for _, row in routes.load.values())
     assert len(graph.links) <= 4096
     assert graph.banks == ["line"] and len(routes.through) == 2
     assert all(j == 0 for j, *_ in routes.through)

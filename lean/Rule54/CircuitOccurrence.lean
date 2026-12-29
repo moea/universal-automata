@@ -1,4 +1,4 @@
-import Unrestricted
+import ShortDetector
 import TowerTransfer
 import Universal.Stripe81
 
@@ -32,11 +32,11 @@ def Aligned (c : Chart) (m : Masks) : Prop :=
     (∀ g ∈ c.guards, m.possible q ((dx+g.1)%c.W) ((dy+g.2.1)%c.H) g.2.2) →
     q=0 ∧ dx=0 ∧ dy=0
 
-/-- The candidate pattern at an arbitrary origin. Its 19 data probes
+/-- The candidate pattern at an arbitrary origin. Its eight data probes
 are the reversed Rule 54 samples. All other probes are fixed guards. -/
 def Chart.hit (c : Chart) (r : Rule) (u : Config Bool) : Prop :=
   ∃ (t : Nat) (X Y : Int),
-    Match (fun δ => c.v ^^ iter r.ca.step t u
+    Short.Hit (fun δ => c.v ^^ iter r.ca.step t u
       (X+c.px-c.W*δ) (Y+↑(c.H-1))) 0 ∧
     ∀ g ∈ c.guards, iter r.ca.step t u (X+g.1) (Y+g.2.1-c.H) = g.2.2
 
@@ -81,28 +81,14 @@ structure Model (c : Chart) (m : Masks) (r : Rule)
   layers : ∀ a t j, Layer c m a t j (tiles c (iter r.ca.step t (E a)) j)
 
 private theorem shift (a : Rule54.Row) (z : Int) :
-    Match (fun i => a (z+i)) 0 ↔ Match a z := by
-  have e (i : Int) (n : Nat) :
-      window (fun δ => a (z+δ)) i n = window a (z+i) n := by
-    induction n generalizing i with
-    | zero => rfl
-    | succ n ih => rw [window, window, ih, Int.add_assoc]
-  constructor
-  · rintro ⟨f,l,t,c,p⟩
-    simp only [e,Int.zero_add,Int.zero_sub,← Int.add_sub_assoc,
-      ← Int.add_assoc,Int.add_neg_eq_sub] at f l t c p
-    exact ⟨f,l,t,c,p⟩
-  · rintro ⟨f,l,t,c,p⟩
-    exact ⟨by simpa only [e,Int.zero_add] using f,
-      by simpa only [e,Int.zero_add,←Int.add_sub_assoc] using l,
-      by simpa only [e,Int.zero_add,←Int.add_sub_assoc] using t,
-      by simpa only [e,Int.zero_add] using c,
-      by simpa only [Int.zero_sub,←Int.add_assoc,Int.add_neg_eq_sub] using p⟩
+    Short.Hit (fun i => a (z+i)) 0 ↔ Short.Hit a z := by
+  simp only [Short.hit_iff,Int.zero_add]
 
-private theorem distinct {a : Rule54.Row} (h : Match a 0) : a 3 ≠ a 5 := by
-  have f := h.front
-  simp +arith [window] at f
-  rw [f.1, f.2.2.1]
+private theorem distinct {a : Rule54.Row} (h : Short.Hit a 0) : a 0 ≠ a 12 := by
+  have t := h.front.1
+  have f := h.front.2.1
+  simp only [Int.zero_add] at f
+  rw [t,f]
   decide
 
 private theorem partition (X : Int) {w : Nat} (hw : 0 < w) :
@@ -139,7 +125,7 @@ variable {c : Chart} {m : Masks} {r : Rule} {E : Rule54.Row → Config Bool}
 /-- All positions, times and input rows are unrestricted. In particular
 the observer does not know the generation or the drift of a candidate. -/
 theorem transfer (v : Model c m r E) (ok : Aligned c m) (a : Rule54.Row) :
-    (∃ (k : Nat) (z : Int), Match (Rule54.steps k a) z) ↔ c.hit r (E a) := by
+    (∃ (k : Nat) (z : Int), Short.Hit (Rule54.steps k a) z) ↔ c.hit r (E a) := by
   constructor
   · rintro ⟨k,z,h⟩
     let i := c.s*k-z
@@ -169,10 +155,10 @@ theorem transfer (v : Model c m r E) (ok : Aligned c m) (a : Rule54.Row) :
       · obtain ⟨i,ex⟩ := sx c.px
         obtain ⟨j,ey⟩ := sy (c.H-1)
         apply (v.layers a t j).varies _ _ (Nat.mod_lt _ v.width) (Nat.mod_lt _ v.height)
-          (i-3) (i-5)
+          (i-0) (i-12)
         intro e
         exact diff (congrArg (c.v ^^ ·)
-          ((line c u ex ey 3).trans (e.trans (line c u ex ey 5).symm)))
+          ((line c u ex ey 0).trans (e.trans (line c u ex ey 12).symm)))
       · intro g hg
         obtain ⟨i,ex⟩ := sx g.1
         obtain ⟨j,ey⟩ := sy g.2.1
@@ -185,7 +171,7 @@ theorem transfer (v : Model c m r E) (ok : Aligned c m) (a : Rule54.Row) :
       (congrArg (· + (c.px:Int)) (bx ax)) (congrArg (· + ((c.H-1:Nat):Int)) (by' ay))
     rcases (v.layers a t j).sample q with ⟨b,quiet⟩|read
     · exact False.elim (diff (congrArg (c.v ^^ ·)
-        (((e 3).trans (quiet _)).trans ((e 5).trans (quiet _)).symm)))
+        (((e 0).trans (quiet _)).trans ((e 12).trans (quiet _)).symm)))
     · let k := (-j).toNat
       have eq (δ : Int) : (c.v ^^ u (X+c.px-c.W*δ) (Y+↑(c.H-1))) =
           Rule54.steps k a (c.s*k-i+δ) := by
@@ -202,7 +188,8 @@ theorem halting (v : Model c m r E) (ok : Aligned c m) (z : Instance) :
     z.halts ↔ c.hit r (E (queueWords
       (Detector.input z.machine (z.state,z.tape))).read) := by
   rw [← transfer v ok,queue_read,Detector.compiled,Detector.same_cycle]
-  exact sparse z.machine (z.state,z.tape)
+  simp only [Short.hit_iff]
+  exact Short.eight z.machine (z.state,z.tape)
 
 /-! ## From finite pictures to layer facts -/
 

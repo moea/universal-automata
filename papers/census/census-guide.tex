@@ -1,0 +1,84 @@
+\clearpage
+\subsection*{How the results fit together}
+\phantomsection\label{sec:guide}
+\noindent The arrows indicate which information passes from one proof to
+another. In particular the unrestricted test uses the geometry behind
+Theorem~\ref{thm:E}. The conclusion of that theorem alone would
+allow accidental matches off the grid.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=-1.17cm,>=stealth,font=\small,
+ box/.style={align=center,draw=black!55,rounded corners=2pt,
+ minimum height=1.47cm,text width=4.25cm,inner sep=3pt},
+ main/.style={box,fill=blue!5},path/.style={->,thick,draw=blue!50!black}]
+ \node[main] (geom) at (0,0) {\textbf{Original Rule~54 row}\\
+ Signal and all flights\\Section~\ref{sec:detector}};
+ \node[box] (planar) at (5,0) {\textbf{All-row simulations}\\
+ Direct codes \ref{thm:F} and circuits \ref{thm:tower54}\\
+ Sections~\ref{sec:54}--\ref{sec:tower54}};
+ \node[box] (intrinsic) at (10,0) {\textbf{Intrinsic simulations}\\
+ Thirteen hosts\\Paper~II~\cite{companionIntrinsic}};
+ \node[main] (grid) at (0,2) {\textbf{Grid test \ref{thm:E}}\\Three bits on a grid\\Section~\ref{sec:detector}};
+ \node[main] (count) at (5,2) {\textbf{Grid count}\\
+ $296+26+13=335$\\Section~\ref{sec:3.3}};
+ \node[box] (repeat) at (10,2) {\textbf{Independent rows}\\
+ Repeat the Rule~54 input\\in every row};
+ \node[main] (word) at (0,4.35) {\textbf{Unrestricted test \ref{thm:word}}\\
+ Eight bits or a filled word\\Section~\ref{sec:word}};
+ \node[main] (shift) at (5,4.35) {\textbf{Exclude false matches}\\
+ Check every position and\\clock phase in 322 classes};
+ \node[box] (alarm) at (10,4.35) {\textbf{Separate alarm}\\
+ Four cells in a line\\in thirteen classes};
+ \node[main] (any) at (5,6.45) {\textbf{Unrestricted count \ref{thm:anywhere}}\\
+ At most twelve sites\\Section~\ref{sec:anywhere}};
+ \node[box] (finite) at (10,6.45) {\textbf{Finite changes}\\
+ 82 of the 335 classes\\Section~\ref{sec:finite}};
+ \draw[path] (geom) -- (grid);
+ \draw[path] (geom.west) -- ++(-.25,0) |- (word.west);
+ \draw[path] (grid) -- (count);
+ \draw[path] (planar) -- (count);
+ \draw[path] (planar.east) -- ++(.24,0) |- (shift.east);
+ \draw[path] (intrinsic) -- (repeat);
+ \draw[path,preaction={draw=white,line width=3pt,-}] (repeat) -- (count);
+ \draw[path] (intrinsic.east) -- ++(.24,0) |- (alarm.east);
+ \draw[path] (word) -- (shift);
+ \draw[path] (shift) -- (any);
+ \draw[path] (alarm.south) -- ++(0,.38) -| ([xshift=1.5cm]any.north);
+ \draw[path] (any) -- (finite);
+\end{tikzpicture}
+\end{center}
+
+\medskip\noindent The table counts specified sites regardless of separation.
+On the original row the eight probes and the separate nineteen-site
+test of Appendix~\ref{app:clock} each span an interval of
+$7{,}114{,}177{,}158{,}185$ cells, including both endpoints.
+
+\begin{center}\small
+\begin{tabular}{@{}lrrl@{}}
+\toprule
+Construction & Classes & Rules & Unrestricted pattern\\\midrule
+Column encodings &296&572& 8 to 12 cells\\
+Single-use circuits &26&52& 10 or 12 cells\\
+\emph{Subtotal} &322&624&\\\midrule
+Intrinsic simulations &13&26& 4 collinear cells\\
+\textbf{Unconditional bound}&\textbf{335}&\textbf{650}&\\\midrule
+Rule~110 in 1121 and 1949 &1&2& A $28\times9$ rectangle\\
+With Cook's compiler &336&652&\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\runin{Which program?}The 335 classes require only the original
+Rule~54 program. The other programs answer two separate questions.
+How short can we make the word? Changing the production that signals
+a halt shortens the part of the program visible in the target
+(Section~\ref{sec:word}). How succinctly can we describe the start?
+The loader builds a counter, preserving the original, longer word
+(Theorem~\ref{thm:loader}).
+
+\runin{Where does Rule~110 enter?}The last two lines of the table
+assume Cook's compiler~\cite{cook09}. Appendix~\ref{app:circuits}
+gives a second simulation on the 26 circuit hosts
+(Theorem~\ref{thm:D}) and a bounded-time prediction result. Neither
+the compiler nor these simulations enter the bound of 335.
+\clearpage

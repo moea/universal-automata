@@ -75,13 +75,12 @@ class SerialCircuit(Circuit):
         N(skip, begin)
         sample = V(skip, mux(short, p3, p5))
 
-        # Wait for the first valid triple. Shift out the previous triple
+        # Wait for the first valid triple. Emit the preceding triple
         # while collecting validity, left, right. No row counter or end bit.
         seek, run, tail, pad = map(R, ("seek", "run", "tail", "pad"))
         left, right, valid, payload = map(R, ("left", "right", "valid", "payload"))
-        emit, out_l, out_r = map(R, ("emit", "outL", "outR"))
         flag = V(right, V(left, "1"))
-        capture = both(sample, flag, either(V(reply, seek), run, emit))
+        capture = both(sample, flag, either(V(reply, seek), run, tail, pad))
         N(left, either(capture, V(sample, left)))
         latch(right, sample, left)
         latch(valid, capture, inv(reply))
@@ -97,20 +96,15 @@ class SerialCircuit(Circuit):
         carry, saved = map(R, ("carry", "saved"))
         latch(saved, end, far)
         latch(carry, either(begin, both(end, run)), mux(begin, decode(lambda w, d, q: w), saved))
-        latch(emit, end, either(run, tail, pad))
+        # Field j is available on the corresponding sample of the next triple.
         put = both(carry, either(run, tail))
-        take = both(near, run, valid)
-        latch(out_l, end, mux(move, put, take))
-        latch(out_r, end, mux(move, take, put))
-        sent = either(both(emit, flag), both(left, out_l), both(right, out_r))
-
-        # Five data bits suffice for 54 slots. Form the write pin a slot
-        # early at phase 8 or 10. The pipe is empty between instructions.
-        for i in range(5):
-            reg = R(f"pipe{i}")
-            latch(reg, sample, sent)
-            sent = reg
-        write = either(load, both(sent, mux(short, p8, p10)))
+        take = both(inv(reply), run, valid)
+        sent = either(both(either(run, tail, pad), flag),
+                      both(left, mux(move, put, take)),
+                      both(right, mux(move, take, put)))
+        hold = R("hold")
+        latch(hold, sample, sent)
+        write = either(load, both(hold, mux(short, p8, p10)))
         self.outputs.update(halt=halt, write=write, probe=probe)
         assert all(src is not None for src in self.ff.values())
         return self

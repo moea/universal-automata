@@ -60,6 +60,20 @@ def anyTickDifference := probeDifference (fun b => AnyTick.cell search (initial 
 -- Lengths of the intermediate compiler outputs in §7.
 open U15BiTag U15Layout U15Print Clockwise
 
+/-- The four rotations and the six rows of pair operations in §7.2. -/
+theorem operation_lengths :
+    (alphabet.map (fun a => (rotOp alphabet (controls 1) a).length)) = [4,14,24,34] ∧
+    (controls 1).map (fun e => (alphabet.map (fun a =>
+      (pairOp alphabet (controls 1) (program search) e a).length)).sum) =
+      [326,601,496,781,686,756] := by
+  decide +kernel
+
+theorem queue_lengths :
+    [true,false].map (fun b =>
+      (nwEncoding (initial b).1 (initial b).2).map (fun s =>
+        (frame alphabet (controls 1) s).length)) = [[80,5,35],[40,5,35]] := by
+  decide +kernel
+
 def detail (b : Bool) :=
   let ops := entries alphabet (controls 1) (program search)
   let p := U15Layout.code ops

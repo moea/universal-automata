@@ -1,4 +1,4 @@
-"""Check the request and reply in section 6.2 of the finite-start paper."""
+"""Check the worked routes in sections 6.2 and 8.2 of the finite-start paper."""
 
 import argparse
 from collections import Counter
@@ -71,15 +71,55 @@ def check(host, build):
     print(f"  Reply instructions {dict(counts)}")
 
 
+def check_serial(host, build):
+    """Recover both crossing times and two decisions in the rectangle index."""
+    from Serial import logic
+    import zones
+
+    plan = road.Roads(host, logic.net)
+    pitch = Q // 65536
+    assert pitch == zones.pitch
+    assert plan.g.when["detector"] == 31916 * pitch
+    assert (len(plan.g.links), len(plan.spans)) == (974, 976)
+    leads = {i: end.role for i, pair in enumerate(plan.g.links)
+             for end in pair if end.owner == "line"}
+    assert leads == {190: "reply", 396: "probe", 972: "top", 973: "bottom"}
+    first = 20528 * pitch + 35 * S - 9992
+    second = 45552 * pitch + 50475 * S + (-7 if host == 453 else 7)
+    assert plan.through == [(0, first, 27 * S, "cw", 190),
+                            (0, second, -27 * S, "ccw", 973)]
+    assert 32 * 27 * S < Q
+    assert 5 * Q // 16 + 128 < first < 7 * Q // 16 - 128
+    assert 11 * Q // 16 + 128 < second < 13 * Q // 16 - 128
+
+    boxes = list(zones.boxes(plan))
+    tree = zones.bvh([b for b in boxes if b[-1]])
+    assert boxes[0][4] == 0 and boxes[0][2] < -100 * S
+    assert tree[2][0][0] > 36000 * S
+    assert zones.query(tree[2], boxes[0]) == 1
+
+    def shared(link):
+        return [b for b in boxes if b[4] == link and not b[-1]]
+
+    assert any(max(a[0], b[0]) <= min(a[2], b[2]) and max(a[1], b[1]) <= min(a[3], b[3])
+               for a in shared(0) for b in shared(1))
+    assert [plan.g.trunk[i] // pitch for i in (0, 1)] == [45072, 30721]
+    if build:
+        table = (build / f"Rule{host}/HTable.lean").read_text()
+        assert all(road.record(s) in table for s in plan.spans if s[0] in {0, 1, *leads})
+    print(f"Rule {host} verified serial crossings 190 and 973, pruning and phases 45072, 30721")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("build", nargs="?", type=Path,
                         help="also compare both HTable files in this retained build")
+    parser.add_argument("--serial", action="store_true", help="check the one-line drawing")
     args = parser.parse_args()
     if not __debug__:
         parser.error("Run without -O")
     for host in (453, 461):
-        check(host, args.build)
+        (check_serial if args.serial else check)(host, args.build)
 
 
 if __name__ == "__main__":

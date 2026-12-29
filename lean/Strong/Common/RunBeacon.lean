@@ -79,24 +79,24 @@ theorem dark_until (steps : follows a d w) (t : Nat) (pre : before (station a) (
   simp only [Close,aim,window] at here ⊢
   split at here <;> split <;> omega
 
-/-- The first hit is exactly nine ticks after the first nominal entry. -/
+/-- The first hit is exactly ten ticks after the first nominal entry. -/
 theorem first_hit (steps : follows a d w) (q : Nat) (yes : (station a).a q = true)
     (first : before (station a) (atSlot (station a) q)) :
-    let t := 2*atSlot (station a) q+9
+    let t := 2*atSlot (station a) q+10
     run hostRule t (start a d w) aim.1 aim.2 = true ∧
     ∀ k, k < t → run hostRule k (start a d w) aim.1 aim.2 = false := by
   let u := atSlot (station a) q
-  have after (j : Nat) (le : j ≤ 9) :
-      run hostRule (2*u+j) (start a d w) aim.1 aim.2 = decide (j=9) := by
+  have after (j : Nat) (le : j ≤ 10) :
+      run hostRule (2*u+j) (start a d w) aim.1 aim.2 = decide (j=10) := by
     rw [show run hostRule (2*u+j) (start a d w) =
         run hostRule j (run hostRule (2*u) (start a d w)) from iter_add _ _ _ _,
         through a d w steps u first,←impact_trace j le]
     apply cone
     intro x y close
     exact patch_at a d w q yes x y (by simp only [Close,aim] at close ⊢; split at close <;> omega)
-  refine ⟨after 9 (by decide), ?_⟩
+  refine ⟨after 10 (by decide), ?_⟩
   intro k lt
-  change k < 2*u+9 at lt
+  change k < 2*u+10 at lt
   by_cases early : k < 2*u
   · exact dark_until a d w steps k (fun i on => Nat.le_trans (show k/2 ≤ u by omega) (first i on))
   · have h := after (k-2*u) (by omega)

@@ -8,41 +8,7 @@ open Assembly
 set_option maxHeartbeats 1800000
 set_option maxRecDepth 24000
 
-private theorem retain {α : Type} {l : List α} (h : l.Nodup) (p : α → Bool) :
-    (l.filter p).Nodup :=
-  List.pairwise_filter.mpr (h.imp fun ne _ _ => ne)
-
-private theorem placed {s : Sites} (h : s.Nodup) (o : Point) (m : Frame) :
-    (pose o m s).Nodup := by
-  apply List.pairwise_map.mpr
-  apply h.imp
-  intro a b ne eq
-  apply ne
-  cases m <;> simp only [Frame.act,Prod.mk.injEq] at eq <;> exact Prod.ext (by omega) (by omega)
-
-private theorem fixed_nodup : fixedSites.Nodup := by
-  have line : (Pattern.axis (2^160)).Nodup := by
-    apply List.pairwise_map.mpr
-    apply List.nodup_range.imp
-    intro i j ne eq
-    omega
-  apply retain
-  apply List.pairwise_flatMap.mpr
-  constructor
-  · intro x _
-    exact List.pairwise_map.mpr (line.imp fun h eq => h (congrArg Prod.snd eq))
-  · apply line.imp
-    intro x y ne a ha b hb
-    obtain ⟨u,_,rfl⟩ := List.mem_map.mp ha
-    obtain ⟨v,_,rfl⟩ := List.mem_map.mp hb
-    exact fun eq => ne (congrArg Prod.fst eq)
-
-private theorem fixed_x {p : Point} (h : p ∈ fixedSites) : -(2^160) ≤ p.1 := by
-  obtain ⟨x,hx,h⟩ := List.mem_flatMap.mp (List.mem_filter.mp h).1
-  obtain ⟨_,_,rfl⟩ := List.mem_map.mp h
-  obtain ⟨i,_,rfl⟩ := List.mem_map.mp hx
-  simp only
-  omega
+open AnyTick (placed retain collect_nodup collect_x)
 
 variable (w : Loader.Word)
 
@@ -91,16 +57,9 @@ theorem packets_outside (pos : 0 < w.T) (p : Point) (h : p ∈ packets w) :
 
 theorem sparse_nodup (pos : 0 < w.T) : (sparseSites w).Nodup := by
   apply List.pairwise_append.mpr
-  refine ⟨fixed_nodup, packets_nodup w, ?_⟩
+  refine ⟨collect_nodup _ _, packets_nodup w, ?_⟩
   rintro p hp _ hq rfl
-  exact Int.not_lt.mpr (fixed_x hp) (packets_outside w pos p hq)
-
-theorem changed_nodup (s : Sites) (h : s.Nodup) : (AnyTick.changed s).Nodup := by
-  apply List.pairwise_append.mpr
-  refine ⟨?_, retain (placed h _ _) _, ?_⟩
-  · decide +kernel
-  · rintro p hp _ hq rfl
-    exact (of_decide_eq_true (List.mem_filter.mp hq).2) ((AnyTick.tiny 0).1 _ hp)
+  exact Int.not_lt.mpr (collect_x hp) (packets_outside w pos p hq)
 
 theorem changed_length (pos : 0 < w.T) :
     (AnyTick.changed (sparseSites w)).length =
@@ -125,12 +84,13 @@ end CA.Gate.Node.System
 namespace CA.Strong
 open Rule54Lean Tag SourceMachine Gate Gate.Node Gate.Node.System
 open Loader.Smaller (ones)
+open AnyTick (placed changed_nodup)
 
 variable {N : Nat} (M : Machine (Fin N)) (z : Fin N × Tape)
 
 /-- In each encoder, every list entry contributes a distinct live site.
 The two fixed prefixes have their own lengths. The variable contribution
-is the same for both observers. -/
+is the same in the reference and final lists. -/
 theorem live_count :
     let w := word M z
     let count := 7 * (w.width + 2 + ones w.width w.left + ones w.width w.right)
@@ -155,20 +115,6 @@ set_option maxRecDepth 30000
 variable {N : Nat} (M : Machine (Fin N)) (z : Fin N × Tape)
 
 private def original := pose (-observeOrigin.1,-observeOrigin.2) .eye (Strong.sites M z)
-private def removed (p : Point) := decide (window 0 p.1 p.2)
-
-private theorem restrict {xs ys : Sites} (left : xs.Nodup) (right : ys.Nodup)
-    (same : ∀ u : Point, window 0 u.1 u.2 → draw xs u.1 u.2 = draw ys u.1 u.2)
-    (small : ∀ u ∈ ys, window 0 u.1 u.2) :
-    (xs.filter removed).Perm ys := by
-  apply List.perm_iff_count.mpr
-  intro u
-  rw [(retain left removed).count,right.count]
-  by_cases inside : window 0 u.1 u.2
-  · have eq : u ∈ xs ↔ u ∈ ys := decide_eq_decide.mp (same u inside)
-    simp [removed,inside,eq]
-  · have absent : u ∉ ys := fun h => inside (small _ h)
-    simp [removed,inside,absent]
 
 /-- The filter removes exactly the old veto, including all its sites. -/
 private theorem replaces :
@@ -189,23 +135,10 @@ private theorem replaces :
   rw [local_eq,local_at _ _ _ _ _ _ close,station_eq,draw_pose]
   simp only [shift,orient,Frame.inv,Frame.act,Int.add_sub_cancel]
 
-/-- The 96-site idle pattern replaces 21 sites in 453 and seven in 461. -/
+/-- The 13-site idle pattern replaces 21 sites in 453 and seven in 461. -/
 theorem extra_sites : (sites M z).length =
-    (Strong.sites M z).length + (if hostRule = 453 then 75 else 89) := by
-  have cut := (replaces M z).length_eq
-  have old_size : (gate .veto).rest.length = (if hostRule = 453 then 21 else 7) := by decide
-  have new_size : (rest 0).length = 96 := by decide
-  have count := List.length_eq_countP_add_countP (l:=original M z) removed
-  rw [List.countP_eq_length_filter,List.countP_eq_length_filter,cut,old_size] at count
-  have length : (original M z).length = (Strong.sites M z).length := by rw [original,pose,List.length_map]
-  have keep : (fun p => decide (¬ removed p = true)) =
-      (fun p => decide (¬window 0 p.1 p.2)) := by
-    funext p
-    simp [removed]
-  rw [length,keep] at count
-  rw [sites,pose,List.length_map,changed,List.length_append,new_size]
-  unfold original at count
-  split at count <;> split <;> omega
+    (Strong.sites M z).length - (if hostRule = 453 then 21 else 7) + 13 := by
+  exact replacement_size _ (replaces M z)
 
 #print axioms extra_sites
 end CA.AnyTick

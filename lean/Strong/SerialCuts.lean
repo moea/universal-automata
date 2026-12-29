@@ -21,10 +21,10 @@ def place (p : Point) (m : Frame) (t : Nat) : Anchor :=
   ⟨(p.1-20-920*s+d.1-1, p.2-20-1200*s+d.2), m, 16+t⟩
 
 def reply : Cross.Wire :=
-  ⟨1283*(Q/4096)+35*unitSize-9992, 27*(unitSize:Int), .cw, 226⟩
+  ⟨1283*(Q/4096)+35*unitSize-9992, 27*(unitSize:Int), .cw, 190⟩
 def write : Cross.Wire :=
-  let t := 2854*(Q/4096)+56665*unitSize
-  ⟨if hostRule = 453 then t-7 else t+7, -27*(unitSize:Int), .ccw, 1094⟩
+  let t := 2847*(Q/4096)+50475*unitSize
+  ⟨if hostRule = 453 then t-7 else t+7, -27*(unitSize:Int), .ccw, 973⟩
 
 theorem safe : Cross.check Q [reply,write] = true := by decide +kernel
 
@@ -42,15 +42,15 @@ def crosses (i j : Nat) (w : Cross.Wire) :=
   atCut i w.bus j Span.stop (contact w (w.t-128)) ∧
   atCut (i+1) w.bus j Span.start (contact w (w.t+128))
 
-theorem crossings : crosses 226 38 reply ∧ crosses 1095 390 write := by
+theorem crossings : crosses 190 31 reply ∧ crosses 974 345 write := by
   unfold crosses
   decide +kernel
 
 theorem leads :
-    atCut 226 226 38 Span.start (place (18+10000+128,25+10000-128) .Y 128) ∧
-    atCut 452 451 49 Span.stop (place (18+10000-128,25+10000+128) .Y (Q-128)) ∧
-    atCut 1094 1093 390 Span.stop (place (20-128,21+128) .Y (Q-128)) ∧
-    atCut 1096 1094 390 Span.stop (place (21+128,20-128) .X (Q-128)) := by
+    atCut 190 190 31 Span.start (place (18+10000+128,25+10000-128) .Y 128) ∧
+    atCut 397 396 42 Span.stop (place (18+10000-128,25+10000+128) .Y (Q-128)) ∧
+    atCut 973 972 345 Span.stop (place (20-128,21+128) .Y (Q-128)) ∧
+    atCut 975 973 345 Span.stop (place (21+128,20-128) .X (Q-128)) := by
   decide +kernel
 
 #print axioms safe

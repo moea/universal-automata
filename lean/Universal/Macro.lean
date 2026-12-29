@@ -153,8 +153,13 @@ def StRow.At : StRow → Int → Prop
   | .endA, y => y = g.yEndA
   | .we z, y => y = g.yWest z ∧ 0 ≤ z ∧ z < g.n
   | .so z, y => y = g.ySouth z ∧ 0 ≤ z ∧ z < g.n
-  | .other, y => ¬ (2 ≤ y ∧ y ≤ 2 * g.n ∧ y % 2 = 0) ∧ ¬ (g.h + 2 ≤ y ∧ y ≤ g.h + 2 * g.n + 2 ∧ y % 2 = 0) ∧ ¬ (g.h + 2 * g.n + 3 ≤ y ∧ y ≤ g.h + 2 * g.n + 1 + 2 * g.N ∧ y % 2 = 1) ∧
-      ¬ (g.h + 2 * g.n + 2 * g.N + 2 ≤ y ∧ y ≤ g.B - 6 * g.n ∧ y % 2 = 0) ∧ ¬ (g.B - 4 * g.n + 1 ≤ y ∧ y ≤ g.B - 2 * g.n - 1 ∧ y % 2 = 1) ∧ ¬ (g.B - 2 * g.n ≤ y ∧ y ≤ g.B - 2 ∧ y % 2 = 0)
+  | .other, y =>
+      ¬ (2 ≤ y ∧ y ≤ 2 * g.n ∧ y % 2 = 0) ∧  -- Own
+      ¬ (g.h + 2 ≤ y ∧ y ≤ g.h + 2 * g.n + 2 ∧ y % 2 = 0) ∧  -- Store and Clear B
+      ¬ (g.h + 2 * g.n + 3 ≤ y ∧ y ≤ g.h + 2 * g.n + 1 + 2 * g.N ∧ y % 2 = 1) ∧  -- B
+      ¬ (g.h + 2 * g.n + 2 * g.N + 2 ≤ y ∧ y ≤ g.B - 6 * g.n ∧ y % 2 = 0) ∧  -- A and Clear A
+      ¬ (g.B - 4 * g.n + 1 ≤ y ∧ y ≤ g.B - 2 * g.n - 1 ∧ y % 2 = 1) ∧  -- West
+      ¬ (g.B - 2 * g.n ≤ y ∧ y ≤ g.B - 2 ∧ y % 2 = 0)  -- South
 
 def StCol.At : StCol → Int → Prop
   | .cW w, x => x = xW w ∧ 0 ≤ w ∧ w < g.n
@@ -165,8 +170,13 @@ def StCol.At : StCol → Int → Prop
   | .cT r, x => x = g.xT r ∧ 0 ≤ r ∧ r < g.A
   | .cE w, x => x = g.xE w ∧ 0 ≤ w ∧ w < g.n
   | .cS d, x => x = g.xS d ∧ 0 ≤ d ∧ d < g.n
-  | .other, x => ¬ (2 ≤ x ∧ x ≤ 2 * g.n ∧ x % 2 = 0) ∧ ¬ (2 * g.n + 1 ≤ x ∧ x ≤ 4 * g.n - 1 ∧ x % 2 = 1) ∧ ¬ (4 * g.n ≤ x ∧ x ≤ 6 * g.n - 2 ∧ x % 2 = 0) ∧
-      ¬ (6 * g.n + 2 ≤ x ∧ x ≤ 10 * g.n ∧ x % 2 = 0) ∧ ¬ (10 * g.n + 3 ≤ x ∧ x ≤ 10 * g.n + 2 * g.A + 1 ∧ x % 2 = 1) ∧ ¬ (g.h + 1 ≤ x ∧ x ≤ g.h + 4 * g.n - 1 ∧ x % 2 = 1)
+  | .other, x =>
+      ¬ (2 ≤ x ∧ x ≤ 2 * g.n ∧ x % 2 = 0) ∧  -- W
+      ¬ (2 * g.n + 1 ≤ x ∧ x ≤ 4 * g.n - 1 ∧ x % 2 = 1) ∧  -- Z
+      ¬ (4 * g.n ≤ x ∧ x ≤ 6 * g.n - 2 ∧ x % 2 = 0) ∧  -- O
+      ¬ (6 * g.n + 2 ≤ x ∧ x ≤ 10 * g.n ∧ x % 2 = 0) ∧  -- D and N
+      ¬ (10 * g.n + 3 ≤ x ∧ x ≤ 10 * g.n + 2 * g.A + 1 ∧ x % 2 = 1) ∧  -- T
+      ¬ (g.h + 1 ≤ x ∧ x ≤ g.h + 4 * g.n - 1 ∧ x % 2 = 1)  -- E and S
 
 /-- The operation at a row and column, with the horizontal input on port A.
 Only the fixed program is available here. -/
@@ -345,9 +355,23 @@ theorem hb_shift (r : StRow) (x y t : Int) (hr : r.At e.toWaveGeometry y) (h : �
 theorem vb_shift (c : StCol) (x y t : Int) (hc : c.At e.toWaveGeometry x) (t0 : 0 ≤ t) (h : ¬ colSpecial e c y) : vb e c y (t + 1) ↔ vb e c (before x y) t := by
   cases c <;> tiles
 
-/-- one tile: if its row runs straight on, hb_shift does it; otherwise omega looks at the tile -/
-macro "htile" : tactic => `(tactic| first | (simp only [outH]; refine hb_shift _ _ _ _ _ ?a ?b; (case a => assumption); (case b => tiles)) | tiles)
-macro "vtile" : tactic => `(tactic| first | (simp only [outV]; refine vb_shift _ _ _ _ _ ?a ?b ?c; (case a => assumption); (case b => assumption); (case c => tiles)) | tiles)
+/-- Away from the endpoints of a leg or a test column, reuse the shift
+lemma. At the remaining intersections check the two outputs locally. -/
+macro "htile" : tactic => `(tactic|
+  first
+  | simp only [outH]
+    refine hb_shift _ _ _ _ _ ?row ?other
+    case row => assumption
+    case other => tiles
+  | tiles)
+macro "vtile" : tactic => `(tactic|
+  first
+  | simp only [outV]
+    refine vb_shift _ _ _ _ _ ?col ?time ?other
+    case col => assumption
+    case time => assumption
+    case other => tiles
+  | tiles)
 
 set_option maxHeartbeats 4000000 in
 /-- **The pulses along the rows obey the tiles.** -/

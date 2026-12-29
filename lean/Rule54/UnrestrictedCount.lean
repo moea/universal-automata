@@ -1,6 +1,7 @@
 import UnrestrictedCensus
 import UnrestrictedIntrinsic
 import Unrestricted110
+import WindowStamp
 
 /-! A common effective input interface and one notion of unrestricted
 pattern occurrence for the entire lower bound. Only the last pair of
@@ -8,15 +9,17 @@ rules depends on Cook's compiler. -/
 namespace CA.Weak
 open Detector
 
-/-- Both constructors contain only finite data. The first uses a
-three-word encoder and a strip or tower table. The second uses the
-fixed interpreter tape and a square table on its 32 ordinary symbols. -/
+/-- All constructors contain only finite data. In addition to a
+three-word encoder or a table on the interpreter's 32 tape symbols,
+a queue stamp can restrict the variable source to one fixed band. -/
 inductive Plan where
   | stamp (e : Encoder) (s : Stamp)
+  | window (w : WindowStamp)
   | blocks (w : Int) (hw : 0 < w) (tile : AlarmMachine.Cell → Index w → Index w → Bool)
 
 def Plan.output : Plan → Instance → Nat → Option (Config Bool)
   | .stamp e s, z, t => (e.output z t).map fun w => s.paint w.read
+  | .window w, z, _ => some (w.start z)
   | .blocks w hw tile, z, _ =>
     let a := Alarm.seed AlarmMachine.blank (AlarmMachine.start z)
     some fun x y => tile (a (x/w) (y/w)) (residue x w hw) (residue y w hw)
@@ -52,13 +55,16 @@ private theorem diverges : ∃ z : Instance, ¬z.halts := by
 
 variable {r : Rule}
 
-theorem of_detects {e : Plan} {l : List (Int × Int × Bool)}
-    (h : Detects r e l) : PatternReduction r := by
-  refine ⟨e,l,?_,h⟩
+theorem nonempty {e : Plan} {l : List (Int × Int × Bool)}
+    (h : Detects r e l) : l ≠ [] := by
   rintro rfl
   obtain ⟨z,nh⟩ := diverges
   obtain ⟨t,a,ha⟩ := (h z).1
   exact nh (((h z).2 t a ha).mpr ⟨0,0,0,by simp⟩)
+
+theorem of_detects {e : Plan} {l : List (Int × Int × Bool)}
+    (h : Detects r e l) : PatternReduction r :=
+  ⟨e,l,nonempty h,h⟩
 
 theorem queue {n : Nat} (h : Observes r n) : PatternReduction r := by
   obtain ⟨s,l,_,f⟩ := h

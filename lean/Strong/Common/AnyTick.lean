@@ -1,4 +1,4 @@
-import RunBeacon
+import TerminalFacts
 import GateStrong
 import SeedList
 
@@ -11,24 +11,6 @@ open Rule54Lean Tag SourceMachine
 open Echo.Port.Cross.Layout (setup)
 set_option maxHeartbeats 5000000
 set_option maxRecDepth 30000
-
-def changed (s : Sites) : Sites :=
-  let localSites := pose (-observeOrigin.1,-observeOrigin.2) .eye s
-  rest 0 ++ localSites.filter fun p => decide (¬ window 0 p.1 p.2)
-
-theorem changed_eq (s : Sites) :
-    draw (changed s) = patch 0 (localView (draw s)) := by
-  let selected := pose (-observeOrigin.1,-observeOrigin.2) .eye s
-  have e : localView (draw s) = draw selected := by rw [draw_pose]; rfl
-  funext x y
-  rw [e,patch]
-  change draw (rest 0 ++ selected.filter (fun p => decide (¬window 0 p.1 p.2))) x y = _
-  split
-  · rename_i inside
-    simp [draw,idle,inside]
-  · rename_i outside
-    have none : (x,y) ∉ rest 0 := fun h => outside ((tiny 0).1 _ h)
-    simp [draw,none,outside]
 
 variable {N : Nat} (M : Machine (Fin N)) (z : Fin N × Tape)
 def sites : Sites := pose (-aim.1,-aim.2) .eye (changed (Strong.sites M z))

@@ -1,6 +1,7 @@
 """Kernel-check the finite-start simulations and their two state exchanges."""
 
 import argparse
+import hashlib
 import json
 import os
 import subprocess
@@ -25,21 +26,23 @@ SERIAL_RESULTS = [f"CA.SerialLine.Planar.{name}"
                   for name in ("even", "even_dual", "any_tick", "any_tick_dual")]
 
 
-def declarations(rule):
-    return [f"CA.Strong.{test}{host}" for test in ("rule", "anyTick")
+def declarations(rule, serial=False):
+    namespace = "SerialLine" if serial else "Strong"
+    return [f"CA.{namespace}.{test}{host}" for test in ("rule", "anyTick")
             for host in (rule, EXCHANGE[rule])]
 
 
 def check_manifest():
     """A missing entry in the published index must never skip a proof."""
-    hosts = [
-        {"rule": rule, "exchange": exchange,
-         "declarations": declarations(rule)}
-        for rule, exchange in EXCHANGE.items()
-    ]
-    if (MANIFEST["hosts"] != hosts or MANIFEST["public_import"] != "StrongPair"
+    def hosts(serial):
+        return [{"rule": rule, "exchange": exchange,
+                 "declarations": declarations(rule, serial)}
+                for rule, exchange in EXCHANGE.items()]
+
+    if (MANIFEST["hosts"] != hosts(False) or MANIFEST["public_import"] != "StrongPair"
             or MANIFEST["roots"] != list(ROOTS)
-            or MANIFEST["serial"]["public_import"] != "SerialFinal"
+            or MANIFEST["serial"]["hosts"] != hosts(True)
+            or MANIFEST["serial"]["public_import"] != "SerialPair"
             or MANIFEST["serial"]["roots"] != list(SERIAL_ROOTS)
             or MANIFEST["serial"]["declarations"] != SERIAL_RESULTS):
         raise SystemExit("manifest.json and the finite-start build targets disagree")
@@ -87,6 +90,28 @@ def generate(rule, out):
     return files
 
 
+def source_manifest(rule, serial, graph, out, upstream):
+    """Record the selected local sources, including generated specializations."""
+    sources = {}
+    for module in graph:
+        if module.output != out:
+            continue
+        src = module.source
+        path = f"generated/{src.name}" if src.parent == out else str(src.relative_to(HERE))
+        sources[module.name] = dict(path=path, imports=list(module.imports()),
+                                    sha256=hashlib.sha256(src.read_bytes()).hexdigest())
+    layout = "serial" if serial else "nine"
+    program = f"Strong/{layout}/Rule{rule}"
+    info = dict(program=program, rule=rule, exchange=EXCHANGE[rule], layout=layout,
+                toolchain=(upstream / "lean-toolchain").read_text().strip(),
+                upstream=pinned.REV, upstream_sha256=pinned.DIGEST,
+                roots=SERIAL_ROOTS if serial else ROOTS, declarations=declarations(rule, serial),
+                sources=sources)
+    payload = (json.dumps(info, indent=2, sort_keys=True) + "\n").encode()
+    (out / "sources.json").write_bytes(payload)
+    print(f"{program} sources.json SHA-256 {hashlib.sha256(payload).hexdigest()}", flush=True)
+
+
 def plan(rules, work, base, reuse, serial=False):
     """Follow both roots per rule. Share only the imported prerequisite libraries."""
     upstream = base / "upstream"
@@ -129,6 +154,7 @@ def plan(rules, work, base, reuse, serial=False):
             roots = ROOTS
         for root in roots:
             visit(root, files, out)
+        source_manifest(rule, serial, graph, out, upstream)
     return graph, (main, machine)
 
 
@@ -140,10 +166,10 @@ def check_serial_examples(rule, report):
     samples = [(width, period, count) for count in expected["variable_entries"]]
     # Right bit of pair 86 on lane 1, one slot before the first word is written.
     field = 3*86 + 2
-    slot = 2*period + 132 + 12*field
+    slot = 2*period + 48 + 12*field
     d = 16 + slot*2**176
-    x = (6 - 6285)*2**132 - d
-    y = (6 + 5165)*2**132 + d - 1
+    x = (6 - 5680)*2**132 - d
+    y = (6 + 4560)*2**132 + d - 1
     origin, aim = {453: ((106, -101), (-2, 1)), 461: ((108, 111), (-8, -7))}[rule]
     p = (x + origin[0], y + origin[1])
     t = (x - aim[0], y - aim[1])
@@ -166,10 +192,10 @@ def check_examples(rule, report):
     x = (6*j - 10490)*s - d
     y = (6*j + 9370)*s + d - 1
     origin, aim = {453: ((106, -101), (-2, 1)), 461: ((108, 111), (-8, -7))}[rule]
-    even_site = (x + origin[0], y + origin[1])
-    any_site = (x - aim[0], y - aim[1])
-    values = (samples, f"some {(i, j, even_site, False, True)}",
-              f"some {(i, j, any_site, False, True)}", expected["variable_entries"], details)
+    reference_site = (x + origin[0], y + origin[1])
+    final_site = (x - aim[0], y - aim[1])
+    values = (samples, f"some {(i, j, reference_site, False, True)}",
+              f"some {(i, j, final_site, False, True)}", expected["variable_entries"], details)
     want = "\n".join(map(str, values)).lower()
     if "".join(want.split()) != "".join(report.split()):
         raise SystemExit(f"Unexpected evaluation for rule {rule}\nExpected:\n{want}\nGot:\n{report}")
@@ -204,7 +230,9 @@ def check(module, libraries, env):
         if not all(marker in report for marker in required):
             raise SystemExit(f"Incomplete axiom audit for {label}\n{report}")
     if module.name == "SerialAudit":
+        rule = int(dest.name.removeprefix("Rule"))
         required = ["Encoder axioms #[", "Combined axioms #[", "Serial audit passed"]
+        required.extend(f"Auditing {name}" for name in declarations(rule, True))
         required.extend(f"{name} " for name in SERIAL_RESULTS)
         if not all(marker in report for marker in required):
             raise SystemExit(f"Incomplete serial audit for {label}\n{report}")

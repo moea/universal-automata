@@ -7,6 +7,17 @@ Repeat the outer two indefinitely. The fixed word must occur somewhere in
 this row's orbit, at any position and any nonnegative time, exactly on
 halting inputs.
 
+**Which binary inputs are distinct?** [`inputTape`](LogspaceCompile.lean)
+starts the head on the first bit and uses zero for all unspecified cells.
+The empty word and `0` give the same tape. Trailing zeros can change the
+length of the initial list without changing the symbols the machine can
+read. The Lean theorem uses this tape convention. For a machine over a
+finite input alphabet, the paper first assigns each letter a distinct
+nonzero block of a fixed length, reserving the all-zero block for blank.
+The simulated head starts at the left edge of a block. This preliminary
+encoding and the simulation by a fixed binary machine are written
+arguments. The tape printer is checked from the binary input onward.
+
 The specified compiler in Theorem E requires exponential output.
 A second program loads the right counter during the evolution. It uses
 **a different left periodic background** and a linear-length seed per
@@ -16,8 +27,13 @@ Lean checks the printer down to individual transitions on a single work
 tape. In [`Detector.Loader.tape_serialized`](variants/LoaderAudit.lean),
 each fixed binary machine and initial control have a deterministic
 logspace transducer whose binary output decodes to the required Rule 54
-row. The companion theorem `tape_words` also gives a transducer for each
+row. The theorem `tape_eight` verifies the same reduction for the
+[eight-site observer](Unrestricted.md#the-eight-elementary-bits) on that output.
+The companion theorem `tape_words` also gives a transducer for each
 word separately. The [lower bound](TuringLower.lean) uses the same model.
+The original and compact proofs both use [the same literal target](LiteralWord.lean).
+[The comparison](CommonWord.lean) covers the interior and both padding
+cells, independent of the length of either program period.
 
 ## Why changing the cuts cannot rescue the published compiler
 
@@ -296,29 +312,26 @@ encoding when trailing blanks carry information.
    splits the middle into a fixed prefix of $4P-4$ cells, one block of $4P$
    cells per bit of the reversed queue tail, and one final block for the
    original queue head. This last block includes the initial pulse. The
-   two outer words are fixed. [The serialization](LogspaceMachine.lean)
+   two outer words are fixed. [The serialization](LogspacePrinter.lean)
    writes each data bit $b$ as $0b$ and ends each word with a single one.
    The left period is printed in increasing spatial order. The proofs
    `unpack_packet` and [`Words.restore_spatial`](LogspacePrinter.lean)
    recover all three words, including the left period's internal reversal.
-3. [The step function](LogspaceExecution.lean) keeps one result register
-   and a stack of frames. Each frame has a label and at most three registers.
-   The stack depth is bounded by one plus the greater expression depth.
-   A loop reuses its frame. The output transcript appears only in the
-   execution proof. The machine can never consult earlier output.
-4. For constants $c,C$ depending on the fixed writer, let
-   $B=(c+1)(n+1)$. Registers range from zero through $B$.
-   [The control proof](LogspaceControl.lean) confines all labels to
-   subexpressions of the fixed program. [The state decoder](LogspaceBits.lean)
-   recovers every reachable configuration from at most
-   $C(1+\lfloor\log_2(n+1)\rfloor)$ bits. This includes loop indices,
-   saved arguments, return labels and the result register. The theorem
-   `Printable.logspace` supplies termination and the bound for every input.
-5. [The physical replay](variants/LoaderAudit.lean) uses the modified
-   program and proves the occurrence equivalence on the exact row decoded
-   from that transcript. The separate theorem `logspace` also gives a
-   writer for each individual word. Neither result imposes a running-time
-   bound on the simulated machine or the Rule 54 evolution.
+3. [`Loader.printable_compact`](LogspaceCompile.lean) gives a writer for
+   each word and a fourth writer for the whole packet. For each requested
+   output $f$ the proof supplies a fixed writer $p$ and coefficient $c$
+   such that $p$ prints $f(w)$ for every input $w$ and every positive
+   register limit $B\ge c(|w|+1)$.
+4. [`Loader.Printable.to_turing`](TuringLogspace.lean) uses this guarantee
+   at the limit $B=(c+1)(|w|+1)$ computed by the tape machine.
+   [`TM.writer_logspace`](TuringLogspace.lean) proves that this machine
+   halts and prints exactly the writer's output within the space bound.
+   Applying this step to all four writers gives `Loader.tape_compact`.
+5. [The physical replay](variants/LoaderAudit.lean) decodes that exact
+   packet and proves the halting equivalence on the resulting row, for
+   the contiguous word and for the eight probes. The space bound concerns
+   printing the row. Neither the source machine nor the Rule 54 evolution
+   has a time bound here.
 
 ### From writers to a single work tape
 
@@ -330,9 +343,9 @@ symbols and a work-origin flag. It writes one work symbol, moves each
 head by at most one cell and may emit one bit. The space condition bounds
 the work head in **every reachable configuration**, including the last.
 
-[`Loader.Logspace.to_turing`](TuringLogspace.lean) compiles the syntax
-of the writer. A bound on the number of abstract states alone would
-leave the cost of computing a transition unaccounted for.
+The compiler translates the two expressions of a writer directly to
+a finite transition table. The argument accounts for the space used
+to compute each transition.
 
 1. [Static allocation](TuringExpr.lean) gives a fixed register program
    for the length expression and successive bit requests. A call uses
@@ -365,6 +378,16 @@ These results concern binary inputs at fixed source machine and control.
 The constants include the fixed tables of the physical layout. The
 theorem makes no workspace claim about evaluating Lean lists directly
 or about varying the source machine as part of the input.
+
+### Separate register-machine results
+
+[`LogspaceMachine.lean`](LogspaceMachine.lean) gives an independent
+execution model for the same writers. A [stack of bounded depth](LogspaceExecution.lean)
+records calls and loops. [Fixed control labels](LogspaceControl.lean)
+and a [state decoder](LogspaceBits.lean) give logarithmic encodings of
+reachable configurations. The joint audit retains the corresponding
+upper and lower bounds and the comparison with the tape machine.
+Neither tape bound nor the compact physical replay depends on this model.
 
 ### Reproduction
 

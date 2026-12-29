@@ -8,7 +8,7 @@ namespace CA.Weak.Alarm
 
 variable {β : Type} {F : Automaton β}
 
-/-- Any radius bound R gives an alarm square of side 2Rg + 4w for the
+/-- Any radius bound R gives an alarm square of side 2Rg + 2w for the
 block side w and time cost g obtained from the simulation. -/
 theorem periodic_of_bound (h : IntrinsicallyUniversal F) {R : Nat} (bound : Bounds F R) :
     SquareRecognises AlarmMachine.blank AlarmMachine.start F R :=

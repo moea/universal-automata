@@ -16,6 +16,7 @@ run_cmd do
     ``CA.absorber, ``CA.planar_universal, ``CA.planar_binary_exact,
     ``CA.Clock.Compiled.bound, ``CA.Clock.Compiled.binary_budget,
     ``CA.Radius42.bound, ``CA.Radius42.binary,
+    ``CA.Radius37.bound, ``CA.Radius37.binary,
     ``CA.SmallStreet.small_universal, ``CA.SmallStreet.universal64,
     ``CA.SmallStreet.noSingleKind, ``CA.SmallStreet.Four.universal_four,
     ``CA.SmallStreet.Six.universal_six, ``CA.TileSet.runs_U,

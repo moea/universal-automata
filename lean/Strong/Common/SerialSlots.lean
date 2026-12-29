@@ -2,15 +2,15 @@ import Serial
 
 /-! Slot controller for a single diagonal. A clock command starts a new
     instruction. Selected data replies then arrive every twelve slots.
-    The serializer already costs six reply intervals. Delaying its output
-    by 54 further slots realizes the 126-slot read to write interval. -/
+    The serializer takes three reply intervals. Six more slots give
+    the 42-slot read to write interval. -/
 namespace Stream15.Serial
 open Rule54Lean SourceMachine
 
 structure Board where
   core : Circuit
   wait : Fin 13
-  pipe : Fin 54 → Bool
+  pipe : Fin 6 → Bool
 
 def ready (r : Reg) : Board :=
   ⟨match r with
@@ -22,8 +22,8 @@ def offset (short : Bool) : Nat := if short then 7 else 13
 def order (s : Board) (short : Bool) : Board :=
   ⟨boot (readout s.core),if short then 6 else 12,fun _ => false⟩
 
-def shift (p : Fin 54 → Bool) (b : Bool) (i : Fin 54) :=
-  if h : i.val+1 < 54 then p ⟨i.val+1,h⟩ else b
+def shift (p : Fin 6 → Bool) (b : Bool) (i : Fin 6) :=
+  if h : i.val+1 < 6 then p ⟨i.val+1,h⟩ else b
 
 def tickSlot (s : Board) (cmd : Option Bool) (value : Bool) : Board :=
   match cmd with
@@ -54,12 +54,12 @@ theorem alarm_off (s : Board) (cmd : Option Bool) (h : readout s.core = none) :
     alarm s cmd = false := by cases cmd <;> simp [alarm,h]
 
 def delayed (s : Circuit) (u : Nat → Bool) (off k : Nat) : Bool :=
-  if off+54 ≤ k ∧ (k-(off+54))%12=0 then write s u ((k-(off+54))/12) else false
+  if off+6 ≤ k ∧ (k-(off+6))%12=0 then write s u ((k-(off+6))/12) else false
 
 private def Aligned (a : Board) (s : Circuit) (u : Nat → Bool) (off k : Nat) : Prop :=
   a.core = drive s u ((k+11-off)/12) ∧
   a.wait.val+k = off + 12*((k+11-off)/12) ∧
-  ∀ i : Fin 54, a.pipe i = delayed s u off (k+i.val)
+  ∀ i : Fin 6, a.pipe i = delayed s u off (k+i.val)
 
 private theorem order_ok (a : Board) (short : Bool) (u : Nat → Bool) :
     Aligned (order a short) (boot (readout a.core)) u (offset short) 1 := by
@@ -67,9 +67,9 @@ private theorem order_ok (a : Board) (short : Bool) (u : Nat → Bool) :
   rw [delayed,if_neg (by unfold offset; split <;> omega)]
   rfl
 
-private theorem transit {p : Fin 54 → Bool} {s : Circuit} {u : Nat → Bool} {off k : Nat}
-    (align : ∀ i : Fin 54, p i = delayed s u off (k+i.val))
-    {b : Bool} (hb : b = delayed s u off (k+54)) (i : Fin 54) :
+private theorem transit {p : Fin 6 → Bool} {s : Circuit} {u : Nat → Bool} {off k : Nat}
+    (align : ∀ i : Fin 6, p i = delayed s u off (k+i.val))
+    {b : Bool} (hb : b = delayed s u off (k+6)) (i : Fin 6) :
     shift p b i = delayed s u off (k+1+i.val) := by
   unfold shift
   split
@@ -77,7 +77,7 @@ private theorem transit {p : Fin 54 → Bool} {s : Circuit} {u : Nat → Bool} {
     congr 1
     simp only
     omega
-  · rw [hb,show k+1+i.val=k+54 by omega]
+  · rw [hb,show k+1+i.val=k+6 by omega]
 
 private theorem preserve {a : Board} {s : Circuit} {u : Nat → Bool} {off k : Nat}
     (ok : Aligned a s u off k) (x : Bool)
@@ -92,7 +92,7 @@ private theorem preserve {a : Board} {s : Circuit} {u : Nat → Bool} {off k : N
     refine ⟨?_,?_,transit pipe ?_⟩
     · simp only [core,reply _ on,inc,drive]
     · simp only; omega
-    · rw [delayed,if_pos (by omega),show (k+54-(off+54))/12=(k+11-off)/12 by omega]
+    · rw [delayed,if_pos (by omega),show (k+6-(off+6))/12=(k+11-off)/12 by omega]
       simp only [write,core,reply _ on]
   next early =>
     have same : (k+1+11-off)/12=(k+11-off)/12 := by omega

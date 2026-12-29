@@ -19,10 +19,10 @@ def PinsOK : Prop :=
   let m := delay M z
   let x := Stream15.input M z
   let s := (row M z).s
-  ∀ q, s 36 q = decide (q = enable m) ∧ s 37 q = inputWrites m x (q+1) ∧
-    s 38 q = Echo.Port.reply (writes m x) Together.query q ∧
-    s 49 q = Together.query (q+1) ∧ s 92 q = signal hostRule m x q ∧
-    s 390 q = writes m x (q+1)
+  ∀ q, s 29 q = decide (q = enable m) ∧ s 30 q = inputWrites m x (q+1) ∧
+    s 31 q = Echo.Port.reply (writes m x) Together.query q ∧
+    s 42 q = Together.query (q+1) ∧ s 85 q = signal hostRule m x q ∧
+    s 345 q = writes m x (q+1)
 
 theorem installed (h : PinsOK M z) :
     Autonomous (row M z) (memory M z) (word M z).train :=

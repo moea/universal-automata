@@ -1,6 +1,8 @@
-import SerialFinal
+import SerialPair
 import SerialCount
 import SerialSpace
+import SerialHardware
+import SerialRegister
 import OptimalAudit
 import Lean.Elab.Command
 import Lean.Util.CollectAxioms
@@ -17,9 +19,14 @@ run_cmd do
     ``CA.SerialLine.Planar.plane, ``CA.SerialLine.Planar.sites, ``CA.SerialLine.Planar.anySites,
     ``CA.SerialLine.Planar.cell, ``CA.SerialLine.Planar.cellAtAnyTick,
     ``CA.SerialLine.Planar.anyCell, ``CA.SerialLine.Planar.time]
-  let names := #[``CA.SerialLine.Planar.space, ``CA.SerialLine.Planar.any_space,
+  for name in CA.SerialLine.pairRoots do
+    IO.println s!"Auditing {name}"
+  let names := CA.SerialLine.pairRoots ++ #[``CA.SerialLine.Planar.space, ``CA.SerialLine.Planar.any_space,
     ``CA.SerialLine.Planar.required, ``CA.RadiusLower.patched,
-    ``CA.SerialLine.Logic.gates, ``CA.SerialLine.Logic.registers,
+    ``CA.SerialLine.Planar.hardware, ``CA.SerialLine.least, ``CA.Together.timing,
+    ``CA.SerialLine.aligned, ``CA.SerialLine.next_write, ``CA.SerialLine.feedback,
+    ``Stream15.Serial.round, ``Stream15.Serial.compact, ``Stream15.Serial.register,
+    ``CA.SerialLine.Logic.gates, ``CA.SerialLine.Logic.registers, ``CA.SerialLine.Logic.register_count,
     ``CA.SerialLine.Logic.latched, ``CA.SerialLine.Logic.pins, ``CA.SerialLine.Logic.outputs,
     ``CA.SerialLine.alarm_slot, ``CA.SerialLine.alarm_iff, ``CA.SerialLoader.alignment,
     ``CA.Fabric.Path.separated, ``CA.Gate.Node.System.matching,
@@ -31,6 +38,7 @@ run_cmd do
     ``CA.SerialLine.Planar.any_radius_bound,
     ``CA.SerialLine.Planar.count, ``CA.SerialLine.Planar.even, ``CA.SerialLine.Planar.even_dual,
     ``CA.SerialLine.Planar.any_tick, ``CA.SerialLine.Planar.any_tick_dual,
+    ``CA.SerialLine.Planar.first_even,
     ``CA.SerialLine.Planar.first_time, ``CA.SerialLine.Planar.first_time_dual]
   let env ← getEnv
   for n in data ++ names do

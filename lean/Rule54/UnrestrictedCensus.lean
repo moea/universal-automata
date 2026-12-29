@@ -69,12 +69,12 @@ theorem catalogue {n : Nat} (hn : n ∈ rulesD) :
   obtain ⟨w,_,rfl⟩ := hn
   exact ⟨w.property,w.property.exchange⟩
 
-theorem Recognises.observes {r : Rule} (h : Recognises r) : Observes r 23 := by
-  obtain ⟨s,c,bound,test⟩ := h
+theorem Recognises.observes {r : Rule} (h : Recognises r) : Observes r 12 := by
+  obtain ⟨s,c,bound,_,test⟩ := h
   exact Observes.circuit test bound
 
 theorem unrestricted {n : Nat} (hn : n ∈ rulesD) :
-    Observes (Rule.ofNat n) 23 ∧ Observes (Rule.ofNat n).exch 23 :=
+    Observes (Rule.ofNat n) 12 ∧ Observes (Rule.ofNat n).exch 12 :=
   ⟨(catalogue hn).1.observes,(catalogue hn).2.observes⟩
 
 end CircuitOccurrence

@@ -2,7 +2,7 @@ import Host
 import GateNodes
 
 /-! A replacement terminal with one always-dark cell during the idle orbit.
-The impact needs only a nine-tick local calculation on a packed board.
+The impact needs only a ten-tick local calculation on a packed board.
 Each step is checked for agreement with the whole-plane dynamics. -/
 namespace CA.AnyTick
 open Gate Gate.Node
@@ -20,9 +20,18 @@ instance (r x y : Int) : Decidable (window r x y) := by
   unfold window Close
   infer_instance
 
+/-- The terminal in coordinates for rule 453. Two ticks reflect it
+across x = -1/2. Rotate both phases together to install it in 461. -/
+def terminal : Sites :=
+  [(-2,0),(-2,2),(-1,-1),(-1,0),(-1,1),(-1,2),(-1,3),
+   (0,0),(0,1),(0,2),(1,0),(1,2),(2,1)]
+
 def device (s : Sites) : Sites :=
-  if hostRule = 453 then pose (5,0) .X s else pose (-9,0) .ccw s
-def rest (t : Nat) := if t%2=0 then device forkRest461 else device fork461Alt
+  if hostRule = 453 then s else pose (-7,-5) .cw s
+
+def rest (t : Nat) : Sites :=
+  if t%2=0 then device terminal else device (pose (-1,0) .X terminal)
+
 def idle (t : Nat) := draw (rest t)
 
 def incoming (k : Nat) : Sites := ((gate .veto).inputs true false).1.atTime (-(k:Int))
@@ -92,8 +101,8 @@ private theorem flash_sound (x y : Int) (n : Nat) (b : Bool) (s : Nat)
       rw [once hostRule (by decide) _ _ h.1.2,ih _ _ h.2 k (by omega)]
       simp
 
-theorem impact_trace (k : Nat) (le : k ≤ 9) :
-    run hostRule k impact aim.1 aim.2 = decide (k=9) := by
+theorem impact_trace (k : Nat) (le : k ≤ 10) :
+    run hostRule k impact aim.1 aim.2 = decide (k=10) := by
   have fit : inside (0,0) (rest 0 ++ incoming 0) = true := by decide +kernel
   rw [impact,shown _ _ fit,run_shift,shift]
   apply flash_sound _ _ _ _ _ _ _ le

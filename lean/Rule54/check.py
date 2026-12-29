@@ -3,6 +3,7 @@ import argparse
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import nullcontext
 import hashlib
+import json
 import os
 from pathlib import Path
 import re
@@ -21,18 +22,23 @@ DIGEST = "9ccb93e7bd452aa1ceb53b490acb8c29633698625da544534e498d00c7a8a34a"
 LOCAL = """Strip54 TagDetector QueueDetector Halting Probe Orbit Program Offsets Result
 Transit RouteAudit Amplitudes ReadPhase Normaliser ProbeFacts Physical Complete Periodic Cone Window PairTile Pairs
 StationLookup FreePhase FreeProgram FreeSamples FreeClock FreeAlign FreeWord Unrestricted
+ShortSamples ShortTables ShortFlights ShortDetector
 Logspace LogspaceLoader LogspaceSchedule LogspaceSignal LogspaceSize LogspacePascal LogspacePhase EarlyRules EarlyMarker
 CatalogueSize Observation Reduction CookTransfer
-AlarmMachine AlarmTarget IntrinsicAlarm UnrestrictedIntrinsic
+AlarmMachine AlarmTarget IntrinsicAlarm UnrestrictedIntrinsic FourCells
 LogspacePrinter PrintLayout LogspaceRegisters LogspacePrimitives LogspaceExecution LogspaceControl
-LogspaceBits LogspaceCounting LogspaceWriters LogspaceCompile LogspaceMachine LogspaceLower
+LogspaceBits LogspaceCounting LogspaceWriters LogspaceCompile LogspaceLower
 Turing TuringProgram TuringControl TuringTracks TuringCmd TuringExpr TuringSim
 TuringArith TuringInput TuringRound TuringLiterals TuringCompile TuringLogspace TuringLower TuringTests
-QueueTransfer UnrestrictedWords Band BandTables BandOrbit BandTransfer
+LogspaceMachine
+QueueTransfer UnrestrictedWords LiteralWord CommonWord Band BandTables BandOrbit BandTransfer
 Staggered StaggeredPairs StaggeredCodes Direct54 Climb54 TowerTransfer
 DirectOccurrenceCheck DirectOccurrence UnrestrictedDirect
 CircuitOccurrence CircuitMasks CircuitCoverage CircuitWire CircuitStripe CircuitStamp SparsePattern
 Direct110 Unrestricted110 Shield ShieldTransfer""".split()
+OCCURRENCE = """WindowStamp SparseModel SparseCheck SparseBandView SparseBand
+SparseOccurrence SparseTables SparseCatalogue UnrestrictedCensus UnrestrictedCount
+SparseCount""".split()
 FILES = re.compile(
     r"(?:(?:Rule54Lean/)?\w+\.lean|BulkData/\w+\.txt|lake-manifest\.json|"
     r"lakefile\.toml|lean-toolchain|tools/(?:check|verify|native_check)\.py)"
@@ -80,6 +86,21 @@ def prepare(source, temp, upstream):
         dst.write_bytes(data)
 
 
+def write_sources(out, program, selected):
+    """Record the exact local Lean inputs, including generated sources.
+
+    The pinned upstream is checked separately. Use Lean module names so
+    different working directories give the same manifest.
+    """
+    modules = {name: hashlib.sha256(path.read_bytes()).hexdigest()
+               for name, path in selected.items()}
+    data = {"program": program, "upstream": REV, "upstream_sha256": DIGEST,
+            "module_sha256": modules}
+    payload = (json.dumps(data, sort_keys=True, indent=2) + "\n").encode()
+    (out / "sources.json").write_bytes(payload)
+    print(f"{program} sources.json SHA-256 {hashlib.sha256(payload).hexdigest()}")
+
+
 def check(module, folder, out, env, threads=2):
     print(f"Checking {module}", flush=True)
     result = subprocess.run(
@@ -97,6 +118,7 @@ def check_circuits(out, env, jobs, occurrence=False):
     """Regenerate the local witnesses even when reusing an upstream build."""
     print("Generating Rule 54 towers (rule W H G d px v L)", flush=True)
     files = generate(out / "Circuits")
+    selected = {f"Circuits.{p.stem}": p for p in files}
 
     def compile_tower(path):
         module = path.relative_to(out).with_suffix("").as_posix()
@@ -111,7 +133,10 @@ def check_circuits(out, env, jobs, occurrence=False):
             witnesses = out / "WireOccurrence"
             script = PROJECT.parent / "data" / "check_circuit_occurrence.py"
             subprocess.run(["python3", "-B", str(script), "--wire-proofs", str(witnesses)], check=True)
-            list(pool.map(compile_tower, (witnesses / path.name for path in order)))
+            wire_files = [witnesses / path.name for path in order]
+            list(pool.map(compile_tower, wire_files))
+            selected.update({f"WireOccurrence.{p.stem}": p for p in wire_files})
+    return selected
 
 
 def build_main(folder, env):
@@ -212,8 +237,13 @@ def audit(out, env, occurrence):
         if source.count(marker) != 1:
             raise RuntimeError("Cannot extend the axiom audit")
         extra = ("\n    ``CA.Weak.unrestricted_census, ``CA.Weak.unrestricted_bound,"
-                 " ``CA.Weak.unrestricted_lower_bound,")
-        (out / "Audit.lean").write_text("import UnrestrictedCount\n" + source.replace(marker, marker + extra))
+                 " ``CA.Weak.unrestricted_lower_bound,"
+                 "\n    ``CA.Weak.Occurrence.Sparse.transfer, ``CA.Weak.Occurrence.Sparse.catalogue,"
+                 "\n    ``CA.Weak.Occurrence.Sparse.splice_models, ``CA.Weak.Occurrence.Sparse.seam_models,"
+                 "\n    ``CA.Weak.Occurrence.Sparse.band_models,"
+                 "\n    ``CA.Weak.Occurrence.Sparse.allPeriodic, ``CA.Weak.Occurrence.Sparse.histogram, ``CA.Weak.Occurrence.Sparse.catalogueExact,"
+                 "\n    ``CA.Weak.sparse_bound, ``CA.Weak.sparse_finite_bound,")
+        (out / "Audit.lean").write_text("import SparseCount\n" + source.replace(marker, marker + extra))
         folder = out
     report = check("Audit", folder, out, env)
     if "Combined axioms:" not in report:
@@ -224,28 +254,35 @@ def audit(out, env, occurrence):
 def finish(out, certificate, upstream, main_lib, env, jobs, native=False, occurrence=False):
     """Check the paper's rule definitions, the fixed-grid results and their dependencies."""
     env["LEAN_PATH"] = os.pathsep.join(map(str, (main_lib, out, certificate, upstream / ".verify")))
+    selected = {}
     for module in LOCAL:
         folder = HERE
         if not native and module in ("Complete", "Periodic", "Pairs"):
             folder = out
             source = (HERE / f"{module}.lean").read_text()
             (out / f"{module}.lean").write_text(replay.defer_reports(source))
+        selected[module] = folder / f"{module}.lean"
         check(module, folder, out, env)
-    check_circuits(out, env, jobs, occurrence)
+    selected.update(check_circuits(out, env, jobs, occurrence))
     for module in ("LowerBound", "Counts", "Box", "BandCount", "Diamond", "UniversalCount"):
+        selected[module] = HERE / f"{module}.lean"
         check(module, HERE, out, env)
     if occurrence:
-        check("UnrestrictedCensus", HERE, out, env)
-        check("UnrestrictedCount", HERE, out, env)
+        for module in OCCURRENCE:
+            selected[module] = HERE / f"{module}.lean"
+            check(module, HERE, out, env)
     if not native:
         audit(out, env, occurrence)
+        selected["Audit"] = (out if occurrence else HERE / "kernel") / "Audit.lean"
+    write_sources(out, "original", selected)
     if occurrence:
-        print("Verified unrestricted occurrence in 322 classes (624 rules), at most 456 cells each.")
-        print("Verified unrestricted occurrence in 335 classes (650 rules), or 336 (652) assuming Cook.")
+        print("Verified unrestricted occurrence with at most 12 cells in 335 classes (650 rules).")
+        print("The same test permits a fixed exterior in 82 classes (152 rules).")
+        print("Assuming Cook, a 28 by 9 rectangle adds the 336th class (652 rules).")
     print("Verified the intrinsic alarm and the Cook-conditional 28 by 9 pattern.")
     print("Verified both printer bounds on a single work tape. Run variants.py loader for the alternate physical orbit.")
     print("Verified fixed-grid halting for Rule 54.")
-    print("Verified unrestricted halting for Rule 54 with 19 bits and with one contiguous word.")
+    print("Verified unrestricted halting for Rule 54 with eight bits, with 19 bits and with a contiguous word.")
     print("Verified unrestricted pattern occurrence in the 296 direct classes and their exchanges.")
     print("Verified 296 direct Rule 54 classes (572 numbered rules), including 167 staggered.")
     print("Verified 26 further Rule 54 classes via circuits, including 81/1887.")

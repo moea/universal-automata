@@ -185,6 +185,22 @@ theorem BoundFor.all {P : Rule → Prop}
     (h : ∀ n ∈ allRules, P (Rule.ofNat n) ∧ P (Rule.ofNat n).exch) :
     BoundFor P allRules 335 650 := from_pairs combined_counts h
 
+/-- Subcatalogues inherit the exchange check and the range of each
+representative. The caller checks the two sizes and distinctness. -/
+theorem BoundFor.sublist {P : Rule → Prop} {xs : List Nat} {k m : Nat}
+    (subset : ∀ n ∈ xs, n ∈ allRules)
+    (sizes : xs.length = k ∧ (xs.map representative).Nodup ∧
+      (withExchanges xs).length = m ∧ (withExchanges xs).Nodup)
+    (h : ∀ n ∈ xs, P (Rule.ofNat n) ∧ P (Rule.ofNat n).exch) : BoundFor P xs k m := by
+  refine from_pairs ⟨sizes.1,sizes.2.1,sizes.2.2.1,sizes.2.2.2,?_,?_⟩ h
+  · intro n hn
+    apply combined_counts.2.2.2.2.1
+    simp only [withExchanges,List.mem_append,List.mem_map,List.mem_filter] at hn ⊢
+    rcases hn with a | ⟨i,⟨hi,b⟩,rfl⟩
+    · exact .inl (subset n a)
+    · exact .inr ⟨i,⟨subset i hi,b⟩,rfl⟩
+  · exact fun n hn => combined_counts.2.2.2.2.2 n (subset n hn)
+
 theorem BoundFor.add1121 {P : Rule → Prop}
     (h : ∀ n ∈ allRules, P (Rule.ofNat n) ∧ P (Rule.ofNat n).exch)
     (extraPair : P (Rule.ofNat 1121) ∧ P (Rule.ofNat 1121).exch) :

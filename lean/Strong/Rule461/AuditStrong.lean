@@ -20,6 +20,7 @@ run_cmd do
     ``CA.Strong.required, ``CA.RadiusLower.patched,
     ``CA.Gate.Flight.unique, ``CA.Loader.Smaller.packet_count,
     ``CA.Board.stops_iff, ``CA.Board.Program.fires_at,
+    ``CA.Fabric.compose, ``CA.Fabric.protect, ``CA.Fabric.Path.Zones.safe,
     ``CA.Wire.guarded_ok, ``CA.Fabric.together, ``CA.Gate.Node.System.execute,
     ``CA.Gate.Node.System.matching, ``CA.Gate.Node.System.full, ``CA.Gate.Node.System.autonomous,
     ``CA.Strong.live_count, ``CA.AnyTick.extra_sites,
@@ -43,9 +44,11 @@ run_cmd do
     ``CA.Strong.rule461, ``CA.Strong.rule1227,
     ``CA.AnyTick.cell_correct, ``CA.AnyTick.new_encoder,
     ``CA.AnyTick.impact_trace, ``CA.AnyTick.terminal_only,
+    ``CA.AnyTick.first_even,
     ``CA.AnyTick.first_time, ``CA.AnyTick.first_time_dual,
     ``CA.AnyTick.first_hit, ``CA.AnyTick.dark_until, ``CA.AnyTick.detects,
     ``CA.Strong.anyTick461, ``CA.Strong.anyTick1227,
+    ``CA.Strong.Example.operation_lengths, ``CA.Strong.Example.queue_lengths,
     ``CA.Strong.Example.different, ``CA.Strong.Example.anyTickDifferent]
   let env ← getEnv
   let data := #[``CA.Strong.cell, ``CA.Strong.sites, ``CA.Gate.Node.System.extent,

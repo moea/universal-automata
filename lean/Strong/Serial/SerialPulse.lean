@@ -8,7 +8,7 @@ open Rule54Lean Tag SourceMachine U15Universal
 set_option maxHeartbeats 1800000
 
 variable {m : Nat} {x : Stream15.Frame}
-  (big : 8*(126+24*x.row.length)+1 ≤ 2^m) (even : m%2=0)
+  (big : max 114 (36*x.row.length+49)+1 ≤ 2^m) (even : m%2=0)
   (pos : 0 < x.row.length)
 
 include big even pos in

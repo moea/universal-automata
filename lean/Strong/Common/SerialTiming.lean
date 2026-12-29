@@ -10,15 +10,34 @@ open CA.Echo CA.Echo.Port CA.OnePort CA.OnePort.Three CA.Together
 open CA.Diagonal.Pair Stream15
 set_option maxHeartbeats 1200000
 
-def exponent (b : Nat) := ((8*(126+24*b)).log2 / 2 + 1)*2
+def exponent (b : Nat) := ((max 114 (36*b+49)).log2 / 2 + 1)*2
 
-theorem large (b : Nat) : 8*(126+24*b)+1 ≤ 2^exponent b := by
-  have h := Nat.lt_log2_self (n:=8*(126+24*b))
+theorem large (b : Nat) : max 114 (36*b+49)+1 ≤ 2^exponent b := by
+  have h := Nat.lt_log2_self (n:=max 114 (36*b+49))
   exact Nat.le_trans h (Nat.pow_le_pow_right (by decide) (by unfold exponent; omega))
+
+/-- For every nonempty input, this is the least even exponent whose
+power of two exceeds the last initial sentinel offset. The floor of
+114 only matters for the empty row used in auxiliary lemmas. -/
+theorem least {b : Nat} (pos : 0 < b) :
+    exponent b % 2 = 0 ∧ 36*b+49 < 2^exponent b ∧
+    ∀ k : Nat, k%2 = 0 → 36*b+49 < 2^k → exponent b ≤ k := by
+  refine ⟨by unfold exponent; omega,by have := large b; omega,?_⟩
+  intro k even lt
+  have h : 7 ≤ k := by
+    apply Classical.byContradiction
+    intro e
+    have := Nat.pow_le_pow_right (show 0 < 2 by decide) (show k ≤ 6 by omega)
+    omega
+  have high := Nat.pow_le_pow_right (show 0 < 2 by decide) h
+  have log := (Nat.log2_lt (n := max 114 (36*b+49)) (by omega)).mpr
+    (show max 114 (36*b+49) < 2^k by omega)
+  unfold exponent
+  omega
 
 def edge (m n : Nat) := 4*start m n
 def offset (c : Nat) := if c%12=4 then 13 else 7
-def gap (n : Nat) := 10*(n+1)+(n+1)/2
+def gap (n : Nat) := 3*(n+1)+(n+1)/2
 def sampleSlot (c i : Nat) := c+offset c+12*i
 def first (m n : Nat) := atSlot (Three.field m n 0 0)
 
@@ -121,14 +140,12 @@ theorem prior (m : Nat) (x : Frame) (q : Nat) (early : q < enable m) :
 def inputWrites (m : Nat) (x : Frame) (q : Nat) :=
   decide (q=0) || burst (first m 0) x.row q
 
-variable {m : Nat} {x : Frame} (big : 8*(126+24*x.row.length)+1 ≤ 2^m)
+variable {m : Nat} {x : Frame} (big : max 114 (36*x.row.length+49)+1 ≤ 2^m)
     (even : m%2=0)
 include big
 
-theorem margin (n : Nat) : 8*(126+63*n+24*(x.row.length+2*n)) < start m n := by
-  induction n with
-  | zero => simp only [start,Nat.add_zero]; omega
-  | succ n ih => rw [double]; omega
+theorem margin (n : Nat) : 42*(n+1)+7+36*(x.row.length+2*n) < start m n :=
+  room big n
 
 theorem preload (q : Nat) (early : q < edge m 0) :
     writes m x q = inputWrites m x q := by
@@ -170,7 +187,7 @@ theorem fetch (n i j : Nat) (hi : i < x.row.length+2*n) (hj : j<3) :
   apply congrArg (Serial.bit _); omega
 
 theorem enough (n : Nat) :
-    gap n+3*(x.row.length+2*n)+12 ≤ (edge m n+11-offset (edge m n))/12 := by
+    gap n+3*(x.row.length+2*n)+9 ≤ (edge m n+11-offset (edge m n))/12 := by
   have h := margin big n
   unfold offset gap edge; split <;> omega
 
@@ -182,7 +199,7 @@ theorem phaseEdge (n : Nat) :
   unfold edge; split at t <;> split <;> omega
 
 theorem aligned (n : Nat) :
-    offset (edge m n) + 12*gap n = 7+126*(n+1) := by
+    offset (edge m n) + 12*gap n = 7+42*(n+1) := by
   unfold offset gap; rw [phaseEdge big even]; split <;> simp <;> omega
 
 theorem sample_eq (n i j : Nat) :
@@ -192,7 +209,7 @@ theorem sample_eq (n i j : Nat) :
   unfold edge at *; omega
 
 theorem next_write (n : Nat) :
-    first m (n+1) = edge m n + offset (edge m n) + 54 + 12*(gap n+6) := by
+    first m (n+1) = edge m n + offset (edge m n) + 6 + 12*(gap n+3) := by
   have a := aligned big even n
   unfold first atSlot Three.field OnePort.write; rw [double]
   unfold edge at *; omega
@@ -202,7 +219,7 @@ include hr
 
 /-- Phase locking from the clock suffices to recover the whole input.
     The first zero validity bit is guaranteed even when later echoes resume. -/
-theorem scan (n : Nat) (on : Board.running x n = true) (pos : 0 < x.row.length) :
+theorem scan (n : Nat) (on : Board.running x n = true) :
     let u := samples r m x n
     (∀ i < gap n, u i = false) ∧
     (∀ i < 3*(frame x n).row.length, u (gap n+i) = Serial.bit (frame x n).row i) ∧
@@ -218,7 +235,7 @@ theorem scan (n : Nat) (on : Board.running x n = true) (pos : 0 < x.row.length) 
       change sampleSlot (edge m n) (gap n+(3*0+0)) = atSlot p at a
       unfold q sampleSlot atSlot at *; have := ample big n; unfold edge at a ⊢; omega
     have s : OnePort.sample (start m n) q := by
-      have t := selected big even n 0 0 (by omega) (by decide)
+      have t := selected big even n 0 (by omega)
       change OnePort.sample (start m n) p at t
       obtain ⟨l,u,ph⟩ := t
       have b : 2*start m n ≤ q := by unfold q p gap Three.probe Three.field OnePort.write; omega
@@ -234,7 +251,7 @@ theorem scan (n : Nat) (on : Board.running x n = true) (pos : 0 < x.row.length) 
       show 3*(i/3)+i%3=i by omega,Board.written,if_pos on]
   · have e := sample_eq big even n (x.row.length+2*n) 0
     rw [Nat.add_zero] at e
-    rw [e,Together.blank big even sw r hr n pos]
+    rw [e,Together.blank big even sw r hr n]
     rfl
 
 #print axioms scan

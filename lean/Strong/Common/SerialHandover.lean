@@ -67,7 +67,7 @@ theorem coast (W : Stream) (q : Nat) :
     run r (2*(2^176-256)) (Lead.spent 176 W q 128) = Lead.waiting 176 W (q+1) 128 :=
   Lead.gap r hr 176 (by decide) W q 128 128 (by decide)
 
-variable {m : Nat} {x : Frame} (big : 8*(126+24*x.row.length)+1 ≤ 2^m)
+variable {m : Nat} {x : Frame} (big : max 114 (36*x.row.length+49)+1 ≤ 2^m)
     (even : m%2=0)
 include big even
 

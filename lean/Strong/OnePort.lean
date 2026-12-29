@@ -1,42 +1,43 @@
 import Epoch
 import Slots
 
-/-! A shared diagonal for the four fields of successive tape words.
-Theorem H uses a separate controller with two banks of four lines each.
-This open port uses the more general gap condition in Epoch.lean. -/
-/-! Alternative to the isolated schedule in Strong/Common/OneLine.lean.
-With an even initial exponent, write phases alternate between 1 and 2
-modulo 6. Their read phases alternate between 5 and 4. Older words are
-too far away to echo and overlapping writes are 3 modulo 6 slots away.
-Each pair occupies 4 fields at 6 slots per field. The next word can use
-a fixed lag of 63 from each read. This verifies the isolated port only.
-A complete controller and physical routing remain open. -/
+/-! One diagonal for the three fields of successive tape words.
+With an even initial exponent the write phases alternate between 1 and 2
+modulo 6 and the read phases between 5 and 4. A write from the following
+word is three modulo six slots away from each read. The physical clock
+and data share a port after doubling these times in Together.lean. -/
 namespace CA.OnePort
 open CA CA.Echo CA.Echo.Port CA.Diagonal.Pair CA.Diagonal.Pair.Echo
 set_option maxHeartbeats 2000000
 
-def write (T n a : Nat) := T + 63*(n+1) + 6*a
+def write (T n a : Nat) := T + 21*(n+1) + 6*a
 
 theorem schedule (T n a : Nat) :
-    write (2*T) (n+1) a = write T n a + T + 63 := by unfold write; omega
+    write (2*T) (n+1) a = write T n a + T + 21 := by unfold write; omega
 
-theorem room_for_word {m b : Nat} (big : 8*(126+24*b)+1 ≤ 2^m)
-    (n i j : Nat) (hi : i < b+2*n) (hj : j<4) :
-    start m n ≤ write (start m n) n (4*i+j) ∧
-    8 * write (start m n) n (4*i+j) < 9 * start m n := by
-  have h : 8*(63*(n+2)+24*(b+2*n)) < start m n := by
-    clear hi
-    induction n with
-    | zero => simp only [start,Nat.add_zero]; omega
-    | succ n ih => rw [double]; omega
+/-- Through the first unused validity field every physical offset is
+strictly below T. Each sweep adds 114 while T at least doubles. -/
+theorem room {m b : Nat} (big : max 114 (36*b+49)+1 ≤ 2^m) (n : Nat) :
+    42*(n+1)+7+36*(b+2*n) < start m n := by
+  induction n with
+  | zero => simp only [start,Nat.add_zero]; omega
+  | succ n ih =>
+    have growing : 2^m ≤ start m n := Nat.pow_le_pow_right (by decide) (by omega)
+    rw [double]; omega
+
+theorem room_for_word {m b : Nat} (big : max 114 (36*b+49)+1 ≤ 2^m)
+    (n a : Nat) (ha : a ≤ 3*(b+2*n)) :
+    start m n ≤ write (start m n) n a ∧
+    2 * write (start m n) n a < 3 * start m n := by
+  have h := room big n
   unfold write
   omega
 
 def sample (T q : Nat) : Prop :=
-  2*T ≤ q ∧ 4*q ≤ 9*T ∧ q%6 = (if T%6 = 4 then 5 else 4)
+  2*T ≤ q ∧ 2*q < 5*T ∧ q%6 = (if T%6 = 4 then 5 else 4)
 
 def possible (T w : Nat) : Prop :=
-  w%3 ≠ 0 ∧ (8*w ≤ 9*T ∨ w%6 = (if T%6 = 4 then 2 else 1))
+  w%3 ≠ 0 ∧ (2*w < 3*T ∨ w%6 = (if T%6 = 4 then 2 else 1))
 
 theorem phase {T : Nat} (p : Power T) (lo : 4 ≤ T) : T%6=4 ∨ T%6=2 := by
   have no:=power_mod _ p
@@ -88,10 +89,10 @@ theorem read {T q : Nat} {W : Stream} (p : Power T) (lo : 4 ≤ T)
   exact and_iff_right (by omega)
 
 def Scheduled (m b : Nat) (W : Stream) : Prop :=
-  ∀ w, W w = true → ∃ n i j, i < b+2*n ∧ j<4 ∧
-    w = write (start m n) n (4*i+j)
+  ∀ w, W w = true → ∃ n i j, i < b+2*n ∧ j<3 ∧
+    w = write (start m n) n (3*i+j)
 
-variable {m b : Nat} (big : 8*(126+24*b)+1 ≤ 2^m)
+variable {m b : Nat} (big : max 114 (36*b+49)+1 ≤ 2^m)
 include big
 
 theorem ample (n : Nat) : 4 ≤ start m n := by
@@ -116,11 +117,11 @@ theorem residue (n a : Nat) :
   unfold write
   split at h <;> split <;> omega
 
-theorem selected (n i j : Nat) (hi : i < b+2*n) (hj : j<4) :
-    sample (start m n) (write (start m n) n (4*i+j) + start m n) := by
+theorem selected (n a : Nat) (ha : a ≤ 3*(b+2*n)) :
+    sample (start m n) (write (start m n) n a + start m n) := by
   have h:=parity big even n
-  have d:=residue big even n (4*i+j)
-  have f:=room_for_word big n i j hi hj
+  have d:=residue big even n a
+  have f:=room_for_word big n a ha
   unfold sample
   split at h <;> split at d <;> split <;> omega
 
@@ -132,21 +133,21 @@ theorem admissible {W A : Stream} (sw : Scheduled m b W)
     · have := reads 0 h; omega
   · intro w hw
     obtain ⟨n,i,j,hi,hj,rfl⟩ := sw _ hw
-    have a:= residue big even n (4*i+j)
-    have f := room_for_word big n i j hi hj
+    have a:= residue big even n (3*i+j)
+    have f := room_for_word big n (3*i+j) (by omega)
     constructor
-    · cases e : A (write (start m n) n (4*i+j))
+    · cases e : A (write (start m n) n (3*i+j))
       · rfl
       · have := reads _ e; split at a <;> omega
     · intro w lt hw hit
       obtain ⟨k,u,v,hu,hv,rfl⟩ := sw _ hw
-      have c:= residue big even k (4*u+v)
-      have g:= room_for_word big k u v hu hv
+      have c:= residue big even k (3*u+v)
+      have g:= room_for_word big k (3*u+v) (by omega)
       by_cases e : n=k
       · subst k
         have h:=power_mod _ hit
         omega
-      have gap : 1 < write (start m n) n (4*i+j) - write (start m k) k (4*u+v) := by
+      have gap : 1 < write (start m n) n (3*i+j) - write (start m k) k (3*u+v) := by
         rcases Nat.lt_or_gt_of_ne e with p | p
         · have h : start m (n+1) ≤ start m k := Nat.pow_le_pow_right (by decide) (by omega)
           rw [double] at h
@@ -166,8 +167,8 @@ theorem pastOK {W : Stream} (sw : Scheduled m b W) {q n : Nat}
   intro w lt hw
   obtain ⟨k,i,j,hi,hj,rfl⟩ := sw _ hw
   have pos := ample big k
-  have f := room_for_word big k i j hi hj
-  have h:=residue big even k (4*i+j)
+  have f := room_for_word big k (3*i+j) (by omega)
+  have h:=residue big even k (3*i+j)
   refine ⟨by split at h <;> omega, ?_⟩
   by_cases old : k ≤ n
   · left

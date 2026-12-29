@@ -49,37 +49,29 @@ theorem direct (h : Occurrence.Recognises r) : Observes r 456 := by
     · rintro ⟨t,X,Y,f⟩
       exact ⟨t,X,Y,fun i l u hi => f i hi ⟨l,u⟩⟩
 
-private theorem samples (a : Rule54.Row) :
-    Match a 0 ↔ ∀ i ∈ offsets, a i = Detector.Unrestricted.word i := by
-  constructor
-  · intro h
-    have f := h.front.trans word_match.front.symm
-    have l := h.lead.trans word_match.lead.symm
-    have t := h.tail.trans word_match.tail.symm
-    have c := h.clock.trans word_match.clock.symm
-    have p := h.phase.trans word_match.phase.symm
-    simp only [window,List.cons.injEq,and_true] at f l t c
-    simp only [offsets,List.forall_mem_cons,List.not_mem_nil,false_implies,implies_true,and_true]
-    exact ⟨p,f.1,f.2.1,f.2.2.1,f.2.2.2.1,f.2.2.2.2.1,f.2.2.2.2.2,
-      c.1,c.2.1,c.2.2,l.1,l.2.1,l.2.2.1,l.2.2.2.1,l.2.2.2.2,t⟩
-  · intro h
-    exact extract_sparse fun i hi => by rw [Int.zero_add,h i hi]
-
 private def probes (c : CircuitOccurrence.Chart) : List (Int × Int × Bool) :=
-  (offsets.map fun i =>
-    ((c.px:Int) - c.W*i,((c.H-1:Nat):Int),c.v ^^ Detector.Unrestricted.word i)) ++
+  (Short.probes.map fun p =>
+    ((c.px:Int) - c.W*p.1,((c.H-1:Nat):Int),c.v ^^ p.2)) ++
   (c.guards.map fun g => ((g.1:Int),(g.2.1:Int)-c.H,g.2.2))
 
-theorem circuit {s : Stamp} {c : CircuitOccurrence.Chart}
+theorem circuit_list {s : Stamp} {c : CircuitOccurrence.Chart}
     (h : ∀ z : Instance, z.halts ↔ c.hit r (Occurrence.start s z))
-    (bound : c.guards.length ≤ 4) : Observes r 23 := by
-  refine ⟨s,probes c,?_,fun z => (h z).trans ?_⟩
-  · rw [probes,List.length_append,List.length_map,List.length_map,support.1]
+    (bound : c.guards.length ≤ 4) :
+    ∃ l : List (Int × Int × Bool), l.length ≤ 12 ∧
+      ∀ z : Instance, z.halts ↔ ∃ (t : Nat) (X Y : Int), ∀ p ∈ l,
+        iter r.ca.step t (Occurrence.start s z) (X+p.1) (Y+p.2.1) = p.2.2 := by
+  refine ⟨probes c,?_,fun z => (h z).trans ?_⟩
+  · rw [probes,List.length_append,List.length_map,List.length_map,Short.size.1]
     omega
   · have cancel (v a b : Bool) : (v ^^ a) = b ↔ a = (v ^^ b) := by
       cases v <;> cases a <;> cases b <;> decide
     simp only [CircuitOccurrence.Chart.hit,probes,List.forall_mem_append,
-      List.forall_mem_map,samples,cancel,Int.add_sub_assoc]
+      List.forall_mem_map,Short.hit_iff,Int.zero_add,cancel,Int.add_sub_assoc]
+
+theorem circuit {s : Stamp} {c : CircuitOccurrence.Chart}
+    (h : ∀ z : Instance, z.halts ↔ c.hit r (Occurrence.start s z))
+    (bound : c.guards.length ≤ 4) : Observes r 12 :=
+  ⟨s,circuit_list h bound⟩
 
 end Observes
 end CA.Weak

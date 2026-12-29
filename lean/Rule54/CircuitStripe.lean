@@ -85,7 +85,7 @@ private theorem checks : Checks guards (masks.view (chart guards)) := by
   · exact fun n hn q => (coverage .blank n hn).2 q
 
 theorem occurrence (a : Rule54.Row) :
-    (∃ (k : Nat) (z : Int), Detector.Unrestricted.Match (Rule54.steps k a) z) ↔
+    (∃ (k : Nat) (z : Int), Detector.Unrestricted.Short.Hit (Rule54.steps k a) z) ↔
       (chart guards).hit (Rule.ofNat 81) (plane a) :=
   transfer (model checks) aligned a
 

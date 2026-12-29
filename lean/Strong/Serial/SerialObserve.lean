@@ -58,7 +58,7 @@ theorem unpatched (h : PinsOK M z) :
 
 theorem alarm_wire (h : PinsOK M z) :
     (station (row M z)).a = signal hostRule (delay M z) (Stream15.input M z) := by
-  change (row M z).s 92 = _
+  change (row M z).s 85 = _
   exact funext fun q => (h q).2.2.2.2.1
 
 theorem unrestricted (h : PinsOK M z) :
@@ -73,22 +73,7 @@ theorem unrestricted (h : PinsOK M z) :
 /-- Measured from the initial finite list. The terminal's phase is
     determined by the serial circuit, independently of tape length. -/
 def time (n : Nat) :=
-  2*(2^176 * edge (delay M z) n + 32001 * 2^160 + 16) + 9
-
-private theorem unique {X : Type} {f : X → Option X} {x : X} {i j : Nat}
-    (a : StopsIn f i x) (b : StopsIn f j x) : i=j := by
-  induction a generalizing j with
-  | stop h =>
-    cases b with
-    | stop => rfl
-    | more e _ => simp [h] at e
-  | more h _ ih =>
-    cases b with
-    | stop e => simp [h] at e
-    | more e rest =>
-      rw [h] at e
-      cases e
-      exact congrArg Nat.succ (ih rest)
+  2*(2^176 * edge (delay M z) n + 31916 * 2^160 + 16) + 10
 
 theorem at_time (h : PinsOK M z) (n : Nat) (stops : StopsIn (tmStep u15) n (compile M 0 z)) :
     let g := draw (anySites M z)
@@ -103,7 +88,7 @@ theorem at_time (h : PinsOK M z) (n : Nat) (stops : StopsIn (tmStep u15) n (comp
     intro i yes
     rw [alarm_wire M z h,alarm_slot] at yes
     obtain ⟨j,hj,rfl⟩ := yes
-    rw [unique hj stops]
+    rw [stop_unique hj stops]
     exact Nat.le_refl _
   have result := first_hit _ _ _ (unpatched M z h) q on first
   intro g

@@ -1,90 +1,170 @@
 \section{Finite changes to a fixed plane}\label{sec:finite}
-We now return to the grid test of Definition~\ref{def:2}.
+We finish Theorem~\ref{thm:anywhere} by restricting the starts
+while keeping the unrestricted test.
 For rule~990, changing one input bit changes a whole column of the
 displayed encoding. For which hosts can we arrange for all inputs to
 agree with one reference start outside a finite rectangle that may grow
 with the input? The following list includes two totalistic hosts, 1841
 and 2254. It leaves this question open for 990.
 
-\begin{corollary}[finite changes with a grid]
+\begin{corollary}[finite changes and unrestricted occurrence]
 In at least 82 classes (152 numbered rules), a single piecewise-periodic
 plane can be fixed for each rule. Each start in Definition~\ref{def:2}
-then requires only finitely many changes to that plane.
+then requires only finitely many changes to that plane. The test
+specifies at most twelve cells and allows all positions and times.
 \end{corollary}
 \begin{proof}
 Fix a reference input. The left tail of the Rule~54 row is a fixed word repeated with a fixed phase, since the program cycle is the same for every input. On the right, the seed determines where agreement with a second fixed word begins. In the initial layout of~\cite{rule54} the receiver stations repeat at the same absolute slot positions once the queue has ended. Thus only finitely many source sites change.
 
-For the thirteen intrinsic classes use just one source row as in Section~\ref{sec:3.3}. For the 26 single-use circuits only finitely many end caps change. This deals with $13+26=39$ classes.
+For the thirteen intrinsic classes the initial tape of the
+four-cell construction differs from blank on a finite interval.
+For the 26 single-use circuits only finitely many end caps change.
+Everything above the caps is independent of the input and everything
+below them starts blank. This deals with $13+26=39$ classes.
 
-\runin{One splice for 43 direct codes.}We confine input dependence to
-one band in eleven strip examples and 32 further classes. Write $h$ for
-the height of the vertical period, $w$ for the number of physical columns and ticks
-per source symbol and generation, and $c$ for the last row above a cut.
-Use the code of the compiled row on
-\[
-                     c+1-h\ \le y\le\ c
-\]
-and the same code of the all-zero source row everywhere else. The band
-contains row zero. Although the zero source row is fixed by Rule~54,
-its planar code can alternate.
+\Needspace{13\baselineskip}
+\runin{How to cut a column.}For each of the other 43 classes we have
+a code that repeats vertically. We want to keep just one copy of the
+input and fill the rest of the plane with the code for an all-zero
+source. Where can we cut without changing the evolution?
 
+Consider rule~2254. Each bit of the Rule~54 row determines a column
+of five cells, repeated both up and down. The choice also depends on
+whether the column number is even or odd. Read down from row zero.
 \begin{center}\small
-\begin{tabular}{@{}lrrr@{}}
+\setlength{\tabcolsep}{10pt}
+\begin{tabular}{@{}rcccc@{}}
 \toprule
-Representatives & $w$ & $h$ & $c$\\\midrule
-2708, 2716, 2740, 2748, 2772, 2780, 2804, 2812 & 1&5&3\\
-3164, 931 & 1&6&4\\
-3156 & 1&5&2\\\midrule
-2709, 2741, 2773, 2805 & 1&6&3\\
-678, 679, 2726, 1368, 1369, 3416 & 1&4&2\\
-1557, 1589, 1621, 2442, 2474, 2506 & 1&4&2\\
-2717, 2749, 2781, 2813 & 1&7&2\\
-2254, 1841 & 1&5&2\\
-398, 430, 462, 494 & 2&6&1\\
-902, 934, 966, 998 & 2&6&4\\
-1205, 1269 & 2&10&4\\
+ & \multicolumn{2}{c}{Even column} & \multicolumn{2}{c}{Odd column} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Row & Bit 0 & Bit 1 & Bit 0 & Bit 1 \\\midrule
+0 & 1&0&0&1\\
+1 & 1&0&0&1\\
+2 & 0&0&1&1\\\midrule
+3 & 1&1&0&0\\
+4 & 0&0&1&1\\\bottomrule
+\end{tabular}
+\end{center}
+For example, changing a zero to a one in an even column changes
+\code{11010} to \code{00010}. Only rows 0 and 1 change. In an even column the
+pair at rows 2 and 3 is always \code{01}, in an odd column always
+\code{10}. This remains true after every step, whatever the new
+source bits. So we can cut between rows 2 and 3 and again one period
+higher, between rows $-3$ and $-2$. Keep the five rows $-2$ through 2.
+For rule~1841 the two column types trade places on odd steps.
+The same cuts work because both sides change phase together.
+
+\runin{Why the cut works.}In general let $h$ be the vertical period
+and cut just below row $c$. Use the code of the compiled row on
+\[
+                         c+1-h\le y\le c
+\]
+and the code of the all-zero row elsewhere. The band contains row
+zero. Compare the evolutions of the two uncut planes. Suppose that at
+every physical tick they agree on rows $c$ and $c+1$. By periodicity
+they also agree on rows $c-h$ and $c+1-h$. A cell next to either cut
+reads just one neighbour across it, and that neighbour has the same
+colour in both planes. Every cell therefore updates exactly as it
+would in its own uncut plane. Induction proves that the two solutions
+fit together for all time. The colours along a cut may vary with
+column and time. Only independence from the source is needed.
+
+\runin{The 33 codes with one column per bit.}In Table~\ref{tab:cuts}
+write $a$ for the current source bit and $A=1-a$. The two columns
+for rule~2254 above thus become \code{AA010} at even $x$ and
+\code{aa101} at odd $x$. In rule~3156 alone, the second row
+also uses the bits $l,r$ immediately to the left and right. Its value
+$p=(1-a)\land(l\lor r)$ is one exactly when a zero is about to become
+a one. For instance, the triple \code{100} gives the column
+\code{01110}.
+
+Rules 3164 and 931 start with the same columns. A zero, for
+example, gives \code{011100}. At odd times 3164 still uses this
+word for a zero, whereas 931 uses its complement \code{100011}.
+Thus rows 4 and 5 in rule~931 alternate between \code{00} and
+\code{11} without ever revealing the bit.
+
+For rule~2442 the checkerboard in Section~\ref{sec:staggered} carries
+source bits in every row, so no two adjacent rows can serve as a
+boundary. The height-four code in Table~\ref{tab:cuts} instead puts
+the data in rows 0 and 1. Rows 2 and 3 read \code{10} at even times
+and \code{01} at odd times in every column.
+
+\begin{center}
+\begin{minipage}{\linewidth}\centering\small
+\captionsetup{hypcap=false}
+\captionof{table}{Cuts for one-step codes. Read each word down from row zero.
+The underlined digits straddle the cut after row $c$. A single word
+applies in every column. Two words give even and odd columns in that
+order. In the four-word case repeat the list from column zero.
+A dash repeats the even-time prescription with the current bits.
+Here $a$ is the current source bit, $A$ its complement and $p$ the
+birth indicator defined above.}
+\label{tab:cuts}
+\newcommand{\cutword}[3]{\code{#1\underline{#2}#3}}
+\begin{tabular}{@{}lccrr@{}}
+\toprule
+Rules & Even times & Odd times & $h$ & $c$ \\\midrule
+2708, 2716, 2740, 2748 & \cutword{a1a}{00}{} & --- & 5&3\\
+2772, 2780, 2804, 2812 & \cutword{a1a}{00}{} & --- & 5&3\\
+3164 & \cutword{aA11}{00}{} & --- & 6&4\\
+931 & \cutword{aA11}{00}{} & \cutword{Aa00}{11}{} & 6&4\\
+3156 & \cutword{ap}{11}{0} & --- & 5&2\\\midrule
+2709, 2741, 2773, 2805 & \cutword{a1a}{01}{0} & --- & 6&3\\
+678, 679, 2726 & \cutword{1A}{00}{} \cutword{a0}{11}{} & \cutword{A1}{00}{} \cutword{0a}{11}{} & 4&2\\
+1368, 1369, 3416 & \cutword{1A}{00}{} \cutword{a0}{11}{} & \cutword{a0}{11}{} \cutword{1A}{00}{} & 4&2\\
+1557, 1589, 1621 & \cutword{0A}{10}{} \cutword{a1}{10}{} & \cutword{a1}{10}{} \cutword{0A}{10}{} & 4&2\\
+2442, 2474, 2506 & \cutword{0A}{10}{} \cutword{a1}{10}{} & \cutword{A0}{01}{} \cutword{1a}{01}{} & 4&2\\
+2717, 2749, 2781, 2813 & $P\,P\,Q\,Q$ & $Q\,Q\,P\,P$ & 7&2\\
+2254 & \cutword{AA}{01}{0} \cutword{aa}{10}{1} & --- & 5&2\\
+1841 & \cutword{AA}{01}{0} \cutword{aa}{10}{1} & \cutword{aa}{10}{1} \cutword{AA}{01}{0} & 5&2\\
+\bottomrule
+\end{tabular}
+\smallskip
+
+$P=\cutword{a1}{11}{010}$, \qquad $Q=\cutword{a0}{10}{111}$.
+\end{minipage}
+\end{center}
+
+\runin{The ten codes with two columns per bit.}Here bit $x$ occupies
+columns $2x$ and $2x+1$, and two ticks give one generation.
+Use the following cuts in the pairs of Section~\ref{sec:54}.
+\begin{center}\small
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Rules & Column pair & $h$ & $c$\\\midrule
+398, 430, 462, 494 & Table~\ref{tab:codes54} & 6&1\\
+902, 934, 966, 998 & Table~\ref{tab:codes54} & 6&4\\
+1205, 1269 & Table~\ref{tab:spacer} & 10&4\\
 \bottomrule
 \end{tabular}
 \end{center}
+In each of the two columns the boundary rows must agree between
+the two planes even at the intermediate tick, when the picture need not encode a source row.
+The \repofile{data/search/band_cuts.py}{finite check} tests both
+phases, every horizontal residue and all eight source triples, or
+all 32 five-bit windows for 3156. Lean checks the cuts in all 43
+classes.
 
-Use $a1a00$ for the first eight, $aA1100$ for 3164 and 931 (complement
-the latter on odd steps), and $ap110$ for 3156, with the notation of
-Section~\ref{sec:54}. These periodic variants retain the original bits at
-the sampling positions. In 2254 write $a$ for the input bit and $A$ for its complement.
-Use \code{AA010} down even columns and \code{aa101} down odd columns.
-For 1841 interchange the two conventions on odd generations. Rows 2 and 3
-are independent of the source in both phases.
-For 2442 take the same height-four code as for 2474 in
-Table~\ref{tab:staggered}. The earlier checkerboard encoding of 2442
-would not give this cut.
+\runin{Reading the result.}The cut argument justifies reading each
+sample in Section~\ref{sec:anywhere} from the uncut plane on its side
+of the boundary. The test there includes patterns wholly outside the
+band. The observer need not know the band's location.
 
-In every entry, rows $c$ and $c+1$ are independent of the source at
-\emph{every physical tick}. The
-\repofile{data/search/band_cuts.py}{finite check} tests both phases,
-each horizontal residue and all eight source triples, or all 32 five-bit
-windows for 3156. The kernel checks
-cover the 32 classes below the table's dividing line. For $w=2$ the
-tests include both columns and the intermediate tick.
-Checking only the restored pictures would leave a gap here.
-Compare the evolutions of the two uncut planes. At either interface the
-two rows straddling the cut agree by vertical periodicity. An update can
-see at most the adjacent row across the cut. Thus the update of the
-spliced plane is the splice of the updates. Induction proves this for
-all times. Each of the three source abscissae $x$ in Theorem~\ref{thm:E}
-is odd. At time $4wt$ the cell $(wx,0)$ gives the corresponding source
-bit at $4t$, up to one fixed inversion for the code.
+The original grid test also works. Let $w$ be the number of columns
+per bit, one or two. Each of the three source positions $x$ in
+Theorem~\ref{thm:E} is odd. At time $4wt$ the cell $(wx,0)$ gives the
+corresponding source bit at $4t$, up to one fixed inversion for the code.
 
 Fix \emph{one compiled instance} inside the reference band. A zero source
 row there would generally have the wrong tails. By the common-tail
 argument, the two starts agree outside a finite rectangle. The tails,
 finite middle and periodic exterior give the required rectangles and
-an effective bound on the changes. Lean checks
-the observation equivalence and bounded disagreement for these 32
-classes and their exchanges. Transfer for the other 50 is a written
-argument. Two of the eleven strip classes (3164 and 931) and ten of
-the 32 additions are self-exchanges. The
-count is $39+43=82$ classes
-and $2\cdot82-12=152$ rules.
+an effective bound on the changes. Lean checks the unrestricted equivalence and bounded
+disagreement for all three families, including exchanges.
+The $39+33+10=82$ classes include twelve self-exchanges,
+all in Table~\ref{tab:cuts}. Each contributes just one rule,
+giving $2\cdot82-12=152$ numbered rules.
 \end{proof}
 
 \subsection{What changes on a uniform background?}
@@ -112,7 +192,7 @@ two linear alternatives. Existentially quantify the integers $k_j,n$.
 Presburger arithmetic~\cite{presburger} decides this disjunction even
 for dependent generators. A halting reduction would make halting decidable.
 
-For each constant $\beta$ the test fixes one further entry, leaving $2^9$ rules. For the identity and the swap it fixes two, leaving $2^8$ each. This excludes strong universality for 1,536 rules in 784 exchange classes. Among our 335 classes it excludes \textbf{49 classes} (90 rules). These comprise the eleven classes of Theorem~A of~\cite{companionIntrinsic} other than 453 and 461, all of Theorem~\ref{thm:D} except rule~81, and thirteen direct codes. Lean checks the confinement invariant and counts.
+For each constant $\beta$ the test fixes one further entry, leaving $2^9$ rules. For the identity and the swap it fixes two, leaving $2^8$ each. This excludes strong universality for 1,536 rules in 784 exchange classes. Among our 335 classes it excludes \textbf{49 classes} (90 rules). These comprise the eleven classes of Theorem~A of~\cite{companionIntrinsic} other than 453 and 461, the 25 still-wire classes of Theorem~\ref{thm:tower54}, and thirteen direct codes. Lean checks the confinement invariant and counts.
 
 \runin{Two steps.}A diagonal boundary gives twenty more classes.
 Take $\mathrm{B0}=1$ and
@@ -129,14 +209,11 @@ None of the twenty additional classes belongs to the 335, so the
 intersection remains 49.
 
 Of the 82 finite-change classes, exactly 42 pass the combined confinement
-test, so their fixed backgrounds cannot be uniform. Two others, 453 and
-461, admit a uniform background. With one encoding we test the origin
-at even times. A second encoding allows a hit at the same fixed site
-at any time~\cite[Theorems~H and~H$'$]{companionFinite}.
-These arguments leave the remaining 38
-classes undecided. The 82-class result concerns the grid test. The unrestricted
-reductions also use finite changes for the thirteen alarm simulations
-and the 26 circuits, since in the latter only finitely many caps
-change. The vertically repeated direct codes in
-Section~\ref{sec:anywhere} need not have this property.
+test, so their fixed backgrounds cannot be uniform. If the observer
+can fix the location, 453 and 461 admit a uniform background. For
+each rule the same encoding works whether we test the origin at even
+times or at any time~\cite[Theorems~H and~H$'$]{companionFinite}.
+For this fixed-grid problem the remaining 38 classes are undecided by
+these arguments. The finite-change result places no bound on
+the size of the varying rectangle across inputs.
 The conditional class of 1121 plays no part in this count.

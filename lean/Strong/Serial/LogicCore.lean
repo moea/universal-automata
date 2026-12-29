@@ -9,10 +9,9 @@ set_option maxHeartbeats 4000000
 set_option maxRecDepth 12000
 
 def rest (a : Data) : Data :=
-  {a with seek:=false,run:=false,tail:=false,pad:=false,emit:=false,outL:=false,outR:=false,left:=false,right:=false}
+  {a with seek:=false,run:=false,tail:=false,pad:=false,left:=false,right:=false}
 
-def fields (a : Data) (v : Token) (p : Phase) : Data :=
-  let w := {a with emit:=v.isSome, outL:=(v.getD Stream15.zero).1, outR:=(v.getD Stream15.zero).2}
+def fields (w : Data) (p : Phase) : Data :=
   match p with
   | .valid => {w with left:=false,right:=false}
   | .left b => {w with left:=true,right:=false,valid:=b}
@@ -22,8 +21,8 @@ def project (a : Data) : Circuit → Data
   | .stop => {rest a with stopped:=true}
   | .done q b => {rest a with stopped:=false,q:=q,scan:=b}
   | .seek q d w => {rest a with stopped:=false,q:=q,d:=d,seek:=true,carry:=w}
-  | .busy q d b m v p =>
-    let x := {fields (rest a) v p with stopped:=false,q:=q,d:=d}
+  | .busy q d b m p =>
+    let x := {fields (rest a) p with stopped:=false,q:=q,d:=d}
     match m with
     | .wait w => {x with seek:=true,carry:=w}
     | .run w t => {x with scan:=b,run:=true,carry:=w,saved:=t}
@@ -32,29 +31,28 @@ def project (a : Data) : Circuit → Data
     | .done => {x with scan:=b}
 
 def legal : Circuit → Prop
-  | .busy _ _ _ (.wait _) v p => v=none ∧
-      match p with | .valid => False | .left b | .right b _ => b=true
-  | .busy _ _ _ (.run _ _) _ _ => True
-  | .busy _ _ _ _ v _ => v.isSome = true
+  | .busy _ _ _ (.wait _) p =>
+    match p with | .valid => False | .left b | .right b _ => b=true
+  | .busy _ _ _ .done _ => False
   | _ => True
 
 def Rep (a : Data) (c : Circuit) := a = project a c ∧ legal c
 
 theorem consume (t : Data) (c : Circuit) (b : Bool) (ok : Rep t c) :
-    Rep (t.sample b) (Stream15.Serial.step c b).1 ∧ t.sent = (Stream15.Serial.step c b).2 := by
+    Rep (t.sample b) (Stream15.Serial.step c b).1 ∧ t.sent b = (Stream15.Serial.step c b).2 := by
   obtain ⟨h,valid⟩ := ok
   rw [h]
   cases c with
   | stop => simp [Rep,project,legal,rest,Data.sent,Data.sample,Stream15.Serial.step]
   | done q scan => simp [Rep,project,legal,rest,Data.sent,Data.sample,Stream15.Serial.step]
-  | seek q d w => cases b <;> simp [Rep,project,legal,fields,rest,Data.sent,Data.sample,Stream15.Serial.step,Stream15.zero]
-  | busy q d scan m v p =>
+  | seek q d w => cases b <;> simp [Rep,project,legal,fields,rest,Data.sent,Data.sample,Stream15.Serial.step]
+  | busy q d scan m p =>
     clear h
-    cases m <;> cases p
-    all_goals try (rename_i flag value; cases flag)
-    all_goals cases d
-    all_goals simp [Rep,project,legal,fields,rest,Data.sent,Data.sample,Stream15.Serial.step,commit,Stream15.NoLast.tick,
-      Stream15.take,Stream15.carry,Stream15.join,Stream15.zero] at valid ⊢
-    all_goals cases v <;> simp_all
+    cases p
+    case' left h => cases h
+    case' right h _ => cases h
+    all_goals cases m <;> cases d
+    all_goals simp [Rep,project,legal,fields,rest,Data.sent,Data.sample,Stream15.Serial.step,
+      flag,payload,commit,Stream15.NoLast.tick,Stream15.take,Stream15.carry,Stream15.join,Stream15.zero] at valid ⊢
 
 end CA.SerialLine.Logic

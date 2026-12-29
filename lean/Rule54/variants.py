@@ -14,7 +14,7 @@ from pathlib import Path
 import re
 import tempfile
 
-from check import HERE, check, verified_sources
+from check import HERE, check, verified_sources, write_sources
 from kernel.replay import defer_reports
 
 TEMPLATES = HERE / "variants"
@@ -65,17 +65,19 @@ def adapt(module, text, loader):
             text = text[:text.index("theorem compiled")] + "end Detector\n"
         if module == "Complete":
             return (TEMPLATES / "LoaderGeometry.lean").read_text()
-        if module == "Unrestricted":
+        if module in {"Unrestricted", "ShortDetector"}:
             text = text.replace("halting_iff, Stations.bit, ←compiled", "loaded_iff, Stations.bit")
         return defer_reports(text)
-    if module in {"Result", "Complete", "Unrestricted"}:
+    if module in {"Result", "Complete", "Unrestricted", "ShortDetector"}:
         text = text.replace("halting_iff", "EarlyMarker.halting")
     if module == "FreePhase":
         return (TEMPLATES / "EarlyPhase.lean").read_text()
-    if module in {"FreeProgram", "FreeAlign", "FreeWord", "FreeSamples"}:
+    if module in {"FreeProgram", "FreeAlign", "FreeWord", "FreeSamples", "ShortSamples", "ShortDetector"}:
         text = text.replace("106009", "2049").replace("bit9", "bit8")
         text = text.replace("reach+9", "reach+8").replace("reach+2)).getLsbD 2", "reach+2)).getLsbD 3")
         text = text.replace("(pos _ _).1,show 4*(q-reach+2)+1", "(pos _ _).2.2,show 4*(q-reach+2)")
+        # The earlier marker reads bit 8 rather than bit 9 of the station.
+        text = text.replace("reach+8)%4 = 1", "reach+8)%4 = 0")
     if module == "Unrestricted":
         text = text.replace("7114177158185", str(4 * (2049 * 2**24 + 2**23 + 9996) - 6))
     return defer_reports(text)
@@ -88,8 +90,16 @@ def replay(cache, out, loader):
     env = dict(os.environ, ELAN_TOOLCHAIN=(upstream / "lean-toolchain").read_text().strip(),
                LEAN_PATH=os.pathsep.join(map(str, paths)))
 
+    selected = {}
+
     @lru_cache(None)
     def build(module):
+        if module == "LiteralWord":
+            # Compile the same reference file as the original program.
+            # Its imports and definitions do not depend on a station bank.
+            selected[module] = HERE / "LiteralWord.lean"
+            check(module, HERE, out, env, threads=1)
+            return module
         # The unchanged core (including BulkCases and the collision replay)
         # has no dependency on the program or its stations.
         name = module.replace(".", "/")
@@ -104,28 +114,38 @@ def replay(cache, out, loader):
         dst = out / "Variant" / (name + ".lean")
         dst.parent.mkdir(exist_ok=True, parents=True)
         dst.write_text(rewritten)
+        selected["Variant." + module] = dst
         check("Variant/" + name, out, out, env, threads=1)
         return "Variant." + module
 
     build("UnrestrictedWords")
+    build("ShortDetector")
     if loader:
+        build("CommonWord")
         build("TuringLogspace")
-    report = check("LoaderAudit" if loader else "EarlyAudit", TEMPLATES, out, env)
+    entry = "LoaderAudit" if loader else "EarlyAudit"
+    selected[entry] = TEMPLATES / f"{entry}.lean"
+    report = check(entry, TEMPLATES, out, env)
     folder = TEMPLATES
     if loader:
         # Include the printer and the physical occurrence theorem in the
         # same traversal of the collision proofs.
         source = (TEMPLATES / "Audit.lean").read_text()
         marker = "let names := #["
-        if source.count(marker) != 1 or "Detector.Loader.tape_serialized" not in report:
+        if source.count(marker) != 1 or "Detector.Loader.tape_eight" not in report:
             raise RuntimeError("Missing loader theorem or audit list")
-        extra = ("\n    ``Detector.Loader.middle_linear, ``Detector.Loader.logspace, ``Detector.Loader.serialized,"
-                 "\n    ``Detector.Loader.tape_words, ``Detector.Loader.tape_serialized,")
+        extra = ("\n    ``Detector.Unrestricted.batch_literal, ``Detector.Unrestricted.batch_length,"
+                 "\n    ``Detector.Unrestricted.padded_literal, ``Detector.Unrestricted.target_literal,"
+                 "\n    ``Detector.Unrestricted.literal_occurrence,"
+                 "\n    ``Detector.Loader.middle_linear, ``Detector.Loader.Printable.to_turing,"
+                 "\n    ``Detector.Loader.tape_words, ``Detector.Loader.tape_serialized, ``Detector.Loader.tape_eight,")
         (out / "Audit.lean").write_text("import LoaderAudit\n" + source.replace(marker, marker + extra))
         folder = out
+    selected["Audit"] = folder / "Audit.lean"
     result = check("Audit", folder, out, env)
     if "Variant axioms:" not in result:
         raise SystemExit("Missing variant axiom report")
+    write_sources(out, "loader" if loader else "early", selected)
 
 
 if __name__ == "__main__":

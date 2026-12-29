@@ -8,27 +8,12 @@ open Gate Gate.Node Gate.Node.System
 set_option maxHeartbeats 5000000
 set_option maxRecDepth 30000
 
-private theorem unique {X : Type} {f : X → Option X} {x : X} {i j : Nat}
-    (a : StopsIn f i x) (b : StopsIn f j x) : i=j := by
-  induction a generalizing j with
-  | stop h =>
-    cases b with
-    | stop => rfl
-    | more e _ => simp [h] at e
-  | more h _ ih =>
-    cases b with
-    | stop e => simp [h] at e
-    | more e rest =>
-      rw [h] at e
-      cases e
-      exact congrArg Nat.succ (ih rest)
-
 variable {N : Nat} (M : Machine (Fin N)) (z : Fin N × Tape)
 
 /-- n is the number of transitions of the compiled 15-state machine. -/
 def tick (n : Nat) :=
   let m := Stream15.Hardware.delay (Stream15.input M z).row.length
-  2*(2^176 * (2 * 2^(m+n)) + 33096 * 2^160 + 16) + 9
+  2*(2^176 * (2 * 2^(m+n)) + 33096 * 2^160 + 16) + 10
 
 theorem first_time (n : Nat) (stops : StopsIn (tmStep u15) n (compile M 0 z)) :
     let g := draw (sites M z)
@@ -43,7 +28,7 @@ theorem first_time (n : Nat) (stops : StopsIn (tmStep u15) n (compile M 0 z)) :
   have first : before (station p.run) (atSlot (station p.run) (p.checkAt n)) := by
     intro q on
     obtain ⟨j,h,rfl⟩ := (pulse q).mp on
-    rw [unique h stop]
+    rw [stop_unique h stop]
     exact Nat.le_refl _
   have result := first_hit p.run p.traffic p.train (physical M z) (p.checkAt n)
     ((pulse _).mpr ⟨n,stop,rfl⟩) first
@@ -70,6 +55,37 @@ theorem first_time_dual (n : Nat) (stops : StopsIn (tmStep u15) n (compile M 0 z
   · rw [eq,neg,hit]; rfl
   · intro k lt
     rw [eq,neg,dark k lt]; rfl
+
+/-- The first hit occurs ten ticks after nominal entry. Every earlier
+tick, including the odd ticks of the live background, is dark. -/
+theorem first_even :
+    (∃ k, StopsIn (sourceStep M) k z) ↔
+    ∃ t, run hostRule (2*t) (draw (sites M z)) 0 0 = true ∧
+      ∀ j, j < 2*t → run hostRule j (draw (sites M z)) 0 0 = false := by
+  constructor
+  · intro h
+    obtain ⟨n,stop⟩ := (universal_simulation M z 0).mp h
+    refine ⟨tick M z n / 2, ?_⟩
+    rw [show 2*(tick M z n / 2) = tick M z n by dsimp only [tick]; omega]
+    exact first_time M z n stop
+  · rintro ⟨t,hit,_⟩
+    exact (rule M z).mpr ⟨2*t,hit⟩
+
+/-- Sampling only even ticks works on the same list. -/
+theorem common_even :
+    (∃ k, StopsIn (sourceStep M) k z) ↔
+    ∃ t, run hostRule (2*t) (draw (sites M z)) 0 0 = true := by
+  constructor
+  · intro h
+    obtain ⟨t,hit,_⟩ := (first_even M z).mp h
+    exact ⟨t,hit⟩
+  · rintro ⟨t,hit⟩
+    exact (rule M z).mpr ⟨2*t,hit⟩
+
+theorem common_even_dual :
+    (∃ k, StopsIn (sourceStep M) k z) ↔
+    ∃ t, run dualRule (2*t) (neg (draw (sites M z))) 0 0 = false :=
+  (common_even M z).trans (conjugate _).symm
 
 #print axioms first_time
 #print axioms first_time_dual

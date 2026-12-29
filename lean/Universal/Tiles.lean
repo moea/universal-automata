@@ -5,11 +5,8 @@ Any prescribed history can be used, including on a changing background.
 SmallStreet and Checker reuse this argument for 64 and 40 starts.
 -/
 import Universal.Blocks
-import Universal.Street
+import Universal.Grouping
 namespace CA
-
-/-- is the column (row) odd? -/
-def odd' (x : Int) : Bool := x % 2 == 1
 
 structure TileSet where
   W : Nat
@@ -81,30 +78,6 @@ end TileSet
 /-- the two inputs of tile (x, y) -/
 def inR {K : Type} (c : Config (Tile K)) (x y : Int) : Bool := if y % 2 = 0 then (c (x - 1) y).h else (c (x + 1) y).h
 def inC {K : Type} (c : Config (Tile K)) (x y : Int) : Bool := if x % 2 = 0 then (c x (y - 1)).v else (c x (y + 1)).v
-
-theorem odd_succ (x : Int) : odd' (x + 1) = !odd' x := by
-  rcases (show x % 2 = 0 ∨ x % 2 = 1 by omega) with a | a
-  · simp [odd', a]; omega
-  · simp [odd', a]; omega
-
-theorem half_split (x W : Int) (hW : 0 < W) :
-    odd' (x / W) = odd' (x % (2 * W) / W) ∧ x % W = x % (2 * W) % W ∧ x / W = 2 * (x / (2 * W)) + (if odd' (x % (2 * W) / W) then 1 else 0) := by
-  have h0 := Int.emod_nonneg x (b := 2 * W) (by omega)
-  have h1 := Int.emod_lt_of_pos x (b := 2 * W) (by omega)
-  have h2 : x % (2 * W) + 2 * W * (x / (2 * W)) = x := Int.emod_add_mul_ediv x (2 * W)
-  have e : x = x % (2 * W) + W * (2 * (x / (2 * W))) := by rw [← Int.mul_assoc, Int.mul_comm W 2]; exact h2.symm
-  have d : x / W = x % (2 * W) / W + 2 * (x / (2 * W)) := by
-    conv => lhs; rw [e]
-    exact Int.add_mul_ediv_left _ _ (Int.ne_of_gt hW)
-  have m : x % W = x % (2 * W) % W := by
-    conv => lhs; rw [e]
-    exact Int.add_mul_emod_self_left _ _ _
-  have l0 : 0 ≤ x % (2 * W) / W := Int.ediv_nonneg h0 (Int.le_of_lt hW)
-  have l1 : x % (2 * W) / W < 2 := Int.ediv_lt_of_lt_mul hW h1
-  refine ⟨?_, m, ?_⟩
-  · simp only [odd']; congr 1; omega
-  · rw [d]
-    rcases (show x % (2 * W) / W = 0 ∨ x % (2 * W) / W = 1 by omega) with l | l <;> rw [l] <;> simp [odd'] <;> omega
 
 namespace TileSet
 variable (T : TileSet)

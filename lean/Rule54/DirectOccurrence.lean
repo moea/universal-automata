@@ -63,7 +63,7 @@ structure Models (v : View) (r : Rule) (E : Bool → Rule54.Row → Config Bool)
 
 variable {v : View} {r : Rule} {E : Bool → Rule54.Row → Config Bool}
 
-private theorem reduce (x : Int) {w : Nat} (h : 0 < w) :
+theorem reduce (x : Int) {w : Nat} (h : 0 < w) :
     (x % w).toNat ∈ List.range w ∧ ((x % w).toNat : Int) = x % w := by
   have hw : 0 < (w : Int) := by omega
   have lo := Int.emod_nonneg x (show (w : Int) ≠ 0 by omega)
@@ -75,19 +75,27 @@ theorem Models.eq_cell (m : v.Models r E) (p u) {x y i j : Int}
     v.cell p u x y l a b c = v.cell p u i j l a b c := by
   rw [← m.period p u x y, hx, hy, m.period]
 
-theorem Models.rounds (m : v.Models r E) (a : Rule54.Row) (t : Nat) :
+/-- Both full-plane and spliced encodings advance by one source step
+whenever the host has taken g physical steps. -/
+theorem rounds_of_advance
+    (advance : ∀ p a, iter r.ca.step v.g (E p a) = E (!p) (step54 a))
+    (a : Rule54.Row) (t : Nat) :
     iter r.ca.step (v.g*t) (E false a) = E (t%2 == 1) (Rule54.steps t a) := by
   rw [← same]
   induction t with
   | zero => rw [Nat.mul_zero]; rfl
   | succ t ih =>
-    rw [Nat.mul_succ,iter_add,ih,m.advance,iter_add step54]
+    rw [Nat.mul_succ,iter_add,ih,advance,iter_add step54]
     have e : ((t+1)%2 == 1) = (!(t%2 == 1)) := by
       apply Bool.eq_iff_iff.mpr
       simp
       omega
     rw [e]
     rfl
+
+theorem Models.rounds (m : v.Models r E) (a : Rule54.Row) (t : Nat) :
+    iter r.ca.step (v.g*t) (E false a) = E (t%2 == 1) (Rule54.steps t a) :=
+  rounds_of_advance (v := v) (r := r) m.advance a t
 
 def rectangle (v : View) (w : Int → Bool) (lo hi : Int) : Pattern :=
   ⟨v.g,v.h,lo,hi,fun i j k => v.cell false 0 i k (w (i-1)) (w i) (w (i+1)) j⟩
@@ -204,7 +212,7 @@ theorem transfer (m : v.Models r E) (ok : v.valid)
 
 end View
 
-private theorem single_models {s : Staggered.Code} {n : Nat} (h : good s n)
+theorem single_models {s : Staggered.Code} {n : Nat} (h : good s n)
     (div : (s.w : Int) ∣ 4) :
     (single s).Models (Rule.ofNat n) (paint s) := by
   refine ⟨h.1,div,show 0 < (1:Nat) by decide, h.2.1, fun p a => step h p a, ?_, ?_⟩
@@ -217,7 +225,7 @@ private theorem single_models {s : Staggered.Code} {n : Nat} (h : good s n)
   · intro p u x y l a b j
     simp only [single,pixel,Int.emod_emod]
 
-private theorem pair_models {s : PairTile.Tile} {n : Nat} (h : Pairs.good s n) :
+theorem pair_models {s : PairTile.Tile} {n : Nat} (h : Pairs.good s n) :
     (pair s n).Models (Rule.ofNat n) (fun _ => PairTile.layout s) := by
   refine ⟨show 0 < (1:Nat) by decide,show (1:Int) ∣ 4 by decide,
     show 0 < (2:Nat) by decide,h.1,fun _ a => Pairs.two h a,?_,?_⟩
@@ -234,7 +242,7 @@ private theorem pair_models {s : PairTile.Tile} {n : Nat} (h : Pairs.good s n) :
   · intro p u x y l a b j
     simp only [pair,PairTile.half,PairTile.pix,Int.emod_emod,Int.emod_add_emod,Int.emod_sub_emod]
 
-private theorem spacer_models {s : Double.Tile} {n : Nat} (h : Double.good s n) :
+theorem spacer_models {s : Double.Tile} {n : Nat} (h : Double.good s n) :
     (spacer s n).Models (Rule.ofNat n) (Double.paint s) := by
   refine ⟨show 0 < (2:Nat) by decide,show (2:Int) ∣ 4 by decide,
     show 0 < (2:Nat) by decide,h.1,Double.two h,?_,?_⟩

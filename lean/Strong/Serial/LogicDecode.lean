@@ -34,16 +34,9 @@ def packed (a : Chip) : Bits where
   right := a.data.right
   valid := a.data.valid
   payload := a.data.payload
-  emit := a.data.emit
-  outL := a.data.outL
-  outR := a.data.outR
   carry := a.data.carry
   saved := a.data.saved
-  pipe0 := a.pipe 0
-  pipe1 := a.pipe 1
-  pipe2 := a.pipe 2
-  pipe3 := a.pipe 3
-  pipe4 := a.pipe 4
+  hold := a.hold
 
 def bus (a : Chip) (e l v : Bool) : Bus := ⟨packed a,e,l,v⟩
 
@@ -78,7 +71,7 @@ theorem rom_ok (a : Chip) (e l v : Bool) :
     v99 b = rom a (fun z => z.next.val.testBit 1) ∧
     v116 b = rom a (fun z => z.next.val.testBit 2) ∧
     v131 b = rom a (fun z => z.next.val.testBit 3) ∧
-    v148 b = rom a (fun z => decide (z.dir=.right)) ∧ v270 b = rom a (·.write) := by
+    v148 b = rom a (fun z => decide (z.dir=.right)) ∧ v271 b = rom a (·.write) := by
   have ok : ∀ (q : State) (x : Bool),
       let t : Chip := {data := {q,scan := x}}
       let b := bus t false false false
@@ -87,7 +80,7 @@ theorem rom_ok (a : Chip) (e l v : Bool) :
       v99 b = rom t (fun z => z.next.val.testBit 1) ∧
       v116 b = rom t (fun z => z.next.val.testBit 2) ∧
       v131 b = rom t (fun z => z.next.val.testBit 3) ∧
-      v148 b = rom t (fun z => decide (z.dir=.right)) ∧ v270 b = rom t (·.write) := by decide +kernel
+      v148 b = rom t (fun z => decide (z.dir=.right)) ∧ v271 b = rom t (·.write) := by decide +kernel
   exact ok a.data.q a.data.scan
 
 theorem edges (a : Chip) (e l v : Bool) :
@@ -95,7 +88,7 @@ theorem edges (a : Chip) (e l v : Bool) :
     let cmd := a.timer.commandOut v
     v54 b = a.halt v ∧
     v58 b = (cmd.isSome && !a.data.stopped && (u15 a.data.q a.data.scan).isSome) ∧
-    v165 b = a.listen ∧ v355 b = (l || a.ahead) := by
+    v165 b = a.listen ∧ v319 b = (l || a.ahead) := by
   obtain ⟨_,_,_,_,_,_,p3,_,p5,p8,p10,_⟩ := ring_ok a e l v
   have fail := (rom_ok a e l v).1
   have edge : v19 (bus a e l v) =
@@ -114,9 +107,8 @@ theorem edges (a : Chip) (e l v : Bool) :
   · simp only [v165,v164,v163,v162,v161,v160,v159,p3,p5,andNot,Chip.listen]
     simp only [bus,packed]
     grind only
-  · simp only [v355,v354,v353,v352,v350,v349,v348,v347,v159,p8,p10,andNot,Chip.ahead]
+  · simp only [v319,v318,v317,v316,v314,v313,v312,v311,v159,p8,p10,andNot,Chip.ahead]
     simp only [bus,packed]
-    generalize a.pipe 4 = bit
     grind only
 
 end CA.SerialLine.Logic

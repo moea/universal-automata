@@ -1,9 +1,9 @@
 import LogspaceWriters
 import LogspaceSize
-import LogspacePrinter
+import PrintLayout
 
 /-!
-Bounded-register transducers for the three physical words. The source
+Writers for the three physical words and their binary serialization. The source
 machine and its initial control are fixed before any input bits are read.
 All finite blocks, including the two tails, become literal tables.
 -/
@@ -115,6 +115,25 @@ theorem generates_layout (layout : List Bool → CA.Weak.Words)
   have blocks := seed.tail.reverse.expand block
   have middle := ((Generates.fixed pre).append blocks).append (seed.choose last)
   exact ⟨Generates.fixed l,middle,Generates.fixed r⟩
+
+private theorem marked {f : List Bool → List Bool} (h : Generates f) :
+    Generates (fun w => field (f w)) :=
+  (h.expand (fun b => [false,b])).append (Generates.fixed [true])
+
+/-- A printer for each word in spatial order and one for the whole packet.
+The same four writers can be compiled under either execution model. -/
+def PrintsThree (P : (List Bool → List Bool) → Prop) (f : List Bool → CA.Weak.Words) : Prop :=
+  P (fun w => (f w).spatial.1) ∧ P (fun w => (f w).spatial.2.1) ∧
+  P (fun w => (f w).spatial.2.2) ∧ P (fun w => packet (f w).spatial)
+
+theorem PrintsThree.map {P Q : (List Bool → List Bool) → Prop} {f : List Bool → CA.Weak.Words}
+    (h : PrintsThree P f) (compile : ∀ {g}, P g → Q g) : PrintsThree Q f :=
+  ⟨compile h.1,compile h.2.1,compile h.2.2.1,compile h.2.2.2⟩
+
+theorem printable_compact : PrintsThree Printable (fun w => CA.Weak.queueWords (inputSeed M i w)) := by
+  obtain ⟨l,m,r⟩ := generates_layout M i CA.Weak.queueWords CA.Weak.PrintLayout.decomposition
+  exact ⟨l.printable,m.printable,r.printable,
+    ((marked l).append ((marked m).append (marked r))).printable⟩
 
 #print axioms generates_right
 #print axioms generates_seed

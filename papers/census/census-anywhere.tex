@@ -1,6 +1,6 @@
 \section{Unrestricted occurrence in the plane}\label{sec:anywhere}
 
-In rule~990 we can copy the nineteen bits of Theorem~\ref{thm:word}
+In rule~990 we can copy the eight bits of Theorem~\ref{thm:word}
 straight into one row of the plane. Every row gives the same answer.
 What if the code alternates, or an intermediate step resembles an encoded
 row? A circuit presents a further difficulty. Its gates and even its end
@@ -8,76 +8,108 @@ caps could happen to display the required bits.
 
 \begin{lettered}{K}[unrestricted occurrence in the plane]\label{thm:anywhere}
 Each of the 650 rules in the 335 classes of
-Proposition~\ref{prop:unconditional} admits a fixed nonempty finite
-pattern and a total computable encoder as in Definition~\ref{def:2}.
-The machine halts if and only if the pattern occurs at some integer
-translate at some time $t\ge0$. In the 322 direct and circuit classes
-the pattern specifies at most 456 cells. Assuming Cook's compiler, the
-unrestricted count rises to 336 classes and 652 rules.
+Proposition~\ref{prop:unconditional} admits a fixed pattern specifying
+between one and twelve cells and a total computable encoder as in
+Definition~\ref{def:2}. The machine halts if and only if the pattern
+occurs at some integer translate at some time $t\ge0$. In 82 of
+these classes (152 rules), the same test works with starts differing
+only finitely from one fixed piecewise-periodic plane per rule.
+Assuming Cook's compiler, a further class with a $28\times9$ rectangle
+raises the unrestricted count to 336 classes and 652 rules.
 \end{lettered}
 
-We give the proof by construction. For all 322 classes use the original
-Rule~54 starts of Section~\ref{sec:word}. The encodings of
-Theorems~\ref{thm:F} and~\ref{thm:tower54} still give periodically tiled
-rectangles. Write $h_i$ for the prescribed bit at each of the nineteen
-offsets $i\in S$. The bound counts specified cells, regardless of their
-separation.
+For the 296 direct codes and 26 circuits use the original Rule~54
+row of Section~\ref{sec:word}. Write $S_8$ for the eight offsets in
+Theorem~\ref{thm:word} and $h_i=W_i$ for the prescribed bits. We count
+specified cells regardless of their separation. Section~\ref{sec:finite}
+checks the additional requirement on starts.
 
 \subsection{Direct codes}
 
-Use the vertically periodic versions throughout, including the two dead
-rows between copies of a strip in Table~\ref{tab:codes54}. Write $H$ for
-the vertical period and $q$ for the horizontal period in source sites.
-Each block occupies $g$ columns and a generation takes $g$ steps.
-Thus $q$ divides four and $gH\le24$.
+From here on we count lengths in host cells unless a source unit is
+specified. Write $H$ for the vertical period and $q$ for the horizontal period
+in source sites. Each block occupies $g$ columns and a generation
+takes $g$ steps, where $g=1$ or $2$ and $q$ divides four. In 253
+classes repeat the code vertically. In the other 43 use just one
+band of $H$ rows with the code of the all-zero source on either side.
+Section~\ref{sec:finite} gives the cut rows and proves that the band
+and exterior follow their respective periodic evolutions, including
+between generations.
 
-At each selected $i$ prescribe the entire $g\times H$ block starting at
-$(gi,0)$ in the even phase. To determine its colours use the three bits
-centred at $i$ in the full word of Theorem~\ref{thm:word}. This matters
-when a column depends on a neighbour outside the nineteen sites. The
-forward construction in Section~\ref{sec:word} gives the word with an
-extra bit at each end, at a time and origin both divisible by four.
-Hence the blocks occur together with the required assignment of columns.
+\runin{Which pixels must we keep?}At an occurrence supplied by the
+forward direction of Theorem~\ref{thm:word} we know the eight bits
+and also $\mathtt{0011}$ at offsets 3 through 6. Let
+$A=S_8\cup\{3,4,5,6\}$. Allow samples at $(gi+j,y)$ with
+$i\in A$, $0\le j<g$ and $y$ in the chosen band or in $[0,H-1]$
+for a periodic code. A sample must take the same colour for every
+source triple centred at $i$ agreeing with the known bits on $A$.
+Use this colour in the pattern. The source occurrence has time
+and origin divisible by four. Hence every selected sample appears
+with the intended phase and column assignment at a common translate.
 
-\runin{Which alignments can imitate the front?}Write the time of any
-putative match as $gt+u$ and the translate as $(gX+d,Y)$, where
-$0\le u,d<g$. The finite choices to test are
+For example, in rule~114 each column contains the current source
+bit followed by the next one. Take all eight samples in row zero.
+A vertical shift by one would read the right neighbour throughout.
+Add a zero at $(4,0)$ and a one at $(5,1)$, as allowed by the bits
+at 4 and 6. After the shift both extra samples would read the same
+source site, which is impossible. This gives ten specified cells.
+
+\runin{Checking the converse.}Write any proposed time and translate
+as $gt+u$ and $(gX+d,Y)$, with $0\le u,d<g$. Test all choices of
 \[
-  (t\bmod 2,\ u,\ d,\ X\bmod q,\ Y\bmod H).
+        t\bmod2,\qquad u,\qquad d,\qquad X\bmod q,\qquad Y .
 \]
-For such a choice let $A_i(L,M)$ mean that the intended block at $i$
-made from triple $L$ agrees with the candidate block made from triple
-$M$ centred at $X+i$ in source generation $t$. To form the candidate,
-use the assignment at $X+i$ and phase $t\bmod2$, take $u$ steps,
-then read columns $d$ through $d+g-1$ relative to that block and rows
-$Y$ through $Y+H-1$. Even for $u=d=1$ the triple suffices. The last
-column is then the first of the next pair, whose one-step neighbourhood
-ends at the second column of that pair.
+For a periodic code take $0\le Y<H$. A band can overlap its translate
+only for $1-H\le Y\le H-1$. Also test $H\le Y<2H$ to represent every
+residue of a translate wholly in the exterior, on either side.
+Both exteriors carry the same zero-source continuation.
 
-The front at offsets 3 through 6 is \code{0011}. Retain a choice only
-if some four bits $a,b,c,e$ give
-\[
- A_4(\mathtt{001},abc)\quad\text{and}\quad A_5(\mathtt{011},bce).
-\]
-Every match passes, since the two actual triples overlap. For each
-retained choice compare the $gH$ cells for $0\le i<q$ and all pairs of
-triples with unequal middle bits. None agree throughout. Thus
-\[
- A_i(\ell m r,\ell' m' r')\quad\Longrightarrow\quad m=m'.
-\]
-Periodicity extends this to every $i$. The alignment itself can remain
-ambiguous. In rule~157 shifting an odd picture by two rows gives exactly
-the even assignment. Either reading yields the same source bits.
+For each $i\in A$ list the triples centred at $X+i$ in source
+generation $t$ compatible with every sample belonging to $i$.
+For a sample inside the band use the translated source block.
+For one outside use the zero triple. In either case run $u$ ticks
+and read relative column $d+j$ and row $Y+y$ of the periodic
+continuation. A triple suffices. For $g=1$ we read the code directly.
+For $g=2$ each pair depends only on its middle bit, and even the
+one-step neighbourhood at $d=j=1$ stops at the second column of
+the next pair.
 
-Thus generation $t$ contains all nineteen bits at origin $X$.
-Theorem~\ref{thm:word} gives halting. This proves the bound
-$19\cdot24=456$ for all 296 classes. The same proof allows a full
-rectangle by prescribing every intervening block of the word.
+Discard a choice if any list is empty or if no triple at offset 4
+overlaps a triple at 5 in their two common bits. These tests cannot
+discard an actual occurrence. For every surviving choice check
+\[
+ \text{for each }i\in S_8,\qquad
+      (\ell,m,r)\text{ in the list at }i \ \Longrightarrow\ m=h_i.
+\]
+Thus even if the alignment is ambiguous, the actual source row has
+the eight specified bits at $X$. Theorem~\ref{thm:word} gives halting.
+
+The finite search can start with all allowed samples and delete a
+sample whenever the converse still passes. The proof checks the
+resulting lists directly. In the following count we use one band
+wherever available.
+\begin{center}\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Specified cells & 8 & 9 & 10 & 11 & 12\\\midrule
+Direct classes &197&18&71&5&5\\
+\bottomrule
+\end{tabular}
+\end{center}
+These are upper bounds. The same twelve-cell limit also holds for
+the vertically periodic implementation of all 296 classes.
+
+\runin{A filled rectangle.}For a vertically repeated code take one
+full period of rows and every block from $\ell$ to $h$. The word
+$W$ with its two padding bits determines this entire rectangle at
+the aligned occurrence supplied by Theorem~\ref{thm:word}. Conversely,
+the rectangle contains all the selected probes for this code, so
+any occurrence of it gives a match of the sparse pattern.
 
 \subsection{Circuits}
 
 Use Table~\ref{tab:tower54}, with the three-addition stripe for rule~81.
-For each $i$ prescribe $v\oplus h_i$ at $(p-Wi,H-1)$. Add the guards
+For each $i\in S_8$ prescribe $v\oplus h_i$ at $(p-Wi,H-1)$. Add the guards
 of Table~\ref{tab:guards} one block higher. A source occurrence at
 position $Z$ in generation $k$ gives the translate
 \[
@@ -89,7 +121,7 @@ phase for rule~81.
 
 \begin{table}[htbp]
 \centering\small
-\caption{Guards for the nineteen data cells. Each listed pair $(x,y)$
+\caption{Guards for the eight data cells. Each listed pair $(x,y)$
 prescribes a live cell at offset $(x,y-H)$. Rule~81 also requires
 dead cells at $(57,71-H)$ and $(43,36-H)$.}\label{tab:guards}
 \begin{tabular}{@{}rcc@{\qquad}rcc@{}}
@@ -161,30 +193,45 @@ The data exclude a constant reading. A layer may have finished its
 computation long ago and still show the correct bits. For a translate
 $(X,Y)$ the sampled block columns are $X/W-i$, giving source generation
 $k$ at origin $sk-X/W$. This proves the converse by
-Theorem~\ref{thm:word}, with 21 specified cells on wires and 23 on
+Theorem~\ref{thm:word}, with ten specified cells on wires and twelve on
 the stripe.
 
 \subsection{The remaining classes}
 
-\runin{An alternating alarm.}For the thirteen intrinsic classes use
-the construction of~\cite[Proposition~2]{companionIntrinsic}. A fixed
-15-state interpreter runs along one row. A tape bit and either a control
-state or no head give 32 ordinary symbols. An undefined instruction
-starts an alarm of colour zero. At each step the alarm spreads by one
-layer on the cross and flips colour throughout its diamond. The encoded
-start differs only finitely from the encoding $B$ of the blank plane.
+\runin{Four collinear cells.}The filled alarm square of
+\cite[Proposition~2]{companionIntrinsic} is useful when every site
+of a square must be specified. Allowing gaps gives a simpler test.
+Use the same 15-state interpreter along row zero. A tape bit and
+either a control state or no head give 32 ordinary symbols. Add
+one alarm symbol. Call a site active if it is an alarm or a head
+with an undefined instruction. Put an alarm wherever the site or
+its northern neighbour is active. Elsewhere use the ordinary
+horizontal update on ordinary triples, and blank on the remaining
+triples. Positive $y$ points south.
 
-For a simulation of block side $w$ and time $g$, let $A$ encode the
-uniform alarm-zero plane. Use a square of $A$ of side $2g+4w$ since the
-hosts have radius one. A halt gives arbitrarily large such regions.
-Otherwise advance any proposed match by $d<g$ steps to the next
-simulation time. Removing a margin of $d$ leaves side at least $4w$
-in agreement with a translate of $F^d A$. Outside the tape strip of
-height $w$ this contains a $w\times w$ square agreeing with $B$. Both
-planes have period $w$ in each direction, so they coincide everywhere
-up to translation. Since $F^g B=B$, we obtain $F^{g+d}A=F^d A$.
-Apply $F^{2g-d}$ and use $F^{2g}A=A$ to get $F^g A=A$, contradicting
-injectivity of the two alarm blocks.
+Let $w$ and $g$ be the block side and simulation time, and let $R$
+bound the host's vertical radius. By injectivity the alarm and blank
+blocks differ at some fixed pixel, with colours $a$ and $b$ there.
+Set $m=2Rg+1$ and $D=wm$. Read $a,a,b,b$ down one column at
+spacing $D$. At the first halt, say at $(x,0)$, the alarm starts
+growing downwards. After $k$ further simulated steps it fills
+$(x,1)$ through $(x,k)$ and every row below $k$ is still blank.
+At $k=m+1$ the chosen pixel in rows $1,1+m,1+2m,1+3m$ therefore
+gives the match.
+
+Conversely, on a nonhalting run the only possibly nonblank simulated
+row is row zero. At a physical time $tg+u$ with $0\le u<g$, the host
+agrees with the evolving blank encoding outside
+\[
+                   -Ru\le y<w+Ru .
+\]
+This follows at $tg$ by exact simulation and for the next $u$ steps
+by locality. The strip has height $w+2Ru\le D$, so at most one
+sample of any translate can lie inside it. Outside, one sample
+of each colour remains. They must agree since the evolving blank
+encoding has period $w$ and $w$ divides $D$. This contradiction
+excludes every false match. The initial plane changes only finitely
+many blocks of the blank encoding.
 
 \runin{The conditional pair.}Use the nine-row periodic code of
 Section~\ref{sec:strip110} for rule~1121. Compare a proposed $2\times9$
@@ -200,7 +247,8 @@ For every construction exchange both the start and all specified
 colours to cover the exchanged rule. The classes are precisely those
 counted in Section~\ref{sec:3.3}, giving $296+26+13=335$ classes and
 $572+52+26=650$ rules, with 1121 and 1949 additional under Cook's
-hypothesis. This proves Theorem~\ref{thm:anywhere}.
+hypothesis. This proves the occurrence and size assertions of
+Theorem~\ref{thm:anywhere}.
 
 \begin{corollary}
 For each of the 650 rules there is a fixed finite pattern whose

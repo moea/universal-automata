@@ -1,5 +1,5 @@
 import TuringCompile
-import LogspaceMachine
+import LogspaceCompile
 
 /-! End-to-end compilation from the verified writer language to a
 deterministic transducer with one initially blank work tape. -/
@@ -59,30 +59,21 @@ end Detector.TM
 
 namespace Detector.Loader
 
-/-- Every writer certified by the register semantics compiles. The
-proof uses the syntax of its program and uniqueness of the transcript.
-A cardinality bound on arbitrary configurations alone would not suffice. -/
-theorem Logspace.to_turing {f : List Bool → List Bool} (h : Logspace f) :
+/-- A printable function is correct for every sufficiently large positive
+cap. Specialize it at the cap built by the tape machine, even on empty input. -/
+theorem Printable.to_turing {f : List Bool → List Bool} (h : Printable f) :
     TM.TuringLogspace f := by
-  obtain ⟨p,c,_,h⟩ := h
-  have eq : f = fun w => p.output w ((c+1)*(w.length+1)) := by
+  obtain ⟨p,c,h⟩ := h
+  have eq : (fun w => p.output w ((c+1)*(w.length+1))) = f := by
     funext w
-    have pos : 1 ≤ (c+1)*(w.length+1) := Nat.mul_pos (by omega) (by omega)
-    exact (h w).1.unique (Execution.runs p w pos)
-  rw [eq]
+    exact h w _ (Nat.mul_le_mul_right _ (by omega)) (Nat.mul_pos (by omega) (by omega))
+  rw [← eq]
   exact TM.writer_logspace p c
 
-def TapeThree (f : List Bool → CA.Weak.Words) : Prop :=
-  TM.TuringLogspace (fun w => (f w).spatial.1) ∧
-  TM.TuringLogspace (fun w => (f w).spatial.2.1) ∧
-  TM.TuringLogspace (fun w => (f w).spatial.2.2) ∧
-  TM.TuringLogspace (fun w => packet (f w).spatial)
-
-theorem Three.to_turing {f : List Bool → CA.Weak.Words} (h : Three f) : TapeThree f :=
-  ⟨h.1.to_turing,h.2.1.to_turing,h.2.2.1.to_turing,h.2.2.2.to_turing⟩
+def TapeThree := PrintsThree TM.TuringLogspace
 
 theorem tape_compact {n : Nat} (M : Rule54Lean.Tag.Machine (Fin n)) (i : Fin n) :
     TapeThree (fun w => CA.Weak.queueWords (inputSeed M i w)) :=
-  (print_compact M i).to_turing
+  (printable_compact M i).map Printable.to_turing
 
 end Detector.Loader

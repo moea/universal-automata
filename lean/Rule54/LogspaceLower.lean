@@ -1,5 +1,6 @@
 import Logspace
-import LogspaceMachine
+import LogspaceCounting
+import LogspaceCompile
 
 /-!
 An obstruction for the original Rule 54 compiler. A witness of length
@@ -53,18 +54,5 @@ theorem no_small_printer {n : Nat} (M : Tag.Machine (Fin n)) (i : Fin n) (C : Na
   obtain ⟨w,h⟩ := obstruction M i C
   exact ⟨w,fun x y p q l r _ _ _ _ run bound =>
     Nat.lt_of_le_of_lt (run.length_le bound) (h x y p q l r)⟩
-
-/-- In particular no writer in the model used by the compact loader
-can print even the middle of the original starting rows. -/
-theorem not_logspace {n : Nat} (M : Tag.Machine (Fin n)) (i : Fin n)
-    (f : List Bool → List Bool)
-    (presents : ∀ w, ∃ x y p q : Int,
-      LeftPeriodic (Layout.bit bank.cycle (input M (i,Loader.inputTape w))) x p ∧
-      RightPeriodic (Layout.bit bank.cycle (input M (i,Loader.inputTape w))) y q ∧
-      (y-x-1).toNat ≤ (f w).length) : ¬Loader.Logspace f := by
-  rintro ⟨writer,c,C,h⟩
-  obtain ⟨w,short⟩ := no_small_printer M i C
-  obtain ⟨x,y,p,q,l,r,enough⟩ := presents w
-  exact Nat.not_lt_of_ge enough (short x y p q l r _ _ _ _ (h w).1 (h w).2)
 
 end Detector.InputSize

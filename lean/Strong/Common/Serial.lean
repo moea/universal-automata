@@ -41,12 +41,12 @@ inductive Phase where
   | left (valid : Bool)
   | right (valid first : Bool)
 
-/-- All registers range over finite sets. The pending output token is
-    shifted out during the three samples assembling the next input. -/
+/-- All registers range over finite sets. Each payload field is emitted
+    while the corresponding field of the following letter is sampled. -/
 inductive Circuit where
   | stop
   | seek (q : State) (d : Dir) (w : Bool)
-  | busy (q : State) (d : Dir) (scan : Bool) (mode : Mode) (out : Token) (phase : Phase)
+  | busy (q : State) (d : Dir) (scan : Bool) (mode : Mode) (phase : Phase)
   | done (q : State) (scan : Bool)
 
 abbrev Reg := Option (State × Bool)
@@ -65,22 +65,33 @@ def readout : Circuit → Reg
   | _ => none
 
 def commit (q : State) (d : Dir) (scan : Bool) (mode : Mode) (x : Token) : Circuit :=
-  let z := tick d mode x
-  let next := fun b => Circuit.busy q d b z.1 z.2 .valid
+  let next := fun b => Circuit.busy q d b (tick d mode x).1 .valid
   match mode with
-  | .done => .done q scan
+  | .pad | .done => .done q scan
   | .wait _ => next (take d (x.getD zero))
   | _ => next scan
+
+def flag : Mode → Bool
+  | .run .. | .tail _ | .pad => true
+  | _ => false
+
+/-- Just one projection of this pair is requested at a time. The
+    corresponding lookahead bit is already at the input pin. -/
+def payload (d : Dir) (m : Mode) (h v : Bool) : Letter :=
+  match m with
+  | .run w _ => join d w (if h then (v,v) else zero)
+  | .tail w => join d w zero
+  | _ => zero
 
 def step : Circuit → Bool → Circuit × Bool
   | .stop,_ => (.stop,false)
   | .done q b,_ => (.done q b,false)
   | .seek q d w,false => (.seek q d w,false)
-  | .seek q d w,true => (.busy q d false (.wait w) none (.left true),false)
-  | .busy q d b m v .valid,h => (.busy q d b m v (.left h),v.isSome)
-  | .busy q d b m v (.left h),x => (.busy q d b m v (.right h x),(v.getD zero).1)
-  | .busy q d b m v (.right h x),y =>
-    (commit q d b m (if h then some (x,y) else none),(v.getD zero).2)
+  | .seek q d w,true => (.busy q d false (.wait w) (.left true),false)
+  | .busy q d b m .valid,h => (.busy q d b m (.left h),flag m)
+  | .busy q d b m (.left h),x => (.busy q d b m (.right h x),(payload d m h x).1)
+  | .busy q d b m (.right h x),y =>
+    (commit q d b m (if h then some (x,y) else none),(payload d m h y).2)
 
 def drive (s : Circuit) (u : Nat → Bool) : Nat → Circuit
   | 0 => s
@@ -110,37 +121,40 @@ def run : Circuit → List Bool → Circuit × List Bool
     let (endState,ys) := run t xs
     (endState,y::ys)
 
-private def emit (v : Token) := [v.isSome,(v.getD zero).1,(v.getD zero).2]
-
 private def capture (u : Nat → Bool) (p : Nat) : Nat → List Bool
   | 0 => []
   | n+1 => u p :: capture u (p+1) n
 
 private theorem flush (q : State) (d : Dir) (b : Bool) (u : Nat → Bool) (p : Nat)
-    (w : Bool) (x : Letter) (v : Token) (xs : List Letter) :
-    run (.busy q d b (.run w (carry d x)) v .valid)
-        (encode xs ++ false :: capture u p 11) =
-      (.done q b,emit v ++ encode (sweep d w (x :: xs))) := by
-  induction xs generalizing w x v with
+    (w : Bool) (x : Letter) (xs : List Letter) :
+    run (.busy q d b (.run w (carry d x)) .valid)
+        (encode xs ++ false :: capture u p 8) =
+      (.done q b,encode (sweep d w (x :: xs))) := by
+  induction xs generalizing w x with
   | nil => rfl
   | cons y ys ih =>
-    change (let z := run (.busy q d b (.run (carry d x) (carry d y))
-              (some (join d w y)) .valid) (encode ys ++ false :: capture u p 11)
-            (z.1,emit v ++ z.2)) = _
-    rw [ih]
+    have left : (payload d (.run w (carry d x)) true y.1).1 = (join d w y).1 :=
+      by cases d <;> rfl
+    have right : (payload d (.run w (carry d x)) true y.2).2 = (join d w y).2 :=
+      by cases d <;> rfl
+    change (let z := run (.busy q d b (.run (carry d x) (carry d y)) .valid)
+                (encode ys ++ false :: capture u p 8)
+            (z.1,true :: (payload d (.run w (carry d x)) true y.1).1 ::
+              (payload d (.run w (carry d x)) true y.2).2 :: z.2)) = _
+    rw [ih,left,right]
     rfl
 
 private theorem sweep_run (q : State) (d : Dir) (w : Bool) (u : Nat → Bool) (p : Nat)
     (xs : List Letter) (ne : xs ≠ []) (g : Nat) :
-    run (.seek q d w) (List.replicate g false ++ encode xs ++ false :: capture u p 11) =
-      (.done q (take d (xs.headD zero)),List.replicate (g+6) false ++ encode (sweep d w xs)) := by
+    run (.seek q d w) (List.replicate g false ++ encode xs ++ false :: capture u p 8) =
+      (.done q (take d (xs.headD zero)),List.replicate (g+3) false ++ encode (sweep d w xs)) := by
   induction g with
   | zero =>
     cases xs with
     | nil => contradiction
     | cons x xs =>
-      change (let z := run (.busy q d (take d x) (.run w (carry d x)) none .valid)
-                (encode xs ++ false :: capture u p 11)
+      change (let z := run (.busy q d (take d x) (.run w (carry d x)) .valid)
+                (encode xs ++ false :: capture u p 8)
               (z.1,false::false::false::z.2)) = _
       rw [flush]
       rfl
@@ -226,23 +240,23 @@ private theorem aligned (g : Nat) (xs : List Letter) (k : Nat) :
 
 /-- The controller searches for the first high validity bit. The first
     missing one ends the input. For every continuation it produces the
-    successor bit stream with six samples of latency, then stays silent. -/
+    successor bit stream with three samples of latency, then stays silent. -/
 theorem round (f y : Frame) (h : advance f = some y) (ne : f.row ≠ []) (g : Nat)
     (u : Nat → Bool) (pre : ∀ i < g, u i = false)
     (data : ∀ i < 3*f.row.length, u (g+i) = bit f.row i)
     (blank : u (g+3*f.row.length) = false) :
-    (∀ k, g+3*f.row.length+12 ≤ k → drive (init f) u k = .done y.state y.bit) ∧
-    (∀ k, write (init f) u k = if k < g+6 then false else bit y.row (k-(g+6))) := by
-  have stream : capture u 0 (g+3*f.row.length+12) =
-      List.replicate g false ++ encode f.row ++ false :: capture u (g+3*f.row.length+1) 11 := by
+    (∀ k, g+3*f.row.length+9 ≤ k → drive (init f) u k = .done y.state y.bit) ∧
+    (∀ k, write (init f) u k = if k < g+3 then false else bit y.row (k-(g+3))) := by
+  have stream : capture u 0 (g+3*f.row.length+9) =
+      List.replicate g false ++ encode f.row ++ false :: capture u (g+3*f.row.length+1) 8 := by
     have start : capture u 0 g = List.replicate g false := by
       apply grab _ _ _ _ (List.length_replicate)
       intro k hk
       simp [pre k hk,List.getD,hk]
     rw [extend_capture,extend_capture,start,Nat.zero_add,Nat.zero_add,
       grab u g _ (encode f.row) (size _) data,capture,blank]
-  have output : run (init f) (capture u 0 (g+3*f.row.length+12)) =
-      (.done y.state y.bit,List.replicate (g+6) false ++ encode y.row) := by
+  have output : run (init f) (capture u 0 (g+3*f.row.length+9)) =
+      (.done y.state y.bit,List.replicate (g+3) false ++ encode y.row) := by
     rw [stream]
     unfold advance at h
     cases ins : u15 f.state f.bit with
@@ -251,14 +265,14 @@ theorem round (f y : Frame) (h : advance f = some y) (ne : f.row ≠ []) (g : Na
       simp only [ins,Option.map,Option.some.injEq] at h
       subst y
       simp only [init,boot,ins,sweep_run _ _ _ _ _ _ ne]
-  have done : drive (init f) u (g+3*f.row.length+12) = .done y.state y.bit := by
+  have done : drive (init f) u (g+3*f.row.length+9) = .done y.state y.bit := by
     rw [← trace_state,output]
   have stable := fun k => after_done _ _ _ _ _ k done
   refine ⟨stable,fun k => ?_⟩
   rw [←aligned]
-  rcases Nat.lt_or_ge k (g+3*f.row.length+12) with early|late
+  rcases Nat.lt_or_ge k (g+3*f.row.length+9) with early|late
   · rw [trace_bit _ _ _ _ early,output]
-  · have len := trace_size (init f) u 0 (g+3*f.row.length+12)
+  · have len := trace_size (init f) u 0 (g+3*f.row.length+9)
     rw [output] at len
     simp only at len
     rw [write,stable k late,List.getD_eq_getElem?_getD,List.getElem?_eq_none (by omega)]

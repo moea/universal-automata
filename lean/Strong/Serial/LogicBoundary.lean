@@ -2,8 +2,8 @@ import LogicCore
 import LogicDelay
 import LogicQuiet
 
-/-! At command slots, the previous tape sweep has ended and all five
-    pending bits have left the register. The new command therefore sees
+/-! At command slots, the previous tape sweep has ended and the
+    holding register is clear. The new command therefore sees
     exactly the state and scan bit justified by the streaming machine. -/
 namespace CA.SerialLine.Logic
 open Stream15
@@ -15,7 +15,7 @@ def finish : Reg → Circuit
   | none => .stop
   | some (q,b) => .done q b
 
-def Ready (a : Chip) (r : Reg) := Rep a.data (finish r) ∧ a.pipe = fun _ => false
+def Ready (a : Chip) (r : Reg) := Rep a.data (finish r) ∧ a.hold = false
 
 theorem rests (t : Data) (r : Reg) (ok : Rep t (finish r)) : quiet t := by
   rw [ok.1]
@@ -23,11 +23,11 @@ theorem rests (t : Data) (r : Reg) (ok : Rep t (finish r)) : quiet t := by
 
 theorem opening (a : Chip) (r : Reg) (ok : Ready a r) (short v : Bool) :
     let z := a.work (some short) v
-    Rep z.data (Serial.boot r) ∧ z.pipe = (fun _ => false) ∧
+    Rep z.data (Serial.boot r) ∧ z.hold = false ∧
     (Serial.boot r ≠ .stop → z.short = short ∧ z.skip=true) := by
   have h := ok.1.1
   have p := ok.2
-  obtain ⟨tm,t,sh,sk,pipe⟩ := a
+  obtain ⟨tm,t,sh,sk,hold⟩ := a
   simp only at h p
   rw [h,p]
   cases r with
@@ -43,7 +43,7 @@ theorem halt_ok (a : Chip) (r : Reg) (ok : Ready a r) (b : Serial.Board)
   rw [Chip.halt,ok.1.1]
   cases r <;> cases a.timer.commandOut v <;> simp [finish,project,rest,Serial.alarm,h]
 
-variable {m : Nat} {x : Frame} (big : 8*(126+24*x.row.length)+1 ≤ 2^m)
+variable {m : Nat} {x : Frame} (big : max 114 (36*x.row.length+49)+1 ≤ 2^m)
     (even : m%2 = 0) (r : Nat) (hr : r ∈ [453,461]) (pos : 0 < x.row.length)
 include big even hr pos
 
@@ -52,11 +52,11 @@ theorem drained (n : Nat) :
     let u := samples r m x n
     let c := edge m n
     Serial.drive s u ((c+11-offset c)/12) = finish (reg x (n+1)) ∧
-      ∀ j, gap n + 3*(x.row.length+2*n)+12 ≤ j → Serial.write s u j = false := by
+      ∀ j, gap n + 3*(x.row.length+2*n)+9 ≤ j → Serial.write s u j = false := by
   have dead (stopped : Board.running x (n+1) = false) (h : Serial.boot (reg x n) = .stop) :
       Serial.drive (Serial.boot (reg x n)) (samples r m x n)
         ((edge m n+11-offset (edge m n))/12) = finish (reg x (n+1)) ∧
-      ∀ j, gap n + 3*(x.row.length+2*n)+12 ≤ j →
+      ∀ j, gap n + 3*(x.row.length+2*n)+9 ≤ j →
         Serial.write (Serial.boot (reg x n)) (samples r m x n) j = false := by
     rw [h,reg,if_neg (by rw [stopped]; decide)]
     exact ⟨(Serial.stopped _ _).1,fun j _ => (Serial.stopped _ _).2⟩
@@ -71,7 +71,7 @@ theorem drained (n : Nat) :
       have run : Board.running x (n+1) = true := by simp [Board.running,on,e]
       have nonempty : (frame x n).row ≠ [] := by
         intro z; have h := size_frame x n; rw [z,List.length_nil] at h; omega
-      obtain ⟨pre,data,endMark⟩ := scan big even r hr n on pos
+      obtain ⟨pre,data,endMark⟩ := scan big even r hr n on
       have trans := Serial.round _ y e nonempty _ _ pre data endMark
       dsimp only
       rw [init,trans.1 _ (by rw [size_frame]; exact enough big n),reg,if_pos run,next]
@@ -93,11 +93,11 @@ theorem span (a : Nat → Chip) (c : Nat) (short : Bool) (v u : Nat → Bool)
     (step : ∀ k, 0<k → k<c → a (c+k+1) = { (a (c+k)).work none (!(v (c+k))) with
       timer := (a (c+k+1)).timer })
     (early : ∃ n, (∀ j, n ≤ j → Serial.write (Serial.boot h) u j = false) ∧
-      n+5 ≤ (c+11-Serial.offset short)/12) :
+      n+1 ≤ (c+11-Serial.offset short)/12) :
     Rep (a (c+c)).data (Serial.drive (Serial.boot h) u ((c+11-Serial.offset short)/12)) ∧
-    (a (c+c)).pipe = (fun _ => false) ∧
+    (a (c+c)).hold = false ∧
     (∀ k, 0<k → k<c → (a (c+k)).ahead = Serial.delayed (Serial.boot h) u (Serial.offset short) (k+1)) := by
-  have init : Rep (a (c+1)).data (Serial.boot h) ∧ (a (c+1)).pipe = (fun _ => false) ∧
+  have init : Rep (a (c+1)).data (Serial.boot h) ∧ (a (c+1)).hold = false ∧
       (Serial.boot h ≠ .stop → (a (c+1)).short = short ∧ (a (c+1)).skip=true) := by
     rw [go]
     exact opening (a c) h start short (!(v c))
@@ -108,7 +108,7 @@ theorem span (a : Nat → Chip) (c : Nat) (short : Bool) (v u : Nat → Bool)
       (fun _ _ => Or.inl rfl) (fun k lt => by
         rw [show c+1+k=c+(k+1) by omega]; exact step _ (by omega) (by omega))
     have fixed (k : Nat) (lo : 0<k) (hi : k≤c) :
-        (a (c+k)).data = (a (c+1)).data ∧ (a (c+k)).pipe = fun _ => false := by
+        (a (c+k)).data = (a (c+1)).data ∧ (a (c+k)).hold = false := by
       have z := inert (k-1) (by omega)
       rw [show c+1+(k-1)=c+k by omega] at z
       exact z

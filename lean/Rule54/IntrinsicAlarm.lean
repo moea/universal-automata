@@ -54,8 +54,9 @@ theorem radius_bound (F : Automaton β) : Bounds F (Route.radius F.nbhd) := by
   have := Route.radius_pos F.nbhd
   omega
 
-/-- The side of the alarm square, allowing a margin of Rg sites on each side. -/
-def side (w : Int) (g R : Nat) := 2*(R*g) + 4*w.toNat
+/-- After removing margins of Rg, the square contains two rows for each
+residue modulo w. At least one of the two avoids the tape strip. -/
+def side (w : Int) (g R : Nat) := 2*(R*g) + 2*w.toNat
 
 /-- A periodic exterior B and one fixed square cut out of a periodic plane H.
 The block table, side length, and both planes are independent of the input. -/

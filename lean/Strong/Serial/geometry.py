@@ -53,7 +53,7 @@ def generate(rule, out):
     if not numbers or list(map(int, numbers)) != list(range(len(numbers))):
         raise ValueError("Expected table pieces numbered consecutively from zero")
     host = STRONG / f"Rule{rule}"
-    guard = (host / "GateGuard.lean").read_text().replace("1292", "740")
+    guard = (host / "GateGuard.lean").read_text().replace("1292", "657")
     (out / "GateGuard.lean").write_text(guard)
     aisle = (host / "GateAisle.lean").read_text()
     aisle = aisle.replace("import PortMove", "import PortMove\nimport SerialLoader")
@@ -68,12 +68,12 @@ def generate(rule, out):
     # loader inputs and the ordinary memory write now use the same alignment.
     reality = (COMMON / "GateReality.lean").read_text().replace("Fin 10", "Fin 2")
     reality = reality.replace("Loader.separated", "SerialLoader.separated")
-    reality = reality.replace("Board.out_halt (a.e q)", "a.s 92 q")
+    reality = reality.replace("Board.out_halt (a.e q)", "a.s 85 q")
     reality = reality.replace(" (clock : d.W 0 = Echo.Port.clockWrite)", "")
     reality = reality.replace("handoff a d w h clock m", "handoff a d w h m")
     (out / "GateReality.lean").write_text(reality)
 
-    # Only the enclosing fabric changes for the all-tick observer.
+    # Only the enclosing fabric changes for the common terminal.
     for name in ("Interior", "Patch", "RunBeacon"):
         source = (COMMON / f"{name}.lean").read_text()
         source = source.replace("import GateWorld", "import GateReality")

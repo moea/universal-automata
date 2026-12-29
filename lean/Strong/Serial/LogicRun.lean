@@ -36,12 +36,12 @@ theorem packed_state (q : Nat) : state r m x q = packed (chip r m x q) := by
     | succ q => exact next
 
 theorem pins (q : Nat) :
-    wires r m x 36 q = decide (q=enable m) ∧
-    wires r m x 37 q = inputWrites m x (q+1) ∧
-    wires r m x 38 q = (if q = 0 then false else reads r m x q) ∧
-    wires r m x 49 q = Together.query (q+1) ∧
-    wires r m x 92 q = (chip r m x q).halt (reads r m x q) ∧
-    wires r m x 390 q = (inputWrites m x (q+1) || (chip r m x q).ahead) := by
+    wires r m x 29 q = decide (q=enable m) ∧
+    wires r m x 30 q = inputWrites m x (q+1) ∧
+    wires r m x 31 q = (if q = 0 then false else reads r m x q) ∧
+    wires r m x 42 q = Together.query (q+1) ∧
+    wires r m x 85 q = (chip r m x q).halt (reads r m x q) ∧
+    wires r m x 345 q = (inputWrites m x (q+1) || (chip r m x q).ahead) := by
   refine ⟨rfl,rfl,rfl,?_⟩
   unfold wires trace ports
   rw [packed_state]
