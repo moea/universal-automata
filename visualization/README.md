@@ -1,0 +1,83 @@
+# Automata
+
+Three interactive companions to the papers in this repository. From this directory run
+
+```sh
+bun start
+```
+
+Open the local URL Vite prints, usually [127.0.0.1:5173](http://127.0.0.1:5173). A fresh checkout needs `bun install --frozen-lockfile` once, using Bun 1.3.14. The browser needs WebGL 2. Fonts, scripts, simulation data and PDFs are served locally. No Lean build is needed to explore.
+
+## Where to start
+
+**III · [Atlas](http://127.0.0.1:5173/#atlas)** opens first. All 4,096 rules evolve from a common editable seed on separate periodic 64 × 64 grids. The matrix uses Gray code on each axis, with births across and survivals down. Height and colour show the mean fraction of unlike neighbour pairs over ticks 12–17. Lit points show departures from the evolving blank grid. The inspector shows actual live cells.
+
+- Try **One bit away** at tick 18. Each panel compares the current rule with a rule that differs by one bit. Click any panel to continue from that rule. A match at one tick says nothing about other seeds or times.
+- Click **Spacetime** or the rule preview to play from tick zero at the selected speed. Click again to restart. Drag **Depth** to cut into the last 64 ticks. Rotate by dragging. Choose live cells, changes, or departures from blank.
+- **Explore** offers colour exchange, activity and construction families. The catalogue distinguishes 335 proved classes from the conditional Cook case. An unclassified rule lies outside these constructions.
+- In [296 worlds](http://127.0.0.1:5173/#transfer), edit the periodic 24-bit row and compare each independently evolved host with elementary Rule 54. The 296 direct classes account for 572 rule numbers including exchange. The other 39 proved classes use circuits or intrinsic simulations.
+- In [Eight probes](http://127.0.0.1:5173/#detector), compare phases 98 and 92 at the crossing. Only the program marker distinguishes them. The shorter construction opens first. The four windows omit the long intervening gaps. **Band cut** lets you move a boundary through the five-row encodings for 2254 and 1841.
+
+**I · [Machine](http://127.0.0.1:5173/#machine)** runs one command of the 15-state interpreter on a five-bit tape. Toggle +2 and watch the echo from slot 621 change the read at 1133. Select **Cancellation** for the two returns at 593. **Follow echo** is the only camera tracking sequence and runs on request. **Local ticks** evolves physical contacts under 453 or 461. The overview computes at slot boundaries and skips the full physical routing between devices.
+
+**II · [Universe](http://127.0.0.1:5173/#intrinsic)** takes any of the 4,096 rules as a target. Descend from the two waves through an operation to one physical tile in any of thirteen hosts. Re-encode a pixel using its actual neighbourhood. Each descent replays a local update with recorded boundary data. See the [microscope notes](src/intrinsic/README.md) for the precise scope.
+
+## Controls
+
+- Drag to pan or orbit according to the hint under the timeline. Use the wheel or pinch to zoom. In Atlas, double-click a rule to centre it.
+- Space toggles playback, arrow keys step the clock and R rewinds. I opens the inspector, 0 recentres, + and − zoom, F toggles fullscreen and ? opens field notes.
+- The inspector starts closed on narrow screens. Reduced motion starts playback paused.
+- Use a fragment such as `#atlas?rule=2254`, `#intrinsic?rule=3312`, `#machine?rule=461` or `#transfer?rule=398` to choose an initial rule.
+
+## Verification
+
+```sh
+bun run check
+bun test
+bun run build
+```
+
+The build emits `dist/` with relative links so the site can be served from a subdirectory. For the browser checks, leave `bun start` running and use a second terminal in this directory. Set `BASE_URL` if Vite chose another port.
+
+```sh
+bunx playwright install chromium
+node tests/browser.mjs
+node tests/gpu.mjs
+```
+
+The GPU check reads back every rule at ticks 1, 3 and 2 and samples longer forward and backward seeks, including a seed change. It compares the packed WebGL output with the scalar torus implementation. The interaction test visits all five scenes, checks the two marker spans and opens the manuscript links.
+
+The browser uses the [Lean catalogue](../lean/Rule54/aliases.csv) directly. To check the physical witnesses and regenerate the direct codes after a proof change, run
+
+```sh
+python3 -B src/intrinsic/extract.py --check
+python3 -B src/transfer/extract.py
+```
+
+The interactive experiments illustrate finite instances. Field notes link to the papers and formal sources for the statements about all configurations and times.
+
+## GitHub Pages
+
+GitHub Pages publishes the root of the `gh-pages` branch. The source lives on `main`. From this directory in a fresh clone, set up the separate worktree once.
+
+```sh
+git fetch origin gh-pages
+git worktree add --track -b gh-pages ../pages origin/gh-pages
+```
+
+To publish an update, commit the source changes on `main` first. Check that `../pages` is the clean publishing worktree. The build replaces its contents, including the copies of all three manuscripts.
+
+```sh
+git -C ../pages status -sb
+bun run build:pages
+git -C ../pages add -A
+git -C ../pages diff --cached --stat
+git -C ../pages commit -m "Publish Automata from $(git rev-parse --short HEAD)"
+git -C ../pages push origin gh-pages
+```
+
+After GitHub finishes deploying, run the browser check against the published URL.
+
+```sh
+BASE_URL=$(gh api repos/moea/universal-automata/pages --jq .html_url) node tests/browser.mjs
+```
