@@ -252,21 +252,28 @@ theorem runs64 (r : Rule) (hW : 0 < T.W) (hG : 0 < T.G)
   rw [T.layout_quads hW,T.layout_quads hW,← quads_step,hd,← lift_step] at h
   exact h
 
-theorem universal64 (r : Rule) (hW : 0 < T.W) (hG : 0 < T.G)
+theorem universal_64_runs (r : Rule) (hW : 0 < T.W) (hG : 0 < T.G)
     (runs : Checks T r F)
     (inj : BlockInjective (2*T.W) (fun s => T.quadPicture (expand s))) :
     IntrinsicallyUniversal r.ca :=
   small_universal.of_simulates (runs64 T r hW hG runs inj).sim
+
+/-- Compatibility spelling. Use `universal_64_runs` to state the unit explicitly. -/
+theorem universal64 (r : Rule) (hW : 0 < T.W) (hG : 0 < T.G)
+    (runs : Checks T r F)
+    (inj : BlockInjective (2*T.W) (fun s => T.quadPicture (expand s))) :
+    IntrinsicallyUniversal r.ca :=
+  universal_64_runs T r hW hG runs inj
 
 /-- For a new host, distinguish just four pictures in each orientation. -/
 theorem of_four_pictures (r : Rule) (hW : 0 < T.W) (hG : 0 < T.G)
     (runs : Checks T r F)
     (pictures : T.Distinguishes (fun i j (p : Planar × Bool) => shown i j p.1 p.2)) :
     IntrinsicallyUniversal r.ca :=
-  universal64 T r hW hG runs (T.quadInjective hW pictures)
+  universal_64_runs T r hW hG runs (T.quadInjective hW pictures)
 
 #print axioms of_four_pictures
-#print axioms universal64
+#print axioms universal_64_runs
 end CA.SmallStreet
 
 /-! ## Neither of these two kinds suffices by itself

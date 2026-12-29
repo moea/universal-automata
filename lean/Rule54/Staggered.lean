@@ -89,7 +89,8 @@ theorem realizes (h : good s n) : QueueRealizes (Rule.ofNat n) (paint s false) :
     funext x y
     simp only [Stamp.paint,u,level,residue,Int.ediv_one,Bool.false_eq_true,ite_false,
       paint,pixel,Int.emod_emod]
-  refine ⟨u, probes 1 4 (by decide) 0 false (target s false), layout, ?_⟩
+  refine ⟨u, probes 1 4 (by decide) 0 false (target s false), layout,
+    ⟨rfl,gap_injective 1 (by decide)⟩, ?_⟩
   intro z
   rw [probe_hit]
   refine (rule54_fixed_grid z.machine (z.state,z.tape)).trans ?_

@@ -23,6 +23,13 @@ namespace CA
 /-- Three particle constructions followed by the ten wire constructions. -/
 def allIntrinsic : List Nat := 252 :: 453 :: 461 :: rulesA
 
+/-- The complete tile data agree within each of the two shared designs.
+The local runs are certified separately under each host rule. -/
+theorem shared_tiles :
+    T3832.tiles = T3824.tiles ∧ T3760.tiles = T3824.tiles ∧
+    T3768.tiles = T3824.tiles ∧ T3320.tiles = T3312.tiles :=
+  ⟨rfl, rfl, rfl, rfl⟩
+
 /-- Extend the wire check `exchange_numbers` to the full list. Each class
 contributes two distinct rule numbers, with no overlap between classes. -/
 theorem table_A :
@@ -152,8 +159,14 @@ theorem theorem_A_all : ∀ r ∈ allIntrinsic, IntrinsicallyUniversal (Rule.ofN
   have h := theorem_A_numbered d.rule (List.mem_flatMap.mpr ⟨d, hd, by simp⟩)
   exact ⟨h, h.exch⟩
 
-/-- The ten stationary constructions and their exchanges of live and dead. -/
-theorem theorem_A : ∀ r ∈ rulesA, IntrinsicallyUniversal (Rule.ofNat r).ca ∧
+/-- Theorem A covers all thirteen classes. The earlier ten-class statement
+is available as `theorem_A_wires`. Census clients can keep using `theorem_A_all`. -/
+theorem theorem_A : ∀ r ∈ allIntrinsic, IntrinsicallyUniversal (Rule.ofNat r).ca ∧
+    IntrinsicallyUniversal (Rule.ofNat r).exch.ca :=
+  theorem_A_all
+
+/-- The ten wire rules and their exchanges of live and dead. -/
+theorem theorem_A_wires : ∀ r ∈ rulesA, IntrinsicallyUniversal (Rule.ofNat r).ca ∧
     IntrinsicallyUniversal (Rule.ofNat r).exch.ca :=
   fun r hr => theorem_A_all r (by simp [allIntrinsic, hr])
 
@@ -193,6 +206,8 @@ theorem printed_costs (r e : Nat) (w : Int) (g : Nat) (h : ⟨r,e,w,g⟩ ∈ hos
 
 #print axioms banks_binary_exact
 #print axioms theorem_A
+#print axioms theorem_A_wires
+#print axioms shared_tiles
 #print axioms table_A
 #print axioms theorem_A_all
 #print axioms theorem_A_numbered

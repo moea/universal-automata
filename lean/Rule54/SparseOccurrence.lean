@@ -134,18 +134,24 @@ private theorem backward (m : Models v cut r E) (h : valid v cut ps)
   rw [show X+5-1 = X+4 by omega] at five
   have checked := h.2.2 p u (List.mem_range.mpr hu) d hd x hx y hy
     ⟨_,_,⟨_,four⟩,⟨_,five⟩⟩
-  have decode := checked.resolve_right (fun bad => bad (fun i _ => ⟨_,_,_,matched i⟩))
-  refine ⟨t,X,?_⟩
-  intro i hi
-  apply Decidable.byContradiction
-  intro neq
-  have bad : row (X+i) = !(bit i) := by
-    change row (X+i) ≠ bit i at neq
-    revert neq
-    cases row (X+i) <;> cases bit i <;> decide
-  have z := matched i
-  rw [bad] at z
-  exact decode i hi _ _ z
+  rcases checked.resolve_right (fun bad => bad (fun i _ => ⟨_,_,_,matched i⟩)) with middle | right
+  · refine ⟨t,X,?_⟩
+    intro i hi
+    change row (X+i) = bit i
+    apply Decidable.byContradiction
+    intro neq
+    have z := matched i
+    rw [Bool.eq_not_of_ne neq] at z
+    exact middle i hi _ _ z
+  · refine ⟨t,X+1,?_⟩
+    intro i hi
+    rw [show X+1+i = X+i+1 by omega]
+    change row (X+i+1) = bit i
+    apply Decidable.byContradiction
+    intro neq
+    have z := matched i
+    rw [Bool.eq_not_of_ne neq] at z
+    exact right i hi _ _ z
 
 /-- Track the exact witness length as well as its upper bound. -/
 def ReadsAt (r : Rule) (f : Rule54.Row → Config Bool) (k : Nat) : Prop :=

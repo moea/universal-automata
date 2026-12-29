@@ -9,15 +9,15 @@ inside them is `\emph` and `\textbf` for emphasis in the PDFs.
 
 | Paper | Main question and starting point | Sources |
 |---|---|---|
-| I · [Finite-Start Computation in Two-State Isotropic Cellular Automata on the Square Grid](finite-start/finite-start.pdf) | Can a machine run from a finite list of live sites? For each of 453 and 461, Theorems H and H′ use the same list for observation at even times or at any time. | [TeX](finite-start/finite-start.tex) · [Literature](finite-start/strong-literature.md) · [Lean](../lean/Strong/README.md) |
-| II · [Intrinsic Universality in Thirteen Two-State Isotropic Cellular Automata](intrinsic/intrinsic.pdf) | Can a rule reproduce every planar cellular automaton by exact block replacement? Theorems A–C give the construction, a geometric obstruction and the intermediate street automaton. | [TeX](intrinsic/intrinsic.tex) · [Patterns](../data/README.md) · [Lean](../lean/Universal/README.md) · [Clock supplement](../lean/Universal/Clock/README.md) |
-| III · [Halting by Pattern Occurrence in Elementary Rule 54 and 335 Classes of Planar Cellular Automata](census/census.pdf) | Can a pattern detect halting anywhere at any time? Start with rule 990. Theorems D–G give the simulations and grid test. Theorems I–K give the word, logspace compiler and unrestricted planar count. | [TeX](census/census.tex) · [Searches](../data/search/census.md) · [Lean](../lean/Rule54/README.md) · [Occurrence](../lean/Rule54/Unrestricted.md) · [Logspace](../lean/Rule54/Logspace.md) |
+| I · [Finite-Start Computation in Two-State Isotropic Cellular Automata on the Square Grid](finite-start/finite-start.pdf) | Can a machine run from a finite list of live sites? For each of 453 and 461, Theorems H and H′ use the same list for observation at even times or at any time. | [TeX](finite-start/finite-start.tex) · [Source map](finite-start/builds.md) · [Literature](finite-start/strong-literature.md) · [Lean](../lean/Strong/README.md) |
+| II · [Intrinsic Universality in Thirteen Two-State Isotropic Cellular Automata](intrinsic/intrinsic.pdf) | Can a rule reproduce every planar cellular automaton by exact block replacement? Theorems A–C give the construction, the geometry of filled components and the intermediate street automaton. | [TeX](intrinsic/intrinsic.tex) · [Patterns](../data/README.md) · [Lean](../lean/Universal/README.md) · [Clock construction](../lean/Universal/Clock/README.md) |
+| III · [Halting by Pattern Occurrence in Elementary Rule 54 and 335 Classes of Planar Cellular Automata](census/census.pdf) | Can a pattern detect halting anywhere at any time? Start with rule 990. Theorems D–G give the simulations and grid test. Theorems I–K give the word, logspace compiler and unrestricted planar count. | [TeX](census/census.tex) · [Searches](../data/search/README.md) · [Lean](../lean/Rule54/README.md) · [Occurrence](../lean/Rule54/Unrestricted.md) · [Logspace](../lean/Rule54/Logspace.md) |
 
 ## Following a proof
 
-- **I** — Follow [one move to the right](finite-start/finite-start.pdf#page=12) from the tape model to the [routing certificate](finite-start/finite-start.pdf#page=14) and [a complete return path](finite-start/finite-start.pdf#page=17). The [one-line controller](finite-start/finite-start.pdf#page=21) carries out the same move with a shared clock and tape. Its [two crossings](finite-start/finite-start.pdf#page=25) must both occur in gaps.
-- **II** — Start with the [street construction](intrinsic/intrinsic.pdf#page=9) and the [schedule](intrinsic/intrinsic.pdf#page=11). Then read [how adjacent tiles agree on their common edge](intrinsic/intrinsic.pdf#page=15).
-- **III** — The [dependency chart](census/census.pdf#page=3) separates the two observation problems. Follow [a signal through the detector](census/census.pdf#page=8) and compare [the crossing with a near miss](census/census.pdf#page=11). For finite changes, see the [worked cut in rule 2254](census/census.pdf#page=35) and the [table of cuts](census/census.pdf#page=36). The [Rule 110 circuits](census/census.pdf#page=44) have a separate proof in Appendix B.
+- **I** — Follow [one move to the right](finite-start/finite-start.pdf#page=11) through the [routing certificate](finite-start/finite-start.pdf#page=13). Trace [a request and reply](finite-start/finite-start.pdf#page=15) through two crossings. The [one-line controller](finite-start/finite-start.pdf#page=19) shares a diagonal between the clock and tape.
+- **II** — Start with the [street construction](intrinsic/intrinsic.pdf#page=7) and [two-wave lemma](intrinsic/intrinsic.pdf#page=9). Trace [one update of 3312](intrinsic/intrinsic.pdf#page=11), then check [how adjacent tiles agree on their common edge](intrinsic/intrinsic.pdf#page=14). See the [device diagrams](intrinsic/intrinsic.pdf#page=16) and [lower bounds for disjoint alphabets](intrinsic/intrinsic.pdf#page=25).
+- **III** — The [dependency chart](census/census.pdf#page=3) separates the two observers. Read [Theorem K](census/census.pdf#page=6), then compare [the crossing with a near miss](census/census.pdf#page=11). [Theorem J](census/census.pdf#page=15) preserves both unrestricted tests on a logspace-printed row. The [shorter-span corollary](census/census.pdf#page=19) changes one production. For fixed exteriors, see [rule 2254](census/census.pdf#page=34) and the [table of cuts](census/census.pdf#page=35). The [Rule 110 circuits](census/census.pdf#page=40) have a separate proof in Appendix B.
 
 ## Reading a rule number
 
@@ -36,9 +36,8 @@ The worked examples in each paper then use its own rules.
 
 From the repository root, with latexmk and pdfLaTeX on PATH, run
 `make -C papers`. Individual targets are `make -C papers finite-start`,
-`make -C papers intrinsic` and `make -C papers census`. Alternatively run
-`latexmk -pdf census.tex` from the census directory, and analogously for
-the other two. To package one article, keep its folder alongside
+`make -C papers intrinsic` and `make -C papers census`. To package one
+article, keep its folder alongside
 [shared](shared), which holds the common preamble, author information,
 acknowledgment, references, rule numbering and neighbourhood diagram. The article’s bibliography includes
 only cited items.
@@ -47,7 +46,7 @@ Run `make -C papers index` with Python 3 to rebuild the articles and
 regenerate [proofs.md](proofs.md). This checks labels, page numbers and
 links to declarations in the audit lists. It checks each bibliography against
 the citations in that article. It also compares Paper II’s printed
-Rule 3312 lookup matrix, rule numbers, exchanges and tile costs with the
+Rule 3312 lookup matrix, rule names, tile groups, exchanges and costs with the
 Lean literals. To run the proof checks themselves
 use the [verification instructions](../README.md#checking-the-proofs).
 
@@ -60,8 +59,16 @@ use the [verification instructions](../README.md#checking-the-proofs).
 
 Both finite-start commands run the [**Bounds** audit](../lean/Strong/Common/OptimalAudit.lean).
 Each also checks the concrete support bounds for the corresponding memory design.
+To refresh the [Paper I source map](finite-start/builds.md), add
+`--keep "$NINE"` and `--keep "$SERIAL"` respectively, specifying two new
+directories. After building the papers, run
+`python3 -B papers/proofs.py --strong-sources "$NINE" "$SERIAL"`.
+This checks each selected file against its recorded hash, including
+the generated Lean sources.
+The **Joint** build checks Paper I's [finite-cone search and affine-grid
+decision procedure](../lean/Strong/README.md#searching-arbitrary-finite-lists).
 
-For the **Occurrence**, **Loader** and **Early** entries, run the following from
+For the **Occurrence**, **Loader**, **Early** and **Combined** entries, run the following from
 the repository root. Choose a new directory for the first build.
 
 ```sh
@@ -69,15 +76,17 @@ BUILD="$(mktemp -d)/joint"
 python3 -B lean/Rule54/check.py --occurrence --jobs 2 --keep "$BUILD"
 python3 -B lean/Rule54/variants.py loader --reuse "$BUILD" --keep "$BUILD/loader"
 python3 -B lean/Rule54/variants.py early --reuse "$BUILD" --keep "$BUILD/early"
+python3 -B lean/Rule54/variants.py combined --reuse "$BUILD" --keep "$BUILD/combined"
 ```
 
 The first command after setting the directory includes the Joint audit
 and adds the 25 wire certificates for Theorem K. For a trusted retained
-build, replace `--keep` with `--reuse`. The next two commands check the
-logspace loader of Theorem J and the shorter marker of Section 4 in
-separate environments. Each variant needs a fresh output directory.
+build, replace `--keep` with `--reuse`. The next three commands check the
+logspace loader of Theorem J, the shorter marker of the corollary in Section 5 and their
+combination in separate environments. Each variant needs a fresh output directory.
 Compare the `LiteralWord` entries in `$BUILD/proofs/sources.json` and
-`$BUILD/loader/sources.json` for the common target of Theorems I and J. Each
+`$BUILD/loader/sources.json` for the original target. Compare `ShortLiteral`
+in the early and combined manifests for the shorter target. Each
 [proof](../lean/Rule54/CommonWord.lean) establishes equality on the
 entire interval. The [verification guide](../lean/Rule54/Unrestricted.md#reproduction)
 explains how to inspect the generated sources. The proof index links
@@ -86,7 +95,9 @@ the scripts that extend the corresponding audit lists.
 All three papers cite [proof revision 2520539](https://github.com/moea/universal-automata/tree/2520539b22abf062965d63e2f1069735991ab561).
 The [shared preamble](shared/article-preamble.tex) uses the full commit hash
 for links to proofs, data and companion PDFs. The [byline](shared/byline.tex)
-prints its short form.
+identifies this baseline. Use the accompanying source tree to reproduce
+the revised proofs, including the shared first-hit argument, the explicit
+alarm costs and the combined Rule 54 program.
 
 ## Temporary comparison copy
 

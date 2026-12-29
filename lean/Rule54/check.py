@@ -229,6 +229,11 @@ def main():
 
 
 def audit(out, env, occurrence):
+    """Check declarations from the kernel build, including the inherited
+    NativeReplay.all_collisions name. kernel/replay.py generates Rule54Native
+    as a wrapper around KernelReplay.all_collisions. Only the optional
+    --native build uses the original verifier, and it skips this audit.
+    """
     folder = HERE / "kernel"
     if occurrence:
         # Share the expensive dependency traversal with the paper audit.
@@ -264,7 +269,12 @@ def finish(out, certificate, upstream, main_lib, env, jobs, native=False, occurr
         selected[module] = folder / f"{module}.lean"
         check(module, folder, out, env)
     selected.update(check_circuits(out, env, jobs, occurrence))
-    for module in ("LowerBound", "Counts", "Box", "BandCount", "Diamond", "UniversalCount"):
+    # The confinement decider shares the finite counting proof with Paper I.
+    common = PROJECT / "Strong" / "Common"
+    selected["FiniteRepeat"] = common / "FiniteRepeat.lean"
+    check("FiniteRepeat", common, out, env)
+    for module in ("LowerBound", "Counts", "Box", "BandCount", "Diamond", "UniversalCount",
+                   "GridCarry", "FiniteOrbit", "GridDecision"):
         selected[module] = HERE / f"{module}.lean"
         check(module, HERE, out, env)
     if occurrence:
@@ -275,6 +285,7 @@ def finish(out, certificate, upstream, main_lib, env, jobs, native=False, occurr
         audit(out, env, occurrence)
         selected["Audit"] = (out if occurrence else HERE / "kernel") / "Audit.lean"
     write_sources(out, "original", selected)
+    print("Verified finite-cone search and affine-grid decision for 804 classes (1576 rules).")
     if occurrence:
         print("Verified unrestricted occurrence with at most 12 cells in 335 classes (650 rules).")
         print("The same test permits a fixed exterior in 82 classes (152 rules).")

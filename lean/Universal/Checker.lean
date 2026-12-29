@@ -313,7 +313,7 @@ def packed (o w e u d : Fin sixBits.m) : Fin sixBits.m :=
 
 def rule64 : Fin 64 → Fin 64 → Fin 64 → Fin 64 → Fin 64 → Fin 64 := packed
 
-theorem universal_rule64 : IntrinsicallyUniversal (VN rule64) := by
+theorem universal_64_states : IntrinsicallyUniversal (VN rule64) := by
   change IntrinsicallyUniversal (VN packed)
   apply one_layer.of_simulates
   apply Sim.cellwise sixBits.enc
@@ -322,6 +322,10 @@ theorem universal_rule64 : IntrinsicallyUniversal (VN rule64) := by
   funext x y
   simp only [iter,VN_step,packed,sixBits.dec_enc]
 
-#print axioms universal_rule64
+/-- Compatibility spelling. Use `universal_64_states` to state the unit explicitly. -/
+theorem universal_rule64 : IntrinsicallyUniversal (VN rule64) :=
+  universal_64_states
+
+#print axioms universal_64_states
 
 end CA.SmallStreet.Checker

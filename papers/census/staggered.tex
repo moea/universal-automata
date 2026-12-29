@@ -1,6 +1,6 @@
 \subsection{Changing the code with the column}\label{sec:staggered}
 
-The detector samples only odd columns. Its first column is $3\bmod4$ and both other columns are $1\bmod4$. Thus we can change the code with the column, even using a different colour for zero at the last two probes. This gives 167 further classes. The \repofile{data/staggered.csv}{list of witnesses} gives one rule per class.
+The three-site grid detector samples only odd columns. Its first column is $3\bmod4$ and both other columns are $1\bmod4$. Thus we can change the code with the column, even using a different colour for zero at the last two probes. This gives 167 further classes. The \repofile{data/staggered.csv}{list of witnesses} gives one rule per class.
 
 \runin{A checkerboard and a band.}At time $t$, write the current source bit $m$ at $(x,y)$ when $x+y+t$ is odd. Put zero elsewhere. A site carrying data has four dead neighbours, so B0 and S0 off clear it. A waiting site sees the horizontal bits $l,r$ and two vertical copies of $m$. If $m=0$, B1 and B2o give $l\lor r$. If $m=1$, B2o on and B3 and B4 off give $\neg(l\lor r)$. Thus the next checkerboard carries $m\oplus(l\lor r)$.
 
@@ -40,6 +40,13 @@ $X=\code{a1Ab0BA0aB1b}$,\quad $Y=\code{A0aB1ba1Ab0B}$.
 in each entry are consecutive columns, starting at $x=0$ and cycling
 also to the left. Lower case denotes a source bit ($a$ here, $b$ one
 place right), upper case its complement.
+
+For the 16 rules $642+16i+2048j$, let $c=\code{a0ab0b}$, indexed
+from zero modulo six. The other word \code{b0ba0a} is $c$ shifted
+by three rows. Thus column $x$ at time $t$ reads
+$c_{y+3(x+t+1)}$ at row $y$, using the source bits at $x,x+1$.
+We use this shift for the unrestricted detector in
+Section~\ref{sec:anywhere}.
 
 \runin{Reading a staggered code.}Take rule~678 in Table~\ref{tab:staggered}.
 Use width 1, horizontal period 2, height 4, sample row 0 and no inversion

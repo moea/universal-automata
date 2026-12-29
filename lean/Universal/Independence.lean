@@ -68,23 +68,7 @@ theorem independent {r : Rule} {c d d' : Config Bool} (h : Ideal r)
     (hd' : ∀ a b, d' a b = true → Solid c a b) (x y : Int)
     (agree : ∀ a b, Piece c x y a b → d a b = d' a b) :
     ∀ n a b, Piece c x y a b → iter r.ca.step n d a b = iter r.ca.step n d' a b := by
-  intro n
-  induction n generalizing d d' with
-  | zero => exact agree
-  | succ n ih =>
-    refine ih (inside h still hd) (inside h still hd') ?_
-    intro a b p
-    have same (u v : Int) (extend : Solid c u v → Piece c x y u v) : d u v = d' u v := by
-      by_cases z : Solid c u v
-      · exact agree _ _ (extend z)
-      · rw [Bool.eq_false_iff.mpr (fun e => z (hd _ _ e)),
-            Bool.eq_false_iff.mpr (fun e => z (hd' _ _ e))]
-    rw [r.step_eq, r.step_eq, agree a b p]
-    simp only [Int.sub_eq_add_neg]
-    rw [same a (b + -1) (Piece.vstep (-1) (Or.inr rfl) p),
-        same (a + 1) b (Piece.hstep 1 (Or.inl rfl) p),
-        same a (b + 1) (Piece.vstep 1 (Or.inl rfl) p),
-        same (a + -1) b (Piece.hstep (-1) (Or.inr rfl) p)]
+  exact independent_of_support (r := r) (inside h still) hd hd' x y agree
 
 #print axioms count
 #print axioms low_bits

@@ -2,20 +2,20 @@
 
 The [unrestricted circuit observers](search/unrestricted-circuits.md) use the same 26 initial layouts as the fixed-grid census. [The replay script](check_circuit_occurrence.py) checks alignments and generates the wire proofs.
 
-The [intrinsic paper](../papers/intrinsic/intrinsic.pdf) uses the tiles below. The [fixed-grid paper](../papers/census/census.pdf) uses column codes, circuits and the stripe for 81. The [search notes](search/census.md) give the models and bounds. The Lean proofs contain their own copies of the patterns they use. In all grids `#` is a live cell and `.` a dead one. The first row is the top one.
+The [intrinsic paper](../papers/intrinsic/intrinsic.pdf) uses the tiles below. The [census paper](../papers/census/census.pdf) uses column codes, circuits and the stripe for 81. The [search notes](search/README.md) give the models and bounds. The Lean proofs contain their own copies of the patterns they use. In all grids `#` is a live cell and `.` a dead one. The first row is the top one.
 
 | file | used in the paper for |
 |---|---|
-| [`tiles/252.json`](tiles/252.json) | Paper II, Section 7, Rule 252 on the four-phase background. [Device coordinates and clock routes](search/rule252/layout.py) · [Certificate generator](search/rule252/generate.py) |
-| [`tiles/453.txt`](tiles/453.txt) | Paper II, Section 7, Rule 453 on the alternating plane. [Device coordinates and routes](search/layout453.py) · [Interactive local replay](461.html#453) |
-| [`tiles/461.txt`](tiles/461.txt) | Paper II, Section 7, Rule 461 on the alternating plane. [Interactive local replay](461.html) |
+| [`tiles/252.json`](tiles/252.json) | Intrinsic universality §7.4, Rule 252 on the four-phase background. [Device coordinates and clock routes](search/rule252/layout.py) · [Certificate generator](search/rule252/generate.py) |
+| [`tiles/453.txt`](tiles/453.txt) | Intrinsic universality §7.3, Rule 453 on the alternating plane. [Device coordinates and routes](search/layout453.py) · [Interactive local replay](461.html#453) |
+| [`tiles/461.txt`](tiles/461.txt) | Intrinsic universality §7.3, Rule 461 on the alternating plane. [Interactive local replay](461.html) |
 | [`staggered.csv`](staggered.csv) | Theorem F, 146 alternating column witnesses and 21 paired witnesses |
-| [`tiles/tiles_3824.json`](tiles/tiles_3824.json) | Paper II, Section 7, rules 3824, 3832, 3760 and 3768 |
-| [`tiles/tiles_3792.json`](tiles/tiles_3792.json) | Paper II, Section 7, rule 3792 |
-| [`tiles/tiles_3800.json`](tiles/tiles_3800.json) | Paper II, Section 7, rule 3800 |
-| [`tiles/tiles_3736.json`](tiles/tiles_3736.json) | Paper II, Section 7, rule 3736 |
-| [`tiles/tiles_3728.json`](tiles/tiles_3728.json) | Paper II, Section 7, rule 3728 |
-| [`tiles/tiles_3312.json`](tiles/tiles_3312.json) | Paper II, Section 7, rules 3312 and 3320 |
+| [`tiles/tiles_3824.json`](tiles/tiles_3824.json) | Intrinsic universality §7.2, rules 3824, 3832, 3760 and 3768 |
+| [`tiles/tiles_3792.json`](tiles/tiles_3792.json) | Intrinsic universality §7.2, rule 3792 |
+| [`tiles/tiles_3800.json`](tiles/tiles_3800.json) | Intrinsic universality §7.2, rule 3800 |
+| [`tiles/tiles_3736.json`](tiles/tiles_3736.json) | Intrinsic universality §7.2, rule 3736 |
+| [`tiles/tiles_3728.json`](tiles/tiles_3728.json) | Intrinsic universality §7.2, rule 3728 |
+| [`tiles/tiles_3312.json`](tiles/tiles_3312.json) | Intrinsic universality §7.2, rules 3312 and 3320 |
 | [`rule110.json`](rule110.json) | Theorem D, the original 25 Rule 110 towers |
 | [`towers.json`](../lean/Rule54/Circuits/towers.json) | Theorem G, the Rule 54 blocks and caps for the same 25 hosts |
 | [`stripe81.py`](stripe81.py) | The 26th host in D and G, with separate Rule 110 and Rule 54 stripes |
@@ -23,6 +23,8 @@ The [intrinsic paper](../papers/intrinsic/intrinsic.pdf) uses the tiles below. T
 | [`not-proved/`](not-proved/) | Experimental examples that no theorem depends on |
 
 **Timed particles in Rule 252.** Each tile has side 640 and takes 1,860 ticks. One cell of the street automaton consists of four such tiles. In [252.json](tiles/252.json), `tiles` is keyed by column and row parity, so `"10"` means odd column and even row. Each orientation gives both `gate` and `pass` with their output bits set to zero. The two outgoing particles are present even for zero. Changing a bit moves the corresponding particle.
+
+To reconstruct the timing calculation in §7.4, list each path's arrival times for inputs `00, 01, 10, 11`. Subtract the first component to remove common delays. When combining two paths, restore their relative delay and check each pair against the tested station cases. For the folded returns count two ticks per diagonal unit and 24 extra per turn. The [layout](search/rule252/layout.py) lists every turn.
 
 The phase-zero background has live cells exactly where both coordinates are even. The four entries of `background` give the repeating 2 × 2 squares at successive phases, with bit index `x % 2 + 2*(y % 2)`. The lists in `rest`, `h` and `v` give sites to toggle using the zero-based index `640*y + x`, starting at the top left. The three `mark` pairs give the (x, y) coordinates where the horizontal bit, vertical bit and gate flag can be read. This example recovers the even-even gate with output bits 10.
 
@@ -39,7 +41,7 @@ def live(x, y):
 assert [live(x, y) for x, y in tile["mark"]] == [True, False, True]
 ```
 
-Use `tile["v"]` in the same way for a vertical one. To reproduce the data, run the [generator](search/rule252/generate.py) with Python 3.10 or newer from the repository root. It tests both outputs on all eleven pairs of arrival times in Paper II, checks the stations with absorbers, constructs the clocks, bends and stations, runs the four incoming pairs for each kind in the even-even orientation and derives the other orientations by rotation. It compares all three files byte for byte, including [the seam histories](../lean/Theorem252/Data.lean) and [the 32 intermediate pictures at tick 176](../lean/Theorem252/Cuts.lean).
+Use `tile["v"]` in the same way for a vertical one. To reproduce the data, run the [generator](search/rule252/generate.py) with Python 3.10 or newer from the repository root. It tests both outputs on all eleven pairs of arrival times in §7.4, checks the stations with absorbers, constructs the clocks, bends and stations, runs the four incoming pairs for each kind in the even-even orientation and derives the other orientations by rotation. It compares all three files byte for byte, including [the seam histories](../lean/Theorem252/Data.lean) and [the 32 intermediate pictures at tick 176](../lean/Theorem252/Cuts.lean).
 
 ```sh
 python3 -B data/search/rule252/generate.py --check
@@ -53,6 +55,17 @@ To write copies to a separate directory, replace `--check` with `--output-dir DI
 |---|---:|---|---:|---:|---:|---|
 | 453 | 280 | −140 through 139 | 1,128 | 479 | 135 | [T453.lean](../lean/Universal/Tiles/T453.lean) |
 | 461 | 176 | −88 through 87 | 868 | 440 | 132 | [T461.lean](../lean/Universal/Tiles/T461.lean) |
+
+On the even-even tile let `p = 72` for 461 and `p = 124` for 453. Add `E` to the resting sites for an east output of one and `S` for a south output of one.
+
+```python
+p = 72  # Rule 461. Set p = 124 for Rule 453.
+H = {(0,1), (1,0), (1,2), (2,1), (2,3), (3,2), (3,4)}
+E = {(p+x, 16-y) for x, y in H}
+S = {(-16+x, p+y) for x, y in H}
+```
+
+For column and row parities `00, 01, 11, 10` rotate the signals and resting sites by 0, 1, 2, 3 clockwise quarter turns respectively about (0,0). Each turn sends `(x,y)` to `(-y,x)` and swaps horizontal and vertical roles.
 
 [rule461.py](rule461.py) supplies the signals, marked readout coordinates and time-varying seam histories. It writes the Lean data to standard output. Use `--rule 453` or `--rule 461`. With no arguments it still generates Rule 461. The [Rule 453 layout](search/layout453.py) rebuilds the two lists from the individual devices and their timed connections. Use [draw461.py](draw461.py) to rebuild the Rule 461 figure.
 
@@ -74,7 +87,9 @@ The last command independently checks the [staggered witnesses](staggered.csv) a
 
 Use each orientation as supplied. Some are independent drawings. For example, in rule 3792 the clockwise rotation of the even-even pass differs from its next orientation at 234 cells. There are still only two logical kinds.
 
-Paper III gives the Rule 54 column codes directly. See [the proof notes](../lean/Rule54/README.md#pattern-and-grid) for the same codes as text and their reading coordinates.
+In 3792 and 3800 the gates agree but the passes differ at 55 cells and use opposite settings of B2o. Both depend on S0 in the turns, splitters and gates. In 3736 there are no isolated cells at rest, but B2o supplies births as a signal passes. A random search for 3728 found two signals that destroy one another in a turn. SAT supplied the second approach.
+
+The census gives the Rule 54 column codes directly. See [the proof notes](../lean/Rule54/README.md#pattern-and-grid) for the same codes as text and their reading coordinates.
 
 ## Checking the patterns
 
@@ -82,9 +97,40 @@ Run `python3 -B data/check_patterns.py` from the repository root. The [checker](
 
 Lean numbers the least significant bit zero. In a block of width `W` the cell at row `y`, column `x` has index `(y+1)*(W+2)+x+1`, leaving a one-cell border. The checker reports the first differing coordinate in the Lean layout. The Lean proofs separately check the dynamics and seam histories.
 
-Run [`python3 data/replay_tiles.py`](replay_tiles.py) from the repository root with Python 3.10 or newer. It reads the [crossing witnesses](../lean/Universal/CrossingData.lean), [physical tile literals](../lean/Universal/Tiles/) and [Rule 252 data](../lean/Theorem252/Data.lean) and independently evolves the even-even crossing with old outputs and inputs both 11. The numbers of horizontal and vertical bits differing from rest at steps 0, 1, 20 and 21 are (1, 2), (10, 12), (10, 12) and (1, 2). It checks every exit and the final picture. It also replays 128 runs per rule, checks seam histories and reset, counts unused rule entries for both sets of starts, and prints the changes along the 3824 vertical seam. The seam coordinates are (row including frame, column within seam).
+### Replaying a crossing
 
-Run [the scalar street checker](replay_rotations.py) with `python3 -B data/replay_rotations.py`. It checks all 832 runs for the 52 supplied triples, then repeats with four rotations of each of the 13 even-even triples. Lean uses the supplied triples. For the shorter argument in Lemma 2, run `python3 -B data/replay_rotations.py --generators-only`. This replays the 208 even-even cases, uses rotation for the other orientations and checks the north exit of the rotated storage fork. The other 39 supplied triples can be omitted in this mode.
+The even-even crossing in §6.1 of [Intrinsic Universality](../papers/intrinsic/intrinsic.pdf) uses these [three masks](../lean/Universal/CrossingData.lean). Read bit zero at the right. At column `x`, row `y` the bit number is `13*y+x`. A set bit of `K` marks a gate. `H0` and `V0` are the horizontal and vertical masks with outputs 00.
+
+```text
+K  = 1fbe367e35da22d9782e56cfadb82fdaef55fffff9f
+H0 = 0000103023882013e02000082f00260ac1ff8000000
+V0 = 0000103021882415606101082d41760bd1558000000
+```
+
+Take old outputs 11 and send in 11 on the first step. Toggle bit 90 of `H0` and bits 90 and 162 of `V0` to get `H,V`. The gate at the east exit copies its bit to both masks. Even rows run east and odd rows west. Even columns run south and odd columns north.
+
+```text
+save (H,V)
+for t = 0,...,20
+    for i = 0,...,12
+        e = 12 if i is even, else 0
+        assert H[e,i] = V[i,e] = (t = 0 and i = 6)
+    for each (x,y) in the square
+        read h from the preceding column of H and v from the preceding row of V
+        for a missing input use (t = 0 and street index = 6)
+        (a,b) = (h,v) if x+y is even, else (v,h)
+        g = a and not b
+        (u,w) = (g,g) if K[x,y] is set, else (0,b)
+        write (u,w) if x+y is even, else (w,u), to the next H,V at (x,y)
+    replace both masks simultaneously
+assert (H,V) = saved pair
+```
+
+Run [`python3 -B data/replay_tiles.py`](replay_tiles.py) from the repository root with Python 3.10 or newer and assertions enabled. The changed bit counts relative to `H0,V0` at steps 0, 1, 20 and 21 are (1, 2), (10, 12), (10, 12) and (1, 2). The script checks every exit and the final picture. It also reads the [physical tile literals](../lean/Universal/Tiles/) and [Rule 252 data](../lean/Theorem252/Data.lean), replays 128 runs per rule, checks seam histories and reset, compares unused rule entries with the 64-run test and prints the changes along the 3824 vertical seam. The seam coordinates are (row including frame, column within seam).
+
+Run [the scalar street checker](replay_rotations.py) with `python3 -B data/replay_rotations.py`. It checks all 832 runs for the 52 supplied triples, then repeats with four rotations of each of the 13 even-even triples. A clockwise turn sends `(x,y)` to `(12-y,x)` and column and row parities `(i,j)` to `(j,1-i)`. The two families differ at 33 triples. Lean uses the supplied triples. With `--generators-only` the checker replays just the 208 even-even cases and checks the north exit of the rotated storage fork.
+
+### Regenerating the veto witnesses
 
 To regenerate the two selective veto witnesses with the bundled CaDiCaL, run these commands from the repository root.
 
@@ -93,7 +139,14 @@ To regenerate the two selective veto witnesses with the bundled CaDiCaL, run the
 (cd lean && python3 -B ../data/synthesize.py vetoB)
 ```
 
-[The binary reconstruction test](binary_radius.py) checks the restricted lower bound in Paper II, Appendix A. [The finite examples](last_examples.py) check one simulated generation each on a 20-cell Rule 110 ring and a 4 × 4 Life torus. Run each with Python 3.10 or newer, without `-O`. These checks concern the listed examples only.
+### Register bounds and finite examples
+
+Run [`python3 -B data/binary_radius.py`](binary_radius.py) for the nonlinear lower bound in [Appendix A](../papers/intrinsic/intrinsic.pdf). The check leaves 14 of 110,155 normalised colourings after the ring tests and finds a collision in all 4,704 remaining cases. It assumes disjoint alphabets of full binary tuples.
+
+Run [`python3 -B data/last_examples.py`](last_examples.py) to compare the entire next picture after one simulated generation on each of two tori. Use Python 3.10 or newer without `-O`.
+
+* The [20-cell Rule 110 ring](not-proved/ring110_20_3832.rle) in 3824 and 3832 uses seven gates and three clocks per 471 × 416 block and takes 960 steps. Alternate blocks are reflected vertically, so this example falls outside the article's definition of a block code.
+* The [Life block](not-proved/life-block.json) uses 384 × 384 cells and 5,472 steps in 3824, 3832, 3760 and 3768. The register pairs are in row, column order. The test uses a 4 × 4 torus.
 
 These programs reproduce the certificates from the supplied witnesses. The search history and seeds that produced the witnesses are not required for replay.
 
@@ -125,7 +178,7 @@ python3 -B data/stripe81.py --export /tmp/stripe81-54.rle --check-only
 cmp data/stripe81-54.rle /tmp/stripe81-54.rle
 ```
 
-At tick 521 the smaller layout has a dead cell at (131,451) where the binary seam requires a live cell. A pulse arrives four ticks late and still represents zero. The [local certificate](../lean/Universal/Stripe81/TwoFinite.lean) tracks prompt, late and absent pulses. The [assembly proof](../lean/Universal/Stripe81/Two.lean) establishes the same readout for all rows and times. The [finite checks](search/census.md) include a restricted lower bound on the number of edits.
+At tick 521 the smaller layout has a dead cell at (131,451) where the binary seam requires a live cell. A pulse arrives four ticks late and still represents zero. The [local certificate](../lean/Universal/Stripe81/TwoFinite.lean) tracks prompt, late and absent pulses. The [assembly proof](../lean/Universal/Stripe81/Two.lean) establishes the same readout for all rows and times. The [finite checks](search/README.md#one-edit-in-rule-81) include a restricted lower bound on the number of edits.
 
 The script also reconstructs the original six-lane Rule 110 cylinder. Pass Naszvadi's RLE file as a positional argument to compare it cell by cell. The first even-time signal at X = 128 arrives at tick 512. The next two arrive at ticks 1,028 and 1,544. Successive generations take **516 ticks**. At tick 1,024 both X = 256 and X = 258 still give `000000`, while generation two requires `111000`.
 
@@ -171,4 +224,4 @@ For these fifteen rules, up to exchange, we found a working set of single-use pa
 
 ## Ordered circuits
 
-Run `python3 -B data/circuit.py` and `python3 -B data/circuit54.py` from the repository root. The first checks a fourteen-operation path for Rule 110 and searches the ordered wire lists through depth twelve for every viable second message. Equal numbers of input and output wires force even length. The second checks two Rule 54 paths with XOR as the second message. The eighteen-operation path uses adjacent veto in either direction, disjoint OR and duplication. The ten-operation path also allows adjacent XOR. Every wire must be used. Run `python3 -B data/search/ordered54.py` for the matching lower bounds on gate count. These checks ignore delays and geometry. Of the 25 JSON towers in Theorem G, seventeen use that path. In the other eight a timed XOR junction allows a shorter circuit. The [generator](../lean/Rule54/Circuits/generate.py) expands the selected pictures and [computes seam histories](../lean/Rule54/Circuits/films.cpp). The [Lean proof](../lean/Rule54/Climb54.lean) checks the resulting physical layouts on all eight triples and assembles the full evolution. Rule 81 uses the separate stripe above.
+The [ordered circuit searches](search/README.md#ordered-circuit-minima) give the gate counts and replay commands. Of the 25 JSON towers in Theorem G, seventeen use eighteen operations. In the other eight a timed XOR junction allows a shorter circuit. The [generator](../lean/Rule54/Circuits/generate.py) expands the selected pictures and [computes seam histories](../lean/Rule54/Circuits/films.cpp). The [Lean proof](../lean/Rule54/Climb54.lean) checks the resulting physical layouts on all eight triples and assembles the full evolution. Rule 81 uses the separate stripe above.

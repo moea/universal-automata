@@ -22,9 +22,6 @@ private def inverted := basis 0 0 true true
 selects a pattern. The check below always uses the table itself. -/
 private def oneTick (n : Nat) : List Probe :=
   if n ∈ [3164,931,3156] then ⟨lo,0,3,true⟩ :: straight
-  else if n = 114 then ⟨4,0,0,false⟩ :: ⟨5,0,1,true⟩ :: straight
-  else if n = 150 then ⟨4,0,0,false⟩ :: ⟨5,0,2,true⟩ :: straight
-  else if n = 86 then ⟨4,0,0,false⟩ :: ⟨5,0,3,true⟩ :: straight
   else if n = 2614 then ⟨lo,0,1,true⟩ :: ⟨lo,0,2,false⟩ :: straight
   else if n = 1417 then ⟨lo,0,1,true⟩ :: ⟨lo,0,2,false⟩ :: ⟨4,0,0,false⟩ :: ⟨5,0,3,false⟩ :: straight
   else if n = 10 then basis 1 0 false false
@@ -32,7 +29,7 @@ private def oneTick (n : Nat) : List Probe :=
   else if n = 678 then ⟨lo,0,1,false⟩ :: basis 1 0 true false
   else if n = 2474 then ⟨lo,0,1,true⟩ :: basis 1 0 true false
   else if n ∈ [1368,1557] then basis 1 0 true false
-  else if n = 642 then ⟨4,0,3,false⟩ :: ⟨5,0,3,true⟩ :: basis 3 0 false false
+  else if n = 642 then basis 3 0 false false
   else if n = 1841 then ⟨lo,0,1,false⟩ :: ⟨lo,0,3,false⟩ :: straight.tail
   else if n ∈ [599,1448] then
     ⟨lo,0,2,false⟩ :: ⟨lo,0,4,false⟩ :: ⟨4,0,0,true⟩ :: ⟨5,0,1,true⟩ :: (basis 0 0 true false).tail

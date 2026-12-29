@@ -58,16 +58,21 @@ theorem radius_bound (F : Automaton β) : Bounds F (Route.radius F.nbhd) := by
 residue modulo w. At least one of the two avoids the tape strip. -/
 def side (w : Int) (g R : Nat) := 2*(R*g) + 2*w.toNat
 
-/-- A periodic exterior B and one fixed square cut out of a periodic plane H.
-The block table, side length, and both planes are independent of the input. -/
-def SquareRecognises {α : Type} (blank : α) (start : Instance → Int → α)
-    (F : Automaton β) (R : Nat) : Prop :=
-  ∃ (w : Int) (g : Nat) (φ : α → Int → Int → β) (H : Config β),
+/-- The observer for a specified simulation. The cost parameters determine
+the square size, and the block table determines its periodic exterior. -/
+def SquareAt {α : Type} (blank : α) (start : Instance → Int → α)
+    (F : Automaton β) (R : Nat) (w : Int) (g : Nat)
+    (φ : α → Int → Int → β) (H : Config β) : Prop :=
     let B := enc w φ (fun _ _ => blank)
     0 < w ∧ 0 < g ∧ Periodic w B ∧ Periodic w H ∧
     (∀ z, Outside (enc w φ (seed blank (start z))) B) ∧
     ∀ z, z.halts ↔ ∃ (t : Nat) (X Y : Int), ∀ p ∈ pattern (side w g R) H,
       iter F.step t (enc w φ (seed blank (start z))) (X+p.1) (Y+p.2.1) = p.2.2
+
+/-- One choice of costs, block table and alarm plane works for all inputs. -/
+def SquareRecognises {α : Type} (blank : α) (start : Instance → Int → α)
+    (F : Automaton β) (R : Nat) : Prop :=
+  ∃ w g φ H, SquareAt blank start F R w g φ H
 
 theorem SquareRecognises.binary {α : Type} {blank : α} {start : Instance → Int → α}
     {r : Rule} {R : Nat} (h : SquareRecognises blank start r.ca R) :
@@ -268,27 +273,26 @@ private theorem expand (hw : 0 < w) (φ : α → Int → Int → β)
 
 open Target
 
-/-- Transfer a one-time row signal to an unrestricted, fixed-pattern
-observer. The target alphabet is the given alphabet plus two alarm colours.
-The host's starting block table uses just the ordinary symbols. -/
-theorem transferSquare {f : α → α → α → α} {blank : α} {trigger : α → Bool}
+/-- Use the very block code witnessing the simulation. Ordinary symbols
+supply the input table, and the first alarm colour supplies the square. -/
+theorem transferSquareAt {f : α → α → α → α} {blank : α} {trigger : α → Bool}
     {start : Instance → Int → α}
-    (c : Coded α) (quiet : f blank blank blank = blank) (safe : trigger blank = false)
+    (quiet : f blank blank blank = blank) (safe : trigger blank = false)
     (support : ∀ z, ∃ n : Nat, ∀ x, x < -(n:Int) ∨ (n:Int) < x → start z x = blank)
     (stop : ∀ z : Instance, z.halts ↔
       ∃ t x, trigger (iter (row f) t (start z) x) = true)
     (once : ∀ z t x, trigger (iter (row f) t (start z) x) = true →
       ∀ k y, trigger (iter (row f) (t+k+1) (start z) y) = false)
-    (h : IntrinsicallyUniversal F) (bound : Bounds F R) :
-    SquareRecognises blank start F R := by
-  have runs := (alphabet c).runs (localRule f trigger)
-  obtain ⟨w, g, φ, hw, hg, inj, sim⟩ := Sim.trans (h _ _) runs.sim
+    {φ : Cell α → Int → Int → β} (hw : 0 < w) (hg : 0 < g) (inj : BlockInjective w φ)
+    (sim : ∀ a, iter F.step g (enc w φ a) = enc w φ ((machine f trigger).step a))
+    (bound : Bounds F R) :
+    SquareAt blank start F R w g (fun v => φ (.inl v)) (enc w φ (light false)) := by
   let ψ := fun v => φ (.inl v)
   let B := enc w φ (lift (fun _ _ => blank))
   let H := enc w φ (light false)
   have pb : Periodic w B := periodic_enc φ (.inl blank)
   have ph : Periodic w H := periodic_enc φ (.inr false)
-  refine ⟨w, g, ψ, H, hw, hg, pb, ph, ?_, ?_⟩
+  refine ⟨hw, hg, pb, ph, ?_, ?_⟩
   · intro z
     obtain ⟨_, bound⟩ := support z
     exact exterior hw ψ bound
@@ -325,6 +329,23 @@ theorem transferSquare {f : α → α → α → α} {blank : α} {trigger : α 
     change φ (iter (machine f trigger).step k (lift (seed blank (start z))) (x/w) (y/w))
       (x%w) (y%w) = φ (.inl blank) (x%w) (y%w)
     rw [e]
+
+/-- Transfer a one-time row signal to an unrestricted, fixed-pattern
+observer. The target alphabet is the given alphabet plus two alarm colours.
+The host's starting block table uses just the ordinary symbols. -/
+theorem transferSquare {f : α → α → α → α} {blank : α} {trigger : α → Bool}
+    {start : Instance → Int → α}
+    (c : Coded α) (quiet : f blank blank blank = blank) (safe : trigger blank = false)
+    (support : ∀ z, ∃ n : Nat, ∀ x, x < -(n:Int) ∨ (n:Int) < x → start z x = blank)
+    (stop : ∀ z : Instance, z.halts ↔
+      ∃ t x, trigger (iter (row f) t (start z) x) = true)
+    (once : ∀ z t x, trigger (iter (row f) t (start z) x) = true →
+      ∀ k y, trigger (iter (row f) (t+k+1) (start z) y) = false)
+    (h : IntrinsicallyUniversal F) (bound : Bounds F R) :
+    SquareRecognises blank start F R := by
+  have runs := (alphabet c).runs (localRule f trigger)
+  obtain ⟨w, g, φ, hw, hg, inj, sim⟩ := Sim.trans (h _ _) runs.sim
+  exact ⟨w, g, _, _, transferSquareAt quiet safe support stop once hw hg inj sim bound⟩
 
 /-- Specialization to binary von Neumann rules and a fixed finite list. -/
 theorem transfer {f : α → α → α → α} {blank : α} {trigger : α → Bool}

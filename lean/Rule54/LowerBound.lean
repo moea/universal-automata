@@ -100,12 +100,18 @@ theorem all_towers54 (n : Nat) (hn : n ∈ rulesD) : Universal (Rule.ofNat n) :=
   obtain ⟨_, _, _, _, _, _, _, delay, sim⟩ := circuits n hn
   exact circuit54 (by omega) sim
 
-theorem unconditional_rules (n : Nat) (hn : n ∈ allRules) : Universal (Rule.ofNat n) := by
+/-- All three constructions keep the three distinct offsets after rescaling. -/
+theorem three_grid_rules (n : Nat) (hn : n ∈ allRules) : ThreeGrid (Rule.ofNat n) := by
   simp only [allRules, List.mem_append] at hn
   rcases hn with (ha | hf) | hd
-  · exact intrinsic54 (theorem_A_all n ha).1
-  · exact extra_rules n hf
-  · exact all_towers54 n hd
+  · exact intrinsic54_three (theorem_A_all n ha).1
+  · obtain ⟨_,_,observes,_⟩ := (Staggered.certified hf).1
+    exact observes.threeGrid
+  · obtain ⟨_,_,_,_,_,_,_,delay,sim⟩ := circuits n hd
+    exact circuit54_three (by omega) sim
+
+theorem unconditional_rules (n : Nat) (hn : n ∈ allRules) : Universal (Rule.ofNat n) :=
+  (three_grid_rules n hn).universal
 
 /-- Append only the exchanges different from the supplied representatives. -/
 def withExchanges (xs : List Nat) : List Nat :=
@@ -119,14 +125,20 @@ private def roundTrip (n : Nat) : Prop :=
 private instance (n : Nat) : Decidable (roundTrip n) := by unfold roundTrip; infer_instance
 
 /-- Finite part of the counting argument, shared by the bounds below. -/
-private def counts (xs : List Nat) (k m : Nat) : Prop :=
-  xs.length = k ∧ (xs.map representative).Nodup ∧
-    (withExchanges xs).length = m ∧ (withExchanges xs).Nodup ∧
-    (∀ n ∈ withExchanges xs, n < 4096) ∧ (∀ n ∈ xs, roundTrip n)
+private structure Counts (xs : List Nat) (k m : Nat) : Prop where
+  classCount : xs.length = k
+  distinct : (xs.map representative).Nodup
+  ruleCount : (withExchanges xs).length = m
+  unique : (withExchanges xs).Nodup
+  inRange : ∀ n ∈ withExchanges xs, n < 4096
+  exchangeOK : ∀ n ∈ xs, roundTrip n
 
-private instance (xs : List Nat) (k m : Nat) : Decidable (counts xs k m) := by
-  unfold counts
-  infer_instance
+private instance (xs : List Nat) (k m : Nat) : Decidable (Counts xs k m) :=
+  decidable_of_iff
+    (xs.length = k ∧ (xs.map representative).Nodup ∧
+      (withExchanges xs).length = m ∧ (withExchanges xs).Nodup ∧
+      (∀ n ∈ withExchanges xs, n < 4096) ∧ (∀ n ∈ xs, roundTrip n))
+    ⟨fun ⟨a,b,c,d,e,f⟩ => ⟨a,b,c,d,e,f⟩, fun ⟨a,b,c,d,e,f⟩ => ⟨a,b,c,d,e,f⟩⟩
 
 section
 set_option maxRecDepth 100000
@@ -137,10 +149,10 @@ theorem staggered_counts :
     (withExchanges (Staggered.cert.map Prod.fst ++ (Staggered.Double.cert.map Prod.fst))).length = 320 :=
   by decide +kernel
 
-private theorem direct_counts : counts extra 296 572 := by decide +kernel
-private theorem census_counts : counts (extra ++ rulesD) 322 624 := by decide +kernel
-private theorem combined_counts : counts allRules 335 650 := by decide +kernel
-private theorem augmented_counts : counts augmented 336 652 := by decide +kernel
+private theorem direct_counts : Counts extra 296 572 := by decide +kernel
+private theorem census_counts : Counts (extra ++ rulesD) 322 624 := by decide +kernel
+private theorem combined_counts : Counts allRules 335 650 := by decide +kernel
+private theorem augmented_counts : Counts augmented 336 652 := by decide +kernel
 end
 
 private theorem include_exchanges {P : Rule → Prop} (xs : List Nat) (numbers : ∀ n ∈ xs, roundTrip n)
@@ -164,7 +176,7 @@ private theorem include_exchanges {P : Rule → Prop} (xs : List Nat) (numbers :
 theorem census_numbers {P : Rule → Prop}
     (h : ∀ n ∈ extra ++ rulesD, P (Rule.ofNat n) ∧ P (Rule.ofNat n).exch) :
     ∀ n ∈ withExchanges (extra ++ rulesD), P (Rule.ofNat n) :=
-  include_exchanges _ census_counts.2.2.2.2.2 h
+  include_exchanges _ census_counts.exchangeOK h
 
 /-- Both counts come with certificates of membership in the rule space,
 distinctness and the specified property for every listed rule number. -/
@@ -174,7 +186,7 @@ def BoundFor (P : Rule → Prop) (xs : List Nat) (count numbered : Nat) : Prop :
   (withExchanges xs).length = numbered ∧ (withExchanges xs).Nodup ∧
   ∀ n ∈ withExchanges xs, n < 4096 ∧ P (Rule.ofNat n)
 
-private theorem from_pairs {P : Rule → Prop} {xs : List Nat} {k m : Nat} (hc : counts xs k m)
+private theorem from_pairs {P : Rule → Prop} {xs : List Nat} {k m : Nat} (hc : Counts xs k m)
     (proved : ∀ n ∈ xs, P (Rule.ofNat n) ∧ P (Rule.ofNat n).exch) : BoundFor P xs k m := by
   obtain ⟨len,distinct,size,unique,range,numbers⟩ := hc
   exact ⟨catalogue_size.1,len,distinct,fun n hn =>
@@ -192,14 +204,15 @@ theorem BoundFor.sublist {P : Rule → Prop} {xs : List Nat} {k m : Nat}
     (sizes : xs.length = k ∧ (xs.map representative).Nodup ∧
       (withExchanges xs).length = m ∧ (withExchanges xs).Nodup)
     (h : ∀ n ∈ xs, P (Rule.ofNat n) ∧ P (Rule.ofNat n).exch) : BoundFor P xs k m := by
-  refine from_pairs ⟨sizes.1,sizes.2.1,sizes.2.2.1,sizes.2.2.2,?_,?_⟩ h
+  obtain ⟨len,distinct,size,unique⟩ := sizes
+  refine from_pairs ⟨len,distinct,size,unique,?_,?_⟩ h
   · intro n hn
-    apply combined_counts.2.2.2.2.1
+    apply combined_counts.inRange
     simp only [withExchanges,List.mem_append,List.mem_map,List.mem_filter] at hn ⊢
     rcases hn with a | ⟨i,⟨hi,b⟩,rfl⟩
     · exact .inl (subset n a)
     · exact .inr ⟨i,⟨subset i hi,b⟩,rfl⟩
-  · exact fun n hn => combined_counts.2.2.2.2.2 n (subset n hn)
+  · exact fun n hn => combined_counts.exchangeOK n (subset n hn)
 
 theorem BoundFor.add1121 {P : Rule → Prop}
     (h : ∀ n ∈ allRules, P (Rule.ofNat n) ∧ P (Rule.ofNat n).exch)
@@ -214,7 +227,7 @@ theorem BoundFor.add1121 {P : Rule → Prop}
 /-- Fixed-grid halting reductions. -/
 def Bound := BoundFor Universal
 
-private theorem from_list {xs : List Nat} {k m : Nat} (hc : counts xs k m)
+private theorem from_list {xs : List Nat} {k m : Nat} (hc : Counts xs k m)
     (proved : ∀ n ∈ xs, Universal (Rule.ofNat n)) : Bound xs k m :=
   from_pairs hc fun i hi => ⟨proved i hi,(proved i hi).exchange⟩
 
@@ -231,7 +244,12 @@ theorem census_bound : Bound (extra ++ rulesD) 322 624 := by
   · exact extra_rules n h
   · exact all_towers54 n h
 
-/-- The fixed three-cell Rule 54 detector suffices for the entire catalogue. -/
+/-- The fixed three-cell Rule 54 detector suffices for all 650 numbered
+rules, including the exchanges, with a single stamp and test per rule. -/
+theorem three_grid_bound : BoundFor ThreeGrid allRules 335 650 :=
+  BoundFor.all fun n hn => ⟨three_grid_rules n hn,(three_grid_rules n hn).exchange⟩
+
+/-- Forgetting the number of probes gives the weak universality bound. -/
 theorem unconditional_bound : Bound allRules 335 650 :=
   from_list combined_counts unconditional_rules
 

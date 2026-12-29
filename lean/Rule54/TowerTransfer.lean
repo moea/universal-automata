@@ -8,8 +8,8 @@ open Rule54 Rule54Lean Detector CA.Strip54
 /-- After four logical generations the observation grid rises by four
 blocks and moves horizontally by four times the one-generation drift.
 Its three offsets point left because the tower reverses the source row. -/
-theorem circuit54 {r : Rule} {W H G d : Nat} {s : Int} {p : Nat} {v : Bool}
-    (delay : d < G * 4) (h : RunsRule54With r W H G d s p v) : Universal r := by
+theorem circuit54_three {r : Rule} {W H G d : Nat} {s : Int} {p : Nat} {v : Bool}
+    (delay : d < G * 4) (h : RunsRule54With r W H G d s p v) : ThreeGrid r := by
   obtain ⟨hw,hh,_,_,z,pic,per,bg,read⟩ := h
   let u : Stamp := ⟨W,H,by omega,by omega,true,.tower,1,by decide,fun _ b _ _ x y => pic b x y⟩
   let a : Test := ⟨p-W*point 0,(H:Int)-1,W*stride,W*s*4,-(H:Int)*4,G*4,d,delay,3,
@@ -38,10 +38,14 @@ theorem circuit54 {r : Rule} {W H G d : Nat} {s : Int} {p : Nat} {v : Bool}
     change (∃ (t : Nat) (i : Int), ∀ j : Fin 3, steps (4*t) row (point i + gap j) = false) ↔ _
     simp only [three_probes, show gap 0 = 0 from rfl, Int.add_zero]
     rfl
-  apply of_queue u a
+  apply three_of_queue u a ⟨rfl,gap_injective (-(W:Int)) (by omega)⟩
   intro z
   rw [hit]
   refine (rule54_fixed_grid z.machine (z.state,z.tape)).trans ?_
   simp only [compiled,same_cycle,Stations.bit,Layout.bit,point]
+
+theorem circuit54 {r : Rule} {W H G d : Nat} {s : Int} {p : Nat} {v : Bool}
+    (delay : d < G * 4) (h : RunsRule54With r W H G d s p v) : Universal r :=
+  (circuit54_three delay h).universal
 
 end CA.Weak

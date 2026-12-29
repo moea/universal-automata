@@ -1,28 +1,9 @@
 \section{Unrestricted occurrence in the plane}\label{sec:anywhere}
 
-In rule~990 we can copy the eight bits of Theorem~\ref{thm:word}
-straight into one row of the plane. Every row gives the same answer.
-What if the code alternates, or an intermediate step resembles an encoded
-row? A circuit presents a further difficulty. Its gates and even its end
-caps could happen to display the required bits.
-
-\begin{lettered}{K}[unrestricted occurrence in the plane]\label{thm:anywhere}
-Each of the 650 rules in the 335 classes of
-Proposition~\ref{prop:unconditional} admits a fixed pattern specifying
-between one and twelve cells and a total computable encoder as in
-Definition~\ref{def:2}. The machine halts if and only if the pattern
-occurs at some integer translate at some time $t\ge0$. In 82 of
-these classes (152 rules), the same test works with starts differing
-only finitely from one fixed piecewise-periodic plane per rule.
-Assuming Cook's compiler, a further class with a $28\times9$ rectangle
-raises the unrestricted count to 336 classes and 652 rules.
-\end{lettered}
-
-For the 296 direct codes and 26 circuits use the original Rule~54
-row of Section~\ref{sec:word}. Write $S_8$ for the eight offsets in
-Theorem~\ref{thm:word} and $h_i=W_i$ for the prescribed bits. We count
-specified cells regardless of their separation. Section~\ref{sec:finite}
-checks the additional requirement on starts.
+For the direct codes and circuits we transfer the eight probes
+of Theorem~\ref{thm:word} on the original Rule~54 row. Write
+$h_i=W_i$ for their colours, $i\in S_8$. The thirteen intrinsic
+classes use a separate alarm.
 
 \subsection{Direct codes}
 
@@ -47,12 +28,32 @@ Use this colour in the pattern. The source occurrence has time
 and origin divisible by four. Hence every selected sample appears
 with the intended phase and column assignment at a common translate.
 
-For example, in rule~114 each column contains the current source
-bit followed by the next one. Take all eight samples in row zero.
-A vertical shift by one would read the right neighbour throughout.
-Add a zero at $(4,0)$ and a one at $(5,1)$, as allowed by the bits
-at 4 and 6. After the shift both extra samples would read the same
-source site, which is impossible. This gives ten specified cells.
+\runin{Shifting the source origin.}In rule~114 take all eight
+samples in row zero. Each column repeats $ab$ vertically, where $a$
+is the current source bit and $b$ its right neighbour. A translate
+by $(X,Y)$ reads the eight bits at source origin $X$ for even $Y$
+and at $X+1$ for odd $Y$. Either origin suffices. For $aabb$ and
+$a0ab0b$ in Table~\ref{tab:windows} each row likewise reads $a$
+throughout or $b$ throughout, or contains only zeros. An all-zero
+row cannot match since the pattern uses both colours.
+
+In the 16 classes represented by $642+16i+2048j$ in
+Table~\ref{tab:staggered}, row zero alone would mix the two origins.
+The offsets requiring ones in $S_8$ are $0$, $u=G-4$ (even)
+and $v=G+J-7$ (odd), in the notation of Section~\ref{sec:word}. At time zero let an arbitrary source row
+have ones only at $1,u+1,v$. Row zero reads the right neighbour in
+even columns and the current bit in odd columns. It passes the test
+at the origin, yet no source translate fits, since the outermost
+ones are only $v-1$ apart. This illustrates the danger for general
+rows, without assuming such a row arises from the compiler.
+
+Instead sample at height three for even offsets and zero for odd ones.
+By Section~\ref{sec:staggered}, after translation each sample reads
+the same letter of \code{a0ab0b}, at index $Y+3(X+t)$ modulo six
+in generation $t$. Indeed the sampling height cancels the shift
+between successive columns. At the intended alignment this letter
+is $a$. Again any match gives origin $X$ or $X+1$. These four
+tables give eight-cell patterns in $12+12+6+16=46$ classes.
 
 \runin{Checking the converse.}Write any proposed time and translate
 as $gt+u$ and $(gX+d,Y)$, with $0\le u,d<g$. Test all choices of
@@ -76,13 +77,16 @@ the next pair.
 
 Discard a choice if any list is empty or if no triple at offset 4
 overlaps a triple at 5 in their two common bits. These tests cannot
-discard an actual occurrence. For every surviving choice check
+discard an actual occurrence. For each surviving choice require
+one $\delta\in\{0,1\}$ such that
 \[
  \text{for each }i\in S_8,\qquad
-      (\ell,m,r)\text{ in the list at }i \ \Longrightarrow\ m=h_i.
+      (\ell,m,r)\text{ in the list at }i \ \Longrightarrow\
+      \begin{cases}m=h_i & \delta=0,\\ r=h_i & \delta=1.\end{cases}
 \]
-Thus even if the alignment is ambiguous, the actual source row has
-the eight specified bits at $X$. Theorem~\ref{thm:word} gives halting.
+The same $\delta$ must work for all eight offsets. Thus the actual
+source row has the eight specified bits at $X+\delta$ and
+Theorem~\ref{thm:word} gives halting.
 
 The finite search can start with all allowed samples and delete a
 sample whenever the converse still passes. The proof checks the
@@ -92,7 +96,7 @@ wherever available.
 \begin{tabular}{@{}lrrrrr@{}}
 \toprule
 Specified cells & 8 & 9 & 10 & 11 & 12\\\midrule
-Direct classes &197&18&71&5&5\\
+Direct classes &243&18&25&5&5\\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -239,15 +243,27 @@ tile for either bit with all eight source triples at both time parities,
 both horizontal displacements and all nine vertical residues. Exactly
 eight of the $2\cdot8\cdot2\cdot2\cdot9$ comparisons give equality,
 one per triple, each at even time with both displacements zero modulo
-the tile dimensions and the intended middle bit. The $28\times9$
-rectangle of fourteen tiles therefore
-occurs exactly when Cook's word does.
+the tile dimensions and the intended middle bit.
 
-For every construction exchange both the start and all specified
-colours to cover the exchanged rule. The classes are precisely those
-counted in Section~\ref{sec:3.3}, giving $296+26+13=335$ classes and
-$572+52+26=650$ rules, with 1121 and 1949 additional under Cook's
-hypothesis. This proves the occurrence and size assertions of
+More generally, take any nonempty binary word of length $n$ and
+any initial row. Its $2n\times9$ rectangle matches at $(X,Y,t)$
+exactly when $X,t$ are even, $9\mid Y$, and the word starts at
+$X/2$ at generation $t/2$ of Rule~110. The first tile forces all
+three residues. Each successive tile reads one more source bit.
+Complementing both the initial plane and the rectangle gives the
+same equivalence for 1949. Cook's fourteen bits give 252 cells.
+
+If only the extra class matters, Cook's theorem in the form
+given by Richard~\cite[Definition~1.1 and Theorem~1.2]{richard}
+also suffices. Fix a universal machine reading a description of
+our instance. The resulting Rule~110 word is nonempty, since
+some inputs never halt. The preceding transfer applies whatever
+its length. This written argument retains an external premise and
+gives no specific dimensions.
+
+Complement the starts and prescribed colours for exchanged hosts.
+This covers precisely the rules counted in Section~\ref{sec:3.3}.
+It remains to prove the finite-change assertion of
 Theorem~\ref{thm:anywhere}.
 
 \begin{corollary}
@@ -260,8 +276,6 @@ periodic Rule~54 rows.
 \begin{proof}
 For hardness, apply Theorem~\ref{thm:anywhere} in the plane and
 Theorem~\ref{thm:word} on the line. Both reductions take the machine
-and its input together. For membership, enumerate the time and the
-translation jointly and evaluate the finite backward cone of each
-candidate match. A periodic tile or tail can be read at any given
-position from its finite description.
+and its input together. The finite-cone enumeration of
+Section~\ref{sec:2.5} works in either dimension.
 \end{proof}

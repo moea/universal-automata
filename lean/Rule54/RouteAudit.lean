@@ -10,12 +10,36 @@ open Program (bank)
 
 def light (w : Word) := w.length ≤ 9989 ∨ ∃ v, w = Manifest.east v ∧ (Manifest.east v).length ≤ 9942
 
+/-- The two front slots at the checkpoint immediately before read n. -/
+def ReadFront (u : List Bool) (n : Nat) (L R : Int) : Prop :=
+  ∃ s past, schedule 0 (Encounters.start u) n = some (s,past) ∧ s.left = L ∧ s.right = R
+
+/-- One uninterrupted flight on the actual strip of read n, with both
+endpoints inside the indicated time interval. -/
+def CrossingDuring (u : List Bool) (n start stop : Nat) : Prop :=
+  ∃ (L R : Int) (t m : Nat) (x : BRow) (hi : Int),
+    ReadFront u n L R ∧ bank.cursor (Bank.pop u n).1 L ∧
+    Bank.preserved x L R ∧ Bank.records x L R ∧ quiet x 4096 ∧
+    start ≤ t ∧ t+m ≤ stop ∧ origin (L+1) - 200000 ≤ hi ∧ hi < origin R ∧
+    origin L ≤ hi-m ∧ hi-m ≤ origin L + 40005 ∧
+    ∀ d : Nat, d ≤ m → bank.orbit u (t+d) = fly x (hi-d) (B 1250)
+
+theorem CrossingDuring.weaken {u n a b c d} (h : CrossingDuring u n a b)
+    (left : c ≤ a) (right : b ≤ d) : CrossingDuring u n c d := by
+  obtain ⟨L,R,t,m,x,hi,front,cur,full,rec,bg,l,r,rest⟩ := h
+  exact ⟨L,R,t,m,x,hi,front,cur,full,rec,bg,Nat.le_trans left l,Nat.le_trans r right,rest⟩
+
+theorem CrossingDuring.crossing {u n a b} (h : CrossingDuring u n a b) :
+    bank.crossing u (Bank.pop u n).1 := by
+  obtain ⟨L,R,t,m,x,hi,_,cur,full,rec,_,_,_,lo,_,_,dest,along⟩ := h
+  exact ⟨L,t,x,hi,hi-m,cur,rec.1,⟨R,full⟩,lo,dest,fun d hd => along d (by omega)⟩
+
 inductive Leg (u : List Bool) (n : Nat) (s : Sites) (i : Int) (f : Located) :
     Bool → Bool → Prop where
   | small {flag} : light (incoming f) → Leg u n s i f flag flag
   | bus {L R : Int} {later : Bool} :
       incoming f = B 1250 → (Bank.pop u n).2.head? = some true →
-      bank.cursor (Bank.pop u n).1 L → Bank.records (Grid.row s) L R → Intact s L R →
+      bank.cursor (Bank.pop u n).1 L → Bank.records (Grid.row s) L R → Intact s L R → ReadFront u n L R →
       L ≤ f.slot → f.slot < i → i < R → (f.slot = L ∨ later = true) →
       Leg u n s i f true later
 
@@ -44,7 +68,7 @@ theorem history (u : List Bool) : History (bank.orbit u) := by
 
 theorem Leg.check {u n s i f now later t m} (l : Leg u n s i f now later)
     (g : Grid.Parked s) (travel : Travel (bank.orbit u) s i f.slot (incoming f) t m) :
-    Covered u t m ∧ (now=true → later=true ∨ bank.crossing u (Bank.pop u n).1) := by
+    Covered u t m ∧ (now=true → later=true ∨ CrossingDuring u n t (t+m)) := by
   have bg := idle_gap g
   cases l with
   | small h =>
@@ -62,7 +86,7 @@ theorem Leg.check {u n s i f now later t m} (l : Leg u n s i f now later)
     | idle _ along =>
       rw [along d (by omega)]
       exact Bank.View.localStep (n:=0) (fun j x a b => bg j x (by omega) (by omega)) (by decide)
-  | @bus L R later eq one cur rec full left order right need =>
+  | @bus L R later eq one cur rec full front left order right need =>
     rw [eq] at travel
     cases travel with
     | east h _ => omega
@@ -77,8 +101,9 @@ theorem Leg.check {u n s i f now later t m} (l : Leg u n s i f now later)
       · intro _
         rcases need with same|done
         · right
-          refine ⟨L,t,Grid.row s,a,a-m,cur,rec.1,⟨R,s,rfl,g,full⟩,?_,?_,fun d h => along d (by omega)⟩ <;>
-            simp only [origin,Layout.P] at lo dest ⊢ <;> omega
+          refine ⟨L,R,t,m,Grid.row s,a,front,cur,⟨s,rfl,g,full⟩,rec,bg,Nat.le_refl _,Nat.le_refl _,
+            ?_,?_,?_,?_,along⟩ <;>
+            simp only [origin,Layout.P] at lo hi dest ⊢ <;> omega
         · exact Or.inl done
 
 private theorem cut {a b : Word} {f : Located} {fs}
@@ -93,7 +118,7 @@ theorem audit_route {u : List Bool} {n t : Nat} {flag : Bool}
     (ports : ∀ f∈es, Ready f) (valid : Claims.All Fixture.Valid es)
     (chain : Chain (outgoing e) es w) (grid : GridChain s es v) (clear : ClearPath s e es)
     (plan : Audit u n s e.slot es flag) (atStart : bank.orbit u t = departure s e) :
-    Covered u t (elapsed e es) ∧ (flag=true → bank.crossing u (Bank.pop u n).1) ∧
+    Covered u t (elapsed e es) ∧ (flag=true → CrossingDuring u n t (t+elapsed e es)) ∧
     Grid.Parked v := by
   induction es generalizing e s t flag with
   | nil =>
@@ -148,5 +173,10 @@ theorem audit_route {u : List Bool} {n t : Nat} {flag : Bool}
         obtain ⟨back,ok,final⟩ := ih g' (ports f (.head _)) (by simp [s',Grid.put])
           (fun m h => ports m (.tail _ h)) (fun m h => valid m (.tail _ h))
           next tail rest tailPlan meet
-        exact ⟨(front.join insideView).join back,fun h => (progress h).elim ok id,final⟩
+        refine ⟨(front.join insideView).join back,?_,final⟩
+        intro h
+        rw [elapsed]
+        rcases progress h with pending|done
+        · exact (ok pending).weaken (by omega) (by omega)
+        · exact done.weaken (by omega) (by omega)
 end Detector

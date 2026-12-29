@@ -172,6 +172,18 @@ def check_program():
     print("Exceptional stations at index", k, [(p,w) for p,w in enumerate(samples) if w != "c7c3f77777ef"])
     print("Only phase 98 has bit 9 clear.")
 
+    # The compact seed also works with a short marker. Only one batch changes.
+    combined = counts.copy()
+    combined[98] = sum(1 for _ in stations(emit([4])))
+    assert rule(98) == [99] and counts[98] == 165819 and combined[98] == 165534
+    assert sum(combined) == 56932869 and sum(combined[:98]) == 20864914
+    for p in range(396):
+        batch = stations(emit([4] if p == 98 else rule(p)))
+        marker = next(islice(batch, 2049, 2050))
+        assert marker == ("c71f870eee1" if p == 98 else "c7c3f77777ef")
+        assert (int(marker[2], 16) & 8 == 0) == (p == 98)
+    print("Combined bank has", sum(combined), "slots. Only phase 98 has bit 8 clear at station 2049.")
+
 
 if __name__ == "__main__":
     check_table()

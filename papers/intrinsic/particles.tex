@@ -1,10 +1,10 @@
-\runin{A signal without a wire.}Rules~453 and~461 have B0 on and S4 off. To follow a finite disturbance, record the sites that differ from the uniform plane, dead at even times and live at odd times. Outside the disturbance and its four translates by one step, every neighbourhood is uniform. We can therefore evolve the whole disturbance by a finite calculation.
-
-For example, start with the set
+In 453 and 461 a uniform plane alternates between dead and live.
+Record the sites differing from it. Starting at time zero, the set
 \[
- H=\{(0,1),(1,0),(1,2),(2,1),(2,3),(3,2),(3,4)\}.
+ H=\{(0,1),(1,0),(1,2),(2,1),(2,3),(3,2),(3,4)\}
 \]
-After two steps it has moved by $(1,1)$. Its rotations and reflections give the other directions. A 1 is a copy of this particle, a 0 its absence. The devices it encounters are finite disturbances which, left alone, return to their starting sets every four steps.
+moves by $(1,1)$ in two steps. A copy of $H$ represents one and its
+absence represents zero. The resting devices have period four.
 
 \begin{figure}[htbp]
 \centering
@@ -17,27 +17,21 @@ After two steps it has moved by $(1,1)$. Its rotations and reflections give the 
 }
 \end{scope}
 \end{tikzpicture}
-\caption{Rule~461. Each square has $176\times176$ cells. Dark cells show the resting devices at the start of a round. The trails superpose two separate runs, blue for $a$ alone and red for $b$ alone. Purple follows the surviving signal after the veto (V) and its two branches. The splitters are labelled 1 and 2. When both inputs arrive, neither branch fires.}\label{fig:particles}
+\caption{Rule~461. Each square has $176\times176$ cells. Dark cells show the resting devices at the start of a round. The west trail ($a$) starts northeast, the north trail ($b$) southeast. Follow the arrows from the veto (V) to the east and south exits for $a$ alone. Where trails cross, continue straight. The colours distinguish the two incoming trails and the surviving signal. The splitters are labelled 1 and 2. When both inputs arrive, neither branch fires.}\label{fig:particles}
 \end{figure}
 
-Figure~\ref{fig:particles} shows the orientation with $a$ from the west and $b$ from the north. In the gate, a seven-cell oscillator lets $a$ through if $b$ is absent. With $b$ alone or both inputs it absorbs the incident particles. The surviving $a$ encounters splitter~1. One branch needs a change of position modulo two. Splitter~2 with one exit blocked gives just this adjustment. In the pass, an absorber takes $a$ and the longer route carries $b$ south. Each route includes enough turns to give the required arrival time as well as the correct position and reflection of $H$.
+In 461 a seven-cell oscillator lets $a$ through only if $b$ is absent
+(Figure~\ref{fig:particles}). Splitter~1 copies the survivor.
+Splitter~2 with one exit blocked corrects the position of one branch
+modulo two. In the pass an absorber takes $a$ and $b$ travels south.
 
-For rule~461 use the following conventions for the \repofile{data/tiles/461.txt}{two lists of coordinates}. Take $-88\le x,y<88$ with $y$ increasing downwards. The lists give the 440 and 132 occupied sites of the gate and pass at rest at time zero. Put
-\[
- E=(72,16)+\{(x,-y):(x,y)\in H\},\qquad S=(-16,72)+H .
-\]
-Add $E$ for an eastbound output of one and $S$ for a southbound output of one. For the parities $00,01,11,10$ respectively, rotate these sets and the resting devices clockwise by $0,1,2,3$ quarter turns about $(0,0)$. Exchange the horizontal and vertical roles on odd turns. All these sets lie strictly inside the square.
+Switching off B2o gives 453. Here a 21-cell oscillator performs the
+veto. The five-cell particle $K=H\setminus\{(2,3),(3,4)\}$ has the
+same speed as $H$. Four devices give
+$H\to K\to H\to K\to(H,H)$. Relative to free flight the first two
+conversions change both coordinates of the particle's translation
+modulo two. The last two restore both parities on each branch.
 
-\runin{Changing one entry.}Switching off B2o gives rule~453. The particle $H$ still moves by $(1,1)$ in two steps. For the splitter we also use
-\[
- K=H\setminus\{(2,3),(3,4)\}.
-\]
-This five-cell particle has the same displacement in the same time. A 21-cell oscillator performs the veto. The surviving $H$ then passes through four devices with 73, 10, 73 and 40 cells at rest. They perform
-\[
- H\longrightarrow K\longrightarrow H\longrightarrow K\longrightarrow (H,H).
-\]
-Why return to $H$ halfway through? Track a particle by the translation of its oriented shape. Relative to free flight, the first two conversions together change both coordinates of this translation modulo two. The last two conversions do the same for each branch. Thus both outputs recover the parity required by the next tile.
-
-The two lists in \repopath{data/tiles/453.txt} give 479 gate cells and 135 pass cells in $-140\le x,y<140$. Replace 72 by 124 in $E$ and $S$ and use the same four rotations. One round takes 1,128 steps. Open \repopath{data/461.html} locally to replay any of the four input pairs on either tile in either rule.
-
-On an edge carrying a one the two lines straddling the edge show the free flight of the corresponding particle superposed on the uniform background. By step 52 the particle has cleared those lines. For a zero they follow the background throughout. Thus even an unused edge changes at each step. The assembly proof allows a time-dependent history for each bit. After 868 steps in rule~461 or 1,128 in rule~453 the background, all the devices and all signals have the required phase.
+A one clears the seam by step~52. Even a seam carrying zero changes
+at every step with the background. The \repofile{data/461.html}{local replay}
+shows the reset after 868 steps in 461 and 1,128 in 453.

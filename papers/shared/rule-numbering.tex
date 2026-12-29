@@ -1,86 +1,62 @@
 \subsection{The cross and its twelve cases}\label{sec:2.2}
 
-The \emph{cross}, or von Neumann neighbourhood, consists of a centre and
-its four edge neighbours. A rule is \emph{isotropic} if rotating or
-reflecting the cross leaves the outcome unchanged. Count the live
-neighbours, excluding the centre. Only a count of two admits two
-arrangements up to symmetry. The live neighbours can be adjacent
-(2a, say north and east) or opposite (2o, say north and south).
+The \emph{cross}, or von Neumann neighbourhood, consists of a centre
+and its four edge neighbours.
+An \emph{isotropic} rule is invariant under rotations and reflections.
+Up to symmetry, the live-neighbour count determines the arrangement
+unless it is two. The two can be adjacent (2a) or opposite (2o).
 
 \begin{proposition}\label{prop:1}
 There are $2^{12}=4{,}096$ two-state isotropic rules on the cross.
 \end{proposition}
 \begin{proof}
-The six classes $0,1,\mathrm{2a},\mathrm{2o},3,4$ account for
-$1+4+4+2+4+1=16$ arrangements of the neighbours. Each class admits
-either state of the centre. We choose the next state independently in
-each of the twelve cases~\cite[p.~928]{nks}.
+The six classes $0,1,\mathrm{2a},\mathrm{2o},3,4$ cover
+$1+4+4+2+4+1=16$ arrangements of the neighbours. With either centre
+state we choose six independent output bits~\cite[p.~928]{nks}.
 \end{proof}
 
-\needspace{16\baselineskip}
 \subsection{Rule numbering}\label{sec:2.3}
-
-Read Figure~\ref{fig:1} one row at a time, from left to right.
-The top row gives births (\textbf{B}, centre now dead) and the bottom
-row survivals (\textbf{S}, centre now live). An entry is \emph{on} if
-the centre will be live at the next step.
 
 \begin{figure}[!ht]
 \centering
 \includegraphics[width=\textwidth]{../shared/figures/fig-neighbourhoods.pdf}
-\caption{The twelve inputs up to symmetry and their weights. Dark cells
-are live. The orange outline marks the centre.}\label{fig:1}
+\caption{Inputs and bit weights in reading order. Dark cells are live.
+The outlined cell is the centre.}\label{fig:1}
 \end{figure}
 
-To write a rule's \emph{name}, put B before the list of birth classes
-and /S before the list of survival classes. Read 2a and 2o as separate
-symbols, with the letter o for opposite. The rule's \emph{number}
-is the sum of the weights of the entries that are on. Conversely,
-write the number in binary, with bit~0 the least significant bit.
-Bits~0 to~5 give the births and bits~6 to~11 the survivals, in the same
-six-column order.\footnote{The interactive \emph{Atlas} shows how the same
-pattern evolves under all $4{,}096$ rules on a $64\times64$ torus.
-See~\visualizationurl{atlas}.}
-For example, Banks' rule~\cite{banks70} has name and number
+In Figure~\ref{fig:1} the top row gives birth bits 0--5 (dead centre)
+and the bottom row survival bits 6--11 (live centre). List the cases
+giving a live output after B and /S respectively. Summing their weights
+gives the rule number.\footnote{Compare all $4{,}096$ rules on the same
+$64\times64$ torus at~\visualizationurl{atlas}.}
+For Banks' rule~\cite{banks70} we get
 \[
  \textbf{B34/S012o34}\qquad
  16+32+64+128+512+1024+2048=\mathbf{3824}.
 \]
-Thus a dead centre is born with three or four live neighbours. A live
-centre with two live neighbours survives if they are opposite
-(weight~512 is present) and dies if they are adjacent (weight~256 is absent).
+Thus with two live neighbours the centre survives only if they are
+opposite. Wolfram's order~\cite[p.~928]{nks} gives 3506 for this rule.
+Wuensche and Gómez Soto~\cite{isorule} also use a different order.
+For elementary rules we follow Wolfram~\cite{wolfram83}. The triple
+$\ell,m,r$ selects bit $4\ell+2m+r$, counting from bit zero.
 
-Wolfram's order for the cross~\cite[p.~928]{nks} gives
-3506 for Banks' rule. Wuensche and Gómez Soto~\cite{isorule} also use
-a different order. For one-dimensional elementary rules we follow
-Wolfram~\cite{wolfram83}. The left, centre and right bits $\ell,m,r$
-select bit $4\ell+2m+r$ of the elementary rule number.
+The $2^{10}$ \emph{outer-totalistic} rules treat 2a and 2o alike
+for each centre state. A bare 2 denotes both cases. Golly's final
+V denotes the von Neumann neighbourhood~\cite{golly}. The $2^6$
+\emph{totalistic} rules use only the live count including the
+centre~\cite{packard}.
 
-An \emph{outer-totalistic} rule treats 2a and 2o alike for each centre
-state, leaving $2^{10}=1{,}024$ rules. In this case a bare 2 in a name
-stands for both arrangements. A final V in Golly notation~\cite{golly}
-marks the von Neumann neighbourhood. A \emph{totalistic} rule uses only
-the total number of live cells including the centre~\cite{packard}.
-The six possible totals give $2^6=64$ rules.
-
-\needspace{9\baselineskip}
 \subsection{Exchanging live and dead}\label{sec:2.4}
 
-Write $F_r$ for the global map of rule $r$ and $\iota$ for the operation
-of complementing every cell. The exchanged rule $r^*$ has global map
-$F_{r^*}=\iota F_r\iota$. Complementing the input pairs the entries as follows.
+If $\iota$ complements every cell, the exchange $r^*$ of rule $r$
+has global map $F_{r^*}=\iota F_r\iota$. Swap and negate the two
+outputs in each pair
 \[
  (\mathrm{B0},\mathrm{S4}),\quad(\mathrm{B1},\mathrm{S3}),\quad
  (\mathrm{B2a},\mathrm{S2a}),\quad(\mathrm{B2o},\mathrm{S2o}),\quad
  (\mathrm{B3},\mathrm{S1}),\quad(\mathrm{B4},\mathrm{S0}).
 \]
-Swap each pair and negate both outputs. In Banks' rule this turns on
-B2a and S2a. The exchanged rule is B2a/S2a2o34, with number
-\[
- 3824^*=4+256+512+1024+2048=3844.
-\]
-
-In a rule fixed by exchange one bit in each pair determines the other.
-The $2^6=64$ fixed rules give singleton classes and all other rules
-come in pairs. There are therefore $64+(4096-64)/2=2{,}080$ exchange
-classes. Exchange preserves both forms of totalism.
+For example $3824^*=3844$, or B2a/S2a2o34. Exchange preserves both
+forms of totalism. A fixed rule has one free bit per pair, so there
+are 64 singleton classes and $(4096-64)/2$ pairs, giving $2{,}080$
+classes in all.

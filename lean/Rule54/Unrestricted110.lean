@@ -2,9 +2,9 @@ import Direct110
 import DirectOccurrenceCheck
 import Reduction
 
-/-! The complete 28 by 9 image of Cook's word synchronises itself on
-the two-column Rule 110 code. No observation clock, origin or vertical
-alignment is supplied to the observer. -/
+/-! Every nonempty Rule 110 word has a self-synchronising image in the
+two-column code. Neither a clock nor a spatial alignment is supplied to
+the observer. Cook's word gives the particular 28 by 9 rectangle. -/
 namespace CA.Weak.Unrestricted110
 open Direct110
 
@@ -17,13 +17,32 @@ theorem paint (a : Row) : stamp.paint a = layout tile a := by
   simp only [stamp,Stamp.paint,residue,level,layout,pix,tile,show ((9:Nat):Int) = 9 by rfl,
     Int.emod_emod,Bool.false_eq_true,ite_false]
 
-def rectangle : List (Int × Int × Bool) :=
-  (List.finRange 14).flatMap fun i =>
+def tiles {n : Nat} (b : Fin n → Bool) : List (Int × Int × Bool) :=
+  (List.finRange n).flatMap fun i =>
     (List.range 2).flatMap fun j : Nat =>
-      (List.range 9).map fun k : Nat => (2*(i.val : Int)+j,(k : Int),pix tile (word i) (j == 1) k)
+      (List.range 9).map fun k : Nat => (2*(i.val : Int)+j,(k : Int),pix tile (b i) (j == 1) k)
 
-set_option maxRecDepth 50000 in
-theorem size : rectangle.length = 252 := by decide +kernel
+theorem tiles_length {n : Nat} (b : Fin n → Bool) : (tiles b).length = n * 18 := by
+  simp [tiles,List.length_flatMap,List.map_const',List.sum_replicate_nat]
+
+private theorem mem_finRange {n : Nat} (i : Fin n) : i ∈ List.finRange n :=
+  List.mem_iff_getElem.mpr ⟨i.val,by simp,by rw [List.getElem_finRange]; rfl⟩
+
+/-- The tested sites fill the rectangle, with no holes or additional guards. -/
+theorem tile_sites {n : Nat} (b : Fin n → Bool) (x y : Int) :
+    (∃ c, (x,y,c) ∈ tiles b) ↔ 0 ≤ x ∧ x < 2*(n:Int) ∧ 0 ≤ y ∧ y < 9 := by
+  simp only [tiles,List.mem_flatMap,List.mem_map,List.mem_range,Prod.mk.injEq]
+  constructor
+  · rintro ⟨_,i,_,j,hj,k,hk,rfl,rfl,_⟩
+    omega
+  · rintro ⟨hx,hX,hy,hY⟩
+    let i : Fin n := ⟨(x/2).toNat,by omega⟩
+    exact ⟨_,i,mem_finRange i,(x%2).toNat,by omega,y.toNat,by omega,
+      by dsimp [i]; omega,by omega,rfl⟩
+
+def rectangle := tiles word
+
+theorem size : rectangle.length = 252 := tiles_length word
 
 /- Every single tile already forces the time parity, block boundary,
 vertical phase and decoded bit. Include the right neighbour because
@@ -69,31 +88,77 @@ private theorem rounds (a : Row) (k : Nat) :
     rw [two valid,ih]
     rfl
 
-theorem detects (a : Row) :
-    occurs a ↔ ∃ (t : Nat) (X Y : Int), ∀ p ∈ rectangle,
-      iter (Rule.ofNat 1121).ca.step t (stamp.paint a) (X+p.1) (Y+p.2.1) = p.2.2 := by
-  have mem : ∀ i : Fin 14, i ∈ List.finRange 14 := by decide
-  simp only [paint,rectangle,List.forall_mem_flatMap,List.forall_mem_map,mem,
+/-- A match at a specified spacetime point forces the time parity and
+both spatial residues. The decoded bits occur at the corresponding site. -/
+theorem aligned_word {n : Nat} (pos : 0 < n) (b : Fin n → Bool) (a : Row) (t : Nat) (X Y : Int) :
+    (∀ p ∈ tiles b, iter (Rule.ofNat 1121).ca.step t (stamp.paint a) (X+p.1) (Y+p.2.1) = p.2.2) ↔
+    t % 2 = 0 ∧ X % 2 = 0 ∧ Y % 9 = 0 ∧
+      ∀ i : Fin n, iter rule110 (t/2) a (X/2+i.val) = b i := by
+  simp only [paint,tiles,List.forall_mem_flatMap,List.forall_mem_map,mem_finRange,
     true_implies,←Int.add_assoc]
+  refine ⟨fun h => ?_,?_⟩
+  · have decoded (i : Fin n) : t%2 = 0 ∧ (X%2).toNat = 0 ∧ (Y%9).toNat = 0 ∧
+        iter rule110 (t/2) a (X/2+i.val) = b i := by
+      let a' := iter rule110 (t/2) a
+      let x := X/2+i.val
+      apply unique1121 (t%2) (by simp; omega) (X%2).toNat (by simp; omega)
+        (Y%9).toNat (by simp; omega) (a' (x-1)) (a' x) (a' (x+1)) (b i)
+      intro j hj k hk
+      have f := h i j hj k hk
+      rw [List.mem_range] at hj
+      rw [show t = 2*(t/2)+t%2 by omega,iter_add,rounds,
+        show X+2*(i.val:Int)+j = 2*x+↑((X%2).toNat+j) by unfold x; omega,
+        column _ _ _ _ _ (by omega) (by omega),vertical] at f
+      exact f
+    obtain ⟨ht,hx,hy,_⟩ := decoded ⟨0,pos⟩
+    exact ⟨ht,by omega,by omega,fun i => (decoded i).2.2.2⟩
+  · rintro ⟨ht,hx,hy,h⟩ i j hj k _
+    rw [show t = 2*(t/2) by omega,rounds,show X = 2*(X/2) by omega,←Int.mul_add]
+    have row (z c : Bool) : pix tile z c (Y+k) = pix tile z c k := by
+      simp only [pix,tile,show ((9:Nat):Int) = 9 by rfl,show (Y+k)%9 = k%9 by omega]
+    rw [List.mem_range] at hj
+    rcases show j=0 ∨ j=1 by omega with rfl|rfl <;> simp [left,right,row,h]
+
+def occursWord {n : Nat} (b : Fin n → Bool) (a : Row) : Prop :=
+  ∃ (k : Nat) (i : Int), ∀ j : Fin n, iter rule110 k a (i+j.val) = b j
+
+theorem detects_word {n : Nat} (pos : 0 < n) (b : Fin n → Bool) (a : Row) :
+    occursWord b a ↔ ∃ (t : Nat) (X Y : Int), ∀ p ∈ tiles b,
+      iter (Rule.ofNat 1121).ca.step t (stamp.paint a) (X+p.1) (Y+p.2.1) = p.2.2 := by
+  simp only [aligned_word pos]
   constructor
   · rintro ⟨t,X,h⟩
-    refine ⟨2*t,2*X,0,fun i j hj k _ => ?_⟩
-    rw [rounds,←Int.mul_add,Int.zero_add]
-    rw [List.mem_range] at hj
-    rcases show j=0 ∨ j=1 by omega with rfl|rfl <;> simp [left,right,h]
-  · rintro ⟨t,X,Y,h⟩
-    refine ⟨t/2,X/2,fun i => ?_⟩
-    let a' := iter rule110 (t/2) a
-    let x := X/2+i.val
-    refine (unique1121 (t%2) (by simp; omega) (X%2).toNat (by simp; omega)
-      (Y%9).toNat (by simp; omega) (a' (x-1)) (a' x) (a' (x+1)) (word i) ?_).2.2.2
-    intro j hj k hk
-    have f := h i j hj k hk
-    rw [List.mem_range] at hj
-    rw [show t = 2*(t/2)+t%2 by omega,iter_add,rounds,
-      show X+2*(i.val:Int)+j = 2*x+↑((X%2).toNat+j) by unfold x; omega,
-      column _ _ _ _ _ (by omega) (by omega),vertical] at f
-    exact f
+    exact ⟨2*t,2*X,0,by omega,by omega,rfl,by simpa using h⟩
+  · rintro ⟨t,X,Y,_,_,_,h⟩
+    exact ⟨t/2,X/2,h⟩
+
+private theorem flip_match (r : Rule) (s : Stamp) (a : Row) (l : List (Int × Int × Bool))
+    (t : Nat) (X Y : Int) :
+    (∀ p ∈ l.map (fun p => (p.1,p.2.1,!p.2.2)),
+      iter r.exch.ca.step t (s.flip.paint a) (X+p.1) (Y+p.2.1) = p.2.2) ↔
+    (∀ p ∈ l, iter r.ca.step t (s.paint a) (X+p.1) (Y+p.2.1) = p.2.2) := by
+  have e : s.flip.paint a = neg (s.paint a) := rfl
+  have flip (u v : Bool) : (!u) = (!v) ↔ u = v := by cases u <;> cases v <;> decide
+  simp only [List.forall_mem_map,e,Rule.iter_exch,neg,flip]
+
+theorem aligned_word_exchange {n : Nat} (pos : 0 < n) (b : Fin n → Bool) (a : Row)
+    (t : Nat) (X Y : Int) :
+    (∀ p ∈ (tiles b).map (fun p => (p.1,p.2.1,!p.2.2)),
+      iter (Rule.ofNat 1949).ca.step t (stamp.flip.paint a) (X+p.1) (Y+p.2.1) = p.2.2) ↔
+    t % 2 = 0 ∧ X % 2 = 0 ∧ Y % 9 = 0 ∧
+      ∀ i : Fin n, iter rule110 (t/2) a (X/2+i.val) = b i := by
+  rw [←Direct110.exchange,flip_match,aligned_word pos]
+
+theorem detects_word_exchange {n : Nat} (pos : 0 < n) (b : Fin n → Bool) (a : Row) :
+    occursWord b a ↔ ∃ (t : Nat) (X Y : Int),
+      ∀ p ∈ (tiles b).map (fun p => (p.1,p.2.1,!p.2.2)),
+        iter (Rule.ofNat 1949).ca.step t (stamp.flip.paint a) (X+p.1) (Y+p.2.1) = p.2.2 := by
+  simpa only [←Direct110.exchange,flip_match] using detects_word pos b a
+
+theorem detects (a : Row) :
+    occurs a ↔ ∃ (t : Nat) (X Y : Int), ∀ p ∈ rectangle,
+      iter (Rule.ofNat 1121).ca.step t (stamp.paint a) (X+p.1) (Y+p.2.1) = p.2.2 :=
+  detects_word (by decide) word a
 
 /-- A single counter program and a fixed list of coloured offsets work
 for every machine input and every successful output of the program. -/
@@ -107,9 +172,7 @@ theorem supports.exchange {r : Rule} (h : supports r) : supports r.exch := by
   obtain ⟨p,s,l,len,h⟩ := h
   refine ⟨p,s.flip,l.map (fun a => (a.1,a.2.1,!a.2.2)),by rw [List.length_map,len],
     fun z => ⟨(h z).1,fun t w hw => ?_⟩⟩
-  have e : s.flip.paint w.read = neg (s.paint w.read) := rfl
-  have flip (b c : Bool) : (!b) = (!c) ↔ b = c := by cases b <;> cases c <;> decide
-  simpa only [List.forall_mem_map,e,Rule.iter_exch,neg,flip] using (h z).2 t w hw
+  simpa only [flip_match] using (h z).2 t w hw
 
 theorem representative (cook : Cook) : supports (Rule.ofNat 1121) := by
   obtain ⟨p,h⟩ := cook

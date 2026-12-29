@@ -205,25 +205,36 @@ theorem stays_inside {r : Rule} {c d : Config Bool} (hr : Corner r) (b0 : r.born
     rw [r.step_eq, dead, (exterior hr still out).no_birth b0 b1 (hd _ _) (hd _ _) (hd _ _) (hd _ _)] at live
     contradiction
 
-/-- **Separate pieces do not influence one another.** If two starting states inside K agree on a piece, they agree on it forever. -/
-theorem pieces_independent {r : Rule} {c d d' : Config Bool} (hr : Corner r) (b0 : r.born 0 = false) (b1 : r.born 1 = false) (still : r.ca.step c = c)
+/-- Once one step preserves support in K, every connected piece evolves independently.
+Only this induction uses the geometry of the cross. -/
+theorem independent_of_support {r : Rule} {c d d' : Config Bool}
+    (preserve : ∀ {p : Config Bool}, (∀ a b, p a b = true → Solid c a b) →
+      ∀ a b, r.ca.step p a b = true → Solid c a b)
     (hd : ∀ a b, d a b = true → Solid c a b) (hd' : ∀ a b, d' a b = true → Solid c a b) (x y : Int)
     (agree : ∀ a b, Piece c x y a b → d a b = d' a b) : ∀ n a b, Piece c x y a b → iter r.ca.step n d a b = iter r.ca.step n d' a b := by
   intro n
   induction n generalizing d d' with
   | zero => exact agree
   | succ n ih =>
-    refine ih (stays_inside hr b0 b1 still hd 1) (stays_inside hr b0 b1 still hd' 1) ?_
+    refine ih (preserve hd) (preserve hd') ?_
     intro a b p
-    have same : ∀ u v, (Solid c u v → Piece c x y u v) → d u v = d' u v := by
-      intro u v q
-      by_cases k : Solid c u v
-      · exact agree u v (q k)
-      · rw [Bool.eq_false_iff.mpr (fun z => k (hd u v z)),
-            Bool.eq_false_iff.mpr (fun z => k (hd' u v z))]
+    have same (u v : Int) (extend : Solid c u v → Piece c x y u v) : d u v = d' u v := by
+      by_cases z : Solid c u v
+      · exact agree _ _ (extend z)
+      · rw [Bool.eq_false_iff.mpr (fun e => z (hd _ _ e)),
+            Bool.eq_false_iff.mpr (fun e => z (hd' _ _ e))]
     rw [r.step_eq, r.step_eq, agree a b p]
     simp only [Int.sub_eq_add_neg]
-    rw [same a (b + -1) (Piece.vstep (-1) (Or.inr rfl) p), same (a + 1) b (Piece.hstep 1 (Or.inl rfl) p), same a (b + 1) (Piece.vstep 1 (Or.inl rfl) p), same (a + -1) b (Piece.hstep (-1) (Or.inr rfl) p)]
+    rw [same a (b + -1) (Piece.vstep (-1) (Or.inr rfl) p),
+        same (a + 1) b (Piece.hstep 1 (Or.inl rfl) p),
+        same a (b + 1) (Piece.vstep 1 (Or.inl rfl) p),
+        same (a + -1) b (Piece.hstep (-1) (Or.inr rfl) p)]
+
+/-- **Separate pieces do not influence one another.** If two starting states inside K agree on a piece, they agree on it forever. -/
+theorem pieces_independent {r : Rule} {c d d' : Config Bool} (hr : Corner r) (b0 : r.born 0 = false) (b1 : r.born 1 = false) (still : r.ca.step c = c)
+    (hd : ∀ a b, d a b = true → Solid c a b) (hd' : ∀ a b, d' a b = true → Solid c a b) (x y : Int)
+    (agree : ∀ a b, Piece c x y a b → d a b = d' a b) : ∀ n a b, Piece c x y a b → iter r.ca.step n d a b = iter r.ca.step n d' a b := by
+  exact independent_of_support (r := r) (fun hp => stays_inside hr b0 b1 still hp 1) hd hd' x y agree
 
 /-- The twelve rules of Theorem B satisfy the hypotheses of wires_are_straight (part 1) and pieces_independent (part 2).
 The first four carry Banks' signal on wires of every width from three on, the next four only on wires four or more cells wide, and the last four carry the two-phase signal. -/

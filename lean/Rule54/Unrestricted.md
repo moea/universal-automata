@@ -4,8 +4,8 @@ This guide covers Theorems I, J and K of [Paper III](../../papers/census/census.
 The question is whether a single finite pattern can recognise halting when
 the observer is allowed **every nonnegative elementary time and every
 integer translation**. In the plane both coordinates are unrestricted.
-All specified cells must match at the same time. The pattern and the
-input encoder are fixed before the source machine and its input are chosen.
+All specified cells must match at the same time. The planar pattern and input plan are fixed per host. The logspace
+printer in Theorem J is fixed per machine and initial state.
 
 ## Results
 
@@ -22,8 +22,9 @@ input encoder are fixed before the source machine and its input are chosen.
 | Compact input loader | Logarithmic workspace per fixed machine and initial control, with the same eight probes as the original row | [`Loader.tape_eight`](variants/LoaderAudit.lean) and [proof guide](Logspace.md) |
 
 The planar count uses the original Rule 54 starts on the direct and circuit
-hosts. Each of the last two rows has a different fixed left period and a
-separate proof. The loader also changes the middle.
+hosts. The [combined construction](variants/CombinedAudit.lean) gives
+one logspace printer whose output works for both the 137,539,656,746-bit
+word and the eight probes with the shorter span.
 
 ## How the programs are compared
 
@@ -36,6 +37,7 @@ a starting row.
 | `original` (Joint) | 99 | Original compiler | [`literal_occurrence`](CommonWord.lean) |
 | `loader` | 99 | Compact counter | [`tape_serialized`](variants/LoaderAudit.lean) |
 | `early` | 4 | Original compiler | [Row and probe checks](variants/EarlyAudit.lean) and [occurrence audit](variants/Audit.lean) |
+| `combined` | 4 | Compact counter | [`tape_both`](variants/CombinedAudit.lean) |
 
 The first two builds compile [LiteralWord.lean](LiteralWord.lean) unchanged.
 It imports neither program. It expands the literal real token 99 and
@@ -43,15 +45,21 @@ one padding token, places the resulting stations westwards and overlays
 the train halfway across the gap. Its bit function indexes the result
 without constructing a list of 7,114,177,158,185 bits.
 
-In each build [`batch_literal`](CommonWord.lean) identifies the actual
+In the first two builds [`batch_literal`](CommonWord.lean) identifies the actual
 phase-98 batch with these 165,819 stations. For any position in the
 padded interval the station index is between 0 and 106,009, so no bit
 can depend on another phase. The theorem `padded_literal` covers the
 whole interval, including one extra bit at each end. Then
 `target_literal` identifies the finite word as a function on indices.
 This is why the new loader can keep Theorem I's target even though
-its program period changes. The shorter marker in `early` changes
-the production itself and uses a different word.
+its program period changes.
+
+The last two builds use [ShortLiteral.lean](ShortLiteral.lean) with
+real token 4, the same padding token, 165,534 stations and indices
+0 through 2,049. They replay the same pointwise argument on the shorter
+interval. [`Combined.first_signal`](CombinedRules.lean) relates the two
+compact queues. The physical proofs run separately because even the
+initial rows differ west of the queue.
 
 ## One reduction for each numbered rule
 
@@ -64,7 +72,9 @@ or a finite block table on a specific interpreter tape. This prevents
 the input map from concealing a halting oracle.
 
 The [same counting proof](LowerBound.lean) checks distinctness and colour
-exchange for both the fixed-grid and unrestricted bounds. [The fixed-exterior condition](SparseCount.lean)
+exchange for both the fixed-grid and unrestricted bounds.
+`three_grid_bound` retains [three distinct offsets](QueueTransfer.lean)
+in every class, including the exchanged rules. [The fixed-exterior condition](SparseCount.lean)
 uses a reference machine with one state, no transitions and a blank
 tape. In each of the 82 classes every input produces the same plane
 outside some finite square as this reference input. The unrestricted
@@ -99,7 +109,7 @@ discarding the margins, each residue pair modulo $w$ occurs in two
 rows $w$ apart. At least one lies outside the tape strip. On a nonhalting
 run, periodicity would therefore make the evolved alarm plane a translate
 of the blank plane, contradicting the alternation of the alarm. This proves
-the halting reduction of [Paper II, Proposition 2](../../papers/intrinsic/intrinsic.pdf#page=22)
+the halting reduction of [Paper II, Proposition 2](../../papers/intrinsic/intrinsic.pdf#page=20)
 for any intrinsically universal host. The usual computability argument
 for completeness remains external.
 
@@ -108,10 +118,11 @@ for completeness remains external.
 [The 1121 proof](Unrestricted110.lean) uses the vertically repeated
 two-column code. A finite check on neighbouring triples shows that a
 single matching tile forces the horizontal and vertical alignment,
-the time parity and the source bit. Fourteen tiles in order therefore
-detect Cook's word under arbitrary translation and time. The proof for
-1949 complements the table and all 252 cells. Only the existence of the
-source compiler in [`Cook`](Reduction.lean) is assumed.
+the time parity and the source bit. For every nonempty word of length
+$n$, `aligned_word` and `aligned_word_exchange` identify the exact
+positions and times of the $2n$ by 9 rectangle in 1121 and 1949.
+Applying this to Cook's fourteen bits gives a 252-cell halting test
+under the [compiler premise](Reduction.lean).
 
 ## The eight elementary bits
 
@@ -161,6 +172,10 @@ contiguous target is an indexed function on a finite interval. Its values
 come from the phase-98 program and the train at the indicated crossing.
 Checking the proof never requires materialising a seven-trillion-bit file.
 
+[`indexed_crossing`](Physical.lean) associates each positive read with
+its station fronts and the two physical checkpoints bounding the flight.
+[`CrossingDuring`](RouteAudit.lean) retains the entire moving interval.
+
 ### Why an accidental match cannot occur
 
 1. At a multiple of four steps, [the orbit classification](Orbit.lean)
@@ -199,10 +214,12 @@ outwards from its right endpoint. The finite middle begins at coordinate
 translation of a direct pattern. The eight probes and four extra known
 bits at offsets 3 through 6 restrict the possible source triples.
 A match must admit overlapping triples at offsets 4 and 5. For every
-surviving alignment every compatible centre bit at each of the eight
-probes must be correct. [SparseOccurrence](SparseOccurrence.lean)
+surviving alignment, one common shift must work for all eight probes.
+Either every compatible triple has the required centre bit or every
+compatible triple has the required right bit. This saves two cells
+in 46 classes. [SparseOccurrence](SparseOccurrence.lean)
 proves this suffices for the full orbit, including cuts through a band.
-[SparseCatalogue](SparseCatalogue.lean) checks 197, 18, 71, 5 and 5
+[SparseCatalogue](SparseCatalogue.lean) checks 243, 18, 25, 5 and 5
 direct classes using 8, 9, 10, 11 and 12 cells respectively, choosing
 the 43 bands wherever available. It also proves the twelve-cell bound
 with vertical repetition in all 296 classes. The [full-block proof](DirectOccurrence.lean)
@@ -245,13 +262,16 @@ gigabytes.
 python3 -B lean/Rule54/check.py --reuse "$BUILD" --occurrence --jobs 2
 python3 -B lean/Rule54/variants.py early --reuse "$BUILD"
 python3 -B lean/Rule54/variants.py loader --reuse "$BUILD"
+python3 -B lean/Rule54/variants.py combined --reuse "$BUILD"
 python3 -B lean/Rule54/observer.py
 python3 -B lean/Rule54/logspace.py
 python3 -B data/check_circuit_occurrence.py
 ```
 
 Each variant builds its own modules under `Variant/` in a fresh directory.
-Use `--keep NEW_DIRECTORY` to inspect the generated Lean sources. The
+Use `--keep NEW_DIRECTORY` to inspect the generated Lean sources and
+`changes.patch`, a unified diff against the local and upstream modules.
+The driver checks the expected number of substitutions at each site. The
 [replay driver](variants.py) checks the pinned sources, substitutes the
 chosen table and seed, and re-elaborates the dependency closure of
 `Stations`. It omits downstream results about reading a continuing
@@ -260,15 +280,18 @@ collision certificates come from the trusted cache. The variant
 [audit](variants/Audit.lean) collects dependencies of the physical
 geometry and observer theorems. [EarlyAudit](variants/EarlyAudit.lean)
 and [LoaderAudit](variants/LoaderAudit.lean) check the exact starting rows.
-The latter also proves that a single logspace writer prints a decodable
-binary representation of all three words.
+[CombinedAudit](variants/CombinedAudit.lean) fixes both changes and
+quantifies one printer before either test. Both compact builds use
+[LoaderPrinter](variants/LoaderPrinter.lean) for the linear length bound
+and the tape machines.
 
 Each retained build records a `sources.json` manifest with the program
 label, pinned upstream revision and digest, and SHA-256 hashes of the
 local Lean sources selected for that run. For the original program it
 is under `$BUILD/proofs/`. For each alternate program it is at the top of
 the directory supplied to `--keep`. Compare the `LiteralWord` entries
-in the original and loader manifests. The two occurrences of
+in the original and loader manifests, and `ShortLiteral` in the early
+and combined manifests. Within each pair, the two occurrences of
 `CommonWord` differ in the import of `UnrestrictedWords`, which selects
 the compiler. The Lean equalities above establish the comparison of
 the words.

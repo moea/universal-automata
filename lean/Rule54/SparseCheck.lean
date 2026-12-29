@@ -42,14 +42,16 @@ instance (v cut ps p u d x y i l a b) : Decidable (fits v cut ps p u d x y i l a
   unfold fits; infer_instance
 
 /-- Adjacent offsets 4 and 5 have two common bits. Every other position
-only needs a separately compatible triple. These necessary conditions
-admit more possibilities than an actual translated match. -/
+only needs a separately compatible triple. For a feasible alignment the
+eight bits must all be at the centres or all at the right neighbours.
+The choice of source origin is shared by the entire pattern. -/
 def decodes (v : View) (cut : Option Int) (ps : List Probe)
     (p : Bool) (u d x : Nat) (y : Int) : Prop :=
   let ok := fits v cut ps p u d x y
   (∃ a b : Bool, (∃ l, ok 4 l a b) ∧ ∃ c, ok 5 a b c) →
   -- Try decoding first. In that case no further feasibility test is needed.
-  (∀ i ∈ required, ∀ l b, ¬ok i l (!(bit i)) b) ∨
+  ((∀ i ∈ required, ∀ l b, ¬ok i l (!(bit i)) b) ∨
+   (∀ i ∈ required, ∀ l a, ¬ok i l a (!(bit i)))) ∨
   ¬(∀ i ∈ available, ∃ l a b, ok i l a b)
 instance (v cut ps p u d x y) : Decidable (decodes v cut ps p u d x y) := by
   unfold decodes; dsimp only; infer_instance

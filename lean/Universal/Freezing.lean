@@ -1,5 +1,5 @@
 /-
-Proposition 3 of the paper: a rule without births is not intrinsically universal, and neither is its exchange.
+Paper III, Proposition 4. A rule without births and its exchange both fail intrinsic universality.
 Each cell changes at most once, so the rule cannot simulate the automaton whose cells switch between two states at every step.
 This holds for Definition 1 and also for the wider notion with rectangular blocks and a shift.
 -/

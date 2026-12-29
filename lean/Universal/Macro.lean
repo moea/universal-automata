@@ -341,7 +341,7 @@ def colSpecial : StCol → Int → Prop
   | .cS d, y => y = e.yStore d
   | .other, _ => False
 
-macro "tiles" : tactic => `(tactic|
+local macro "tiles" : tactic => `(tactic|
   (simp only [hb, vb, kindAt, outH, outV, rowSpecial, colSpecial, StRow.At, StCol.At,
     xW, xZ, xO, xD, xN, xT, xE, xS, yOwn, yStore, yEndB, yB, yA, yEndA, yWest, ySouth,
     WaveGeometry.stores, WaveGeometry.sigma, WaveGeometry.h, WaveGeometry.B, WaveGeometry.G, before] at *
@@ -357,14 +357,14 @@ theorem vb_shift (c : StCol) (x y t : Int) (hc : c.At e.toWaveGeometry x) (t0 : 
 
 /-- Away from the endpoints of a leg or a test column, reuse the shift
 lemma. At the remaining intersections check the two outputs locally. -/
-macro "htile" : tactic => `(tactic|
+local macro "htile" : tactic => `(tactic|
   first
   | simp only [outH]
     refine hb_shift _ _ _ _ _ ?row ?other
     case row => assumption
     case other => tiles
   | tiles)
-macro "vtile" : tactic => `(tactic|
+local macro "vtile" : tactic => `(tactic|
   first
   | simp only [outV]
     refine vb_shift _ _ _ _ _ ?col ?time ?other
@@ -416,9 +416,23 @@ theorem v_step (ok : e.Ok) (r : StRow) (c : StCol) (x y t : Int) (hr : r.At e.to
     clear ok
     cases c <;> simp only [kindAt] <;> (try split) <;> vtile
 
+/-- In the first and last frame the storage row carries exactly its fork bit.
+The incoming copy from the west cannot be on the row at either endpoint. -/
+private theorem storage_frames (ok : e.Ok) (z x y : Int)
+    (hr : (StRow.st z).At e.toWaveGeometry y) (x0 : 0 ≤ x) (x1 : x < e.B) :
+    (hb e (.st z) x 0 ↔ e.stores e.zO x y) ∧
+    (hb e (.st z) x e.G ↔ e.stores e.z' x y) := by
+  have hA := ok.rhoA0
+  have hA' := ok.rhoA1
+  have hN := ok.big
+  simp only [StRow.At, hb, WaveGeometry.stores, xW, xZ, yStore, sigma, WaveGeometry.h,
+    WaveGeometry.B, WaveGeometry.G] at hr x1 ⊢
+  omega
+
 theorem h_start (ok : e.Ok) (r : StRow) (x y : Int) (hr : r.At e.toWaveGeometry y) (x0 : 0 ≤ x) (x1 : x < e.B) : hb e r x 0 ↔ e.stores e.zO x y := by
   have s := ok.states
   cases r with
+  | st z => exact (storage_frames e ok z x y hr x0 x1).1
   | tabA r => have ho := ok.rowA r hr.2.1 hr.2.2; clear ok; tiles
   | tabB q => have ho := ok.rowB q hr.2.1 hr.2.2; clear ok; tiles
   | _ => clear ok; tiles
@@ -426,6 +440,7 @@ theorem h_start (ok : e.Ok) (r : StRow) (x y : Int) (hr : r.At e.toWaveGeometry 
 theorem h_end (ok : e.Ok) (r : StRow) (x y : Int) (hr : r.At e.toWaveGeometry y) (x0 : 0 ≤ x) (x1 : x < e.B) : hb e r x e.G ↔ e.stores e.z' x y := by
   have s := ok.states
   cases r with
+  | st z => exact (storage_frames e ok z x y hr x0 x1).2
   | tabA r => have ho := ok.rowA r hr.2.1 hr.2.2; clear ok; tiles
   | tabB q => have ho := ok.rowB q hr.2.1 hr.2.2; clear ok; tiles
   | _ => clear ok; tiles
@@ -469,11 +484,26 @@ theorem edge_north (ok : e.Ok) (w : Env) (okw : w.Ok) (hn : w.n = e.n) (hA : w.A
   clear ok okw
   cases c <;> tiles
 
+/-- At the south edge the incoming S pulse has the southern symbol.
+Changing coordinates from y = B to y = 0 subtracts one side from its time sum. -/
+private theorem south_lane (w : Env) (hn : w.n = e.n) (hA : w.A = e.A) (hN : w.N = e.N)
+    (hz : w.zO = e.zS) (d t : Int) (hd : 0 ≤ d ∧ d < e.n)
+    (ha : 0 ≤ e.A) (hnonneg : 0 ≤ e.N) :
+    vb e (.cS d) e.B t ↔ vb w (.cS d) 0 t := by
+  simp only [vb, xS, yStore, WaveGeometry.G, sigma, WaveGeometry.h, WaveGeometry.B, hn, hA, hN, hz]
+  omega
+
 theorem edge_south (ok : e.Ok) (w : Env) (okw : w.Ok) (hn : w.n = e.n) (hA : w.A = e.A) (hN : w.N = e.N) (hz : w.zO = e.zS) (c : StCol) (x t : Int) (hc : c.At e.toWaveGeometry x) (odd : x % 2 = 1) (t0 : 0 ≤ t) (t1 : t < e.G) :
     vb e c e.B t ↔ vb w c 0 t := by
-  have s1 := ok.states; have s2 := okw.states
-  clear ok okw
-  cases c <;> tiles
+  cases c with
+  | cS d =>
+    exact south_lane e w hn hA hN hz d t hc.2
+      (Int.le_trans ok.rhoA0 (Int.le_of_lt ok.rhoA1)) (Int.le_trans ok.rhoB0 (Int.le_of_lt ok.rhoB1))
+  | _ =>
+    have s1 := ok.states
+    have s2 := okw.states
+    clear ok okw
+    tiles
 
 #print axioms h_step
 #print axioms v_step

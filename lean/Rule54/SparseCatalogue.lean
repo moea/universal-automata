@@ -28,7 +28,7 @@ theorem histogram :
     sizes.length = 296 ∧ (sizes.map Prod.fst).Nodup ∧
     (∀ z ∈ sizes, z.1 ∈ extra ∧ 8 ≤ z.2 ∧ z.2 ≤ 12) ∧
     ([8,9,10,11,12].map fun k => (sizes.filter fun z => z.2 == k).length) =
-      [197,18,71,5,5] := by decide +kernel
+      [243,18,25,5,5] := by decide +kernel
 
 private theorem sources : ∀ n ∈ extra,
     n ∈ (translated ++ cert).map Prod.fst ∨ n ∈ Pairs.cert.map Prod.fst ∨

@@ -1,4 +1,4 @@
-# Checking Paper II
+# Checking intrinsic universality
 
 The [paper](../../papers/intrinsic/intrinsic.pdf) proves that thirteen rules and their exchanges simulate every planar cellular automaton. For the main proofs use Lean 4.37.1. From the repository root run
 
@@ -17,18 +17,18 @@ Start with `Runs` in [Basic.lean](Basic.lean). A single substitution has positiv
 | Step in the paper | Where to read the proof |
 | --- | --- |
 | Arbitrary offsets to the cross | [Radius.lean](Radius.lean) bounds the number of steps and states. [Radius37.lean](Radius37.lean) gives the separate three-step, 37-state binary construction in Appendix A. |
-| Cross to two waves | In [Macro.lean](Macro.lean) `hb` and `vb` specify **every** outgoing bit. Read the `.tabB` branch of `hb` against the displayed invariant in §6.2. The four `edge_*` lemmas match neighbouring blocks. In [Plane.lean](Plane.lean) `pic_step` proves the update, `pic_zero` and `pic_end` identify both ends of a round. [WaveKinds.lean](WaveKinds.lean) checks the nine operations and the 3312 example. |
+| Cross to two waves | In [Macro.lean](Macro.lean) `hb` and `vb` specify **every** outgoing bit. Read the `.tabB` branch of `hb` and the `.cS` branch of `vb` against the invariant in §6.2. The four `edge_*` lemmas match neighbouring blocks. In [Plane.lean](Plane.lean) `pic_step` proves the update, `pic_zero` and `pic_end` identify both ends of a round. [WaveKinds.lean](WaveKinds.lean) checks the nine operations and the 3312 example. |
 | Operations to the street automaton $U$ | The triples in [CrossingData.lean](CrossingData.lean) encode the kind and two output masks with bit $13y+x$ at $(x,y)$. [CrossingBlocks.lean](CrossingBlocks.lean) uses all 832 runs in Lemma 2. [Crossing.lean](Crossing.lean) proves Theorem C. |
 | $U$ to physical tiles | [Tiles.lean](Tiles.lean) and [BlinkTiles.lean](BlinkTiles.lean) join the histories on each seam. The [numbered files](Tiles/) cover twelve rules. For 252 start at [Data.lean](../Theorem252/Data.lean) and follow the checked pieces into [Theorem252.lean](../Theorem252.lean). |
-| Thirteen hosts and their exchanges | In [TheoremA.lean](../TheoremA.lean) the witnesses `HostCost.valid252` through `HostCost.valid3832` prove the physical simulation and rule exchange for each row. `rows_valid` combines them. `theorem_A_numbered` gives universality and `printed_costs` gives the costs. |
+| Thirteen hosts and their exchanges | In [TheoremA.lean](../TheoremA.lean) the witnesses `HostCost.valid252` through `HostCost.valid3832` prove the physical simulation and rule exchange for each row. `rows_valid` combines them. `shared_tiles` checks equality of the complete tables within sets 1 and 6. `theorem_A` covers all thirteen classes. The earlier ten-class result is now named `theorem_A_wires`. `theorem_A_numbered` gives universality and `printed_costs` gives the costs. |
 
 The obstruction in §8 is independent of the simulation. [Signals.lean](Signals.lean) states Theorem B. See [Widths.lean](Widths.lean) for the signal classification and [Independence.lean](Independence.lean) for the more general sufficient condition. Both initial live sets must lie in the same filled still pattern.
 
-For Appendix B start at [SmallStreet.lean](SmallStreet.lean) for the one-bit projection and [Checker.lean](Checker.lean) for the storage test. The alternative [common clock](Clock/README.md) has a checked cost **given a schedule**. The schedule construction is a written argument.
+For Appendix B start at [SmallStreet.lean](SmallStreet.lean) for the one-bit projection and [Checker.lean](Checker.lean) for the storage test. The 64 local runs in `universal_64_runs` test an implementation. The separate theorem `universal_64_states` concerns a numbered alphabet. The alternative [common clock](Clock/README.md) has a checked cost **given a schedule**. The schedule construction is a written argument.
 
 ## Periodic exterior
 
-From the repository root run `python3 -B lean/Rule54/check.py`. This [separate build](../Rule54/README.md) uses Lean 4.23.0 and rebuilds the needed host proofs with that toolchain. [IntrinsicAlarm.lean](../Rule54/IntrinsicAlarm.lean) excludes spurious occurrences. [UnrestrictedIntrinsic.lean](../Rule54/UnrestrictedIntrinsic.lean) proves the halting equivalence for a fixed periodic exterior and a fixed filled square of side $2Rg+2w$. The computability argument, extension to drift and rectangular blocks, and Presburger decision procedure are written proofs.
+From the repository root run `python3 -B lean/Rule54/check.py`. This [separate build](../Rule54/README.md) uses Lean 4.23.0 and rebuilds the needed host proofs with that toolchain. [IntrinsicAlarm.lean](../Rule54/IntrinsicAlarm.lean) excludes spurious occurrences. [UnrestrictedIntrinsic.lean](../Rule54/UnrestrictedIntrinsic.lean) proves the halting equivalence for a fixed periodic exterior and a filled square of side $2Rg+2w$. Use `periodic_at` for a specified simulation of the 34-state target or `periodic_of_bound` to obtain one from intrinsic universality. The article supplies the computability argument and the extension to drift and rectangular blocks. The [finite-start construction](../../papers/finite-start/finite-start.pdf) also gives [verified finite-orbit and grid searches](../Rule54/GridDecision.lean) for the confined uniform starts.
 
 ## Independent replays
 
@@ -40,4 +40,4 @@ python3 -B data/replay_tiles.py
 python3 -B data/binary_radius.py
 ```
 
-The first checks both families of logical masks, supplied and rotated. The second checks the worked crossing, the seam of 3824 and the physical cases for all thirteen rules. Both work from the stored pictures, independently of the [device searches](../../data/README.md). The last supports the nonlinear lower bound for **separate phases** in Appendix A. The 37-state construction shares states across phases. These Python checks are outside the Lean proofs.
+The first checks both families of logical masks, supplied and rotated. The second checks the [worked crossing](../../data/README.md#replaying-a-crossing), the seam of 3824 and the physical cases for all thirteen rules. Both work from the stored pictures, independently of the [device searches](../../data/search/README.md). The last supports the nonlinear lower bound for **separate phases** in [Appendix A](../../papers/intrinsic/intrinsic.pdf). The 37-state construction shares states across phases. These Python checks are outside the Lean proofs.

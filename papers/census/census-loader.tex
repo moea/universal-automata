@@ -1,12 +1,8 @@
 \section{Printing the Rule~54 input in logarithmic space}\label{sec:loader}
 
-Theorem~\ref{thm:word} removes the restrictions on where and when to
-look. There is a further requirement in Richard's formulation of
-universality~\cite[Definition~1.1]{richard}. Once we fix the machine,
-we must be able to print the initial row as three explicit finite words
-in logarithmic space. The row of Theorem~\ref{thm:E} takes exponentially
-many bits to describe this way. We move one expansion from the encoder
-into the evolution of Rule~54.
+Richard's definition~\cite[Definition~1.1]{richard} requires a
+logspace printer for the three explicit words of the initial row.
+We move an exponential expansion from the encoder into the evolution.
 
 Fix a binary source machine $M$ with $s$ states and initial state $i$.
 On input $w$ of length $n$ the head scans the first bit, with the
@@ -26,35 +22,31 @@ one cell and emits at most one bit. We bound the number of work cells
 visited, including the initial and final configurations.
 
 \begin{lettered}{J}[logspace input for Rule~54]\label{thm:loader}
-For each $M,i$ there is such a transducer which on every $w$ prints
+Fix the word $W$ and its eight probes $S_8$ from Theorem~\ref{thm:word}.
+For each $M,i$ there is a transducer which on every $w$ prints
 three words $a_-,v(w),a_+$ in increasing spatial order and halts, using
 $O(\log(n+2))$ work cells. The nonempty periods $a_-,a_+$ are independent
 of the input and $|v(w)|=O(n+1)$. On the row
 \[
                    \cdots a_-a_-\,v(w)\,a_+a_+\cdots
 \]
-the word $W$ of Theorem~\ref{thm:word} occurs at some position at some
-nonnegative elementary time if and only if $M$ halts on $w$ from $i$.
-The same equivalence holds for a simultaneous match at the eight
-offsets in $S_8$.
+the machine $M$ halts on $w$ from $i$ if and only if $W$ occurs,
+and if and only if the eight probes match simultaneously.
+Each test allows every integer translation and every nonnegative
+elementary time.
 \end{lettered}
 
 For a single binary output we print each data bit $e$ as $0e$ and
 terminate each word with a single one. The three words can also be
 printed separately. The constants in the space and length bounds may
-depend on $M,i$. The target $W$ is common to all machines.
-The loader changes the program in the western bank. To compare
-the two constructions we use the literal phase-98 picture in the proof
-of Theorem~\ref{thm:word}. In each Lean build we check equality to
-that picture at every offset from $\ell-1$ to $h+1$, including both
-extra bits. The shorter word on page~\pageref{sec:short-marker} uses a
-different phase-98 production.
+depend on $M,i$. The same output serves both tests.
 
 \begin{corollary}[finite input alphabets]
 Rule~54 is Turing universal in the sense of Richard~\cite[Definition~1.1]{richard}.
 For every fixed Turing machine on finite words, a logspace map prints
-two fixed periods and a middle of linear length. The same $W$ detects
-halting on this input at arbitrary positions and times.
+two fixed periods and a middle of linear length. The word and the
+eight probes of Theorem~\ref{thm:loader} each detect halting on
+this row at arbitrary positions and times.
 \end{corollary}
 \begin{proof}
 Choose a fixed block length $b$ with enough binary blocks for the tape
@@ -227,7 +219,9 @@ particular the release sweep itself cannot select 98.
 of two at least $d$. Pad the binary representation of $r_*$ on the
 left with zeros to $N$ digits $b_1,\ldots,b_N$, most significant
 first. Write $j\preceq k$ if every set bit of $j$ is set in $k$.
-Use the Pascal transform modulo two to choose the initial streams
+Choose the initial streams by the Pascal transform modulo two.
+By Lucas's theorem~\cite{lucas}, $\binom{k}{j}$ is odd exactly
+when $j\preceq k$, giving
 \[
        x_{N-k}=\bigoplus_{j\preceq k} b_{N-j},\qquad
        y_{N-k}=1\oplus x_{N-k}\qquad (0\le k<N).
@@ -384,4 +378,26 @@ suffice throughout the run, including initialisation on empty input.
 The machine needs no advance space allocation. This proves the
 bound for the encoder, with no restriction on how long the subsequent
 Rule~54 computation takes.
+\end{proof}
+
+\needspace{10\baselineskip}
+\begin{corollary}[shorter span]\phantomsection\label{cor:short-marker}
+With either the original or the compact seed, a change to one production
+reduces the span of the eight probes to $137{,}539{,}656{,}746$ cells.
+The same shorter word works for both seeds.
+\end{corollary}
+\begin{proof}
+In either program change the appendant of letter 98 from $99$ to $4$.
+Only a one read at phase~98 uses it, so for each seed the original
+and modified queues agree up to
+the first signal. The western bank differs from time zero, however.
+Repeating the station recurrence gives $165{,}534$ stations in that
+batch, 285 fewer. The unchanged weights and final bits let us repeat the route
+induction with the same flight bounds. In both programs station $2{,}049$ has charge four
+at phase~98 and three at all other phases. Its third digit has high
+bit zero exactly at phase~98. Thus in the proof of Theorem~\ref{thm:word}
+only the western probe moves, to $\ell'=-4\cdot2{,}049P+8$.
+The new batch, gap and train agree across seeds on $[\ell',h]$,
+giving the word. In Theorem~\ref{thm:loader} only the fixed western
+period changes, so the printing bounds still hold.
 \end{proof}

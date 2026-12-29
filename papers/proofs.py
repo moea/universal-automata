@@ -1,4 +1,7 @@
 """Extract current result numbers and pages, and check the Lean audit coverage."""
+import argparse
+import hashlib
+import json
 from pathlib import Path
 import re
 
@@ -10,7 +13,8 @@ AUDITS = {
     # These scripts extend the joint and variant audit lists at build time.
     "Occurrence": "Rule54/check.py",
     "Loader": "Rule54/variants.py",
-    "Early": "Rule54/variants/Audit.lean",
+    "Early": "Rule54/variants.py",
+    "Combined": "Rule54/variants.py",
     "453": "Strong/Rule453/AuditStrong.lean",
     "461": "Strong/Rule461/AuditStrong.lean",
     "Serial": "Strong/Serial/SerialAudit.lean",
@@ -24,7 +28,18 @@ RESULTS = {
         ("thm:strong", "453", "Strong/Rule453/StrongPair", "CA.Strong.rule1739"),
         ("thm:strong", "461", "Strong/Rule461/StrongPair", "CA.Strong.rule461"),
         ("thm:strong", "461", "Strong/Rule461/StrongPair", "CA.Strong.rule1227"),
+        ("sec:intro", "Joint", "Rule54/FiniteOrbit", "CA.FiniteOrbit.cell_eq"),
+        ("sec:intro", "Joint", "Rule54/FiniteOrbit", "CA.FiniteOrbit.cone"),
+        ("sec:intro", "Joint", "Rule54/FiniteOrbit", "CA.FiniteOrbit.scan_iff"),
+        ("sec:intro", "Joint", "Rule54/FiniteOrbit", "CA.FiniteOrbit.semidecide"),
         ("prop:confined", "Joint", "Rule54/Counts", "Detector.Counts.confined"),
+        ("prop:confined", "Joint", "Rule54/FiniteOrbit", "CA.FiniteOrbit.cycle_spec"),
+        ("prop:confined", "Joint", "Rule54/FiniteOrbit", "CA.FiniteOrbit.recurrence"),
+        ("prop:confined", "Joint", "Rule54/FiniteOrbit", "CA.FiniteOrbit.representative"),
+        ("prop:confined", "Joint", "Rule54/GridCarry", "CA.GridCarry.solve_iff"),
+        ("prop:confined", "Joint", "Rule54/GridCarry", "CA.GridCarry.Grid.meets_iff"),
+        ("prop:confined", "Joint", "Rule54/GridDecision", "CA.FiniteOrbit.checkFrame_iff"),
+        ("prop:confined", "Joint", "Rule54/GridDecision", "CA.FiniteOrbit.checkOrbit_iff"),
         ("thm:anytick", "453", "Strong/Rule453/StrongPair", "CA.Strong.anyTick453"),
         ("thm:anytick", "453", "Strong/Rule453/StrongPair", "CA.Strong.anyTick1739"),
         ("thm:anytick", "461", "Strong/Rule461/StrongPair", "CA.Strong.anyTick461"),
@@ -63,6 +78,11 @@ RESULTS = {
         ("prop:diamond", "Joint", "Rule54/Diamond", "Detector.Counts.Diamond.confined"),
         ("prop:diamond", "Joint", "Rule54/Diamond", "Detector.Counts.Diamond.covered"),
         ("prop:diamond", "Joint", "Rule54/Diamond", "Detector.Counts.Diamond.total"),
+        ("prop:diamond", "Joint", "Rule54/GridDecision", "Detector.Counts.Diamond.checkGrid_iff"),
+        ("prop:diamond", "Joint", "Rule54/GridDecision", "Detector.Counts.Diamond.occurrenceDecidable"),
+        ("prop:diamond", "Joint", "Rule54/GridDecision", "Detector.Counts.Diamond.decisions"),
+        ("prop:diamond", "Joint", "Rule54/GridDecision", "Detector.Counts.Diamond.source_decider"),
+        ("prop:diamond", "Joint", "Rule54/GridDecision", "Detector.Counts.Diamond.not_strong"),
         ("prop:serial", "453", "Strong/Common/NoLast", "Stream15.NoLast.extended"),
         ("prop:serial", "453", "Strong/OnePort", "CA.OnePort.port_read"),
         ("prop:serial", "453", "Strong/Common/Together", "CA.Together.clock"),
@@ -151,7 +171,11 @@ RESULTS = {
         ("sec:list", "453", "Strong/Common/SeedList", "CA.Loader.Smaller.packet_count"),
     ],
     "intrinsic": [
-        ("thm:A", "Main", "TheoremA", "CA.theorem_A_all"),
+        ("thm:A", "Main", "TheoremA", "CA.theorem_A"),
+        ("thm:A", "Main", "TheoremA", "CA.theorem_A_wires"),
+        ("thm:A", "Main", "TheoremA", "CA.shared_tiles"),
+        ("lem:wave", "Main", "Universal/Plane", "CA.waveRealizes"),
+        ("lem:wave", "Main", "Universal/Plane", "CA.street_vn_exact"),
         ("thm:A", "Main", "TheoremA", "CA.theorem_A_numbered"),
         ("thm:A", "Main", "TheoremA", "CA.table_A"),
         ("thm:A", "Main", "TheoremA", "CA.hostCosts_distinct"),
@@ -160,6 +184,9 @@ RESULTS = {
         ("thm:A", "Main", "TheoremA", "CA.banks_binary_exact"),
         ("thm:B", "Main", "Universal/Signals", "CA.theorem_B"),
         ("thm:B", "Main", "Universal/Signals", "CA.theorem_B_independent"),
+        ("prop:periodic", "Joint", "Rule54/IntrinsicAlarm", "CA.Weak.Alarm.SquareAt"),
+        ("prop:periodic", "Joint", "Rule54/IntrinsicAlarm", "CA.Weak.Alarm.transferSquareAt"),
+        ("prop:periodic", "Joint", "Rule54/UnrestrictedIntrinsic", "CA.Weak.Alarm.periodic_at"),
         ("prop:periodic", "Joint", "Rule54/UnrestrictedIntrinsic", "CA.Weak.Alarm.periodic_of_bound"),
         ("prop:periodic", "Joint", "Rule54/UnrestrictedIntrinsic", "CA.Weak.Alarm.periodic"),
         ("sec:8", "Main", "Universal/Independence", "CA.Independence.simple"),
@@ -173,8 +200,8 @@ RESULTS = {
         ("lem:1", "Main", "Universal/Signals", "CA.wide_signal_rules"),
         ("lem:1", "Main", "Universal/Signals", "CA.two_phase_rules"),
         ("lem:2", "Main", "Universal/CrossingBlocks", "CA.blocks13_exact"),
-        ("tab:lookup", "Main", "Universal/WaveKinds", "CA.wave_kinds"),
-        ("tab:lookup", "Main", "Universal/WaveKinds", "CA.nine_examples"),
+        ("sec:nine", "Main", "Universal/WaveKinds", "CA.wave_kinds"),
+        ("sec:nine", "Main", "Universal/WaveKinds", "CA.nine_examples"),
         ("tab:3312", "Main", "Universal/WaveKinds", "CA.WaveExample.lookup3312"),
         ("fig:3312", "Main", "Universal/WaveKinds", "CA.WaveExample.example_layout"),
         ("fig:3312", "Main", "Universal/WaveKinds", "CA.WaveExample.example_timing"),
@@ -186,11 +213,13 @@ RESULTS = {
         ("thm:C", "Main", "Universal/Crossing", "CA.planar_binary_exact"),
         ("sec:7", "Main", "Theorem252", "CA.R252Tiles.binary_cross"),
         ("sec:small", "Main", "Universal/SmallStreet", "CA.SmallStreet.small_universal"),
-        ("sec:small", "Main", "Universal/SmallStreet", "CA.SmallStreet.universal64"),
+        ("sec:small", "Main", "Universal/SmallStreet", "CA.SmallStreet.universal_64_runs"),
         ("sec:small", "Main", "Universal/SmallStreet", "CA.SmallStreet.noSingleKind"),
         ("sec:small", "Main", "Universal/Single", "CA.SmallStreet.noSingleKindU"),
-        ("sec:small", "Main", "Universal/Checker", "CA.SmallStreet.Storage.two_pictures"),
-        ("sec:small", "Main", "Universal/Checker", "CA.SmallStreet.Checker.universal_rule64"),
+        ("sec:targets", "Main", "Universal/Checker", "CA.SmallStreet.Storage.two_pictures"),
+        ("sec:targets", "Main", "Universal/Checker", "CA.SmallStreet.Checker.sixBits"),
+        ("sec:targets", "Main", "Universal/Checker", "CA.SmallStreet.Checker.rule64"),
+        ("sec:targets", "Main", "Universal/Checker", "CA.SmallStreet.Checker.universal_64_states"),
         ("prop:42", "Main", "Universal/Radius37", "CA.Radius37.bound"),
         ("prop:42", "Main", "Universal/Radius37", "CA.Radius37.binary"),
         ("prop:42", "Main", "Universal/RadiusThree", "CA.RadiusThree.binary"),
@@ -217,6 +246,8 @@ RESULTS = {
         ("lem:geometry", "Joint", "Rule54/Amplitudes", "Detector.first_debit"),
         ("lem:geometry", "Joint", "Rule54/ReadPhase", "Detector.classify"),
         ("lem:geometry", "Joint", "Rule54/Physical", "Detector.prefix_all"),
+        ("lem:geometry", "Joint", "Rule54/RouteAudit", "Detector.CrossingDuring"),
+        ("lem:geometry", "Joint", "Rule54/Physical", "Detector.indexed_crossing"),
         ("lem:geometry", "Joint", "Rule54/Physical", "Detector.geometry"),
         ("lem:geometry", "Joint", "Rule54/Complete", "Detector.full_geometry"),
         ("thm:word", "Joint", "Rule54/ShortDetector", "Detector.Unrestricted.Short.size"),
@@ -229,17 +260,25 @@ RESULTS = {
         ("thm:word", "Joint", "Rule54/UnrestrictedWords", "Detector.Unrestricted.three_words"),
         ("thm:word", "Joint", "Rule54/CommonWord", "Detector.Unrestricted.padded_literal"),
         ("thm:word", "Joint", "Rule54/CommonWord", "Detector.Unrestricted.literal_occurrence"),
-        ("sec:short-marker", "Joint", "Rule54/EarlyMarker", "Detector.EarlyMarker.phase_test"),
-        ("sec:short-marker", "Early", "Rule54/ShortDetector", "Detector.Unrestricted.Short.eight"),
-        ("sec:short-marker", "Early", "Rule54/Unrestricted", "Detector.Unrestricted.contiguous"),
+        ("cor:short-marker", "Joint", "Rule54/EarlyMarker", "Detector.EarlyMarker.phase_test"),
+        ("cor:short-marker", "Early", "Rule54/ShortDetector", "Detector.Unrestricted.Short.eight"),
+        ("cor:short-marker", "Early", "Rule54/Unrestricted", "Detector.Unrestricted.contiguous"),
         ("thm:loader", "Loader", "Rule54/CommonWord", "Detector.Unrestricted.padded_literal"),
         ("thm:loader", "Loader", "Rule54/CommonWord", "Detector.Unrestricted.literal_occurrence"),
+        ("cor:short-marker", "Early", "Rule54/CommonWord", "Detector.Unrestricted.literal_occurrence"),
+        ("cor:short-marker", "Combined", "Rule54/CombinedRules", "Detector.Combined.first_signal"),
+        ("cor:short-marker", "Combined", "Rule54/CombinedRules", "Detector.Combined.emission"),
+        ("cor:short-marker", "Combined", "Rule54/CommonWord", "Detector.Unrestricted.padded_literal"),
+        ("cor:short-marker", "Combined", "Rule54/CommonWord", "Detector.Unrestricted.literal_occurrence"),
+        ("cor:short-marker", "Combined", "Rule54/variants/LoaderPrinter", "Detector.Loader.middle_linear"),
+        ("cor:short-marker", "Combined", "Rule54/variants/CombinedAudit", "Detector.Combined.offsets"),
+        ("cor:short-marker", "Combined", "Rule54/variants/CombinedAudit", "Detector.Combined.tape_both"),
         ("thm:loader", "Joint", "Rule54/LogspaceCompile", "Detector.Loader.printable_compact"),
         ("thm:loader", "Joint", "Rule54/TuringLogspace", "Detector.Loader.Printable.to_turing"),
         ("thm:loader", "Joint", "Rule54/TuringLogspace", "Detector.Loader.tape_compact"),
         ("thm:loader", "Loader", "Rule54/variants/LoaderAudit", "Detector.Loader.tape_eight"),
-        ("thm:loader", "Loader", "Rule54/variants/LoaderAudit", "Detector.Loader.middle_linear"),
-        ("thm:loader", "Loader", "Rule54/variants/LoaderAudit", "Detector.Loader.tape_words"),
+        ("thm:loader", "Loader", "Rule54/variants/LoaderPrinter", "Detector.Loader.middle_linear"),
+        ("thm:loader", "Loader", "Rule54/variants/LoaderPrinter", "Detector.Loader.tape_words"),
         ("thm:loader", "Loader", "Rule54/variants/LoaderAudit", "Detector.Loader.tape_serialized"),
         ("prop:output", "Joint", "Rule54/Logspace", "Detector.InputSize.middle_lower"),
         ("prop:output", "Joint", "Rule54/TuringLower", "Detector.InputSize.not_turing_logspace"),
@@ -255,6 +294,9 @@ RESULTS = {
         ("thm:tower54", "Joint", "Rule54/LowerBound", "CA.Weak.all_towers54"),
         ("prop:unconditional", "Joint", "Rule54/LowerBound", "CA.Weak.census_bound"),
         ("sec:cook", "Joint", "Rule54/CookTransfer", "CA.Weak.circuit"),
+        ("prop:unconditional", "Joint", "Rule54/QueueTransfer", "CA.Weak.ThreeGrid"),
+        ("prop:unconditional", "Joint", "Rule54/LowerBound", "CA.Weak.three_grid_rules"),
+        ("prop:unconditional", "Joint", "Rule54/LowerBound", "CA.Weak.three_grid_bound"),
         ("prop:unconditional", "Joint", "Rule54/LowerBound", "CA.Weak.unconditional_bound"),
         ("prop:2", "Main", "Universal/Freezing", "CA.freezing_no_shifted_switching"),
         ("prop:2", "Main", "Universal/Freezing", "CA.freezing_not_intrinsically_universal"),
@@ -270,6 +312,11 @@ RESULTS = {
         ("sec:finite", "Occurrence", "Rule54/SparseCount", "CA.Weak.sparse_finite_bound"),
         ("thm:anywhere", "Joint", "Rule54/UnrestrictedDirect", "CA.Weak.Occurrence.unrestricted"),
         ("thm:anywhere", "Joint", "Rule54/UnrestrictedIntrinsic", "CA.Weak.Alarm.catalogue"),
+        ("thm:anywhere", "Joint", "Rule54/Unrestricted110", "CA.Weak.Unrestricted110.tile_sites"),
+        ("thm:anywhere", "Joint", "Rule54/Unrestricted110", "CA.Weak.Unrestricted110.aligned_word"),
+        ("thm:anywhere", "Joint", "Rule54/Unrestricted110", "CA.Weak.Unrestricted110.aligned_word_exchange"),
+        ("thm:anywhere", "Joint", "Rule54/Unrestricted110", "CA.Weak.Unrestricted110.detects_word"),
+        ("thm:anywhere", "Joint", "Rule54/Unrestricted110", "CA.Weak.Unrestricted110.detects_word_exchange"),
         ("thm:anywhere", "Joint", "Rule54/Unrestricted110", "CA.Weak.Unrestricted110.unrestricted"),
         ("thm:anywhere", "Occurrence", "Rule54/UnrestrictedCensus", "CA.Weak.unrestricted_census"),
         ("thm:anywhere", "Occurrence", "Rule54/UnrestrictedCount", "CA.Weak.unrestricted_bound"),
@@ -296,6 +343,8 @@ def link(file, name, audit):
         raise ValueError(f"Cannot locate {name} in {path}")
     checker = LEAN / AUDITS[audit]
     roots = checker.read_text()
+    if audit in {"Early", "Loader", "Combined"}:
+        roots += (LEAN / "Rule54/variants/Audit.lean").read_text()
     if audit == "Serial" and path.stem == "SerialPair":
         if "let names := CA.SerialLine.pairRoots ++" not in roots:
             raise ValueError("SerialAudit no longer includes the host-specific theorem roots")
@@ -303,6 +352,9 @@ def link(file, name, audit):
     if not re.search("``" + re.escape(name) + r"\b", roots):
         raise ValueError(f"{name} missing from {checker}")
     line = 1 + path.read_text().count("\n", 0, decl.start())
+    # Companion replays import the same declaration names in different banks.
+    if audit in {"Early", "Loader", "Combined"} or file == "Rule54/CommonWord":
+        name = f"{audit} · {name}"
     return f"[{name}](../lean/{file}.lean#L{line})"
 
 
@@ -335,15 +387,41 @@ def check_intrinsic_tables():
     if rows != tested or len(rows) != 8 or any(len(row) != 8 for row in rows):
         raise ValueError("The printed veto matrix differs from CA.WaveExample.lookup3312")
 
-    numbers = {}
-    for rule, *_, exchange in table("thm:A"):
-        if exchange.isdecimal():
-            numbers[int(plain(rule).split()[0])] = int(exchange)
-    printed = []
-    for rules, _, _, width, ticks, *rest in table("lem:5"):
-        if width.isdecimal():
-            for rule in map(int, rules.split(",")):
-                printed.append((rule, numbers[rule], int(width), int(ticks)))
+    def cases(n, offset):
+        bits = ("0", "1", "2a", "2o", "3", "4")
+        return "".join(k for i, k in enumerate(bits) if n & (1 << (offset + i)))
+
+    switches = (3, 5, 6, 9)  # B2o, B4, S0, S2o
+    numbers, designs = {}, {}
+    for rule, group, name, *rest, exchange in table("thm:A"):
+        if not exchange.isdecimal():
+            continue
+        n = int(plain(rule))
+        numbers[n] = int(exchange)
+        designs[n] = int(group)
+        if name != f"B{cases(n, 0)}/S{cases(n, 6)}":
+            raise ValueError(f"Wrong rule name for {n}")
+        if [bool(mark) for mark in rest[:4]] != [bool(n & (1 << i)) for i in switches]:
+            raise ValueError(f"Wrong marked entries for {n}")
+    printed, groups = [], set()
+    for rules, group, wire, width, ticks, *entries in table("lem:5"):
+        if not width.isdecimal():
+            continue
+        if int(group) in groups:
+            raise ValueError(f"Repeated tile set {group}")
+        groups.add(int(group))
+        hosts = list(map(int, rules.split(",")))
+        for rule in hosts:
+            if designs[rule] != int(group):
+                raise ValueError(f"Tile set mismatch for {rule}")
+            printed.append((rule, numbers[rule], int(width), int(ticks)))
+        for index, entry in zip(switches, entries, strict=True):
+            seen = {bool(n & (1 << index)) for n in hosts}
+            expected = "free" if len(seen) == 2 else ("on" if True in seen else "off")
+            if entry != expected:
+                raise ValueError(f"Invalid entry {entry} for bit {index} in set {group}")
+    if groups != set(range(1, 10)):
+        raise ValueError("Expected nine physical tile sets")
     costs = (LEAN / "TheoremA.lean").read_text().split("def hostCosts", 1)[1]
     costs = costs.split("theorem hostCosts_distinct", 1)[0]
     certified = [tuple(map(int, row.split(","))) for row in re.findall(r"⟨([0-9,\s]+)⟩", costs)]
@@ -357,29 +435,37 @@ GUIDES = {
 Both use the same `CA.AnyTick.sites`. For the **one-diagonal** construction,
 the corresponding `CA.SerialLine` theorems use `Planar.anySites`.
 The four host and layout combinations are [separate builds](../lean/Strong/README.md#reproduce).
-The exchanged rules complement the start and the observation.
+The [source map](finite-start/builds.md) identifies the module selected
+for each result in all four builds. The exchanged rules complement the
+start and the observation.
 
-Lean checks assembly, observation, the support bounds and the confinement
-invariants. Paper I supplies the serialized-input space analysis and the
-decision procedure. The general radius argument assumes a source able
+The **Joint** audit checks the finite-cone search and the decision algorithm
+for affine grids in all 804 confined classes. The nonuniversality corollary
+assumes source undecidability and effective composition with the checker.
+Paper I supplies the computability and serialized-input space arguments.
+The general radius argument assumes a source able
 to execute bounded searches with the proposed encoder.""",
     "intrinsic": """**Main** checks the block simulations, including their costs and exact
 reset. The [clock construction](../lean/Universal/Clock/README.md) assumes
-a valid schedule. The final part of Proposition 3's discussion gives a
-[separate finite calculation](../data/binary_radius.py) for disjoint
-binary records. The 37-state construction shares states across phases.
+positive size, a periodic program, an injective block code, legal register
+initialization and a valid schedule for every configuration. The [separate finite calculation](../data/binary_radius.py)
+gives lower bounds for disjoint binary records. The 37-state construction shares states across phases.
 
 For Proposition 2, **Joint** checks the halting reduction on a periodic
-exterior with a fixed square. The extension to rectangular blocks with
+exterior with a fixed square. The theorem `periodic_at` takes the
+specified block code, side and time and gives the corresponding square.
+The extension to rectangular blocks with
 drift, the computability classification and the decision procedure on
 uniform exteriors are arguments in the text.""",
     "census": """Read the **Audit** column with the declaration name. **Joint** uses the
 original Rule 54 program. **Early** changes the signalling production.
-**Loader** keeps the original signalling production and changes how
-the input is prepared. Links to shared code show the
-template used by the [separate replays](../lean/Rule54/Unrestricted.md#reproduction).
-Both Joint and Loader prove equality to the [same literal word](../lean/Rule54/LiteralWord.lean)
-throughout the interval and at both padding cells. Early has a shorter target.
+**Loader** changes the input encoding. **Combined** makes both changes,
+with one packet for both unrestricted tests. Shared files link to the
+templates for the [separate replays](../lean/Rule54/Unrestricted.md#reproduction).
+Joint and Loader check the [long word](../lean/Rule54/LiteralWord.lean).
+Early and Combined check the [short word](../lean/Rule54/ShortLiteral.lean).
+Both comparisons include one padding cell at each end. Joint also
+checks three distinct grid sites in each of the 335 classes.
 
 **Occurrence** adds the 25 wire certificates and checks the twelve-cell
 bound in 335 classes, including the fixed exterior in 82. Only the extra
@@ -401,6 +487,80 @@ def check_references(paper, aux):
                          f"duplicates {sorted(k for k in set(listed) if listed.count(k) > 1)}")
 
 
+def labels_for(paper):
+    aux = (ROOT / paper / f"{paper}.aux").read_text()
+    check_references(paper, aux)
+    return {m[1]: (m[2], m[3]) for m in re.finditer(
+        r"\\newlabel\{([^}]+)\}\{\{([^}]*)\}\{(\d+)\}", aux)}
+
+
+def result_name(label, labels):
+    if label == "cor:short-marker":
+        return "Corollary (shorter span)"
+    kind = KINDS[label.split(":")[0]]
+    result = labels[label][0].replace("'", "′")
+    return f"{kind} {result}"
+
+
+def strong_sources(nine, serial):
+    """Cross-reference the paper with four actual check.py module selections."""
+    labels = labels_for("finite-start")
+    manifests = {}
+    for layout, folder in (("nine", nine), ("serial", serial)):
+        for rule in (453, 461):
+            build = folder / f"Rule{rule}"
+            data = json.loads((build / "sources.json").read_text())
+            if data["layout"] != layout or data["rule"] != rule:
+                raise ValueError(f"Wrong layout or rule in {build}")
+            for module, entry in data["sources"].items():
+                path = Path(entry["path"])
+                source = (build / path.name if path.parent == Path("generated")
+                          else LEAN / "Strong" / path)
+                if source.stem != module or hashlib.sha256(source.read_bytes()).hexdigest() != entry["sha256"]:
+                    raise ValueError(f"{build}: stale source {source}")
+            manifests[layout, rule] = data["sources"]
+
+    uses = {"Host": [], "HitTimes": ["thm:anytick", "prop:autonomous"]}
+    for label, audit, file, _ in RESULTS["finite-start"]:
+        if not file.startswith("Strong/"):
+            continue
+        name = Path(file).name
+        uses.setdefault(name, []).append(label)
+        # In each indexed audit the linked file must be the selected one.
+        for (layout, rule), sources in manifests.items():
+            if audit in {"453", "461"} and (layout != "nine" or str(rule) != audit):
+                continue
+            if audit == "Serial" and layout != "serial":
+                continue
+            if "/Rule" in file and f"/Rule{rule}/" not in file:
+                continue
+            if sources[name]["path"] != file.removeprefix("Strong/") + ".lean":
+                raise ValueError(f"{layout} {rule}: wrong source for {file}")
+
+    yield "# Finite-start computation · sources by layout and host\n"
+    yield ("Generated from the four retained [build manifests](../../lean/Strong/README.md#identifying-a-build). "
+           "The [proof index](../proofs.md#paper-i) gives declaration names and audits. "
+           "A dash means the build does not import that module. A generated file is in "
+           "the retained Rule453 or Rule461 directory. Each host also covers its colour exchange.\n")
+    yield "| Result | Module | Nine · 453 | Nine · 461 | One · 453 | One · 461 |"
+    yield "|---|---|---|---|---|---|"
+    for name, keys in sorted(uses.items(), key=lambda row: (min(
+            (int(labels[key][1]) for key in row[1]), default=0), row[0])):
+        results = ", ".join(f"[{result_name(k, labels)}](finite-start.pdf#page={labels[k][1]})"
+                            for k in dict.fromkeys(keys)) or "Rule number"
+        cells = []
+        for sources in manifests.values():
+            if name not in sources:
+                cells.append("—")
+                continue
+            path = Path(sources[name]["path"])
+            group = str(path.parent)
+            cells.append("generated" if group == "generated" else
+                         f"[{group if group != '.' else 'Strong'}](../../lean/Strong/{path})")
+        yield f"| {results} | `{name}` | " + " | ".join(cells) + " |"
+    yield ""
+
+
 def generate():
     check_intrinsic_tables()
     yield "# From each paper to Lean\n"
@@ -411,24 +571,26 @@ def generate():
            "and the build that audits it.\n")
     for number, (paper, rows) in zip(("I", "II", "III"), RESULTS.items()):
         doc = f"{paper}/{paper}"
-        aux = (ROOT / (doc + ".aux")).read_text()
-        check_references(paper, aux)
-        labels = {m[1]: (m[2], m[3]) for m in re.finditer(
-            r"\\newlabel\{([^}]+)\}\{\{([^}]*)\}\{(\d+)\}", aux)}
+        labels = labels_for(paper)
         yield f"## Paper {number}\n"
         yield f"[Open {paper}.pdf]({doc}.pdf)\n"
         yield GUIDES[paper] + "\n"
         yield "| Result | Page | Declaration | Audit |"
         yield "|---|---:|---|---|"
         for label, audit, file, name in sorted(rows, key=lambda row: int(labels[row[0]][1])):
-            kind = KINDS[label.split(":")[0]]
-            result, page = labels[label]
-            result = result.replace("'", "′")
+            result, page = result_name(label, labels), labels[label][1]
             decl = link(file, name, audit)
-            yield (f"| {kind} {result} | [{page}]({doc}.pdf#page={page}) | "
+            yield (f"| {result} | [{page}]({doc}.pdf#page={page}) | "
                    f"{decl} | [{audit}](../lean/{AUDITS[audit]}) |")
         yield ""
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--strong-sources", type=Path, nargs=2, metavar=("NINE", "SERIAL"),
+                        help="regenerate the finite-start source map from two retained builds")
+    args = parser.parse_args()
+    if args.strong_sources:
+        rows = strong_sources(*args.strong_sources)
+        (ROOT / "finite-start/builds.md").write_text("\n".join(rows))
     (ROOT / "proofs.md").write_text("\n".join(generate()))

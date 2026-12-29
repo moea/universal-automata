@@ -86,7 +86,7 @@ private def amp (x : Bool) := Native.plusFlag 1242 8 x
 
 private theorem canonical {u : List Bool} {n : Nat} {s : Sites} {i L R : Int} {x : Bool}
     (one : (Bank.pop u n).2.head? = some x)
-    (cur : bank.cursor (Bank.pop u n).1 L) (intact : Intact s L R)
+    (cur : bank.cursor (Bank.pop u n).1 L) (intact : Intact s L R) (front : ReadFront u n L R)
     (lb : L < i) (rb : i < R) (ms : List Mark)
     (ordered : ms.Pairwise (fun m k => m.slot > k.slot))
     (bounds : ∀ m ∈ ms, L < m.slot ∧ m.slot < i)
@@ -98,7 +98,7 @@ private theorem canonical {u : List Bool} {n : Nat} {s : Sites} {i L R : Int} {x
     cases x
     · exact .step (.small (.inl (small_train (n:=1242) (by decide)))) safe.plan
     · apply Audit.step _ (safe.plan)
-      exact .bus rfl one cur intact.read intact (by simp) (by rw [located_slot]; exact lb)
+      exact .bus rfl one cur intact.read intact front (by simp) (by rw [located_slot]; exact lb)
         rb (.inl (located_slot ..))
   | cons m ms ih =>
     obtain ⟨l,h⟩ := bounds m (.head _)
@@ -111,7 +111,7 @@ private theorem canonical {u : List Bool} {n : Nat} {s : Sites} {i L R : Int} {x
     apply Audit.step (later:=x)
     · cases x
       · exact .small (.inl (small_train (n:=1242) (by decide)))
-      · exact .bus rfl one cur intact.read intact (by rw [marked_slot];omega)
+      · exact .bus rfl one cur intact.read intact front (by rw [marked_slot];omega)
           (by rw [marked_slot];exact h) rb (.inr rfl)
     · rw [show f.slot=m.slot from slot] at rest ⊢
       exact rest
@@ -119,6 +119,7 @@ private theorem canonical {u : List Bool} {n : Nat} {s : Sites} {i L R : Int} {x
 theorem classify {u : List Bool} {n : Nat} {s t : Strip} {es : List Located}
     (hv : s.valid) (e : s.left = -(price 0 n:Int))
     (queue : Bank.pop u n = (clock 0 n,letters s))
+    (front : ReadFront u n s.left s.right)
     (run : visit (clock 0 n) s = some (t,es)) :
     ∃ x, (Bank.pop u n).2.head? = some x ∧ Audit u n (stripSites s) (boundary s).slot es x := by
   obtain ⟨w,hw⟩ := Weighted.appendant_ends SourceMachine.codedRules
@@ -160,7 +161,7 @@ theorem classify {u : List Bool} {n : Nat} {s t : Strip} {es : List Located}
       · exact .small (.inl (short_masks (n:=amp a.bit) (d:=0)
         (by unfold amp; cases a.bit <;> decide) (by decide)).2.1)
       have g'' := pass_put g' m (amp a.bit) (R (amp a.bit)) r.1
-      have res := canonical one cur g'' r.1 r.2 ms ord.tail.tail
+      have res := canonical one cur g'' front r.1 r.2 ms ord.tail.tail
         (fun k hk => ⟨(hv.2.1 k (by rw [h];simp [hk])).1,lt k hk⟩) safe
       rw [marked_slot] at res ⊢
       exact res

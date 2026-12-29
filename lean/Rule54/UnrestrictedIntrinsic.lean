@@ -8,6 +8,19 @@ namespace CA.Weak.Alarm
 
 variable {β : Type} {F : Automaton β}
 
+/-- For a particular simulation of the 32 interpreter symbols and two
+alarm colours, the test uses exactly the supplied costs and block code. -/
+theorem periodic_at {w : Int} {g R : Nat}
+    {φ : Target.Cell AlarmMachine.Cell → Int → Int → β}
+    (hw : 0 < w) (hg : 0 < g) (inj : BlockInjective w φ)
+    (sim : ∀ a, iter F.step g (enc w φ a) =
+      enc w φ ((Target.machine AlarmMachine.update AlarmMachine.trigger).step a))
+    (bound : Bounds F R) :
+    SquareAt AlarmMachine.blank AlarmMachine.start F R w g
+      (fun v => φ (.inl v)) (enc w φ (Target.light false)) :=
+  transferSquareAt (f := AlarmMachine.update) (trigger := AlarmMachine.trigger)
+    rfl rfl AlarmMachine.support AlarmMachine.stop AlarmMachine.once hw hg inj sim bound
+
 /-- Any radius bound R gives an alarm square of side 2Rg + 2w for the
 block side w and time cost g obtained from the simulation. -/
 theorem periodic_of_bound (h : IntrinsicallyUniversal F) {R : Nat} (bound : Bounds F R) :

@@ -29,9 +29,9 @@ each fixed binary machine and initial control have a deterministic
 logspace transducer whose binary output decodes to the required Rule 54
 row. The theorem `tape_eight` verifies the same reduction for the
 [eight-site observer](Unrestricted.md#the-eight-elementary-bits) on that output.
-The companion theorem `tape_words` also gives a transducer for each
+The companion theorem [`tape_words`](variants/LoaderPrinter.lean) also gives a transducer for each
 word separately. The [lower bound](TuringLower.lean) uses the same model.
-The original and compact proofs both use [the same literal target](LiteralWord.lean).
+For the original marker, both proofs use [the same literal target](LiteralWord.lean).
 [The comparison](CommonWord.lean) covers the interior and both padding
 cells, independent of the length of either program period.
 
@@ -273,6 +273,23 @@ kernel-verified collision manifest. The proof of
 elementary tick and every spatial translation. Check both the program
 and the starting row in [LoaderAudit](variants/LoaderAudit.lean).
 
+### Combining the compact input with the short marker
+
+[`Combined.rules`](CombinedRules.lean) replaces the production of
+letter 98 by the singleton list [4] after folding the interpreter and
+adding the loader. The compact seed is unchanged. The queue transitions
+agree until the first positive read at phase 98. The bank has 56,932,869
+stations, with 20,864,914 before phase 98. At index 2,049 the charge is
+four for phase 98 and three for each other phase.
+
+[`Combined.tape_both`](variants/CombinedAudit.lean) fixes a single
+transducer, then quantifies over its inputs. Its output is the exact
+packet of the three spatial words. On the restored row, halting is
+equivalent both to a match of the [short literal word](ShortLiteral.lean)
+and to a match of the eight probes. Each match can occur at any time
+and position. The [shared comparison proof](CommonWord.lean) includes
+both padding cells and is replayed with the short marker for either seed.
+
 ### Counting output and workspace
 
 For $n$ source states write $l$ for the numerical value of the interpreter's
@@ -397,12 +414,13 @@ kernel build in `BUILD`.
 ```sh
 python3 -B lean/Rule54/check.py --reuse "$BUILD"
 python3 -B lean/Rule54/variants.py loader --reuse "$BUILD"
+python3 -B lean/Rule54/variants.py combined --reuse "$BUILD"
 python3 -B lean/Rule54/logspace.py
 ```
 
 The first command checks both space bounds and runs
 [270 small tape executions](TuringTests.lean) against the writer semantics.
-The second rebuilds the compact program and audits the end-to-end theorem.
+The next two check the compact program with each marker.
 The Python program tests literal pair deletion, checks the stream
 calculation on longer vectors by linearity and reconstructs the modified
 station program. See [Unrestricted.md](Unrestricted.md) for the two

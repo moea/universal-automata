@@ -25,14 +25,13 @@ and receiver. A destructive read then proceeds west.
 
 Mart\'{\i}nez, Adamatzky and McIntosh~\cite{martinez} describe how to recognise moving patterns in Rule~54 and analyse their collisions. Here we need to know what a pattern means at every possible time in a computation.
 
-Vukovic's construction in~\cite{rule54} converts a Turing machine computation into operations on a queue of bits. Each operation reads and removes the first bit, appends a prescribed word if the bit was one, and advances a cyclic program by one phase. A row of Rule~54 stores the queue between two banks of stationary patterns called stations. Moving patterns travel between them. The time taken by an operation depends on the queue. The observer in~\cite{rule54} tracks the computation from one completed operation to the next.
-
-Our test catches a moving pattern \emph{between} stations. Two cells tell us that the longest of a family of trains is passing. A third tells us which station it is approaching. The main difficulty is to exclude every accidental occurrence of these three dead cells at the sampled places and times.
-
-The proof separates the physics from the code. First we show that
-every occurrence on the grid detects a read of one at program phase~98,
-and that every such read gives an occurrence. Only then do we need
-the tag productions to identify this event with halting.
+In Vukovic's compiler~\cite{rule54} one operation removes the head
+bit of a queue, appends a prescribed word if that bit was one, and
+advances a cyclic program by one phase. The queue sits between two
+banks of stationary patterns called stations. Our test catches a
+train in the gap between stations. First we prove that a match on
+the grid is equivalent to a read of one at phase~98. Only then do
+we use the tag productions to identify this event with halting.
 
 \subsection{The queue and the stations}
 Number the phases from 0 to 395, cyclically. Write $x$ for the bit
@@ -91,6 +90,14 @@ The last two stations for each bit are
 \end{array}
 \]
 
+To assemble the initial row, put the program stations at slots
+$0,-1,-2,\ldots$ in encounter order, repeating the cycle. For a
+queue $x_1\ldots x_N$ put $T_{2+16x_j}$ at slot $N+1-j$.
+Every slot from $N+1$ eastwards starts with the receiver
+$\mathtt{c38771df}\,\mathtt7^{\,2\cdot1241-9}$. Write the trigger
+$\mathtt{c45c45ddc45c45}$ at digit $NP+P/2$ and fill unused digits
+with $\mathtt d$.
+
 On either outcome of a read, the front of the left bank retreats by the number of stations in the current phase. It starts at slot zero. Thus just before read $i$, counting from zero, its slot is
 \[
  L=-O(i\bmod396)-\lfloor i/396\rfloor C.
@@ -124,10 +131,11 @@ all program stations at slots $j\le L$ are intact. The station at $L$
 starts with $\mathtt{c7c3}$. For $L<j<H$ the slot is empty or holds
 a record, so its first digit is $\mathtt d$ or $\mathtt f$.
 
-Moreover, on \emph{every} read of one, the final westward flight before
-the first subtraction has a fixed stationary row as in (iv). At
-successive ticks its anchor visits every integer from
-$(L+1)P-200{,}000$ down to $LP+161{,}087$.
+Let $t_i$ be the checkpoint time after $i$ completed reads. If read
+$i$ removes a one, its final westward flight before the first
+subtraction has a fixed stationary row as in (iv), with $L,H$ taken
+at $t_i$. At successive ticks in $[t_i,t_{i+1})$ its anchor visits
+every integer from $(L+1)P-200{,}000$ down to $LP+161{,}087$.
 \end{lemma}
 
 \begin{proof}
@@ -267,7 +275,19 @@ pass the flag on. A full train crossing to another record keeps it
 set. Reaching $L$ with $B_{1250}$ clears it, and all later flights in
 the list have smaller packets. The empty list requires a cleared
 flag, so a read of one must supply that last flight
-(\code{RouteAudit.lean}). After reading the bit 1, take the westernmost surviving record at slot $s\ge L+1$. Its displacement is $\epsilon=0$ or 5. The departure formula gives anchor $sP+\epsilon+|T|+3-65{,}536\ge (L+1)P-200{,}000$, where $T$ is the record word. No occupied slot intervenes before the charge-three subtractor. Its entrance anchor is $LP+14$. Thus every integer position from $LP+161{,}087$ to $(L+1)P-200{,}000$ is visited with the front header still intact.
+(\code{RouteAudit.lean}). Let $s\ge L+1$ be the slot of the westernmost
+surviving record, with word $T$ and displacement $\epsilon=0$ or 5.
+The departure anchor is
+$a=sP+\epsilon+|T|+3-65{,}536\ge (L+1)P-200{,}000$.
+No occupied slot intervenes before the charge-three subtractor.
+Its entrance anchor is $LP+14$.
+
+The proof keeps the two fronts from the checkpoint at $t_i$, the
+departure time $t$ and the flight duration $m$. It gives
+$t_i\le t\le t+m\le t_{i+1}$ and anchor $a-d$ at tick $t+d$
+for $0\le d\le m$. Even the coarser certified bound
+$a-m\le LP+40{,}005$ places each required anchor $z$ strictly before
+arrival, at $t+(a-z)<t_{i+1}$.
 
 \emph{Time coverage.} Startup moves $E_2$ east 8,388,593 digits, then
 uses 65,536 ticks at the first receiver. This gives (ii) and (i)
@@ -279,7 +299,9 @@ extends the last two assertions, and the checkpoint identity
 of~\cite{rule54} supplies the first at $t_{i+1}$. The duration is
 finite and positive, since even the head encounter alone takes
 65,536 ticks. Thus $t_{i}\ge i$, so taking $i=t+1$ covers an arbitrary
-tick $t$ (\code{Physical.lean}).
+tick $t$. In \code{Physical.lean}, \code{indexed\_crossing} retains
+both checkpoints for each read. The detector uses only the consequence
+that a crossing exists at the required program phase.
 \end{proof}
 
 \subsection{Recognising the read}

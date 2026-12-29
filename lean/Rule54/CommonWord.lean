@@ -1,9 +1,8 @@
 import UnrestrictedWords
 import LiteralWord
 
-/-! The original program and the compact loader both satisfy this proof.
-Only their phase-98 production is used. The earlier-marker variant changes
-that production and has its own target. -/
+/-! The reference word depends only on the phase-98 production and
+the marker location. Check it with either choice of input encoding. -/
 namespace Detector.Unrestricted
 open Rule54 Rule54Lean Manifest Program
 
@@ -41,7 +40,7 @@ private theorem station (k : Int) (left : -106009 ≤ k) (right : k ≤ 0) :
   rfl
 
 /-- Even the padding used in the planar transfers agrees. The proof compares
-one arbitrary cell, without traversing a seven-trillion-bit string. -/
+one arbitrary cell, without traversing the whole string. -/
 theorem padded_literal (i : Int) (l : Literal.first-1 ≤ i) (r : i ≤ Literal.last+1) :
     word i = Literal.bit i := by
   have bounds : -106009 ≤ i/4/Grid.P ∧ i/4/Grid.P ≤ 0 := by

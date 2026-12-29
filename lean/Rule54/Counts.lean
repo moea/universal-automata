@@ -69,8 +69,8 @@ theorem box :
     ((allIntrinsic ++ rulesD).filter fun n => !bounded n) = [453,461,81] ∧
     (∀ n ∈ Weak.catalogue, bounded n = bounded (exchange n)) := by decide +kernel
 
-/-- The finite-change corollary uses these representatives. The
-transport of finite differences through the layouts is a written argument. -/
+/-- The first 50 representatives in the grid count. For all 82 classes with
+unrestricted tests and fixed exteriors see sparse_finite_bound in SparseCount. -/
 def fixedStarts := allIntrinsic ++ rulesD ++ Strip54.rules ++ [931,3156]
 
 set_option maxRecDepth 100000 in

@@ -9,6 +9,7 @@ import Offsets
 import BandTransfer
 import BandCount
 import Diamond
+import GridDecision
 import UniversalCount
 import UnrestrictedDirect
 import ShortDetector
@@ -31,12 +32,16 @@ import CircuitStamp
 import CircuitWire
 import Lean.Util.CollectAxioms
 
+#check CA.Weak.three_grid_bound
 #check CA.Weak.census_bound
 #check CA.Weak.unconditional_bound
 #check CA.Band.extra
 #check Detector.Counts.band_count
 #check Detector.Counts.Diamond.total
 #check Detector.Counts.Diamond.covered
+#check CA.FiniteOrbit.semidecide
+#check Detector.Counts.Diamond.decisions
+#check Detector.Counts.Diamond.not_strong
 #check CA.Weak.separation
 #check CA.Weak.lower_bound
 #check Detector.Unrestricted.Short.eight
@@ -79,6 +84,7 @@ run_cmd do
     ``Census.ProbeFacts.rejected_empty,
     ``Detector.Program.offsets, ``Detector.rule54_grid_range, ``Detector.Window.sample, ``Detector.Window.valid,
     ``Detector.Bank.View, ``Detector.Bank.Geometry, ``Detector.coast_all, ``Detector.audit_route,
+    ``Detector.CrossingDuring, ``Detector.indexed_crossing,
     ``Detector.first_debit, ``Detector.classify, ``Detector.prefix_all, ``Detector.geometry,
     ``Detector.rule54_fixed_grid, ``Detector.full_geometry, ``Detector.nine_fixed_grid,
     ``Detector.Unrestricted.Short.size, ``Detector.Unrestricted.Short.supported,
@@ -104,7 +110,11 @@ run_cmd do
     ``Detector.TM.TuringLogspace.bounded, ``Detector.TM.TuringLogspace.output_bound,
     ``Detector.InputSize.not_turing_logspace,
     ``CA.Weak.AlarmMachine.simulation, ``CA.Weak.AlarmMachine.stop, ``CA.Weak.AlarmMachine.once,
+    ``CA.Weak.Alarm.SquareAt, ``CA.Weak.Alarm.transferSquareAt, ``CA.Weak.Alarm.periodic_at,
     ``CA.Weak.Alarm.periodic_of_bound, ``CA.Weak.Alarm.periodic, ``CA.Weak.Alarm.intrinsic,
+    ``CA.Weak.Unrestricted110.tiles_length, ``CA.Weak.Unrestricted110.tile_sites,
+    ``CA.Weak.Unrestricted110.aligned_word, ``CA.Weak.Unrestricted110.aligned_word_exchange,
+    ``CA.Weak.Unrestricted110.detects_word, ``CA.Weak.Unrestricted110.detects_word_exchange,
     ``CA.Weak.Alarm.catalogue, ``CA.Weak.Unrestricted110.unrestricted,
     ``Detector.Unrestricted.three_words, ``Detector.Unrestricted.middle_length,
     ``Detector.Loader.width_spec, ``Detector.Loader.width_bound, ``Detector.Loader.tape_upper,
@@ -126,6 +136,14 @@ run_cmd do
     ``Detector.Counts.TwoStep.more, ``Detector.Counts.TwoStep.total,
     ``Detector.Counts.Diamond.confined, ``Detector.Counts.Diamond.square,
     ``Detector.Counts.Diamond.covered, ``Detector.Counts.Diamond.total,
+    ``CA.FiniteOrbit.cell_eq, ``CA.FiniteOrbit.cone, ``CA.FiniteOrbit.scan_iff,
+    ``CA.FiniteOrbit.start_false, ``CA.FiniteOrbit.start_true, ``CA.FiniteOrbit.semidecide,
+    ``CA.GridCarry.solve_iff, ``CA.GridCarry.Grid.meets_iff,
+    ``CA.FiniteOrbit.cycle_spec, ``CA.FiniteOrbit.recurrence, ``CA.FiniteOrbit.representative,
+    ``CA.FiniteOrbit.checkFrame_iff, ``CA.FiniteOrbit.checkOrbit_iff,
+    ``Detector.Counts.Diamond.checkGrid_iff, ``Detector.Counts.Diamond.occurrenceDecidable,
+    ``Detector.Counts.Diamond.decisions, ``Detector.Counts.Diamond.source_decider,
+    ``Detector.Counts.Diamond.not_strong,
     ``CA.Stripe.Two.readout, ``CA.Stripe.Two.runs, ``CA.Stripe.Two.exchanged, ``CA.Weak.circuit,
     ``Detector.Counts.confined, ``CA.Weak.Staggered.certified, ``CA.Weak.Staggered.full_read, ``CA.Weak.Staggered.count,
     ``Detector.Counts.catalogue, ``Detector.Counts.extended, ``Detector.Counts.comparison, ``Detector.Counts.box,
@@ -144,6 +162,7 @@ run_cmd do
     ``CA.Direct110.orbit, ``CA.Direct110.injective, ``CA.Direct110.sample, ``CA.Direct110.exchange_orbit,
     ``CA.Direct110.Shield.orbit, ``CA.Direct110.Shield.sample, ``CA.Weak.strip110_outside,
     ``CA.Weak.strip110_read, ``CA.Weak.strip110_universal, ``CA.Weak.separation,
+    ``CA.Weak.ThreeGrid, ``CA.Weak.three_grid_rules, ``CA.Weak.three_grid_bound,
     ``CA.Weak.rule54_bound, ``CA.Weak.census_bound, ``CA.Weak.unconditional_bound, ``CA.Weak.lower_bound]
   let env ← getEnv
   for n in names do

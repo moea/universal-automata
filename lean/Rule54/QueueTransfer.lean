@@ -77,32 +77,72 @@ theorem of_queue {r : Rule} (s : Stamp) (a : Test)
   rw [queue_read]
   exact (h z).trans (a.hit_iff_grid _ _)
 
-/-- A reduction using the specified row encoding, including its finite
-description. This lets a simulation certificate fix the very same map. -/
+/-- The three entries of the test refer to distinct horizontal positions. -/
+def Test.Three (a : Test) : Prop :=
+  a.n = 3 ∧ ∀ i j, a.offset i = a.offset j → i = j
+
+/-- A single three-cell test and stamp work for every input to the
+explicit Rule 54 queue compiler, with no external compiler hypothesis. -/
+def ThreeGrid (r : Rule) : Prop :=
+  ∃ (s : Stamp) (a : Test), a.Three ∧ ∀ z : Instance, z.halts ↔
+    a.onGrid r (s.paint (queueWords (input z.machine (z.state,z.tape))).read)
+
+theorem ThreeGrid.exchange {r : Rule} (h : ThreeGrid r) : ThreeGrid r.exch := by
+  obtain ⟨s,a,three,test⟩ := h
+  refine ⟨s.flip,a.flip,three,fun z => (test z).trans ?_⟩
+  rw [← Test.hit_iff_grid,← Test.hit_iff_grid]
+  exact a.exchange r s _
+
+theorem ThreeGrid.universal {r : Rule} (h : ThreeGrid r) : Universal r := by
+  obtain ⟨s,a,_,test⟩ := h
+  refine ⟨.queue,s,a,fun z => ⟨⟨0,_,rfl⟩,?_⟩⟩
+  intro t w e
+  cases Option.some.inj e
+  exact test z
+
+theorem three_of_queue {r : Rule} (s : Stamp) (a : Test) (three : a.Three)
+    (h : ∀ z : Instance, z.halts ↔
+      a.hit r (s.paint (Layout.bit bank.cycle (input z.machine (z.state,z.tape))))) :
+    ThreeGrid r := by
+  refine ⟨s,a,three,fun z => ?_⟩
+  rw [queue_read]
+  exact (h z).trans (a.hit_iff_grid _ _)
+
+/-- A three-cell reduction using the specified row encoding, including its
+finite description. The full-row decoder can use this very same map. -/
 def QueueRealizes (r : Rule) (E : (Int → Bool) → Config Bool) : Prop :=
-  ∃ (s : Stamp) (a : Test), (∀ row, s.paint row = E row) ∧ ∀ z : Instance,
-    z.halts ↔ a.hit r (E (Layout.bit bank.cycle (input z.machine (z.state,z.tape))))
+  ∃ (s : Stamp) (a : Test), (∀ row, s.paint row = E row) ∧ a.Three ∧
+    ∀ z : Instance, z.halts ↔ a.hit r (E (Layout.bit bank.cycle (input z.machine (z.state,z.tape))))
 
 theorem QueueRealizes.exchange {r : Rule} {E : (Int → Bool) → Config Bool}
     (h : QueueRealizes r E) : QueueRealizes r.exch (fun row => neg (E row)) := by
-  obtain ⟨s,a,layout,test⟩ := h
-  refine ⟨s.flip,a.flip,fun row => congrArg neg (layout row),?_⟩
+  obtain ⟨s,a,layout,three,test⟩ := h
+  refine ⟨s.flip,a.flip,fun row => congrArg neg (layout row),three,?_⟩
   intro z
   refine (test z).trans ?_
   simp only [←layout]
   exact a.exchange r s _
 
-theorem QueueRealizes.universal {r : Rule} {E : (Int → Bool) → Config Bool}
-    (h : QueueRealizes r E) : Universal r := by
-  obtain ⟨s,a,layout,test⟩ := h
-  apply of_queue s a
+theorem QueueRealizes.threeGrid {r : Rule} {E : (Int → Bool) → Config Bool}
+    (h : QueueRealizes r E) : ThreeGrid r := by
+  obtain ⟨s,a,layout,three,test⟩ := h
+  apply three_of_queue s a three
   intro z
   rw [layout]
   exact test z
 
+theorem QueueRealizes.universal {r : Rule} {E : (Int → Bool) → Config Bool}
+    (h : QueueRealizes r E) : Universal r :=
+  h.threeGrid.universal
+
 def point (i : Int) := 4 * origin (bank.slot i) + 3
 def stride := 4 * (bank.offset 396 * Layout.P)
 def gap (j : Fin 3) : Int := if j.val = 0 then 0 else if j.val = 1 then 644346 else 684330
+
+theorem gap_injective (m : Int) (hm : m ≠ 0) :
+    ∀ i j : Fin 3, m * gap i = m * gap j → i = j := by
+  have inj : ∀ i j : Fin 3, gap i = gap j → i = j := by decide
+  exact fun i j e => inj i j (Int.eq_of_mul_eq_mul_left hm e)
 
 /-- The two secondary probes may require a different colour from the first. -/
 def probes (m : Int) (g : Nat) (hg : 0 < g) (y : Int) (b c : Bool) : Test :=
@@ -191,7 +231,7 @@ theorem pair_realizes (a : Nat × Pairs.Tile) (ha : a ∈ Pairs.cert) :
     funext x y
     simp only [Stamp.paint,s,level,residue,Bool.false_eq_true,ite_false,
       Pairs.layout,Pairs.pix,Int.emod_emod]
-  refine ⟨s, probes 2 8 (by decide) 0 true true, e, ?_⟩
+  refine ⟨s, probes 2 8 (by decide) 0 true true, e, ⟨rfl,gap_injective 2 (by decide)⟩, ?_⟩
   intro z
   rw [probe_hit]
   exact (Pairs.additional a ha z.machine (z.state,z.tape)).2
@@ -218,7 +258,7 @@ theorem horizontal54_step (a : Int → Bool) :
 
 /-- Observe the colour of zero at a pixel distinguishing the two blocks.
 Testing that pixel at all three offsets of Theorem E avoids any use of Cook. -/
-theorem intrinsic54 {r : Rule} (h : IntrinsicallyUniversal r.ca) : Universal r := by
+theorem intrinsic54_three {r : Rule} (h : IntrinsicallyUniversal r.ca) : ThreeGrid r := by
   obtain ⟨w,g,f,hw,hg,inj,step⟩ := h 2 horizontal54
   have pixel : ∃ x y, 0 ≤ x ∧ x < w ∧ 0 ≤ y ∧ y < w ∧ f (bit false) x y ≠ f (bit true) x y := by
     apply Classical.byContradiction
@@ -264,10 +304,13 @@ theorem intrinsic54 {r : Rule} (h : IntrinsicallyUniversal r.ca) : Universal r :
       · simpa only [show gap 0 = 0 from rfl,Int.add_zero] using p
       · exact q
       · exact s
-  apply of_queue u a
+  apply three_of_queue u a ⟨rfl,gap_injective w (by omega)⟩
   intro z
   rw [hit]
   refine (rule54_fixed_grid z.machine (z.state,z.tape)).trans ?_
   simp only [compiled,same_cycle,Stations.bit,Layout.bit,point]
+
+theorem intrinsic54 {r : Rule} (h : IntrinsicallyUniversal r.ca) : Universal r :=
+  (intrinsic54_three h).universal
 
 end CA.Weak

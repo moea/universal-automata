@@ -1,3 +1,4 @@
+import HitTimes
 import TerminalFacts
 import GateStrong
 import SeedList
@@ -57,12 +58,8 @@ theorem rule :
 
 theorem dual :
     (∃ k, StopsIn (U15Universal.sourceStep M) k z) ↔
-      ∃ t, iter (Rule.ofNat dualRule).ca.step t (neg (draw (sites M z))) 0 0 = false := by
-  rw [rule,exchange]
-  apply exists_congr
-  intro t
-  rw [Rule.iter_exch]
-  simp [neg]
+      ∃ t, iter (Rule.ofNat dualRule).ca.step t (neg (draw (sites M z))) 0 0 = false :=
+  HitTimes.any_dual exchange (rule M z)
 
 #print axioms cell
 #print axioms sites

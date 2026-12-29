@@ -1,9 +1,9 @@
 import Counts
 import BandTables
 
-/-! Counts for the finite-change construction. BandTransfer proves the
-test and finite disagreement for the additions. The transport argument
-for the original list of 50 classes is given in the paper. -/
+/-! BandTransfer adds 32 classes to the original 50 in the grid count.
+For unrestricted occurrence, CA.Weak.sparse_finite_bound in SparseCount checks
+the test and finite disagreement together for all 82 classes. -/
 namespace Detector.Counts
 open CA CA.Weak
 

@@ -10,6 +10,7 @@ open Lean
 set_option maxHeartbeats 0 in
 run_cmd do
   let roots := #[
+    ``CA.theorem_A, ``CA.theorem_A_wires, ``CA.shared_tiles, ``CA.waveRealizes, ``CA.street_vn_exact,
     ``CA.theorem_A_numbered, ``CA.theorem_A_all, ``CA.table_A, ``CA.banks_binary_exact,
     ``CA.theorem_B, ``CA.theorem_B_independent,
     ``CA.banks_signal_rules, ``CA.wide_signal_rules, ``CA.two_phase_rules,
@@ -17,12 +18,13 @@ run_cmd do
     ``CA.Clock.Compiled.bound, ``CA.Clock.Compiled.binary_budget,
     ``CA.Radius42.bound, ``CA.Radius42.binary,
     ``CA.Radius37.bound, ``CA.Radius37.binary,
-    ``CA.SmallStreet.small_universal, ``CA.SmallStreet.universal64,
+    ``CA.SmallStreet.small_universal, ``CA.SmallStreet.universal_64_runs,
     ``CA.SmallStreet.noSingleKind, ``CA.SmallStreet.Four.universal_four,
     ``CA.SmallStreet.Six.universal_six, ``CA.TileSet.runs_U,
     ``CA.theorem_D, ``CA.table_D, ``CA.tableD_rules, ``CA.tableD_delay,
     ``CA.Stripe.rule81, ``CA.Stripe.rule1887, ``CA.Stripe.rule81_54, ``CA.Stripe.rule1887_54,
-    ``CA.SmallStreet.Storage.two_pictures, ``CA.SmallStreet.Checker.universal_rule64,
+    ``CA.SmallStreet.Checker.sixBits, ``CA.SmallStreet.Checker.rule64,
+    ``CA.SmallStreet.Storage.two_pictures, ``CA.SmallStreet.Checker.universal_64_states,
     ``CA.SmallStreet.Four.fixed, ``CA.SmallStreet.Six.fixed, ``CA.SmallStreet.Six.checker,
     ``CA.SmallStreet.Storage.binary, ``CA.wave_kinds, ``CA.nine_examples,
     ``CA.WaveExample.lookup3312, ``CA.WaveExample.example_layout, ``CA.WaveExample.example_timing,

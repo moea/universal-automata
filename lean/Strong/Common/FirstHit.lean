@@ -45,42 +45,23 @@ theorem first_time (n : Nat) (stops : StopsIn (tmStep u15) n (compile M 0 z)) :
 theorem first_time_dual (n : Nat) (stops : StopsIn (tmStep u15) n (compile M 0 z)) :
     let g := neg (draw (sites M z))
     run dualRule (tick M z n) g 0 0 = false ∧
-    ∀ k, k < tick M z n → run dualRule k g 0 0 = true := by
-  obtain ⟨hit,dark⟩ := first_time M z n stops
-  have eq (k : Nat) : run dualRule k (neg (draw (sites M z))) =
-      neg (run hostRule k (draw (sites M z))) := by
-    unfold run
-    rw [exchange,Rule.iter_exch]
-  constructor
-  · rw [eq,neg,hit]; rfl
-  · intro k lt
-    rw [eq,neg,dark k lt]; rfl
+    ∀ k, k < tick M z n → run dualRule k g 0 0 = true :=
+  HitTimes.first_dual exchange (first_time M z n stops)
 
 /-- The first hit occurs ten ticks after nominal entry. Every earlier
 tick, including the odd ticks of the live background, is dark. -/
 theorem first_even :
     (∃ k, StopsIn (sourceStep M) k z) ↔
     ∃ t, run hostRule (2*t) (draw (sites M z)) 0 0 = true ∧
-      ∀ j, j < 2*t → run hostRule j (draw (sites M z)) 0 0 = false := by
-  constructor
-  · intro h
-    obtain ⟨n,stop⟩ := (universal_simulation M z 0).mp h
-    refine ⟨tick M z n / 2, ?_⟩
-    rw [show 2*(tick M z n / 2) = tick M z n by dsimp only [tick]; omega]
-    exact first_time M z n stop
-  · rintro ⟨t,hit,_⟩
-    exact (rule M z).mpr ⟨2*t,hit⟩
+      ∀ j, j < 2*t → run hostRule j (draw (sites M z)) 0 0 = false :=
+  HitTimes.first_even (tick M z) (universal_simulation M z 0) (first_time M z)
+    (by intro n; dsimp only [tick]; omega) (rule M z)
 
 /-- Sampling only even ticks works on the same list. -/
 theorem common_even :
     (∃ k, StopsIn (sourceStep M) k z) ↔
-    ∃ t, run hostRule (2*t) (draw (sites M z)) 0 0 = true := by
-  constructor
-  · intro h
-    obtain ⟨t,hit,_⟩ := (first_even M z).mp h
-    exact ⟨t,hit⟩
-  · rintro ⟨t,hit⟩
-    exact (rule M z).mpr ⟨2*t,hit⟩
+    ∃ t, run hostRule (2*t) (draw (sites M z)) 0 0 = true :=
+  HitTimes.even (first_even M z) (rule M z)
 
 theorem common_even_dual :
     (∃ k, StopsIn (sourceStep M) k z) ↔

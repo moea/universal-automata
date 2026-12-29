@@ -40,6 +40,12 @@ The fixed interpreter is the machine of [Neary and Woods, Table 16](https://dna.
 
 For a formalisation comparison, [Myreen and Carneiro](https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.ITP.2025.25) verify Life in Life by circuits in HOL4. That is a self-simulation in the eight-neighbour model. Theorem H proves a different statement, from the finite machine and tape to the behaviour of one physical cell. The [Lean proof map](../../lean/Strong/README.md) gives the exact dependencies.
 
+## The input convention and the radius bound
+
+[Ollinger, Theorem 9](https://arxiv.org/pdf/0906.3213#page=5) and [Ollinger and Richard, Theorem 11](https://richardg.users.greyc.fr/publis/Ollinger-Richard_2011.pdf#page=12) pose their pattern problems using a finite configuration. [Ollinger's talk, slide on deciding the pattern problem](https://www.univ-orleans.fr/lifo/membres/Nicolas.Ollinger/talks/2008/12/tiuca.pdf#page=25) allows ultimately periodic inputs. This distinction affects eleven of the thirteen classes in [Intrinsic Universality](../intrinsic/intrinsic.pdf). Block substitution can encode a uniform blank by a nonuniform periodic plane. The decision procedure in [Finite-Start Computation](finite-start.pdf) applies to finite changes of a uniform colour, even with the pattern supplied as input.
+
+[Bienvenu, Desfontaines and Shen, Lemma 2.14](https://lmcs.episciences.org/1633/pdf#page=8) force an injective reduction by making the source computation test whether an earlier input gives the same image. In §11.3 a fixed universal source runs a program chosen after the encoder. Searching earlier indices in one finite family suffices to force distinct pictures. The sizes of a diamond and its intersections with diagonals then bound the space needed at tick zero.
+
 ## Search scope and limits
 
 I searched indexed papers and preprints, followed references on small universal machines, and checked indexed community discussions of rules on this neighbourhood. Terms included “two-state five-neighbor”, “binary von Neumann”, “four-neighbour”, “finite configuration”, “strong universality”, “q-finite”, “alternating background”, “echo wire”, “quiescent” and “non-uniform”. Searches included both the original rules and their colour exchanges. The following aliases were computed from the 32 entries in each truth table using [Golly's MAP convention](https://golly.sourceforge.io/Help/Algorithms/QuickLife.html).

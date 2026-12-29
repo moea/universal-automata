@@ -61,20 +61,33 @@ private theorem cleared {s : Strip} (buf : buffered s) (hv : s.valid)
   rw [located_slot,stripSites,if_neg (by omega),if_neg (by omega)]
   exact lookup_absent _ _ (fun m h => Int.ne_of_lt (buf m h))
 
-def Crossed (u : List Bool) (n : Nat) :=
-  (Bank.pop u n).2.head? = some true → bank.crossing u (Bank.pop u n).1
+/-- Time of the checkpoint after n complete reads. The default cases are
+unreachable on seeded inputs, as shown in prefix_all. -/
+def readTime (u : List Bool) : Nat → Nat
+  | 0 => 8454129
+  | n+1 => readTime u n +
+    match schedule 0 (Encounters.start u) n with
+    | none => 0
+    | some (s,_) => match visit (clock 0 n) s with
+      | none => 0
+      | some (_,es) => elapsed (boundary s) es
+
+def AtRead (u : List Bool) (n : Nat) : Prop :=
+  ∃ s past, schedule 0 (Encounters.start u) n = some (s,past) ∧
+    Grid.Parked (stripSites s) ∧ bank.orbit u (readTime u n) = Checkpoint.row s
+
+def TimedRead (u : List Bool) (n : Nat) : Prop :=
+  readTime u n < readTime u (n+1) ∧
+  ((Bank.pop u n).2.head? = some true → CrossingDuring u n (readTime u n) (readTime u (n+1)))
 
 /-- All physical history strictly before the checkpoint after n pops. -/
-def Prefix (u : List Bool) (n : Nat) :=
-  ∃ (t : Nat) (s : Strip) (past : List Located), n ≤ t ∧
-    schedule 0 (Encounters.start u) n = some (s,past) ∧
-    Grid.Parked (stripSites s) ∧ bank.orbit u t = Checkpoint.row s ∧
-    Covered u 0 t ∧ ∀ i < n, Crossed u i
+def Prefix (u : List Bool) (n : Nat) : Prop :=
+  AtRead u n ∧ n ≤ readTime u n ∧ Covered u 0 (readTime u n) ∧ ∀ i < n, TimedRead u i
 
 private theorem init_prefix (x : SourceMachine.State) (tape : SourceMachine.Tape) :
     Prefix (Stations.seed x tape) 0 := by
   let u := Stations.seed x tape
-  refine ⟨8454129,Encounters.start u,[],by decide,rfl,?_,?_,initial u,by simp⟩
+  refine ⟨⟨Encounters.start u,[],rfl,?_,?_⟩,Nat.zero_le _,initial u,by simp⟩
   · rw [Checkpoint.start_sites]
     exact Grid.clear_parked _ (Grid.actual_parked u) _
   · have eq := Checkpoint.start_bits x tape
@@ -92,7 +105,8 @@ theorem prefix_all (T : TransportValid) (W : WritersValid)
   induction n with
   | zero => exact init_prefix x tape
   | succ n ih =>
-    obtain ⟨t,s,past,le,reached,g,atTime,earlier,previous⟩ := ih
+    let t := readTime u n
+    obtain ⟨⟨s,past,reached,g,atTime⟩,le,earlier,previous⟩ := ih
     obtain ⟨s',past',run,hv,queue,left,_⟩ := from_input x tape n
     rw [reached] at run
     obtain ⟨rfl,rfl⟩ := Option.some.inj run
@@ -103,7 +117,7 @@ theorem prefix_all (T : TransportValid) (W : WritersValid)
       exact Nat.le_trans base h
     let p := clock 0 n
     obtain ⟨out,es,visitEq,_,_,_,cert⟩ := visit_once p s hv guard
-    obtain ⟨bit,read,plan⟩ := classify (u:=u) hv left queue visitEq
+    obtain ⟨bit,read,plan⟩ := classify (u:=u) hv left queue ⟨s,past,reached,rfl,rfl⟩ visitEq
     have buf := from_input_buffered x tape n s past reached
     have path := (pop_walk s out _ hv buf es visitEq).1
     have gaps := visit_clear s hv guard left out es visitEq
@@ -128,31 +142,49 @@ theorem prefix_all (T : TransportValid) (W : WritersValid)
       (w:=Y q) chain store clear plan dep
     obtain ⟨pos,endEq⟩ := physicalSweepExact T W x tape n s out past es reached visitEq
     let dur := elapsed (boundary s) es
-    refine ⟨t+dur,out,past++es,by dsimp [dur];omega,?_,parked,?_,?_,?_⟩
+    have tick : readTime u (n+1) = t+dur := by
+      rw [readTime,reached]
+      simp [show visit (clock 0 n) s = some (out,es) from visitEq,t,dur]
+    have later : readTime u n < readTime u (n+1) := by
+      rw [tick]
+      exact Nat.lt_add_of_pos_right pos
+    refine ⟨⟨out,past++es,?_,parked,?_⟩,Nat.lt_of_le_of_lt le later,?_,?_⟩
     · rw [Checkpoint.schedule_snoc,reached]
       simp [show visit (clock 0 n) s = some (out,es) from visitEq]
-    · rw [history,atTime,Trajectory.grouped]
+    · rw [tick,history,atTime,Trajectory.grouped]
       rw [Checkpoint.bits,Checkpoint.bits,steps_ungroup] at endEq
       simpa only [group_ungroup] using congrArg group endEq
-    · apply earlier.join
+    · rw [tick]
+      apply earlier.join
       rw [Nat.zero_add]
       exact covered
     · intro i hi
-      rcases Nat.eq_or_lt_of_le (Nat.le_of_lt_succ hi) with rfl|lt
-      · intro h
+      rcases Nat.eq_or_lt_of_le (Nat.le_of_lt_succ hi) with eq|lt
+      · subst i
+        refine ⟨later,?_⟩
+        rw [tick]
+        intro h
         exact cross (Option.some.inj (read.symm.trans h))
       · exact previous i lt
+
+/-- Both bounding checkpoints occur on the physical orbit. A one at
+this index forces a crossing on this strip between these checkpoints. -/
+theorem indexed_crossing (T : TransportValid) (W : WritersValid)
+    (x : SourceMachine.State) (tape : SourceMachine.Tape) (n : Nat) :
+    let u := Stations.seed x tape
+    AtRead u n ∧ AtRead u (n+1) ∧ TimedRead u n := by
+  obtain ⟨next,_,_,prior⟩ := prefix_all T W x tape (n+1)
+  exact ⟨(prefix_all T W x tape n).1,next,prior n (Nat.lt_succ_self _)⟩
 
 theorem geometry (T : TransportValid) (W : WritersValid)
     (x : SourceMachine.State) (tape : SourceMachine.Tape) :
     bank.Geometry (Stations.seed x tape) := by
   constructor
   · intro t
-    obtain ⟨_,_,_,le,_,_,_,cover,_⟩ := prefix_all T W x tape (t+1)
+    obtain ⟨_,le,cover,_⟩ := prefix_all T W x tape (t+1)
     simpa only [Nat.zero_add] using cover t (by omega)
-  · intro n
-    obtain ⟨_,_,_,_,_,_,_,_,cross⟩ := prefix_all T W x tape (n+1)
-    exact cross n (by omega)
+  · intro n h
+    exact ((indexed_crossing T W x tape n).2.2.2 h).crossing
 
 theorem compiled {n : Nat} (M : Tag.Machine (Fin n)) (z : Fin n × SourceMachine.Tape) :
     input M z = Stations.seed 0 (UniversalCheckpoint.initialTape M z) := by
