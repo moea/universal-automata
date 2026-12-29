@@ -72,9 +72,10 @@ separate environments. The [verification guide](../lean/Rule54/Unrestricted.md#r
 explains how to inspect the generated sources. The proof index links
 the scripts that extend the corresponding audit lists.
 
-The [shared preamble](shared/article-preamble.tex) currently uses the
-main branch for links to data and companion PDFs. The draft byline
-links the repository as a whole.
+All three papers cite [proof revision b5d0e0d](https://github.com/moea/universal-automata/tree/b5d0e0dad4aed949672744010f287ff0088a116d).
+The [shared preamble](shared/article-preamble.tex) uses the full commit hash
+for links to data and companion PDFs. The [byline](shared/byline.tex)
+prints its short form.
 
 ## Temporary comparison copy
 
