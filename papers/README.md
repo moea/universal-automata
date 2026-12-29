@@ -83,14 +83,10 @@ entire interval. The [verification guide](../lean/Rule54/Unrestricted.md#reprodu
 explains how to inspect the generated sources. The proof index links
 the scripts that extend the corresponding audit lists.
 
-All three papers cite [proof revision b5d0e0d](https://github.com/moea/universal-automata/tree/b5d0e0dad4aed949672744010f287ff0088a116d).
+All three papers cite [proof revision d9194e3](https://github.com/moea/universal-automata/tree/d9194e3cf984910308d93db68fd83f2fde5b8c52).
 The [shared preamble](shared/article-preamble.tex) uses the full commit hash
-for links to data and earlier versions of the companion PDFs. The [byline](shared/byline.tex)
-prints its short form. All three drafts include later proofs in this
-working tree. Use the accompanying sources to replay the common terminal
-and 42-slot controller in I, the smaller alarm square and 37-state
-simulation in II, and the direct printer proof, eight-site detector
-and twelve-site transfers in III.
+for links to proofs, data and companion PDFs. The [byline](shared/byline.tex)
+prints its short form.
 
 ## Temporary comparison copy
 
