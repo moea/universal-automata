@@ -95,11 +95,10 @@ entire interval. The [verification guide](../lean/Rule54/Unrestricted.md#reprodu
 explains how to inspect the generated sources. The proof index links
 the scripts that extend the corresponding audit lists.
 
-Use the accompanying source tree for the exact proofs and data in this
-draft. PDF links follow the repository’s `main` branch. To pin a release,
-set `\reporev` in the [shared preamble](shared/article-preamble.tex) to
-the commit containing all three papers, the proofs and the data. That
-single value controls both the byline and the links.
+All three papers cite [proof revision b832a78](https://github.com/moea/universal-automata/tree/b832a78ac69e7ad312478ff6ff66f02f8ce995eb).
+The [shared preamble](shared/article-preamble.tex) pins links to the proofs,
+data and companion PDFs with the full commit hash. The [byline](shared/byline.tex)
+prints the short hash.
 
 ## Temporary comparison copy
 
