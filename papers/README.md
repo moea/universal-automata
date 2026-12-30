@@ -219,7 +219,7 @@ python3 -B lean/Rule54/printed.py --joint "$BUILD" --mathlib "$MATHLIB" --keep "
 Links between the PDFs point to the matching files in this release.
 Keep the three paper folders together and use a viewer that supports
 links between local PDFs. The [shared preamble](shared/article-preamble.tex)
-pins external source links to [base revision 78c22f7](https://github.com/moea/universal-automata/tree/78c22f7c4ba59b7b911cbd6d63c718eafdd3242e).
+pins external source links to [base revision 7139943](https://github.com/moea/universal-automata/tree/71399439a267f29cc80b23246a9b183703f81309).
 The [proof index](proofs.md) and [snapshot manifest](manifest.json)
 identify this draft’s proofs, including changes since that revision.
 
