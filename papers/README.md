@@ -160,7 +160,7 @@ python3 -B lean/Rule54/printed.py --joint "$BUILD" --mathlib "$MATHLIB" --keep "
 
 Companion links in the PDFs open the sibling PDFs when the three folders
 stay together. External source links point to the [base revision
-e3517b3](https://github.com/moea/universal-automata/tree/e3517b3a0f83853b4258eed12359ed8f112b5edb).
+1b110ce](https://github.com/moea/universal-automata/tree/1b110ce28e477cc2be7dc9d5ec0298c45c2ffab9).
 The [snapshot manifest](manifest.json) identifies the sources for this
 draft, including changes since that revision.
 
