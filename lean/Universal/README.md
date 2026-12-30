@@ -1,5 +1,7 @@
 # Checking intrinsic universality
 
+The articles and this guide use [Wolfram numbers](../../papers/README.md#reading-a-rule-number). Lean identifiers and file names retain the coding in `Rule.ofNat`. For example, the proof of the lookup for rule 3474 is `CA.WaveExample.lookup3312`.
+
 The [paper](../../papers/intrinsic/intrinsic.pdf) proves that thirteen rules and their exchanges simulate every planar cellular automaton. For the main proofs use Lean 4.37.1. From the repository root run
 
 ```sh
@@ -45,10 +47,10 @@ $C_F>0$ works for every $q\ge4$. One pair of dimensions with
 $w^2,g^2\le C_F D$ suffices for all tables without drift. Every simulation
 of the chosen table, even with drift, has $D\le C_F w^2$ and $D\le C_F g^2$.
 
-The upper bound uses a fixed simulation of 3824 in $F$. For the converse
-choose the hard tables of 3824 and simulate $F$ in 3824 with side $a$ and
+The upper bound uses a fixed simulation of 3506 in $F$. For the converse
+choose the hard tables of 3506 and simulate $F$ in 3506 with side $a$ and
 delay $b$. [`runsDrift_comp`](BlockLower.lean) sends side, delay and drift
-$(w,g,d)$ in $F$ to $(aw,bg,ad)$ in 3824. Both simulations between the
+$(w,g,d)$ in $F$ to $(aw,bg,ad)$ in 3506. Both simulations between the
 hosts are fixed before $q$ varies.
 
 ### Lower bound with unrestricted delay
@@ -97,14 +99,14 @@ used for the paper's examples and small-alphabet costs.
 
 Start with `Runs` in [Basic.lean](Basic.lean). A single substitution has positive side and time, distinguishes states inside each square and gives the exact next encoding for every configuration. [Composition.lean](Composition.lean) multiplies costs. [Grouping.lean](Grouping.lean) gives the coordinate identities for packing four tiles per cell, including at negative coordinates.
 
-[Drift.lean](Drift.lean) shows why the fixed block positions matter. Move the output of rule 3824 two columns east at each step. The resulting automaton retains every simulation with a moving observer, yet cannot simulate binary identity at fixed positions. See `CA.drift_separates` for the two quantifiers.
+[Drift.lean](Drift.lean) shows why the fixed block positions matter. Move the output of rule 3506 two columns east at each step. The resulting automaton retains every simulation with a moving observer, yet cannot simulate binary identity at fixed positions. See `CA.drift_separates` for the two quantifiers.
 
 | Step in the paper | Where to read the proof |
 | --- | --- |
 | Arbitrary offsets to the cross | [Radius.lean](Radius.lean) bounds the number of steps and states. |
-| Cross to two waves | In [Macro.lean](Macro.lean) `hb` and `vb` specify **every** outgoing bit. Compare `.st` and `.tabB` of `hb` and `.cS` and `.cN` of `vb` with the four examples in §5.2. The four `edge_*` lemmas match neighbouring blocks. In [Plane.lean](Plane.lean) `pic_step` proves the update, `pic_zero` and `pic_end` identify both ends of a round. [WaveKinds.lean](WaveKinds.lean) checks the nine-operation restriction for the cubic and balanced layouts separately (`CA.wave_kinds` and `CA.Balanced.wave_kinds`). It also checks the 3312 example and the projection onto the western neighbour. |
+| Cross to two waves | In [Macro.lean](Macro.lean) `hb` and `vb` specify **every** outgoing bit. Compare `.st` and `.tabB` of `hb` and `.cS` and `.cN` of `vb` with the four examples in §5.2. The four `edge_*` lemmas match neighbouring blocks. In [Plane.lean](Plane.lean) `pic_step` proves the update, `pic_zero` and `pic_end` identify both ends of a round. [WaveKinds.lean](WaveKinds.lean) checks the nine-operation restriction for the cubic and balanced layouts separately (`CA.wave_kinds` and `CA.Balanced.wave_kinds`). It also checks the 3474 example and the projection onto the western neighbour. |
 | Operations to the street automaton $U$ | The triples in [CrossingData.lean](CrossingData.lean) encode the kind and two output masks with bit $13y+x$ at $(x,y)$. [CrossingBlocks.lean](CrossingBlocks.lean) uses all 832 runs in Lemma 1. [Crossing.lean](Crossing.lean) proves Theorem C. |
-| $U$ to physical tiles | [Tiles.lean](Tiles.lean) and [BlinkTiles.lean](BlinkTiles.lean) join the histories on each seam. In addition to the 128 runs, verify that each orientation distinguishes all eight pictures. [The numbered files](Tiles/) cover twelve rules. For 252 start at [Data.lean](../Theorem252/Data.lean) and follow the checked pieces into [Theorem252.lean](../Theorem252.lean). |
+| $U$ to physical tiles | [Tiles.lean](Tiles.lean) and [BlinkTiles.lean](BlinkTiles.lean) join the histories on each seam. In addition to the 128 runs, verify that each orientation distinguishes all eight pictures. [The numbered files](Tiles/) cover twelve rules. For 474 start at [Data.lean](../Theorem252/Data.lean) and follow the checked pieces into [Theorem252.lean](../Theorem252.lean). |
 | Thirteen hosts and their exchanges | In [TheoremA.lean](../TheoremA.lean) the witnesses `HostCost.valid252` through `HostCost.valid3832` prove the physical simulation and rule exchange for each row. `rows_valid` combines them. `shared_tiles` checks equality of the complete tables within sets 1 and 6. `theorem_A` covers all thirteen classes. The earlier ten-class result is now named `theorem_A_wires`. `theorem_A_numbered` gives universality and `printed_costs` gives the costs. |
 
 The obstruction in §8 is independent of the simulation. [Signals.lean](Signals.lean) states Theorem B. See [Widths.lean](Widths.lean) for the signal classification and [Independence.lean](Independence.lean) for the more general sufficient condition. Both initial live sets must lie in the same filled still pattern.
@@ -113,7 +115,7 @@ The alternative [common clock](Clock/README.md) has a checked cost **given a sch
 
 ### How the two seam lines give a tiling
 
-In the [3824 example](../../papers/intrinsic/intrinsic.pdf#page=18), use [`TileSet.pic`](Tiles.lean#L34) for the interior and [`BlinkTiles.seams`](Tiles.lean#L48) for the four ordered pairs of lines. [`Shape.check_sound`](Blocks.lean#L137) gives all seam checks through time $G$ and the masked interior at $G$.
+In the [3506 example](../../papers/intrinsic/intrinsic.pdf#page=18), use [`TileSet.pic`](Tiles.lean#L34) for the interior and [`BlinkTiles.seams`](Tiles.lean#L48) for the four ordered pairs of lines. [`Shape.check_sound`](Blocks.lean#L137) gives all seam checks through time $G$ and the masked interior at $G$.
 
 1. [`sharedSeams`](Tiles.lean#L96) identifies the prescribed histories on the two sides of each edge.
 2. In [`assembly_of_runs`](Tiles.lean#L108), [`vert`](Tiles.lean#L130) equates the two columns bit by bit and [`horiz`](Tiles.lean#L139) does the same for rows. One line belongs to the first interior and the other to its neighbour.
@@ -141,4 +143,4 @@ python3 -B data/replay_tiles.py
 python3 -B data/binary_radius.py
 ```
 
-The first checks both families of logical masks, supplied and rotated. The second checks the [worked crossing](../../data/README.md#replaying-a-crossing), the seam of 3824 and the physical cases for all thirteen rules. Both work from the stored pictures, independently of the [device searches](../../data/search/README.md). The last supports the nonlinear lower bound for **disjoint alphabets** in [§A.1 of the intrinsic supplement](../../papers/intrinsic/optimisations.pdf). These Python checks are outside the Lean proofs.
+The first checks both families of logical masks, supplied and rotated. The second checks the [worked crossing](../../data/README.md#replaying-a-crossing), the seam of 3506 and the physical cases for all thirteen rules. Both work from the stored pictures, independently of the [device searches](../../data/search/README.md). The last supports the nonlinear lower bound for **disjoint alphabets** in [§A.1 of the intrinsic supplement](../../papers/intrinsic/optimisations.pdf). These Python checks are outside the Lean proofs.

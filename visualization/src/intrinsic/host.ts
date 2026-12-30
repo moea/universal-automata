@@ -1,5 +1,6 @@
 import data from './witnesses.json'
 import { orientation, primitive, ruleBit } from './model'
+import { toWolfram } from '../numbering'
 
 type Seam = [number[], Record<number, number[]>, Record<number, number[]>]
 interface Layout {
@@ -8,7 +9,7 @@ interface Layout {
   pictures: number[][][]
   seams: Seam[]
 }
-export const hosts = Object.keys(data.rules).map(Number)
+export const hosts = Object.keys(data.rules).map(Number).sort((a,b)=>toWolfram(a)-toWolfram(b))
 export function layout(rule: number) {
   const i = (data.rules as Record<number, number>)[rule]
   return data.layouts[i] as unknown as Layout
@@ -28,7 +29,7 @@ export interface Film {
   frames: Uint32Array[]
 }
 
-// Bits indexed by x%2 + 2*(y%2). A parity-dependent blank for rule 252.
+// Bits indexed by x%2 + 2*(y%2). A parity-dependent blank for rule 474.
 export function background(rule: number, t: number) {
   if (rule === 252) return [1, 7, 8, 14][t % 4]
   return (rule === 453 || rule === 461) && (t & 1) ? 15 : 0
@@ -160,7 +161,7 @@ export function physical(rule: number, gate: number, ox: number, oy: number,
     for (let d = 0; d < 4; d++) {
       const {exterior, interior} = sides[d](t)
       if (interior.length !== border[d] || interior.some(p => !(flags[p + stride] & 1))) {
-        throw Error('Seam mismatch in rule ' + rule + ' on edge ' + d + ' at step ' + t)
+        throw Error('Seam mismatch in rule ' + toWolfram(rule) + ' on edge ' + d + ' at step ' + t)
       }
       for (const p of exterior) emit(p + stride)
     }

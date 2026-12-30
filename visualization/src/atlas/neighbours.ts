@@ -1,5 +1,6 @@
 import {cls,pack,wordStep} from './engine'
 import {icon} from '../icons'
+import {toWolfram,wolframBits} from '../numbering'
 import type {Clock} from '../scene'
 
 /** Compare exact finite tori at one clock time. A match is only local evidence. */
@@ -11,7 +12,7 @@ export function mutations(rule:number,seed:Uint8Array,tick:number) {
   return a
  }
  const base=sample(rule)
- return Array.from({length:12},(_,k)=>{
+ return wolframBits.map(k=>{
   const n=rule^(1<<k),other=sample(n),bits=new Uint8Array(4096)
   let difference=0
   for(let i=0;i<bits.length;i++){
@@ -33,11 +34,11 @@ export function inspectNeighbours(rule:number,seed:Uint8Array,clock:Clock,signal
  Select a rule to continue from it.</p><div class="at-near"></div>`
  const list=el.querySelector<HTMLElement>('.at-near')!
  function refresh(){
-  el.querySelector('h2')!.textContent='One bit from Rule '+rule
+  el.querySelector('h2')!.textContent='One bit from Rule '+toWolfram(rule)
   list.replaceChildren()
   for(const {n,bits,difference,slot} of mutations(rule,seed,clock.tick)){
    const button=document.createElement('button')
-   button.innerHTML=`<div class="row at-between"><b>${n}</b><span>${slot}</span></div>
+   button.innerHTML=`<div class="row at-between"><b>${toWolfram(n)}</b><span>${slot}</span></div>
     <canvas width="192" height="192"></canvas><small>${difference===0?'Same at tick '+clock.tick:difference.toLocaleString('en')+' changed'}</small>`
    const g=button.querySelector('canvas')!.getContext('2d')!
    for(let j=0;j<bits.length;j++){

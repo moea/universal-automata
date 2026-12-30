@@ -23,8 +23,11 @@ export interface Context {
   signal: AbortSignal // aborted on scene exit; register DOM listeners with this
   accent: string // '#......'
   hint: (text: string)=>void // short mouse instructions below timeline or above it
+  // Scene boundaries use internal IDs. The shell converts URL parameters.
   navigate: (slug: Slug, rule?: number)=>void
-  rule?: number // optional entry from another scene
+  share: (rule?: number, host?: number)=>void // update the current link without restarting
+  rule?: number
+  host?: number // optional Universe host
 }
 export interface View {
   // Entire stage dimensions in CSS px. Suggested visual center cx,cy between controls, may be < w/2.

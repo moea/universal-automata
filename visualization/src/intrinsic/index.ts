@@ -1,5 +1,6 @@
 import './controls.css'
 import { icon } from '../icons'
+import { toWolfram, fromWolfram } from '../numbering'
 import type { Context, View } from '../scene'
 import { waves, operation, operationAt, operations, describe, bits, orientation,
   type Site, type OperationRun, type Operation } from './model'
@@ -68,7 +69,8 @@ export default function mount(ctx: Context): View {
   }
   const stack: Parent[] = []
   let level: Level = 0
-  let host = ctx.rule !== undefined && hosts.includes(ctx.rule) ? ctx.rule : 3824
+  const defaultHost = (target?:number) => target !== undefined && hosts.includes(target) ? target : 3824
+  let host = ctx.host !== undefined && hosts.includes(ctx.host) ? ctx.host : defaultHost(ctx.rule)
   let nextHost = host===3824 ? 3312 : 3824
   let wave = waves(ctx.rule ?? 3312,[1,0,1,0,0])
   let site: Site = {x:35,y:63}, tile: Site = {x:6,y:6}, pixel: Site | null = null
@@ -175,7 +177,7 @@ export default function mount(ctx: Context): View {
     const parent=stack[stack.length-1]
     const back=ctx.tools.querySelector<HTMLButtonElement>('.ii-up')!
     back.hidden=!parent
-    back.innerHTML=parent ? icon('back',14)+' Level '+stack.length+' · Rule '+parent.host+' tile' : ''
+    back.innerHTML=parent ? icon('back',14)+' Level '+stack.length+' · Rule '+toWolfram(parent.host)+' tile' : ''
     ctx.tools.querySelectorAll('.ii-mode button').forEach((b,i)=>{
       b.classList.toggle('active',i===level)
       b.setAttribute('aria-pressed',String(i===level))
@@ -249,7 +251,7 @@ export default function mount(ctx: Context): View {
       <div class="ii-rulepair">
         <label class="label" for="ii-rule">Target rule</label>
         <label class="label" for="ii-host">Host rule</label>
-        <input id="ii-rule" type="number" min="0" max="4095" step="1" value="${target}" aria-label="Target rule from 0 to 4095">
+        <input id="ii-rule" type="number" min="0" max="4095" step="1" value="${toWolfram(target)}" aria-label="Target Wolfram rule from 0 to 4095">
         <select id="ii-host">${hostChoices(host)}</select>
       </div>
       <div class="ii-preview">
@@ -268,7 +270,7 @@ export default function mount(ctx: Context): View {
     const {target}=wave
     const {turn,pass}=when()
     return fold('examples','Examples and timing',`
-      <div class="ii-rules">${action('3312','3312',target===3312)}${action('3824','3824 · Banks',target===3824)}</div>
+      <div class="ii-rules">${action('example','3474',target===3312)}${action('banks','3506 · Banks',target===3824)}</div>
       <div class="row"><button class="bare ii-jump" data-go="paper">Paper example</button>
         <button class="bare ii-jump" data-go="opposite">Opposite pair ${icon('right',13)}</button></div>
       <div class="ii-sweep">
@@ -305,7 +307,7 @@ export default function mount(ctx: Context): View {
     `)
   }
   function hostChoices(selected: number) {
-    return hosts.map(n=>control(String(n),String(n)+(n===3824?' · Banks':''),n===selected)).join('')
+    return hosts.map(n=>control(String(toWolfram(n)),toWolfram(n)+(n===3824?' · Banks':''),n===selected)).join('')
   }
   function chooseHost() {
     const {w,g}=layout(host)
@@ -319,7 +321,7 @@ export default function mount(ctx: Context): View {
     const ok=attached()
     return `<section class="section ii-breadcrumb">
       <div class="row"><span class="label">Level ${stack.length+1}</span><button class="bare ii-jump" data-go="ascend">${icon('back',13)} Parent tile</button></div>
-      <div class="ii-desc">Rule ${p.host} · ${point(p.pixel)} · Step ${p.sample.t} → ${p.sample.t+1} · ${ok?'Expected '+p.sample.expected:'Input changed'}</div>
+      <div class="ii-desc">Rule ${toWolfram(p.host)} · ${point(p.pixel)} · Step ${p.sample.t} → ${p.sample.t+1} · ${ok?'Expected '+p.sample.expected:'Input changed'}</div>
       ${ok?'':'<button data-go="reattach">Restore sampled inputs</button>'}
     </section>`
   }
@@ -329,7 +331,7 @@ export default function mount(ctx: Context): View {
       <div class="ii-status" data-out="value"></div>
       <div class="ii-segment"><label class="label" for="ii-next">Next host</label>
       <select id="ii-next">${hostChoices(nextHost)}</select></div>
-      <button class="ii-call primary" data-go="descend">${icon('layers',14)} Re-encode in rule ${nextHost} ${icon('right',14)}</button>
+      <button class="ii-call primary" data-go="descend">${icon('layers',14)} Re-encode in rule ${toWolfram(nextHost)} ${icon('right',14)}</button>
       <div class="ii-desc">Replays one local update using the cell and its four neighbours.</div>
     </section>`
   }
@@ -358,7 +360,7 @@ export default function mount(ctx: Context): View {
     const {size,time,hosts}=costs()
     return fold('costs','Full-plane costs',`
       <div class="ii-desc">Host rules from outer target to finest grid</div>
-      <div class="value">${hosts.join(' → ')}</div>
+      <div class="value">${hosts.map(toWolfram).join(' → ')}</div>
       <div class="ii-desc">Each encoding multiplies the side length and the number of steps per target update.</div>
       <div class="value">${size.toLocaleString('en-US')} cells per side<br>${time.toLocaleString('en-US')} steps</div>
       <div class="ii-desc">The physical replay uses the recorded boundaries of a single tile.</div>`)
@@ -371,7 +373,8 @@ export default function mount(ctx: Context): View {
     return `<div data-out="pixel"></div>Blue marks changes from the ${base} background. Compare additions and removals with step 0.<br>Horizontal bit first. The ${high} port is main. ${film.gate?'The main input reaches both exits only if the other input is zero.':'Only the other input continues. The main output is zero.'}`
   }
   function controls() {
-    const paperPage=[12,9,18][level]
+    ctx.share(wave.target,host===defaultHost(wave.target)?undefined:host)
+    const paperPage=[12,8,18][level]
     // Keep expanded controls accessible when an input rebuilds this panel.
     const open=Array.from(panel.querySelectorAll('details[open]'),d=>d.id)
     panel.innerHTML=chain()+(level===0 ? neighbourhood() : level===1 ? logical() : physicalPanel())+
@@ -458,7 +461,7 @@ export default function mount(ctx: Context): View {
       seed[Number(d.input)] ^= 1
       configure(wave.target,seed)
     } else if (cmd==='0'||cmd==='1'||cmd==='2') go(Number(cmd) as Level)
-    else if (cmd==='3312'||cmd==='3824') configure(Number(cmd),wave.start)
+    else if (cmd==='example'||cmd==='banks') configure(cmd==='banks'?3824:3312,wave.start)
     else if (cmd==='descend') recurse()
     else if (cmd==='ascend') ascend()
     else if (cmd==='reattach') {
@@ -484,15 +487,15 @@ export default function mount(ctx: Context): View {
     const el=event.target as HTMLInputElement
     switch(el.id){
       case 'ii-rule':
-        if(el.validity.valid && el.value!=='') configure(Number(el.value),wave.start)
-        else el.value=String(wave.target)
+        if(el.validity.valid && el.value!=='') configure(fromWolfram(Number(el.value)),wave.start)
+        else el.value=String(toWolfram(wave.target))
         break
       case 'ii-next':
-        nextHost=Number(el.value)
+        nextHost=fromWolfram(Number(el.value))
         controls()
         break
       case 'ii-host':
-        host=Number(el.value)
+        host=fromWolfram(Number(el.value))
         if(level!==2) controls()
         else {
           const ratio=clock.tick/film.last

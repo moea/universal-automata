@@ -5,7 +5,8 @@ import {inspectNeighbours} from './neighbours'
 import {Volume} from './history'
 import {Bank} from './gpu'
 import {cls,exchange,notation,pattern,seeds,metrics,evolve,bounded} from './engine'
-import {proofs,proofNames,masks,counts,named,colors} from './catalogue'
+import {proofs,proofNames,masks,counts,named,colors,pairs} from './catalogue'
+import {toWolfram,fromWolfram,wolframBits} from '../numbering'
 import './style.css'
 
 export default function mount(ctx:Context):View {
@@ -46,8 +47,8 @@ export default function mount(ctx:Context):View {
  <div id="at-legend"></div>`
  panel.innerHTML=`
   <div class="row at-rule">
-   <label class="at-number" title="Type a rule number from 0 to 4095">
-    <span>Rule</span><input id="rule" maxlength="4" inputmode="numeric" autocomplete="off" aria-label="Rule number">
+   <label class="at-number" title="Type a Wolfram rule number from 0 to 4095">
+    <span>Rule</span><input id="rule" maxlength="4" inputmode="numeric" autocomplete="off" aria-label="Wolfram rule number">
    </label>
    <div class="row">
     <button class="icon bare" title="Previous rule" aria-label="Previous rule" id="prev-rule">${icon('left',18)}</button>
@@ -79,7 +80,7 @@ export default function mount(ctx:Context):View {
  }
  const genes=$('genes')
  genes.innerHTML='<b></b>'+cls.map((c,i)=>'<span title="'+['None','One','Two adjacent','Two opposite','Three','Four'][i]+'">'+c+'</span>').join('')+
-  ['Birth','Survive'].map((type,row)=>'<small>'+type+'</small>'+cls.map((c,i)=>'<button data-bit="'+(i+6*row)+'" aria-label="Toggle '+type.toLowerCase()+' '+c+'"></button>').join('')).join('')
+  ['Birth','Survive'].map((type,row)=>'<small>'+type+'</small>'+cls.map((c,i)=>'<button data-bit="'+wolframBits.indexOf(i+6*row)+'" aria-label="Toggle '+type.toLowerCase()+' '+c+'"></button>').join('')).join('')
  const thumb=$<HTMLCanvasElement>('preview').getContext('2d')!
  const number=$<HTMLInputElement>('rule')
  const tag=$('at-hover')
@@ -96,24 +97,26 @@ export default function mount(ctx:Context):View {
   $('at-now').textContent=pop.toLocaleString('en')+' live'
  }
  function setRule(n:number,locate=false){
-  rule=(n+4096)%4096
-  number.style.width=(String(rule).length+.45)+'ch'
+  rule=n
+  ctx.share(rule)
+  const shown=toWolfram(rule)
+  number.style.width=(String(shown).length+.45)+'ch'
   world.select(rule);saved=-1
   if(inVolume)volume.set(rule,initial)
   if(locate&&!inVolume&&world.zoom>1.6)world.locate(rule)
-  number.value=String(rule)
+  number.value=String(shown)
   $('notation').textContent=notation(rule)
-  $('pin').querySelector('span')!.textContent='Rule '+rule
   const dual=exchange(rule)
   const swap=$<HTMLButtonElement>('swap')
-  swap.lastElementChild!.textContent=dual===rule?'Self-exchange':'Exchange with '+dual
+  swap.lastElementChild!.textContent=dual===rule?'Self-exchange':'Exchange with '+toWolfram(dual)
   swap.disabled=dual===rule
   for(const b of genes.querySelectorAll('button')){
-   const k=Number(b.dataset.bit),state=!!(rule>>k&1)
+   const bit=Number(b.dataset.bit),k=wolframBits[bit],state=!!(shown>>bit&1)
+   const changed=shown^(1<<bit)
    b.classList.toggle('on',state);b.setAttribute('aria-pressed',String(state))
    b.textContent=state?'1':'0'
-   b.title=(k<6?'Birth':'Survival')+' · '+(['no neighbours','one neighbour','two adjacent','two opposite','three neighbours','four neighbours'][k%6])+' → Rule '+(rule^(1<<k))
-   b.onclick=()=>setRule(rule^(1<<k),true)
+   b.title=(k<6?'Birth':'Survival')+' · '+(['no neighbours','one neighbour','two adjacent','two opposite','three neighbours','four neighbours'][k%6])+' · '+(state?'−':'+')+(1<<bit)+' → Rule '+changed
+   b.onclick=()=>setRule(fromWolfram(changed),true)
   }
   const p=proofs[rule]
   const fact=(s:string,c:string)=>'<div><i style="background:'+c+'"></i>'+s+'</div>'
@@ -127,9 +130,11 @@ export default function mount(ctx:Context):View {
   syncPin();if(inVolume)legend()
  }
  function syncPin(){
-  const n=world.layout==='Exchange'?Math.min(rule,exchange(rule)):rule
+  const n=world.key(rule)
   const p=world.point(n)
   const pin=$('pin')
+  const label='Rule '+toWolfram(n)+(n===rule?'':' ↔ '+toWolfram(rule))
+  if(pin.firstElementChild!.textContent!==label)pin.firstElementChild!.textContent=label
   pin.hidden=inVolume||p.x<20||p.x>world.w-20||p.y<85||p.y>world.h-65||world.zoom>28
   pin.style.left=p.x+'px';pin.style.top=p.y+'px'
  }
@@ -171,7 +176,7 @@ export default function mount(ctx:Context):View {
  }
  function legend(){
   if(inVolume){
-   $('at-legend').innerHTML='<div class="label">Spacetime · Rule '+rule+'</div><div class="at-gradient"></div><div class="at-explain" id="at-interval"></div>'
+   $('at-legend').innerHTML='<div class="label">Spacetime · Rule '+toWolfram(rule)+'</div><div class="at-gradient"></div><div class="at-explain" id="at-interval"></div>'
    return
   }
   const f=world.filter,mode=world.layout
@@ -183,7 +188,7 @@ export default function mount(ctx:Context):View {
     f?'<div class="at-explain">Highlighted in amber</div>':'<div class="at-gradient"></div><div class="at-explain">'+(mode==='Activity'?'Centre → edge':'Low <span>High</span>')+'</div>')
  }
  function pairsCount(f:number){
-  return masks.filter((m,n)=>m[f]&&n<=exchange(n)).length
+  return pairs.filter(n=>masks[n][f]).length
  }
  function switchVolume(on:boolean){
   inVolume=on
@@ -242,12 +247,12 @@ export default function mount(ctx:Context):View {
  $('edit').onclick=drawEditor
  $('locate').onclick=locate
  $('random').onclick=()=>setRule(Math.floor(Math.random()*4096),true)
- $('prev-rule').onclick=()=>setRule(rule-1,true)
- $('next-rule').onclick=()=>setRule(rule+1,true)
+ $('prev-rule').onclick=()=>setRule(fromWolfram((toWolfram(rule)+4095)%4096),true)
+ $('next-rule').onclick=()=>setRule(fromWolfram((toWolfram(rule)+1)%4096),true)
  number.onfocus=()=>number.select()
  number.oninput=()=>{number.value=number.value.replace(/[^0-9]/g,'')}
- number.onchange=()=>setRule(number.value?Math.min(4095,+number.value):rule,true)
- number.onkeydown=e=>{if(e.key==='Enter')number.blur();if(e.key==='Escape'){number.value=String(rule);number.blur()}}
+ number.onchange=()=>setRule(number.value?fromWolfram(Math.min(4095,+number.value)):rule,true)
+ number.onkeydown=e=>{if(e.key==='Enter')number.blur();if(e.key==='Escape'){number.value=String(toWolfram(rule));number.blur()}}
  $('swap').onclick=()=>setRule(exchange(rule),true)
  $('near-view').onclick=$('near').onclick=()=>{pop(false);inspectNeighbours(rule,initial,clock,signal,n=>setRule(n,true))}
  $('probe').onclick=()=>ctx.navigate('detector')
@@ -289,7 +294,7 @@ export default function mount(ctx:Context):View {
   if(world.hover!==n){world.hover=n;world.paint()}
   tag.hidden=false;canvas.style.cursor='pointer'
   tag.style.left=Math.min(x+15,world.w-186)+'px';tag.style.top=Math.max(4,y-42)+'px'
-  tag.textContent='Rule '+n+'  ·  '+notation(n)
+  tag.textContent='Rule '+toWolfram(n)+'  ·  '+notation(n)
  },{signal})
  function release(e:PointerEvent){
   refs.delete(e.pointerId);drag=refs.size>0;canvas.style.cursor='grab'

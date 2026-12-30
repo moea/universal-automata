@@ -18,7 +18,7 @@ Theorems H and H′ supply two exchange classes with this combination. The same 
 | Source | What matters for comparison |
 |---|---|
 | E. F. Codd, [*Cellular Automata*](https://openlibrary.org/books/OL5615248M/Cellular_automata), 1968, pp. 11–12 and Proposition 6 on p. 27 | A designated cell signals completion. Computation must also give the requested output on a tape. The definition requires passive tapes and a quiescent blank. Codd explicitly allows the machine to remain active. His binary impossibility result uses those tape requirements. |
-| E. R. Banks, [Universality in cellular automata](https://doi.org/10.1109/SWAT.1970.27), 1970, p. 200 | Banks proposes watching the first change of a designated cell. In 453 and 461 the uniform plane already changes on every tick. The 13-site terminal in Theorems H and H′ keeps the observed site dark throughout the idle cycle. |
+| E. R. Banks, [Universality in cellular automata](https://doi.org/10.1109/SWAT.1970.27), 1970, p. 200 | Banks proposes watching the first change of a designated cell. In 595 and 603 the uniform plane already changes on every tick. The 13-site terminal in Theorems H and H′ keeps the observed site dark throughout the idle cycle. |
 | E. R. Banks, [*Information Processing and Transmission in Cellular Automata*](https://www.bitsavers.org/pdf/mit/lcs/tr/MIT-LCS-TR-0081.pdf#page=27), 1971, Chapters V–VII | The five-site binary example uses an infinite installation. The finite five-site register machine uses three states. Its wires grow and reflect a signal. Banks's minimum-state discussion on p. 27 assumes growth cannot continue without bound after computation. His finite binary construction uses a larger neighbourhood. |
 | K. Lindgren and M. G. Nordahl, [Universal Computation in Simple One-Dimensional Cellular Automata](https://content.wolfram.com/sites/13/2018/02/04-3-4.pdf#page=2), 1990, p. 300 | Their historical comparison explicitly distinguishes Banks’s three-state finite construction on the cross from the two-state construction with a periodic background. |
 | M. Sipper, [Quasi-uniform computation-universal cellular automata](https://doi.org/10.1007/3-540-59496-5_324), 1995, and [*Evolution of Parallel Cellular Machines*](https://www.moshesipper.com/pubs/epcm_book.pdf#page=33), 1997, §§2.4–2.5 | A binary finite starting pattern on the same neighbourhood operates two registers. Their two semi-infinite columns have a different local rule from the surrounding cells. Section 2.5 reduces the number of distinct rules to two. The [claim about uniform memory on p. 27](https://www.moshesipper.com/pubs/epcm_book.pdf#page=37) relies on the preceding discussion of Codd. A single rule suffices for a halt-bit test with an alternating exterior and active memory. The stronger passive tape specification remains distinct. |
@@ -58,9 +58,9 @@ For a formalisation comparison, [Myreen and Carneiro](https://drops.dagstuhl.de/
 
 I searched indexed papers and preprints, followed references on small universal machines, and checked indexed community discussions of rules on this neighbourhood. Terms included “two-state five-neighbor”, “binary von Neumann”, “four-neighbour”, “finite configuration”, “strong universality”, “q-finite”, “alternating background”, “echo wire”, “quiescent” and “non-uniform”. Searches included both the original rules and their colour exchanges. The following aliases were computed from the 32 entries in each truth table using [Golly's MAP convention](https://golly.sourceforge.io/Help/Algorithms/QuickLife.html).
 
-| Rule | MAP | Exchange | MAP |
+| [Wolfram number](https://wolframscience.com/nks/notes-5-2--symmetric-5-neighbor-2d-cellular-automaton-rules/) | MAP | Exchange | MAP |
 |---|---|---|---|
-| 453 | `MAPn0wqiA` | 1739 | `MAP7qvNBg` |
-| 461 | `MAPn2xqiA` | 1227 | `MAP7qnJBg` |
+| 595 | `MAPn0wqiA` | 1087 | `MAP7qvNBg` |
+| 603 | `MAPn2xqiA` | 1055 | `MAP7qnJBg` |
 
 Rule numbers are not portable between catalogues. Exact-string searches miss unpublished constructions, unindexed patterns, alternative encodings and papers that describe a rule without naming it. Demonstrations of gliders, gates or large finite computations alone do not settle the all-input, unbounded-time question.

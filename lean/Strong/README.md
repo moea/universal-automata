@@ -1,6 +1,8 @@
 # Theorem H′ · Detecting halting from a finite start
 
-Given a binary Turing machine, its initial state and a two-way infinite tape with finite support, compute a list of live sites on an otherwise dead plane. For each of rules 453 and 461, the origin is live at some time if and only if the machine halts. Exchanging the colours gives 1739 and 1227 respectively. In those rules list the dead sites on a live plane and test the origin for zero.
+[Wolfram](../../papers/README.md#reading-a-rule-number) rules 595 and 603 have Lean identifiers `453` and `461`. Their exchanges, 1087 and 1055, have identifiers `1739` and `1227`. The code blocks, commands and directory names use these Lean identifiers.
+
+Given a binary Turing machine, its initial state and a two-way infinite tape with finite support, compute a list of live sites on an otherwise dead plane. For each of rules 595 and 603, the origin is live at some time if and only if the machine halts. Exchanging the colours gives 1087 and 1055 respectively. In those rules list the dead sites on a live plane and test the origin for zero.
 
 [Finite-Start Computation](../../papers/finite-start/finite-start.pdf) uses **one memory diagonal** for the clock and tape. Two finite input lanes supply an enable pulse and the initial word. Once loaded, the circuit runs autonomously. The [nine-line benchmark](#optional-nine-line-benchmark) gives a second implementation of the same reductions.
 
@@ -10,8 +12,8 @@ The single-diagonal theorems below are in `CA.SerialLine`. They use `CA.SerialLi
 
 | Host and exchange | Any tick (H′) | Even ticks (H) |
 |---|---|---|
-| 453 and 1739 | [`anyTick453`, `anyTick1739`](Rule453/SerialPair.lean) | [`rule453`, `rule1739`](Rule453/SerialPair.lean) |
-| 461 and 1227 | [`anyTick461`, `anyTick1227`](Rule461/SerialPair.lean) | [`rule461`, `rule1227`](Rule461/SerialPair.lean) |
+| 595 and 1087 | [`anyTick453`, `anyTick1739`](Rule453/SerialPair.lean) | [`rule453`, `rule1739`](Rule453/SerialPair.lean) |
+| 603 and 1055 | [`anyTick461`, `anyTick1227`](Rule461/SerialPair.lean) | [`rule461`, `rule1227`](Rule461/SerialPair.lean) |
 
 - [Run a point query](#start-with-a-point-query) or [check both hosts](#reproduce).
 - [Follow the proof](#following-the-proof) from the interpreter through the [autonomous installation](#autonomous-installation).
@@ -21,7 +23,7 @@ The single-diagonal theorems below are in `CA.SerialLine`. They use `CA.SerialLi
 
 For every sufficiently large odd spacing `L`, search at any time and any
 translate of the four horizontal offsets `0, L, 2L, 3L`. Require **1001**
-in 453 and 461, or **0110** in 1739 and 1227. The gaps are unconstrained.
+in 595 and 603, or **0110** in 1087 and 1055. The gaps are unconstrained.
 With `import Strong`, [`CA.Strong.marker_large`](Strong.lean) gives one
 threshold for both hosts. For each host and spacing the same 13 entries
 prefix every serial start. The first match is simultaneous with the first
@@ -139,7 +141,7 @@ Each `--keep` directory contains a `Rule453/sources.json` or `Rule461/sources.js
 
 The [serial builder](Serial/build.py) checks the owning template and the replacement for every shadowed module. It rejects unexpected or missing replacements. The [physical assembly generator](Serial/physical.py) also checks each declaration boundary and the expected number of occurrences of each fragment it replaces. The nine-diagonal build rejects duplicate module names. The checker reads the simple import headers in this project, then invokes Lean on each selected local module.
 
-The [453](Rule453/Host.lean) and [461](Rule461/Host.lean) host modules supply scoped numerals for the common physical proofs. The public statements give the rule numbers explicitly. The two proofs use overlapping Lean module and declaration names. The [manifest](manifest.json) lists public targets and the expected one-state evaluations shared by both builds. The checker compiles [Common](Common) once per host with that host's modules and generated tables, in **separate** import paths. These paths are needed to work with the raw certificates and run the examples. For a client of all four reductions, use [the merged library](#one-import-for-both-layouts). To inspect a raw build, select one directory as follows.
+The [595](Rule453/Host.lean) and [603](Rule461/Host.lean) host modules supply scoped numerals for the common physical proofs. The public statements give the rule numbers explicitly. The two proofs use overlapping Lean module and declaration names. The [manifest](manifest.json) lists public targets and the expected one-state evaluations shared by both builds. The checker compiles [Common](Common) once per host with that host's modules and generated tables, in **separate** import paths. These paths are needed to work with the raw certificates and run the examples. For a client of all four reductions, use [the merged library](#one-import-for-both-layouts). To inspect a raw build, select one directory as follows.
 
 ```sh
 D="$SERIAL"
@@ -216,7 +218,7 @@ The theorem `Detector.Counts.Diamond.source_decider` converts a proposed halting
 1. [U15](Common/U15.lean) applies `Rule54Lean.U15Universal.universal_simulation` from the [pinned machine library](https://github.com/SpectralOP/rule54/blob/2be37e794e10230edf76c3546af7b595976b7c4c/lean/Rule54Lean/U15Universal.lean). The interpreter is the 15-state, two-symbol machine of Neary and Woods, [Table 16](https://dna.hamilton.ie/assets/dw/NearyWoods-FI09.pdf#page=17). The compiler takes gap zero. The unique missing instruction is state 9 on true (u₁₀ on b), as in the [pinned table](https://github.com/SpectralOP/rule54/blob/2be37e794e10230edf76c3546af7b595976b7c4c/lean/Rule54Lean/SourceMachine.lean#L98). The corresponding text on p. 123 names c. Each sweep implements one interpreter step. One source step can take many sweeps.
 2. [Flight](Common/Flight.lean) proves that just these two hosts support the chosen particle and displacement among all 4096 rules. [Pair](Common/Pair.lean), [PairEcho](Common/PairEcho.lean) and [Epoch](Common/Epoch.lean) prove the diagonal memory law and the effects of the read and write particles. [Slots](Common/Slots.lean) shows why older writes do not corrupt a later read.
 3. [SerialPulse](Serial/SerialPulse.lean) relates the controller’s alarm to the source machine. [SerialStart](Serial/SerialStart.lean) identifies the initial plane, [SerialPackets](Serial/SerialPackets.lean) enumerates the variable packets and [SerialObserve](Serial/SerialObserve.lean) joins them to the fixed list. The [autonomous installation](#autonomous-installation) closes the circuit and proves the observation theorems.
-4. [Interior](Common/Interior.lean) isolates the radius-42 diamond around the terminal. [Beacon](Common/Beacon.lean) verifies the idle cycle and all eleven pictures from nominal entry through tick ten. The serial builder specializes the interior proof, [Patch](Common/Patch.lean) and [RunBeacon](Common/RunBeacon.lean) to justify replacing the terminal through first entry. [TerminalFacts](Common/TerminalFacts.lean) shares the stopping-time uniqueness proof and the translation, filtering, permutation and count lemmas between layouts. [SerialCount](Serial/SerialCount.lean) proves that the lists have no repetitions. Replacing the reference absorber (21 sites in 453, seven in 461) by the 13-site terminal removes eight sites in 453 and adds six in 461.
+4. [Interior](Common/Interior.lean) isolates the radius-42 diamond around the terminal. [Beacon](Common/Beacon.lean) verifies the idle cycle and all eleven pictures from nominal entry through tick ten. The serial builder specializes the interior proof, [Patch](Common/Patch.lean) and [RunBeacon](Common/RunBeacon.lean) to justify replacing the terminal through first entry. [TerminalFacts](Common/TerminalFacts.lean) shares the stopping-time uniqueness proof and the translation, filtering, permutation and count lemmas between layouts. [SerialCount](Serial/SerialCount.lean) proves that the lists have no repetitions. Replacing the reference absorber (21 sites in 595, seven in 603) by the 13-site terminal removes eight sites in 595 and adds six in 603.
 
 ## A single diagonal
 
@@ -317,7 +319,7 @@ The following checks turn routed spans into a proof for the entire plane. The [s
 | Local orbit and matching | [Fabric](Common/Fabric.lean) packages each local two-tick equation and its initial bound as a `Part`. A `Pins` certificate identifies the arrivals and departures at positive times as unions over the same set of packet histories. Each history maps a memory step to a picture on the whole plane. |
 | A span reaches its endpoint | [HCompiler](Common/HCompiler.lean) verifies the instructions and durations. The packaged physical calculations give disjointness across handovers. [HScan](Common/HScan.lean) checks the other legs of the same link. |
 | Separation of different links | [ZonesBase](Common/ZonesBase.lean) proves the tree-pruning rule. [Zones](Common/Zones.lean) combines it with the exclusive phase test. The generated [serial route proof](serial_routes_check.py) or [HNetwork](Common/HNetwork.lean) for the benchmark joins the two separation checks. |
-| Clearance from the rest of the installation | [PortCross](Common/PortCross.lean) checks the gaps during crossings. [PortGuard](Common/PortGuard.lean) checks every leg against the memory strips. For rule 453, [GateAisle](Rule453/GateAisle.lean) handles the loader and [GateGuard](Rule453/GateGuard.lean) handles the panel. Rule 461 has its own [loader](Rule461/GateAisle.lean) and [panel](Rule461/GateGuard.lean) bounds. |
+| Clearance from the rest of the installation | [PortCross](Common/PortCross.lean) checks the gaps during crossings. [PortGuard](Common/PortGuard.lean) checks every leg against the memory strips. For rule 595, [GateAisle](Rule453/GateAisle.lean) handles the loader and [GateGuard](Rule453/GateGuard.lean) handles the panel. Rule 603 has its own [loader](Rule461/GateAisle.lean) and [panel](Rule461/GateGuard.lean) bounds. |
 | Global orbit | In [Fabric](Common/Fabric.lean), `protect` separates components using shared space at distinct phases and `compose` combines `Pins` and pairwise `Apart`. For the one-line build [SerialFinal](Serial/SerialFinal.lean) discharges the Boolean equations in `pins` and derives `autonomous`. |
 
 ## Replaying the routes
@@ -349,7 +351,7 @@ Take S = 2¹³², P = 2¹⁶⁰ and Q = 65,536P. The probe (396) and upper write
 | 190 | 27S | 20,528P + 35S − 9,992 | 20,480P to 28,672P |
 | 973 | −27S | 45,552P + 50,475S + ε | 45,056P to 53,248P |
 
-Here ε is −7 for 453 and +7 for 461. Both corrections to the multiples of P lie between zero and P/10. Both centres clear their window boundaries by more than 128 memory steps and both labels satisfy |c| < Q/32. Before translation the anchor is at (c + h + 1, c − h) with h = 40S. In diagonal coordinates it has i = c + ½ and j = h + ½. The packet occupies columns c and c + 1.
+Here ε is −7 for 595 and +7 for 603. Both corrections to the multiples of P lie between zero and P/10. Both centres clear their window boundaries by more than 128 memory steps and both labels satisfy |c| < Q/32. Before translation the anchor is at (c + h + 1, c − h) with h = 40S. In diagonal coordinates it has i = c + ½ and j = h + ½. The packet occupies columns c and c + 1.
 
 - **Pruning.** The first padded box on link 0 has x + y < −100S throughout in reference coordinates. The right child of the rectangle tree's root has x + y > 36,000S throughout. A single comparison skips the entire subtree.
 - **Phase separation.** The two outgoing links of the feedback fork, 0 and 1, have intersecting boxes in shared space. Their flights occupy distinct phases 45,072 and 30,721. The corresponding intervals last ⌊P/10⌋ steps each and are disjoint modulo Q.
@@ -360,8 +362,8 @@ The parallel installation uses one clock diagonal and eight data diagonals. This
 
 | Host and exchange | Any tick (H′) | Even ticks (H) | Axiom checks |
 |---|---|---|---|
-| 453 and 1739 | [`anyTick453`, `anyTick1739`](Rule453/StrongPair.lean) | [`rule453`, `rule1739`](Rule453/StrongPair.lean) | [AuditStrong](Rule453/AuditStrong.lean) |
-| 461 and 1227 | [`anyTick461`, `anyTick1227`](Rule461/StrongPair.lean) | [`rule461`, `rule1227`](Rule461/StrongPair.lean) | [AuditStrong](Rule461/AuditStrong.lean) |
+| 595 and 1087 | [`anyTick453`, `anyTick1739`](Rule453/StrongPair.lean) | [`rule453`, `rule1739`](Rule453/StrongPair.lean) | [AuditStrong](Rule453/AuditStrong.lean) |
+| 603 and 1055 | [`anyTick461`, `anyTick1227`](Rule461/StrongPair.lean) | [`rule461`, `rule1227`](Rule461/StrongPair.lean) | [AuditStrong](Rule461/AuditStrong.lean) |
 
 To check both benchmark hosts and the abstract serial controller, use a new output directory. The second command compares the reconstructed routes with the retained tables and checks the request on link 755 and the reply on link 734. It sums the leg durations in all three spans and verifies both memory crossings.
 
@@ -376,7 +378,7 @@ For a raw client, select `D="$NINE"` in the [import instructions](#identifying-a
 ### Proof and worked input
 
 1. [Reduction](Common/Reduction.lean) relates the logic circuit's halt pulses to the source machine for all times.
-2. [Fabric](Common/Fabric.lean) composes local two-tick evolutions. [GateRealize](Common/GateRealize.lean) matches all the packet handovers. [GateWorld](Common/GateWorld.lean) reduces the remaining spatial separation to checked route data. The final applications in [453](Rule453/GateStrong.lean) and [461](Rule461/GateStrong.lean) discharge both hypotheses of the observation theorem. In particular, the results require no manual placement or noninterference argument.
+2. [Fabric](Common/Fabric.lean) composes local two-tick evolutions. [GateRealize](Common/GateRealize.lean) matches all the packet handovers. [GateWorld](Common/GateWorld.lean) reduces the remaining spatial separation to checked route data. The final applications in [595](Rule453/GateStrong.lean) and [603](Rule461/GateStrong.lean) discharge both hypotheses of the observation theorem. In particular, the results require no manual placement or noninterference argument.
 3. [PhysicalSeed](Common/PhysicalSeed.lean) identifies the time-zero slice of the constructed trajectory with a picture determined by the finite input. [SeedList](Common/SeedList.lean) uses [FinitePattern](Common/FinitePattern.lean) to enumerate the **fixed** hardware once per host. For width b the state and scan lanes are empty by construction. Emit the enable, validity and last lanes directly, then use 2b bit tests for the payload. The theorem `sites_eq` proves equality with the general ten-lane list, including order. `CA.Loader.Smaller.packet_count` gives exactly b + 2 + popcount(left) + popcount(right) packets before drawing, each with seven entries. The theorem `draw_sites` identifies the result with the prescribed picture.
 4. [AnyTick](Common/AnyTick.lean) implements the common finite encoder and its point query. [FirstHit](Common/FirstHit.lean) identifies the exact first hit from the number of moves of the compiled interpreter and deduces the even-tick result. Its `first_even` theorem states halting as a first hit at an even tick with every earlier tick dark. [DistinctPackets](Common/DistinctPackets.lean) proves that the reference and final lists have no repetitions and counts the variable live sites.
 5. [OneState](Common/OneState.lean) supplies the benchmark point query. Use `CA.AnyTick.cell` for the final layout and `CA.Strong.cell` for the intermediate absorber. Each `cell_correct` theorem identifies the result with drawing the corresponding list.
@@ -398,7 +400,7 @@ $$
 (x,y)=((6 \cdot 9 - 10490)S-d, (6 \cdot 9 + 9370)S+d-1)-a_r,
 $$
 
-where the terminal offset $a_r$ is $(-2,1)$ for 453 and $(-8,-7)$ for 461. Separation excludes all other packets. The checker independently reconstructs the coordinate before and after the terminal change.
+where the terminal offset $a_r$ is $(-2,1)$ for 595 and $(-8,-7)$ for 603. Separation excludes all other packets. The checker independently reconstructs the coordinate before and after the terminal change.
 
 ### The large finite tables for nine lines
 

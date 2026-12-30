@@ -1,4 +1,5 @@
 import type {Context} from '../scene'
+import {toWolfram, fromWolfram} from '../numbering'
 import {BAND_MAX, code, evolveBand, inBand, RADIUS, ROWS, sourceIndependent, type Host} from './band'
 import {amber, clamp, fmt, ivory, mint, mono, muted, sans, setup} from './diagram'
 
@@ -23,7 +24,7 @@ export function splice(ctx:Context, root: HTMLElement, panel: HTMLElement, signa
       </div>`
   panel.innerHTML = `<div class="section">
     <div class="label">Planar rule</div>
-    <div class="segments"><button data-host="2254">2254</button><button data-host="1841">1841 · alternating</button></div>
+    <div class="segments">${[2254,1841].map(toWolfram).map((n,i)=>`<button data-host="${n}">${n}${i?' · alternating':''}</button>`).join('')}</div>
     <div class="row"><span class="label">Cut below row</span><output class="value cut"></output></div>
     <input type="range" min="0" max="4" value="2" aria-label="Cut below row">
     <p class="integrity"></p>
@@ -51,7 +52,7 @@ export function splice(ctx:Context, root: HTMLElement, panel: HTMLElement, signa
   const cutInput = panel.querySelector('input')!
   const tableRows = panel.querySelectorAll<HTMLTableRowElement>('tbody tr')
   const seed = new Set([0])
-  let host: Host = 2254, cut = 2, zoom = 1, last = -1
+  let host: Host = ctx.rule===1841?1841:2254, cut = 2, zoom = 1, last = -1
   let planes = evolveBand(host,seed,cut)
   let geometry: {top:number, step:number, rows:number}[] = []
 
@@ -151,6 +152,7 @@ export function splice(ctx:Context, root: HTMLElement, panel: HTMLElement, signa
     })
   }
   function refresh() {
+    ctx.share(host)
     cutInput.value = String(cut)
     cutInput.style.setProperty('--r54-progress', cut*25+'%')
     panel.querySelector('.cut')!.textContent = String(cut)
@@ -167,7 +169,7 @@ export function splice(ctx:Context, root: HTMLElement, panel: HTMLElement, signa
     root.querySelectorAll<HTMLButtonElement>('[data-example]').forEach(b =>
       b.classList.toggle('active', cut === Number(b.dataset.example)))
     panel.querySelectorAll<HTMLButtonElement>('[data-host]').forEach(b =>
-      b.classList.toggle('active',host === Number(b.dataset.host)))
+      b.classList.toggle('active',toWolfram(host) === Number(b.dataset.host)))
     last = -1
     render()
   }
@@ -199,7 +201,7 @@ export function splice(ctx:Context, root: HTMLElement, panel: HTMLElement, signa
     if (data?.example) example(Number(data.example))
   },{signal})
   panel.addEventListener('click', e => {
-    const n = Number((e.target as HTMLElement).closest('button')?.dataset.host)
+    const n = fromWolfram(Number((e.target as HTMLElement).closest('button')?.dataset.host))
     if (n !== 2254 && n !== 1841) return
     host = n
     compute()

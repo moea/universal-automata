@@ -1,12 +1,14 @@
 # How candidates were found
 
+Rule numbers in the text follow [Wolfram](../../papers/README.md#reading-a-rule-number). Search scripts, file names and command examples use the Lean encoding. Convert a paper number with `python3 -B papers/wolfram.py N` from the repository root.
+
 These optional searches reproduce the main steps behind the particle, circuit and
 column constructions. The proof builds use the checked pictures and lookup
 tables directly. Run the commands in this directory with a C++17 compiler
 and Python 3.10 or later with assertions enabled. Each minimum below
 applies only to the specified search model.
 
-## Rule 252
+## Rule 474
 
 The [layout](rule252/layout.py) specifies the two-input timing stations,
 the paths connecting them and the three folded returns in each clock.
@@ -20,7 +22,7 @@ and checks the two Lean data files and the [tile patterns](../tiles/252.json).
 python3 -B rule252/generate.py --check
 ```
 
-## Rule 461
+## Rule 603
 
 The first program mutates period-four oscillators and tests each oscillator
 with particles on a range of tracks. The veto is a seven-cell oscillator.
@@ -51,11 +53,11 @@ checker](../replay461.cpp), [the 128 local runs](../replay_tiles.py), or
 the [Lean proof](../../lean/Theorem461.lean). The [browser replay](../461.html)
 uses the same final pictures.
 
-## Rule 453
+## Rule 595
 
-The local change from 461 to 453 turns off B2o. The seven-cell H
+The local change from 603 to 595 turns off B2o. The seven-cell H
 particle and three steering devices still work. The veto and the
-splitter used in 461 leave debris. Some new splitters produced two H
+splitter used in 603 leave debris. Some new splitters produced two H
 particles but left a different oscillator after the first hit.
 
 We widened the search to five incoming shapes. Deleting (2,3) and
@@ -99,12 +101,12 @@ search considered the 1,552 classes with a representative having B0 off.
 It left out the 528 classes whose uniform planes alternate. Wires of
 width and spatial period at most four yielded travelling signals in 613
 classes. We found turns, a splitter and a gate in 45 of these. Two sets
-of parts were reusable (3824 and 3832). Of the other 43, 25 gave
+of parts were reusable (3506 and 3514). Of the other 43, 25 gave
 [complete single-use Rule 110 circuits](../rule110.json).
 
 Later searches found reusable tiles for three of the remaining 18
-(3312, 3792 and 3728), leaving [fifteen candidates](../README.md#candidates-for-computational-universality).
-They also found reusable tiles in 3760, 3768, 3800, 3736 and 3320,
+(3474, 3250 and 3248), leaving [fifteen candidates](../README.md#candidates-for-computational-universality).
+They also found reusable tiles in 3504, 3512, 3258, 3256 and 3482,
 where the first search had missed at least one part.
 
 ## Ordered circuit minima
@@ -153,9 +155,9 @@ python3 -B ../circuit54.py
 python3 -B ordered54.py
 ```
 
-## One edit in rule 81
+## One edit in rule 131
 
-Fix [Péter Naszvadi's component and launch markers](../README.md#rule-81-on-a-cylinder)
+Fix [Péter Naszvadi's component and launch markers](../README.md#rule-131-on-a-cylinder)
 and the sampling point and clock. Toggle one site, repeated every
 128 columns in every lane. Try columns 0–127 before overlaying the
 markers, or 4–131 to preserve the cap. Count the overlap once and
@@ -209,16 +211,16 @@ The [independent replay](../../lean/Rule54/staggered.py) removes overlaps
 up to exchange and compares the [CSV](../staggered.csv) and Lean data
 with the regenerated witnesses. Of the 129 column classes before this
 search, eight have alternating uniform planes. Staggered codes add
-nineteen such classes. Rules 81, 453 and 461 bring the total to 30.
+nineteen such classes. Rules 131, 595 and 603 bring the total to 30.
 
 The [cut test](band_cuts.py) checks that the two rows bordering
 a cut are independent of the input, including at intermediate ticks.
 It combines [32 band witnesses](../../lean/Rule54/finite_changes.py)
-with eleven strip cases. For 2442 use the height-four columns of 2474,
-since the checkerboard lacks the required cut. For 3156 five source
+with eleven strip cases. For 2588 use the height-four columns of 2844,
+since the checkerboard lacks the required cut. For 3266 five source
 bits suffice to restore the neighbour-dependent row.
 
-## Protected strips in 1121
+## Protected strips in 1283
 
 Require two distinct pictures of width two to encode one step of
 Rule 110 in two ticks, with zero drift and full restoration for every
@@ -244,10 +246,10 @@ Rule 54 input row $u$. The function may vary with height and time.
 Allow one tick per generation, zero drift and require a readable row
 at tick four. The [four-tick cone test](../../lean/Rule54/BlockSearch.md#four-ticks)
 leaves 2,080, 862, 111, 83 and 82 exchange classes at successive
-depths. Only 1116 drops on the last step. Evaluating the weaker
+depths. Only 1226 drops on the last step. Evaluating the weaker
 [overlap condition](../../lean/Rule54/Cone.lean) in Lean gives the
 same final list. All 82 survivors admit
-[positive codes](../../lean/Rule54/Periodic.lean). Rule 990 belongs
+[positive codes](../../lean/Rule54/Periodic.lean). Rule 766 belongs
 to this list. Whether it also admits a finite-change construction
 remains open, so the 82 known finite-change classes form a different list.
 Larger windows, staggered columns, slower simulations or drift escape

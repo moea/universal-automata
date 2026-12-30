@@ -1,9 +1,10 @@
 import { expect, test } from 'bun:test'
 import { waves, operation, operationAt, operations, ruleBit, operationResult } from './model'
 import { hosts, physical, sampleCross } from './host'
+import { toWolfram, fromWolfram } from '../numbering'
 
 test('Intrinsic universality §5.2, both lookup tables and exact reset', () => {
-  const w = waves(3312, [1,0,1,0,0])
+  const w = waves(fromWolfram(3474), [1,0,1,0,0])
   expect([w.r, w.j, w.result]).toEqual([1, 3, 1])
   expect(w.frames[140][8217]).toBe(1)
   expect(w.frames[141][8218] & 1).toBe(0)
@@ -13,8 +14,8 @@ test('Intrinsic universality §5.2, both lookup tables and exact reset', () => {
   expect(w.frames[163][6135] & 1).toBe(0)
   expect(w.history[200]).toEqual([5405])
   expect(w.frames[200][5405]).toBe(3)
-  expect(waves(3312, [1,1,1,0,0]).result).toBe(0)
-  expect(waves(3824, [1,1,1,0,0]).result).toBe(1)
+  expect(waves(fromWolfram(3474), [1,1,1,0,0]).result).toBe(0)
+  expect(waves(fromWolfram(3506), [1,1,1,0,0]).result).toBe(1)
 })
 
 test('All binary crosses and 12 isotropic classes, including evolving blank', () => {
@@ -52,7 +53,7 @@ test('Lemma 1, all 832 logical runs and the worked crossing', () => {
 })
 
 for (const rule of hosts) {
-  test('Lemma 3, 128 physical films checking seams and reset for ' + rule, () => {
+  test('Lemma 3, 128 physical films checking seams and reset for ' + toWolfram(rule), () => {
     for (let gate=0; gate<2; gate++) for (let p=0; p<4; p++) {
       for (let before=0; before<4; before++) for (let incoming=0; incoming<4; incoming++) {
         const film = physical(rule, gate, p & 1, p >> 1, before, incoming)

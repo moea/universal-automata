@@ -1,7 +1,8 @@
 """Export the literal witnesses for intrinsic universality. Run python3 -B visualization/src/intrinsic/extract.py.
 
-Only coordinates and masks cross this boundary. The browser evolves each selected
-case directly. Column parity is the low bit of an orientation index.
+The rules dictionary keeps the Lean identifiers for the recorded masks and seams.
+The browser converts Wolfram numbers on input and evolves the selected case
+directly. Column parity is the low bit of an orientation index.
 """
 from pathlib import Path
 import json

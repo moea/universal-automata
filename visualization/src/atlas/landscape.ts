@@ -1,13 +1,13 @@
 import * as T from 'three'
-import {ungray, exchange,prng} from './engine'
-import {proofs,colors,masks,rules} from './catalogue'
+import {ungray,prng} from './engine'
+import {proofs,colors,masks,rules,pairs,pairKey} from './catalogue'
+import {toWolfram} from '../numbering'
 import {tileVertex,tileFragment} from './material'
 import {Glow} from './pipeline'
 
 export type Layout = 'Matrix'|'Exchange'|'Activity'|'Families'
 const v3=(x=0,y=0,z=0)=>new T.Vector3(x,y,z)
 const float=(n:number,k:number)=>new T.InstancedBufferAttribute(new Float32Array(n*k),k)
-export const pairs=rules.filter(n=>n<=exchange(n))
 const heat=['#395a8b','#4272ad','#4e8bd1','#3499d6','#28c3e8','#47e4ed','#8dfdee','#ffd999','#ffb858','#ff893b'].map(col=>new T.Color(col).convertLinearToSRGB())
 const high=new T.Color('#ffd092').convertLinearToSRGB()
 function grid(){
@@ -66,7 +66,7 @@ export class Landscape{
   this.cam.position.z=140
   this.arrange('Matrix',false)
  }
- private key(n:number){return this.layout==='Exchange'?Math.min(n,exchange(n)):n}
+ key(n:number){return this.layout==='Exchange'?pairKey[n]:n}
  select(n:number){this.selected=n;this.paint()}
  updateMetrics(m:Float32Array){this.metrics=m;this.arrange(this.layout)}
  paint(){
@@ -97,15 +97,15 @@ export class Landscape{
   const index=rules.slice()
   if(to==='Families'){
    const order=['A','G','F','Cook','']
-   index.sort((a,b)=>order.indexOf(proofs[a])-order.indexOf(proofs[b])||this.metrics[b]-this.metrics[a])
-  }else if(to==='Activity')index.sort((a,b)=>this.metrics[a]-this.metrics[b])
+   index.sort((a,b)=>order.indexOf(proofs[a])-order.indexOf(proofs[b])||this.metrics[b]-this.metrics[a]||toWolfram(a)-toWolfram(b))
+  }else if(to==='Activity')index.sort((a,b)=>this.metrics[a]-this.metrics[b]||toWolfram(a)-toWolfram(b))
   const rank=new Uint16Array(4096)
   ;(to==='Exchange'?pairs:index).forEach((n,i)=>rank[n]=i)
   for(let n=0;n<4096;n++){
    this.prev[n].fromBufferAttribute(this.at,n);this.prior[n]=this.info.getY(n)
-   const id=rank[n],p=this.pos[n]
+   const id=rank[to==='Exchange'?pairKey[n]:n],p=this.pos[n]
    if(to==='Matrix')p.set(ungray(n&63)-31.5,31.5-ungray(n>>6),0)
-   else if(to==='Exchange')p.set((rank[Math.min(n,exchange(n))]%52-25.5)*1.22,(19.5-Math.floor(rank[Math.min(n,exchange(n))]/52))*1.22,0)
+   else if(to==='Exchange')p.set((id%52-25.5)*1.22,(19.5-Math.floor(id/52))*1.22,0)
    else if(to==='Activity'){
     const a=id*2.39996323,r=Math.sqrt(id/4096)*39
     p.set(Math.sin(a)*r,Math.cos(a)*r,0)

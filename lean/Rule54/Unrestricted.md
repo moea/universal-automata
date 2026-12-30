@@ -13,11 +13,11 @@ printer in Theorem J is fixed per machine and initial state.
 |---|---|---|
 | Original elementary Rule 54 start | Eight specified bits, 19 specified bits, or one contiguous word of length 7,114,177,158,185 | [`Short.eight`](ShortDetector.lean), [`Unrestricted.sparse` and `contiguous`](Unrestricted.lean) |
 | 296 direct classes, 572 numbered rules | 8–11 cells, including 43 single-band encodings | [`Sparse.catalogueExact`](SparseCatalogue.lean), [`sparse_direct_bound`](SparseCount.lean) |
-| 25 wire classes and the stripe for 81 | 10 cells on wires, 12 on the stripe | [`CircuitOccurrence.unrestricted`](UnrestrictedCensus.lean) |
+| 25 wire classes and the stripe for 131 | 10 cells on wires, 12 on the stripe | [`CircuitOccurrence.unrestricted`](UnrestrictedCensus.lean) |
 | 13 intrinsic classes, 26 numbered rules | Four collinear cells, or a filled square, with a periodic exterior | [`FourCells.four`](FourCells.lean), [`Alarm.catalogue`](UnrestrictedIntrinsic.lean) |
 | All unconditional families | At most 12 cells in 335 classes (650 rules) | [`CA.Weak.sparse_bound`](SparseCount.lean) |
 | With a fixed exterior | The same bound in 82 classes (152 rules) | [`CA.Weak.sparse_finite_bound`](SparseCount.lean) |
-| 1121 and 1949, assuming Cook | A 28 by 9 rectangle, bringing the totals to 336 classes and 652 rules | [`Unrestricted110.unrestricted`](Unrestricted110.lean), [`unrestricted_lower_bound`](UnrestrictedCount.lean) |
+| 1283 and 1785, assuming Cook | A 28 by 9 rectangle, bringing the totals to 336 classes and 652 rules | [`Unrestricted110.unrestricted`](Unrestricted110.lean), [`unrestricted_lower_bound`](UnrestrictedCount.lean) |
 | Shorter program marker | Eight or 19 bits spanning 137,539,656,746 cells | [Early program](EarlyRules.lean) and [separate replay](variants.py) |
 | Compact input loader | Logarithmic workspace per fixed machine and initial control, with the same eight probes as the original row | [`Loader.tape_both`](variants/LoaderAudit.lean) and [proof guide](Logspace.md) |
 
@@ -132,12 +132,12 @@ for completeness remains external.
 
 ### The conditional pair
 
-[The 1121 proof](Unrestricted110.lean) uses the vertically repeated
+[The 1283 proof](Unrestricted110.lean) uses the vertically repeated
 two-column code. A finite check on neighbouring triples shows that a
 single matching tile forces the horizontal and vertical alignment,
 the time parity and the source bit. For every nonempty word of length
 $n$, `aligned_word` and `aligned_word_exchange` identify the exact
-positions and times of the $2n$ by 9 rectangle in 1121 and 1949.
+positions and times of the $2n$ by 9 rectangle in 1283 and 1785.
 Applying this to Cook's fourteen bits gives a 252-cell halting test
 under the [compiler premise](Reduction.lean).
 
@@ -229,7 +229,7 @@ outwards from its right endpoint. The finite middle begins at coordinate
 
 The [host index](../../papers/census/supplement.pdf#page=7) gives the probe
 rows, inversions and guards used in each direct class. Follow the cut first.
-For example, 2442 uses a height-four band in place of its checkerboard.
+For example, 2588 uses a height-four band in place of its checkerboard.
 
 [SparseCheck](SparseCheck.lean) tries every relevant clock phase and
 translation of a direct pattern. The eight probes and four extra known
@@ -242,9 +242,9 @@ in 46 classes. [SparseOccurrence](SparseOccurrence.lean)
 proves this suffices for the full orbit, including cuts through a band.
 [SparseCatalogue](SparseCatalogue.lean) checks 243, 20, 28 and 5
 direct classes using 8, 9, 10 and 11 cells respectively, choosing the
-43 bands wherever available. In 1417, 1449 and 1481 two vertical
+43 bands wherever available. In 1561, 1817 and 1563 two vertical
 guards suffice to fix the phase up to a common change of origin.
-In 1362 and 3410 one guard suffices when odd and even probes are at
+In 1670 and 3718 one guard suffices when odd and even probes are at
 different heights. The catalogue also proves the eleven-cell bound
 with vertical repetition in all 296 classes. The [full-block proof](DirectOccurrence.lean)
 remains available for rectangles.

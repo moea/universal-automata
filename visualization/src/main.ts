@@ -2,6 +2,7 @@ import './styles.css'
 import {WebGLRenderer} from 'three'
 import type {Clock,Context,Slug,View} from './scene'
 import {icon,type Icon} from './icons'
+import {readRule,ruleQuery,toWolfram,wolframBits} from './numbering'
 
 const $=<T extends HTMLElement=HTMLElement>(sel:string)=>document.querySelector<T>(sel)!
 const scenes = {
@@ -14,10 +15,10 @@ const scenes = {
    try:'Change the five inputs. Inspect an operation, then its underlying physical tile. Each scale has its own clock and boundary conditions. A replay of one tile is a local witness.',
    source:'lean/Universal/README.md'},
  atlas:{paper:'Rule census',name:'Atlas',deck:'4,096 rules · 2,080 exchange classes',accent:'#ffc484',pdf:'census',page:3,
-   text:'Each miniature evolves a different rule from the same seed on a periodic square. A rule has twelve binary choices. The first six decide births and the last six survivals. Adjacent and opposite pairs count separately.',
-   try:'Select a rule, then open Transitions to change one bit or exchange the meanings of live and dead. A patterned finite sample cannot establish universality. The catalogue marks what the papers prove.',
+   text:'Each miniature evolves a different rule from the same seed on a periodic square. Each entry in Transitions decides whether the centre will be live at the next tick. B means birth and S means survival. With two live neighbours, a marks an adjacent pair and o an opposite pair.',
+   try:'Enter 595 and open Transitions. Turn on birth with two opposite neighbours. This adds 8 to the rule number, giving 603. Try One bit away to see which other changes affect this seed.',
    source:'lean/Rule54/aliases.csv'},
- transfer:{paper:'Rule census',name:'296 worlds',deck:'The direct encodings of Rule 54',accent:'#78e1d3',pdf:'census',page:13,
+ transfer:{paper:'Rule census',name:'296 worlds',deck:'The direct encodings of Rule 54',accent:'#78e1d3',pdf:'census',page:20,
    text:'The same elementary Rule 54 row can be written into 296 distinct planar hosts. Some store one bit in a repeated column. Others need two columns and an extra tick to complete the update.',
    try:'Compare the row you recover from a host with the original Rule 54 evolution. In a two-tick code the intermediate picture need not encode a row at all. The other 39 classes in the census use circuits or intrinsic simulations.',
    source:'lean/Rule54/Direct54.lean'},
@@ -44,6 +45,7 @@ let slug:Slug='atlas', view:View|undefined, ctl:AbortController|undefined
 const clock:Clock={tick:0,max:256,playing:false,hz:6,loop:true,unit:'Tick',replay}
 let partial=0,lastTick=-1,lastPlaying:boolean|undefined
 let lastMax=0,lastFrame=-1
+let selectedRule:number|undefined
 function size(){
  const w=stage.clientWidth,h=stage.clientHeight
  renderer.setPixelRatio(Math.min(devicePixelRatio,2,Math.sqrt(3800000/(w*h))))
@@ -56,15 +58,27 @@ function inspector(on:boolean){
  $('#inspect').setAttribute('aria-expanded',String(on))
  size()
 }
+function ruleNotes(){
+ if(selectedRule===undefined)return ''
+ const n=toWolfram(selectedRule)
+ const weights=wolframBits.map((_,i)=>1<<i).filter(w=>n&w)
+ const result=weights.length>1 ? weights.join(' + ')+' = '+n : String(n)
+ const explanation=slug==='atlas'
+  ? '<h3>How to read rule '+n+'</h3><p>Add the weights of the entries switched on in Transitions. In Wolfram’s order, the sum is '+result+'.</p>'
+  : ''
+ return explanation+'<p>Wolfram rule '+n+' has identifier '+selectedRule+' in Lean and the data files.</p>'
+}
 function showNotes(){
  const band=slug==='detector'&&!!document.querySelector('[data-exp="1"].active')
- const scene=band?{...scenes.detector,name:'Band cut',page:25,source:'lean/Rule54/SparseBand.lean',
+ const scene=band?{...scenes.detector,name:'Band cut',page:31,source:'lean/Rule54/SparseBand.lean',
    text:'A periodic column code carries the input through the entire height of the plane. To keep just one copy, find an interface whose adjacent rows are independent of the input at every tick.',
-   try:'Drag the cut through a data row to break the agreement. With rule 2254, the rows on each side of a cut after row 2 stay independent of the input.'}:scenes[slug]
+   try:'Drag the cut through a data row to break the agreement. With rule 2142, the rows on each side of a cut after row 2 stay independent of the input.'}:scenes[slug]
  $('#notes-content').innerHTML=`<button class="close icon bare" aria-label="Close">${icon('close',20)}</button>
   <div class="label">Field notes &nbsp; / &nbsp; ${scene.paper}</div><h2>${scene.name}</h2>
-  <p>${scene.text}</p><h3>Explore</h3><p>${scene.try}</p>
-  ${slug==='atlas'?'<h3>How to read the terrain</h3><p>Birth runs across the matrix and survival down it, both in Gray-code order. Height and colour measure the mean fraction of unlike neighbouring pairs over ticks 12–17 of this seed. Blue is low, gold high. Tile lights show differences from an initially empty plane evolving under the same rule. The inspector shows actual live cells.</p><h3>Other views</h3><p>One bit away compares all twelve single-bit changes to the selected rule. Exchange keeps one representative per pair. Activity orders the same measurements outwards in a spiral. Families groups rules by their role in the census. Cook is conditional. Unclassified means outside the listed constructions.</p>':''}
+  <p>${scene.text}</p>
+  ${ruleNotes()}
+  <h3>Explore</h3><p>${scene.try}</p>
+  ${slug==='atlas'?'<h3>How to read the terrain</h3><p>Birth runs across the matrix and survival down it, both in Gray-code order. Height and colour measure the mean fraction of unlike neighbouring pairs over ticks 12–17 of this seed. Blue is low, gold high. Tile lights show differences from an initially empty plane evolving under the same rule. The inspector shows actual live cells.</p><h3>Other views</h3><p>One bit away compares all twelve single-bit changes to the selected rule. Exchange keeps one representative per pair. Activity orders the same measurements outwards in a spiral. Families groups rules by their role in the census. A finite run alone cannot establish universality. Cook is conditional. Unclassified means outside the listed constructions.</p>':''}
   <h3>Keyboard</h3><p>Space to play or pause. Arrow keys move by one tick. R restarts the clock. I toggles the inspector. Use + and − to zoom, 0 to recenter and F for fullscreen.</p>
   <a href="./papers/${scene.pdf}/${scene.pdf}.pdf#page=${scene.page}" target="_blank" rel="noopener">Read the paper · PDF ${icon('external')}</a>
   <a href="https://github.com/moea/universal-automata/blob/23bd638faca6fe9d5a2b8e15b981a94eee7a4e5e/${scene.source}" target="_blank" rel="noopener">Proofs and data ${icon('external')}</a>
@@ -72,7 +86,7 @@ function showNotes(){
  $('#notes-content .close').onclick=()=>guide.close()
  guide.showModal()
 }
-function url(next:Slug,rule?:number){return '#'+next+(rule!==undefined?'?rule='+rule:'')}
+function url(next:Slug,rule?:number,host?:number){return '#'+next+ruleQuery(rule,host)}
 function navigate(next:Slug,rule?:number){
  if(location.hash===url(next,rule))return
  location.hash=url(next,rule)
@@ -98,8 +112,16 @@ function sync(){
 async function load(){
  const [path,query]=location.hash.slice(1).split('?')
  slug=Object.hasOwn(scenes,path)?path as Slug:'atlas'
- const raw=new URLSearchParams(query).get('rule')
- const rule=raw!==null&&/^\d{1,4}$/.test(raw)&&Number(raw)<4096?Number(raw):undefined
+ const params=new URLSearchParams(query)
+ const rule=readRule(params),host=readRule(params,'host')
+ selectedRule=undefined
+ function share(id?:number,host?:number){
+  selectedRule=id
+  // Leave bare entry points alone until the visitor changes the selection.
+  if(!view && rule===undefined)return
+  const hash=url(slug,id,host)
+  if(location.hash!==hash)history.replaceState(history.state,'',hash)
+ }
  const s=scenes[slug]
  document.title='Automata · '+s.name
  ctl?.abort();view?.dispose();view=undefined
@@ -126,7 +148,7 @@ async function load(){
   if(!factory)throw Error('Scene still being prepared')
   const {default:mount}=await factory()
   if(controller.signal.aborted)return
-  view=mount({renderer,canvas,stage,overlay:$('#overlay'),tools:$('#tools'),panel:$('#panel'),clock,signal:controller.signal,accent:s.accent,rule,navigate,hint:text=>$('#hint').textContent=text})
+  view=mount({renderer,canvas,stage,overlay:$('#overlay'),tools:$('#tools'),panel:$('#panel'),clock,signal:controller.signal,accent:s.accent,rule,host,navigate,share,hint:text=>$('#hint').textContent=text})
   if(reduce.matches)clock.playing=false
   $('.zoom').hidden=!view.zoom&&!view.resetView
   $('#zoomin').hidden=$('#zoomout').hidden=!view.zoom;$('#fit').hidden=!view.resetView

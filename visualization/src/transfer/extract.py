@@ -3,6 +3,7 @@ Run python3 -B visualization/src/transfer/extract.py from the project root.
 
 For each phase store the array of physical columns in one horizontal period.
 A row in a column is a truth table indexed by the input triple 4*l + 2*a + r.
+The ids match aliases.csv. The browser converts them to Wolfram numbers.
 """
 import csv
 import json

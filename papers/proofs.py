@@ -4,6 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import wolfram
 
 ROOT = Path(__file__).resolve().parent
 LEAN = ROOT.parent / "lean"
@@ -584,7 +585,8 @@ def check_rule110_table():
         for col in (0, 7):
             rule, exchange = map(int, cells[col].split("/"))
             w, h, g, s, p, v = map(int, cells[col + 1:col + 7])
-            printed.append((rule, exchange, w, h, g, exceptions.get(rule, default), s, p, v))
+            printed.append((wolfram.to_lean(rule), wolfram.to_lean(exchange),
+                            w, h, g, exceptions.get(rule, default), s, p, v))
 
     lean = (LEAN / "TheoremD.lean").read_text()
     rows = lean.split("def certifiedD", 1)[1].split("def tableD", 1)[0]
@@ -632,13 +634,13 @@ def check_intrinsic_tables():
     for rule, group, name, *rest, exchange in table("thm:A"):
         if not exchange.isdecimal():
             continue
-        n = int(plain(rule))
-        numbers[n] = int(exchange)
+        n = wolfram.to_lean(int(plain(rule)))
+        numbers[n] = wolfram.to_lean(int(exchange))
         designs[n] = int(group)
         if name != f"B{cases(n, 0)}/S{cases(n, 6)}":
-            raise ValueError(f"Wrong rule name for {n}")
+            raise ValueError(f"Wrong rule name for {plain(rule)}")
         if [bool(mark) for mark in rest[:4]] != [bool(n & (1 << i)) for i in switches]:
-            raise ValueError(f"Wrong marked entries for {n}")
+            raise ValueError(f"Wrong marked entries for {plain(rule)}")
     printed, groups = [], set()
     for rules, group, wire, width, ticks, *entries in table("lem:5"):
         if not width.isdecimal():
@@ -646,10 +648,10 @@ def check_intrinsic_tables():
         if int(group) in groups:
             raise ValueError(f"Repeated tile set {group}")
         groups.add(int(group))
-        hosts = list(map(int, rules.split(",")))
+        hosts = [wolfram.to_lean(int(n)) for n in rules.split(",")]
         for rule in hosts:
             if designs[rule] != int(group):
-                raise ValueError(f"Tile set mismatch for {rule}")
+                raise ValueError(f"Tile set mismatch for {wolfram.from_lean(rule)}")
             printed.append((rule, numbers[rule], int(width), int(ticks)))
         for index, entry in zip(switches, entries, strict=True):
             seen = {bool(n & (1 << index)) for n in hosts}
@@ -700,7 +702,7 @@ composition with the checker. The paper gives the logarithmic space bound
 for serialized input. The general radius bound assumes the
 source can run bounded searches using the proposed encoder.""",
     "intrinsic": """**Main** checks the block simulations, costs and exact reset. Translating
-rule 3824 separates stationary simulation from simulation with drift. The alternative
+rule 3506 separates stationary simulation from simulation with drift. The alternative
 [common clock](../lean/Universal/Clock/README.md#routing) requires positive
 size, a periodic program with local wires and single-use ports, an injective
 code, legal register initialization and a schedule for every configuration.
@@ -779,10 +781,10 @@ The uniform transfer to 27 further classes assumes logspace hardness
 of Rule 110 point prediction, independently of Cook's halting test.
 See the [circuit supplement](#circuit-supplement)
 for the proof of Theorem D.""",
-    "supplement": """**Main** checks the two-addition Rule 54 circuit for rule 81
+    "supplement": """**Main** checks the two-addition Rule 54 circuit for rule 131
 and the Rule 110 simulations in Theorem D. This index compares the
 table and its caption with the [26 certified layouts](../lean/TheoremD.lean).
-**Joint** checks the protected strip in rule 1121 and the nineteen-site
+**Joint** checks the protected strip in rule 1283 and the nineteen-site
 Rule 54 test in Appendix A of the supplement. Cook’s compiler
 hypothesis enters the Rule 110 halting tests on the strip and the circuits.
 For the witness tables see the [TeX source](census/census-index.tex).""",
@@ -870,7 +872,8 @@ def strong_sources(nine, serial):
     yield ("Generated from the four retained [build manifests](../../lean/Strong/README.md#identifying-a-build). "
            "The [proof index](../proofs.md#finite-start-computation) gives declaration names and audits. "
            "A dash means the build does not import that module. A generated file is in "
-           "the retained Rule453 or Rule461 directory. Its link goes to the generator. "
+           "the retained `Rule453` directory for Wolfram rule 595 or `Rule461` for rule 603. "
+           "Its link goes to the generator. "
            "Each host also covers its colour exchange.\n")
     generators = {
         "GateSystem": "physical.py",
@@ -880,7 +883,7 @@ def strong_sources(nine, serial):
         "Patch": "geometry.py",
         "RunBeacon": "geometry.py",
     }
-    yield "| Result | Module | One · 453 | One · 461 | Nine · 453 | Nine · 461 |"
+    yield "| Result | Module | One · 595 | One · 603 | Nine · 595 | Nine · 603 |"
     yield "|---|---|---|---|---|---|"
     for name, keys in sorted(uses.items(), key=lambda row: (min(
             (int(labels[key][1]) for key in row[1]), default=0), row[0])):
@@ -903,6 +906,7 @@ def strong_sources(nine, serial):
 
 
 def generate():
+    wolfram.check()
     check_intrinsic_tables()
     check_direct_histogram()
     check_rule110_table()
@@ -915,6 +919,11 @@ def generate():
            "and the build that audits it. The [declaration export](declarations.json) "
            "gives the defining modules and types read from each Lean environment. "
            "The [manifest](manifest.json) identifies the sources and toolchains.\n")
+    yield ("Rule numbers in the papers and audit column follow [Wolfram](README.md#reading-a-rule-number). "
+           "Names in Lean and file paths retain their original identifiers. For instance, "
+           "`CA.SerialLine.anyTick453` concerns rule 595. "
+           "[Convert between the two numberings](wolfram.py) with `python3 papers/wolfram.py 595` "
+           "or `python3 papers/wolfram.py --from-lean 453`.\n")
     for paper, rows in RESULTS.items():
         heading, doc = DOCUMENTS[paper]
         labels = labels_for(paper)
@@ -923,12 +932,12 @@ def generate():
         yield GUIDES[paper] + "\n"
         if paper == "census":
             number, page = labels["app:452"]
-            yield (f"[Appendix {number}]({doc}.pdf#page={page}) follows one input through rule 452. "
+            yield (f"[Appendix {number}]({doc}.pdf#page={page}) follows one input through rule 594. "
                    "[Replay its seam and alignment checks](../lean/Rule54/Circuits/replay_452.py).\n")
         if paper == "supplement":
             number, page = labels["fig:14"]
             appendix, start = labels["app:witnesses"]
-            yield (f"[Figure {number}]({doc}.pdf#page={page}) shows the circuit and its layout for rule 3744. "
+            yield (f"[Figure {number}]({doc}.pdf#page={page}) shows the circuit and its layout for rule 3376. "
                    f"[Appendix {appendix}]({doc}.pdf#page={start}) identifies the witnesses for all 335 classes by rule number.\n")
         yield "| Result | Page | Declaration | Audit |"
         yield "|---|---:|---|---|"
@@ -936,7 +945,8 @@ def generate():
         links = {}
         for label, audit, file, name in sorted(rows, key=lambda row: int(labels[row[0]][1])):
             decl = link(file, name, audit)
-            links.setdefault((label, decl), []).append(f"[{audit}](../lean/{AUDITS[audit]})")
+            title = wolfram.from_lean(int(audit)) if audit.isdecimal() else audit
+            links.setdefault((label, decl), []).append(f"[{title}](../lean/{AUDITS[audit]})")
         for (label, decl), audits in links.items():
             result, page = result_name(label, labels), labels[label][1]
             yield (f"| {result} | [{page}]({doc}.pdf#page={page}) | "

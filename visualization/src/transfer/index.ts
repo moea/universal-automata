@@ -1,5 +1,6 @@
 import type {Context,View} from '../scene'
 import {exchange,notation} from '../atlas/engine'
+import {toWolfram,fromWolfram} from '../numbering'
 import {catalogue,decode,encode,equal,groups,LIMIT,Orbit,PERIOD,step,type Bits,type Host} from './model'
 import './style.css'
 
@@ -19,7 +20,7 @@ const context = (canvas:HTMLCanvasElement) => {
   return c
 }
 function label(host:Host) {
-  return `Rule ${host.rule}  ·  ${host.code.group}  ·  ${host.g} tick${host.g===1?'':'s'}`
+  return `Rule ${toWolfram(host.rule)}  ·  ${host.code.group}  ·  ${host.g} tick${host.g===1?'':'s'}`
 }
 const swatch = (group:string) => tones[groups.indexOf(group)]
 const choices = groups.map((g,i)=>`<option value="${i+1}">${g}</option>`).join('')
@@ -75,7 +76,7 @@ export default function mount(ctx:Context):View {
     <details class="panel-fold"><summary>How the rows are checked</summary>
       <p>The input repeats every 24 cells. Each host evolves its own periodic grid. One Rule 54 step takes one tick in 263 hosts and two ticks in the other 33.</p>
       <p>At each generation we check the full grid against the expected encoding and independently decode its row. Both must agree.</p>
-      <p>With colour exchange, the 296 direct codes in §5 of the rule census cover 572 rule numbers. The 26 circuit and 13 intrinsic classes use separate constructions.</p>
+      <p>With colour exchange, the 296 direct codes in §6 of the rule census cover 572 rule numbers. The 26 circuit and 13 intrinsic classes use separate constructions.</p>
     </details>
   </div>`
   const $ = <T extends HTMLElement=HTMLElement>(s:string)=>ctx.stage.querySelector<T>(s)!
@@ -194,7 +195,7 @@ export default function mount(ctx:Context):View {
         c.fillStyle='#040913dd'
         c.fillRect(x,y,36,14)
         c.fillStyle='white'
-        c.fillText(String(host.rule),x+4,y+11)
+        c.fillText(String(toWolfram(host.rule)),x+4,y+11)
       }
     }
   }
@@ -218,12 +219,13 @@ export default function mount(ctx:Context):View {
     chosen=i
     const host=hosts[i]
     half=false
-    select.value=String(i)
+    ctx.share(host.rule)
+    select.value=String(toWolfram(host.rule))
     $('.tf-family').textContent=host.code.group
     $('.tf-family').style.color=swatch(host.code.group)
     $('.tf-rule').textContent=notation(host.rule)
     $('.tf-params').textContent=`Each bit uses ${host.g===1?'one column':'two columns'}. The grid repeats every ${host.h} row${host.h===1?'':'s'}. One generation takes ${host.g===1?'one tick':'two ticks'}.`
-    $('.tf-dual').textContent=`Exchange · Rule ${exchange(host.rule)}`
+    $('.tf-dual').textContent=`Exchange · Rule ${toWolfram(exchange(host.rule))}`
     old=-1;render()
     const tile=area.find(a=>a.i===chosen), view=wall.parentElement!
     if(tile && (tile.y<view.scrollTop || tile.y+tile.h>view.scrollTop+view.clientHeight))
@@ -232,7 +234,7 @@ export default function mount(ctx:Context):View {
   function filterHosts(){
     const index=Number(filter.value)-1
     visible=hosts.map((_,i)=>i).filter(i=>index<0||hosts[i].code.group===groups[index])
-    select.innerHTML=visible.map(i=>`<option value="${i}">Rule ${hosts[i].rule}</option>`).join('')
+    select.innerHTML=visible.map(i=>toWolfram(hosts[i].rule)).map(n=>`<option value="${n}">Rule ${n}</option>`).join('')
     root.querySelectorAll<HTMLButtonElement>('[data-group]').forEach((b,i)=>
       b.classList.toggle('active',i===index))
     hover=-1;tip.hidden=true;wall.parentElement!.scrollTop=0
@@ -293,7 +295,10 @@ export default function mount(ctx:Context):View {
     }
     if(button.classList.contains('tf-atlas'))ctx.navigate('atlas',hosts[chosen].rule)
   },{signal})
-  select.onchange=()=>selectHost(Number(select.value))
+  select.onchange=()=>{
+    const rule=fromWolfram(Number(select.value))
+    selectHost(hosts.findIndex(h=>h.rule===rule))
+  }
   filter.onchange=()=>filterHosts()
   root.addEventListener('click',e=>{
     const data=(e.target as HTMLElement).closest('button')?.dataset

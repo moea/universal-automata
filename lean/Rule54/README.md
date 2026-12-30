@@ -1,5 +1,7 @@
 # The Rule 54 detector and its use in 335 classes
 
+The text uses [Wolfram numbers](../../papers/README.md#reading-a-rule-number) for planar rules. Lean, CSV files and programs use the identifiers from `Rule.ofNat`. For instance, `python3 -B papers/wolfram.py 594` gives the key `452` for the worked circuit. The elementary rules keep their usual numbers.
+
 [Complete.lean](Complete.lean) proves a fixed test for halting in elementary Rule 54. A finite-state binary Turing machine halts on its input exactly when three specified cells are simultaneously dead somewhere on a fixed spacetime grid. The grid and pattern work for every machine and input. The [census paper](../../papers/census/census.pdf) gives the argument, and the [repository README](../../README.md#what-is-proved) maps the results to their Lean statements.
 
 **Theorems I–K.** [The unrestricted observer](Unrestricted.md) allows every position and every elementary time. [Eight bits](ShortDetector.lean) suffice on the original Rule 54 row. The [combined theorem](SparseCount.lean) gives unrestricted tests with at most 11 specified cells in the 296 direct classes and at most 12 across all 335 classes. The [conditional extension](UnrestrictedCount.lean) adds a class under Cook’s hypothesis with a separate rectangle. Check these totals with `--occurrence`. The [logspace analysis](Logspace.md) proves an output obstruction for the original compiler and verifies a compact seed with either marker. For each marker, a single transducer supports the word and its eight probes on the same output. See [Loader](variants/LoaderAudit.lean) and [Combined](variants/CombinedAudit.lean). Both space theorems use the [same Turing transducer model](Turing.lean) with one work tape.
@@ -24,16 +26,16 @@ The [host index](../../papers/census/supplement.pdf#page=7) gives the chosen cod
 | Staggered columns, one tick | 146 | 288 |
 | Staggered data and spacer columns, two ticks | 21 | 309 |
 | Rule 54 in the JSON towers | 25 | 334 |
-| Rule 54 in the stripe for 81 and 1887 | 1 | 335 |
+| Rule 54 in the stripe for 131 and 1775 | 1 | 335 |
 | Rule 110 strip with Cook’s compiler | 1 | 336 |
 
-**Rule 110 status.** The [circuit supplement](../../papers/census/supplement.pdf) gives the proof and [readout table](../../papers/census/supplement.pdf#page=3) for Theorem D. See [the separate index](../../papers/proofs.md#circuit-supplement) for the Lean declarations. All 26 classes of Theorem G also have explicit Rule 110 circuits. In rule 1121 an [injective block code](Direct110.lean) runs Rule 110 in parallel on independent nine-row bands. Both this code and the two-column Rule 54 codes use the [same local check](PairTile.lean). The [strip](Shield.lean) simulates every row for all time even with an arbitrary exterior. [ShieldTransfer.lean](ShieldTransfer.lean) uses Cook to obtain a halting reduction for that strip. None of the 336 classes overlaps the [15 candidates with single-use parts](../../data/README.md#candidates-for-computational-universality), even after exchanging live and dead.
+**Rule 110 status.** The [circuit supplement](../../papers/census/supplement.pdf) gives the proof and [readout table](../../papers/census/supplement.pdf#page=3) for Theorem D. See [the separate index](../../papers/proofs.md#circuit-supplement) for the Lean declarations. All 26 classes of Theorem G also have explicit Rule 110 circuits. In rule 1283 an [injective block code](Direct110.lean) runs Rule 110 in parallel on independent nine-row bands. Both this code and the two-column Rule 54 codes use the [same local check](PairTile.lean). The [strip](Shield.lean) simulates every row for all time even with an arbitrary exterior. [ShieldTransfer.lean](ShieldTransfer.lean) uses Cook to obtain a halting reduction for that strip. None of the 336 classes overlaps the [15 candidates with single-use parts](../../data/README.md#candidates-for-computational-universality), even after exchanging live and dead.
 
-The finite-box argument excludes strong universality for at least **804 classes (1,576 rules)**, including **49 classes (90 rules)** in the unconditional list. [Counts](Counts.lean) handles 784 classes in which one exceptional neighbour cannot affect a cell in the uniform exterior after the first step. [Diamond](Diamond.lean) adds twenty alternating classes where each dark diagonal half-plane is restored every two steps. None of these twenty is in the unconditional list or the band list. [Box](Box.lean) gives a sharper square bound for nine of them when the starting radius exceeds one. The [separate finite-start proof](../Strong/README.md) establishes strong universality in 453 and 461 and their exchanges. Both classes already occur in the intrinsic list.
+The finite-box argument excludes strong universality for at least **804 classes (1,576 rules)**, including **49 classes (90 rules)** in the unconditional list. [Counts](Counts.lean) handles 784 classes in which one exceptional neighbour cannot affect a cell in the uniform exterior after the first step. [Diamond](Diamond.lean) adds twenty alternating classes where each dark diagonal half-plane is restored every two steps. None of these twenty is in the unconditional list or the band list. [Box](Box.lean) gives a sharper square bound for nine of them when the starting radius exceeds one. The [separate finite-start proof](../Strong/README.md) establishes strong universality in 595 and 603 and their exchanges. Both classes already occur in the intrinsic list.
 
 ### Decidability without confinement
 
-For [1170, 2925, 2898 and 1197](AffineRules.lean) a change at the origin reaches
+For [1172, 2923, 2726 and 1369](AffineRules.lean) a change at the origin reaches
 `(t,0)` at every tick. [Lemma 5](../../papers/census/census.pdf#page=37) uses
 binary sections instead of a fixed box. [TiledSections](TiledSections.lean)
 stores one period of each tail along both axes. The [automaton](AffineAutomaton.lean)
@@ -54,7 +56,7 @@ Run `check.py --occurrence` for these proofs and the executable examples.
 
 For **82 classes (152 rules)** the same reduction allows every position and time, uses at most 12 specified cells and changes only finitely many sites of a fixed plane per host. [SparseCount](SparseCount.lean) proves `CA.Weak.sparse_finite_bound` by choosing a reference input and using its output as the common exterior. The [43 single-band codes](SparseCatalogue.lean), [26 circuits](CircuitStamp.lean) and [13 intrinsic hosts](FourCells.lean) account for the full list.
 
-The [worked example with rule 2254](../../papers/census/census.pdf#page=30) shows how to choose two adjacent rows that do not depend on the input. The [column table](../../papers/census/census.pdf#page=31) underlines these rows. [BandTables](BandTables.lean) and [BandOrbit](BandOrbit.lean) check 32 of the cuts, including the intermediate tick for paired codes. [SparseBandView](SparseBandView.lean) and [SparseBand](SparseBand.lean) include the other eleven and transfer the periodic evolutions to both sides of each cut. The source row fills one vertical period with the zero source encoded above and below it. The [combined replay](../../data/search/band_cuts.py) tests the splices independently. The earlier [grid transfer](BandTransfer.lean) for the 32 additions remains available in the default build.
+The [worked example with rule 2142](../../papers/census/census.pdf#page=30) shows how to choose two adjacent rows that do not depend on the input. The [column table](../../papers/census/census.pdf#page=31) underlines these rows. [BandTables](BandTables.lean) and [BandOrbit](BandOrbit.lean) check 32 of the cuts, including the intermediate tick for paired codes. [SparseBandView](SparseBandView.lean) and [SparseBand](SparseBand.lean) include the other eleven and transfer the periodic evolutions to both sides of each cut. The source row fills one vertical period with the zero source encoded above and below it. The [combined replay](../../data/search/band_cuts.py) tests the splices independently. The earlier [grid transfer](BandTransfer.lean) for the 32 additions remains available in the default build.
 
 Of the 82 classes, [42 satisfy confinement](BandCount.lean), so they cannot use a uniform background. Two classes admit both the origin test of Theorem H′ and [four-site occurrence anywhere](../Computability/Marker.lean) on uniform backgrounds. This leaves 38 classes (68 rules) open here for both questions.
 
@@ -95,7 +97,7 @@ theorem rule54_bound : Bound extra 296 572
 
 [Climb54.lean](Climb54.lean) uses the shared [tower construction](../Universal/Climb.lean) to pass from checks on eight triples and the two caps to the whole plane at all times.
 
-The remaining class uses [Péter Naszvadi’s Rule 110 stripe](https://conwaylife.com/forums/viewtopic.php?p=128058#p128058) in rule 81. The binary Rule 54 layout adds three live cells (30,22), (49,20) and (40,32) in each 128 × 64 component, counting from (0,0) at the upper left with x rightwards and y downwards. The launch markers and sampling times `516k + 4` stay the same. [Stripe81.lean](../Universal/Stripe81.lean) proves both simulations for 81 and 1887 using a [separate assembly proof](../Universal/Stripe81/Assemble.lean). The [eight-lane example](../../data/stripe81-54.rle) and [replay script](../../data/stripe81.py) illustrate the [first seven readings](../../data/README.md#rule-81-on-a-cylinder) on a cylinder. The proof covers arbitrary rows and all generations.
+The remaining class uses [Péter Naszvadi’s Rule 110 stripe](https://conwaylife.com/forums/viewtopic.php?p=128058#p128058) in rule 131. The binary Rule 54 layout adds three live cells (30,22), (49,20) and (40,32) in each 128 × 64 component, counting from (0,0) at the upper left with x rightwards and y downwards. The launch markers and sampling times `516k + 4` stay the same. [Stripe81.lean](../Universal/Stripe81.lean) proves both simulations for 131 and 1775 using a [separate assembly proof](../Universal/Stripe81/Assemble.lean). The [eight-lane example](../../data/stripe81-54.rle) and [replay script](../../data/stripe81.py) illustrate the [first seven readings](../../data/README.md#rule-131-on-a-cylinder) on a cylinder. The proof covers arbitrary rows and all generations.
 
 The [smaller layout](../Universal/Stripe81/Two.lean) omits (40,32) and uses the same markers, clock and sampling point. [TwoFinite](../Universal/Stripe81/TwoFinite.lean) tracks a third symbol for a pulse four ticks late. It still reads zero. The 17 allowed triples preserve the adjacency restriction, and the framed picture at tick 534 equals that at tick 528. This gives a second witness for the same class. Use `python3 -B data/stripe81.py --export-two /tmp/stripe81-54-two.rle` to generate a finite example.
 
@@ -143,28 +145,28 @@ For the nine one-bit strips use a dead exterior and the following column codes, 
 
 | Rules | Source 0 | Source 1 |
 |---|---|---|
-| 2708, 2716, 2740, 2748, 2772, 2780, 2804, 2812 | 010 | 111 |
-| 3164 | 0111 | 1011 |
+| 2288, 2296, 2544, 2552, 2290, 2298, 2546, 2554 | 010 | 111 |
+| 3274 | 0111 | 1011 |
 
 The input program computes a finite queue from the source transition table and input tape. The starting plane consists of two periodic half-strips, a finite intervening rectangle and a constant exterior. The code overwrites the same rows at each generation. The simulated machine still consumes fresh stations along the strip. The result concerns weak computational universality. Intrinsic universality remains open for these rules.
 
 ### Vertically periodic columns
 
-For the 64 constant-column rules, copy every bit down its column. The vertical neighbours agree with the centre. A dead centre sees only B0, B1 and B2o, which must be 0, 1 and 1. A live centre sees only S2o, S3 and S4, which must be 1, 0 and 0. These are exactly the six constraints needed to compute `middle XOR (left OR right)`. The remaining six entries are free. The rule numbers satisfy `(n & 3595) == 522`.
+For the 64 constant-column rules, copy every bit down its column. The vertical neighbours agree with the centre. A dead centre sees only B0, B1 and B2o, which must be 0, 1 and 1. A live centre sees only S2o, S3 and S4, which must be 1, 0 and 0. These are exactly the six constraints needed to compute `middle XOR (left OR right)`. The remaining six entries are free. The rule numbers satisfy `(n & 3117) == 44`.
 
 Two dead rows separate copies of each one-bit strip. The resulting periods are `01000 / 11100` and `011100 / 101100`. The other nine codes below repeat vertically. Each pair gives the column for 0 followed by the column for 1, starting at row zero. The left column of the table identifies the planar rules. For alternating codes the even phase is used for initialization and sampling.
 
 | Rules | Even phase | Odd phase |
 |---|---|---|
-| 2709, 2741, 2773, 2805 | 010010 / 111010 | 010010 / 111010 |
-| 157, 189, 221, 253 | 0100 / 1110 | 0001 / 1011 |
-| 931 | 011100 / 101100 | 100011 / 010011 |
+| 2289, 2545, 2291, 2547 | 010010 / 111010 | 010010 / 111010 |
+| 217, 473, 219, 475 | 0100 / 1110 | 0001 / 1011 |
+| 821 | 011100 / 101100 | 100011 / 010011 |
 
-For 157, 189, 221 and 253 the odd phase shifts the period by two rows. For 931 it complements the 3164 pattern. In fact `CA.even_931` proves equality of their even iterates on every plane. The finite strip of 3164 thus also works for 931 with alternating background.
+For 217, 473, 219 and 475 the odd phase shifts the period by two rows. For 821 it complements the 3274 pattern. In fact `CA.even_931` proves equality of their even iterates on every plane. The finite strip of 3274 thus also works for 821 with alternating background.
 
 ### Local windows
 
-Write l, a, b for three successive source bits centred at the column. B means the complement of b and p means `!a && (l || b)`. [Window.lean](Window.lean) checks the six words `ab`, `aabb`, `a0ab0b`, `a1aB0B`, `a1aB0B` with odd-time complementation and `ap110`. The six groups contribute 12, 12, 6, 1, 3 and 1 distinct additional classes. [Strip54.lean](Strip54.lean) also checks `ap11` between dead half-planes for 3156. [QueueTransfer.lean](QueueTransfer.lean) gives separate reduction proofs for the one-bit strips, 931 and 3156.
+Write l, a, b for three successive source bits centred at the column. B means the complement of b and p means `!a && (l || b)`. [Window.lean](Window.lean) checks the six words `ab`, `aabb`, `a0ab0b`, `a1aB0B`, `a1aB0B` with odd-time complementation and `ap110`. The six groups contribute 12, 12, 6, 1, 3 and 1 distinct additional classes. [Strip54.lean](Strip54.lean) also checks `ap11` between dead half-planes for 3266. [QueueTransfer.lean](QueueTransfer.lean) gives separate reduction proofs for the one-bit strips, 821 and 3266.
 
 ### Two columns and two ticks
 
@@ -172,9 +174,9 @@ Each entry below gives the left and right columns of one block in increasing row
 
 | Rules | Source 0 | Source 1 |
 |---|---|---|
-| 398, 430, 462, 494 | 101010 / 101010 | 001000 / 001000 |
-| 898, 914, 930, 946 | 11101 / 00000 | 00101 / 00000 |
-| 902, 934, 966, 998 | 111111 / 000000 | 000011 / 000000 |
+| 604, 860, 606, 862 | 101010 / 101010 | 001000 / 001000 |
+| 564, 692, 820, 948 | 11101 / 00000 | 00101 / 00000 |
+| 628, 884, 630, 886 | 111111 / 000000 | 000011 / 000000 |
 
 The left column at row zero is the complement of the source bit. At time **8t**, test for three **live** cells at twice the three horizontal coordinates above. In both periodic constructions the two tails give periodic half-planes. The finite middle word gives a finite number of vertically periodic, unbounded rectangles. These satisfy the starting condition of Definition 2.
 
@@ -182,20 +184,20 @@ The left column at row zero is the complement of the source bit. At time **8t**,
 
 A source bit at index i occupies w physical columns. A stamp may also depend on i modulo a fixed positive period p. This lets consecutive columns follow different encoding tables without giving the encoder access to the halting answer. For a tail of period L, a translation by `w × lcm(p, L)` physical columns preserves both the source window and the table index away from the cut. Moving each cut one source bit into the corresponding tail suffices. The intervening region still has finite width, and each column there repeats vertically. All earlier stamps use p = 1.
 
-[The CSV](../../data/staggered.csv) gives one host per class, its exchange and each code. Its `class` field is the smaller number in the exchange pair. The test and encoding refer to the `host` field. For the exchanged host complement every pixel and every test colour. [StaggeredCodes.lean](StaggeredCodes.lean) records the same data as finite tables.
+[The CSV](../../data/staggered.csv) gives one host per class, its exchange and each code. Its `class` field is the smaller **Lean identifier** in the exchange pair. Conversion can reverse the order. The test and encoding refer to the `host` field. For the exchanged host complement every pixel and every test colour. [StaggeredCodes.lean](StaggeredCodes.lean) records the same data as finite tables.
 
 **Codes 1–17, one tick per generation.** Here w = 1, p is 2 or 4, and the vertical period is 2, 4, 6, 7 or 12. Read the space-separated words of each even- or odd-time table in order of increasing horizontal residue, with row zero first in every word. The letters a and b denote the current and next source bits. Upper case denotes complementation. For example, the first code uses `0a a0` at even times and `a0 0a` at odd times. It contributes 55 exchange classes. The 14 tables with p = 2 contribute 140 classes together. The three remaining tables contribute six.
 
-The first probe has source coordinate 3 modulo 4 and the other two probes have residue 1. At time 4t the first always reads a. At the other two probes, rules 315 and 3780 read the complement of a and require the pattern `011`. The other staggered one-tick codes require `000`.
+The first probe has source coordinate 3 modulo 4 and the other two probes have residue 1. At time 4t the first always reads a. At the other two probes, rules 909 and 3186 read the complement of a and require the pattern `011`. The other staggered one-tick codes require `000`.
 
 **Codes 18–21, two ticks per generation.** Now w = p = 2. At physical time 2t, column 2i uses the word for the parity of i + t and the source bit, and column 2i + 1 uses the spacer. One update makes the data column depend just on its own source bit and the spacer depend on both neighbours. The next update restores the spacer and writes the new data in the opposite phase. Checking all eight source triples at both parities suffices.
 
 | CSV code | Hosts | Height | Row sampled | Target at physical time 8t |
 |---|---|---:|---:|---|
-| 18 | 789 + 32i + 2048j, 0 ≤ i < 8 and j in {0,1} | 6 | 1 | `000` |
-| 19 | 1362, 3410 | 8 | 0 | `111` |
-| 20 | 1194 | 12 | 0 | `000` |
-| 21 | 1205, 1269 | 10 | 0 | `000` |
+| 18 | 737 + 256a + 2b + 16c + 2048d, a,b,c,d in {0,1} | 6 | 1 | `000` |
+| 19 | 1670, 3718 | 8 | 0 | `111` |
+| 20 | 1308 | 12 | 0 | `000` |
+| 21 | 1489, 1491 | 10 | 0 | `000` |
 
 Double all three horizontal coordinates of the original test. The source coordinates are all odd, and 4t is even, so only the odd words need to be readable at the specified row. In the CSV the `x_period` field counts physical columns, hence 4 for all these codes.
 
@@ -213,7 +215,7 @@ python3 lean/Rule54/check.py --jobs 2
 
 To run offline, pass a local copy of that tarball or the upstream `lean/` directory as the positional argument. The checker verifies the digest of the 104 selected source, build, script and witness files before running any upstream code. It builds 92 upstream modules from source in a temporary directory, generates and checks 56 batches of proofs, checks the upstream theorem declarations and compiles our detector and embeddings. The witness database supplies hints for proof construction. The checker does not regenerate it.
 
-The [main Lake project](../lakefile.toml) uses [Lean 4.37.1](../lean-toolchain). The checker first verifies [Strip54.lean](Strip54.lean) in that environment. It then rebuilds Theorem A (including 252, 453 and 461), the stripe for 81 and the shared tower and freezing lemmas from source in a temporary Lake project under Lean 4.23.0. The main project checks all 26 Rule 110 layouts in Theorem D under 4.37.1. Only the stripe for 81 is also checked under 4.23.0. It adds an import of [Legacy.lean](Legacy.lean) to the copies of Street and Blocks for three renamed library lemmas. No declaration is cut from a source file. For the combined result it uses the upstream project’s Lean 4.23.0. Both builds compile [Basic.lean](../Universal/Basic.lean), [Catalogue.lean](../Universal/Catalogue.lean), [Rules.lean](../Universal/Rules.lean) and [Bend.lean](../Universal/Bend.lean) unchanged. This keeps the planar dynamics and the underlying rule lists identical. Both use the [composition proofs](../Universal/Composition.lean). The extra build takes time comparable to a fresh check of the main certificates, even if the newer toolchain has cached them.
+The [main Lake project](../lakefile.toml) uses [Lean 4.37.1](../lean-toolchain). The checker first verifies [Strip54.lean](Strip54.lean) in that environment. It then rebuilds Theorem A (including 474, 595 and 603), the stripe for 131 and the shared tower and freezing lemmas from source in a temporary Lake project under Lean 4.23.0. The main project checks all 26 Rule 110 layouts in Theorem D under 4.37.1. Only the stripe for 131 is also checked under 4.23.0. It adds an import of [Legacy.lean](Legacy.lean) to the copies of Street and Blocks for three renamed library lemmas. No declaration is cut from a source file. For the combined result it uses the upstream project’s Lean 4.23.0. Both builds compile [Basic.lean](../Universal/Basic.lean), [Catalogue.lean](../Universal/Catalogue.lean), [Rules.lean](../Universal/Rules.lean) and [Bend.lean](../Universal/Bend.lean) unchanged. This keeps the planar dynamics and the underlying rule lists identical. Both use the [composition proofs](../Universal/Composition.lean). The extra build takes time comparable to a fresh check of the main certificates, even if the newer toolchain has cached them.
 
 ### Retaining a joint build
 
@@ -263,7 +265,7 @@ For comparison, `python3 lean/Rule54/check.py --native` selects the original [up
 
 | File | Role |
 |---|---|
-| [Strip54](Strip54.lean) | Exact orbit embedding at every time, readout, exchanges and count of distinct classes. The scope of Theorem B and its application to 252, the nine one-bit strips and 3156. |
+| [Strip54](Strip54.lean) | Exact orbit embedding at every time, readout, exchanges and count of distinct classes. The scope of Theorem B and its application to 474, the nine one-bit strips and 3266. |
 | [TagDetector](TagDetector.lean) | Distinguish a selected coloured halt marker from one discarded as a second letter. |
 | [QueueDetector](QueueDetector.lean) | Cover every bit deletion, including padding and discarded frames. |
 | [Halting](Halting.lean) | Equivalence of source halting and reading a one at phase 98. |
@@ -290,13 +292,13 @@ For comparison, `python3 lean/Rule54/check.py --native` selects the original [up
 | [DistinctObservers](DistinctObservers.lean) | Distinct sparse coordinates, including disjoint circuit guards and data, preserved under exchange. |
 | [PlanarPrinter](PlanarPrinter.lean) | Tiled starts for all three families and change bitmaps in the fixed-exterior cases. |
 | [TheoremL](../Computability/TheoremL.lean) | One transducer per host for arbitrary binary instances, both counts and the final axiom audit. |
-| [Counts](Counts.lean) | Outer-totalistic, totalistic and blinking classes. The rule tables for 252, 3312 and 990 and the comparison with Banks. |
+| [Counts](Counts.lean) | Outer-totalistic, totalistic and blinking classes. The rule tables for 474, 3474 and 766 and the comparison with Banks. |
 
 ## Discovery checks
 
-[aliases.csv](aliases.csv) lists the 336 exchange classes, both rule numbers, the birth/survival and Golly MAP names, the construction and the status of the finite-start question here. Run `python3 -B lean/Rule54/aliases.py` to check the file or add `--write` to regenerate it. The column `weak_proof` gives the route to the lower bound via Theorem E and one of A, F or G, or via Cook for the last class. In `strong_status`, `H` denotes the finite-start result, `excluded` denotes confinement and `unresolved` means neither argument decides the question. The index records no priority claims.
+[aliases.csv](aliases.csv) lists the 336 exchange classes, both Lean identifiers, the birth/survival and Golly MAP names, the construction and the status of the finite-start question here. Run `python3 -B lean/Rule54/aliases.py` to check the file or add `--write` to regenerate it. The column `weak_proof` gives the route to the lower bound via Theorem E and one of A, F or G, or via Cook for the last class. In `strong_status`, `H` denotes the finite-start result, `excluded` denotes confinement and `unresolved` means neither argument decides the question. The index records no priority claims.
 
-Run [`python3 -B lean/Rule54/strip_minimum.py`](strip_minimum.py) to reproduce the minimum height of 21 for the Rule 110 strip in 1121. It requires two fixed width-two pictures, two ticks, no drift, exact restoration and arbitrary initial exterior. This is a separate exhaustive calculation. Lean checks the positive witness.
+Run [`python3 -B lean/Rule54/strip_minimum.py`](strip_minimum.py) to reproduce the minimum height of 21 for the Rule 110 strip in 1283. It requires two fixed width-two pictures, two ticks, no drift, exact restoration and arbitrary initial exterior. This is a separate exhaustive calculation. Lean checks the positive witness.
 
 The main checker runs [check_codes.py](check_codes.py) and [staggered.py](staggered.py) before checking the alias index. They independently test the direct codes on finite neighbourhoods. The second script compares both the CSV and the Lean data with its generated copies. To regenerate those two files deliberately, run `python3 -B lean/Rule54/staggered.py --write`. Lean checks the witnesses without invoking either generator.
 

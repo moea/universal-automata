@@ -6,7 +6,7 @@
 \title[Finite-Start Computation in Isotropic Cellular Automata]{Finite-Start Computation in Two-State Isotropic Cellular Automata on the Square Grid}
 \input{../shared/byline}
 \begin{abstract}
-Given a finite list of live sites on an otherwise dead square grid, will the origin ever be live? For the isotropic two-state rules \textbf{453 and 461}, each reading the centre and its four edge neighbours, this problem is complete for the computably enumerable sets under computable many-one reductions. A 13-site terminal keeps the origin dark through both phases of the alternating background until a simulated machine halts. On finite changes to either uniform plane, searching anywhere at any time for $\mathtt{1001}$ on four equally spaced horizontal sites gives the same completeness result for every sufficiently large odd spacing.
+Given a finite list of live sites on an otherwise dead square grid, will the origin ever be live? For the isotropic two-state rules \textbf{595 and 603}, each reading the centre and its four edge neighbours, this problem is complete for the computably enumerable sets under computable many-one reductions. A 13-site terminal keeps the origin dark through both phases of the alternating background until a simulated machine halts. On finite changes to either uniform plane, searching anywhere at any time for $\mathtt{1001}$ on four equally spaced horizontal sites gives the same completeness result for every sufficiently large odd spacing.
 
 A collision writes a bit on a bare diagonal. Elementary Rule~90
 returns it at exponentially increasing intervals. We store the growing
@@ -26,7 +26,7 @@ The logarithmic space bound is a written proof.
 
 \section{A finite computer on the square grid}\label{sec:intro}
 
-A finite circuit can hold a Turing machine's transition table. Where can it put an unbounded tape? In rules 453 and 461 a single write starts a growing disturbance that repeatedly returns information to a fixed region. There a finite controller reads and rewrites the tape.
+A finite circuit can hold a Turing machine's transition table. Where can it put an unbounded tape? In rules 595 and 603 a single write starts a growing disturbance that repeatedly returns information to a fixed region. There a finite controller reads and rewrites the tape.
 
 A configuration maps $\mathbb Z^2$ to $\{0,1\}$, dead or live. All sites update together each \emph{tick}. The background alternates, so even without a halt some cell is live by tick one. We watch the origin. Adding a second terminal to the encoded start makes the first occurrence of a four-cell pattern coincide with the first hit at the origin (Section~\ref{sec:beacon}).
 
@@ -42,23 +42,23 @@ Codd's exclusion~\cite[Proposition~6]{codd} requires a passive output
 tape on a quiescent background. Our memory stays active and we ask for
 one bit, whether the machine halts (Section~\ref{sec:related}).
 
-Even in Banks' intrinsically universal rule~3824, pattern occurrence
+Even in Banks' intrinsically universal rule~3506, pattern occurrence
 on finite changes to either uniform plane is decidable
 (Section~\ref{sec:limits}).
 
 \input{../shared/rule-numbering}
 
-\runin{The two rules used here.}In rule~453 the birth classes are 0
-and 2a. The survival classes are 0, 1 and 2a. Rule~461 also permits
+\runin{The two rules used here.}In rule~595 the birth classes are 0
+and 2a. The survival classes are 0, 1 and 2a. Rule~603 also permits
 birth between two opposite live neighbours. Thus
 \[
 \begin{aligned}
- \textbf{B02a/S012a}   &\qquad 1+4+64+128+256=453,\\
- \textbf{B02a2o/S012a} &\qquad 453+8=461.
+ \textbf{B02a/S012a}   &\qquad 1+64+2+16+512=595,\\
+ \textbf{B02a2o/S012a} &\qquad 595+8=603.
 \end{aligned}
 \]
-Their exchanges are $453^*=1739$ and $461^*=1227$. Adding B2o in
-the original rule removes S2o in the exchange, subtracting 512.
+Their exchanges are $595^*=1087$ and $603^*=1055$. Adding B2o in
+the original rule removes S2o in the exchange, subtracting 32.
 
 A \emph{quiescent} colour gives a fixed uniform plane. Some definitions of strong universality require one~\cite[Definitions~1, 2 and~6]{imai}. Margenstern~\cite[Section~1]{margenstern} also requires a halt at two consecutive identical configurations. Here the background arbitrarily far from the input changes at every tick, ruling out both conditions.
 
@@ -73,10 +73,10 @@ and an initial configuration $z$ giving the state, the scanned bit and two finit
 
 Halting here is $\Sigma^0_1$-complete under computable many-one reductions~\cite{computability}. Indeed, encode each tape symbol by a fixed-length block, using all zeros for blank. Finite control tracks the position and symbol, rewrites the block and moves to the next required block. Replace a stationary move by a step away and back preserving the intermediate symbol. This preserves halting and finite input.
 
-Write $[P]$ for the plane live exactly on a finite list $P$, ignoring repetitions. A \emph{hit} for $r=453,461$ means a one at the origin starting from $[P]$. For the corresponding exchange $r^*=1739,1227$ use the same list, start from $\iota[P]$ and test for zero. We include $0$ in $\mathbb N$ and test from tick zero.
+Write $[P]$ for the plane live exactly on a finite list $P$, ignoring repetitions. A \emph{hit} for $r=595,603$ means a one at the origin starting from $[P]$. For the corresponding exchange $r^*=1087,1055$ use the same list, start from $\iota[P]$ and test for zero. We include $0$ in $\mathbb N$ and test from tick zero.
 
 \begin{lettered}{H'}\label{thm:anytick}
-For $r=453,461$ a total algorithm produces a finite list $P_r(M,z)$ such that
+For $r=595,603$ a total algorithm produces a finite list $P_r(M,z)$ such that
 \[
  M\text{ halts on }z
  \quad\Longleftrightarrow\quad
@@ -178,8 +178,8 @@ The columns follow Figure~\ref{fig:1}. Only B2o differs.}\label{tab:rules}
 \cmidrule(lr){2-7}\cmidrule(lr){8-13}
 Rule & 0 & 1 & 2a & 2o & 3 & 4 & 0 & 1 & 2a & 2o & 3 & 4\\
 \midrule
-453 & 1 & 0 & 1 & \textbf{0} & 0 & 0 & 1 & 1 & 1 & 0 & 0 & 0\\
-461 & 1 & 0 & 1 & \textbf{1} & 0 & 0 & 1 & 1 & 1 & 0 & 0 & 0\\
+595 & 1 & 0 & 1 & \textbf{0} & 0 & 0 & 1 & 1 & 1 & 0 & 0 & 0\\
+603 & 1 & 0 & 1 & \textbf{1} & 0 & 0 & 1 & 1 & 1 & 0 & 0 & 0\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -192,21 +192,21 @@ Both rules admit the same seven-site particle,
 For this and subsequent checks, record the exceptions $D$ to the current background $\gamma$. Evaluate Table~\ref{tab:rules} on $D$ and its four edge translates, reading $1-\gamma$ on $D$ and $\gamma$ elsewhere. Keep just the exceptions to $1-\gamma$. Every omitted site sees a uniform neighbourhood, so these finite checks prove whole-plane identities.
 
 \begin{proposition}\label{prop:flight}
-Among the 4096 rules in this numbering, precisely 453 and 461 satisfy the displayed two-tick identity for $H$.
+Among the 4096 rules in this numbering, precisely 595 and 603 satisfy the displayed two-tick identity for $H$.
 \end{proposition}
 \begin{proof}
-For necessity it suffices to check six sites at tick two. For each row read the candidate rule bits at the five tick-zero classes listed in order centre, north, east, south, west, with $y$ increasing downwards. Apply the candidate rule to these five bits. Classes $0,\ldots,11$ are the columns of Table~\ref{tab:rules} in order.
+For necessity it suffices to check six sites at tick two. For each row read the candidate rule bits at the five tick-zero classes listed in order centre, north, east, south, west, with $y$ increasing downwards. Apply the candidate rule to these five bits. Table~\ref{tab:rules} gives the two surviving rows.
 \begin{center}\small
 \begin{tabular}{@{}ccrr@{}}
 \toprule
-Site & Class numbers & Required bit & Candidates remaining\\
+Site & Cases at tick zero & Required bit & Candidates remaining\\
 \midrule
-$(1,0)$ & $6,1,2,5,2$ & 0 & 1792\\
-$(3,2)$ & $6,2,1,4,5$ & 1 & 544\\
-$(3,4)$ & $6,4,1,1,2$ & 1 & 192\\
-$(2,1)$ & $6,2,2,5,5$ & 1 & 56\\
-$(3,0)$ & $0,0,0,2,2$ & 0 & 20\\
-$(5,4)$ & $0,0,0,0,1$ & 0 & 2\\
+$(1,0)$ & $\mathrm{S0,B1,B2a,B4,B2a}$ & 0 & 1792\\
+$(3,2)$ & $\mathrm{S0,B2a,B1,B3,B4}$ & 1 & 544\\
+$(3,4)$ & $\mathrm{S0,B3,B1,B1,B2a}$ & 1 & 192\\
+$(2,1)$ & $\mathrm{S0,B2a,B2a,B4,B4}$ & 1 & 56\\
+$(3,0)$ & $\mathrm{B0,B0,B0,B2a,B2a}$ & 0 & 20\\
+$(5,4)$ & $\mathrm{B0,B0,B0,B0,B1}$ & 0 & 2\\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -220,7 +220,7 @@ Presence or absence of $H$ at the prescribed position, orientation and phase car
 \]
 In a set expression, $cA$ will denote $A$ if $c=1$ and the empty set if $c=0$.
 
-\runin{A complete gate calculation.}In $F_{461}$ put
+\runin{A complete gate calculation.}In $F_{603}$ put
 \[
  V=\{(-2,0),(-1,-1),(-1,1),(0,0),(1,-1),(1,1),(2,0)\}.
 \]
@@ -230,7 +230,7 @@ It returns to this picture after four ticks. The two input positions and the out
 \]
 The four calculations, for $a,c\in\{0,1\}$, give the identity
 \begin{equation}\label{eq:veto}
- F_{461}^{48}([V\cup aA_V\cup cB_V])=[V\cup (c\land\neg a)O].
+ F_{603}^{48}([V\cup aA_V\cup cB_V])=[V\cup (c\land\neg a)O].
 \end{equation}
 The gate resets after passing $c$ if $a=0$ and absorbing all traffic if $a=1$. With $c=0$ it serves as our reference halt absorber.
 
@@ -241,10 +241,10 @@ The gate resets after passing $c$ if $a=0$ and absorbing all traffic if $a=1$. W
 \toprule
 Rule & Device & Resting sites & Ticks & Logical output\\
 \midrule
-$461$ & Veto & 7 & 48 & $c\land\neg a$\\
-$453$ & Veto & 21 & 48 & $c\land\neg a$ after port exchange\\
-$461$ & Fork & 96 & 40 & $c,c$\\
-$453$ & Fork & 113 & 96 & $c,c$\\
+$603$ & Veto & 7 & 48 & $c\land\neg a$\\
+$595$ & Veto & 21 & 48 & $c\land\neg a$ after port exchange\\
+$603$ & Fork & 96 & 40 & $c,c$\\
+$595$ & Fork & 113 & 96 & $c,c$\\
 Both & Turn & 10 & 44 & $c$\\
 \bottomrule
 \end{tabular}
@@ -257,7 +257,7 @@ A fork copies an input into two directions. For a turn, an input at $(-10,-11)+H
 Use diagonal coordinates $(i,j)$ for the physical position $(i+j,i-j)$. They can be half-integral. The updates still take place at every physical site. On the line $j=0$ a \emph{mark} at integer $i$ is the pair of live sites $(i,i)$ and $(i+1,i+1)$ in physical coordinates. Encode a binary row $a$ by a mark at each of its ones, requiring all ones to have indices of the same parity. Let $\mathcal D(a)$ denote the resulting plane.
 
 \begin{lemma}\label{lem:diagonal}
-For $r=453$ or $461$, a memory step on the diagonal implements elementary Rule~90,
+For $r=595$ or $603$, a memory step on the diagonal implements elementary Rule~90,
 \[
  F_r^2(\mathcal D(a))=\mathcal D(La),
  \qquad (La)(i)=a(i-1)\oplus a(i+1).
@@ -493,7 +493,7 @@ phase 5, 7, 9 or 11. This proves all three exclusions.
 \end{proof}
 
 \begin{proposition}\label{prop:serial}
-For each of 453 and 461 the interpreter can run with one diagonal, one port, at most 22 bits of abstract controller state and a finite input stream. On every defined move, the write slot of successor field $a$ is 42 slots after the read slot of current field $a$ for all positions common to both words. From a binary machine and input one can compute the initialization so that the controller emits a halt pulse if and only if the machine halts.
+For each of 595 and 603 the interpreter can run with one diagonal, one port, at most 22 bits of abstract controller state and a finite input stream. On every defined move, the write slot of successor field $a$ is 42 slots after the read slot of current field $a$ for all positions common to both words. From a binary machine and input one can compute the initialization so that the controller emits a halt pulse if and only if the machine halts.
 \end{proposition}
 
 \begin{proof}
@@ -588,7 +588,7 @@ The five identities for the loader, reply and requests give \repofile{lean/Stron
 
 \subsection{From streams to a cellular automaton orbit}
 
-In either host the panel has 657 devices, comprising 27 registers, 314 combinational vetoes, 315 forks and the terminal. The 974 directed links split at two memory crossings into 976 spans. Each link uses two packed delays, each with a leading stage and $2^{88}$ blocks. The 453 veto takes the positive input first, so we exchange its ports.
+In either host the panel has 657 devices, comprising 27 registers, 314 combinational vetoes, 315 forks and the terminal. The 974 directed links split at two memory crossings into 976 spans. Each link uses two packed delays, each with a leading stage and $2^{88}$ blocks. The 595 veto takes the positive input first, so we exchange its ports.
 
 Write $\Phi(D)$ for the live set after two ticks from $[D]$. At memory step $s\ge0$ from tick zero, each part $p$ has a body $B_p(s)$, incoming packets $I_p(s)$ and outgoing packets $O_p(s)$. A part may include a whole collision. Its local obligation is
 \begin{equation}\label{eq:part}
@@ -725,20 +725,20 @@ For distinct links the tree gives every leg outside shared space a containing pa
 
 Station 1 is a veto receiving $h$ on the inhibitory input and
 zero on the other. Its centre relative to the reference origin
-is $a_{453}=(106,-101)$ or $a_{461}=(108,111)$. Relative to $a_r$ put
+is $a_{595}=(106,-101)$ or $a_{603}=(108,111)$. Relative to $a_r$ put
 \[
  \Delta=\{(x,y):|x|+|y|\le42\},\qquad
  A_r(k)=
  \begin{cases}
-  (-10-k,6+k)+YH & (r=453),\\
-  (-13-k,-15-k)+\Sigma H & (r=461).
+  (-10-k,6+k)+YH & (r=595),\\
+  (-13-k,-15-k)+\Sigma H & (r=603).
  \end{cases}
 \]
 Let $V_r(s)$ denote the idle veto at step $s$, alternating between
 its resting support and the result two ticks later.
 
 \begin{proposition}[physical installation, computer-assisted]\label{prop:installation}
-For $r=453,461$ the controller of Proposition~\ref{prop:autonomous}
+For $r=595,603$ the controller of Proposition~\ref{prop:autonomous}
 passes the checks of Lemma~\ref{lem:certificate}. For each input only
 the two loader lanes vary in the finite reference start $D_0$. We have
 \[
@@ -850,8 +850,8 @@ Let $C$ be the crossing time and $D$ the nominal entry time at the receiving for
 $p_0,\ldots,p_5$ as in Section~\ref{sec:controller}. The veto
 \code{v0} computes $\neg p_5$ using the constant one. Link 382
 delivers it to the positive input of $p_0$, itself a veto with
-inhibitor fixed at zero. In 453 the positive input is the first
-physical port, at $(-12,-12)+H$. In 461 it is the second,
+inhibitor fixed at zero. In 595 the positive input is the first
+physical port, at $(-12,-12)+H$. In 603 it is the second,
 $B_V$ of~\eqref{eq:veto}.
 
 Measure from the start of slot $q$, with $P=Q/65536$.
@@ -868,7 +868,7 @@ station finishes its 256-step interaction well before the next arrival.
 
 In the original circuit a veto absorbs the pulse. At step $e-96$
 the packet $A_r(96)$ covers $-a_r$, so the reference origin is
-live. Indeed in 453 use the point $(0,-1)$ of $YH$ and in 461 the
+live. Indeed in 595 use the point $(0,-1)$ of $YH$ and in 603 the
 point $(1,0)$ of $\Sigma H$. This site lies outside $\Delta$.
 The \repofile{lean/Strong/Common/GateReality.lean}{\code{sample}}
 and \repofile{lean/Strong/Common/GatePanel.lean}{\code{Row.detect}}
@@ -900,14 +900,14 @@ Compilation, timing, hardware predicates and translations use only finite operat
 
 We now install a terminal that keeps its watched site dark even on odd ticks when the exterior is live. Work in coordinates relative to $a_r$. Write $W$ for the resting terminal, $A=A_r(0)$ for the packet at entry and $p$ for the site to watch.
 
-\runin{The 13 sites.}For rule~453 take $p=(-2,1)$ and $A=(-10,6)+YH$. The five rows of $W$, for $y=-1,\ldots,3$ and $x=-2,\ldots,2$ from left to right, are
+\runin{The 13 sites.}For rule~595 take $p=(-2,1)$ and $A=(-10,6)+YH$. The five rows of $W$, for $y=-1,\ldots,3$ and $x=-2,\ldots,2$ from left to right, are
 \[
  \mathtt{01000},\quad\mathtt{11110},\quad\mathtt{01101},\quad
  \mathtt{11110},\quad\mathtt{01000}.
 \]
-For rule~461 apply $(x,y)\mapsto(-y-7,x-5)$ to all three objects. This gives $p=(-8,-7)$ and $A=(-13,-15)+\Sigma H$. Figure~\ref{fig:impact} shows both installations.
+For rule~603 apply $(x,y)\mapsto(-y-7,x-5)$ to all three objects. This gives $p=(-8,-7)$ and $A=(-13,-15)+\Sigma H$. Figure~\ref{fig:impact} shows both installations.
 
-In the 453 coordinates two ticks reflect the idle terminal across $x=-1/2$ and two more restore it. The same description holds in 461 after the coordinate change. The finite calculation of Section~\ref{sec:interface}, performed separately for each rule, gives $F_r^4([W])=[W]$ and
+In the 595 coordinates two ticks reflect the idle terminal across $x=-1/2$ and two more restore it. The same description holds in 603 after the coordinate change. The finite calculation of Section~\ref{sec:interface}, performed separately for each rule, gives $F_r^4([W])=[W]$ and
 \[
  F_r^j([W])(p)=0\quad(0\le j<4),\qquad
  F_r^j([W\cup A])(p)=\begin{cases}0 & 0\le j<10,\\1 & j=10.\end{cases}
@@ -926,7 +926,7 @@ In the 453 coordinates two ticks reflect the idle terminal across $x=-1/2$ and t
 \foreach \i/\j in \terminalsites {\cell{black}{\i}{\j}}
 \foreach \i/\j in \packet {\cell{blue!75!black}{-10+\i}{6-\j}}
 \watched{-2}{1}
-\node at (-4,-6) {Rule 453};
+\node at (-4,-6) {Rule 595};
 \end{scope}
 \begin{scope}[shift={(26,12)}]
 \draw[shift={(-.5,-.5)},step=.31cm,black!16,very thin] (-16,-16) grid (-1,-1);
@@ -934,20 +934,20 @@ In the 453 coordinates two ticks reflect the idle terminal across $x=-1/2$ and t
 \foreach \i/\j in \terminalsites {\cell{black}{-7-\j}{-5+\i}}
 \foreach \i/\j in \packet {\cell{blue!75!black}{-13+\j}{-15+\i}}
 \watched{-8}{-7}
-\node at (-9,-18) {Rule 461};
+\node at (-9,-18) {Rule 603};
 \end{scope}
 \end{tikzpicture}
 \caption{At nominal entry the dashed cut separates the incoming particle $A$ (blue) from the terminal $W$ (black). The circled site $p$ first becomes live ten ticks later. Without the particle it stays dark. Each grid unit is one lattice spacing, with $y$ increasing downwards.}\label{fig:impact}
 \end{figure}
 
 \begin{proof}[Proof of Theorem~\ref{thm:anytick}]
-The main issue is interference in the possibly unbounded time before the collision. Write $(\lambda,c)=(x-y,-4)$ for 453 and $(x+y,-17)$ for 461. Cut a corner off a diamond to leave space for the arriving packet. For $h\ge0$ put
+The main issue is interference in the possibly unbounded time before the collision. Write $(\lambda,c)=(x-y,-4)$ for 595 and $(x+y,-17)$ for 603. Cut a corner off a diamond to leave space for the arriving packet. For $h\ge0$ put
 \[
  M_h=\{(x,y): |x|+|y|\le36+h,\quad \lambda\ge c-h\}.
 \]
 Translate $P_r^0(M,z)$ by $-a_r$, delete the sites in $M_0$, prepend $W$ and translate by $-p$. This gives the common list $P_r(M,z)$ with support in $|x|+|y|\le R+204$, since $a_r+p$ has taxicab length 204 for both hosts. We work before the last translation.
 
-Apply Proposition~\ref{prop:installation} inside $\Delta$ at every even tick through entry, or forever if there is no pulse. Both even phases of each idle device lie in $M_0$. During the terminal approach, $k$ memory steps before nominal entry, the incoming packet has $\lambda\le -9-2k$ in 453 and $\lambda\le-21-2k$ in 461. Thus it misses $M_2$ even at entry and misses $M_4$ for $k>0$.
+Apply Proposition~\ref{prop:installation} inside $\Delta$ at every even tick through entry, or forever if there is no pulse. Both even phases of each idle device lie in $M_0$. During the terminal approach, $k$ memory steps before nominal entry, the incoming packet has $\lambda\le -9-2k$ in 595 and $\lambda\le-21-2k$ in 603. Thus it misses $M_2$ even at entry and misses $M_4$ for $k>0$.
 
 Through first entry, the modified picture at each even tick agrees
 with the reference orbit outside $M_0$ and with the corresponding
@@ -975,8 +975,8 @@ the exceptions to the restored exterior. This moves any first hit to a
 power of two. Enumerating $k$ gives membership.
 
 \begin{corollary}[unrestricted occurrence]\phantomsection\label{cor:anywhere}
-For every sufficiently large odd $L$, occurrence of $\mathtt{1001}$ at horizontal offsets $0,L,2L,3L$, anywhere at any tick, is $\Sigma^0_1$-complete on finite changes to either uniform plane in 453 and 461.
-The gaps are unconstrained. Use $\mathtt{0110}$ in 1739 and 1227.
+For every sufficiently large odd $L$, occurrence of $\mathtt{1001}$ at horizontal offsets $0,L,2L,3L$, anywhere at any tick, is $\Sigma^0_1$-complete on finite changes to either uniform plane in 595 and 603.
+The gaps are unconstrained. Use $\mathtt{0110}$ in 1087 and 1055.
 \end{corollary}
 
 \begin{proof}
@@ -1000,7 +1000,7 @@ remote parity and costs one extra cell in the bound. Take $B$ large
 enough to include that cell.
 
 Fix any odd $L>10B$. Add a copy of $W$ displaced from the installed
-terminal by $(3L,0)+u$, with $u=(-2,-6)$ in 453 and $(6,-2)$ in 461.
+terminal by $(3L,0)+u$, with $u=(-2,-6)$ in 595 and $(6,-2)$ in 603.
 Its idle exceptions stay within eleven cells of $(3L,0)$ in each
 coordinate. At every even tick this box lies more than four cells
 from the strips. Thus no two-tick past can meet both sets of
@@ -1056,7 +1056,7 @@ With $\nu$ denoting the count of ones, the enable, validity fields and stack bit
 \[
  7\bigl(1+b+\nu(\ell)+\nu(\rho)\bigr)\le 7(3b+1)
 \]
-variable sites outside the fixed square. Their $x+y$ differs by one from the outlet sum, with $12S$ between lanes. In $x-y$ consecutive fields on one lane differ by $24Q$, while offsets in $YH$ range from 1 to 7. Lean verifies the count without repetitions. Replacing 21 fixed sites in 453 and seven in 461 by the terminal changes the totals by $-8$ and $+6$.
+variable sites outside the fixed square. Their $x+y$ differs by one from the outlet sum, with $12S$ between lanes. In $x-y$ consecutive fields on one lane differ by $24Q$, while offsets in $YH$ range from 1 to 7. Lean verifies the count without repetitions. Replacing 21 fixed sites in 595 and seven in 603 by the terminal changes the totals by $-8$ and $+6$.
 
 \runin{A point query.}To query one site of the \emph{initial picture},
 use the wiring table and direct addressing within delays, then test
@@ -1320,7 +1320,7 @@ An initially live exterior becomes dark in one tick because each site sees at le
 There are four choices for B2o and S2o together and five for B4, S0 and S1. All twenty rules alternate the background and have B1 and S3 off. Their exchanges have both entries on. Thus all forty are distinct and fail the first test, giving $784+20=804$ classes and $1536+40=1576$ rules.
 \end{proof}
 
-For $1,9,33,41,65,73,513,545,577$ and their exchanges, an axis-parallel check also gives a square bound of $R+2$. For the listed representatives a dark exterior half-plane $x>0$ is dark again after two ticks. At the first exterior column just four sites of the two-tick past can be on the other side. All sixteen assignments give zero. Farther out the centre is live after one tick with at least three live neighbours, so it dies. Starting with a live exterior costs at most one more layer.
+For $1,3,9,11,33,35,257,265,289$ and their exchanges, an axis-parallel check also gives a square bound of $R+2$. For the listed representatives a dark exterior half-plane $x>0$ is dark again after two ticks. At the first exterior column just four sites of the two-tick past can be on the other side. All sixteen assignments give zero. Farther out the centre is live after one tick with at least three live neighbours, so it dies. Starting with a live exterior costs at most one more layer.
 
 In four affine rules a single change at the origin reaches $(t,0)$
 at every tick $t$, yet grid occurrence remains decidable by building
@@ -1328,7 +1328,7 @@ a finite automaton for each start and pattern. These add three classes, bringing
 the lower bound on either uniform exterior to 807 classes
 (1,580 rules)~\cite[Section~B.3]{companionCensus}.
 
-\runin{The role of the exterior.}Banks' rule~3824 simulates every
+\runin{The role of the exterior.}Banks' rule~3506 simulates every
 planar cellular automaton by square blocks. Even with zero exterior,
 deciding the colour of the origin at a specified unary time is
 P-complete under logspace reductions~\cite[Proposition~6]{companionCensus}.
@@ -1338,11 +1338,11 @@ In all, eleven of the thirteen
 intrinsically universal classes of~\cite[Theorem~A]{companionIntrinsic}
 have representatives satisfying Proposition~\ref{prop:confined},
 \[
- 252,\quad 3312,\quad 3320,\quad
- 3728+8a+32b+64c\quad (a,b,c\in\{0,1\}).
+ 474,\quad 3474,\quad 3482,\quad
+ 3248+8a+256b+2c\quad (a,b,c\in\{0,1\}).
 \]
 For the last ten, $\beta$ is the identity, B1 is off and S3 is on.
-For 252, $\beta$ is constant zero and B1 is off. Thus each has a
+For 474, $\beta$ is constant zero and B1 is off. Thus each has a
 quiescent zero.
 
 Ollinger~\cite[Theorem~9]{ollinger08} and Ollinger and
@@ -1369,7 +1369,7 @@ translate~\cite[Section~8.4]{companionCensus}. Both tilings must be
 nonuniform.
 
 On either uniform exterior the eleven classes have decidable occurrence
-even for variable patterns. In the other two, 453 and 461, the second
+even for variable patterns. In the other two, 595 and 603, the second
 terminal and the parity argument of Section~\ref{sec:beacon} give
 $\Sigma^0_1$-completeness for four horizontal probes.
 
@@ -1524,7 +1524,7 @@ $O(\sqrt{L+1})$. Use $1^m0$ for each length $m$.
 A fixed computably enumerable predicate decodes the bits and simulates
 $U$ until it halts.
 
-\runin{Open question.}For this same source $U$, does rule 453 or 461
+\runin{Open question.}For this same source $U$, does rule 595 or 603
 admit a total computable encoder into finite live sets of worst-case
 radius $O(\sqrt L)$ such that $U$ halts exactly when the origin is
 live at some tick $t\ge0$? The observer is fixed as in
@@ -1655,9 +1655,9 @@ At a crossing $(c,h)$ on $j=h$ the packet occupies columns $i=c,c+1$. Require $|
 \[
  C=20528P+35S-9992,\qquad D=30776P.
 \]
-On write arm 973 the track is $c=-27S$ and the crossing time is $45552P+50475S\pm7$ (minus in 453, plus in 461). Since $P/S=2^{28}$, the respective centres are more than 128 steps inside $[20480P,28672P]$ and $[45056P,53248P]$. Both satisfy $32|c|<Q$. The script \repofile{lean/Strong/route_example.py}{\code{route\_example.py}} with \code{-{}-serial} checks both crossings and an overlap between flights on links 0 and 1, separated by phases 45072 and 30721.
+On write arm 973 the track is $c=-27S$ and the crossing time is $45552P+50475S\pm7$ (minus in 595, plus in 603). Since $P/S=2^{28}$, the respective centres are more than 128 steps inside $[20480P,28672P]$ and $[45056P,53248P]$. Both satisfy $32|c|<Q$. The script \repofile{lean/Strong/route_example.py}{\code{route\_example.py}} with \code{-{}-serial} checks both crossings and an overlap between flights on links 0 and 1, separated by phases 45072 and 30721.
 
-\runin{Clearance.}Put $X=x+y$, $Y=x-y$. For a flight enlarge the box of its endpoint anchors by 11 on all sides. For turns and packed delays use radius $2^{106}$ about the starting anchor. These coarser \repofile{lean/Strong/Rule453/GateGuard.lean}{guard boxes} cover every intermediate picture at memory steps. In the reference coordinates of Proposition~\ref{prop:installation}, the same script finds $\max(|X|,|Y|)<2^{149}$ throughout all $12\,090$ boxes in 453 and $12\,038$ in 461. This gives the route bound for the spacing in Section~\ref{sec:beacon}.
+\runin{Clearance.}Put $X=x+y$, $Y=x-y$. For a flight enlarge the box of its endpoint anchors by 11 on all sides. For turns and packed delays use radius $2^{106}$ about the starting anchor. These coarser \repofile{lean/Strong/Rule453/GateGuard.lean}{guard boxes} cover every intermediate picture at memory steps. In the reference coordinates of Proposition~\ref{prop:installation}, the same script finds $\max(|X|,|Y|)<2^{149}$ throughout all $12\,090$ boxes in 595 and $12\,038$ in 603. This gives the route bound for the spacing in Section~\ref{sec:beacon}.
 
 \emph{Memory.} Work before translation. Around each line at $Y=2h$ reserve $|Y-2h|\le268$ for the line, port and through traffic. A box missing $|Y-2h|\le272$ is safe. Otherwise require a flight whose box misses $|Y-2h|\le4$. The flight must avoid all accesses and crossings. Measure phase from 128 steps before slot zero. A flight of duration $n$ starting at absolute step $g$ occupies $[u,u+n)$ where $u=(g+112)\bmod Q$. Require $256\le u$ and $u+n\le Q$. For each crossing centred at offset $d$ from the slot boundary exclude $[d,d+256)$ in these phase coordinates. Only the diagonal itself can then be live in the strip during the flight.
 
@@ -1669,14 +1669,14 @@ On write arm 973 the track is $c=-27S$ and the crossing time is $45552P+50475S\p
 \toprule
 Rule & Offset in $(X,Y)$ & Active & Idle & Active test & Idle test\\
 \midrule
-453 & $(5,207)$ & 344 & 88 & 352 & 96\\
-461 & $(218,0)$ & 304 & 48 & 320 & 60\\
+595 & $(5,207)$ & 344 & 88 & 352 & 96\\
+603 & $(218,0)$ & 304 & 48 & 320 & 60\\
 \bottomrule
 \end{tabular}
 \end{center}
 If a box meets the active test square, it must miss the idle test square. Require a flight with $n+256\le Q$ ending at the station's input cut or starting at its output cut, modulo $Q$. Throughout this flight the station is idle.
 
-Stations have pitch $120S$ in $X$. Loader lanes occupy intervals of width two spaced $12S$ apart in $X$. The loader, panel and memory line lie in strips more than four apart in $Y$. The \repofile{lean/Strong/Serial/geometry.py}{serial geometry generator} specializes \code{PortGuard} for one line and \code{GateAisle} for the two loader lanes. The panel checks use \code{GateGuard} for \repofile{lean/Strong/Rule453/GateGuard.lean}{453} and \repofile{lean/Strong/Rule461/GateGuard.lean}{461}.
+Stations have pitch $120S$ in $X$. Loader lanes occupy intervals of width two spaced $12S$ apart in $X$. The loader, panel and memory line lie in strips more than four apart in $Y$. The \repofile{lean/Strong/Serial/geometry.py}{serial geometry generator} specializes \code{PortGuard} for one line and \code{GateAisle} for the two loader lanes. The panel checks use \code{GateGuard} for \repofile{lean/Strong/Rule453/GateGuard.lean}{595} and \repofile{lean/Strong/Rule461/GateGuard.lean}{603}.
 
 \subsection{Replaying a fork and an absorber}\label{app:branch}
 
@@ -1685,19 +1685,19 @@ resting support write one hexadecimal integer per row. Site $(x_0+i,y)$ is live
 exactly when bit $i$ in row $y$ is one, numbering from zero at the
 low bit. The integers run from left to
 right in order of increasing $y$. All omitted sites are dead. Thus
-the first row of the 453 fork contains $(22,-7)$ and $(24,-7)$.
+the first row of the 595 fork contains $(22,-7)$ and $(24,-7)$.
 
 \begin{center}\small
 \begin{tabular}{@{}lrrl@{}}
 \toprule
 Support & $x_0$ & First $y$ & Successive rows\\
 \midrule
-Veto $V_{453}(0)$ & $-3$ & $-3$ & \code{14 2a 55 aa 54 2a 14}\\
-Fork $K_{453}$ & $9$ & $-7$ & \code{0a000 15000 0a800 15400 0a800 05400 02800 00280}\\
+Veto $V_{595}(0)$ & $-3$ & $-3$ & \code{14 2a 55 aa 54 2a 14}\\
+Fork $K_{595}$ & $9$ & $-7$ & \code{0a000 15000 0a800 15400 0a800 05400 02800 00280}\\
  & & $1$ & \code{00540 08280 14140 0a080 15000 0a000 00000 00000}\\
  & & $9$ & \code{00000 00280 00540 00aa0 01550 02aa8 05550 0aaa0}\\
  & & $17$ & \code{1554a 0ab55 054aa 02b54 014a8 00950 00080}\\
-Fork $K_{461}$ & $-17$ & $-15$ & \code{0000020 0000050 0000028 0000054 0000028 0000000}\\
+Fork $K_{603}$ & $-17$ & $-15$ & \code{0000020 0000050 0000028 0000054 0000028 0000000}\\
  & & $-9$ & \code{0000000 0001000 0002800 00a5000 015a800 02ad000}\\
  & & $-3$ & \code{0552000 0aa8000 1d58000 1ed4000 0aa8000 1554000}\\
  & & $3$ & \code{0aaa000 0554000 02a8000 0150000 00a0002 0040005}\\
@@ -1707,8 +1707,8 @@ Fork $K_{461}$ & $-17$ & $-15$ & \code{0000020 0000050 0000028 0000054 0000028 0
 \end{center}
 
 Put $H_R(x,y)=(x,y)+RH$ and $H(x,y)=(x,y)+H$.
-Each resting support returns in four ticks. For the 453 veto,
-the analogue of~\eqref{eq:veto} uses $V_{453}(0)$ and the following
+Each resting support returns in four ticks. For the 595 veto,
+the analogue of~\eqref{eq:veto} uses $V_{595}(0)$ and the following
 packets in the order inhibitory, positive, output.
 \[
  H_Y(-10,6),\qquad H(-12,-12),\qquad H_Y(10,-16) .
@@ -1716,16 +1716,16 @@ packets in the order inhibitory, positive, output.
 For $c=0,1$ the update of Section~\ref{sec:interface} gives
 \[
 \begin{aligned}
- F_{453}^{96}([K_{453}\cup cH])
-    &= [K_{453}\cup c(H_X(-5,27)\cup H(45,31))],\\
- F_{461}^{40}([K_{461}\cup cH(-10,-3)])
-    &= [K_{461}\cup c(H_X(-13,-8)\cup H_\Sigma(-10,11))] .
+ F_{595}^{96}([K_{595}\cup cH])
+    &= [K_{595}\cup c(H_X(-5,27)\cup H(45,31))],\\
+ F_{603}^{40}([K_{603}\cup cH(-10,-3)])
+    &= [K_{603}\cup c(H_X(-13,-8)\cup H_\Sigma(-10,11))] .
 \end{aligned}
 \]
 
-\runin{A delay in 453.}Turn the 453 veto through half a turn and
+\runin{A delay in 595.}Turn the 595 veto through half a turn and
 place it at $(5,13)$ to absorb the first output of the fork. Put
-$G=K_{453}\cup((5,13)-V_{453}(0))$. The sites $(12,14)$ and $(8,14)$
+$G=K_{595}\cup((5,13)-V_{595}(0))$. The sites $(12,14)$ and $(8,14)$
 are just four edges apart. Their two-tick neighbourhoods overlap,
 so we must check the entire device as a single part.
 

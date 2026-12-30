@@ -1,16 +1,16 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rule 461 · One street tile</title>
+<title>Rule 603 · One street tile</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f6f4ec;color:#152626;font:16px/1.48 system-ui,sans-serif}main{max-width:1160px;padding:24px;margin:auto}h1{font:clamp(30px,4vw,52px)/1.1 Georgia,serif;margin:.1em 0 .45em}header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0 12px;margin-bottom:12px}h2,small{font:600 12px/1.4 ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase}h2{margin:20px 0 9px}section{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:28px}canvas{width:100%;display:block;aspect-ratio:1;touch-action:none;cursor:grab}button,select{font:inherit;border:1px solid #9da8a4;background:transparent;color:inherit;border-radius:6px;padding:7px 13px;cursor:pointer}button[aria-pressed=true],#play{background:#11594f;color:white;border-color:#11594f}button:hover{box-shadow:0 0 0 2px #cb953a}input{accent-color:#11594f;max-width:100%}aside{border-top:2px solid #183d34}p{font-size:15px}output{font-variant-numeric:tabular-nums}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.actions{padding-top:12px}#slider{width:100%;margin:16px 0 0}#result{padding:12px;background:#dce9dd;border-radius:5px}.key{font-size:14px;color:#415b55}.detail{border-top:1px solid #bbc4bc;padding-top:12px}a{color:#155548}@media(max-width:790px){section{grid-template-columns:1fr;gap:12px}main{padding:14px}aside{display:grid;grid-template-columns:1fr 1fr;gap:10px}aside>p{grid-column:1/-1}}
 </style>
 <main>
 <small>Intrinsic universality · Binary von Neumann rules</small>
 <header>
-<h1 id="title">Rule 461 in motion</h1>
+<h1 id="title">Rule 603 in motion</h1>
 <div class="row" role="group" aria-label="Select a rule">
-<button id="rule461">Rule 461</button><button id="rule453">Rule 453</button>
+<button id="rule461">Rule 603</button><button id="rule453">Rule 595</button>
 </div>
 </header>
 <section><div>
@@ -134,12 +134,14 @@ el('fit').onclick=()=>{dx=dy=0;el('zoom').value=z=1;draw()};
 canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,dx,dy]};
 canvas.onpointermove=e=>{if(!drag)return;const scale=canvas.width/canvas.clientWidth;dx=drag[2]+scale*(e.clientX-drag[0]);dy=drag[3]+scale*(e.clientY-drag[1]);draw()};
 canvas.onlostpointercapture=()=>drag=null;
+// The stored layouts use Lean identifiers. Accept the original hashes too.
+const wolfram = {453:595,461:603};
 function selectRule(){
-  const rule=location.hash==='#453'?453:461;
+  const rule=location.hash==='#595'||location.hash==='#453'?453:461;
   if(sim&&sim===simulations[rule])return;
   sim=simulations[rule]||(simulations[rule]=simulator(rule));
-  document.title='Rule '+rule+' · One street tile';
-  el('title').textContent='Rule '+rule+' in motion';
+  document.title='Rule '+wolfram[rule]+' · One street tile';
+  el('title').textContent='Rule '+wolfram[rule]+' in motion';
   for(const n of [461,453])el('rule'+n).setAttribute('aria-pressed',n===rule);
   el('side').textContent=2*sim.M;
   el('duration').textContent=sim.G.toLocaleString('en-US');
@@ -147,7 +149,7 @@ function selectRule(){
   dx=dy=0;drag=null;el('zoom').value=z=1;
   change();
 }
-for(const n of [461,453])el('rule'+n).onclick=()=>{location.hash=String(n)};
+for(const n of [461,453])el('rule'+n).onclick=()=>{location.hash=String(wolfram[n])};
 window.addEventListener('hashchange',selectRule);
 selectRule();
 </script></html>

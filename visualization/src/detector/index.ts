@@ -47,6 +47,7 @@ export default function mount(ctx: Context): View {
       b.setAttribute('aria-pressed', String(i === mode))
     })
     ctx.panel.parentElement!.scrollTop = 0
+    if (!mode) ctx.share()
     child = (mode ? splice : probes)(ctx,root,panel,session.signal)
     layout()
   }
@@ -55,7 +56,7 @@ export default function mount(ctx: Context): View {
     if (button?.dataset.exp) select(Number(button.dataset.exp))
     if (button?.classList.contains('r54-reset')) child.resetView()
   }, {signal:ctx.signal})
-  select(0)
+  select(ctx.rule===2254||ctx.rule===1841 ? 1 : 0)
   const observer = new ResizeObserver(layout)
   observer.observe(ctx.tools)
   document.fonts.ready.then(() => { if (!ctx.signal.aborted) layout() })

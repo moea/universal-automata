@@ -10,6 +10,7 @@ try{
  const report=await page.evaluate(async()=>{
   const {Bank}=await import('/src/atlas/gpu.ts')
   const {pattern,evolve,pack}=await import('/src/atlas/engine.ts')
+  const {toWolfram}=await import('/src/numbering.ts')
   const T=await import('/tests/renderer.ts')
   const renderer=new T.WebGLRenderer({canvas:document.createElementNS('http://www.w3.org/1999/xhtml','canvas')})
   let seed=pattern(4)
@@ -37,7 +38,7 @@ try{
     for(let j=0;j<128;j++){
      const i=4*((n&4032)*64+(j>>1)*64+(n&63))+(j&1)
      if(expected[j]!==pixels[i]){
-      if(mismatches.length<5)mismatches.push([tick,n,j,expected[j],pixels[i]])
+      if(mismatches.length<5)mismatches.push([tick,toWolfram(n),j,expected[j],pixels[i]])
       bad++
      }
     }

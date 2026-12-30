@@ -1,8 +1,10 @@
 # Computability of cellular automaton observations
 
+The text uses [Wolfram numbers](../../papers/README.md#reading-a-rule-number). In Lean, `453`, `461`, `1739` and `1227` denote the same four rules as 595, 603, 1087 and 1055 in the articles.
+
 The [finite-start theorem](Reductions.lean) proves completeness for the
 computably enumerable sets under computable many-one reductions. It covers
-rules 453 and 461, their exchanges 1739 and 1227, and both schedules.
+rules 595 and 603, their exchanges 1087 and 1055, and both schedules.
 Its inputs are **arbitrary finite lists** of signed coordinate pairs.
 In particular the theorem has no promise that an input encodes a machine.
 The [serialized encoder](Strong.lean) is primitive recursive in the whole
@@ -25,7 +27,7 @@ With `import Computability.Marker`, [`CA.Effective.marker_complete`](Marker.lean
 allows the observer to search the entire plane at all times, including
 time zero. For every sufficiently large odd integer `L`, the horizontal
 pattern **1001** at offsets `0, L, 2L, 3L` gives a complete problem for
-453 and 461 on either uniform background. Use **0110** for 1739 and 1227.
+595 and 603 on either uniform background. Use **0110** for 1087 and 1055.
 Only these four sites are prescribed. The same threshold works in all
 eight cases.
 

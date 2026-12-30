@@ -1,4 +1,5 @@
 import {expect,test} from 'bun:test'
+import {toWolfram} from '../numbering'
 import {simulate, lattice, example, physical, key, position, READ, COMMAND, evolve} from './model'
 
 test('§4.3 single-diagonal rightward move and the changed last bit',()=>{
@@ -42,7 +43,7 @@ test('the exact Q-spaced memory row predicts every echo',()=>{
 })
 
 for(const rule of [453,461] as const){
-  test('physical contacts in rule '+rule,()=>{
+  test('physical contacts in rule '+toWolfram(rule),()=>{
     const write=physical(rule,'write').frames
     expect(write[8]).toEqual(new Set([key(0,0),key(1,1)]))
     const pass=physical(rule,'pass').frames
@@ -52,7 +53,7 @@ for(const rule of [453,461] as const){
     for(let t=0;t<8;t++)bare=evolve(rule,bare,!!(t%2))
     expect(absorb[8]).toEqual(bare)
   })
-  test('terminal in rule '+rule,()=>{
+  test('terminal in rule '+toWolfram(rule),()=>{
     for(const mode of ['idle','arrival'] as const){
       const {frames,focus}=physical(rule,mode)
       expect(frames.map((frame,i)=>+frame.has(key(...focus!))^(i%2)).join('')).toBe(

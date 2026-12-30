@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import type { Context, View } from '../scene'
 import { icon } from '../icons'
+import { toWolfram, fromWolfram } from '../numbering'
 import { LAST, READ, COMMAND, example, simulate, type Host, type Experiment } from './model'
 import { Camera, coord, Display, Grid, empty } from './view'
 import {flightDuration, stops, trajectory} from './flight'
@@ -26,6 +27,7 @@ export default function mount(ctx:Context):View {
   const scene=new THREE.Scene()
   const cam=new Camera(ctx)
   let mode:Experiment='write', host:Host=ctx.rule===461?461:453
+  ctx.share(host)
   let state=1, bits:number[]=[...example], trace=simulate(bits,state)
   let graph=new Display(trace), grid=new Grid(host,mode), local=false
   let selected=-1, solo=false, slot=1133, phase=.3
@@ -181,7 +183,7 @@ export default function mount(ctx:Context):View {
     <div class="mc-physical" hidden>
       <div class="section">
         <div class="row mc-between"><span class="label">Physical rule</span><span class="value" id="mc-rule"></span></div>
-        <div class="segments"><button data-host="453">453</button><button data-host="461">461</button></div>
+        <div class="segments">${[453,461].map(toWolfram).map(n=>`<button data-host="${n}">${n}</button>`).join('')}</div>
         <label class="row mc-between mc-choice"><span class="label">Experiment</span>
           <select id="mc-experiment">${Object.entries(experiments).map(([m,[title]])=>`<option value="${m}">${title}</option>`).join('')}</select>
         </label>
@@ -206,7 +208,7 @@ export default function mount(ctx:Context):View {
     empty(grid.group)
     grid=new Grid(host,mode)
     if(local) scene.add(grid.group)
-    all('[data-host]').forEach(button=>mark(button,Number(button.dataset.host)===host))
+    all('[data-host]').forEach(button=>mark(button,Number(button.dataset.host)===toWolfram(host)))
     $<HTMLSelectElement>('#mc-experiment').value=mode
     $('#mc-rule').textContent=host===453?'B02a / S012a':'B02a2o / S012a'
     $('#mc-desc').textContent=experiments[mode][1]
@@ -346,7 +348,8 @@ export default function mount(ctx:Context):View {
       else setupPhysical()
     } else if(d.host) {
       const t=clock.tick
-      host=Number(d.host) as Host
+      host=fromWolfram(Number(d.host)) as Host
+      ctx.share(host)
       setupPhysical()
       setSlot(t)
     } else if(b.id==='mc-isolate'){solo=!solo;lastTick=-1}

@@ -2,6 +2,7 @@ import {expect,test} from 'bun:test'
 import {history} from './history'
 import {mutations} from './neighbours'
 import {evolve,pattern} from './engine'
+import {toWolfram} from '../numbering'
 
 test('live cells, changes and departures from the blank orbit are distinct channels',()=>{
  const seed=new Uint8Array(4096)
@@ -34,8 +35,9 @@ test('each one-bit neighbour reports the exact changed cells at the requested ti
   }
   const x=sample(453),cases=mutations(453,seed,tick)
   expect(cases).toHaveLength(12)
+  expect(cases.map(c=>c.slot)).toEqual(['B0','S0','B1','B2o','S1','S2o','B2a','B3','B4','S2a','S3','S4'])
   cases.forEach(({n,bits,difference},k)=>{
-   expect(n).toBe(453^(1<<k))
+   expect(toWolfram(n)).toBe(595^(1<<k))
    const y=sample(n)
    expect(bits).toEqual(x.map((v,i)=>2*v+y[i]))
    expect(difference).toBe(x.reduce((sum,v,i)=>sum+(v^y[i]),0))

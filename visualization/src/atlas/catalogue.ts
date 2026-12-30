@@ -1,5 +1,6 @@
 import csv from '../../../lean/Rule54/aliases.csv?raw'
 import {bounded,exchange} from './engine'
+import {toWolfram} from '../numbering'
 export type Proof = 'A'|'F'|'G'|'Cook'|''
 export const proofNames = {A:'Intrinsic simulation',F:'Direct Rule 54 code',G:'Rule 54 circuit',Cook:'Conditional on Cook', '':'Unclassified'}
 export const proofs=Array<Proof>(4096).fill('')
@@ -18,6 +19,13 @@ for(const line of csv.trim().split(/\r?\n/).slice(1)){
  }
 }
 export const rules=Array.from({length:4096},(_,n)=>n)
+// The exchange map always shows the smaller Wolfram number in each class.
+// A proof may use either member as its physical witness.
+export const pairKey=rules.map(n=>{
+ const dual=exchange(n)
+ return toWolfram(n)<=toWolfram(dual)?n:dual
+})
+export const pairs=rules.filter(n=>pairKey[n]===n).sort((a,b)=>toWolfram(a)-toWolfram(b))
 export const named=['All rules','Halting test','Intrinsic','Finite starts','Fixed exterior','Confined','Self-exchange','Cook hypothesis','Unclassified']
 export const masks=rules.map(n=>[true,['A','F','G'].includes(proofs[n]),proofs[n]==='A',starts.has(n),finite.has(n),
  bounded(n),n===exchange(n),proofs[n]==='Cook',!proofs[n]])

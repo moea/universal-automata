@@ -1,6 +1,6 @@
 # Finding a pattern anywhere in the 26 Rule 54 circuit simulations
 
-For each of the 26 hosts of [Theorem G](../../papers/census/circuits54.tex), the following argument transfers **any fixed finite Rule 54 pattern containing both colours**. The host pattern has two extra cells on the 25 still-wire layouts and four extra cells on the rule 81 stripe. The argument uses the existing initial planes. Occurrences may start anywhere at any time, including zero.
+For each of the 26 hosts of [Theorem G](../../papers/census/circuits54.tex), the following argument transfers **any fixed finite Rule 54 pattern containing both colours**. The host pattern has two extra cells on the 25 still-wire layouts and four extra cells on the rule 131 stripe. The argument uses the existing initial planes. Occurrences may start anywhere at any time, including zero.
 
 The general argument below works for arbitrary starting rows. Lean specializes it to the [eight-site Rule 54 detector](../../lean/Rule54/ShortSamples.lean) and the [halting application](../../lean/Rule54/ShortDetector.lean). A [Python check](../check_circuit_occurrence.py) independently tests the finite pictures and also checks a strengthening to a full rectangle.
 
@@ -9,13 +9,13 @@ The general argument below works for arbitrary starting rows. Lean specializes i
 Take the block width $W$, height $H$, generation time $G$, delay $d$, read column $p$ and colour $v$ of zero from the circuit. Write $s=-1$ on wires and $s=0$ for the stripe. Rows increase downwards. Let the source pattern prescribe $h_\delta$ at offsets $\delta$ from a common origin.
 
 * Specify $v\oplus h_\delta$ at $(p-W\delta,H-1)$ for each source offset.
-* For every triple $(x,y,b)$ of this host in `GUARDS`, prescribe $b$ at $(x,y-H)$. The coordinates $(x,y)$ are local to the unused block immediately above the origin block. For example, in 452 the two extra live cells have offsets $(200,-512)$ and $(234,-506)$.
+* For every triple $(x,y,b)$ of this host in `GUARDS`, prescribe $b$ at $(x,y-H)$. The coordinates $(x,y)$ are local to the unused block immediately above the origin block. For example, in 594 the two extra live cells have offsets $(200,-512)$ and $(234,-506)$.
 
-If the source occurrence starts at $Z$ in generation $k$, use the host translate $((sk-Z)W,-kH)$ at time $Gk+d$. Theorem G gives the read bits. The upper block has local time $d-G<0$ and shows the untouched block. For 81 the clock is even. The check confirms the guard values in that picture.
+If the source occurrence starts at $Z$ in generation $k$, use the host translate $((sk-Z)W,-kH)$ at time $Gk+d$. Theorem G gives the read bits. The upper block has local time $d-G<0$ and shows the untouched block. For 131 the clock is even. The check confirms the guard values in that picture.
 
 ## Why a hit determines its own alignment
 
-For the wires group all times together. For 81 use separate groups $q=0,1$ for even and odd times. The generation time 516 is even, so every block has the same clock parity as the entire plane, including at negative local times.
+For the wires group all times together. For 131 use separate groups $q=0,1$ for even and odd times. The generation time 516 is even, so every block has the same clock parity as the entire plane, including at negative local times.
 
 Within one group let $B_i$ be the set of residues $(x,y)$ at which colour $i$ occurs in **some** block history at **some** clock in the group. Let $C_i$ be the corresponding set for caps. Put
 
@@ -24,7 +24,7 @@ $$
  E_i=B_i\cup C_i\cup U_i,
 $$
 
-where $U_i$ is the whole residue rectangle if the uniform exterior has colour $i$, and empty otherwise. The exterior is dead on wires and has colour $q$ for 81. Residue coordinates are always taken modulo $(W,H)$.
+where $U_i$ is the whole residue rectangle if the uniform exterior has colour $i$, and empty otherwise. The exterior is dead on wires and has colour $q$ for 131. Residue coordinates are always taken modulo $(W,H)$.
 
 Suppose the pattern occurs with translate $(X,Y)$ and let $a$ denote its residue pair. The data cells occupy a single physical row, all at the same residue. This row belongs wholly to a block layer, a cap layer or the uniform exterior. The data have both colours, excluding the exterior. Therefore
 
@@ -32,7 +32,7 @@ $$
  a+(p,H-1)\in D,\qquad a+(x,y)\in E_b\quad\text{for every guard }(x,y,b).
 $$
 
-The guard tests allow unrelated histories and clocks, even in different types of blocks. This relaxation only adds candidates. The check enumerates all 5,234,264 residue and group cases over the 26 hosts. Only $(0,0)$ survives in each host, and 81 has no surviving odd case.
+The guard tests allow unrelated histories and clocks, even in different types of blocks. This relaxation only adds candidates. The check enumerates all 5,234,264 residue and group cases over the 26 hosts. Only $(0,0)$ survives in each host, and 131 has no surviving odd case.
 
 ## Why the aligned data are genuine
 
@@ -40,17 +40,17 @@ At alignment, the read sites are bottom-row cells. The cap bottom and the exteri
 
 | Host | Read colour $v\oplus a$ | Colour at all other admissible clocks |
 |---|---|---|
-| 452, 1476 | $u=d,d+1$ | $v$ |
+| 594, 1618 | $u=d,d+1$ | $v$ |
 | Other 23 wire hosts | $u\ge d$ | $v$ |
-| 81, even clocks only | $u\ge4$ | $0$ |
+| 131, even clocks only | $u\ge4$ | $0$ |
 
 In particular a spent layer may still give correct data. A hit excludes a constant row, so every sampled position returns the source bit with its prescribed polarity. The block index at offset $\delta$ is $X/W-\delta$. Thus generation $k$ has the source pattern at $sk-X/W$. Neither $X$ nor $Y$ needs to be positive. Complementing the plane and the prescribed colours gives the result for each exchanged rule.
 
-For the eight-site detector this gives **10 cells on wires and 12 in 81**. If the source is a contiguous word of length $N$, one may even use a full $NW\times2H$ rectangle. Reindex its offsets from 0 to $N-1$. The bottom block row contains those symbols in reverse order. At $d$ the entire block depends only on its own input, with the two pictures differing at one or two sites. The upper row contains $N$ untouched blocks. This rectangle contains the sparse test with its guards above the rightmost block. The forward implication prescribes the entire rectangle and the reverse follows by restriction.
+For the eight-site detector this gives **10 cells on wires and 12 in 131**. If the source is a contiguous word of length $N$, one may even use a full $NW\times2H$ rectangle. Reindex its offsets from 0 to $N-1$. The bottom block row contains those symbols in reverse order. At $d$ the entire block depends only on its own input, with the two pictures differing at one or two sites. The upper row contains $N$ untouched blocks. This rectangle contains the sparse test with its guards above the rightmost block. The forward implication prescribes the entire rectangle and the reverse follows by restriction.
 
 ## Reproduction and proof boundary
 
-Run from the repository root with Python 3.10 or newer, assertions enabled and a C++17 compiler. The second command selects two examples.
+Run from the repository root with Python 3.10 or newer, assertions enabled and a C++17 compiler. The second command selects [Wolfram rules](../../papers/README.md#reading-a-rule-number) 131 and 594 using Lean identifiers `81` and `452`.
 
 ```sh
 python3 -B data/check_circuit_occurrence.py
@@ -59,9 +59,9 @@ python3 -B data/check_circuit_occurrence.py 81 452
 
 The [tower assembly](../../lean/Universal/Climb.lean) and [stripe assembly](../../lean/Universal/Stripe81/Assemble.lean) justify using single-block histories at every position. The Python check uses the wire [generator](../../lean/Rule54/Circuits/generate.py) to obtain candidate seams. It independently steps the framed blocks using all eight input triples and both caps, checks both lines of every seam and tests recurrence of the entire framed picture. The time-zero wire picture is fixed with its initial frame held constant. Wire seams become constant by $L$, with the picture repeating from $L$ after two steps. These checks therefore cover all $u\ge0$ as well as all waiting layers.
 
-For 81 the checker uses the three-addition [binary-interface certificate](../../lean/Universal/Stripe81/Finite.lean). It repeats the two idle frames for negative clocks. It checks through clock 534, including equality of the framed pictures at 528 and 534. The [signed-clock construction](../../lean/Universal/Stripe81/Certificate.lean) gives the six-step repetition, preserving parity. The separate two-addition stripe is outside this argument.
+For 131 the checker uses the three-addition [binary-interface certificate](../../lean/Universal/Stripe81/Finite.lean). It repeats the two idle frames for negative clocks. It checks through clock 534, including equality of the framed pictures at 528 and 534. The [signed-clock construction](../../lean/Universal/Stripe81/Certificate.lean) gives the six-step repetition, preserving parity. The separate two-addition stripe is outside this argument.
 
-The search for guards picked a live site of the idle layout, retained the possible displacements, then chose a second live site to eliminate the remainder. In 81 two dead sites also exclude the odd group. Removing those two sites makes the checker fail on odd clocks.
+The search for guards picked a live site of the idle layout, retained the possible displacements, then chose a second live site to eliminate the remainder. In 131 two dead sites also exclude the odd group. Removing those two sites makes the checker fail on odd clocks.
 
 ## Lean certificates
 
@@ -90,4 +90,4 @@ python3 -B data/check_circuit_occurrence.py 452 --wire-proofs "$scratch/WireOccu
 (cd "$scratch" && lean -s262144 -j1 WireOccurrence/R452.lean)
 ```
 
-Omit `452` to generate all 25 wire proofs. The lighter option `--lean "$scratch/AlignmentChecks.lean"` generates only the residue tests for the chosen hosts, including 81 if selected. Those tests take the masks as inputs. The stronger wire and stripe certificates prove the required coverage as well. The arbitrary-source-pattern generalization and full rectangle are written arguments with finite Python checks.
+Omit `452` to generate all 25 wire proofs. The lighter option `--lean "$scratch/AlignmentChecks.lean"` generates only the residue tests for the chosen hosts, including 131 if selected. Those tests take the masks as inputs. The stronger wire and stripe certificates prove the required coverage as well. The arbitrary-source-pattern generalization and full rectangle are written arguments with finite Python checks.

@@ -1,6 +1,7 @@
 import {expect, test} from 'bun:test'
 import csv from '../../../lean/Rule54/aliases.csv?raw'
-import {counts, masks, named, proofs, rules} from './catalogue'
+import {counts, masks, named, proofs, rules, pairs, pairKey} from './catalogue'
+import {toWolfram} from '../numbering'
 import {
   bounded, evolve, exchange, gray, metrics, notation, pack, pattern, seeds,
   transition, ungray, wordStep,
@@ -116,8 +117,8 @@ test('the catalogue agrees with the proof CSV on each numbered rule', () => {
   expect(rules.filter(n=>!seen.has(n)).every(n=>proofs[n]==='')).toBe(true)
 })
 
-test('confinement agrees with both geometric criteria in the finite-start paper, §9', () => {
-  // Evaluate the plain cross patterns in Propositions 5 and 6 without
+test('confinement agrees with both geometric criteria in the finite-start paper, §10', () => {
+  // Evaluate the plain cross patterns in Propositions 6 and 7 without
   // using the engine's bit mask. A centre in state 1 contributes 16.
   const square=(n:number)=>[output(n,0),output(n,31)].every(background=>
     background ? output(n,30)===output(n,31) : output(n,1)===output(n,0))
@@ -134,7 +135,7 @@ test('confinement agrees with both geometric criteria in the finite-start paper,
 test('filters count numbered rules and exchange classes separately', () => {
   expect(rules).toEqual(Array.from({length:4096},(_,i)=>i))
   for (const n of rules) expect(masks[n]).toEqual(masks[exchange(n)])
-  const classes=(i:number)=>rules.filter(n=>masks[n][i] && n<=exchange(n)).length
+  const classes=(i:number)=>pairs.filter(n=>masks[n][i]).length
   const filters=Object.fromEntries(named.map((name,i)=>[name,[counts[i],classes(i)]]))
   expect(filters).toEqual({
     'All rules':[4096,2080], 'Halting test':[650,335], 'Intrinsic':[26,13],
@@ -142,10 +143,19 @@ test('filters count numbered rules and exchange classes separately', () => {
     'Self-exchange':[64,64], 'Cook hypothesis':[2,1], 'Unclassified':[3444,1744],
   })
   const selected=(label:string)=>rules.filter(n=>masks[n][named.indexOf(label)])
-  expect(selected('Finite starts')).toEqual([453,461,1227,1739])
-  expect(selected('Cook hypothesis')).toEqual([1121,1949])
+  expect(selected('Finite starts').map(toWolfram)).toEqual([595,603,1055,1087])
+  expect(selected('Cook hypothesis').map(toWolfram)).toEqual([1283,1785])
   expect(selected('Cook hypothesis').every(n=>!masks[n][1])).toBe(true)
   expect(selected('Intrinsic').filter(bounded)).toHaveLength(22)
-  expect(rules.filter(n=>proofs[n]==='F' && n<=exchange(n))).toHaveLength(296)
-  expect(rules.filter(n=>proofs[n]==='G' && n<=exchange(n))).toHaveLength(26)
+  expect(pairs.filter(n=>proofs[n]==='F')).toHaveLength(296)
+  expect(pairs.filter(n=>proofs[n]==='G')).toHaveLength(26)
+})
+
+test('exchange classes are ordered by their smaller Wolfram number', () => {
+  const labels=pairs.map(toWolfram)
+  expect(labels).toHaveLength(2080)
+  expect(labels).toEqual([...new Set(labels)].sort((a,b)=>a-b))
+  for (const n of rules) {
+    expect(toWolfram(pairKey[n])).toBe(Math.min(toWolfram(n),toWolfram(exchange(n))))
+  }
 })

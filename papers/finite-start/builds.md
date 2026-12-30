@@ -1,8 +1,8 @@
 # Finite-start computation · sources by layout and host
 
-Generated from the four retained [build manifests](../../lean/Strong/README.md#identifying-a-build). The [proof index](../proofs.md#finite-start-computation) gives declaration names and audits. A dash means the build does not import that module. A generated file is in the retained Rule453 or Rule461 directory. Its link goes to the generator. Each host also covers its colour exchange.
+Generated from the four retained [build manifests](../../lean/Strong/README.md#identifying-a-build). The [proof index](../proofs.md#finite-start-computation) gives declaration names and audits. A dash means the build does not import that module. A generated file is in the retained `Rule453` directory for Wolfram rule 595 or `Rule461` for rule 603. Its link goes to the generator. Each host also covers its colour exchange.
 
-| Result | Module | One · 453 | One · 461 | Nine · 453 | Nine · 461 |
+| Result | Module | One · 595 | One · 603 | Nine · 595 | Nine · 603 |
 |---|---|---|---|---|---|
 | Rule number | `Host` | [Rule453](../../lean/Strong/Rule453/Host.lean) | [Rule461](../../lean/Strong/Rule461/Host.lean) | [Rule453](../../lean/Strong/Rule453/Host.lean) | [Rule461](../../lean/Strong/Rule461/Host.lean) |
 | [Theorem H′](finite-start.pdf#page=3), [Appendix B.3](finite-start.pdf#page=34) | `HitTimes` | [Common](../../lean/Strong/Common/HitTimes.lean) | [Common](../../lean/Strong/Common/HitTimes.lean) | [Common](../../lean/Strong/Common/HitTimes.lean) | [Common](../../lean/Strong/Common/HitTimes.lean) |

@@ -1,5 +1,6 @@
 import raw from './codes.json'
 import {exchange, transition} from '../atlas/engine'
+import {toWolfram} from '../numbering'
 
 // The horizontal input is a period on the infinite line. A multiple of four
 // also closes the longest position-dependent code in the catalogue.
@@ -17,7 +18,7 @@ function makeHost(code:Code, representative:number, reversed:boolean) {
     const taps = []
     for(let x=0;x<cols.length;x+=g) {
       const y = cols[x].findIndex(mask => mask === 204 || mask === 51)
-      if (y === -1) throw Error('Unreadable column '+rule)
+      if (y === -1) throw Error('Unreadable column for rule '+toWolfram(rule))
       taps.push({y, invert:Number(cols[x][y] === 51) ^ flip})
     }
     return taps
@@ -28,7 +29,7 @@ function makeHost(code:Code, representative:number, reversed:boolean) {
 export type Host = ReturnType<typeof makeHost>
 export function catalogue(reversed = false):Host[] {
   return raw.flatMap(code=>code.ids.map(id=>makeHost(code,id,reversed)))
-    .sort((a,b)=>a.rule-b.rule)
+    .sort((a,b)=>toWolfram(a.rule)-toWolfram(b.rule))
 }
 export function encode(host:Host, source:Bits, t:number) {
   const {width,h,g,flip} = host
