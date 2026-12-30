@@ -1,4 +1,4 @@
-import SerialFinal
+import MarkerReduction
 import Lean.Elab.Command
 
 /-! The single-diagonal reductions with explicit rule numbers.
@@ -28,7 +28,8 @@ theorem anyTick1739 :
   Planar.any_tick_dual M z
 
 def pairRoots : Array Lean.Name :=
-  #[``CA.SerialLine.rule453, ``CA.SerialLine.rule1739, ``CA.SerialLine.anyTick453, ``CA.SerialLine.anyTick1739]
+  #[``CA.SerialLine.rule453, ``CA.SerialLine.rule1739, ``CA.SerialLine.anyTick453, ``CA.SerialLine.anyTick1739,
+    ``CA.SerialLine.Planar.marker_family]
 
 #print axioms anyTick453
 #print axioms anyTick1739

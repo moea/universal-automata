@@ -17,6 +17,28 @@ The single-diagonal theorems below are in `CA.SerialLine`. They use `CA.SerialLi
 - [Follow the proof](#following-the-proof) from the interpreter through the [autonomous installation](#autonomous-installation).
 - [Import the combined library](#one-import-for-both-layouts) or use the optional [Mathlib proof of completeness](../Computability/README.md).
 
+## Searching the entire plane
+
+For every sufficiently large odd spacing `L`, search at any time and any
+translate of the four horizontal offsets `0, L, 2L, 3L`. Require **1001**
+in 453 and 461, or **0110** in 1739 and 1227. The gaps are unconstrained.
+With `import Strong`, [`CA.Strong.marker_large`](Strong.lean) gives one
+threshold for both hosts. For each host and spacing the same 13 entries
+prefix every serial start. The first match is simultaneous with the first
+origin hit. [`CA.Strong.marker_binary`](Strong.lean) handles serialized inputs.
+
+[MarkerSupport](Serial/MarkerSupport.lean) bounds the reference circuit
+by diagonal strips and controls parity outside the central rows.
+[MarkerGeometry](Common/MarkerGeometry.lean) uses this parity to exclude
+all odd ticks before detection. [MarkerOrbit](Serial/MarkerOrbit.lean)
+keeps a distant copy of the receiver isolated. At an even tick the test
+reduces to overlap after translating the copy back by `3L`.
+[MarkerImpact](Serial/MarkerImpact.lean) checks the six even frames
+from entry to the first overlap. [MarkerReduction](Serial/MarkerReduction.lean)
+proves exact timing and excludes false matches forever without a halt.
+The [Mathlib supplement](../Computability/Marker.lean) gives completeness
+on arbitrary finite changes to either uniform background.
+
 ## Start with a point query
 
 The one-state machine in [SerialExample](Serial/SerialExample.lean) halts immediately on a one under the head and moves right forever on blanks. The fixed hardware fits in a square of side 2¹⁶¹ + 1. A point query checks a single site of the initial picture without enumerating that square.

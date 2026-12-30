@@ -46,7 +46,7 @@ identical tails in absolute phase, even when their middle lengths differ. -/
 def Common (s : Stamp) : Prop :=
   ∀ z v, Alarm.Outside (Occurrence.start s z) (Occurrence.start s v)
 
-private theorem common_brick {W H : Nat} (hw : 0 < W) (hh : 0 < H)
+theorem common_brick {W H : Nat} (hw : 0 < W) (hh : 0 < H)
     {rest : Config Bool} {seed : Bool → Config Bool} {s : Stamp}
     (e : ∀ a, s.paint a = brick W H rest seed a) : Common s := by
   intro z v
@@ -110,7 +110,7 @@ theorem Rows.recognises {r : Rule} (h : Rows r) : Recognises r := by
   simp only [Short.hit_iff]
   exact Short.eight z.machine (z.state,z.tape)
 
-private theorem brick_exterior {W H : Nat} (hh : 0 < H)
+theorem brick_exterior {W H : Nat} (hh : 0 < H)
     {rest : Config Bool} {seed : Bool → Config Bool} {s : Stamp}
     (e : ∀ a, s.paint a = brick W H rest seed a) : PlanarRows.Exterior s.paint := by
   refine ⟨H,2*(H:Int)-1,fun a b x y out => ?_⟩
@@ -126,7 +126,7 @@ private theorem brick_exterior {W H : Nat} (hh : 0 < H)
 
 /-- At time G*k+d read row -k of the tiling. Reflection and the
 per-generation drift are absorbed in the two grid generators. -/
-private theorem circuitGrid {r : Rule} {c : Chart} {m : Masks}
+theorem circuitGrid {r : Rule} {c : Chart} {m : Masks}
     {f : Rule54.Row → Config Bool} (v : Model c m r f) (early : c.d < c.G*4) :
     GridRead r f := by
   apply rescale (m:=-(c.W:Int)) (x:=c.px) (y:=(c.H-1:Nat)) (sx:=c.W*c.s*4)

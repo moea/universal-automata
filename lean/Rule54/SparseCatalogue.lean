@@ -56,6 +56,15 @@ private theorem sources : ∀ n ∈ extra,
 
 private theorem splices : ∀ n ∈ extra, n ∈ Counts.bandStarts →
     n ∈ seams.map Prod.fst ∨ n ∈ Counts.additions := by decide +kernel
+
+/-- One vertical placement of the square contains every probe, including
+the negative offsets at a cut. -/
+private theorem probe_rows :
+    (∀ z ∈ translated ++ cert, ∀ q ∈ singleProbes z.2, -8 ≤ q.y ∧ q.y < 8) ∧
+    (∀ z ∈ Pairs.cert, ∀ q ∈ pairProbes z.1, -8 ≤ q.y ∧ q.y < 8) ∧
+    (∀ z ∈ Double.cert, ∀ q ∈ spacerProbes z.1, -8 ≤ q.y ∧ q.y < 8) ∧
+    (∀ n ∈ seams.map Prod.fst ++ Counts.additions, ∀ q ∈ bandProbes n, -8 ≤ q.y ∧ q.y < 8) := by
+  decide +kernel
 end
 
 /-- The same vertical period works on every source row. -/
@@ -130,9 +139,11 @@ private theorem bandGrid {c : Band.Code} {n : Nat} (hc : Band.good c) (hn : n �
 
 private theorem wrap {v : View} {r : Rule} {E : Bool → Rule54.Row → Config Bool}
     {ps : List Probe} (m : v.Models r E) (layout : QueueRealizes r (E false))
-    (grid : GridRead r (E false)) (ok : valid v none ps) :
+    (grid : GridRead r (E false)) (ok : valid v none ps)
+    (rows : ∀ q ∈ ps, -8 ≤ q.y ∧ q.y < 8) :
     ∃ w : WindowStamp, Repeats w ∧ ps.length ≤ 11 ∧
-      GridRead r w.paint ∧ RowReadsAt r w.paint ps.length := by
+      GridRead r w.paint ∧ RowReadsAt r w.paint ps.length ∧
+      ∀ b, PlanarSource.Valid b → SquareReads b r w.paint := by
   obtain ⟨s,_,eq,_⟩ := layout
   refine ⟨⟨s,none⟩,⟨rfl,v.h,m.height,?_⟩,ok.1.1,?_⟩
   · intro a x y
@@ -143,15 +154,16 @@ private theorem wrap {v : View} {r : Rule} {E : Bool → Rule54.Row → Config B
     change s.paint a x (y+v.h) = s.paint a x y
     rw [eq,read,read]
     exact m.eq_cell _ _ rfl (Int.add_emod_right _ _) _ _ _ _
-  change GridRead r s.paint ∧ RowReadsAt r s.paint _
+  change GridRead r s.paint ∧ RowReadsAt r s.paint _ ∧ ∀ b, PlanarSource.Valid b → SquareReads b r s.paint
   rw [funext eq]
-  exact ⟨grid,rowTransfer (periodic m) ok⟩
+  exact ⟨grid,rowTransfer (periodic m) ok,squareTransfer (periodic m) ok rows⟩
 
 /-- All 296 periodic implementations, even those for which we also
 give a single-band code. -/
 private theorem full {n : Nat} (hn : n ∈ extra) :
     ∃ w : WindowStamp, ∃ k, (n,k) ∈ periodicSizes ∧ Repeats w ∧ k ≤ 11 ∧
-      GridRead (Rule.ofNat n) w.paint ∧ RowReadsAt (Rule.ofNat n) w.paint k := by
+      GridRead (Rule.ofNat n) w.paint ∧ RowReadsAt (Rule.ofNat n) w.paint k ∧
+      ∀ b, PlanarSource.Valid b → SquareReads b (Rule.ofNat n) w.paint := by
   rcases sources n hn with h|h|h
   · obtain ⟨z,hz,rfl⟩ := List.mem_map.mp h
     have g : good z.2 z.1 := by
@@ -159,47 +171,57 @@ private theorem full {n : Nat} (hn : n ∈ extra) :
       · exact all_good z h
       · exact Staggered.valid z h
     obtain ⟨w,hw,len,p⟩ := wrap (single_models g (Occurrence.singles z hz).1) (realizes g)
-      (unitGrid g (fun _ _ _ => rfl)) (singles z hz)
+      (unitGrid g (fun _ _ _ => rfl)) (singles z hz) (probe_rows.1 z hz)
     exact ⟨w,_,singleSize hz,hw,len,p⟩
   · obtain ⟨z,hz,rfl⟩ := List.mem_map.mp h
     obtain ⟨w,hw,len,p⟩ := wrap (pair_models (Pairs.valid z hz)) (pair_realizes z hz)
-      (pairGrid hz) (pairs z hz)
+      (pairGrid hz) (pairs z hz) (probe_rows.2.1 z hz)
     exact ⟨w,_,pairSize hz,hw,len,p⟩
   · obtain ⟨z,hz,rfl⟩ := List.mem_map.mp h
     have g := Double.valid z hz
     obtain ⟨w,hw,len,p⟩ := wrap (spacer_models g) (Double.realizes g)
-      (spacerGrid g) (spacers z hz)
+      (spacerGrid g) (spacers z hz) (probe_rows.2.2.1 z hz)
     exact ⟨w,_,spacerSize hz,hw,len,p⟩
 
 theorem allPeriodic {n : Nat} (hn : n ∈ extra) :
     ∃ w : WindowStamp, Repeats w ∧ Reads (Rule.ofNat n) w.paint := by
-  obtain ⟨w,k,_,eq,len,_,h⟩ := full hn
+  obtain ⟨w,k,_,eq,len,_,h,_⟩ := full hn
   exact ⟨w,eq,h.queue.bounded len⟩
 
-/-- For each of the 296 classes use a single stamp for the grid and
-unrestricted observers. The 43 spliced codes retain the same grid row. -/
-theorem catalogueRows {n : Nat} (hn : n ∈ extra) :
+/-- A single stamp for all three tests in each of the 296 classes.
+The 43 spliced codes retain their original cut and their grid row. -/
+theorem catalogueRowsSquare (v : Rule54.Row) (hv : PlanarSource.Valid v)
+    {n : Nat} (hn : n ∈ extra) :
     ∃ w : WindowStamp, ∃ k, (n,k) ∈ sizes ∧ GridRead (Rule.ofNat n) w.paint ∧
-      RowReadsAt (Rule.ofNat n) w.paint k ∧
+      RowReadsAt (Rule.ofNat n) w.paint k ∧ SquareReads v (Rule.ofNat n) w.paint ∧
       (n ∈ Counts.bandStarts ↔ w.interval ≠ none) := by
   by_cases hb : n ∈ Counts.bandStarts
   · have h := splices n hn hb
     have mem := bandSize h
+    have rows := probe_rows.2.2.2 n (List.mem_append.mpr h)
     rcases h with h|h
     · obtain ⟨z,hz,rfl⟩ := List.mem_map.mp h
       obtain ⟨w,ne,eq⟩ := seam_window hz
       refine ⟨w,_,mem,?_⟩
       rw [eq]
-      exact ⟨seamGrid hz,rowTransfer (seam_models hz) (oldBands z hz),fun _ => ne,fun _ => hb⟩
+      exact ⟨seamGrid hz,rowTransfer (seam_models hz) (oldBands z hz),
+        squareTransfer (seam_models hz) (oldBands z hz) rows v hv,fun _ => ne,fun _ => hb⟩
     · obtain ⟨c,hc,hn⟩ := List.mem_flatMap.mp h
       have g := Band.all_cases c hc
       obtain ⟨w,ne,eq⟩ := band_window g
       refine ⟨w,_,mem,?_⟩
       rw [eq]
       exact ⟨bandGrid g hn,rowTransfer (band_models g hn) (newBands c hc n hn),
-        fun _ => ne,fun _ => hb⟩
-  · obtain ⟨w,k,mem,eq,_,grid,h⟩ := full hn
-    exact ⟨w,k,periodicSize mem hb,grid,h,by simp [hb,eq.1]⟩
+        squareTransfer (band_models g hn) (newBands c hc n hn) rows v hv,fun _ => ne,fun _ => hb⟩
+  · obtain ⟨w,k,mem,eq,_,grid,h,square⟩ := full hn
+    exact ⟨w,k,periodicSize mem hb,grid,h,square v hv,by simp [hb,eq.1]⟩
+
+theorem catalogueRows {n : Nat} (hn : n ∈ extra) :
+    ∃ w : WindowStamp, ∃ k, (n,k) ∈ sizes ∧ GridRead (Rule.ofNat n) w.paint ∧
+      RowReadsAt (Rule.ofNat n) w.paint k ∧
+      (n ∈ Counts.bandStarts ↔ w.interval ≠ none) := by
+  obtain ⟨w,k,mem,grid,obs,_,eq⟩ := catalogueRowsSquare Unrestricted.word word_bit hn
+  exact ⟨w,k,mem,grid,obs,eq⟩
 
 theorem catalogueExact {n : Nat} (hn : n ∈ extra) :
     ∃ w : WindowStamp, ∃ k, (n,k) ∈ sizes ∧ ReadsAt (Rule.ofNat n) w.paint k ∧

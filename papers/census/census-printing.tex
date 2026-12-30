@@ -39,21 +39,28 @@ Read site $x$ from $a_-,v,a_+$ at the respective zero-based indices
 Since $p_+\mid T$, the phase on the right is fixed. The row agrees
 with a reference row of endpoint $T_0$ outside $[4,\max(T,T_0))$.
 
-\begin{itemize}
-\item \emph{Direct codes.} Cut at $3g$ and $g(T+1)$ to include one
-neighbour on each side. Use height $H$ and widths $gp_-,g(T-2),gp_+$.
-The column period $q\mid4$ divides both tail periods. For a band
-restrict the three rectangles to its $H$ rows and tile both exterior
-half-planes with the $gq\times H$ zero-source code.
-\item \emph{Circuits.} Use the resting $W\times H$ tile for $y<H$
-and a constant for $y\ge2H$. Caps read $-\lfloor x/W\rfloor$, so
-$[4,T)$ occupies block indices $[1-T,-3)$. Cut the cap strip at
-$W(1-T)$ and $-3W$, with widths $Wp_+,W(T-4),Wp_-$ and height $H$.
-\item \emph{Alarms.} For block side $w$, left list length $L_0$ and
-right list $\rho$ of the 15-state interpreter, print the tape including
-the scanned cell on $[-wL_0,w(1+|\rho|))\times[0,w)$. Repeat the blank
-block above, below and on the two remaining side regions.
-\end{itemize}
+Split the indicated rows at $x_-,x_+$ into three rectangles. The middle
+tile spans $[x_-,x_+)$. Tile height is $H$ except in alarms, where
+it is $w$. There $L_0$ and $\rho$ denote the left list length and
+right list of the 15-state interpreter.
+\begin{center}\small
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+& & \multicolumn{2}{c}{Cuts} & \multicolumn{2}{c}{Side tile widths}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Layout & Rows $y$ & $x_-$ & $x_+$ & Left & Right\\\midrule
+Direct & $\mathbb Z$ or $[c+1-H,c+1)$ & $3g$ & $g(T+1)$ & $gp_-$ & $gp_+$\\
+Circuit & $[H,2H)$ & $W(1-T)$ & $-3W$ & $Wp_+$ & $Wp_-$\\
+Alarm & $[0,w)$ & $-wL_0$ & $w(1+|\rho|)$ & $w$ & $w$\\\bottomrule
+\end{tabular}
+\end{center}
+Direct cuts include one neighbour on each side and $q\mid4$ divides
+both tail periods. For a band use $H=h$ and cut $c$ from
+Section~\ref{sec:finite}, with the $gq\times H$ zero-source tile above
+and below. Circuit caps read $-\lfloor x/W\rfloor$, reversing $[4,T)$
+to block indices $[1-T,-3)$. Use the resting $W\times H$ tile above
+and a constant below. For alarms print the tape including the scanned
+cell in the middle. Repeat the blank block on the other four regions.
 
 \runin{Cost.}Since $T,|\rho|=O(n+1)$, total tile area is linear
 and bounds and dimensions take $O(\log(n+2))$ bits. Count the three

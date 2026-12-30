@@ -256,14 +256,16 @@ Only the western probe changes in each test. The physical replay is essential
 because the modified program is present in the initial row, even before
 the first signal.
 
-## Common input for the two tests
+## Common input for the planar tests
 
 [Theorem L](PlanarLogspace.lean) strengthens the two separate counts.
 [PlanarRows](PlanarRows.lean) fixes a stamp and both tests before the
 source row is chosen. The [compact loader](LoaderAlignment.lean) supplies
 the aligned row for all direct and circuit classes. In the thirteen
 intrinsic classes the [alarm](AlarmGrid.lean) supplies both tests.
-See the [packet format and scope](Logspace.md#one-packet-for-both-planar-tests).
+The corollary gives a [fixed square](SquareTest.lean) on the same
+start. Its occurrence is unrestricted in both time and position.
+See the [packet format and scope](Logspace.md#one-packet-for-the-planar-tests).
 
 ## Reproduction
 

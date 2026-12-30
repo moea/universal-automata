@@ -47,8 +47,8 @@ machine and input the following are equivalent.
       $R^t(a)_{X+i}=W_i$ for all $\ell\le i\le h$.
 \end{enumerate}
 Both tests allow time zero and every integer translation.
-If the machine halts, the full word occurs with $4\mid t$ and
-$4\mid X$ and with one further prescribed bit at each end.
+On halting the word occurs with $4\mid t$ and $4\mid X$,
+with two further prescribed bits on the left and one on the right.
 \end{lettered}
 
 \begin{proof}
@@ -56,14 +56,14 @@ $4\mid X$ and with one further prescribed bit at each end.
 westwards from digit zero at pitch $P$, each station written eastwards.
 Fill gaps with $\mathtt d$ and place $B_{1250}$ at digit $g$.
 Expand digits most significant bit first and restrict to $[\ell,h]$
-for $W$. The same picture fixes $\ell-1$ and $h+1$ since the batch
-has 165,819 stations and the eastern end precedes digit $P$.
+for $W$. This picture fixes $[\ell-2,h+1]$ since the batch has
+165,819 stations, $\ell-2$ is bit 7 of station $K$ counting from
+zero, and the eastern end precedes digit $P$.
 
 On halting the queue reads one at phase~98 (Lemma~\ref{lem:signal}).
 The final westward flight crosses $LP+g$ with unused program intact
 (Lemma~\ref{lem:geometry}). Hence the picture occurs at $X=4LP$ on a
-grouped tick, including both extra bits for the neighbour-dependent
-codes in Theorem~\ref{thm:anywhere}.
+grouped tick, including all three extra bits.
 
 In $\mathtt{c7c3f77777ef}$ offsets $0,12,43$ give the high bits of
 $\mathtt c,\mathtt3$ and low bit of $\mathtt e$, hence $\mathtt{100}$.
@@ -97,7 +97,7 @@ from 395 to 0. Thus $W_\ell=0$, verifying the last probe.
 at $t=4u+s$, $0\le s<4$. Offsets 0 and 12 require opposite bits at
 equal residues modulo four, as do the probes at each end.
 Background keeps period four. Thus each pair at positions $i<j$
-requires some digit $v$ differing from $\mathtt d$ at $4u$ with
+requires some digit $v$ differing from $\mathtt d$ at $4v$ with
 $i-6\le4v\le j+3$. Cones extend three cells and digits can start
 three cells before a cone cell.
 
@@ -125,30 +125,39 @@ $4a'+J$. The cone bounds give
 so $-3\le z\le13$. The end copies of $\mathtt{11d11}$ start
 39,968 cells apart. Throughout this range each end sees only its
 own copy and background. Evolve one isolated copy for $s$ steps,
-reading $z-4,z,z+9,z+17$ relative to its start. Of 68 pairs $(s,z)$
-only
-\[
-              (0,0),\quad(1,7),\quad(2,-2),\quad(3,5)
-\]
-give $\mathtt{1010}$. In every case $X+s\equiv0\pmod4$.
+reading $z-4,z,z+9,z+17$ relative to its start. For each $s$ just
+one of the 17 offsets $z$ gives $\mathtt{1010}$ (the train row in the table).
+In every case $X+s\equiv z+s\equiv0\pmod4$.
 
 \runin{Locating the front.}The bounds on $X-4kP$ and $z$ put the
 anchor in $(kP,(k+1)P)$, hence $L\le k<H$ by Lemma~\ref{lem:geometry}.
 Slot $k$ holds the charge-three subtractor at $L$, an empty word
 or a record $T_2,T_{18}$ with zero or five leading $\mathtt d$ digits.
 
-Let $U$ be this word including any leading digits and put $x=X-4kP$.
-A station probe's cone meets $U$, so $-46\le x\le4|U|+3$.
-As $x+s\equiv0\pmod4$, try $x=4j-s$ for $-12\le j\le |U|+1$.
-Evolve each of the six words on background for $s$ steps, reading
-$x,x+12,x+43$. Only the subtractor at $(s,x)=(0,0)$ gives
-$\mathtt{100}$. Thus $k=L$ and $X=4LP$ at a grouped tick.
-The western probe reads the tenth bit at $L-K$, forcing phase~98 by
-the table. Lemma~\ref{lem:signal} gives halting.
+\par\smallskip\noindent
+\begin{minipage}{.64\linewidth}
+For each such word $U$ put $x=X-4kP$. A station probe's
+cone meets $U$, so $-46\le x\le4|U|+3$. Try $x=4j-s$ for
+$-12\le j\le |U|+1$. Evolve all six words on background for
+$s$ steps and read $x,x+12,x+43$. The last two rows count
+pairs $(U,j)$ matching the indicated prefix.
+\end{minipage}\hfill
+\begin{minipage}{.33\linewidth}\small\raggedleft
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Tick $s$ & 0 & 1 & 2 & 3\\\midrule
+Train $z$ & 0 & 7 & $-2$ & 5\\
+Prefix $\mathtt{10}$ & 14 & 5 & 13 & 6\\
+Prefix $\mathtt{100}$ & 1 & 0 & 0 & 0\\\bottomrule
+\end{tabular}
+\end{minipage}
+\par\smallskip\noindent
+The sole survivor is the subtractor at $(s,x)=(0,0)$.
+Thus $k=L$ and $X=4LP$ at a grouped tick.
+The tenth bit at $L-K$ forces phase~98 by the program table.
+Lemma~\ref{lem:signal} gives halting.
 \end{proof}
 
-\runin{Why look so far west?}The first $106{,}008$ stations of
-phases 92 and 98 agree, as the same recurrence shows. No test
-confined to that prefix of the unused program can distinguish
-the two. This restriction leaves open the use of other parts of
-the orbit.
+\runin{Why look so far west?}By the same recurrence the first
+$106{,}008$ unused stations agree in phases 92 and 98. No test
+confined to this program prefix can distinguish them.

@@ -165,10 +165,10 @@ private theorem fixed_flight {s : Int → Word} {L R : Int} (h : Intact s L R)
   · rw [if_pos (by omega)]
   · rw [if_neg (by omega)]
 
-/-- Every genuine occurrence even has the one-cell horizontal padding
-needed by the two-sided column encodings. -/
-theorem displays {u} (g : bank.Geometry u) (hit : ∃ i, signal (Bank.pop u i)) :
-    ∃ t : Nat, ∃ X : Int, ∀ i : Int, lo-1 ≤ i → i ≤ hi+1 →
+/-- The leftmost reflected circuit block reads two more source bits.
+The last flight fixes these as well as the one-bit right margin. -/
+theorem displays_padded {u} (g : bank.Geometry u) (hit : ∃ i, signal (Bank.pop u i)) :
+    ∃ t : Nat, ∃ X : Int, ∀ i : Int, lo-2 ≤ i → i ≤ hi+1 →
       ungroup (bank.orbit u t) (4*X+i) = word i := by
   obtain ⟨n,phase,one⟩ := hit
   obtain ⟨L,t,x,a,b,c,_,⟨R,s,rfl,_,intact⟩,high,low,travel⟩ := g.lastFlight n one
@@ -181,5 +181,11 @@ theorem displays {u} (g : bank.Geometry u) (hit : ∃ i, signal (Bank.pop u i)) 
       show (4*origin L+i)/4 = origin L+i/4 by omega,
       show (4*origin L+i)%4 = i%4 by omega,
       fixed_flight intact c (i/4) (by simp only [hi,last,gap,Layout.P] at upper ⊢; omega)]
+
+theorem displays {u} (g : bank.Geometry u) (hit : ∃ i, signal (Bank.pop u i)) :
+    ∃ t : Nat, ∃ X : Int, ∀ i : Int, lo-1 ≤ i → i ≤ hi+1 →
+      ungroup (bank.orbit u t) (4*X+i) = word i := by
+  obtain ⟨t,X,h⟩ := displays_padded g hit
+  exact ⟨t,X,fun i hl => h i (by omega)⟩
 
 end Detector.Unrestricted

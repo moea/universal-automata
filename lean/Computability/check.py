@@ -17,7 +17,7 @@ MODULES = ("Cone", "Occurrence", "Periodic", "FiniteStart", "Complete", "Audit")
 
 EXTENDED = ("PacketBits", "Serialization", "Machine", "Post", "Source", "Compiler",
             "Packets", "Reductions", "Raw", "Language", "Bounded", "Parse",
-            "Program", "Entries", "Queue", "Strong")
+            "Program", "Entries", "Queue", "Strong", "Marker")
 
 
 def manifest(strong):

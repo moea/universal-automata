@@ -1,4 +1,4 @@
-\section{One logspace encoder for both planar tests}\label{sec:planar-logspace}
+\section{One logspace encoder for three planar tests}\label{sec:planar-logspace}
 
 \begin{lettered}{L}[logspace input for the plane]\label{thm:planar-logspace}
 For each of the 650 rules in the 335 classes of
@@ -32,8 +32,9 @@ therefore gives halting exactly when, for some $t\ge0$ and
 $j\in\mathbb Z$, all three bits $a_{4t}(x'_j+\delta)$,
 $\delta\in\Delta$, are zero.
 
-On halting, the phase~98 crossing displays the padded word at time
-$4t$ and origin $4Z$ (proof of Theorem~\ref{thm:loader}). This fixes
+On halting, the phase~98 crossing displays the padded word on
+$[\ell-2,h+1]$ at time $4t$ and origin $4Z$ (proof of
+Theorem~\ref{thm:loader}). This fixes
 all bits on $A=S_8\cup\{3,4,5,6\}$. Conversely $S_8$ alone at any
 time and origin implies halting. The \hyperref[cor:short-marker]{shorter marker}
 cannot simply replace $\ell$ in
@@ -70,10 +71,9 @@ $a\ne b$. Test for $b,a,b$ in that order at
   \bigl(w(x+e)+i,w+j,gt\bigr),\qquad e=-1,0,1,\quad x\in\mathbb Z,\quad t\ge0 .
 \]
 Without a halt simulated row one stays blank, so the middle test
-fails. At the first trigger in column $x$ neither neighbour can have
-a head, since head parity changes at each step. One round later row
-one has an alarm at $x$ between two blanks. Complement starts and
-prescriptions for all exchanges.
+fails. At the first trigger the only head is in column $x$. One round
+later row one has an alarm at $x$ between two blanks. Complement
+starts and prescriptions for all exchanges.
 
 A fixed table expands either the three printed words or the interpreter
 tape into the starting plane. Both descriptions have linear length
@@ -82,8 +82,47 @@ gives the five-rectangle bound and the change printer for the
 $43+26+13$ classes with fixed exteriors.
 \end{proof}
 
+\begin{corollary}[filled square]\phantomsection\label{cor:filled-square}
+On the same starts in all 335 classes of Theorem~\ref{thm:planar-logspace},
+including the 82 with fixed exterior, a third test prescribes every
+cell of one fixed square per rule. It occurs at some integer translate
+and time $t\ge0$ exactly on encodings of halting instances.
+\end{corollary}
+\begin{proof}
+We exhibit one filling seen on every halt. Each square contains the
+unrestricted sparse test, so any occurrence suffices for the converse.
+Put $n_0=h-\ell+1$.
+
+\runin{Direct codes.}Take $[g\ell,g(h+1))\times[-8,gn_0-8)$ at
+the alignment above. All probes lie in rows $-8\le y<8$ by the
+witness lists. Column $gi+j$, $0\le j<g$, needs at most the source
+triple at $i$, fixed by the padded word. In the 43 bands keep the
+cut and fill the exterior with the zero-source code at the same phase.
+For a periodic code one vertical period over these columns gives a
+filled rectangle.
+
+\runin{Circuits.}With block width $W$ put $N=Wn_0$. Relative to
+the translate of Section~\ref{sec:circuit-guards} at the crossing, take
+$[-Wh,W(1-\ell))\times[H-N,H)$. The guards fit since $N\ge2H$ and
+$\ell\le0\le h$. The bottom layer is at local time $d$. On the
+25 still-wire layouts the seam histories of Section~\ref{sec:tower54}
+determine the entire block in column $-i$ from the binary inputs at
+$i,i-1,i-2$. Reversal thus requires $\ell-2$. Rule~81 uses
+$i-1,i,i+1$. For $j\ge1$ the layer $j$ blocks higher is waiting
+since $d<G$. It is at rest on wires. In 81 the clock $4-516j$
+gives the even idle picture.
+
+\runin{Intrinsic hosts.}The halted head sends no instruction and
+alarms create no heads. Thus after $m+1$ rounds the positive rows
+are blank except for the alarms at $(x,1),\ldots,(x,m+1)$.
+Indeed a horizontal triple touching an alarm gives blank off the
+alarm column. Take the encoded square of side $3D+1$ starting at
+$(wx+i-w,w+j)$. It lies in these rows and contains the four probes
+at column offset $w$. Complement each square for the exchange.
+\end{proof}
+
 \begin{corollary}
-Both tests of Theorem~\ref{thm:planar-logspace} are
+All three planar tests above are
 $\Sigma^0_1$-complete under logspace many-one reductions on the
 starts of Definition~\ref{def:2}, also for finite changes in the 82
 classes. The same holds for the word and eight probes of

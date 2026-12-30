@@ -15,13 +15,17 @@ The [Mathlib supplement](../lean/Computability/README.md) proves
 completeness on arbitrary lists for both schedules and both polarities.
 It checks the reduction from a universal partial recursive evaluator
 and primitive recursiveness of the exact list on all bit strings.
+For the four-site test, `CA.Strong.marker_large` adds a second terminal
+to the serial start. `import Computability.Marker` gives completeness
+for unrestricted search on either uniform background.
 
 For the single diagonal of Theorem H′, use `CA.SerialLine.anyTick453`
 or `anyTick461`. The first hit is even, so `rule453` and `rule461` use
 the same list `Planar.anySites`. Appendix B gives the parallel benchmark
 with `CA.AnyTick.sites`. The [source map](finite-start/builds.md) identifies the
 modules in each of the [four builds](../lean/Strong/README.md#reproduce).
-Colour exchange complements both start and observation.
+Colour exchange complements both start and observation. The paper
+deduces sampling at powers of two from the exact time formula.
 
 **Joint** checks finite-cone search and affine-grid decidability in 804
 confined classes. Nonuniversality assumes source undecidability and effective
@@ -109,70 +113,72 @@ source can run bounded searches using the proposed encoder.
 | Section 7.1 | [15](finite-start/finite-start.pdf#page=15) | [CA.SerialLine.Planar.first_even](../lean/Strong/Serial/SerialFinal.lean#L48) | [Serial](../lean/Strong/Serial/SerialAudit.lean) |
 | Section 7.1 | [15](finite-start/finite-start.pdf#page=15) | [CA.SerialLine.Planar.first_time](../lean/Strong/Serial/SerialFinal.lean#L34) | [Serial](../lean/Strong/Serial/SerialAudit.lean) |
 | Section 7.1 | [15](finite-start/finite-start.pdf#page=15) | [CA.SerialLine.Planar.first_time_dual](../lean/Strong/Serial/SerialFinal.lean#L40) | [Serial](../lean/Strong/Serial/SerialAudit.lean) |
+| Corollary (unrestricted occurrence) | [16](finite-start/finite-start.pdf#page=16) | [CA.SerialLine.Planar.Marked.first](../lean/Strong/Serial/MarkerReduction.lean#L111) | [Serial](../lean/Strong/Serial/SerialAudit.lean) |
+| Corollary (unrestricted occurrence) | [16](finite-start/finite-start.pdf#page=16) | [CA.Strong.marker_large](../lean/Strong/Strong.lean#L129) | [Library](../lean/Strong/Client.lean) |
+| Corollary (unrestricted occurrence) | [16](finite-start/finite-start.pdf#page=16) | [CA.Strong.marker_binary](../lean/Strong/Strong.lean#L154) | [Library](../lean/Strong/Client.lean) |
+| Corollary (unrestricted occurrence) | [16](finite-start/finite-start.pdf#page=16) | [CA.Effective.marker_reduction](../lean/Computability/Marker.lean#L118) | [Marker](../lean/Computability/Marker.lean) |
+| Corollary (unrestricted occurrence) | [16](finite-start/finite-start.pdf#page=16) | [CA.Effective.marker_complete](../lean/Computability/Marker.lean#L139) | [Marker](../lean/Computability/Marker.lean) |
 | Section 7.2 | [16](finite-start/finite-start.pdf#page=16) | [CA.Strong.Example.operation_lengths](../lean/Strong/Common/OneState.lean#L64) | [453](../lean/Strong/Rule453/AuditStrong.lean) |
 | Section 7.2 | [16](finite-start/finite-start.pdf#page=16) | [CA.Strong.Example.queue_lengths](../lean/Strong/Common/OneState.lean#L71) | [453](../lean/Strong/Rule453/AuditStrong.lean) |
 | Section 7.2 | [16](finite-start/finite-start.pdf#page=16) | [CA.SerialLine.Planar.count](../lean/Strong/Serial/SerialCount.lean#L50) | [Serial](../lean/Strong/Serial/SerialAudit.lean) |
 | Section 7.2 | [16](finite-start/finite-start.pdf#page=16) | [CA.SerialLine.Planar.startup_bound](../lean/Strong/Serial/SerialCount.lean#L64) | [Serial](../lean/Strong/Serial/SerialAudit.lean) |
 | Section 7.2 | [16](finite-start/finite-start.pdf#page=16) | [CA.SerialLine.Planar.radius_bound](../lean/Strong/Serial/SerialCount.lean#L76) | [Serial](../lean/Strong/Serial/SerialAudit.lean) |
 | Section 7.2 | [16](finite-start/finite-start.pdf#page=16) | [CA.SerialLine.Planar.any_radius_bound](../lean/Strong/Serial/SerialCount.lean#L100) | [Serial](../lean/Strong/Serial/SerialAudit.lean) |
-| Proposition 5 | [17](finite-start/finite-start.pdf#page=17) | [Detector.Counts.confined](../lean/Rule54/Counts.lean#L130) | [Joint](../lean/Rule54/kernel/Audit.lean) |
-| Proposition 5 | [17](finite-start/finite-start.pdf#page=17) | [CA.FiniteOrbit.cycle_spec](../lean/Rule54/FiniteOrbit.lean#L191) | [Joint](../lean/Rule54/kernel/Audit.lean) |
-| Proposition 5 | [17](finite-start/finite-start.pdf#page=17) | [CA.FiniteOrbit.recurrence](../lean/Rule54/FiniteOrbit.lean#L213) | [Joint](../lean/Rule54/kernel/Audit.lean) |
-| Proposition 5 | [17](finite-start/finite-start.pdf#page=17) | [CA.FiniteOrbit.representative](../lean/Rule54/FiniteOrbit.lean#L228) | [Joint](../lean/Rule54/kernel/Audit.lean) |
-| Proposition 5 | [17](finite-start/finite-start.pdf#page=17) | [CA.GridCarry.solve_iff](../lean/Rule54/GridCarry.lean#L261) | [Joint](../lean/Rule54/kernel/Audit.lean) |
-| Proposition 5 | [17](finite-start/finite-start.pdf#page=17) | [CA.GridCarry.Grid.meets_iff](../lean/Rule54/GridCarry.lean#L308) | [Joint](../lean/Rule54/kernel/Audit.lean) |
-| Proposition 5 | [17](finite-start/finite-start.pdf#page=17) | [CA.FiniteOrbit.checkFrame_iff](../lean/Rule54/GridDecision.lean#L65) | [Joint](../lean/Rule54/kernel/Audit.lean) |
-| Proposition 5 | [17](finite-start/finite-start.pdf#page=17) | [CA.FiniteOrbit.checkOrbit_iff](../lean/Rule54/GridDecision.lean#L87) | [Joint](../lean/Rule54/kernel/Audit.lean) |
-| Proposition 6 | [18](finite-start/finite-start.pdf#page=18) | [Detector.Counts.TwoStep.more](../lean/Rule54/Box.lean#L84) | [Joint](../lean/Rule54/kernel/Audit.lean) |
-| Proposition 6 | [18](finite-start/finite-start.pdf#page=18) | [Detector.Counts.Diamond.confined](../lean/Rule54/Diamond.lean#L134) | [Joint](../lean/Rule54/kernel/Audit.lean) |
-| Proposition 6 | [18](finite-start/finite-start.pdf#page=18) | [Detector.Counts.Diamond.covered](../lean/Rule54/Diamond.lean#L150) | [Joint](../lean/Rule54/kernel/Audit.lean) |
-| Proposition 6 | [18](finite-start/finite-start.pdf#page=18) | [Detector.Counts.Diamond.total](../lean/Rule54/Diamond.lean#L25) | [Joint](../lean/Rule54/kernel/Audit.lean) |
-| Proposition 6 | [18](finite-start/finite-start.pdf#page=18) | [Detector.Counts.Diamond.checkGrid_iff](../lean/Rule54/GridDecision.lean#L120) | [Joint](../lean/Rule54/kernel/Audit.lean) |
-| Proposition 6 | [18](finite-start/finite-start.pdf#page=18) | [Detector.Counts.Diamond.occurrenceDecidable](../lean/Rule54/GridDecision.lean#L125) | [Joint](../lean/Rule54/kernel/Audit.lean) |
-| Proposition 6 | [18](finite-start/finite-start.pdf#page=18) | [Detector.Counts.Diamond.decisions](../lean/Rule54/GridDecision.lean#L130) | [Joint](../lean/Rule54/kernel/Audit.lean) |
-| Proposition 6 | [18](finite-start/finite-start.pdf#page=18) | [Detector.Counts.Diamond.source_decider](../lean/Rule54/GridDecision.lean#L139) | [Joint](../lean/Rule54/kernel/Audit.lean) |
-| Proposition 6 | [18](finite-start/finite-start.pdf#page=18) | [Detector.Counts.Diamond.not_strong](../lean/Rule54/GridDecision.lean#L154) | [Joint](../lean/Rule54/kernel/Audit.lean) |
-| Section 10 | [19](finite-start/finite-start.pdf#page=19) | [CA.Effective.fixed_machine](../lean/Computability/Source.lean#L14) | [Mathlib](../lean/Computability/Strong.lean) |
-| Section 10 | [19](finite-start/finite-start.pdf#page=19) | [CA.Effective.haltingCode_hard](../lean/Computability/Source.lean#L30) | [Mathlib](../lean/Computability/Strong.lean) |
-| Section 10 | [19](finite-start/finite-start.pdf#page=19) | [CA.Effective.haltingCode_complete](../lean/Computability/Strong.lean#L17) | [Mathlib](../lean/Computability/Strong.lean) |
-| Section 10 | [19](finite-start/finite-start.pdf#page=19) | [CA.Effective.binarySites_prim](../lean/Computability/Strong.lean#L36) | [Mathlib](../lean/Computability/Strong.lean) |
-| Section 10 | [19](finite-start/finite-start.pdf#page=19) | [CA.Effective.serialized_reduction](../lean/Computability/Strong.lean#L46) | [Mathlib](../lean/Computability/Strong.lean) |
+| Proposition 5 | [18](finite-start/finite-start.pdf#page=18) | [Detector.Counts.confined](../lean/Rule54/Counts.lean#L130) | [Joint](../lean/Rule54/kernel/Audit.lean) |
+| Proposition 5 | [18](finite-start/finite-start.pdf#page=18) | [CA.FiniteOrbit.cycle_spec](../lean/Rule54/FiniteOrbit.lean#L191) | [Joint](../lean/Rule54/kernel/Audit.lean) |
+| Proposition 5 | [18](finite-start/finite-start.pdf#page=18) | [CA.FiniteOrbit.recurrence](../lean/Rule54/FiniteOrbit.lean#L213) | [Joint](../lean/Rule54/kernel/Audit.lean) |
+| Proposition 5 | [18](finite-start/finite-start.pdf#page=18) | [CA.FiniteOrbit.representative](../lean/Rule54/FiniteOrbit.lean#L228) | [Joint](../lean/Rule54/kernel/Audit.lean) |
+| Proposition 5 | [18](finite-start/finite-start.pdf#page=18) | [CA.GridCarry.solve_iff](../lean/Rule54/GridCarry.lean#L261) | [Joint](../lean/Rule54/kernel/Audit.lean) |
+| Proposition 5 | [18](finite-start/finite-start.pdf#page=18) | [CA.GridCarry.Grid.meets_iff](../lean/Rule54/GridCarry.lean#L308) | [Joint](../lean/Rule54/kernel/Audit.lean) |
+| Proposition 5 | [18](finite-start/finite-start.pdf#page=18) | [CA.FiniteOrbit.checkFrame_iff](../lean/Rule54/GridDecision.lean#L65) | [Joint](../lean/Rule54/kernel/Audit.lean) |
+| Proposition 5 | [18](finite-start/finite-start.pdf#page=18) | [CA.FiniteOrbit.checkOrbit_iff](../lean/Rule54/GridDecision.lean#L87) | [Joint](../lean/Rule54/kernel/Audit.lean) |
+| Proposition 6 | [19](finite-start/finite-start.pdf#page=19) | [Detector.Counts.TwoStep.more](../lean/Rule54/Box.lean#L84) | [Joint](../lean/Rule54/kernel/Audit.lean) |
+| Proposition 6 | [19](finite-start/finite-start.pdf#page=19) | [Detector.Counts.Diamond.confined](../lean/Rule54/Diamond.lean#L134) | [Joint](../lean/Rule54/kernel/Audit.lean) |
+| Proposition 6 | [19](finite-start/finite-start.pdf#page=19) | [Detector.Counts.Diamond.covered](../lean/Rule54/Diamond.lean#L150) | [Joint](../lean/Rule54/kernel/Audit.lean) |
+| Proposition 6 | [19](finite-start/finite-start.pdf#page=19) | [Detector.Counts.Diamond.total](../lean/Rule54/Diamond.lean#L25) | [Joint](../lean/Rule54/kernel/Audit.lean) |
+| Proposition 6 | [19](finite-start/finite-start.pdf#page=19) | [Detector.Counts.Diamond.checkGrid_iff](../lean/Rule54/GridDecision.lean#L120) | [Joint](../lean/Rule54/kernel/Audit.lean) |
+| Proposition 6 | [19](finite-start/finite-start.pdf#page=19) | [Detector.Counts.Diamond.occurrenceDecidable](../lean/Rule54/GridDecision.lean#L125) | [Joint](../lean/Rule54/kernel/Audit.lean) |
+| Proposition 6 | [19](finite-start/finite-start.pdf#page=19) | [Detector.Counts.Diamond.decisions](../lean/Rule54/GridDecision.lean#L130) | [Joint](../lean/Rule54/kernel/Audit.lean) |
+| Proposition 6 | [19](finite-start/finite-start.pdf#page=19) | [Detector.Counts.Diamond.source_decider](../lean/Rule54/GridDecision.lean#L139) | [Joint](../lean/Rule54/kernel/Audit.lean) |
+| Proposition 6 | [19](finite-start/finite-start.pdf#page=19) | [Detector.Counts.Diamond.not_strong](../lean/Rule54/GridDecision.lean#L154) | [Joint](../lean/Rule54/kernel/Audit.lean) |
+| Section 10 | [20](finite-start/finite-start.pdf#page=20) | [CA.Effective.fixed_machine](../lean/Computability/Source.lean#L14) | [Mathlib](../lean/Computability/Strong.lean) |
+| Section 10 | [20](finite-start/finite-start.pdf#page=20) | [CA.Effective.haltingCode_hard](../lean/Computability/Source.lean#L30) | [Mathlib](../lean/Computability/Strong.lean) |
+| Section 10 | [20](finite-start/finite-start.pdf#page=20) | [CA.Effective.haltingCode_complete](../lean/Computability/Strong.lean#L17) | [Mathlib](../lean/Computability/Strong.lean) |
+| Section 10 | [20](finite-start/finite-start.pdf#page=20) | [CA.Effective.binarySites_prim](../lean/Computability/Strong.lean#L36) | [Mathlib](../lean/Computability/Strong.lean) |
+| Section 10 | [20](finite-start/finite-start.pdf#page=20) | [CA.Effective.serialized_reduction](../lean/Computability/Strong.lean#L46) | [Mathlib](../lean/Computability/Strong.lean) |
 | Proposition 7 | [20](finite-start/finite-start.pdf#page=20) | [CA.MemoryLower.Controller.periodic](../lean/Strong/Common/MemoryLower.lean#L109) | [Bounds](../lean/Strong/Common/OptimalAudit.lean) |
 | Proposition 7 | [20](finite-start/finite-start.pdf#page=20) | [CA.MemoryLower.Controller.decide_hit](../lean/Strong/Common/MemoryLower.lean#L136) | [Bounds](../lean/Strong/Common/OptimalAudit.lean) |
 | Proposition 7 | [20](finite-start/finite-start.pdf#page=20) | [CA.MemoryLower.no_finite_reduction](../lean/Strong/Common/MemoryLower.lean#L157) | [Bounds](../lean/Strong/Common/OptimalAudit.lean) |
 | Proposition 7 | [20](finite-start/finite-start.pdf#page=20) | [CA.MemoryLower.single_clock](../lean/Strong/Common/MemoryLower.lean#L198) | [Bounds](../lean/Strong/Common/OptimalAudit.lean) |
 | Proposition 7 | [20](finite-start/finite-start.pdf#page=20) | [CA.MemoryLower.write_bound](../lean/Strong/Common/MemoryLower.lean#L27) | [Bounds](../lean/Strong/Common/OptimalAudit.lean) |
-| Proposition 8 | [20](finite-start/finite-start.pdf#page=20) | [CA.SerialLine.Stride.rigid](../lean/Strong/Common/SerialStride.lean#L96) | [Bounds](../lean/Strong/Common/OptimalAudit.lean) |
-| Proposition 8 | [20](finite-start/finite-start.pdf#page=20) | [CA.SerialLine.Stride.minimum](../lean/Strong/Common/SerialStride.lean#L121) | [Bounds](../lean/Strong/Common/OptimalAudit.lean) |
-| Proposition 8 | [20](finite-start/finite-start.pdf#page=20) | [CA.SerialLine.Stride.minimum_overlap](../lean/Strong/Common/SerialStride.lean#L175) | [Bounds](../lean/Strong/Common/OptimalAudit.lean) |
-| Proposition 8 | [20](finite-start/finite-start.pdf#page=20) | [CA.SerialLine.Stride.optimal](../lean/Strong/Common/SerialStride.lean#L266) | [Bounds](../lean/Strong/Common/OptimalAudit.lean) |
-| Proposition 8 | [20](finite-start/finite-start.pdf#page=20) | [CA.SerialLine.Stride.overlap_attained](../lean/Strong/Common/SerialStride.lean#L247) | [Bounds](../lean/Strong/Common/OptimalAudit.lean) |
-| Proposition 8 | [20](finite-start/finite-start.pdf#page=20) | [CA.SerialLine.FieldCount.minimum](../lean/Strong/Common/FieldCount.lean#L17) | [Bounds](../lean/Strong/Common/OptimalAudit.lean) |
-| Proposition 8 | [20](finite-start/finite-start.pdf#page=20) | [CA.SerialLine.FieldCount.attained](../lean/Strong/Common/FieldCount.lean#L34) | [Bounds](../lean/Strong/Common/OptimalAudit.lean) |
-| Proposition 8 | [20](finite-start/finite-start.pdf#page=20) | [CA.SerialLine.FieldCount.actual](../lean/Strong/Common/FieldCount.lean#L41) | [Bounds](../lean/Strong/Common/OptimalAudit.lean) |
-| Proposition 8 | [20](finite-start/finite-start.pdf#page=20) | [CA.SerialLine.FieldCount.pair_bound](../lean/Strong/Common/FieldCount.lean#L52) | [Bounds](../lean/Strong/Common/OptimalAudit.lean) |
-| Proposition 8 | [20](finite-start/finite-start.pdf#page=20) | [CA.SerialLine.FieldCount.pair_bound_overlap](../lean/Strong/Common/FieldCount.lean#L58) | [Bounds](../lean/Strong/Common/OptimalAudit.lean) |
-| Proposition 9 | [21](finite-start/finite-start.pdf#page=21) | [CA.RadiusLower.same_spec](../lean/Strong/Common/RadiusLower.lean#L18) | [Bounds](../lean/Strong/Common/OptimalAudit.lean) |
-| Proposition 9 | [21](finite-start/finite-start.pdf#page=21) | [CA.RadiusLower.first_spec](../lean/Strong/Common/RadiusLower.lean#L78) | [Bounds](../lean/Strong/Common/OptimalAudit.lean) |
-| Proposition 9 | [21](finite-start/finite-start.pdf#page=21) | [CA.RadiusLower.separate](../lean/Strong/Common/RadiusLower.lean#L85) | [Bounds](../lean/Strong/Common/OptimalAudit.lean) |
-| Proposition 9 | [21](finite-start/finite-start.pdf#page=21) | [CA.RadiusLower.capacity](../lean/Strong/Common/RadiusLower.lean#L108) | [Bounds](../lean/Strong/Common/OptimalAudit.lean) |
-| Proposition 9 | [21](finite-start/finite-start.pdf#page=21) | [CA.RadiusLower.bounds](../lean/Strong/Common/RadiusLower.lean#L209) | [Bounds](../lean/Strong/Common/OptimalAudit.lean) |
-| Proposition 9 | [21](finite-start/finite-start.pdf#page=21) | [CA.RadiusLower.budget](../lean/Strong/Common/RadiusLower.lean#L236) | [Bounds](../lean/Strong/Common/OptimalAudit.lean) |
-| Proposition 9 | [21](finite-start/finite-start.pdf#page=21) | [CA.RadiusLower.frame_size](../lean/Strong/Common/WidthLower.lean#L12) | [Bounds](../lean/Strong/Common/OptimalAudit.lean) |
-| Proposition 9 | [21](finite-start/finite-start.pdf#page=21) | [CA.RadiusLower.queue_size](../lean/Strong/Common/WidthLower.lean#L42) | [Bounds](../lean/Strong/Common/OptimalAudit.lean) |
-| Proposition 9 | [21](finite-start/finite-start.pdf#page=21) | [CA.RadiusLower.width_lower](../lean/Strong/Common/WidthLower.lean#L87) | [Bounds](../lean/Strong/Common/OptimalAudit.lean) |
-| Proposition 9 | [21](finite-start/finite-start.pdf#page=21) | [CA.RadiusLower.width_exact](../lean/Strong/Common/InputWidth.lean#L63) | [Bounds](../lean/Strong/Common/OptimalAudit.lean) |
-| Proposition 9 | [21](finite-start/finite-start.pdf#page=21) | [CA.RadiusLower.input_width](../lean/Strong/Common/InputWidth.lean#L79) | [Bounds](../lean/Strong/Common/OptimalAudit.lean) |
-| Proposition 9 | [21](finite-start/finite-start.pdf#page=21) | [CA.SerialLine.Planar.space](../lean/Strong/Serial/SerialSpace.lean#L13) | [Serial](../lean/Strong/Serial/SerialAudit.lean) |
-| Proposition 9 | [21](finite-start/finite-start.pdf#page=21) | [CA.SerialLine.Planar.any_space](../lean/Strong/Serial/SerialSpace.lean#L31) | [Serial](../lean/Strong/Serial/SerialAudit.lean) |
-| Proposition 9 | [21](finite-start/finite-start.pdf#page=21) | [CA.SerialLine.Planar.required](../lean/Strong/Serial/SerialSpace.lean#L38) | [Serial](../lean/Strong/Serial/SerialAudit.lean) |
-| Lemma 5 | [25](finite-start/finite-start.pdf#page=25) | [CA.Echo.recover](../lean/Strong/Common/Slots.lean#L93) | [453](../lean/Strong/Rule453/AuditStrong.lean) |
-| Lemma 5 | [25](finite-start/finite-start.pdf#page=25) | [CA.Echo.Bank.read](../lean/Strong/Common/Bank.lean#L46) | [453](../lean/Strong/Rule453/AuditStrong.lean) |
+| Proposition 8 | [21](finite-start/finite-start.pdf#page=21) | [CA.SerialLine.Stride.rigid](../lean/Strong/Common/SerialStride.lean#L96) | [Bounds](../lean/Strong/Common/OptimalAudit.lean) |
+| Proposition 8 | [21](finite-start/finite-start.pdf#page=21) | [CA.SerialLine.Stride.minimum](../lean/Strong/Common/SerialStride.lean#L121) | [Bounds](../lean/Strong/Common/OptimalAudit.lean) |
+| Proposition 8 | [21](finite-start/finite-start.pdf#page=21) | [CA.SerialLine.Stride.minimum_overlap](../lean/Strong/Common/SerialStride.lean#L175) | [Bounds](../lean/Strong/Common/OptimalAudit.lean) |
+| Proposition 8 | [21](finite-start/finite-start.pdf#page=21) | [CA.SerialLine.Stride.optimal](../lean/Strong/Common/SerialStride.lean#L266) | [Bounds](../lean/Strong/Common/OptimalAudit.lean) |
+| Proposition 8 | [21](finite-start/finite-start.pdf#page=21) | [CA.SerialLine.Stride.overlap_attained](../lean/Strong/Common/SerialStride.lean#L247) | [Bounds](../lean/Strong/Common/OptimalAudit.lean) |
+| Proposition 8 | [21](finite-start/finite-start.pdf#page=21) | [CA.SerialLine.FieldCount.minimum](../lean/Strong/Common/FieldCount.lean#L17) | [Bounds](../lean/Strong/Common/OptimalAudit.lean) |
+| Proposition 8 | [21](finite-start/finite-start.pdf#page=21) | [CA.SerialLine.FieldCount.attained](../lean/Strong/Common/FieldCount.lean#L34) | [Bounds](../lean/Strong/Common/OptimalAudit.lean) |
+| Proposition 8 | [21](finite-start/finite-start.pdf#page=21) | [CA.SerialLine.FieldCount.actual](../lean/Strong/Common/FieldCount.lean#L41) | [Bounds](../lean/Strong/Common/OptimalAudit.lean) |
+| Proposition 8 | [21](finite-start/finite-start.pdf#page=21) | [CA.SerialLine.FieldCount.pair_bound](../lean/Strong/Common/FieldCount.lean#L52) | [Bounds](../lean/Strong/Common/OptimalAudit.lean) |
+| Proposition 8 | [21](finite-start/finite-start.pdf#page=21) | [CA.SerialLine.FieldCount.pair_bound_overlap](../lean/Strong/Common/FieldCount.lean#L58) | [Bounds](../lean/Strong/Common/OptimalAudit.lean) |
+| Proposition 9 | [22](finite-start/finite-start.pdf#page=22) | [CA.RadiusLower.same_spec](../lean/Strong/Common/RadiusLower.lean#L18) | [Bounds](../lean/Strong/Common/OptimalAudit.lean) |
+| Proposition 9 | [22](finite-start/finite-start.pdf#page=22) | [CA.RadiusLower.first_spec](../lean/Strong/Common/RadiusLower.lean#L78) | [Bounds](../lean/Strong/Common/OptimalAudit.lean) |
+| Proposition 9 | [22](finite-start/finite-start.pdf#page=22) | [CA.RadiusLower.separate](../lean/Strong/Common/RadiusLower.lean#L85) | [Bounds](../lean/Strong/Common/OptimalAudit.lean) |
+| Proposition 9 | [22](finite-start/finite-start.pdf#page=22) | [CA.RadiusLower.capacity](../lean/Strong/Common/RadiusLower.lean#L108) | [Bounds](../lean/Strong/Common/OptimalAudit.lean) |
+| Proposition 9 | [22](finite-start/finite-start.pdf#page=22) | [CA.RadiusLower.bounds](../lean/Strong/Common/RadiusLower.lean#L209) | [Bounds](../lean/Strong/Common/OptimalAudit.lean) |
+| Proposition 9 | [22](finite-start/finite-start.pdf#page=22) | [CA.RadiusLower.budget](../lean/Strong/Common/RadiusLower.lean#L236) | [Bounds](../lean/Strong/Common/OptimalAudit.lean) |
+| Proposition 9 | [22](finite-start/finite-start.pdf#page=22) | [CA.RadiusLower.frame_size](../lean/Strong/Common/WidthLower.lean#L12) | [Bounds](../lean/Strong/Common/OptimalAudit.lean) |
+| Proposition 9 | [22](finite-start/finite-start.pdf#page=22) | [CA.RadiusLower.queue_size](../lean/Strong/Common/WidthLower.lean#L42) | [Bounds](../lean/Strong/Common/OptimalAudit.lean) |
+| Proposition 9 | [22](finite-start/finite-start.pdf#page=22) | [CA.RadiusLower.width_lower](../lean/Strong/Common/WidthLower.lean#L87) | [Bounds](../lean/Strong/Common/OptimalAudit.lean) |
+| Proposition 9 | [22](finite-start/finite-start.pdf#page=22) | [CA.RadiusLower.width_exact](../lean/Strong/Common/InputWidth.lean#L63) | [Bounds](../lean/Strong/Common/OptimalAudit.lean) |
+| Proposition 9 | [22](finite-start/finite-start.pdf#page=22) | [CA.RadiusLower.input_width](../lean/Strong/Common/InputWidth.lean#L79) | [Bounds](../lean/Strong/Common/OptimalAudit.lean) |
+| Proposition 9 | [22](finite-start/finite-start.pdf#page=22) | [CA.SerialLine.Planar.space](../lean/Strong/Serial/SerialSpace.lean#L13) | [Serial](../lean/Strong/Serial/SerialAudit.lean) |
+| Proposition 9 | [22](finite-start/finite-start.pdf#page=22) | [CA.SerialLine.Planar.any_space](../lean/Strong/Serial/SerialSpace.lean#L31) | [Serial](../lean/Strong/Serial/SerialAudit.lean) |
+| Proposition 9 | [22](finite-start/finite-start.pdf#page=22) | [CA.SerialLine.Planar.required](../lean/Strong/Serial/SerialSpace.lean#L38) | [Serial](../lean/Strong/Serial/SerialAudit.lean) |
 | Appendix B | [25](finite-start/finite-start.pdf#page=25) | [CA.MemoryLower.nine_clock](../lean/Strong/Common/MemoryLower.lean#L180) | [Bounds](../lean/Strong/Common/OptimalAudit.lean) |
 | Appendix B | [25](finite-start/finite-start.pdf#page=25) | [CA.MemoryLower.nine_full](../lean/Strong/Common/MemoryLower.lean#L65) | [Bounds](../lean/Strong/Common/OptimalAudit.lean) |
-| Lemma 6 | [26](finite-start/finite-start.pdf#page=26) | [CA.Board.stops_iff](../lean/Strong/Common/Launch.lean#L22) | [453](../lean/Strong/Rule453/AuditStrong.lean) |
-| Lemma 6 | [26](finite-start/finite-start.pdf#page=26) | [CA.Board.Program.consistent](../lean/Strong/Common/Reduction.lean#L53) | [453](../lean/Strong/Rule453/AuditStrong.lean) |
-| Lemma 6 | [26](finite-start/finite-start.pdf#page=26) | [CA.Board.Program.fires_at](../lean/Strong/Common/Reduction.lean#L21) | [453](../lean/Strong/Rule453/AuditStrong.lean) |
+| Lemma 5 | [26](finite-start/finite-start.pdf#page=26) | [CA.Echo.recover](../lean/Strong/Common/Slots.lean#L93) | [453](../lean/Strong/Rule453/AuditStrong.lean) |
+| Lemma 5 | [26](finite-start/finite-start.pdf#page=26) | [CA.Echo.Bank.read](../lean/Strong/Common/Bank.lean#L46) | [453](../lean/Strong/Rule453/AuditStrong.lean) |
 | Appendix B.3 | [27](finite-start/finite-start.pdf#page=27) | [CA.Strong.rule453](../lean/Strong/Rule453/StrongPair.lean#L9) | [453](../lean/Strong/Rule453/AuditStrong.lean) |
 | Appendix B.3 | [27](finite-start/finite-start.pdf#page=27) | [CA.Strong.rule1739](../lean/Strong/Rule453/StrongPair.lean#L14) | [453](../lean/Strong/Rule453/AuditStrong.lean) |
 | Appendix B.3 | [27](finite-start/finite-start.pdf#page=27) | [CA.Strong.rule461](../lean/Strong/Rule461/StrongPair.lean#L9) | [461](../lean/Strong/Rule461/AuditStrong.lean) |
@@ -182,6 +188,9 @@ source can run bounded searches using the proposed encoder.
 | Appendix B.3 | [27](finite-start/finite-start.pdf#page=27) | [CA.Strong.anyTick461](../lean/Strong/Rule461/StrongPair.lean#L19) | [461](../lean/Strong/Rule461/AuditStrong.lean) |
 | Appendix B.3 | [27](finite-start/finite-start.pdf#page=27) | [CA.Strong.anyTick1227](../lean/Strong/Rule461/StrongPair.lean#L24) | [461](../lean/Strong/Rule461/AuditStrong.lean) |
 | Appendix B.3 | [27](finite-start/finite-start.pdf#page=27) | [CA.AnyTick.first_even](../lean/Strong/Common/FirstHit.lean#L53) | [453](../lean/Strong/Rule453/AuditStrong.lean) · [461](../lean/Strong/Rule461/AuditStrong.lean) |
+| Lemma 6 | [27](finite-start/finite-start.pdf#page=27) | [CA.Board.stops_iff](../lean/Strong/Common/Launch.lean#L22) | [453](../lean/Strong/Rule453/AuditStrong.lean) |
+| Lemma 6 | [27](finite-start/finite-start.pdf#page=27) | [CA.Board.Program.consistent](../lean/Strong/Common/Reduction.lean#L53) | [453](../lean/Strong/Rule453/AuditStrong.lean) |
+| Lemma 6 | [27](finite-start/finite-start.pdf#page=27) | [CA.Board.Program.fires_at](../lean/Strong/Common/Reduction.lean#L21) | [453](../lean/Strong/Rule453/AuditStrong.lean) |
 | Appendix B.3 | [27](finite-start/finite-start.pdf#page=27) | [CA.AnyTick.sites](../lean/Strong/Common/AnyTick.lean#L17) | [453](../lean/Strong/Rule453/AuditStrong.lean) |
 | Appendix B.3 | [27](finite-start/finite-start.pdf#page=27) | [CA.AnyTick.cell](../lean/Strong/Common/AnyTick.lean#L20) | [453](../lean/Strong/Rule453/AuditStrong.lean) |
 | Appendix B.3 | [27](finite-start/finite-start.pdf#page=27) | [CA.AnyTick.new_encoder](../lean/Strong/Common/AnyTick.lean#L27) | [453](../lean/Strong/Rule453/AuditStrong.lean) |
@@ -210,15 +219,18 @@ rule 3824 separates stationary simulation from simulation with drift. The altern
 [common clock](../lean/Universal/Clock/README.md#routing) requires positive
 size, a periodic program with local wires and single-use ports, an injective
 code, legal register initialization and a schedule for every configuration.
-The [lower bounds](../data/binary_radius.py) concern disjoint binary records.
+The [simulation lower bound](../lean/Universal/BlockSize.lean) applies
+to side and time for one target without any delay cap, even with drift.
+The [record bounds](../data/binary_radius.py) concern disjoint binary records.
 The 37-state construction shares states across phases.
 
 For Proposition 2, **Joint** checks the periodic-exterior reduction.
 Given the block code, side and time, `periodic_at` supplies the fixed square.
 The [Mathlib supplement](../lean/Computability/Periodic.lean) checks
 computable enumerability for finite changes to a periodic plane.
-The paper gives the hardness argument and extends the alarm proof to
-drifting rectangles. See Paper I for uniform exteriors.
+The paper gives the hardness argument, the fixed-corner consequence,
+the separation with drift and the extension to drifting rectangles.
+See Paper I for uniform exteriors.
 
 | Result | Page | Declaration | Audit |
 |---|---:|---|---|
@@ -250,10 +262,9 @@ drifting rectangles. See Paper I for uniform exteriors.
 | Section 6 | [11](intrinsic/intrinsic.pdf#page=11) | [CA.R252Tiles.binary_cross](../lean/Theorem252.lean#L54) | [Main](../lean/Audit.lean) |
 | Lemma 3 | [11](intrinsic/intrinsic.pdf#page=11) | [CA.TileSet.runs_U](../lean/Universal/Tiles.lean#L287) | [Main](../lean/Audit.lean) |
 | Lemma 3 | [11](intrinsic/intrinsic.pdf#page=11) | [CA.BlinkTiles.runs_U](../lean/Universal/BlinkTiles.lean#L43) | [Main](../lean/Audit.lean) |
-| Section 8 | [17](intrinsic/intrinsic.pdf#page=17) | [CA.Independence.simple](../lean/Universal/Independence.lean#L18) | [Main](../lean/Audit.lean) |
-| Section 8 | [17](intrinsic/intrinsic.pdf#page=17) | [CA.Independence.independent](../lean/Universal/Independence.lean#L66) | [Main](../lean/Audit.lean) |
-| Section 8 | [17](intrinsic/intrinsic.pdf#page=17) | [CA.Independence.low_bits](../lean/Universal/Independence.lean#L23) | [Main](../lean/Audit.lean) |
-| Section 8 | [17](intrinsic/intrinsic.pdf#page=17) | [CA.Independence.count](../lean/Universal/Independence.lean#L27) | [Main](../lean/Audit.lean) |
+| Side and time (2) | [12](intrinsic/intrinsic.pdf#page=12) | [CA.BlockLower.hard_target](../lean/Universal/BlockLower.lean#L377) | [Main](../lean/Audit.lean) |
+| Side and time (2) | [12](intrinsic/intrinsic.pdf#page=12) | [CA.BlockLower.hard_target_explicit](../lean/Universal/BlockSize.lean#L31) | [Main](../lean/Audit.lean) |
+| Side and time (2) | [12](intrinsic/intrinsic.pdf#page=12) | [CA.BlockLower.hard_target_drift_explicit](../lean/Universal/BlockSize.lean#L43) | [Main](../lean/Audit.lean) |
 | Lemma 4 | [17](intrinsic/intrinsic.pdf#page=17) | [CA.Widths.thin](../lean/Universal/Widths.lean#L11) | [Main](../lean/Audit.lean) |
 | Lemma 4 | [17](intrinsic/intrinsic.pdf#page=17) | [CA.Widths.all_widths](../lean/Universal/Widths.lean#L27) | [Main](../lean/Audit.lean) |
 | Lemma 4 | [17](intrinsic/intrinsic.pdf#page=17) | [CA.Widths.signal_rules](../lean/Universal/Widths.lean#L83) | [Main](../lean/Audit.lean) |
@@ -262,6 +273,10 @@ drifting rectangles. See Paper I for uniform exteriors.
 | Lemma 4 | [17](intrinsic/intrinsic.pdf#page=17) | [CA.two_phase_rules](../lean/Universal/Signals.lean#L118) | [Main](../lean/Audit.lean) |
 | Theorem B | [18](intrinsic/intrinsic.pdf#page=18) | [CA.theorem_B](../lean/Universal/Signals.lean#L137) | [Main](../lean/Audit.lean) |
 | Theorem B | [18](intrinsic/intrinsic.pdf#page=18) | [CA.theorem_B_independent](../lean/Universal/Signals.lean#L145) | [Main](../lean/Audit.lean) |
+| Section 8 | [18](intrinsic/intrinsic.pdf#page=18) | [CA.Independence.simple](../lean/Universal/Independence.lean#L18) | [Main](../lean/Audit.lean) |
+| Section 8 | [18](intrinsic/intrinsic.pdf#page=18) | [CA.Independence.independent](../lean/Universal/Independence.lean#L66) | [Main](../lean/Audit.lean) |
+| Section 8 | [18](intrinsic/intrinsic.pdf#page=18) | [CA.Independence.low_bits](../lean/Universal/Independence.lean#L23) | [Main](../lean/Audit.lean) |
+| Section 8 | [18](intrinsic/intrinsic.pdf#page=18) | [CA.Independence.count](../lean/Universal/Independence.lean#L27) | [Main](../lean/Audit.lean) |
 | Proposition 2 | [19](intrinsic/intrinsic.pdf#page=19) | [CA.Effective.periodic_re](../lean/Computability/Periodic.lean#L66) | [Mathlib](../lean/Computability/Strong.lean) |
 | Proposition 2 | [19](intrinsic/intrinsic.pdf#page=19) | [CA.Weak.Alarm.SquareAt](../lean/Rule54/IntrinsicAlarm.lean#L63) | [Joint](../lean/Rule54/kernel/Audit.lean) |
 | Proposition 2 | [19](intrinsic/intrinsic.pdf#page=19) | [CA.Weak.Alarm.transferSquareAt](../lean/Rule54/IntrinsicAlarm.lean#L278) | [Joint](../lean/Rule54/kernel/Audit.lean) |
@@ -270,26 +285,26 @@ drifting rectangles. See Paper I for uniform exteriors.
 | Proposition 2 | [19](intrinsic/intrinsic.pdf#page=19) | [CA.Weak.Alarm.periodic](../lean/Rule54/UnrestrictedIntrinsic.lean#L33) | [Joint](../lean/Rule54/kernel/Audit.lean) |
 | Section 10 | [21](intrinsic/intrinsic.pdf#page=21) | [CA.Clock.Compiled.bound](../lean/Universal/Clock/Bound.lean#L102) | [Main](../lean/Audit.lean) |
 | Section 10 | [21](intrinsic/intrinsic.pdf#page=21) | [CA.Clock.Compiled.binary_budget](../lean/Universal/Clock.lean#L11) | [Main](../lean/Audit.lean) |
-| Proposition 3 | [23](intrinsic/intrinsic.pdf#page=23) | [CA.Radius37.bound](../lean/Universal/Radius37.lean#L100) | [Main](../lean/Audit.lean) |
-| Proposition 3 | [23](intrinsic/intrinsic.pdf#page=23) | [CA.Radius37.binary](../lean/Universal/Radius37.lean#L116) | [Main](../lean/Audit.lean) |
-| Proposition 3 | [23](intrinsic/intrinsic.pdf#page=23) | [CA.RadiusThree.binary](../lean/Universal/RadiusThree.lean#L143) | [Main](../lean/Audit.lean) |
-| Proposition 3 | [23](intrinsic/intrinsic.pdf#page=23) | [CA.Radius42.binary](../lean/Universal/Radius42.lean#L172) | [Main](../lean/Audit.lean) |
-| Proposition 3 | [23](intrinsic/intrinsic.pdf#page=23) | [CA.Radius42.bound](../lean/Universal/Radius42.lean#L163) | [Main](../lean/Audit.lean) |
-| Section B.1 | [24](intrinsic/intrinsic.pdf#page=24) | [CA.SmallStreet.small_universal](../lean/Universal/SmallStreet.lean#L214) | [Main](../lean/Audit.lean) |
-| Section B.1 | [24](intrinsic/intrinsic.pdf#page=24) | [CA.SmallStreet.universal_64_runs](../lean/Universal/SmallStreet.lean#L255) | [Main](../lean/Audit.lean) |
-| Section B.1 | [24](intrinsic/intrinsic.pdf#page=24) | [CA.SmallStreet.noSingleKind](../lean/Universal/SmallStreet.lean#L358) | [Main](../lean/Audit.lean) |
-| Section B.1 | [24](intrinsic/intrinsic.pdf#page=24) | [CA.SmallStreet.noSingleKindU](../lean/Universal/Single.lean#L35) | [Main](../lean/Audit.lean) |
-| Section B.2 | [25](intrinsic/intrinsic.pdf#page=25) | [CA.SmallStreet.Storage.two_pictures](../lean/Universal/Checker.lean#L247) | [Main](../lean/Audit.lean) |
-| Section B.2 | [25](intrinsic/intrinsic.pdf#page=25) | [CA.SmallStreet.Checker.sixBits](../lean/Universal/Checker.lean#L295) | [Main](../lean/Audit.lean) |
-| Section B.2 | [25](intrinsic/intrinsic.pdf#page=25) | [CA.SmallStreet.Checker.rule64](../lean/Universal/Checker.lean#L314) | [Main](../lean/Audit.lean) |
-| Section B.2 | [25](intrinsic/intrinsic.pdf#page=25) | [CA.SmallStreet.Checker.universal_64_states](../lean/Universal/Checker.lean#L316) | [Main](../lean/Audit.lean) |
-| Proposition 4 | [25](intrinsic/intrinsic.pdf#page=25) | [CA.SmallStreet.Four.universal_four](../lean/Universal/Four.lean#L216) | [Main](../lean/Audit.lean) |
-| Proposition 4 | [25](intrinsic/intrinsic.pdf#page=25) | [CA.SmallStreet.Six.universal_six](../lean/Universal/Six.lean#L175) | [Main](../lean/Audit.lean) |
-| Proposition 4 | [25](intrinsic/intrinsic.pdf#page=25) | [CA.SmallStreet.Four.fixed](../lean/Universal/Four.lean#L38) | [Main](../lean/Audit.lean) |
-| Proposition 4 | [25](intrinsic/intrinsic.pdf#page=25) | [CA.SmallStreet.Six.fixed](../lean/Universal/Six.lean#L47) | [Main](../lean/Audit.lean) |
-| Proposition 4 | [25](intrinsic/intrinsic.pdf#page=25) | [CA.SmallStreet.Six.checker](../lean/Universal/Six.lean#L160) | [Main](../lean/Audit.lean) |
-| Proposition 4 | [25](intrinsic/intrinsic.pdf#page=25) | [CA.SmallStreet.Six.numbered_checker](../lean/Universal/Six.lean#L185) | [Main](../lean/Audit.lean) |
-| Proposition 4 | [25](intrinsic/intrinsic.pdf#page=25) | [CA.SmallStreet.Storage.binary](../lean/Universal/Four.lean#L198) | [Main](../lean/Audit.lean) |
+| Proposition 3 | [24](intrinsic/intrinsic.pdf#page=24) | [CA.Radius37.bound](../lean/Universal/Radius37.lean#L100) | [Main](../lean/Audit.lean) |
+| Proposition 3 | [24](intrinsic/intrinsic.pdf#page=24) | [CA.Radius37.binary](../lean/Universal/Radius37.lean#L116) | [Main](../lean/Audit.lean) |
+| Proposition 3 | [24](intrinsic/intrinsic.pdf#page=24) | [CA.RadiusThree.binary](../lean/Universal/RadiusThree.lean#L143) | [Main](../lean/Audit.lean) |
+| Proposition 3 | [24](intrinsic/intrinsic.pdf#page=24) | [CA.Radius42.binary](../lean/Universal/Radius42.lean#L172) | [Main](../lean/Audit.lean) |
+| Proposition 3 | [24](intrinsic/intrinsic.pdf#page=24) | [CA.Radius42.bound](../lean/Universal/Radius42.lean#L163) | [Main](../lean/Audit.lean) |
+| Section B.1 | [25](intrinsic/intrinsic.pdf#page=25) | [CA.SmallStreet.small_universal](../lean/Universal/SmallStreet.lean#L214) | [Main](../lean/Audit.lean) |
+| Section B.1 | [25](intrinsic/intrinsic.pdf#page=25) | [CA.SmallStreet.universal_64_runs](../lean/Universal/SmallStreet.lean#L255) | [Main](../lean/Audit.lean) |
+| Section B.1 | [25](intrinsic/intrinsic.pdf#page=25) | [CA.SmallStreet.noSingleKind](../lean/Universal/SmallStreet.lean#L358) | [Main](../lean/Audit.lean) |
+| Section B.1 | [25](intrinsic/intrinsic.pdf#page=25) | [CA.SmallStreet.noSingleKindU](../lean/Universal/Single.lean#L35) | [Main](../lean/Audit.lean) |
+| Section B.2 | [26](intrinsic/intrinsic.pdf#page=26) | [CA.SmallStreet.Storage.two_pictures](../lean/Universal/Checker.lean#L247) | [Main](../lean/Audit.lean) |
+| Section B.2 | [26](intrinsic/intrinsic.pdf#page=26) | [CA.SmallStreet.Checker.sixBits](../lean/Universal/Checker.lean#L295) | [Main](../lean/Audit.lean) |
+| Section B.2 | [26](intrinsic/intrinsic.pdf#page=26) | [CA.SmallStreet.Checker.rule64](../lean/Universal/Checker.lean#L314) | [Main](../lean/Audit.lean) |
+| Section B.2 | [26](intrinsic/intrinsic.pdf#page=26) | [CA.SmallStreet.Checker.universal_64_states](../lean/Universal/Checker.lean#L316) | [Main](../lean/Audit.lean) |
+| Proposition 4 | [26](intrinsic/intrinsic.pdf#page=26) | [CA.SmallStreet.Four.universal_four](../lean/Universal/Four.lean#L216) | [Main](../lean/Audit.lean) |
+| Proposition 4 | [26](intrinsic/intrinsic.pdf#page=26) | [CA.SmallStreet.Six.universal_six](../lean/Universal/Six.lean#L175) | [Main](../lean/Audit.lean) |
+| Proposition 4 | [26](intrinsic/intrinsic.pdf#page=26) | [CA.SmallStreet.Four.fixed](../lean/Universal/Four.lean#L38) | [Main](../lean/Audit.lean) |
+| Proposition 4 | [26](intrinsic/intrinsic.pdf#page=26) | [CA.SmallStreet.Six.fixed](../lean/Universal/Six.lean#L47) | [Main](../lean/Audit.lean) |
+| Proposition 4 | [26](intrinsic/intrinsic.pdf#page=26) | [CA.SmallStreet.Six.checker](../lean/Universal/Six.lean#L160) | [Main](../lean/Audit.lean) |
+| Proposition 4 | [26](intrinsic/intrinsic.pdf#page=26) | [CA.SmallStreet.Six.numbered_checker](../lean/Universal/Six.lean#L185) | [Main](../lean/Audit.lean) |
+| Proposition 4 | [26](intrinsic/intrinsic.pdf#page=26) | [CA.SmallStreet.Storage.binary](../lean/Universal/Four.lean#L198) | [Main](../lean/Audit.lean) |
 
 ## Paper III
 
@@ -312,8 +327,8 @@ Only the extra class raising the count to 336 assumes Cook's compiler.
 
 **Planar** checks the compact loader and the original census together.
 For every fixed source machine and initial state, one logspace transducer
-prints a linear-size packet for both tests. A fixed finite table decodes
-the plane. For 82 classes, the same plane differs from the empty-input
+prints a linear-size packet. A fixed finite table decodes one plane for
+the grid, sparse and filled-square tests. For 82 classes, the same plane differs from the empty-input
 plane only in a strip of constant height and linear width.
 [Appendix D](census/census-printing.tex) gives the binary codec and the
 conversion to literal tiles. **Occurrence** checks the codec, the source
@@ -327,7 +342,7 @@ its source reduction hypothesis.
 
 | Result | Page | Declaration | Audit |
 |---|---:|---|---|
-| Theorem K | [4](census/census.pdf#page=4) | [CA.Weak.FourCells.four](../lean/Rule54/FourCells.lean#L359) | [Joint](../lean/Rule54/kernel/Audit.lean) |
+| Theorem K | [4](census/census.pdf#page=4) | [CA.Weak.FourCells.four](../lean/Rule54/FourCells.lean#L468) | [Joint](../lean/Rule54/kernel/Audit.lean) |
 | Theorem K | [4](census/census.pdf#page=4) | [CA.Weak.sparse_bound](../lean/Rule54/SparseCount.lean#L123) | [Occurrence](../lean/Rule54/check.py) |
 | Theorem K | [4](census/census.pdf#page=4) | [CA.Weak.Occurrence.unrestricted](../lean/Rule54/UnrestrictedDirect.lean#L39) | [Joint](../lean/Rule54/kernel/Audit.lean) |
 | Theorem K | [4](census/census.pdf#page=4) | [CA.Weak.Alarm.catalogue](../lean/Rule54/UnrestrictedIntrinsic.lean#L42) | [Joint](../lean/Rule54/kernel/Audit.lean) |
@@ -375,12 +390,12 @@ its source reduction hypothesis.
 | Proposition 2 | [19](census/census.pdf#page=19) | [CA.Weak.three_grid_rules](../lean/Rule54/LowerBound.lean#L104) | [Joint](../lean/Rule54/kernel/Audit.lean) |
 | Proposition 2 | [19](census/census.pdf#page=19) | [CA.Weak.three_grid_bound](../lean/Rule54/LowerBound.lean#L249) | [Joint](../lean/Rule54/kernel/Audit.lean) |
 | Proposition 2 | [19](census/census.pdf#page=19) | [CA.Weak.unconditional_bound](../lean/Rule54/LowerBound.lean#L253) | [Joint](../lean/Rule54/kernel/Audit.lean) |
-| Section 7.2 | [20](census/census.pdf#page=20) | [CA.Weak.Occurrence.Sparse.transfer](../lean/Rule54/SparseOccurrence.lean#L230) | [Occurrence](../lean/Rule54/check.py) |
-| Section 7.2 | [20](census/census.pdf#page=20) | [CA.Weak.Occurrence.Sparse.allPeriodic](../lean/Rule54/SparseCatalogue.lean#L174) | [Occurrence](../lean/Rule54/check.py) |
-| Section 7.2 | [20](census/census.pdf#page=20) | [CA.Weak.Occurrence.Sparse.catalogueExact](../lean/Rule54/SparseCatalogue.lean#L204) | [Occurrence](../lean/Rule54/check.py) |
+| Section 7.2 | [20](census/census.pdf#page=20) | [CA.Weak.Occurrence.Sparse.transfer](../lean/Rule54/SparseOccurrence.lean#L299) | [Occurrence](../lean/Rule54/check.py) |
+| Section 7.2 | [20](census/census.pdf#page=20) | [CA.Weak.Occurrence.Sparse.allPeriodic](../lean/Rule54/SparseCatalogue.lean#L186) | [Occurrence](../lean/Rule54/check.py) |
+| Section 7.2 | [20](census/census.pdf#page=20) | [CA.Weak.Occurrence.Sparse.catalogueExact](../lean/Rule54/SparseCatalogue.lean#L226) | [Occurrence](../lean/Rule54/check.py) |
 | Section 7.2 | [20](census/census.pdf#page=20) | [CA.Weak.Occurrence.Sparse.histogram](../lean/Rule54/SparseCatalogue.lean#L47) | [Occurrence](../lean/Rule54/check.py) |
 | Section 7.2 | [20](census/census.pdf#page=20) | [CA.Weak.sparse_direct_bound](../lean/Rule54/SparseCount.lean#L97) | [Occurrence](../lean/Rule54/check.py) |
-| Section 7.4 | [22](census/census.pdf#page=22) | [CA.Weak.FourCells.four_aligned](../lean/Rule54/FourCells.lean#L257) | [Joint](../lean/Rule54/kernel/Audit.lean) |
+| Section 7.4 | [22](census/census.pdf#page=22) | [CA.Weak.FourCells.four_aligned](../lean/Rule54/FourCells.lean#L455) | [Joint](../lean/Rule54/kernel/Audit.lean) |
 | Section 8 | [23](census/census.pdf#page=23) | [CA.Weak.sparse_finite_bound](../lean/Rule54/SparseCount.lean#L130) | [Occurrence](../lean/Rule54/check.py) |
 | Section 8 | [23](census/census.pdf#page=23) | [CA.Band.step](../lean/Rule54/Band.lean#L14) | [Joint](../lean/Rule54/kernel/Audit.lean) |
 | Section 8 | [23](census/census.pdf#page=23) | [CA.Weak.Occurrence.Sparse.splice_models](../lean/Rule54/SparseBand.lean#L18) | [Occurrence](../lean/Rule54/check.py) |
@@ -412,22 +427,26 @@ its source reduction hypothesis.
 | Corollary (shorter span) | [29](census/census.pdf#page=29) | [Combined · Detector.Loader.middle_linear](../lean/Rule54/variants/LoaderPrinter.lean#L11) | [Combined](../lean/Rule54/variants.py) |
 | Corollary (shorter span) | [29](census/census.pdf#page=29) | [Combined · Detector.Combined.offsets](../lean/Rule54/variants/CombinedAudit.lean#L19) | [Combined](../lean/Rule54/variants.py) |
 | Corollary (shorter span) | [29](census/census.pdf#page=29) | [Combined · Detector.Combined.tape_both](../lean/Rule54/variants/CombinedAudit.lean#L25) | [Combined](../lean/Rule54/variants.py) |
-| Theorem L | [29](census/census.pdf#page=29) | [CA.Weak.Planar.bound](../lean/Rule54/PlanarLogspace.lean#L128) | [Planar](../lean/Rule54/variants/PlanarAudit.lean) |
-| Theorem L | [29](census/census.pdf#page=29) | [CA.Weak.Planar.finite_bound](../lean/Rule54/PlanarLogspace.lean#L134) | [Planar](../lean/Rule54/variants/PlanarAudit.lean) |
-| Theorem L | [29](census/census.pdf#page=29) | [CA.Weak.Planar.pair](../lean/Rule54/PlanarLogspace.lean#L116) | [Planar](../lean/Rule54/variants/PlanarAudit.lean) |
+| Theorem L | [29](census/census.pdf#page=29) | [CA.Weak.Planar.bound](../lean/Rule54/PlanarLogspace.lean#L216) | [Planar](../lean/Rule54/variants/PlanarAudit.lean) |
+| Theorem L | [29](census/census.pdf#page=29) | [CA.Weak.Planar.finite_bound](../lean/Rule54/PlanarLogspace.lean#L222) | [Planar](../lean/Rule54/variants/PlanarAudit.lean) |
+| Theorem L | [29](census/census.pdf#page=29) | [CA.Weak.Planar.pair](../lean/Rule54/PlanarLogspace.lean#L211) | [Planar](../lean/Rule54/variants/PlanarAudit.lean) |
 | Theorem L | [29](census/census.pdf#page=29) | [Compact.Detector.Program.offsets](../lean/Rule54/LoaderGrid.lean#L10) | [Planar](../lean/Rule54/variants/PlanarAudit.lean) |
-| Theorem L | [29](census/census.pdf#page=29) | [Compact.Alignment.printed](../lean/Rule54/LoaderAlignment.lean#L131) | [Planar](../lean/Rule54/variants/PlanarAudit.lean) |
-| Theorem L | [29](census/census.pdf#page=29) | [CA.Weak.PlanarRows.direct](../lean/Rule54/PlanarRows.lean#L41) | [Occurrence](../lean/Rule54/check.py) |
-| Theorem L | [29](census/census.pdf#page=29) | [CA.Weak.PlanarRows.circuits](../lean/Rule54/PlanarRows.lean#L52) | [Occurrence](../lean/Rule54/check.py) |
-| Theorem L | [29](census/census.pdf#page=29) | [CA.Weak.PlanarRows.exteriorCounts](../lean/Rule54/PlanarRows.lean#L62) | [Occurrence](../lean/Rule54/check.py) |
+| Theorem L | [29](census/census.pdf#page=29) | [Compact.Alignment.printed](../lean/Rule54/LoaderAlignment.lean#L166) | [Planar](../lean/Rule54/variants/PlanarAudit.lean) |
+| Theorem L | [29](census/census.pdf#page=29) | [CA.Weak.PlanarRows.direct](../lean/Rule54/PlanarRows.lean#L94) | [Occurrence](../lean/Rule54/check.py) |
+| Theorem L | [29](census/census.pdf#page=29) | [CA.Weak.PlanarRows.circuits](../lean/Rule54/PlanarRows.lean#L101) | [Occurrence](../lean/Rule54/check.py) |
+| Theorem L | [29](census/census.pdf#page=29) | [CA.Weak.PlanarRows.exteriorCounts](../lean/Rule54/PlanarRows.lean#L111) | [Occurrence](../lean/Rule54/check.py) |
 | Theorem L | [29](census/census.pdf#page=29) | [CA.Weak.FourCells.both](../lean/Rule54/AlarmGrid.lean#L40) | [Occurrence](../lean/Rule54/check.py) |
 | Theorem L | [29](census/census.pdf#page=29) | [CA.Weak.FourCells.printed](../lean/Rule54/AlarmPrinter.lean#L45) | [Occurrence](../lean/Rule54/check.py) |
 | Theorem L | [29](census/census.pdf#page=29) | [CA.Weak.FourCells.input_exterior](../lean/Rule54/AlarmGrid.lean#L96) | [Occurrence](../lean/Rule54/check.py) |
+| Corollary (filled square) | [30](census/census.pdf#page=30) | [CA.Weak.Planar.filled_bound](../lean/Rule54/PlanarLogspace.lean#L182) | [Planar](../lean/Rule54/variants/PlanarAudit.lean) |
+| Corollary (filled square) | [30](census/census.pdf#page=30) | [CA.Weak.Planar.filled_finite_bound](../lean/Rule54/PlanarLogspace.lean#L188) | [Planar](../lean/Rule54/variants/PlanarAudit.lean) |
+| Corollary (filled square) | [30](census/census.pdf#page=30) | [CA.Weak.Planar.pair_exact](../lean/Rule54/PlanarLogspace.lean#L164) | [Planar](../lean/Rule54/variants/PlanarAudit.lean) |
+| Corollary (filled square) | [30](census/census.pdf#page=30) | [Compact.Alignment.printed_display](../lean/Rule54/LoaderAlignment.lean#L145) | [Planar](../lean/Rule54/variants/PlanarAudit.lean) |
+| Corollary (filled square) | [30](census/census.pdf#page=30) | [CA.Weak.PlanarRows.direct_filled](../lean/Rule54/PlanarRows.lean#L71) | [Occurrence](../lean/Rule54/check.py) |
+| Corollary (filled square) | [30](census/census.pdf#page=30) | [CA.Weak.PlanarRows.circuits_filled](../lean/Rule54/PlanarRows.lean#L83) | [Occurrence](../lean/Rule54/check.py) |
+| Corollary (filled square) | [30](census/census.pdf#page=30) | [CA.Weak.FourCells.four_filled](../lean/Rule54/FourCells.lean#L328) | [Occurrence](../lean/Rule54/check.py) |
 | Appendix A | [32](census/census.pdf#page=32) | [Detector.Unrestricted.support](../lean/Rule54/FreeWord.lean#L117) | [Joint](../lean/Rule54/kernel/Audit.lean) |
 | Appendix A | [32](census/census.pdf#page=32) | [Detector.Unrestricted.sparse](../lean/Rule54/Unrestricted.lean#L65) | [Joint](../lean/Rule54/kernel/Audit.lean) |
-| Proposition 5 | [33](census/census.pdf#page=33) | [CA.Stripe.Two.readout](../lean/Universal/Stripe81/Two.lean#L275) | [Main](../lean/Audit.lean) |
-| Proposition 5 | [33](census/census.pdf#page=33) | [CA.Stripe.Two.runs](../lean/Universal/Stripe81/Two.lean#L289) | [Main](../lean/Audit.lean) |
-| Proposition 5 | [33](census/census.pdf#page=33) | [CA.Stripe.Two.exchanged](../lean/Universal/Stripe81/Two.lean#L301) | [Main](../lean/Audit.lean) |
 | Proposition 4 | [33](census/census.pdf#page=33) | [CA.freezing_no_shifted_switching](../lean/Universal/Freezing.lean#L97) | [Main](../lean/Audit.lean) |
 | Proposition 4 | [33](census/census.pdf#page=33) | [CA.freezing_not_intrinsically_universal](../lean/Universal/Freezing.lean#L107) | [Main](../lean/Audit.lean) |
 | Proposition 4 | [33](census/census.pdf#page=33) | [CA.Weak.separation](../lean/Rule54/UniversalCount.lean#L9) | [Joint](../lean/Rule54/kernel/Audit.lean) |
@@ -435,11 +454,14 @@ its source reduction hypothesis.
 | Appendix B | [33](census/census.pdf#page=33) | [Detector.Counts.Diamond.total](../lean/Rule54/Diamond.lean#L25) | [Joint](../lean/Rule54/kernel/Audit.lean) |
 | Theorem D | [34](census/census.pdf#page=34) | [CA.table_D](../lean/TheoremD.lean#L68) | [Main](../lean/Audit.lean) |
 | Theorem D | [34](census/census.pdf#page=34) | [CA.theorem_D](../lean/TheoremD.lean#L80) | [Main](../lean/Audit.lean) |
-| Proposition 6 | [35](census/census.pdf#page=35) | [CA.Weak.strip110_read](../lean/Rule54/ShieldTransfer.lean#L35) | [Joint](../lean/Rule54/kernel/Audit.lean) |
+| Proposition 5 | [34](census/census.pdf#page=34) | [CA.Stripe.Two.readout](../lean/Universal/Stripe81/Two.lean#L275) | [Main](../lean/Audit.lean) |
+| Proposition 5 | [34](census/census.pdf#page=34) | [CA.Stripe.Two.runs](../lean/Universal/Stripe81/Two.lean#L289) | [Main](../lean/Audit.lean) |
+| Proposition 5 | [34](census/census.pdf#page=34) | [CA.Stripe.Two.exchanged](../lean/Universal/Stripe81/Two.lean#L301) | [Main](../lean/Audit.lean) |
 | Section C.2 | [35](census/census.pdf#page=35) | [CA.Weak.lower_bound](../lean/Rule54/UniversalCount.lean#L21) | [Joint](../lean/Rule54/kernel/Audit.lean) |
-| Appendix D | [36](census/census.pdf#page=36) | [CA.Weak.InstanceBinary.decode_iff](../lean/Rule54/InstanceBinary.lean#L175) | [Occurrence](../lean/Rule54/check.py) |
-| Appendix D | [36](census/census.pdf#page=36) | [CA.Weak.InstanceBinary.read_halts](../lean/Rule54/InstanceBinary.lean#L218) | [Occurrence](../lean/Rule54/check.py) |
-| Appendix D | [36](census/census.pdf#page=36) | [CA.Weak.InstanceBinary.printed](../lean/Rule54/InstancePrinter.lean#L241) | [Occurrence](../lean/Rule54/check.py) |
-| Appendix D | [36](census/census.pdf#page=36) | [CA.Weak.Rectangles.Strip.represents](../lean/Rule54/AlarmRectangles.lean#L204) | [Occurrence](../lean/Rule54/check.py) |
-| Appendix D | [36](census/census.pdf#page=36) | [CA.Weak.Rectangles.intrinsic](../lean/Rule54/AlarmRectanglePrinter.lean#L117) | [Occurrence](../lean/Rule54/check.py) |
 | Section C.2 | [36](census/census.pdf#page=36) | [CA.Weak.circuit](../lean/Rule54/CookTransfer.lean#L9) | [Joint](../lean/Rule54/kernel/Audit.lean) |
+| Proposition 6 | [36](census/census.pdf#page=36) | [CA.Weak.strip110_read](../lean/Rule54/ShieldTransfer.lean#L35) | [Joint](../lean/Rule54/kernel/Audit.lean) |
+| Appendix D | [37](census/census.pdf#page=37) | [CA.Weak.InstanceBinary.decode_iff](../lean/Rule54/InstanceBinary.lean#L175) | [Occurrence](../lean/Rule54/check.py) |
+| Appendix D | [37](census/census.pdf#page=37) | [CA.Weak.InstanceBinary.read_halts](../lean/Rule54/InstanceBinary.lean#L218) | [Occurrence](../lean/Rule54/check.py) |
+| Appendix D | [37](census/census.pdf#page=37) | [CA.Weak.InstanceBinary.printed](../lean/Rule54/InstancePrinter.lean#L241) | [Occurrence](../lean/Rule54/check.py) |
+| Appendix D | [37](census/census.pdf#page=37) | [CA.Weak.Rectangles.Strip.represents](../lean/Rule54/AlarmRectangles.lean#L204) | [Occurrence](../lean/Rule54/check.py) |
+| Appendix D | [37](census/census.pdf#page=37) | [CA.Weak.Rectangles.intrinsic](../lean/Rule54/AlarmRectanglePrinter.lean#L117) | [Occurrence](../lean/Rule54/check.py) |

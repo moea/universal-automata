@@ -88,4 +88,75 @@ theorem binary (layout : Layout) (host : Host) (bits : Bits) :
   let z := Weak.InstanceBinary.read bits
   exact correct layout host z.machine (z.state,z.tape)
 
+/-- A horizontal pattern, at any translate. No condition is imposed
+on the intervening cells. Both coordinates range over all integers. -/
+def MarkerHit (r : Nat) (L : Int) (b : Bool) (c : Scene) (t : Nat) : Prop :=
+  ∃ x y : Int, run r t c x y = b ∧ run r t c (x+L) y = (!b) ∧
+    run r t c (x+2*L) y = (!b) ∧ run r t c (x+3*L) y = b
+
+/-- On marked serial starts unrestricted occurrence and the watched
+origin have the same first hit. The dual has the opposite colours. -/
+structure MarkerReduction (h : Host) (L : Int) (s : Sites) (halts : Prop) : Prop where
+  base : halts ↔ ∃ t, MarkerHit h.number L true (draw s) t
+  dual : halts ↔ ∃ t, MarkerHit h.exchange L false (neg (draw s)) t
+  zero : ¬ MarkerHit h.number L true (draw s) 0
+  zeroDual : ¬ MarkerHit h.exchange L false (neg (draw s)) 0
+  origin : halts ↔ ∃ t, run h.number t (draw s) 0 0 = true
+  first : halts → ∃ t, MarkerHit h.number L true (draw s) (2*t) ∧
+    run h.number (2*t) (draw s) 0 0 = true ∧
+    ∀ j, j < 2*t → ¬ MarkerHit h.number L true (draw s) j ∧
+      run h.number j (draw s) 0 0 = false
+
+theorem Host.exchange_rule (h : Host) : Rule.ofNat h.exchange = (Rule.ofNat h.number).exch := by
+  refine congr (congrArg Rule.mk (funext ?_)) (funext ?_) <;> cases h <;> decide +kernel
+
+theorem marker_exchange (h : Host) (L : Int) (c : Scene) (t : Nat) :
+    MarkerHit h.exchange L false (neg c) t ↔ MarkerHit h.number L true c t := by
+  simp only [MarkerHit, run, h.exchange_rule, Rule.iter_exch, neg, Bool.not_false, Bool.not_true,
+    Bool.not_eq_false', Bool.not_eq_true']
+
+private theorem withExchange {h : Host} {L : Int} {s : Sites} {halts : Prop}
+    (p : let hit := MarkerHit h.number L true (draw s)
+         (halts ↔ ∃ t, hit t) ∧ ¬ hit 0 ∧ (halts ↔ ∃ t, run h.number t (draw s) 0 0 = true) ∧
+         (halts → ∃ t, hit (2*t) ∧ run h.number (2*t) (draw s) 0 0 = true ∧
+           ∀ j, j < 2*t → ¬ hit j ∧ run h.number j (draw s) 0 0 = false)) :
+    MarkerReduction h L s halts :=
+  ⟨p.1, p.1.trans (exists_congr fun t => (marker_exchange h L _ t).symm),
+   p.2.1, fun hit => p.2.1 ((marker_exchange h L _ 0).mp hit), p.2.2.1, p.2.2.2⟩
+
+/-- A common threshold for both hosts. At every larger odd spacing a
+fixed 13-entry prefix suffices for every source machine and tape. -/
+theorem marker_large :
+    ∃ D : Int, ∀ L : Int, D < L → L % 2 = 1 → ∀ h : Host, ∃ m : Sites, m.length = 13 ∧
+    ∀ {N : Nat} (M : Machine (Fin N)) (z : Fin N × Tape),
+      MarkerReduction h L (m ++ sites .serial h M z) (∃ k, StopsIn (U15Universal.sourceStep M) k z) := by
+  obtain ⟨D,a⟩ := _root_.Strong.Serial453.CA.SerialLine.Planar.marker_family
+  obtain ⟨E,b⟩ := _root_.Strong.Serial461.CA.SerialLine.Planar.marker_family
+  refine ⟨max D E,?_⟩
+  intro L gap odd h
+  cases h
+  · obtain ⟨m,size,works⟩ := a L (by omega) odd
+    exact ⟨m,size,fun M z => withExchange (works M z)⟩
+  · obtain ⟨m,size,works⟩ := b L (by omega) odd
+    exact ⟨m,size,fun M z => withExchange (works M z)⟩
+
+theorem marker :
+    ∃ L : Int, 0 < L ∧ L % 2 = 1 ∧ ∀ h : Host, ∃ m : Sites,
+    ∀ {N : Nat} (M : Machine (Fin N)) (z : Fin N × Tape),
+      MarkerReduction h L (m ++ sites .serial h M z) (∃ k, StopsIn (U15Universal.sourceStep M) k z) := by
+  obtain ⟨D,install⟩ := marker_large
+  let L := 2*max 0 D + 1
+  have odd : L%2=1 := by omega
+  refine ⟨L,by omega,odd,fun h => ?_⟩
+  obtain ⟨m,_,works⟩ := install L (by omega) odd h
+  exact ⟨m,works⟩
+
+theorem marker_binary {h : Host} {L : Int} {m : Sites}
+    (hm : ∀ {N : Nat} (M : Machine (Fin N)) (z : Fin N × Tape),
+      MarkerReduction h L (m ++ sites .serial h M z) (∃ k, StopsIn (U15Universal.sourceStep M) k z))
+    (bits : Bits) : MarkerReduction h L (m ++ binarySites .serial h bits) (haltingCode bits) := by
+  rw [← read_halts]
+  let z := Weak.InstanceBinary.read bits
+  exact hm z.machine (z.state,z.tape)
+
 end CA.Strong

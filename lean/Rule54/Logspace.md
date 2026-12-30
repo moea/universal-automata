@@ -416,22 +416,25 @@ reachable configurations. The joint audit retains the corresponding
 upper and lower bounds and the comparison with the tape machine.
 Neither tape bound nor the compact physical replay depends on this model.
 
-### One packet for both planar tests
+### One packet for the planar tests
 
 [Theorem L](PlanarLogspace.lean) fixes a finite decoding table and both
 observers for each host. For every binary source machine and initial
 state, one logspace transducer prints a self-delimiting three-field packet
-of linear total length. Both tests read the same decoded plane. Their
-times and positions can differ.
+of linear total length. The grid, sparse and [filled-square](SquareTest.lean)
+tests all read the same decoded plane.
+Their times and positions can differ.
 
 - The 296 direct and 26 circuit classes use the long marker. The
   [compact grid](LoaderGrid.lean) has new bank offsets. The
   [alignment proof](LoaderAlignment.lean) gives the three grid samples,
   the eight unrestricted probes and four extra bits at the intended
-  alignment. [PlanarRows](PlanarRows.lean) applies the catalogue to this row.
+  alignment. The square uses the entire interval from $\ell-2$ through
+  $h+1$. [PlanarRows](PlanarRows.lean) applies the catalogue to this row.
 - The thirteen intrinsic classes use the [interpreter tape](AlarmPrinter.lean)
   and one alarm block table. At the first trigger the two neighbouring
   columns have no head, giving [three distinct grid sites](AlarmGrid.lean).
+  [The column invariant](FourCells.lean) fixes the whole square above the tape.
 - In 82 classes the start agrees with the empty-input start outside a
   rectangle of constant height and linear width. The proof uses absolute
   phase on both tails, including for reflected circuits.

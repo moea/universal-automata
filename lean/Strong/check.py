@@ -28,8 +28,11 @@ SERIAL_RESULTS = [f"CA.SerialLine.Planar.{name}"
 
 def declarations(rule, serial=False):
     namespace = "SerialLine" if serial else "Strong"
-    return [f"CA.{namespace}.{test}{host}" for test in ("rule", "anyTick")
-            for host in (rule, EXCHANGE[rule])]
+    roots = [f"CA.{namespace}.{test}{host}" for test in ("rule", "anyTick")
+             for host in (rule, EXCHANGE[rule])]
+    if serial:
+        roots.append("CA.SerialLine.Planar.marker_family")
+    return roots
 
 
 def check_manifest():

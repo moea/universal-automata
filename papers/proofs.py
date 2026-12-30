@@ -21,6 +21,7 @@ AUDITS = {
     "Serial": "Strong/Serial/SerialAudit.lean",
     "Library": "Strong/Client.lean",
     "Mathlib": "Computability/Strong.lean",
+    "Marker": "Computability/Marker.lean",
     "Bounds": "Strong/Common/OptimalAudit.lean",
 }
 # Each row identifies a typeset label, a checker and one public entry point.
@@ -33,6 +34,11 @@ RESULTS = {
         ("cor:complete", "Mathlib", "Computability/Reductions", "CA.Effective.rule453_complete"),
         ("cor:complete", "Mathlib", "Computability/Reductions", "CA.Effective.rule461_complete"),
         ("cor:complete", "Mathlib", "Computability/Reductions", "CA.Effective.site_reduction"),
+        ("cor:anywhere", "Serial", "Strong/Serial/MarkerReduction", "CA.SerialLine.Planar.Marked.first"),
+        ("cor:anywhere", "Library", "Strong/Strong", "CA.Strong.marker_large"),
+        ("cor:anywhere", "Library", "Strong/Strong", "CA.Strong.marker_binary"),
+        ("cor:anywhere", "Marker", "Computability/Marker", "CA.Effective.marker_reduction"),
+        ("cor:anywhere", "Marker", "Computability/Marker", "CA.Effective.marker_complete"),
         ("sec:methods", "Mathlib", "Computability/Source", "CA.Effective.fixed_machine"),
         ("sec:methods", "Mathlib", "Computability/Source", "CA.Effective.haltingCode_hard"),
         ("sec:methods", "Mathlib", "Computability/Strong", "CA.Effective.haltingCode_complete"),
@@ -272,6 +278,9 @@ RESULTS = {
         ("prop:targets", "Main", "Universal/Four", "CA.SmallStreet.Storage.binary"),
         ("lem:5", "Main", "Universal/Tiles", "CA.TileSet.runs_U"),
         ("lem:5", "Main", "Universal/BlinkTiles", "CA.BlinkTiles.runs_U"),
+        ("eq:block-lower", "Main", "Universal/BlockLower", "CA.BlockLower.hard_target"),
+        ("eq:block-lower", "Main", "Universal/BlockSize", "CA.BlockLower.hard_target_explicit"),
+        ("eq:block-lower", "Main", "Universal/BlockSize", "CA.BlockLower.hard_target_drift_explicit"),
         ("sec:10", "Main", "Universal/Clock/Bound", "CA.Clock.Compiled.bound"),
         ("sec:10", "Main", "Universal/Clock", "CA.Clock.Compiled.binary_budget"),
     ],
@@ -371,6 +380,13 @@ RESULTS = {
         ("thm:planar-logspace", "Occurrence", "Rule54/AlarmGrid", "CA.Weak.FourCells.both"),
         ("thm:planar-logspace", "Occurrence", "Rule54/AlarmPrinter", "CA.Weak.FourCells.printed"),
         ("thm:planar-logspace", "Occurrence", "Rule54/AlarmGrid", "CA.Weak.FourCells.input_exterior"),
+        ("cor:filled-square", "Planar", "Rule54/PlanarLogspace", "CA.Weak.Planar.filled_bound"),
+        ("cor:filled-square", "Planar", "Rule54/PlanarLogspace", "CA.Weak.Planar.filled_finite_bound"),
+        ("cor:filled-square", "Planar", "Rule54/PlanarLogspace", "CA.Weak.Planar.pair_exact"),
+        ("cor:filled-square", "Planar", "Rule54/LoaderAlignment", "Compact.Alignment.printed_display"),
+        ("cor:filled-square", "Occurrence", "Rule54/PlanarRows", "CA.Weak.PlanarRows.direct_filled"),
+        ("cor:filled-square", "Occurrence", "Rule54/PlanarRows", "CA.Weak.PlanarRows.circuits_filled"),
+        ("cor:filled-square", "Occurrence", "Rule54/FourCells", "CA.Weak.FourCells.four_filled"),
         ("sec:finite", "Occurrence", "Rule54/SparseCount", "CA.Weak.sparse_finite_bound"),
         ("thm:anywhere", "Joint", "Rule54/UnrestrictedDirect", "CA.Weak.Occurrence.unrestricted"),
         ("thm:anywhere", "Joint", "Rule54/UnrestrictedIntrinsic", "CA.Weak.Alarm.catalogue"),
@@ -519,13 +535,17 @@ The [Mathlib supplement](../lean/Computability/README.md) proves
 completeness on arbitrary lists for both schedules and both polarities.
 It checks the reduction from a universal partial recursive evaluator
 and primitive recursiveness of the exact list on all bit strings.
+For the four-site test, `CA.Strong.marker_large` adds a second terminal
+to the serial start. `import Computability.Marker` gives completeness
+for unrestricted search on either uniform background.
 
 For the single diagonal of Theorem H′, use `CA.SerialLine.anyTick453`
 or `anyTick461`. The first hit is even, so `rule453` and `rule461` use
 the same list `Planar.anySites`. Appendix B gives the parallel benchmark
 with `CA.AnyTick.sites`. The [source map](finite-start/builds.md) identifies the
 modules in each of the [four builds](../lean/Strong/README.md#reproduce).
-Colour exchange complements both start and observation.
+Colour exchange complements both start and observation. The paper
+deduces sampling at powers of two from the exact time formula.
 
 **Joint** checks finite-cone search and affine-grid decidability in 804
 confined classes. Nonuniversality assumes source undecidability and effective
@@ -537,15 +557,18 @@ rule 3824 separates stationary simulation from simulation with drift. The altern
 [common clock](../lean/Universal/Clock/README.md#routing) requires positive
 size, a periodic program with local wires and single-use ports, an injective
 code, legal register initialization and a schedule for every configuration.
-The [lower bounds](../data/binary_radius.py) concern disjoint binary records.
+The [simulation lower bound](../lean/Universal/BlockSize.lean) applies
+to side and time for one target without any delay cap, even with drift.
+The [record bounds](../data/binary_radius.py) concern disjoint binary records.
 The 37-state construction shares states across phases.
 
 For Proposition 2, **Joint** checks the periodic-exterior reduction.
 Given the block code, side and time, `periodic_at` supplies the fixed square.
 The [Mathlib supplement](../lean/Computability/Periodic.lean) checks
 computable enumerability for finite changes to a periodic plane.
-The paper gives the hardness argument and extends the alarm proof to
-drifting rectangles. See Paper I for uniform exteriors.""",
+The paper gives the hardness argument, the fixed-corner consequence,
+the separation with drift and the extension to drifting rectangles.
+See Paper I for uniform exteriors.""",
     "census": """The **Audit** column distinguishes [four programs](../lean/Rule54/Unrestricted.md#reproduction).
 **Joint** and **Loader** check the [long word](../lean/Rule54/LiteralWord.lean).
 **Early** and **Combined** change the signalling production and check the
@@ -563,8 +586,8 @@ Only the extra class raising the count to 336 assumes Cook's compiler.
 
 **Planar** checks the compact loader and the original census together.
 For every fixed source machine and initial state, one logspace transducer
-prints a linear-size packet for both tests. A fixed finite table decodes
-the plane. For 82 classes, the same plane differs from the empty-input
+prints a linear-size packet. A fixed finite table decodes one plane for
+the grid, sparse and filled-square tests. For 82 classes, the same plane differs from the empty-input
 plane only in a strip of constant height and linear width.
 [Appendix D](census/census-printing.tex) gives the binary codec and the
 conversion to literal tiles. **Occurrence** checks the codec, the source
@@ -602,8 +625,14 @@ def result_name(label, labels):
         return "Even sampling (H)"
     if label == "cor:complete":
         return "Corollary (completeness)"
+    if label == "cor:anywhere":
+        return "Corollary (unrestricted occurrence)"
     if label == "cor:short-marker":
         return "Corollary (shorter span)"
+    if label == "cor:filled-square":
+        return "Corollary (filled square)"
+    if label == "eq:block-lower":
+        return f"Side and time ({labels[label][0]})"
     kind = KINDS[label.split(":")[0]]
     result = labels[label][0].replace("'", "′")
     return f"{kind} {result}"

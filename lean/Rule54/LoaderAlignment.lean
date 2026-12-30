@@ -3,6 +3,7 @@ import Variant.UnrestrictedWords
 import Variant.ShortDetector
 import Variant.TuringLogspace
 import PlanarPacket
+import SquareTest
 
 /-! Fit the actual compact packet to both planar observers. These proofs
 use the long marker. The phase and the program offsets are part of
@@ -19,7 +20,8 @@ namespace Alignment
 private theorem mask : ∀ q ∈ Short.probes, q.2 = bit q.1 := by decide +kernel
 private theorem extent : ∀ i ∈ available, lo ≤ i ∧ i ≤ hi := by decide +kernel
 
-private theorem agrees (i : Int) (h : i ∈ available) : Unrestricted.word i = bit i := by
+theorem valid : CA.Weak.PlanarSource.Valid Compact.Detector.Unrestricted.word := by
+  intro i h
   rcases List.mem_append.mp h with hp|hp
   · obtain ⟨q,hq,rfl⟩ := List.mem_map.mp (show i ∈ Short.probes.map Prod.fst from hp)
     exact (Short.supported q hq).trans (mask q hq)
@@ -47,10 +49,22 @@ private theorem atSlot (x : BRow) (j : Int) :
       cell _ _ (by decide) (by decide)]
   rfl
 
+/-- The row is prescribed throughout the interval, including the two
+bits needed by a reflected tower at its outer edge. -/
+theorem display {n : Nat} (M : Tag.Machine (Fin n)) (z : Fin n × Tape) :
+    CA.Weak.PlanarSource.Display Compact.Detector.Unrestricted.word (encoded M z).read
+      (∃ k, Tag.StopsIn (sourceStep M) k z) := by
+  rw [read_encoded, loaded_iff, Compact.Rule54Lean.Stations.bit, ←Compact.Detector.same_cycle]
+  intro stops
+  obtain ⟨t,X,h⟩ := Compact.Detector.Unrestricted.displays_padded (Compact.Detector.full_geometry M z) stops
+  refine ⟨t,X,?_⟩
+  rw [Layout.bit,steps_ungroup]
+  exact h
+
 theorem source {n : Nat} (M : Tag.Machine (Fin n)) (z : Fin n × Tape) :
     Correct (encoded M z).read (∃ k, Tag.StopsIn (sourceStep M) k z) := by
-  rw [read_encoded, loaded_iff, Stations.bit, ←same_cycle]
-  have g := full_geometry M z
+  rw [read_encoded, loaded_iff, Compact.Rule54Lean.Stations.bit, ←Compact.Detector.same_cycle]
+  have g := Compact.Detector.full_geometry M z
   refine ⟨?_,?_,?_⟩
   · rw [Bank.detect _ shortGap g]
     unfold CA.Weak.PlanarSource.Grid
@@ -63,7 +77,7 @@ theorem source {n : Nat} (M : Tag.Machine (Fin n)) (z : Fin n × Tape) :
     obtain ⟨t,X,h⟩ := Unrestricted.complete g stops
     refine ⟨t,X,fun i hi => ?_⟩
     obtain ⟨l,u⟩ := extent i hi
-    exact (h i (by omega) (by omega)).trans (agrees i hi)
+    exact (h i (by omega) (by omega)).trans (valid i hi)
   · rintro ⟨t,X,h⟩
     apply Short.sound g (t:=t) (X:=X)
     apply Short.hit_iff.mpr
@@ -128,6 +142,27 @@ private theorem tails (u v : List Bool) (x : Int)
 
 /-- The same transcript supports both detectors, and agrees with the
 empty input outside a linearly bounded interval on the source row. -/
+theorem printed_display :
+    ∃ f, _root_.Detector.TM.TuringLogspace f ∧ ∃ B : Nat, ∀ v : List Bool,
+      let a := (Words.restore (unpack (f v))).read
+      let b := (Words.restore (unpack (f []))).read
+      (f v).length ≤ B*(v.length+1) ∧
+      Correct a (∃ k, Tag.StopsIn (sourceStep M) k (i,inputTape v)) ∧
+      CA.Weak.PlanarSource.Display Compact.Detector.Unrestricted.word a
+        (∃ k, Tag.StopsIn (sourceStep M) k (i,inputTape v)) ∧
+      ∀ x : Int, x ≤ 3 ∨ (B:Int)*(v.length+1) ≤ x → a x = b x := by
+  obtain ⟨B,len⟩ := sizes M i
+  refine ⟨fun v => packet (encoded M (i,inputTape v)).spatial,
+    (tape_compact M i).2.2.2,B,fun v => ?_⟩
+  simp only [unpack_packet,Words.restore_spatial]
+  refine ⟨(len v).1,source M _,display M _,fun x hx => tails _ _ x ?_⟩
+  have hv := (len v).2
+  have he := (len []).2
+  have mono := Nat.mul_le_mul_left B (show ([] : List Bool).length+1 ≤ v.length+1 by simp)
+  simp only [encoded] at hv he
+  rw [← Int.natCast_one, ← Int.natCast_add, ← Int.natCast_mul] at hx
+  omega
+
 theorem printed :
     ∃ f, _root_.Detector.TM.TuringLogspace f ∧ ∃ B : Nat, ∀ v : List Bool,
       let a := (Words.restore (unpack (f v))).read
@@ -135,17 +170,8 @@ theorem printed :
       (f v).length ≤ B*(v.length+1) ∧
       Correct a (∃ k, Tag.StopsIn (sourceStep M) k (i,inputTape v)) ∧
       ∀ x : Int, x ≤ 3 ∨ (B:Int)*(v.length+1) ≤ x → a x = b x := by
-  obtain ⟨B,len⟩ := sizes M i
-  refine ⟨fun v => packet (encoded M (i,inputTape v)).spatial,
-    (tape_compact M i).2.2.2,B,fun v => ?_⟩
-  simp only [unpack_packet,Words.restore_spatial]
-  refine ⟨(len v).1,source M _,fun x hx => tails _ _ x ?_⟩
-  have hv := (len v).2
-  have he := (len []).2
-  have mono := Nat.mul_le_mul_left B (show ([] : List Bool).length+1 ≤ v.length+1 by simp)
-  simp only [encoded] at hv he
-  rw [← Int.natCast_one, ← Int.natCast_add, ← Int.natCast_mul] at hx
-  omega
+  obtain ⟨f,space,B,h⟩ := printed_display M i
+  exact ⟨f,space,B,fun v => ⟨(h v).1,(h v).2.1,(h v).2.2.2⟩⟩
 
 end Alignment
 end Compact

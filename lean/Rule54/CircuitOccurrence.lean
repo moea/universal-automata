@@ -275,7 +275,7 @@ private theorem active (f : Frame c m (t%c.P) use draw) (input : α → Bool)
     exact (e _ _ (bounds g hg).1 (bounds g hg).2).trans (next k ht jk p h g hg)
 end Rows
 
-private theorem atTile {W H : Nat} (ev : Int → Int → Nat → Int → Int → Bool)
+theorem atTile {W H : Nat} (ev : Int → Int → Nat → Int → Int → Bool)
     {x y : Nat} (hx : x < W) (hy : y < H) (i j : Int) (t : Nat) :
     whole W H ev t (W*i+x) (H*j+y) = ev i j t x y := by
   have a := (Int.ediv_emod_unique (a:=(W:Int)*i+x) (r:=x) (q:=i)
@@ -364,13 +364,12 @@ private theorem shortCap {w : Row} (h : T.capOk r w = true) (n : Nat) :
     rw [Nat.zero_add] at hk ⊢
     exact ⟨Film.at_over _ o1 k hk,Film.at_over _ o2 k hk,Film.at_over _ o3 k hk,rfl⟩
 
-/-- Restrict a possibly infinite row to a representative in the original
-enumeration. Both the incoming bit and the complete pictures agree. -/
-private theorem restrict (v : T.Valid r local54) {w : Row}
-    {A : List Nat} (hw : ∀ i, w i ∈ A) :
-    ∃ p ∈ rowsOver A T.K, p 0 = w 0 ∧
+/-- Agreement on the dependency list fixes every pixel at every clock,
+including those on the seams. -/
+theorem localPictures (v : T.Valid r local54) {w p : Row}
+    (e : ∀ i, i ∈ T.K → p i = w i) :
+    p 0 = w 0 ∧
       (∀ n, block T r n w = block T r n p) ∧ ∀ n, cap T r n w = cap T r n p := by
-  obtain ⟨p,hp,e⟩ := rows_over_all A w hw T.K
   have hn := v.near
   simp only [Tower.near,Bool.and_eq_true,List.all_eq_true,List.contains_iff_mem,
     beq_iff_eq] at hn
@@ -388,11 +387,20 @@ private theorem restrict (v : T.Valid r local54) {w : Row}
     rw [Tower.capSeams,Tower.capSeams,
       T.C.congr p w (fun i hi => e i (tC i hi).1),
       T.C.congr (p.shift 1) (w.shift 1) (fun i hi => e _ (tC i hi).2),ed]
-  refine ⟨p,hp,ez,fun n => ?_,fun n => ?_⟩
+  refine ⟨ez,fun n => ?_,fun n => ?_⟩
   · unfold block Tower.start; rw [eb]
   · unfold cap Tower.capStart; rw [ec,ez]
 
-private theorem symbols (v : T.Valid r local54) (a : Rule54.Row) (i : Int) :
+/-- Restrict a possibly infinite row to a representative in the original
+enumeration. Both the incoming bit and the complete pictures agree. -/
+private theorem restrict (v : T.Valid r local54) {w : Row}
+    {A : List Nat} (hw : ∀ i, w i ∈ A) :
+    ∃ p ∈ rowsOver A T.K, p 0 = w 0 ∧
+      (∀ n, block T r n w = block T r n p) ∧ ∀ n, cap T r n w = cap T r n p := by
+  obtain ⟨p,hp,e⟩ := rows_over_all A w hw T.K
+  exact ⟨p,hp,localPictures v e⟩
+
+theorem symbols (v : T.Valid r local54) (a : Rule54.Row) (i : Int) :
     (a (-i)).toNat ∈ T.first := by
   obtain ⟨_,_,_,f0,f1⟩ := v.parameters
   cases a (-i) <;> assumption

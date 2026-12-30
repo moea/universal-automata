@@ -111,12 +111,10 @@ Direct classes &243&20&28&5\\
 \end{tabular}
 \end{center}
 
-\runin{A filled rectangle.}Use the separate periodic witnesses
-of at most eleven sites in all 296 classes. They may differ from the
-43 band witnesses, as in 398. Take one vertical period and all blocks
-from $\ell$ to $h$. At alignment $W$ with both padding bits determines
-this rectangle. Conversely the rectangle contains all selected probes
-for that code, so any match gives the sparse pattern.
+All 296 classes also have vertically periodic witnesses of at most
+eleven sites. Where we cut a band these may use different probes,
+as in 398. We keep the cuts for the \hyperref[cor:filled-square]{filled
+square test} of Section~\ref{sec:planar-logspace}.
 
 \subsection{Circuits}\label{sec:circuit-guards}
 
@@ -210,34 +208,47 @@ alarm wherever the site or its northern neighbour is active.
 Elsewhere use the ordinary horizontal update on ordinary triples
 and blank on other triples. Positive $y$ points south.
 
-For block side $w$, simulation time $g$ and vertical radius bound $R$,
-a strip of height $B=w+2R(g-1)$ will cover the disturbance before
-the next reset on a nonhalting run. Round up to a multiple of $w$ by taking
+Given block side $w$, simulation time $g$ and vertical radius bound
+$R$, round the maximum strip height $B=w+2R(g-1)$ up to a multiple of $w$.
 \[
    m=\lceil B/w\rceil,\qquad D=wm,\qquad B\le D\le B+w-1.
 \]
 By injectivity some pixel has different
 colours $a,b$ in the alarm and blank blocks. Read $a,a,b,b$ down
 one column at spacing $D$, spanning $3D+1\le3(B+w-1)+1$ cells.
-After a first halt at $(x,0)$ the alarm
-fills $(x,1)$ through $(x,k)$ in $k$ further simulated steps,
-leaving lower rows blank. At $k=m+1$ the chosen pixel in rows
-$1,1+m,1+2m,1+3m$ gives the match.
+\par\smallskip\noindent
+\begin{minipage}{.61\linewidth}
+After a first halt at $(x,0)$, $k$ simulated steps set alarms at
+$(x,1)$ through $(x,k)$, leaving lower rows blank. For $k=m+1$
+read the pixel in the block rows shown.
 
-Without a halt only simulated row zero can be nonblank. At physical
-time $tg+u$, $0\le u<g$, the host agrees with the evolving blank
-encoding outside
-\[
-                   -Ru\le y<w+Ru .
-\]
-Exact simulation gives this at $tg$, locality for the next $u$ steps.
-The strip has height $w+2Ru\le B\le D$, so at most one sample
-lies inside, even at equality.
-Outside, at least one of each colour remains. They must agree by
-$w$-periodicity and $w\mid D$, a contradiction. The start changes
-only finitely many blank blocks.
+\smallskip
+Without a halt only simulated row zero can be nonblank.
+At time $tg+u$, $0\le u<g$, exact simulation at $tg$ and locality
+give the evolving blank tiling outside \mbox{$-Ru\le y<w+Ru$}.
+This strip (one placement shaded) has height $w+2Ru\le B\le D$
+and meets at most one sample even at equality.
+\end{minipage}\hfill
+\begin{minipage}{.36\linewidth}\centering
+\begin{tikzpicture}[x=.93cm,y=-.88cm,font=\small,
+    probe/.style={circle,draw=blue!50!black,fill=white,inner sep=0pt,minimum size=.47cm}]
+  \node at (-.45,-.65) {After a halt};
+  \node at (2.85,-.65) {Without a halt};
+  \fill[black!15] (1.8,.60) rectangle (3.9,1.40);
+  \draw[black!50] (1.8,.60)--(3.9,.60) (1.8,1.40)--(3.9,1.40);
+  \foreach \x in {0,2.85} \draw[black!60] (\x,0)--(\x,3);
+  \foreach \y/\n/\p/\q in {0/1/a/c,1/1+m/a/?,2/1+2m/b/c,3/1+3m/b/c}{
+    \node[anchor=east] at (-.32,\y) {$\n$};
+    \node[probe] at (0,\y) {$\p$};
+    \node[probe] at (2.85,\y) {$\q$};
+  }
+  \draw[<->] (.57,1)--(.57,2) node[midway,right] {$D$};
+\end{tikzpicture}
+\end{minipage}
+\par\smallskip\noindent
+At least three samples thus agree by $w$-periodicity and $w\mid D$.
+Their common colour $c$ cannot supply both $a$ and $b$.
 
-Complement starts and test colours for the exchanges. This covers
-the list in Section~\ref{sec:3.3} and proves the unrestricted part
-of Theorem~\ref{thm:anywhere}. Section~\ref{sec:planar-logspace}
-gives the resulting completeness bounds.
+The start changes finitely many blank blocks. Complement starts and
+tests for exchanges, completing the list in Section~\ref{sec:3.3} for
+Theorem~\ref{thm:anywhere}. Section~\ref{sec:planar-logspace} gives completeness.

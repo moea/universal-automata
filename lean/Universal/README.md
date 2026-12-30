@@ -10,6 +10,14 @@ lake env lean Audit.lean
 
 [Audit.lean](../Audit.lean) lists the results and checks their axiom dependencies. The last command repeats that check using the built modules. The periodic-exterior reduction has a separate build below.
 
+### A lower bound with unrestricted delay
+
+Suppose a binary host of horizontal radius $R$ simulates every labelled $q$-state cross rule, with $q\ge4$. Then one target forces
+$w^2\ge(q-4)^4\lfloor\log_2 q\rfloor$ and $w\le Rg$ in **every** exact one-step simulation of side $w$ and delay $g$.
+[BlockLower.lean](BlockLower.lean) proves the counting and propagation bounds together. Two rules sharing an encoding must commute, even if their delays differ. [BlockSize.lean](BlockSize.lean) gives the explicit inequality in `CA.BlockLower.hard_target_explicit`. For the hosts of Theorem A take $R=1$.
+
+Allowing a fixed output translation $(d_x,d_y)$ per round preserves the area bound and gives $w+|d_x|\le Rg$. The binary part of the target takes the OR of the two horizontal neighbours, so either side can force the output to change. See `CA.BlockLower.hard_target_drift_explicit`.
+
 ## From a local rule to a physical block
 
 Start with `Runs` in [Basic.lean](Basic.lean). A single substitution has positive side and time, distinguishes states inside each square and gives the exact next encoding for every configuration. [Composition.lean](Composition.lean) multiplies costs. [Grouping.lean](Grouping.lean) gives the coordinate identities for packing four tiles per cell, including at negative coordinates.

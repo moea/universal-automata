@@ -64,7 +64,7 @@ def environments(joint, nine, serial, main, library, effective, mathlib):
     env = dict(os.environ, ELAN_TOOLCHAIN=toolchain)
     env.pop("LEAN_PATH", None)
     paths = check.mathlib_path(mathlib, env, full=True).split(os.pathsep)
-    yield "Mathlib", "Computability.Strong", [effective, library, *paths], toolchain, {"Mathlib"}
+    yield "Mathlib", "Computability.Marker", [effective, library, *paths], toolchain, {"Mathlib", "Marker"}
 
     def libs(path):
         return [path / "main/.lake/build/lib/lean", path / "upstream/.verify"]
@@ -92,7 +92,7 @@ def export(joint, nine, serial, main, library, effective, mathlib):
             if audit not in audits:
                 continue
             module = Path(file).name
-            if audit in {"Main", "Mathlib"}:
+            if audit in {"Main", "Mathlib", "Marker"}:
                 module = file.replace("/", ".")
             elif audit in {"Early", "Loader", "Combined"} and "/variants/" not in file:
                 module = "Variant." + module
@@ -114,7 +114,7 @@ def build_args(parser):
                         help="Mathlib v4.23.0 checkout with its compiled dependencies")
     parser.add_argument("--effective", type=lambda x: Path(x).resolve(),
                         default=LEAN / "Computability/.lake/build/lib/lean",
-                        help="retained Mathlib supplement containing Computability/Strong.olean")
+                        help="retained Mathlib supplement containing Computability/Marker.olean")
     parser.add_argument("--library", type=lambda x: Path(x).resolve(),
                         default=LEAN / "Strong/.lake/build/lib/lean",
                         help="merged finite-start library containing Strong.olean")

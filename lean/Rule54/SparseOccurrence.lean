@@ -1,4 +1,4 @@
-import PlanarGrid
+import SquareTest
 import SparseCheck
 import Unrestricted
 import WindowStamp
@@ -83,6 +83,13 @@ private theorem sameSample (m : Models v cut r E) (p u) {x y x' y' : Int}
     simp only [inside] at he
     simp only [sample,he,cell]
 
+private theorem aligned (m : Models v cut r E) (X i : Int) :
+    (4*X+i)%v.w = i%v.w := by
+  have hd : (v.w : Int) ∣ 4*X := by
+    obtain ⟨n,hn⟩ := m.divides
+    exact ⟨n*X,by rw [hn,Int.mul_assoc]⟩
+  rw [Int.add_emod,Int.emod_eq_zero_of_dvd hd,Int.zero_add,Int.emod_emod]
+
 private theorem forward (m : Models v cut r E) (h : valid v cut ps)
     (a : Rule54.Row) (t : Nat) (X : Int)
     (e : ∀ i ∈ available, Rule54.steps (4*t) a (4*X+i) = bit i) :
@@ -99,13 +106,8 @@ private theorem forward (m : Models v cut r E) (h : valid v cut ps)
   have read := m.read false row 0 0 q.j m.width m.width hj (4*X+q.i) q.y
   simp only [iter, Nat.zero_add, Int.add_assoc, Int.add_sub_assoc] at read
   rw [read]
-  have hd : (v.w : Int) ∣ 4*X := by
-    obtain ⟨n,hn⟩ := m.divides
-    exact ⟨n*X,by rw [hn,Int.mul_assoc]⟩
-  have hx : (4*X+q.i)%v.w = q.i%v.w := by
-    rw [Int.add_emod,Int.emod_eq_zero_of_dvd hd,Int.zero_add,Int.emod_emod]
   have eq : row (4*X+q.i) = bit q.i := e _ hi
-  rw [sameSample m false 0 hx rfl Iff.rfl,eq]
+  rw [sameSample m false 0 (aligned m X q.i) rfl Iff.rfl,eq]
   exact yes _ _ (e _) (e _)
 
 /-- Every physical occurrence gives a common alignment and a compatible
@@ -197,6 +199,73 @@ theorem rowTransfer (m : Models v cut r E) (h : valid v cut ps) :
     exact forward m h a t X ok
   · rintro ⟨T,U,Y,hit⟩
     exact H.2 (backward m h a T U Y hit)
+
+/-- Agreement of the padded source interval determines every physical
+column in the unpadded interval, including all rows outside a band. -/
+private theorem columns (m : Models v cut r E) (b a : Rule54.Row) (X : Int)
+    (ok : ∀ i : Int, lo-2 ≤ i → i ≤ hi+1 → a (4*X+i) = b i)
+    (x y : Int) (left : v.g*lo ≤ x) (right : x < v.g*(hi+1)) :
+    E false a (v.g*(4*X)+x) y = E false b x y := by
+  let i := x/v.g
+  let j := (x%v.g).toNat
+  have pos : 0 < (v.g : Int) := by have := m.width; omega
+  have l : lo ≤ i := Int.le_ediv_of_mul_le pos (by rwa [Int.mul_comm])
+  have u : i < hi+1 := Int.ediv_lt_of_lt_mul pos (by rwa [Int.mul_comm (hi+1)])
+  obtain ⟨hj,ej⟩ := View.reduce x m.width
+  have splitX : v.g*i+j = x := by unfold j i; rw [ej,Int.ediv_add_emod]
+  have read (c : Rule54.Row) (z : Int) :
+      E false c (v.g*z+j) y =
+        sample v cut false 0 z y (c (z-1)) (c z) (c (z+1)) j := by
+    simpa only [iter,Nat.zero_add] using
+      m.read false c 0 0 j m.width m.width (List.mem_range.mp hj) z y
+  rw [← splitX,← Int.add_assoc,← Int.mul_add,read,read,
+    sameSample m false 0 (aligned m X i) rfl Iff.rfl,Int.add_sub_assoc,Int.add_assoc,
+    ok (i-1) (by omega) (by omega),ok i (by omega) (by omega),ok (i+1) (by omega) (by omega)]
+
+/-- Take a square of side g*(hi+1-lo) beginning eight rows above row zero.
+Use the actual encoding of the reference row, with the same cut if present.
+A translated copy contains all the certified sparse probes. -/
+theorem squareTransfer (m : Models v cut r E) (h : valid v cut ps)
+    (rows : ∀ q ∈ ps, -8 ≤ q.y ∧ q.y < 8)
+    (b : Rule54.Row) (hb : PlanarSource.Valid b) : SquareReads b r (E false) := by
+  have pos : 0 < (v.g : Int) := by have := m.width; omega
+  let N : Int := v.g*(hi+1) - v.g*lo
+  have large : 16 ≤ N := by
+    have e := Int.mul_le_mul_of_nonneg_left (show 16 ≤ hi+1-lo by decide +kernel)
+      (Int.le_of_lt pos)
+    rw [Int.mul_sub] at e
+    unfold N
+    omega
+  refine ⟨N,fun i j => E false b (v.g*lo+i) (-8+j),by omega,fun a P ready display => ?_⟩
+  constructor
+  · intro yes
+    obtain ⟨t,X,ok⟩ := display yes
+    refine ⟨v.g*(4*t),v.g*(4*X)+v.g*lo,-8,fun i j l u _ _ => ?_⟩
+    rw [View.rounds_of_advance (v:=v) (r:=r) m.advance,
+      show ((4*t)%2 == 1) = false by simp; omega,Int.add_assoc]
+    exact columns m b _ X ok _ _ (by omega) (by unfold N at u; omega)
+  · rintro ⟨t,X,Y,hit⟩
+    apply ready.2
+    apply backward m h a t (X-v.g*lo) (Y+8)
+    rw [List.forall_mem_map]
+    intro q hq
+    obtain ⟨hj,_,hi',paint⟩ := h.2.1 q hq
+    obtain ⟨l,u⟩ := extent q.i hi'
+    have left := Int.mul_le_mul_of_nonneg_left l (Int.le_of_lt pos)
+    have right := Int.mul_le_mul_of_nonneg_left u (Int.le_of_lt pos)
+    have ry := rows q hq
+    let x : Int := v.g*q.i+q.j
+    have found := hit (x-v.g*lo) (8+q.y) (by unfold x; omega)
+      (by unfold x N; rw [Int.mul_add,Int.mul_one]; omega) (by omega) (by omega)
+    dsimp only at found
+    change iter r.ca.step t (E false a) (X-v.g*lo+x) (Y+8+q.y) = q.b
+    rw [show X-v.g*lo+x = X+(x-v.g*lo) by omega,Int.add_assoc,found,
+      show v.g*lo+(x-v.g*lo) = x by omega,show -8+(8+q.y) = q.y by omega]
+    have read := m.read false b 0 0 q.j m.width m.width hj q.i q.y
+    simp only [iter,Nat.zero_add] at read
+    unfold x
+    rw [read,hb _ hi']
+    exact paint _ _ (hb _) (hb _)
 
 /-- Instantiation for the original queue compiler. -/
 private theorem queueReady (z : Instance) :

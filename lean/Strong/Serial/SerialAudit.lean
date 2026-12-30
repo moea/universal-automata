@@ -18,7 +18,8 @@ run_cmd do
     ``CA.SerialLoader.packets, ``CA.SerialLine.Planar.foundation, ``CA.SerialLine.Planar.fixedSites,
     ``CA.SerialLine.Planar.plane, ``CA.SerialLine.Planar.sites, ``CA.SerialLine.Planar.anySites,
     ``CA.SerialLine.Planar.cell, ``CA.SerialLine.Planar.cellAtAnyTick,
-    ``CA.SerialLine.Planar.anyCell, ``CA.SerialLine.Planar.time]
+    ``CA.SerialLine.Planar.anyCell, ``CA.SerialLine.Planar.time,
+    ``CA.SerialLine.Planar.Marked.markerSites]
   let names := CA.SerialLine.pairRoots ++ #[``CA.SerialLine.Planar.space, ``CA.SerialLine.Planar.any_space,
     ``CA.SerialLine.Planar.required, ``CA.RadiusLower.patched,
     ``CA.SerialLine.Planar.hardware, ``CA.SerialLine.least, ``CA.Together.timing,
@@ -38,7 +39,7 @@ run_cmd do
     ``CA.SerialLine.Planar.any_radius_bound,
     ``CA.SerialLine.Planar.count, ``CA.SerialLine.Planar.even, ``CA.SerialLine.Planar.even_dual,
     ``CA.SerialLine.Planar.any_tick, ``CA.SerialLine.Planar.any_tick_dual,
-    ``CA.SerialLine.Planar.first_even,
+    ``CA.SerialLine.Planar.first_even, ``CA.SerialLine.Planar.Marked.first,
     ``CA.SerialLine.Planar.first_time, ``CA.SerialLine.Planar.first_time_dual]
   let env ← getEnv
   for n in data ++ names do

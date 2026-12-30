@@ -14,6 +14,8 @@ run_cmd do
     ``CA.theorem_A, ``CA.theorem_A_wires, ``CA.shared_tiles, ``CA.waveRealizes, ``CA.street_vn_exact,
     ``CA.theorem_A_numbered, ``CA.theorem_A_all, ``CA.table_A, ``CA.banks_binary_exact,
     ``CA.theorem_B, ``CA.theorem_B_independent,
+    ``CA.BlockLower.hard_target, ``CA.BlockLower.hard_target_explicit,
+    ``CA.BlockLower.hard_target_drift, ``CA.BlockLower.hard_target_drift_explicit,
     ``CA.banks_signal_rules, ``CA.wide_signal_rules, ``CA.two_phase_rules,
     ``CA.absorber, ``CA.planar_universal, ``CA.planar_binary_exact,
     ``CA.Clock.Compiled.bound, ``CA.Clock.Compiled.binary_budget,

@@ -26,32 +26,6 @@ def localStep (o w e u _d : Symbol) : Symbol :=
 abbrev target := VN localStep
 def initial (a : Int → Cell) : Config Symbol := fun x y => .inl (seed blank a x y)
 
-/- A head moves one square per step. In particular the two neighbours
-   of a triggering cell cannot trigger at the same time. -/
-private theorem off_parity (z : Instance) (n : Nat) (x : Int) (h : (x+n)%2 ≠ 0) :
-    (iter step n (start z) x).2 = none := by
-  induction n generalizing x with
-  | zero => simp [iter, start, AlarmMachine.row, show x ≠ 0 by omega]
-  | succ n ih =>
-    rw [iter_add]
-    simp only [iter, step, update, instruction, ih (x-1) (by omega), ih (x+1) (by omega)]
-    rfl
-
-private theorem first_row (z : Instance) (s : Nat) (x : Int)
-    (hit : trigger (iter step s (start z) x) = true) (d : Int) (lo : -1 ≤ d) (hi : d ≤ 1) :
-    target.step (initial (iter step s (start z))) (x+d) 1 =
-      if d = 0 then fire else empty := by
-  have parity : (x+s)%2 = 0 := by
-    apply Classical.byContradiction
-    intro ne
-    simp [trigger, off_parity z s x ne] at hit
-  by_cases h : d = 0
-  · simp [target, VN_step, localStep, initial, seed, active, h, hit]
-  · have quiet : trigger (iter step s (start z) (x+d)) = false := by
-      simp [trigger, off_parity z s (x+d) (by omega)]
-    simp [target, VN_step, localStep, initial, seed, active, quiet, h]
-    rfl
-
 theorem ordinary (a : Int → Cell) (n : Nat)
     (before : ∀ s, s < n → ∀ x, trigger (iter step s a x) ≠ true) :
     iter target.step n (initial a) = initial (iter step n a) := by
@@ -103,6 +77,73 @@ theorem ray (a : Int → Cell) (x : Int) (hit : trigger (a x) = true) (n : Nat) 
     · intro i y hy
       simp (disch := omega) only [target, VN_step, beyond]
       rfl
+
+/-- At a halt no further instructions are available. Only the head
+column can burn, and the other columns remain blank above the tape. -/
+private def stopped (x i y : Int) (v : Symbol) : Prop :=
+  (v = fire ∧ i = x) ∨ ∃ b, v = .inl b ∧ instruction b = none ∧
+    (i ≠ x → b.2 = none) ∧ (0 < y → b = blank)
+
+private theorem spark {x i y : Int} {v : Symbol} (h : stopped x i y v)
+    (on : active v = true) : i = x := by
+  rcases h with ⟨_,e⟩ | ⟨b,rfl,_,away,_⟩
+  · exact e
+  by_cases e : i = x
+  · exact e
+  simp [active,trigger,away e] at on
+
+private theorem stable {x : Int} {c : Config Symbol} (h : ∀ i y, stopped x i y (c i y))
+    (i y : Int) : stopped x i y (target.step c i y) := by
+  rw [target,VN_step]
+  unfold localStep
+  split
+  · rename_i live
+    refine .inl ⟨rfl,?_⟩
+    rcases Bool.or_eq_true_iff.mp live with a|a
+    · exact spark (h _ _) a
+    · exact spark (h _ _) a
+  have quiet : stopped x i y empty := .inr ⟨blank,rfl,rfl,fun _ => rfl,fun _ => rfl⟩
+  rcases h i y with ⟨o,_⟩ | ⟨a,o,oa,_,ha⟩
+  · rw [o]; exact quiet
+  rcases h (i-1) y with ⟨w,_⟩ | ⟨b,w,wb,_⟩
+  · rw [o,w]; exact quiet
+  rcases h (i+1) y with ⟨e,_⟩ | ⟨d,e,ed,_⟩
+  · rw [o,w,e]; exact quiet
+  rw [o,w,e]
+  simp only [update,oa,wb,ed]
+  exact .inr ⟨(a.1,none),rfl,rfl,fun _ => rfl,fun hy => by rw [ha hy]; rfl⟩
+
+def column (m : Nat) : Config Symbol := fun i y =>
+  if i = 0 ∧ y ≤ (m:Int)+1 then fire else empty
+
+theorem picture (z : Instance) (s : Nat) (x : Int)
+    (hit : trigger (iter step s (start z) x) = true) (m : Nat) (i y : Int) (hy : 0 < y) :
+    iter target.step (m+1) (initial (iter step s (start z))) (x+i) y = column m i y := by
+  let a := iter step s (start z)
+  have invariant (k : Nat) : ∀ u v, stopped x u v (iter target.step k (initial a) u v) := by
+    induction k with
+    | zero =>
+      intro u v
+      simp only [iter,initial,seed]
+      split
+      · have p := stopped_row z s x hit u
+        exact .inr ⟨a u,rfl,p.1,p.2,by omega⟩
+      exact .inr ⟨blank,rfl,rfl,fun _ => rfl,fun _ => rfl⟩
+    | succ k ih =>
+      rw [iter_add]
+      exact stable ih
+  obtain ⟨lit,above⟩ := ray a x hit m
+  unfold column
+  split
+  · rename_i test
+    rw [test.1,Int.add_zero]
+    exact lit _ hy test.2
+  rename_i no
+  by_cases far : (m:Int)+1 < y
+  · exact above _ _ far
+  rcases invariant (m+1) (x+i) y with ⟨_,e⟩ | ⟨b,eq,_,_,hb⟩
+  · omega
+  exact eq.trans (congrArg Sum.inl (hb hy))
 
 variable {β : Type} {F : Automaton β} {w : Int} {g R : Nat}
 variable {φ : Symbol → Int → Int → β}
@@ -193,18 +234,14 @@ private theorem read_block (hw : 0 < w) (φ : Symbol → Int → Int → β)
   rw [Int.add_comm (w*x), Int.add_comm (w*k), Int.add_mul_emod_self_left,
     Int.add_mul_emod_self_left, Int.emod_eq_of_lt hi hi', Int.emod_eq_of_lt hj hj']
 
-theorem positive (hw : 0 < w) (φ : Symbol → Int → Int → β)
+private theorem read_stamps (hw : 0 < w) (φ : Symbol → Int → Int → β)
     {x i j : Int} (hi : 0 ≤ i) (hi' : i < w) (hj : 0 ≤ j) (hj' : j < w)
-    (c : Int → Cell) (hit : trigger (c x) = true) (m : Nat) (hm : 0 < m) :
-    let D := w * m
-    ∀ p ∈ stamps D (φ fire i j) (φ empty i j),
-      enc w φ (iter target.step (m+1) (initial c)) (w*x+i+p.1) (w+j+p.2.1) = p.2.2 := by
-  let a := iter target.step (m+1) (initial c)
+    (a : Config Symbol) (m : Nat) (hm : 0 < m)
+    (onRay : ∀ y : Int, 0 < y → y ≤ (m:Int)+1 → a x y = fire)
+    (beyond : ∀ i y : Int, (m:Int)+1 < y → a i y = empty) :
+    ∀ p ∈ stamps (w*m) (φ fire i j) (φ empty i j),
+      enc w φ a (w*x+i+p.1) (w+j+p.2.1) = p.2.2 := by
   have read := read_block (x := x) hw φ hi hi' hj hj' a
-  obtain ⟨onRay, beyond⟩ := ray c x hit m
-  change ∀ y : Int, 0 < y → y ≤ (m:Int)+1 → a x y = fire at onRay
-  change ∀ i y : Int, (m:Int)+1 < y → a i y = empty at beyond
-  change ∀ p ∈ stamps (w*m) _ _, enc w φ a _ _ = _
   simp only [stamps, List.forall_mem_cons,
     Int.add_zero]
   rw [show w+j+(w*m+w*m+w*m) = w*(1+(m:Int)+m+m)+j by simp [Int.mul_add]; omega,
@@ -214,6 +251,40 @@ theorem positive (hw : 0 < w) (φ : Symbol → Int → Int → β)
     (read _).trans (by rw [onRay _ (by omega) (by omega)]),
     (read _).trans (by rw [beyond _ _ (by omega)]),
     (read _).trans (by rw [beyond _ _ (by omega)]), fun _ e => by cases e⟩
+
+theorem positive (hw : 0 < w) (φ : Symbol → Int → Int → β)
+    {x i j : Int} (hi : 0 ≤ i) (hi' : i < w) (hj : 0 ≤ j) (hj' : j < w)
+    (c : Int → Cell) (hit : trigger (c x) = true) (m : Nat) (hm : 0 < m) :
+    let D := w * m
+    ∀ p ∈ stamps D (φ fire i j) (φ empty i j),
+      enc w φ (iter target.step (m+1) (initial c)) (w*x+i+p.1) (w+j+p.2.1) = p.2.2 := by
+  obtain ⟨onRay, beyond⟩ := ray c x hit m
+  exact read_stamps hw φ hi hi' hj hj' _ m hm onRay beyond
+
+/-- A fixed window starting one block to the left of the alarm pixel.
+The column at offset w contains the four separating samples. -/
+private def tile (w i j : Int) (φ : Symbol → Int → Int → β) (m : Nat) : Config β :=
+  fun a b => enc w φ (column m) (i-w+a) (w+j+b)
+
+private theorem tile_at (hw : 0 < w) (φ : Symbol → Int → Int → β)
+    (i j : Int) (hj : 0 ≤ j) (z : Instance) (s : Nat) (x : Int)
+    (hit : trigger (iter step s (start z) x) = true) (m : Nat) (a b : Int) (hb : 0 ≤ b) :
+    enc w φ (iter target.step (m+1) (initial (iter step s (start z))))
+      (w*x+i-w+a) (w+j+b) = tile w i j φ m a b := by
+  have hy : 1 ≤ (w+j+b)/w := Int.le_ediv_of_mul_le hw (by rw [Int.one_mul]; omega)
+  simp only [tile,enc,show w*x+i-w+a = w*x+(i-w+a) by omega,
+    Int.mul_add_ediv_left _ _ (show w ≠ 0 by omega),picture z s x hit m _ _ hy]
+  rw [Int.add_comm (w*x),Int.add_mul_emod_self_left]
+
+private theorem tile_stamps (hw : 0 < w) (φ : Symbol → Int → Int → β)
+    {i j : Int} (hi : 0 ≤ i) (hi' : i < w) (hj : 0 ≤ j) (hj' : j < w)
+    (m : Nat) (hm : 0 < m) :
+    ∀ p ∈ stamps (w*m) (φ fire i j) (φ empty i j), tile w i j φ m (w+p.1) p.2.1 = p.2.2 := by
+  intro p hp
+  unfold tile
+  rw [show i-w+(w+p.1) = w*0+i+p.1 by omega]
+  exact read_stamps hw φ hi hi' hj hj' (column m) m hm
+    (fun y _ h => if_pos ⟨rfl,h⟩) (fun _ _ h => if_neg (fun e => by omega)) p hp
 
 def DetectsFour (F : Automaton β) : Prop :=
   ∃ (w D : Int) (ψ : Cell → Int → Int → β) (a b : β),
@@ -251,11 +322,11 @@ private theorem spacing (hw : 0 < w) (R g : Nat) :
   unfold z at *
   omega
 
-/-- Both observers use exactly the same encoded configuration. The
+/-- All three observers use exactly the same encoded configuration. The
 unrestricted test has span 3D+1 with D the least multiple of w covering
-the disturbed strip. The bound also includes one-tick simulations. -/
-theorem four_aligned (h : IntrinsicallyUniversal F) (bound : VerticalBound F R) :
-    ∃ (w D i j : Int) (g : Nat) (ψ : Cell → Int → Int → β) (a b : β),
+the disturbed strip. The filled square has the same side as this span. The bound also includes one-tick simulations. -/
+theorem four_filled (h : IntrinsicallyUniversal F) (bound : VerticalBound F R) :
+    ∃ (w D i j : Int) (g : Nat) (ψ : Cell → Int → Int → β) (a b : β) (H : Config β),
       0 < w ∧ 0 < D ∧ 0 < g ∧ a ≠ b ∧
       (w ∣ D ∧ height w R g ≤ D ∧ D ≤ height w R g + w - 1) ∧
       Periodic w (enc w ψ (fun _ _ => blank)) ∧
@@ -263,7 +334,10 @@ theorem four_aligned (h : IntrinsicallyUniversal F) (bound : VerticalBound F R) 
       ∀ z, let c := enc w ψ (seed blank (start z))
            (z.halts ↔ Aligned F w i j g a b c) ∧
            (z.halts ↔ ∃ (t : Nat) (X Y : Int), ∀ p ∈ stamps D a b,
-             iter F.step t c (X+p.1) (Y+p.2.1) = p.2.2) := by
+             iter F.step t c (X+p.1) (Y+p.2.1) = p.2.2) ∧
+           (z.halts ↔ ∃ (t : Nat) (X Y : Int), ∀ a b : Int,
+             0 ≤ a → a < 3*D+1 → 0 ≤ b → b < 3*D+1 →
+             iter F.step t c (X+a) (Y+b) = H a b) := by
   obtain ⟨w,g,φ,hw,hg,inj,sim⟩ :=
     Sim.trans (h _ _) (((coded.sum (Coded.fin 1)).runs localStep).sim)
   have diff : ∃ i j : Int, 0 ≤ i ∧ i < w ∧ 0 ≤ j ∧ j < w ∧ φ fire i j ≠ φ empty i j := by
@@ -277,7 +351,7 @@ theorem four_aligned (h : IntrinsicallyUniversal F) (bound : VerticalBound F R) 
   let D : Int := w*m
   have hd := Int.mul_pos hw (show 0 < (m:Int) by omega)
   let ψ : Cell → Int → Int → β := fun c => φ (.inl c)
-  refine ⟨w,D,i,j,g,ψ,φ fire i j,φ empty i j,hw,hd,hg,ne,⟨⟨m,rfl⟩,lo,hiD⟩,?_,?_,?_⟩
+  refine ⟨w,D,i,j,g,ψ,φ fire i j,φ empty i j,tile w i j φ m,hw,hd,hg,ne,⟨⟨m,rfl⟩,lo,hiD⟩,?_,?_,?_⟩
   · intro x y u v hx hy
     simp only [enc,hx,hy]
   · intro z
@@ -326,35 +400,70 @@ theorem four_aligned (h : IntrinsicallyUniversal F) (bound : VerticalBound F R) 
       have e := once z t y h (s-t-1) x
       rw [show t+(s-t-1)+1=s by omega,hit] at e
       contradiction
-    refine ⟨iff_of_true halt ⟨s+1,x,?_⟩, iff_of_true halt ⟨g*(s+(m+1)),w*x+i,w+j,?_⟩⟩
+    refine ⟨iff_of_true halt ⟨s+1,x,?_⟩,
+      iff_of_true halt ⟨g*(s+(m+1)),w*x+i,w+j,?_⟩,
+      iff_of_true halt ⟨g*(s+(m+1)),w*x+i-w,w+j,?_⟩⟩
     · intro p
       change iter F.step _ (enc w φ (initial c)) _ _ = _
       rw [sample, iter_add target.step, ordinary c s before, read]
-      have e := first_row z s x hit ((p.val : Int)-1) (by omega) (by omega)
-      simp only [iter, c, e]
+      have e := picture z s x hit 0 ((p.val : Int)-1) 1 (by decide)
+      simp only [iter,c,column] at e ⊢
+      rw [e]
       split <;> split <;> first | rfl | omega
-    change ∀ p ∈ stamps D _ _, iter F.step _ (enc w φ (initial c)) _ _ = _
-    rw [sample, iter_add target.step, ordinary c s before]
-    exact positive hw φ hi hi' hj hj' _ hit m hm
+    · change ∀ p ∈ stamps D _ _, iter F.step _ (enc w φ (initial c)) _ _ = _
+      rw [sample, iter_add target.step, ordinary c s before]
+      exact positive hw φ hi hi' hj hj' _ hit m hm
+    · intro a b _ _ hb _
+      change iter F.step _ (enc w φ (initial c)) _ _ = _
+      rw [sample, iter_add target.step, ordinary c s before]
+      exact tile_at hw φ i j hj z s x hit m a b hb
   · have before (n : Nat) : ∀ s, s < n → ∀ x, trigger (iter step s c x) ≠ true :=
       fun s _ x e => halt ((stop z).mpr ⟨s,x,e⟩)
-    refine ⟨iff_of_false halt ?_, iff_of_false halt ?_⟩
+    have noStamps (t : Nat) (X Y : Int) (observed : ∀ p ∈ stamps D (φ fire i j) (φ empty i j),
+        iter F.step t (enc w φ (initial c)) (X+p.1) (Y+p.2.1) = p.2.2) : False := by
+      let u := t%g
+      have hu : u < g := Nat.mod_lt _ hg
+      have hdu : w + 2*↑(R*u) ≤ D := by
+        have := Nat.mul_le_mul_left R (show u ≤ g-1 by omega)
+        unfold height at lo
+        unfold D
+        omega
+      apply exclude bound hw φ (iter step (t/g) c) u hdu ⟨m,rfl⟩ ne X Y
+      rw [← ordinary c (t/g) (before _), ← sample, ← iter_add, Nat.div_add_mod]
+      exact observed
+    refine ⟨iff_of_false halt ?_, iff_of_false halt ?_, iff_of_false halt ?_⟩
     · rintro ⟨k,x,observed⟩
       have center := observed 1
       change iter F.step (g*k) (enc w φ (initial c)) (w*(x+(1-1))+i) (w+j) = φ fire i j at center
       rw [Int.sub_self,Int.add_zero,sample,ordinary c k (before k),read] at center
       exact ne center.symm
-    rintro ⟨t,X,Y,observed⟩
-    let u := t%g
-    have hu : u < g := Nat.mod_lt _ hg
-    have hdu : w + 2*↑(R*u) ≤ D := by
-      have := Nat.mul_le_mul_left R (show u ≤ g-1 by omega)
-      unfold height at lo
-      unfold D
-      omega
-    apply exclude bound hw φ (iter step (t/g) c) u hdu ⟨m,rfl⟩ ne X Y
-    rw [← ordinary c (t/g) (before _), ← sample, ← iter_add, Nat.div_add_mod]
-    exact observed
+    · rintro ⟨t,X,Y,obs⟩
+      exact noStamps t X Y obs
+    · rintro ⟨t,X,Y,obs⟩
+      apply noStamps t (X+w) Y
+      intro p hp
+      have dw : w ≤ D := by unfold height at lo; unfold D; omega
+      have b : 0 ≤ w+p.1 ∧ w+p.1 < 3*D+1 ∧ 0 ≤ p.2.1 ∧ p.2.1 < 3*D+1 := by
+        simp only [stamps,List.mem_cons,List.not_mem_nil,or_false] at hp
+        rcases hp with rfl|rfl|rfl|rfl <;> dsimp <;> omega
+      rw [Int.add_assoc]
+      exact (obs _ _ b.1 b.2.1 b.2.2.1 b.2.2.2).trans (tile_stamps hw φ hi hi' hj hj' m hm p hp)
+
+/-- Both observers use exactly the same encoded configuration. The
+unrestricted test has span 3D+1 with D the least multiple of w covering
+the disturbed strip. The bound also includes one-tick simulations. -/
+theorem four_aligned (h : IntrinsicallyUniversal F) (bound : VerticalBound F R) :
+    ∃ (w D i j : Int) (g : Nat) (ψ : Cell → Int → Int → β) (a b : β),
+      0 < w ∧ 0 < D ∧ 0 < g ∧ a ≠ b ∧
+      (w ∣ D ∧ height w R g ≤ D ∧ D ≤ height w R g + w - 1) ∧
+      Periodic w (enc w ψ (fun _ _ => blank)) ∧
+      (∀ z, Outside (enc w ψ (seed blank (start z))) (enc w ψ (fun _ _ => blank))) ∧
+      ∀ z, let c := enc w ψ (seed blank (start z))
+           (z.halts ↔ Aligned F w i j g a b c) ∧
+           (z.halts ↔ ∃ (t : Nat) (X Y : Int), ∀ p ∈ stamps D a b,
+             iter F.step t c (X+p.1) (Y+p.2.1) = p.2.2) := by
+  obtain ⟨w,D,i,j,g,ψ,a,b,_,hw,hd,hg,ne,d,per,out,v⟩ := four_filled h bound
+  exact ⟨w,D,i,j,g,ψ,a,b,hw,hd,hg,ne,d,per,out,fun z => ⟨(v z).1,(v z).2.1⟩⟩
 
 theorem four (h : IntrinsicallyUniversal F) : DetectsFour F := by
   obtain ⟨w,D,_,_,_,ψ,a,b,hw,hd,_,ne,_,per,finite,f⟩ := four_aligned h (vertical_radius F)

@@ -36,9 +36,9 @@ Staggered StaggeredPairs StaggeredCodes Direct54 Climb54 TowerTransfer
 DirectOccurrenceCheck DirectOccurrence UnrestrictedDirect
 CircuitOccurrence CircuitMasks CircuitCoverage CircuitWire CircuitStripe CircuitStamp SparsePattern
 Direct110 Unrestricted110 Shield ShieldTransfer""".split()
-OCCURRENCE = """WindowStamp SparseModel SparseCheck SparseBandView SparseBand
+OCCURRENCE = """WindowStamp SparseModel SparseCheck SparseBandView SparseBand SquareTest
 SparseOccurrence SparseTables SparseCatalogue UnrestrictedCensus UnrestrictedCount
-SparseCount PlanarRows PlanarPacket AlarmGrid AlarmPrinter InstanceBinary InstancePrinter
+SparseCount CircuitSquare ObserverCounts PlanarRows PlanarPacket AlarmGrid AlarmPrinter InstanceBinary InstancePrinter
 AlarmRectangles AlarmRectanglePrinter""".split()
 FILES = re.compile(
     r"(?:(?:Rule54Lean/)?\w+\.lean|BulkData/\w+\.txt|lake-manifest\.json|"
@@ -250,12 +250,15 @@ def audit(out, env, occurrence):
                  "\n    ``CA.Weak.Occurrence.Sparse.allPeriodic, ``CA.Weak.Occurrence.Sparse.histogram, ``CA.Weak.Occurrence.Sparse.catalogueExact,"
                  "\n    ``CA.Weak.sparse_direct_bound, ``CA.Weak.sparse_bound, ``CA.Weak.sparse_finite_bound,"
                  "\n    ``CA.Weak.PlanarRows.direct, ``CA.Weak.PlanarRows.circuits, ``CA.Weak.PlanarRows.exteriorCounts,"
+                 "\n    ``CA.Weak.PlanarRows.direct_filled, ``CA.Weak.PlanarRows.circuits_filled,"
+                 "\n    ``CA.Weak.ObserverCounts.cumulative, ``CA.Weak.ObserverCounts.unique,"
+                 "\n    ``CA.Weak.FourCells.four_filled,"
                  "\n    ``CA.Weak.InstanceBinary.decode_iff, ``CA.Weak.InstanceBinary.encode_injective,"
                  "\n    ``CA.Weak.InstanceBinary.read_encode, ``CA.Weak.InstanceBinary.read_halts,"
                  "\n    ``CA.Weak.InstanceBinary.printed, ``CA.Weak.InstanceBinary.generates_instance,"
                  "\n    ``CA.Weak.Rectangles.intrinsic, ``CA.Weak.Rectangles.Strip.represents,"
                  "\n    ``CA.Weak.FourCells.both, ``CA.Weak.FourCells.printed, ``CA.Weak.FourCells.input_exterior,")
-        imports = "import SparseCount\nimport PlanarRows\nimport AlarmRectanglePrinter\n"
+        imports = "import SparseCount\nimport ObserverCounts\nimport PlanarRows\nimport AlarmRectanglePrinter\n"
         (out / "Audit.lean").write_text(imports + source.replace(marker, marker + extra))
         folder = out
     report = check("Audit", folder, out, env)

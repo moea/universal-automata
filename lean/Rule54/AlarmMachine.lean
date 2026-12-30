@@ -132,6 +132,31 @@ theorem simulation (n : Nat) (x : Int) (s : State) (t : Tape) :
       rw [iter, move x h, ← ih]
       simp [uStep,h]
 
+/-- A triggering row has a single head, and none of its cells issues a
+move. This rules out a second alarm in a different column. -/
+theorem stopped_row (z : Instance) (n : Nat) (x : Int)
+    (hit : trigger (iter step n (start z) x) = true) :
+    ∀ y, instruction (iter step n (start z) y) = none ∧
+      (y ≠ x → (iter step n (start z) y).2 = none) := by
+  suffices aux : ∀ k i s t, trigger (iter step k (row i s t) x) = true →
+      ∀ y, instruction (iter step k (row i s t) y) = none ∧
+        (y ≠ x → (iter step k (row i s t) y).2 = none) from aux n 0 0 _ hit
+  intro k
+  induction k with
+  | zero =>
+    intro i s t h y
+    obtain ⟨rfl,stop⟩ := (detected i s t x).mp h
+    simp [iter, fetch, stop]
+    intro ne
+    simp [row,ne]
+  | succ k ih =>
+    intro i s t h
+    cases e : u15 s t.head with
+    | none => rw [dead i e k x] at h; contradiction
+    | some m =>
+      rw [iter, move i e] at h ⊢
+      exact ih _ _ _ h
+
 theorem stop (z : Instance) :
     z.halts ↔ ∃ n i, trigger (iter step n (start z) i) = true := by
   unfold Instance.halts start

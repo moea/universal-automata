@@ -179,6 +179,11 @@
         "type": "∀ {β : Type} {F : CA.Automaton β} {R : Nat},\n  CA.IntrinsicallyUniversal F →\n    CA.Weak.FourCells.VerticalBound F R →\n      ∃ w D i j g ψ a b,\n        0 < w ∧\n          0 < D ∧\n            0 < g ∧\n              a ≠ b ∧\n                (w ∣ D ∧ CA.Weak.FourCells.height w R g ≤ D ∧ D ≤ CA.Weak.FourCells.height w R g + w - 1) ∧\n                  CA.Weak.Alarm.Periodic w (CA.enc w ψ fun x x => CA.Weak.AlarmMachine.blank) ∧\n                    (∀ (z : CA.Weak.Instance),\n                        CA.Weak.Alarm.Outside\n                          (CA.enc w ψ (CA.Weak.Alarm.seed CA.Weak.AlarmMachine.blank (CA.Weak.AlarmMachine.start z)))\n                          (CA.enc w ψ fun x x => CA.Weak.AlarmMachine.blank)) ∧\n                      ∀ (z : CA.Weak.Instance),\n                        have c :=\n                          CA.enc w ψ (CA.Weak.Alarm.seed CA.Weak.AlarmMachine.blank (CA.Weak.AlarmMachine.start z));\n                        (z.halts ↔ CA.Weak.FourCells.Aligned F w i j g a b c) ∧\n                          (z.halts ↔\n                            ∃ t X Y,\n                              ∀ (p : Int × Int × β),\n                                p ∈ CA.Weak.FourCells.stamps D a b →\n                                  CA.iter F.step t c (X + p.fst) (Y + p.snd.fst) = p.snd.snd)"
       },
       {
+        "module": "FourCells",
+        "name": "CA.Weak.FourCells.four_filled",
+        "type": "∀ {β : Type} {F : CA.Automaton β} {R : Nat},\n  CA.IntrinsicallyUniversal F →\n    CA.Weak.FourCells.VerticalBound F R →\n      ∃ w D i j g ψ a b H,\n        0 < w ∧\n          0 < D ∧\n            0 < g ∧\n              a ≠ b ∧\n                (w ∣ D ∧ CA.Weak.FourCells.height w R g ≤ D ∧ D ≤ CA.Weak.FourCells.height w R g + w - 1) ∧\n                  CA.Weak.Alarm.Periodic w (CA.enc w ψ fun x x => CA.Weak.AlarmMachine.blank) ∧\n                    (∀ (z : CA.Weak.Instance),\n                        CA.Weak.Alarm.Outside\n                          (CA.enc w ψ (CA.Weak.Alarm.seed CA.Weak.AlarmMachine.blank (CA.Weak.AlarmMachine.start z)))\n                          (CA.enc w ψ fun x x => CA.Weak.AlarmMachine.blank)) ∧\n                      ∀ (z : CA.Weak.Instance),\n                        have c :=\n                          CA.enc w ψ (CA.Weak.Alarm.seed CA.Weak.AlarmMachine.blank (CA.Weak.AlarmMachine.start z));\n                        (z.halts ↔ CA.Weak.FourCells.Aligned F w i j g a b c) ∧\n                          (z.halts ↔\n                              ∃ t X Y,\n                                ∀ (p : Int × Int × β),\n                                  p ∈ CA.Weak.FourCells.stamps D a b →\n                                    CA.iter F.step t c (X + p.fst) (Y + p.snd.fst) = p.snd.snd) ∧\n                            (z.halts ↔\n                              ∃ t X Y,\n                                ∀ (a b : Int),\n                                  0 ≤ a →\n                                    a < 3 * D + 1 → 0 ≤ b → b < 3 * D + 1 → CA.iter F.step t c (X + a) (Y + b) = H a b)"
+      },
+      {
         "module": "AlarmGrid",
         "name": "CA.Weak.FourCells.input_exterior",
         "type": "∀ {β : Type} {w : Int},\n  0 < w →\n    ∀ (ψ : CA.Weak.AlarmMachine.Cell → Int → Int → β) {n : Nat} (M : Rule54Lean.Tag.Machine (Fin n)) (i : Fin n),\n      ∃ C,\n        ∀ (v : List Bool) (x y : Int),\n          x < -↑C * (↑v.length + 1) ∨ ↑C * (↑v.length + 1) < x ∨ y < -↑C ∨ ↑C < y →\n            CA.enc w ψ\n                (CA.Weak.Alarm.seed CA.Weak.AlarmMachine.blank\n                  (CA.Weak.AlarmMachine.start\n                    { n := n, machine := M, state := i, tape := Detector.Loader.inputTape v }))\n                x y =\n              CA.enc w ψ\n                (CA.Weak.Alarm.seed CA.Weak.AlarmMachine.blank\n                  (CA.Weak.AlarmMachine.start\n                    { n := n, machine := M, state := i, tape := Detector.Loader.inputTape [] }))\n                x y"
@@ -250,8 +255,18 @@
       },
       {
         "module": "PlanarRows",
+        "name": "CA.Weak.PlanarRows.circuits_filled",
+        "type": "∀ (v : Rule54.Row),\n  CA.Weak.PlanarSource.Valid v →\n    ∀ {n : Nat},\n      n ∈ CA.rulesD →\n        have k := CA.Weak.CircuitOccurrence.probeBudget n;\n        CA.Weak.PlanarRows.Filled v (CA.Rule.ofNat n) k True ∧ CA.Weak.PlanarRows.Filled v (CA.Rule.ofNat n).exch k True"
+      },
+      {
+        "module": "PlanarRows",
         "name": "CA.Weak.PlanarRows.direct",
         "type": "∀ {n : Nat},\n  n ∈ CA.Weak.extra →\n    CA.Weak.PlanarRows.Both (CA.Rule.ofNat n) 11 (n ∈ Detector.Counts.bandStarts) ∧\n      CA.Weak.PlanarRows.Both (CA.Rule.ofNat n).exch 11 (n ∈ Detector.Counts.bandStarts)"
+      },
+      {
+        "module": "PlanarRows",
+        "name": "CA.Weak.PlanarRows.direct_filled",
+        "type": "∀ (v : Rule54.Row),\n  CA.Weak.PlanarSource.Valid v →\n    ∀ {n : Nat},\n      n ∈ CA.Weak.extra →\n        ∃ k,\n          (n, k) ∈ CA.Weak.Occurrence.Sparse.sizes ∧\n            CA.Weak.PlanarRows.Filled v (CA.Rule.ofNat n) k (n ∈ Detector.Counts.bandStarts) ∧\n              CA.Weak.PlanarRows.Filled v (CA.Rule.ofNat n).exch k (n ∈ Detector.Counts.bandStarts)"
       },
       {
         "module": "PlanarRows",
@@ -633,6 +648,16 @@
         "module": "Strong",
         "name": "CA.Strong.correct",
         "type": "∀ {N : Nat} (layout : CA.Strong.Layout) (host : CA.Strong.Host) (M : Rule54Lean.Tag.Machine (Fin N))\n  (z : Fin N × Rule54Lean.SourceMachine.Tape),\n  CA.Strong.Reduction host.number host.exchange (CA.Strong.sites layout host M z)\n    (∃ k, Rule54Lean.Tag.StopsIn (Rule54Lean.U15Universal.sourceStep M) k z)"
+      },
+      {
+        "module": "Strong",
+        "name": "CA.Strong.marker_binary",
+        "type": "∀ {h : CA.Strong.Host} {L : Int} {m : CA.Gate.Sites},\n  (∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (z : Fin N × Rule54Lean.SourceMachine.Tape),\n      CA.Strong.MarkerReduction h L (m ++ CA.Strong.sites CA.Strong.Layout.serial h M z)\n        (∃ k, Rule54Lean.Tag.StopsIn (Rule54Lean.U15Universal.sourceStep M) k z)) →\n    ∀ (bits : CA.Weak.InstanceBinary.Bits),\n      CA.Strong.MarkerReduction h L (m ++ CA.Strong.binarySites CA.Strong.Layout.serial h bits)\n        (CA.Weak.InstanceBinary.haltingCode bits)"
+      },
+      {
+        "module": "Strong",
+        "name": "CA.Strong.marker_large",
+        "type": "∃ D,\n  ∀ (L : Int),\n    D < L →\n      L % 2 = 1 →\n        ∀ (h : CA.Strong.Host),\n          ∃ m,\n            List.length m = 13 ∧\n              ∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (z : Fin N × Rule54Lean.SourceMachine.Tape),\n                CA.Strong.MarkerReduction h L (m ++ CA.Strong.sites CA.Strong.Layout.serial h M z)\n                  (∃ k, Rule54Lean.Tag.StopsIn (Rule54Lean.U15Universal.sourceStep M) k z)"
       }
     ],
     "root": "Strong",
@@ -685,6 +710,21 @@
         "module": "Universal.BlinkTiles",
         "name": "CA.BlinkTiles.runs_U",
         "type": "∀ (T : CA.TileSet) (F : CA.BlinkTiles.Film) (r : CA.Rule),\n  0 < T.W →\n    0 < T.G →\n      (∀ (k : CA.Planar) (ox oy h v a b : Bool), CA.BlinkTiles.run T F r k ox oy h v a b = true) →\n        (T.Distinguishes fun x x_1 t => t) → CA.Runs r.ca.step (CA.Street CA.Planar.out).step (2 * ↑T.W) T.G"
+      },
+      {
+        "module": "Universal.BlockLower",
+        "name": "CA.BlockLower.hard_target",
+        "type": "∀ (F : CA.Automaton Bool) {q : Nat},\n  4 ≤ q →\n    (∀ (f : CA.BlockLower.Table q q), CA.Simulates F (CA.VN f)) →\n      ∃ f b t,\n        CA.Runs F.step (CA.VN f).step (↑b) t ∧\n          q ^ ((q - 2) ^ 5 - 32) ≤ b * 2 ^ (q * b ^ 2) ∧\n            ∀ (w : Int) (g : Nat),\n              CA.Runs F.step (CA.VN f).step w g →\n                ↑b ≤ w ∧ ∀ (R : Nat), (∀ (p : Int × Int), p ∈ F.nbhd → p.fst.natAbs ≤ R) → w ≤ ↑(R * g)"
+      },
+      {
+        "module": "Universal.BlockSize",
+        "name": "CA.BlockLower.hard_target_drift_explicit",
+        "type": "∀ (F : CA.Automaton Bool) {q : Nat},\n  4 ≤ q →\n    (∀ (f : CA.BlockLower.Table q q), ∃ w g dx dy, CA.BlockLower.RunsDrift F.step (CA.VN f).step w g dx dy) →\n      ∃ f,\n        ∀ (w : Int) (g : Nat) (dx dy : Int),\n          CA.BlockLower.RunsDrift F.step (CA.VN f).step w g dx dy →\n            (q - 4) ^ 4 * q.log2 ≤ w.toNat ^ 2 ∧\n              ∀ (R : Nat), (∀ (p : Int × Int), p ∈ F.nbhd → p.fst.natAbs ≤ R) → w + ↑dx.natAbs ≤ ↑(R * g)"
+      },
+      {
+        "module": "Universal.BlockSize",
+        "name": "CA.BlockLower.hard_target_explicit",
+        "type": "∀ (F : CA.Automaton Bool) {q : Nat},\n  4 ≤ q →\n    (∀ (f : CA.BlockLower.Table q q), CA.Simulates F (CA.VN f)) →\n      ∃ f,\n        ∀ (w : Int) (g : Nat),\n          CA.Runs F.step (CA.VN f).step w g →\n            (q - 4) ^ 4 * q.log2 ≤ w.toNat ^ 2 ∧\n              ∀ (R : Nat), (∀ (p : Int × Int), p ∈ F.nbhd → p.fst.natAbs ≤ R) → w ≤ ↑(R * g)"
       },
       {
         "module": "Universal.Clock",
@@ -1058,6 +1098,16 @@
         "type": "CA.Effective.K ≤₀ CA.Weak.InstanceBinary.haltingCode"
       },
       {
+        "module": "Computability.Marker",
+        "name": "CA.Effective.marker_complete",
+        "type": "∃ D,\n  ∀ (L : ℤ),\n    D < L →\n      L % 2 = 1 →\n        ∀ (h : CA.Strong.Host),\n          (CA.Effective.CEComplete fun s => ∃ t, CA.Strong.MarkerHit h.number L true (CA.Gate.draw s) t) ∧\n            (CA.Effective.CEComplete fun s => ∃ t, CA.Strong.MarkerHit h.number L true (CA.neg (CA.Gate.draw s)) t) ∧\n              (CA.Effective.CEComplete fun s =>\n                  ∃ t, CA.Strong.MarkerHit h.exchange L false (CA.neg (CA.Gate.draw s)) t) ∧\n                CA.Effective.CEComplete fun s => ∃ t, CA.Strong.MarkerHit h.exchange L false (CA.Gate.draw s) t"
+      },
+      {
+        "module": "Computability.Marker",
+        "name": "CA.Effective.marker_reduction",
+        "type": "∃ D n M q w,\n  Primrec w ∧\n    ∀ (L : ℤ),\n      D < L →\n        L % 2 = 1 →\n          ∀ (h : CA.Strong.Host),\n            ∃ m,\n              List.length m = 13 ∧\n                (Primrec fun xs => m ++ CA.Strong.binarySites CA.Strong.Layout.serial h xs) ∧\n                  (∀ (xs : CA.Weak.InstanceBinary.Bits),\n                      CA.Strong.MarkerReduction h L (m ++ CA.Strong.binarySites CA.Strong.Layout.serial h xs)\n                        (CA.Weak.InstanceBinary.haltingCode xs)) ∧\n                    have f := fun i =>\n                      m ++ CA.Strong.sites CA.Strong.Layout.serial h M (q, CA.Effective.inputTape (w i));\n                    Primrec f ∧ ∀ (i : ℕ), CA.Strong.MarkerReduction h L (f i) (CA.Effective.K i)"
+      },
+      {
         "module": "Computability.Periodic",
         "name": "CA.Effective.periodic_re",
         "type": "∀ {S : Type} [inst : Primcodable S] [Finite S] (A : CA.Automaton S) (base : CA.Config S) (w : ℤ),\n  0 < w →\n    (∀ (x y i j : ℤ), x % w = i % w → y % w = j % w → base x y = base i j) →\n      ∀ (h : List (ℤ × ℤ × S)),\n        REPred fun s => ∃ t x y, ∀ a ∈ h, CA.iter A.step t (CA.Effective.patch base s) (x + a.1) (y + a.2.1) = a.2.2"
@@ -1083,7 +1133,7 @@
         "type": "∀ (l : CA.Strong.Layout) (h : CA.Strong.Host),\n  ∃ f, Primrec f ∧ ∀ (i : ℕ), CA.Strong.Reduction h.number h.exchange (f i) (CA.Effective.K i)"
       }
     ],
-    "root": "Computability.Strong",
+    "root": "Computability.Marker",
     "toolchain": "leanprover/lean4:v4.23.0"
   },
   "Planar": {
@@ -1092,6 +1142,16 @@
         "module": "PlanarLogspace",
         "name": "CA.Weak.Planar.bound",
         "type": "CA.Weak.BoundFor (CA.Weak.Planar.Both False) CA.Weak.allRules 335 650"
+      },
+      {
+        "module": "PlanarLogspace",
+        "name": "CA.Weak.Planar.filled_bound",
+        "type": "CA.Weak.BoundFor (CA.Weak.Planar.Filled False) CA.Weak.allRules 335 650"
+      },
+      {
+        "module": "PlanarLogspace",
+        "name": "CA.Weak.Planar.filled_finite_bound",
+        "type": "CA.Weak.BoundFor (CA.Weak.Planar.Filled True) Detector.Counts.bandStarts 82 152"
       },
       {
         "module": "PlanarLogspace",
@@ -1104,9 +1164,19 @@
         "type": "∀ {n : Nat},\n  n ∈ CA.Weak.allRules →\n    CA.Weak.Planar.Both (n ∈ Detector.Counts.bandStarts) (CA.Rule.ofNat n) ∧\n      CA.Weak.Planar.Both (n ∈ Detector.Counts.bandStarts) (CA.Rule.ofNat n).exch"
       },
       {
+        "module": "PlanarLogspace",
+        "name": "CA.Weak.Planar.pair_exact",
+        "type": "∀ {n k : Nat},\n  (n, k) ∈ CA.Weak.ObserverCounts.sizes →\n    CA.Weak.Planar.FilledAt k (n ∈ Detector.Counts.bandStarts) (CA.Rule.ofNat n) ∧\n      CA.Weak.Planar.FilledAt k (n ∈ Detector.Counts.bandStarts) (CA.Rule.ofNat n).exch"
+      },
+      {
         "module": "LoaderAlignment",
         "name": "Compact.Alignment.printed",
         "type": "∀ {n : Nat} (M : Rule54Lean.Tag.Machine (Fin n)) (i : Fin n),\n  ∃ f,\n    Detector.TM.TuringLogspace f ∧\n      ∃ B,\n        ∀ (v : List Bool),\n          have a := (CA.Weak.Words.restore (Detector.Loader.unpack (f v))).read;\n          have b := (CA.Weak.Words.restore (Detector.Loader.unpack (f []))).read;\n          (f v).length ≤ B * (v.length + 1) ∧\n            CA.Weak.PlanarSource.Correct a\n                (∃ k,\n                  Rule54Lean.Tag.StopsIn (Rule54Lean.U15Universal.sourceStep M) k\n                    (i, Compact.Detector.Loader.inputTape v)) ∧\n              ∀ (x : Int), x ≤ 3 ∨ ↑B * (↑v.length + 1) ≤ x → a x = b x"
+      },
+      {
+        "module": "LoaderAlignment",
+        "name": "Compact.Alignment.printed_display",
+        "type": "∀ {n : Nat} (M : Rule54Lean.Tag.Machine (Fin n)) (i : Fin n),\n  ∃ f,\n    Detector.TM.TuringLogspace f ∧\n      ∃ B,\n        ∀ (v : List Bool),\n          have a := (CA.Weak.Words.restore (Detector.Loader.unpack (f v))).read;\n          have b := (CA.Weak.Words.restore (Detector.Loader.unpack (f []))).read;\n          (f v).length ≤ B * (v.length + 1) ∧\n            CA.Weak.PlanarSource.Correct a\n                (∃ k,\n                  Rule54Lean.Tag.StopsIn (Rule54Lean.U15Universal.sourceStep M) k\n                    (i, Compact.Detector.Loader.inputTape v)) ∧\n              CA.Weak.PlanarSource.Display Compact.Detector.Unrestricted.word a\n                  (∃ k,\n                    Rule54Lean.Tag.StopsIn (Rule54Lean.U15Universal.sourceStep M) k\n                      (i, Compact.Detector.Loader.inputTape v)) ∧\n                ∀ (x : Int), x ≤ 3 ∨ ↑B * (↑v.length + 1) ≤ x → a x = b x"
       },
       {
         "module": "LoaderGrid",
@@ -1942,6 +2012,11 @@
         "type": "∃ install,\n  (∀ (b : CA.SerialLine.Logic.Bus), (install fun j => CA.SerialLine.Logic.pin b (↑j + 2)) = b.r) ∧\n    ∀ (w : Fin 27 → Bool) (f l v : Bool) (j : Fin 27),\n      CA.SerialLine.Logic.pin { r := install w, first := f, load := l, reply := v } (↑j + 2) = w j"
       },
       {
+        "module": "MarkerReduction",
+        "name": "CA.SerialLine.Planar.Marked.first",
+        "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (z : Fin N × Rule54Lean.SourceMachine.Tape) {B L : Int},\n  CA.SerialLine.Planar.Marked.Clearance B L →\n    ∀ (n : Nat),\n      Rule54Lean.Tag.StopsIn (Rule54Lean.Tag.tmStep Rule54Lean.SourceMachine.u15) n\n          (Rule54Lean.U15Universal.compile M 0 z) →\n        have t := CA.SerialLine.Planar.time M z n;\n        CA.SerialLine.Planar.Marked.seen M z L t ∧\n          CA.Gate.run 453 t (CA.SerialLine.Planar.Marked.seedWith M z L) 0 0 = true ∧\n            ∀ (j : Nat),\n              j < t →\n                ¬CA.SerialLine.Planar.Marked.seen M z L j ∧\n                  CA.Gate.run 453 j (CA.SerialLine.Planar.Marked.seedWith M z L) 0 0 = false"
+      },
+      {
         "module": "SerialObserve",
         "name": "CA.SerialLine.Planar.anySites",
         "type": "{N : Nat} → Rule54Lean.Tag.Machine (Fin N) → Fin N × Rule54Lean.SourceMachine.Tape → CA.Gate.Sites"
@@ -2286,6 +2361,11 @@
         "module": "Logic",
         "name": "CA.SerialLine.Logic.register_count",
         "type": "∃ install,\n  (∀ (b : CA.SerialLine.Logic.Bus), (install fun j => CA.SerialLine.Logic.pin b (↑j + 2)) = b.r) ∧\n    ∀ (w : Fin 27 → Bool) (f l v : Bool) (j : Fin 27),\n      CA.SerialLine.Logic.pin { r := install w, first := f, load := l, reply := v } (↑j + 2) = w j"
+      },
+      {
+        "module": "MarkerReduction",
+        "name": "CA.SerialLine.Planar.Marked.first",
+        "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (z : Fin N × Rule54Lean.SourceMachine.Tape) {B L : Int},\n  CA.SerialLine.Planar.Marked.Clearance B L →\n    ∀ (n : Nat),\n      Rule54Lean.Tag.StopsIn (Rule54Lean.Tag.tmStep Rule54Lean.SourceMachine.u15) n\n          (Rule54Lean.U15Universal.compile M 0 z) →\n        have t := CA.SerialLine.Planar.time M z n;\n        CA.SerialLine.Planar.Marked.seen M z L t ∧\n          CA.Gate.run 461 t (CA.SerialLine.Planar.Marked.seedWith M z L) 0 0 = true ∧\n            ∀ (j : Nat),\n              j < t →\n                ¬CA.SerialLine.Planar.Marked.seen M z L j ∧\n                  CA.Gate.run 461 j (CA.SerialLine.Planar.Marked.seedWith M z L) 0 0 = false"
       },
       {
         "module": "SerialObserve",

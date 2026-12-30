@@ -11,18 +11,20 @@ Nine tile sets establish intrinsic universality in \textbf{thirteen
 classes} of binary isotropic cellular automata up to state exchange.
 Each cell reads itself and its four nearest neighbours on the square
 grid. All designs implement the same simulator using two operations.
-For $q$-state targets on this cross, two lookup tables give block
-side and time $O(q^3)$. A separate reduction handles arbitrary finite
+For $q$-state cross rules, two lookup tables give block side and time
+$O(q^3)$. In each host some such rule forces both side and time to be
+$\Omega(q^2\sqrt{\log q})$ even with unrestricted delay.
+A separate reduction handles arbitrary finite
 neighbourhoods. Lean~4 checks exact reset of each square block,
 including workspace, without translation.
 
 Every intrinsically universal host in this sense admits a fixed periodic
 exterior and a fixed square pattern. Given a finite change to the exterior,
 occurrence anywhere at any time is $\Sigma^0_1$-complete under many-one
-reductions. Lean checks the halting equivalence. On either uniform exterior
-eleven classes have decidable occurrence even for variable patterns.
-In each remaining class a suitable uniform exterior admits a halting
-test at the origin.
+reductions. Lean checks the halting equivalence. On either uniform exterior,
+unrestricted occurrence is decidable even for variable patterns in eleven
+classes and $\Sigma^0_1$-complete for a fixed pattern on four equally
+spaced cells in the other two.
 
 Exactly 24 rules carry either of two signals on still wires.
 For twelve of them, fill every dead cell with four live neighbours
@@ -89,11 +91,13 @@ Physical cells & $13WL$ & $42GL$ physical steps\\
 \end{tabular}
 \end{center}
 
-For $q\ge1$ states a direct table has $q^5$ rows. Our first wave
-selects one of $q^3$ columns by three inputs. A second tests $q^3$ rows
-indexed by the other two inputs and a proposed output. Each input word
-uses one crossing for the correct output and $q-1$ vetoes. Thus
-$L(q)=4+16q+8q^3$ gives cubic side and time and $\Theta(q^6)$ area.
+A direct $q$-state table has $q^5$ rows. Three inputs select one of
+$q^3$ columns. The other two and a proposed output index $q^3$ rows.
+Each input word uses one crossing for the correct output and $q-1$ vetoes.
+These $q^6$ intersections store $q^5$ answers in one-hot form.
+Thus $L(q)=4+16q+8q^3$ gives cubic side and time. For each host,
+the lower bound~\eqref{eq:block-lower} gives targets requiring
+$\Omega(q^2\sqrt{\log q})$ in both side and time, with no cap on delay.
 For $m$ arbitrary offsets of Manhattan norm at most $r\ge1$,
 Section~\ref{sec:radius} first uses $r$ steps on a cross with
 $q+(r-1)q^m$ states.
@@ -609,26 +613,24 @@ the vertical bit. Even a veto passes the row at inactive columns
 since their input is zero. The eastward A rows test $O_o$ then $N_n$
 in increasing $x$.
 
-Write $X_z=x(S_z)$.
-The northbound output at $(X_z,y)$ is one precisely when
-\[
- \begin{cases}
- z=o\ \text{and}\ t+X_z+y=L+\sigma, & y\le Y_z,\\
- z=s\ \text{and}\ t+X_z+y=2L+\sigma, & y>Y_z .
- \end{cases}
-\]
-The fork at $Y_z$ sends the local symbol north, discarding the
-southern input after it serves the B rows below, even when both
-symbols select the same column. On the southbound lane $N_z$ the
-output at $(x,y)$, $x=x(N_z)$, is one exactly when
-\[
- \begin{cases}
- z=n\ \text{and}\ t-x-y=L-\sigma, & y<L-6q,\\
- z=o\ \text{and}\ t-x-y=-\sigma, & y\ge L-2q+2z .
- \end{cases}
-\]
-Clear A stops the northern input. The local copy from $D_z$ starts
-farther south. Even when $n=o=z$ the intervening outputs stay zero.
+Both $S_z$ and $N_z$ carry a neighbour's symbol and a local copy.
+At the column's coordinate $x$ the vertical output is one exactly
+in the following cases.
+\begin{center}\small
+\begin{tabular}{@{}lllll@{}}
+\toprule
+Column & Source & Lane & Position & Timing\\\midrule
+$S_z\ \uparrow$ & Local & $z=o$ & $y\le Y_z$ & $t+x+y=L+\sigma$\\
+                & South & $z=s$ & $y>Y_z$ & $t+x+y=2L+\sigma$\\\addlinespace
+$N_z\ \downarrow$ & North & $z=n$ & $y<L-6q$ & $t-x-y=L-\sigma$\\
+                & Local & $z=o$ & $y\ge L-2q+2z$ & $t-x-y=-\sigma$\\
+\bottomrule
+\end{tabular}
+\end{center}
+On $S_z$ the fork at $Y_z$ discards the southern input after it
+serves the B rows below, even if $s=o$. On $N_z$ Clear A stops
+the northern input. The local copy from $D_z$ starts farther south,
+leaving the intervening outputs zero even if $n=o$.
 
 The storage convention proves the invariant initially. At each step
 crossings advance both bits. Table~\ref{tab:plan} lists all exceptions.
@@ -736,7 +738,7 @@ to check all 128 cases per rule, record the entries consulted and
 print the following seam example.
 
 \needspace{14\baselineskip}
-\subsection{Checking the seams and the reset}\label{sec:seams}
+\subsection{Seams, reset and bounds on side and time}\label{sec:seams}
 Three marked cells distinguish the eight pictures per orientation.
 One gives the kind. The other two give the bits in 252, 453 and
 461 and their complements in the wire rules. A \emph{seam} comprises
@@ -796,20 +798,50 @@ and dead throughout for the other thirteen rules.
 in Section~\ref{sec:1} gives side $13WL(Q)$ and time $42GrL(Q)$.
 A binary cross rule in 3824 takes $138\cdot650=89{,}700$ cells on a side and $87\cdot4{,}200=365{,}400$ steps. In 252 the corresponding bounds are $832{,}000$ cells on a side and $7{,}812{,}000$ steps. These are costs of this construction. They hold also for the exchanged rules.
 
-\runin{How small could the blocks be?}Fix a binary host and $q\ge2$. Suppose
-every labelled $q$-state cross rule has a simulation with side at most
-$b$ and delay at most $T$. There are at most $bT\,2^{qb^2}$ choices of
-side, delay and block table. Each injective table with these costs
-determines at most one target by~\eqref{eq:reset}, since every cross
-word occurs in some configuration. Thus
+\runin{Lower bounds for side and time.}Suppose a binary host $F$ simulates
+every labelled $q$-state cross rule, $q\ge4$. Let $R$ bound the absolute
+horizontal offsets of $F$. One target forces both inequalities
+\begin{equation}\label{eq:block-lower}
+  Rg\ \ge\ w\ \ge\ (q-4)^2\sqrt{\lfloor\log_2 q\rfloor}
+\end{equation}
+in every simulation of Definition~\ref{def:1}, with no upper bound on $g$.
+Our thirteen hosts have $R=1$.
+
+For a fixed block code $E$, any two targets $f,f'$ simulated at delays
+$g,g'$ commute. Indeed $Eff'=F^{g+g'}E=Ef'f$ and $E$ is injective.
+We construct a family in which no two distinct targets commute.
+
+Reserve markers $\#,p$ and call the other $q-2$ symbols ordinary.
+On crosses over two chosen ordinary symbols $0,1$, output the OR of
+the west and east bits. On all other ordinary crosses choose any of
+the $q$ outputs independently. On crosses containing a marker output
+$p$ if the west neighbour is $\#$ and copy the centre otherwise.
+Place a distinguishing ordinary cross at the origin and $\#$ two
+cells west. Either first step puts $p$ one cell west. The second
+step therefore preserves the first answer at the origin, which
+depends on the order.
+
+Let $b$ be the largest minimum side in this family. Counting block
+tables by side, without counting delays, gives
 \[
-  q^{q^5}\le bT\,2^{qb^2},\qquad
-  qb^2+\log_2(bT)\ge q^5\log_2 q .
+ q^{(q-2)^5-32}\le\sum_{w=1}^b 2^{qw^2}
+ \le b\,2^{qb^2}\le 2^{(q+1)b^2}.
 \]
-For polynomial budgets the worst-case side is therefore
-$\Omega(q^2\sqrt{\log q})$. Our cubic side leaves a gap. In particular
-the $q^6$ intersections store the $q^5$ answers in one-hot form, where
-a binary table would use $q^5\lceil\log_2 q\rceil$ bits.
+Expanding at $q=4$ gives $(q-2)^5-32\ge(q+1)(q-4)^4$.
+Since $q\ge2^{\lfloor\log_2 q\rfloor}$, this proves the side bound
+for a target attaining $b$.
+
+Change the column just east of the origin from 0 to 1 on a zero
+plane. OR changes the output at the origin. Take a leftmost pixel
+where the blocks for 0 and 1 differ. After reset this pixel differs
+in the origin block, yet every initial difference lies at least $w$
+columns to its east. Hence $Rg\ge w$.
+
+Even allowing a fixed translation $v$ per round in each simulation,
+the count holds and $Rg\ge w+|v_x|$ for the target attaining the new
+maximum. Translations commute with each other and with $F$. For
+$v_x\le0$ use the same pixel, now displaced by $v$. For $v_x>0$
+change the western column and take a rightmost differing pixel.
 
 \subsection{Signals on still wires}
 Still patterns at wire ends, turns and junctions absorb, redirect or
@@ -1022,16 +1054,35 @@ Let $R$ be an integer bounding the sup norms of the host offsets. Take for $h$ t
 
 Conversely, suppose $h$ occurs at time $t$ in a nonhalting computation.
 Advance $d$ steps to the next multiple of $g$, with $1\le d\le g$.
-By locality, removing a margin of $Rd$ on each side leaves a square
-of side at least $2w$ agreeing with a translate of $F^dH$. At this
-sampled time the actual plane agrees with $B$ outside one horizontal
-strip of height $w$.
+\begin{center}
+\begin{minipage}{.41\linewidth}\centering
+\begin{tikzpicture}[x=.73cm,y=-.73cm,font=\small,>=stealth]
+  \fill[blue!8] (1,1) rectangle (5,5);
+  \fill[orange!19] (-.55,2.55) rectangle (6.3,4.55);
+  \draw[black!65,dashed] (0,0) rectangle (6,6);
+  \draw[blue!65!black,thick] (1,1) rectangle (5,5);
+  \draw[<->] (0,-.32) -- node[above] {$2Rg+2w$} (6,-.32);
+  \draw[<->] (1,5.47) -- node[fill=white,inner sep=1pt] {$\ge 2w$} (5,5.47);
+  \draw[<->] (0,1.98) -- (1,1.98) node[midway,above] {$Rd$};
+  \node at (2,3.55) {strip};
+  \draw[<->] (6.52,2.55) -- node[right] {$w$} (6.52,4.55);
+  \draw[blue!65!black,thick] (3.82,1.78) -- node[right] {$w$} (3.82,3.78);
+  \foreach \y in {1.78,3.78} \fill[blue!65!black] (3.82,\y) circle (2.3pt);
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}{.57\linewidth}
+At time $t+d$ the plane agrees with $B$ outside one strip of $w$
+rows. Inside the dashed outline of the original match, remove a
+margin of $Rd$ on each side. By locality the inner square agrees
+with a translate of $F^dH$.
 
-For each residue pair modulo $w$, choose a column and two rows $w$
-apart in the remaining square with those residues. At most one of the
-rows meets the strip. Thus the translate of $F^dH$ agrees with $B$
-at a representative of every residue pair. Both planes are periodic,
-so they agree everywhere. Since $F$ commutes with translations and
+Its side is at least $2w$. For every residue pair modulo $w$ we
+can therefore choose two sites in that class, in the same column
+and $w$ rows apart. At least one lies outside the strip.
+\end{minipage}
+\end{center}
+Thus the translate of $F^dH$ agrees with $B$ on every residue pair
+and hence everywhere by periodicity. Since $F$ commutes with translations and
 $F^gB=B$, we have $F^{g+d}H=F^dH$. Applying $F^{g-d}$ gives
 $F^{2g}H=F^gH$, contradicting alternation.
 
@@ -1040,7 +1091,7 @@ by universality. Compare each input block along the finite tape interval
 with the blank block and output the coordinates and values of differing
 pixels. This computably reduces halting to occurrence.
 For membership, enumerate positions and times together and evaluate
-the finite backward cone of each proposed match.
+each finite backward cone.
 \end{proof}
 
 \runin{The checked target.}Lean uses the 15-state interpreter of Neary and
@@ -1066,6 +1117,24 @@ shifted too, but still has height $w$. Taking residues modulo $u$
 horizontally and $w$ vertically, the two-row argument would give
 $F^dH=\tau_b B$ for some $b$. Hence $DF^dH=F^dH$. Applying $F^{g-d}$
 and cancelling $\tau_v$ gives $D^2H=DH$, a contradiction.
+
+\runin{A fixed corner.}Without drift the same $B,h$ give a
+$\Sigma^0_1$-complete problem with the top left corner fixed at the
+origin. After a halt, every diamond of sufficiently large even radius
+colours all target cells whose blocks meet that square with alarm~0.
+Thus a halt gives infinitely many matches there. The converse excludes
+all translates. Enumerate times for membership.
+
+Drift can separate the two searches. Move the output of 3824 two
+columns east per step as in Section~\ref{sec:2.5}. This binary host
+lies outside the centred cross family. Translating each time slice
+preserves $\Sigma^0_1$-completeness for unrestricted occurrence.
+Yet on finite changes to any periodic plane we can decide occurrence
+of any finite pattern at a prescribed position. If all changes start
+in $x\ge k$, every site with $x<k+t$ agrees with the evolving
+background at time $t$, since each site reads strictly to its west.
+Check the finite prefix until this region covers the pattern, then
+check the background on its finite torus until a state repeats.
 
 Ollinger and Richard~\cite[p.~206]{particular} state that intrinsic
 universality implies Turing universality in one dimension. Their encoder
@@ -1132,11 +1201,18 @@ changes of a quiescent uniform plane. The ultimately periodic formulation
 remains intact. Proposition~\ref{prop:periodic} gives each host a complete
 problem on a fixed periodic exterior.
 
-For 453 and 461 and their exchanges, deciding whether the exceptional
-colour ever appears at the origin is $\Sigma^0_1$-complete. The first
-hit on an encoded start is even~\cite[Theorem~H$'$]{companionFinite}.
-At time one the background supplies that colour arbitrarily far away.
-Unrestricted occurrence on a uniform exterior remains open here.
+The origin test is $\Sigma^0_1$-complete for 453 and 461 and,
+after colour exchange, for 1739 and 1227.
+On the starts of~\cite[Theorem~H$'$]{companionFinite}
+the first hit, if any, is even. Searching for that single colour
+anywhere would always succeed by time one because the background alternates.
+
+Fix any sufficiently large odd spacing. Read four horizontal cells at
+that spacing, leaving the intervening cells unconstrained. Use \code{1001}
+in 453 and 461 and \code{0110} in their exchanges. Given finite changes
+to either uniform exterior, deciding whether this pattern occurs at
+some translate and some time $t\ge0$ is
+$\Sigma^0_1$-complete~\cite[Section~7]{companionFinite}.
 
 \section{Verification and reproduction}\label{sec:10}
 
@@ -1153,6 +1229,7 @@ Definition~\ref{def:1} & \code{Drift.lean} separates the conventions by translat
 Theorem~\ref{thm:A} & \code{TheoremA.lean} covers 26 distinct numbers and the exact costs for nonempty alphabets. \code{Tiles.lean} and \code{BlinkTiles.lean} assemble the physical seams.\\
 Theorem~\ref{thm:B} & \code{Signals.lean} proves the shape and independence statements for the twelve rules.\\
 Theorem~\ref{thm:C} & \code{CrossingBlocks.lean} implements the operations. \code{Plane.lean} proves reset on every configuration, \code{Radius.lean} handles arbitrary offsets and \code{Crossing.lean} composes the simulations.\\
+Equation~\eqref{eq:block-lower} & \code{BlockLower.lean} proves the count and propagation bound. \code{BlockSize.lean} gives the area bound with and without drift.\\
 Appendix~\ref{app:records} & \code{Radius37.lean} checks the three-step construction, including the binary cost.\\
 Appendix~\ref{app:small} & \code{SmallStreet.lean} checks the projection. \code{Checker.lean} checks the 40-run criterion and numbers the 64 states. \code{Four.lean} and \code{Six.lean} prove the smaller simulations, including \code{numbered\_checker} for the 64-state rule.\\
 \bottomrule
@@ -1167,8 +1244,8 @@ alarm simulation with unchanged $w,g$ and code. The universal case is
 \code{periodic\_of\_bound}. These statements allow arbitrary host
 alphabets. For finite alphabets, the Mathlib supplement proves computable
 enumerability on finite changes to a periodic plane
-(\code{CA.Effective.periodic\_re}). The hardness argument and the
-extension to drifting rectangles use written proofs.
+(\code{CA.Effective.periodic\_re}). The hardness argument, the extension
+to drifting rectangles and the two fixed-corner deductions use written proofs.
 See~\cite{companionFinite} for the uniform case.
 
 \runin{A common clock.}The
@@ -1184,7 +1261,7 @@ side $41\,600n$ and time $537\,600nH$ in $U$. Its parameter $h=H-1$
 counts layers before the return. The supplement constructs schedules
 on paper. Lemma~\ref{lem:wave} needs none.
 
-\runin{Independent checks.}The counting bound in Section~\ref{sec:7} is a written argument. The \repofile{data/README.md}{replays}
+\runin{Independent checks.}The \repofile{data/README.md}{replays}
 for Lemmas~\ref{lem:2} and~\ref{lem:5} use the same masks as Lean.
 SAT searches~\cite{cadical,pysat} supplied the operation squares and
 most wire parts. The proofs use no assumptions about these searches.
@@ -1297,15 +1374,36 @@ For $q\le1$ the identity rule suffices. Otherwise identify the alphabet with $\m
 \]
 The first step reads the neighbours directly. At step two the west field at the east neighbour gives $O$. Subtract it from the sums at $N$ and $S$ to recover $NN$ and $SS$. The remaining symbols are available directly.
 
-At step three the first three fields of the five records give the symbols at fifteen distinct positions. To recover the remaining ten, let $A_P,B_P$ be the fourth and fifth fields at displacement $P$. Read each row from left to right, using values already recovered.
-\[
-\begin{aligned}
- WNN&=A_W-WW,& NN&=A_O-W,\\
- O&=B_W-WWN,& NW&=B_O-E,& N&=B_E-EE,\\
- NE&=B_N-WNN,& SE&=B_S-W,\\
- NNN&=A_N-NW,& SW&=A_S-N,& ENN&=A_E-O.
-\end{aligned}
-\]
+At step three, fields 1--3 of the five records give the fifteen lettered
+sites. Use fields $A_P,B_P$ (4 and 5 at displacement $P$) to recover
+sites 1--10 in order.
+\begin{center}
+\begin{minipage}{.45\linewidth}\centering
+\begin{tikzpicture}[x=1cm,y=-.61cm]
+  \foreach \x/\y/\p in {-2/-1/WWN,2/-1/EEN,
+    -3/0/WWW,-2/0/WW,-1/0/W,1/0/E,2/0/EE,3/0/EEE,
+    -2/1/WWS,0/1/S,2/1/EES,-1/2/WSS,0/2/SS,1/2/ESS,0/3/SSS}{
+    \fill[blue!9] (\x-.49,\y-.49) rectangle (\x+.49,\y+.49);
+    \node[font=\scriptsize,inner sep=0pt] at (\x,\y) {$\p$};}
+  \foreach \x/\y/\k in {-1/-2/1,0/-2/2,0/0/3,-1/-1/4,0/-1/5,
+    1/-1/6,1/1/7,0/-3/8,-1/1/9,1/-2/10}{
+    \fill[orange!20] (\x-.49,\y-.49) rectangle (\x+.49,\y+.49);
+    \node[font=\small\bfseries] at (\x,\y) {\k};}
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}{.54\linewidth}\centering\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}r@{\enspace}l@{\quad}r@{\enspace}l@{}}
+\toprule
+\textbf{1} & $WNN=A_W-WW$ & \textbf{6} & $NE=B_N-WNN$\\
+\textbf{2} & $NN=A_O-W$ & \textbf{7} & $SE=B_S-W$\\
+\textbf{3} & $O=B_W-WWN$ & \textbf{8} & $NNN=A_N-NW$\\
+\textbf{4} & $NW=B_O-E$ & \textbf{9} & $SW=A_S-N$\\
+\textbf{5} & $N=B_E-EE$ & \textbf{10} & $ENN=A_E-O$\\
+\bottomrule
+\end{tabular}
+\end{minipage}
+\end{center}
 This reconstructs the entire diamond, so we can read any list of offsets, including repetitions, apply the target rule and encode the resulting symbol. Cancellation works also for composite $q$. With disjoint alphabets the construction uses $q+q^3+q^5$ states, or 42 when $q=2$.
 
 \runin{Recognising the phase.}Encode a symbol $z$ by the triple $(1,0,z)$. Identify each triple $(0,v,r)\ne(0,0,0)$ with the five-tuple $(0,v,r,0,0)$. This leaves the $q^5$ five-tuples, the $(q-1)q^2$ triples with nonzero first field and the zero triple.

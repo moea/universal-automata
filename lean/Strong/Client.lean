@@ -19,6 +19,14 @@ example (bits : List Bool) :
     ∃ t, run 453 t (draw (binarySites .nine .r453 bits)) 0 0 = true :=
   (binary .nine .r453 bits).anyTick
 
+-- One spacing and one prefix, with no restriction on the translation or time.
+example : ∃ L : Int, 0 < L ∧ ∃ m : Sites, ∀ bits : List Bool,
+    Weak.InstanceBinary.haltingCode bits ↔
+    ∃ t, MarkerHit 1739 L false (neg (draw (m ++ binarySites .serial .r453 bits))) t := by
+  obtain ⟨L,pos,_,hosts⟩ := marker
+  obtain ⟨m,works⟩ := hosts .r453
+  exact ⟨L,pos,m,fun bits => (marker_binary works bits).dual⟩
+
 open Lean
 set_option maxHeartbeats 0
 set_option maxRecDepth 300000
@@ -30,7 +38,8 @@ run_cmd do
   for ax in encoder.axioms do
     unless #[``propext, ``Quot.sound].contains ax do
       throwError "Unexpected encoder axiom {ax}"
-  let results := #[``CA.Strong.correct, ``CA.Strong.binary]
+  let results := #[``CA.Strong.correct, ``CA.Strong.binary, ``CA.Strong.marker_large,
+    ``CA.Strong.marker, ``CA.Strong.marker_binary]
   let (_, proof) := ((results.forM CollectAxioms.collect).run env).run {}
   for ax in proof.axioms do
     unless #[``propext, ``Classical.choice, ``Quot.sound].contains ax do

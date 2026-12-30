@@ -21,6 +21,14 @@ example : CEComplete (fun s : Sites => ∃ t, run 1227 (2*t) (neg (draw s)) 0 0 
 example : Primrec (binarySites .serial .r453) := binarySites_prim .serial .r453
 ```
 
+With `import Computability.Marker`, [`CA.Effective.marker_complete`](Marker.lean)
+allows the observer to search the entire plane at all times, including
+time zero. For every sufficiently large odd integer `L`, the horizontal
+pattern **1001** at offsets `0, L, 2L, 3L` gives a complete problem for
+453 and 461 on either uniform background. Use **0110** for 1739 and 1227.
+Only these four sites are prescribed. The same threshold works in all
+eight cases.
+
 ## Run the checks
 
 Use Python 3.10 or later, Git and elan from the repository root. The
@@ -54,7 +62,8 @@ python3 -B lean/Computability/check.py --mathlib "$MATHLIB" --strong "$LIB" --ke
 
 The final command prints the `LEAN_PATH` to export with
 `ELAN_TOOLCHAIN=leanprover/lean4:v4.23.0` for a client. The 19 [basic](Audit.lean)
-and 13 [combined](Strong.lean) audit entries allow only `propext`,
+and 13 [combined](Strong.lean) audit entries and the eight
+[marker entries](Marker.lean) allow only `propext`,
 `Classical.choice` and `Quot.sound`. The checks trust the compiled dependencies.
 For membership and the abstract completeness of K alone, run
 `python3 -B lean/Computability/check.py --mathlib "$MATHLIB"` without building Strong.
@@ -90,6 +99,12 @@ All public names below are in `CA.Effective`.
    [Strong](Strong.lean) proves `haltingCode_complete`, `binarySites_prim`
    and `serialized_reduction`. These concern the actual ordered lists,
    including their order and multiplicities.
+5. [Marker](Marker.lean) proves `marker_reduction` for the serial list
+   prefixed by 13 fixed sites, both for arbitrary binary strings and for K.
+   To switch backgrounds, `Marker.nextSites` lists exceptions after one
+   tick. The list is primitive recursive and at most five times as long.
+   The marked start has no match at time zero, so this shift preserves
+   the answer. The input to `marker_complete` can be any finite list.
 
 Primitive recursiveness gives no logarithmic space bound. The search used
 for the parser proof can be much more expensive than the implementation.

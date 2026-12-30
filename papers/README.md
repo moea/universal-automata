@@ -10,13 +10,13 @@ statements Lean prints in each build. Other numbering is local.
 |---|---|---|
 | I · [Finite-Start Computation in Two-State Isotropic Cellular Automata on the Square Grid](finite-start/finite-start.pdf) | Will the origin ever be live? Theorem H′ encodes halting for rules 453 and 461 with one memory diagonal. | [TeX](finite-start/finite-start.tex) · [Source map](finite-start/builds.md) · [Literature](finite-start/strong-literature.md) · [Lean](../lean/Strong/README.md) |
 | II · [Intrinsic Universality in Thirteen Two-State Isotropic Cellular Automata](intrinsic/intrinsic.pdf) | Can a rule reproduce every planar cellular automaton by exact block replacement? Theorems A–C give the construction, the geometry of filled components and the intermediate street automaton. | [TeX](intrinsic/intrinsic.tex) · [Patterns](../data/README.md) · [Lean](../lean/Universal/README.md) · [Clock construction](../lean/Universal/Clock/README.md) |
-| III · [Halting by Pattern Occurrence in Elementary Rule 54 and 335 Classes of Planar Cellular Automata](census/census.pdf) | Can a pattern detect halting anywhere at any time? Start with rule 990. Theorems D–G give the simulations and grid test. Theorems I–K give the word, logspace compiler and unrestricted planar count. [Theorem L](census/census.pdf#page=29) puts both tests on one logspace start. | [TeX](census/census.tex) · [Searches](../data/search/README.md) · [Lean](../lean/Rule54/README.md) · [Occurrence](../lean/Rule54/Unrestricted.md) · [Logspace](../lean/Rule54/Logspace.md) |
+| III · [Halting by Pattern Occurrence in Elementary Rule 54 and 335 Classes of Planar Cellular Automata](census/census.pdf) | Can a pattern detect halting anywhere at any time? Start with rule 990. Theorems D–G give the simulations and grid test. Theorems I–K give the word, logspace compiler and unrestricted planar count. [Theorem L](census/census.pdf#page=29) and its [corollary](census/census.pdf#page=30) put grid, sparse and filled-square tests on one logspace start. | [TeX](census/census.tex) · [Searches](../data/search/README.md) · [Lean](../lean/Rule54/README.md) · [Occurrence](../lean/Rule54/Unrestricted.md) · [Logspace](../lean/Rule54/Logspace.md) |
 
 ## Following a proof
 
 - **I** — Follow [one move to the right](finite-start/finite-start.pdf#page=10), then trace [a probe and its reply](finite-start/finite-start.pdf#page=14) to see how the circuit reads a bit. The [installation checks](finite-start/finite-start.pdf#page=13) and [13-site terminal](finite-start/finite-start.pdf#page=15) lead to the first-hit proof. [Appendix A](finite-start/finite-start.pdf#page=23) gives the routing arithmetic. [Appendix B](finite-start/finite-start.pdf#page=25) compares the parallel design.
-- **II** — Start with the [street construction](intrinsic/intrinsic.pdf#page=5) and [two-wave lemma](intrinsic/intrinsic.pdf#page=6). Trace [one update of 3312](intrinsic/intrinsic.pdf#page=9) and check [tile seams](intrinsic/intrinsic.pdf#page=12) against the [device diagrams](intrinsic/intrinsic.pdf#page=13). The [wire proofs](intrinsic/intrinsic.pdf#page=16) and [alphabet bounds](intrinsic/intrinsic.pdf#page=23) can be read separately.
-- **III** — The [near miss](census/census.pdf#page=8) motivates the [eight-bit test](census/census.pdf#page=10). [Appendix E](census/census.pdf#page=37) shows how to check an encounter. From there follow either proof.
+- **II** — Start with the [street construction](intrinsic/intrinsic.pdf#page=5) and [two-wave lemma](intrinsic/intrinsic.pdf#page=6). Trace [one update of 3312](intrinsic/intrinsic.pdf#page=9) and check [tile seams](intrinsic/intrinsic.pdf#page=12) against the [device diagrams](intrinsic/intrinsic.pdf#page=13). See why [one target forces large blocks and long delays](intrinsic/intrinsic.pdf#page=12). The [wire proofs](intrinsic/intrinsic.pdf#page=16) and [alphabet bounds](intrinsic/intrinsic.pdf#page=24) can be read separately.
+- **III** — The [near miss](census/census.pdf#page=8) motivates the [eight-bit test](census/census.pdf#page=10). [Appendix E](census/census.pdf#page=38) shows how to check an encounter. From there follow either proof.
   - **Census** — For [Theorem K](census/census.pdf#page=4), check [false alignments](census/census.pdf#page=20) and [overlapping triples](census/census.pdf#page=21), then try [rule 2254](census/census.pdf#page=23) against the [cut table](census/census.pdf#page=24).
   - **Printer** — Go straight to [Theorem J](census/census.pdf#page=25) and the [shorter marker](census/census.pdf#page=29). Both proofs are independent of the [Rule 110 circuits](census/census.pdf#page=34).
 
@@ -36,14 +36,15 @@ encoders for the two tests. Theorem L gives a single encoder for both.
 | Initial plane | Observation | Conclusion |
 |---|---|---|
 | Uniform with finite changes | Fixed origin, even ticks or all ticks | For each of 453 and 461 and each layout, one list works for both schedules. Complement the start and test for the exchange. |
+| Either uniform plane with finite changes | [Four horizontal sites anywhere](finite-start/finite-start.pdf#page=16) | Complete for 453 and 461 with **1001**, and for 1739 and 1227 with **0110**, at every sufficiently large odd spacing. |
 | Uniform with finite changes | Pattern on an affine grid, including unrestricted search | Decidable in 804 classes (1,576 rules), including 11 of the 13 intrinsic classes. |
-| Fixed periodic exterior with finite changes | Fixed square anywhere | Every intrinsically universal host in Paper II’s sense admits such a halting test. |
-| Piecewise periodic | Three sites on a grid or at most twelve anywhere | One logspace start supports both tests in **335 classes (650 rules)**. |
-| Fixed piecewise-periodic exterior with finite changes | Both tests on the same changes | **82 classes (152 rules)** with linear-area changes. Confinement forces a nonuniform exterior in 42. |
+| Fixed periodic exterior with finite changes | Fixed square anywhere or at the origin | Every intrinsically universal host in Paper II’s sense admits such a halting test. |
+| Piecewise periodic | Three sites on a grid. Anywhere, up to twelve sites or one filled square. | One logspace start supports all three tests in **335 classes (650 rules)**. |
+| Fixed piecewise-periodic exterior with finite changes | All three tests on the same changes | **82 classes (152 rules)** with linear-area changes. Confinement forces a nonuniform exterior in 42. |
 
 Of these 82 classes, confinement rules out a uniform exterior for 42
 (80 rules). The uniform case remains open here for 38 classes (68 rules)
-on a fixed grid and 40 (72 rules) with unrestricted search. Cook’s Rule 110 compiler
+for both fixed grids and unrestricted search. Cook’s Rule 110 compiler
 would add 1121 and 1949 to the census (336 classes, 652 rules) with
 a larger unrestricted pattern.
 
@@ -106,10 +107,10 @@ The first command after setting the directory includes the Joint audit
 and adds the 25 wire certificates for Theorem K. For a trusted retained
 kernel build, set `BUILD` to that directory and replace `--keep "$BUILD"`
 with `--reuse "$BUILD"` in the first Python command. Choose unused output
-directories for the four replays. **Planar** checks Theorem L for fixed binary
+directories for the four replays. **Planar** checks Theorem L and the square corollary for fixed binary
 machines and a linear-size packet with a fixed planar decoder. It imports
 the census and the compact loader into one environment.
-[Appendix D](census/census.pdf#page=36) gives the fixed interpreter and the
+[Appendix D](census/census.pdf#page=37) gives the fixed interpreter and the
 printers for tiled rectangles and lists of changes. **Occurrence** checks
 the [binary codec](../lean/Rule54/InstanceBinary.lean) and the
 [five-rectangle printer](../lean/Rule54/AlarmRectanglePrinter.lean) on
