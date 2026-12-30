@@ -7,20 +7,17 @@ $\mathtt{1101}$ becomes $\mathtt{0010}$. Both nonzero offsets are
 $2\bmod4$, so a start at residue one gives three dead cells. The
 pitch $4P$ ensures room in every initial program bank.
 
-Suppose the eight probes match at origin $X$ and elementary step $t$.
-The distances from the station to the train ends distinguish the long
-train. The two pairs at its ends then force $X+t\equiv0\pmod4$.
-The three station bits force $t\equiv0\pmod4$ and place $X$ at the
-first unused station. The westernmost bit singles out queue phase~98.
-Why so far away? The first 106,008 unused stations in phases 92 and 98 agree,
-by the recurrence in Section~\ref{sec:detector}. No test confined to
-that prefix can separate the phases.
+Follow the last westward flight before the first subtraction on a
+halting read (Lemma~\ref{lem:geometry}). With the station at cell
+$X=4LP$, take the picture when the train anchor reaches digit
+$LP+\Delta$ for $\Delta=P/2$. Moving one digit per grouped tick, it
+reaches $LP+161{,}087$ another 8,227,521 grouped ticks later.
+Theorem~\ref{thm:E} then reads from $x_j=X+3$.
 
-Look halfway across the gap, at $g=P/2$ digits. In elementary cells
-the train begins at $4g=2P$ and its last digit starts $J=4\cdot9{,}996$
-cells later. Put $K=106{,}009$. The diagram gives the eight offsets $S_8$ in elementary
-cells. Each circle contains the required bit. Breaks compress the
-three large gaps, and distances within groups are schematic.
+In the earlier picture the end digits start at offsets $4\Delta=2P$
+and $2P+J$ in cells, where $J=4\cdot9{,}996$. Put $K=106{,}009$.
+The diagram gives the eight offsets $S_8$ in cells and the required
+bits. Distances are schematic.
 \begin{center}
 \begin{tikzpicture}[x=1cm,y=1cm,font=\small]
   \foreach \x/\labeltext in {.6/Program,4.05/Station,8.1/Leading end,12.65/Trailing end}
@@ -38,6 +35,12 @@ three large gaps, and distances within groups are schematic.
   }
 \end{tikzpicture}
 \end{center}
+
+At any match with origin $X$ and elementary time $t$ the spacings
+identify the long train. The end pairs force $X+t\equiv0\pmod4$.
+The station bits force $4\mid t$ and place $X$ at the first unused
+station. The distant bit selects phase~98. The first 106,008 unused
+stations agree in phases 92 and 98 (Section~\ref{sec:detector}).
 
 \begin{lettered}{I}[unrestricted occurrence on the original row]\label{thm:word}
 There is a fixed binary word $\eta$ on $[\ell,h]\cap\mathbb Z$, where
@@ -60,12 +63,12 @@ with two further prescribed bits on the left and one on the right.
 \end{lettered}
 
 Changing one production in Vukovic's original row shortens the span above
-to $137{,}539{,}656{,}746$ cells (\paperlink[21]{census/supplement.pdf}{Supplementary Appendix~I}).
+to $137{,}539{,}656{,}746$ cells (\paperlink[20]{census/supplement.pdf}{Supplementary Appendix~I}).
 
 \begin{proof}
 \runin{The word displayed on halting.}Place the phase~98 batch
 westwards from digit zero at pitch $P$, each station written eastwards.
-Fill gaps with $\mathtt d$ and place $B_{1250}$ at digit $g$.
+Fill gaps with $\mathtt d$ and place $B_{1250}$ at digit $\Delta$.
 Expand digits most significant bit first and restrict to $[\ell,h]$
 for $\eta$. Write $\widehat\eta$ for the same picture on
 $[\ell-2,h+1]$. It is fixed since the batch has
@@ -73,7 +76,7 @@ $[\ell-2,h+1]$. It is fixed since the batch has
 zero, and the eastern end precedes digit $P$.
 
 On halting the queue reads one at phase~98 (Lemma~\ref{lem:signal}).
-The final westward flight crosses $LP+g$ with unused program intact
+The final westward flight crosses $LP+\Delta$ with unused program intact
 (Lemma~\ref{lem:geometry}). Hence the picture occurs at $X=4LP$ on a
 grouped tick, including all three extra bits.
 

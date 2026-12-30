@@ -18,7 +18,7 @@ components of still wires.
 \maketitle
 
 \runin{Conventions.}This supplement accompanies
-\paperlink{intrinsic/intrinsic.pdf}{\emph{Optimal Costs of Exact Square-Block Simulation and Thirteen Universal Classes of Two-State Isotropic Automata}}~\cite{companionIntrinsic}.
+\paperlink{intrinsic/intrinsic.pdf}{\emph{Optimal Costs of Exact Square-Block Simulation and Thirteen Universal Classes of Two-State Isotropic Cellular Automata}}~\cite{companionIntrinsic}.
 We use \paperlink[4]{intrinsic/intrinsic.pdf}{Definition~1} of the main article.
 Each target symbol has a distinct square block of side $w$.
 Replacing symbols by blocks defines $E$. For host $F$ and target $f$,
@@ -241,7 +241,8 @@ states. \code{Four.lean} and \code{Six.lean} prove
 Proposition~\ref{prop:targets}, including \code{numbered\_checker}
 for the six-state simulation of the 64-state rule.
 
-\runin{Replay of one gate in 3506.}\phantomsection\label{app:gate-replay}For the seam example in \paperlink[14]{intrinsic/intrinsic.pdf}{Section~6.1 of the article}, take $W=69$ and the even--even gate with old
+\runin{Replay of one gate in 3506.}\phantomsection\label{app:gate-replay}Use the masks in \code{lean/Universal/Tiles/T3824.lean}.
+For the seam example in \paperlink[14]{intrinsic/intrinsic.pdf}{Section~6.1 of the article}, take $W=69$ and the even--even gate with old
 outputs $00$ and inputs $(a,b)=(1,0)$ from west and north. With the
 frame, each row has $W+2=71$ cells. Local $(x,y)$ occupies bit
 $71(y+1)+x+1$, counting from bit zero. The left seam at time $t$ is
@@ -259,6 +260,17 @@ After 87 steps the outputs must be $11$. Masking off the frame
 must therefore give \code{rest} XOR \code{hm} XOR \code{vm}. The
 horizontal mask flips bits 3119 and 3191 and the vertical mask flips
 4729 and 4801. Every other interior bit must match \code{rest}.
+
+\runin{Flight times in 474.}In \paperlink[17]{intrinsic/intrinsic.pdf}{Figure~9
+of the article}, count two steps per diagonal unit and 24 extra per
+turn between station marks. The west and north routes to the first
+gate station take $2(21+141)+24=348$ and $2(96+43+61)+48=448$
+steps. Zeros arrive at $164+348=512$ and $92+448=540$, giving
+offsets $-128a,28-56b$ relative to 512. The next two reference
+times are $512+148+52=712$ and $712+148+544=1{,}404$.
+Both exit routes take 428 steps, so add the final offsets to
+$1{,}404+148+428=1{,}980$. In the pass, the southbound particle
+arrives at $540+148+1{,}336-128b=1{,}860+164-128b$.
 
 \input{../shared/acknowledgment}
 Work with Codex during revision led to the extended checks in

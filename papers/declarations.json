@@ -44,7 +44,7 @@
       {
         "module": "Variant.CommonWord",
         "name": "Detector.Unrestricted.padded_literal",
-        "type": "∀ (i : Int),\n  Detector.Unrestricted.profile.marker.first - 1 ≤ i →\n    i ≤ Detector.Literal.last + 1 → Detector.Unrestricted.word i = Detector.Unrestricted.profile.marker.bit i"
+        "type": "∀ (i : Int),\n  Detector.Unrestricted.profile.marker.first - 2 ≤ i →\n    i ≤ Detector.Literal.last + 1 → Detector.Unrestricted.word i = Detector.Unrestricted.profile.marker.bit i"
       }
     ],
     "root": "Audit",
@@ -741,7 +741,7 @@
       {
         "module": "CommonWord",
         "name": "Detector.Unrestricted.padded_literal",
-        "type": "∀ (i : Int),\n  Detector.Unrestricted.profile.marker.first - 1 ≤ i →\n    i ≤ Detector.Literal.last + 1 → Detector.Unrestricted.word i = Detector.Unrestricted.profile.marker.bit i"
+        "type": "∀ (i : Int),\n  Detector.Unrestricted.profile.marker.first - 2 ≤ i →\n    i ≤ Detector.Literal.last + 1 → Detector.Unrestricted.word i = Detector.Unrestricted.profile.marker.bit i"
       },
       {
         "module": "Unrestricted",
@@ -893,7 +893,7 @@
       {
         "module": "Variant.CommonWord",
         "name": "Detector.Unrestricted.padded_literal",
-        "type": "∀ (i : Int),\n  Detector.Unrestricted.profile.marker.first - 1 ≤ i →\n    i ≤ Detector.Literal.last + 1 → Detector.Unrestricted.word i = Detector.Unrestricted.profile.marker.bit i"
+        "type": "∀ (i : Int),\n  Detector.Unrestricted.profile.marker.first - 2 ≤ i →\n    i ≤ Detector.Literal.last + 1 → Detector.Unrestricted.word i = Detector.Unrestricted.profile.marker.bit i"
       }
     ],
     "root": "Audit",
@@ -1460,6 +1460,11 @@
       },
       {
         "module": "LoaderAlignment",
+        "name": "Compact.Alignment.display",
+        "type": "∀ {n : Nat} (M : Rule54Lean.Tag.Machine (Fin n)) (z : Fin n × Rule54Lean.SourceMachine.Tape),\n  CA.Weak.PlanarSource.Display Compact.Detector.Unrestricted.word (Compact.Detector.Unrestricted.encoded M z).read\n    (∃ k, Rule54Lean.Tag.StopsIn (Rule54Lean.U15Universal.sourceStep M) k z)"
+      },
+      {
+        "module": "LoaderAlignment",
         "name": "Compact.Alignment.printed",
         "type": "∀ {n : Nat} (M : Rule54Lean.Tag.Machine (Fin n)) (i : Fin n),\n  ∃ f,\n    Detector.TM.TuringLogspace f ∧\n      ∃ B,\n        ∀ (v : List Bool),\n          have a := (CA.Weak.Words.restore (Detector.Loader.unpack (f v))).read;\n          have b := (CA.Weak.Words.restore (Detector.Loader.unpack (f []))).read;\n          (f v).length ≤ B * (v.length + 1) ∧\n            CA.Weak.PlanarSource.Correct a\n                (∃ k,\n                  Rule54Lean.Tag.StopsIn (Rule54Lean.U15Universal.sourceStep M) k\n                    (i, Compact.Detector.Loader.inputTape v)) ∧\n              ∀ (x : Int), x ≤ 3 ∨ ↑B * (↑v.length + 1) ≤ x → a x = b x"
       },
@@ -1485,8 +1490,13 @@
       },
       {
         "module": "PlanarAudit",
+        "name": "Detector.BankModel.compact_display",
+        "type": "∀ {n : Nat} (M : Rule54Lean.Tag.Machine (Fin n)) (z : Fin n × Rule54Lean.SourceMachine.Tape),\n  CA.Weak.PlanarSource.Display Detector.Unrestricted.word (Compact.Detector.Unrestricted.encoded M z).read\n    (∃ k, Rule54Lean.Tag.StopsIn (Rule54Lean.U15Universal.sourceStep M) k z)"
+      },
+      {
+        "module": "PlanarAudit",
         "name": "Detector.BankModel.same_observers",
-        "type": "Detector.Unrestricted.Short.probes = Compact.Detector.Unrestricted.Short.probes ∧\n  ∀ (i : Int),\n    Detector.Literal.first - 1 ≤ i →\n      i ≤ Detector.Literal.last + 1 → Detector.Unrestricted.word i = Compact.Detector.Unrestricted.word i"
+        "type": "Detector.Unrestricted.Short.probes = Compact.Detector.Unrestricted.Short.probes ∧\n  ∀ (i : Int),\n    Detector.Literal.first - 2 ≤ i →\n      i ≤ Detector.Literal.last + 1 → Detector.Unrestricted.word i = Compact.Detector.Unrestricted.word i"
       }
     ],
     "root": "PlanarAudit",

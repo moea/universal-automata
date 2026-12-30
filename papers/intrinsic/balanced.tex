@@ -61,26 +61,26 @@ For each $c$ just one B row matches the east, south and remainder
 inputs. Its $T$ test passes precisely when $\rho_c(z')=1$ for the
 required output $z'=f(o,w,e,n,s)$.
 
+\needspace{13\baselineskip}
 \runin{Why the $J$ test matters.}Take $q=32$, so $m=19$,
 $\ell=2$ and $C=11$. The tables now have $19\cdot32^2$ and
 $22\cdot32^2$ rows. Set $f(o,w,e,n,s)=(o+22)\bmod32$.
 With centre $23$ and four zero neighbours the answer is $13$.
-The winning A row $r=11\cdot32^2$ reports the quotient $11$.
-Consider the two B rows requesting rail $7$, which asks whether
-bit three is one. Both copy $S_0$ and pass $E_0$.
+The winning A row $r_*=11\cdot32^2$ reports the quotient $11$.
+Consider the two B rows guessing $e'=s'=0$ for rail~7, which asks
+whether bit three is one.
 \begin{center}\small
-\begin{tabular}{@{}ccccccl@{}}
+\begin{tabular}{@{}cccccc@{}}
 \toprule
-Row $j$ & Trial $b$ & Centre & Answer & $T_r$ & $J_{23}$ & Result\\\midrule
-$14\cdot32^2$ & 0 & 22 & $(01100)_2$ & pass & veto & pulse stops\\
-$15\cdot32^2$ & 1 & 23 & $(01101)_2$ & pass & pass & pulse enters $R_7$\\
+Row $j$ & Trial $b'$ & Centre & Answer & $T_{r_*}$ & $J_{23}$\\\midrule
+$14\cdot32^2$ & 0 & 22 & $12=(01100)_2$ & pass & veto\\
+$15\cdot32^2$ & 1 & 23 & $13=(01101)_2$ & pass & pass\\
 \bottomrule
 \end{tabular}
 \end{center}
-The $T$ test looks up a bit using the row's own guess for $b$.
-Both trial answers have that bit set. Only $J_{23}$ checks which
-remainder actually arrived. Without this check the same wrong
-guess would also light rail $0$, contradicting the low bit of $13$.
+Both answers have bit three set. Since $23\bmod2=1$, $J_{23}$ vetoes
+the trial $b'=0$. Without this check the same wrong guess would light
+rail~0, contradicting the low bit of $13$.
 
 \runin{Reading the rails.}Each candidate $z$ has a westward decoder
 row. Copy $R_{2k}$, veto on all $R_c$ with $\rho_c(z)=0$ and join
@@ -176,14 +176,56 @@ Back $\gets$ & $L-4q-1-2z$ & Turn from $P_z$ and into $J_z$.\\
 \end{table}
 
 \needspace{6\baselineskip}
-\runin{Timing.}The A rows and the added local copy travel with
-$t-x-y=L-\sigma$. Both the turn from A into $T_r$ and the turn from
-$P_z$ into Back lie on $x+y=\sigma+h$ and occur at tick $3h$.
-The neighbour forks on $D_z$ and $S_z$ still lie on this diagonal
-in the sending square at tick $h$. The four inputs to B therefore
-share the return wave $t+x+y=2L+\sigma$. The $P,J$ path, the rails
-and the decoder lie inside the square. The four neighbour paths
-satisfy the boundary induction of Section~\ref{sec:waves}.
+\runin{Timing.}The A rows and the local copy on $P$ travel with
+$t-x-y=L-\sigma$. The winning A row turns onto $T$ and the copy
+turns onto Back at tick $3h$, both on $x+y=\sigma+h$.
+In the sending square the fork from $D_z$ onto West and the fork
+from Store onto $S_z$ lie on this same diagonal at tick $h$.
+The boundary calculation of Section~\ref{sec:waves} thus puts all
+four inputs to B on the return wave $t+x+y=2L+\sigma$.
+The $P,J$ path, rails and decoder stay inside the square.
+
+\needspace{9\baselineskip}
+\runin{Two trials in parallel.}The two rail-7 trials above start before
+A finishes. Write $Y_0,y_B,y_A$ for the $y$-coordinates of Store~0,
+either trial and the winning A row. Table~\ref{tab:balanced} gives
+$x(S_0)+Y_0=x(T_{r_*})+y_A=\sigma+h$ and $Y_0<y_B<y_A$.
+The trial copies $S_0$ at $3h-(y_B-Y_0)$, passes $E_0$ and meets
+the pulse on $T_{r_*}$ at $3h+(y_A-y_B)$. Ticks below are relative
+to A's turn at $3h$.
+\begin{center}\small
+\begin{tabular}{@{}crrrrr@{}}
+\toprule
+Trial $b'$ & Copy $S_0$ & Pass $E_0$ & Pass $T_{r_*}$ & Test $J_{23}$ & Join $R_7$\\\midrule
+0 & $-28{,}865$ & $-28{,}801$ & $+38{,}911$ & $+61{,}585$ & ---\\
+1 & $-30{,}913$ & $-30{,}849$ & $+36{,}863$ & $+59{,}537$ & $+59{,}697$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The $b'=1$ trial starts $2\cdot32^2=2{,}048$ ticks earlier.
+Only this trial reaches $R_7$.
+
+\needspace{10\baselineskip}
+\runin{Shared lanes.}Each of $S_z,N_z$ can carry both a local copy and
+a neighbour's input. Write $Y_z=h+2+2z$ for the Store row. At the
+indicated column $x$ and $0\le t\le2L$ the vertical output is one
+exactly in the following cases.
+\begin{center}\small
+\begin{tabular}{@{}lllll@{}}
+\toprule
+Column & Source & Lane & Position & Timing\\\midrule
+$S_z\ \uparrow$ & Local & $z=o$ & $y\le Y_z$ & $t+x+y=L+\sigma$\\
+                & South & $z=s$ & $y>Y_z$ & $t+x+y=2L+\sigma$\\\addlinespace
+$N_z\ \downarrow$ & North & $z=n$ & $y<L-10q$ & $t-x-y=L-\sigma$\\
+                & Local & $z=o$ & $y\ge L-6q+2z$ & $t-x-y=-\sigma$\\
+\bottomrule
+\end{tabular}
+\end{center}
+On $S_z$ the fork at $Y_z$ copies the horizontal input and discards the vertical
+one. If $z=s=o$, the local pulse leaves this fork at $h$ and the
+southern pulse stops there at $3h$. On $N_z$ Clear A stops the northern
+pulse above the South row where the local copy enters. The intervening
+outputs stay zero even if $n=o$.
 
 \runin{Where a guess survives.}Let $r_*$ be the winning A row,
 carrying the true $w,n,a$. For a B row $j$ with guesses $e',s',b'$
@@ -198,9 +240,6 @@ At height $y_B(j)$ the westbound output is one exactly when
  && x\le x(J_o)&\ \Longrightarrow\ b'=b .
 \end{aligned}
 \]
-In the 32-state example the B row guessing $b'=0$ for rail~7 passes
-the lookup at $T_{r_*}$ and carries its pulse west through
-$x(J_{23})<x\le x(T_{r_*})$ before $J_{23}$ vetoes it.
 For the induction, the source checks $s'=s$. A step west adds a
 condition exactly at a lit test lane. A veto on an unlit lane passes
 the row unchanged, and each test preserves its vertical input.
@@ -221,12 +260,10 @@ distinct columns and every decoder test preserves its rail.
 Only the row for $z'$ reaches $Z_{z'}$. It sends the pulse north
 to the storage fork on $x+y=\sigma$ at tick $2L$.
 
-At Clear A, $x\le14q$ gives $t\le2L+4q-\sigma<2L$. On $N_z$ the
-northern input stops there at $y=L-10q$, above the local entry at
-$L-6q+2z$ even when $n=o$. At Clear B and Clear rails,
-$x+y>\sigma$, so the returning test pulses stop before $2L$.
-The fork on $S_z$ discards the southern input at Store. At tick
-$2L$ only the two outputs of the storage fork for $z'$ remain.
+At Clear A, $x\le14q$ gives $t\le2L+4q-\sigma<2L$.
+At Clear B and Clear rails, $x+y>\sigma$, so the returning test
+pulses stop before $2L$. At tick $2L$ only the two outputs of
+the storage fork for $z'$ remain.
 Their position distinguishes the new state.
 
 \runin{Size.}Let $u=\lfloor\sqrt{qC}\rfloor$. Since $k<q$ and

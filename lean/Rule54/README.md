@@ -6,7 +6,7 @@ The text uses [Wolfram numbers](../../papers/README.md#reading-a-rule-number) fo
 
 **Theorems I–K.** [The unrestricted observer](Unrestricted.md) allows every position and every elementary time. [Eight bits](ShortDetector.lean) suffice on the original Rule 54 row. The [combined theorem](SparseCount.lean) gives unrestricted tests with at most 11 specified cells in the 296 direct classes and at most 12 across all 335 classes. The [conditional extension](UnrestrictedCount.lean) adds a class under Cook’s hypothesis with a separate rectangle. Check these totals with `--occurrence`. The [logspace analysis](Logspace.md) proves an output obstruction for the original compiler and verifies a compact seed with either marker. For each marker, a single transducer supports the word and its eight probes on the same output. See [Loader](variants/LoaderAudit.lean) and [Combined](variants/CombinedAudit.lean). Both space theorems use the [same Turing transducer model](Turing.lean) with one work tape.
 
-**Theorem L and the filled-square corollary.** [`CA.Weak.Literal.theorem_L`](../Computability/TheoremL.lean) fixes one logspace transducer per rule in **335 classes (650 rules)**. Its input is any binary string, including a variable machine table. It prints at most five tiled rectangles in $O(n+1)$ bits for an $n$-bit input. On that one plane each of three fixed tests detects exactly the strings encoding halting instances. The tests use three distinct horizontal sites on an affine grid, at most twelve sites anywhere, and a [filled square](SquareTest.lean) anywhere. Their matches may occur at different times and places. Malformed strings give no match.
+**Theorem L.** [`CA.Weak.Literal.theorem_L`](../Computability/TheoremL.lean) fixes one logspace transducer per rule in **335 classes (650 rules)**. Its input is any binary string, including a variable machine table. It prints at most five tiled rectangles in $O(n+1)$ bits for an $n$-bit input. On that one plane each of three fixed tests detects exactly the strings encoding halting instances. The tests use three distinct horizontal sites on an affine grid, at most twelve sites anywhere, and a [filled square](SquareTest.lean) anywhere. Their matches may occur at different times and places. Malformed strings give no match.
 
 In **82 classes (152 rules)** a second logspace transducer prints a [bitmap of flips](ChangePrinter.lean) against one fixed tiled plane per rule. Its rectangle has height bounded by a constant and area $O(n+1)$. Lean checks both output formats and their agreement with the tested plane. The deduction of logspace completeness is a written argument. See the [proof guide](Logspace.md#literal-rectangles-for-arbitrary-binary-inputs) and [reproduction commands](Logspace.md#checking-theorem-l).
 
@@ -62,7 +62,7 @@ Run `check.py --occurrence` for the proofs and executable examples.
 
 For **82 classes (152 rules)** the same reduction allows every position and time, uses at most 12 specified cells and changes only finitely many sites of a fixed plane per host. [SparseCount](SparseCount.lean) proves `CA.Weak.sparse_finite_bound` by choosing a reference input and using its output as the common exterior. The [43 single-band codes](SparseCatalogue.lean), [26 circuits](CircuitStamp.lean) and [13 intrinsic hosts](FourCells.lean) account for the full list.
 
-The [worked example with rule 2142](../../papers/census/census.pdf#page=26) shows how to choose two adjacent rows that do not depend on the input. The [column table](../../papers/census/supplement.pdf#page=16) underlines these rows. [BandTables](BandTables.lean) and [BandOrbit](BandOrbit.lean) check 32 of the cuts, including the intermediate tick for paired codes. [SparseBandView](SparseBandView.lean) and [SparseBand](SparseBand.lean) include the other eleven and transfer the periodic evolutions to both sides of each cut. The source row fills one vertical period with the zero source encoded above and below it. The [combined replay](../../data/search/band_cuts.py) tests the splices independently. The earlier [grid transfer](BandTransfer.lean) for the 32 additions remains available in the default build.
+The [worked example with rule 2142](../../papers/census/census.pdf#page=26) shows how to choose two adjacent rows that do not depend on the input. The [column table](../../papers/census/supplement.pdf#page=15) underlines these rows. [BandTables](BandTables.lean) and [BandOrbit](BandOrbit.lean) check 32 of the cuts, including the intermediate tick for paired codes. [SparseBandView](SparseBandView.lean) and [SparseBand](SparseBand.lean) include the other eleven and transfer the periodic evolutions to both sides of each cut. The source row fills one vertical period with the zero source encoded above and below it. The [combined replay](../../data/search/band_cuts.py) tests the splices independently. The earlier [grid transfer](BandTransfer.lean) for the 32 additions remains available in the default build.
 
 Of the 82 classes, [42 satisfy confinement](BandCount.lean), so they cannot use a uniform background. Two classes admit both the origin test of Theorem H′ and [four-site occurrence anywhere](../Computability/Marker.lean) on uniform backgrounds. This leaves 38 classes (68 rules) open here for both questions.
 
@@ -71,12 +71,13 @@ The default build checks the 28,314 collision fixtures with [kernel proof terms]
 For the two programs in Theorems I and J, [LiteralWord](LiteralWord.lean)
 defines a single target independently of either program. In each build
 [CommonWord](CommonWord.lean) compares this target with the displayed
-word, including one extra bit at each end. The [bank model](BankModel.lean)
-lets the seed and marker vary independently. [`same_observers`](variants/PlanarAudit.lean)
-compares the original and compact rows' target words and eight probes
-in one environment. For a reflected circuit the square also needs the
-second bit to the left. [LoaderAlignment](LoaderAlignment.lean) supplies it
-on the compact row, as required by [Display](SquareTest.lean).
+word, including two extra bits on the left and one on the right.
+The [bank model](BankModel.lean) lets the seed and marker vary independently.
+[`same_observers`](variants/PlanarAudit.lean) compares the eight probes
+and the entire padded word across the two programs. Using
+[LoaderAlignment](LoaderAlignment.lean), `compact_display` proves that a
+halt produces the original word on the compact orbit with both margins
+at the same alignment, as required by [Display](SquareTest.lean).
 The [replay guide](Unrestricted.md#reproduction)
 explains how to compare the source manifests of the two proofs.
 

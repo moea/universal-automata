@@ -363,6 +363,7 @@ RESULTS = {
         ("thm:loader", "Loader", "Rule54/CommonWord", "Detector.Unrestricted.bank_implementation"),
         ("thm:loader", "Loader", "Rule54/CommonWord", "Detector.Unrestricted.bank_signal"),
         ("cor:compact", "Planar", "Rule54/variants/PlanarAudit", "Detector.BankModel.same_observers"),
+        ("cor:compact", "Planar", "Rule54/variants/PlanarAudit", "Detector.BankModel.compact_display"),
         ("thm:word", "Joint", "Rule54/CommonWord", "Detector.Unrestricted.padded_literal"),
         ("thm:word", "Joint", "Rule54/CommonWord", "Detector.Unrestricted.literal_occurrence"),
         ("thm:loader", "Loader", "Rule54/CommonWord", "Detector.Unrestricted.padded_literal"),
@@ -422,6 +423,7 @@ RESULTS = {
         ("cor:compact", "Planar", "Rule54/LoaderGrid", "Compact.Detector.Program.offsets"),
         ("cor:compact", "Planar", "Rule54/LoaderGrid", "Compact.Detector.Program.coordinate"),
         ("cor:compact", "Planar", "Rule54/LoaderAlignment", "Compact.Alignment.source"),
+        ("cor:compact", "Planar", "Rule54/LoaderAlignment", "Compact.Alignment.display"),
         ("cor:compact", "Planar", "Rule54/LoaderAlignment", "Compact.Alignment.printed"),
         ("cor:compact", "Planar", "Rule54/LoaderAlignment", "Compact.Alignment.printed_display"),
         ("thm:planar-logspace", "Occurrence", "Rule54/PlanarRows", "CA.Weak.PlanarRows.direct"),
@@ -430,18 +432,18 @@ RESULTS = {
         ("thm:planar-logspace", "Occurrence", "Rule54/AlarmGrid", "CA.Weak.FourCells.both"),
         ("thm:planar-logspace", "Occurrence", "Rule54/AlarmPrinter", "CA.Weak.FourCells.printed"),
         ("thm:planar-logspace", "Occurrence", "Rule54/AlarmGrid", "CA.Weak.FourCells.input_exterior"),
-        ("cor:filled-square", "Planar", "Rule54/PlanarLogspace", "CA.Weak.Planar.filled_bound"),
-        ("cor:filled-square", "Planar", "Rule54/PlanarLogspace", "CA.Weak.Planar.filled_finite_bound"),
-        ("cor:filled-square", "Planar", "Rule54/PlanarLogspace", "CA.Weak.Planar.pair_exact"),
-        ("cor:filled-square", "Occurrence", "Rule54/PlanarRows", "CA.Weak.PlanarRows.direct_filled"),
-        ("cor:filled-square", "Occurrence", "Rule54/PlanarRows", "CA.Weak.PlanarRows.circuits_filled"),
-        ("cor:filled-square", "Occurrence", "Rule54/FourCells", "CA.Weak.FourCells.four_filled"),
+        ("thm:planar-logspace", "Planar", "Rule54/PlanarLogspace", "CA.Weak.Planar.filled_bound"),
+        ("thm:planar-logspace", "Planar", "Rule54/PlanarLogspace", "CA.Weak.Planar.filled_finite_bound"),
+        ("thm:planar-logspace", "Planar", "Rule54/PlanarLogspace", "CA.Weak.Planar.pair_exact"),
+        ("thm:planar-logspace", "Occurrence", "Rule54/PlanarRows", "CA.Weak.PlanarRows.direct_filled"),
+        ("thm:planar-logspace", "Occurrence", "Rule54/PlanarRows", "CA.Weak.PlanarRows.circuits_filled"),
+        ("thm:planar-logspace", "Occurrence", "Rule54/FourCells", "CA.Weak.FourCells.four_filled"),
         ("sec:finite", "Occurrence", "Rule54/SparseCount", "CA.Weak.sparse_finite_bound"),
         ("sec:anywhere", "Joint", "Rule54/UnrestrictedDirect", "CA.Weak.Occurrence.unrestricted"),
         ("sec:anywhere", "Joint", "Rule54/UnrestrictedIntrinsic", "CA.Weak.Alarm.catalogue"),
         ("sec:anywhere", "Occurrence", "Rule54/UnrestrictedCensus", "CA.Weak.unrestricted_census"),
         ("sec:anywhere", "Occurrence", "Rule54/UnrestrictedCount", "CA.Weak.unrestricted_bound"),
-        ("sec:anywhere", "Occurrence", "Rule54/UnrestrictedCount", "CA.Weak.unrestricted_lower_bound"),
+        ("sec:10", "Occurrence", "Rule54/UnrestrictedCount", "CA.Weak.unrestricted_lower_bound"),
         ("sec:finite", "Joint", "Rule54/Band", "CA.Band.step"),
         ("sec:finite", "Occurrence", "Rule54/SparseBand", "CA.Weak.Occurrence.Sparse.splice_models"),
         ("sec:finite", "Joint", "Rule54/BandTransfer", "CA.Band.extra"),
@@ -633,46 +635,45 @@ def check_intrinsic_tables():
     if rows != tested or len(rows) != 8 or any(len(row) != 8 for row in rows):
         raise ValueError("The printed veto matrix differs from CA.WaveExample.lookup3312")
 
+    bits = ("0", "1", "2a", "2o", "3", "4")
+
     def cases(n, offset):
-        bits = ("0", "1", "2a", "2o", "3", "4")
         return "".join(k for i, k in enumerate(bits) if n & (1 << (offset + i)))
 
-    switches = (3, 5, 6, 9)  # B2o, B4, S0, S2o
-    numbers, designs = {}, {}
-    for rule, group, name, *rest, exchange in table(paper, "thm:A"):
+    printed, groups = [], {}
+    for rule, group, name, _signal, _wire, width, ticks, exchange in table(paper, "thm:A"):
         if not exchange.isdecimal():
             continue
         n = wolfram.to_lean(int(plain(rule)))
-        numbers[n] = wolfram.to_lean(int(exchange))
-        designs[n] = int(group)
         if name != f"B{cases(n, 0)}/S{cases(n, 6)}":
             raise ValueError(f"Wrong rule name for {plain(rule)}")
-        if [bool(mark) for mark in rest[:4]] != [bool(n & (1 << i)) for i in switches]:
-            raise ValueError(f"Wrong marked entries for {plain(rule)}")
-    printed, groups = [], set()
-    for rules, group, wire, width, ticks, *entries in table(paper, "lem:5"):
-        if not width.isdecimal():
-            continue
-        if int(group) in groups:
-            raise ValueError(f"Repeated tile set {group}")
-        groups.add(int(group))
-        hosts = [wolfram.to_lean(int(n)) for n in rules.split(",")]
-        for rule in hosts:
-            if designs[rule] != int(group):
-                raise ValueError(f"Tile set mismatch for {wolfram.from_lean(rule)}")
-            printed.append((rule, numbers[rule], int(width), int(ticks)))
-        for index, entry in zip(switches, entries, strict=True):
-            seen = {bool(n & (1 << index)) for n in hosts}
-            expected = "free" if len(seen) == 2 else ("on" if True in seen else "off")
-            if entry != expected:
-                raise ValueError(f"Invalid entry {entry} for bit {index} in set {group}")
-    if groups != set(range(1, 10)):
-        raise ValueError("Expected nine physical tile sets")
-    costs = (LEAN / "TheoremA.lean").read_text().split("def hostCosts", 1)[1]
-    costs = costs.split("theorem hostCosts_distinct", 1)[0]
+        printed.append((n, wolfram.to_lean(int(exchange)), int(width), int(ticks)))
+        groups.setdefault(int(group), []).append(n)
+
+    source = (LEAN / "TheoremA.lean").read_text()
+    costs = source.split("def hostCosts", 1)[1].split("theorem hostCosts_distinct", 1)[0]
     certified = [tuple(map(int, row.split(","))) for row in re.findall(r"⟨([0-9,\s]+)⟩", costs)]
-    if sorted(printed) != sorted(certified) or len(numbers) != 13 or len(certified) != 13:
+    if len({n for n, *_ in certified}) != 13 or sorted(printed) != sorted(certified):
         raise ValueError("The rule numbers, exchanges or costs differ from CA.hostCosts")
+
+    shared = source.split("theorem shared_tiles :", 1)[1].split(":=", 1)[0]
+    aliases = {int(n): int(rep) for n, rep in re.findall(r"T(\d+)\.tiles = T(\d+)\.tiles", shared)}
+    if set(groups) != set(range(1, 10)):
+        raise ValueError("Expected nine physical tile sets")
+    # The entries that vary within a tile set are precisely the unused ones
+    # in the replay of all 128 cases per host (data/replay_tiles.py).
+    entries = [prefix + bit for prefix in "BS" for bit in bits]
+    exceptions = []
+    for group, hosts in sorted(groups.items()):
+        if len({aliases.get(n, n) for n in hosts}) != 1:
+            raise ValueError(f"Tile set {group} disagrees with CA.shared_tiles")
+        varying = [entry for i, entry in enumerate(entries)
+                   if len({(n >> i) & 1 for n in hosts}) == 2]
+        if varying:
+            exceptions.append(f"{' and '.join(varying)} in set~{group}")
+    expected = "consult every entry except " + " and ".join(exceptions) + "."
+    if expected not in " ".join(paper.split()):
+        raise ValueError("The stated free entries differ from the rule variants in Theorem A")
 
 
 GUIDES = {
@@ -725,6 +726,8 @@ and balanced layouts separately. Theorem A″ transfers the order
 $q^{5/2}\\sqrt{\\log q}$ for both worst-case costs to every fixed
 universal host of Definition 1. The same target sequence
 forces both lower bounds for all hosts, even with drift and unrestricted delay.
+The paper separately proves that a finite search on tori can select
+the hard target for each $q$.
 See the [intrinsic supplement](#intrinsic-supplement) for smaller alphabets
 and the 64-run and 40-run tile tests.
 
@@ -750,12 +753,12 @@ invariant, balanced lookup and physical seam argument.""",
     "census": """The **Audit** column distinguishes [four programs](../lean/Rule54/Unrestricted.md#reproduction).
 **Joint** and **Loader** check the [long word](../lean/Rule54/LiteralWord.lean).
 **Early** and **Combined** change the signalling production and check the
-[short word](../lean/Rule54/ShortLiteral.lean). The word proofs include one
-padding cell at each end. All four builds implement the same
-[bank model](../lean/Rule54/BankModel.lean). The planar audit also
-compares the [long-marker observers](../lean/Rule54/variants/PlanarAudit.lean).
-It covers the word with one extra bit on each side. A separate display
-lemma supplies a second bit on the left for reflected circuits.
+[short word](../lean/Rule54/ShortLiteral.lean). All four builds use the same
+[bank model](../lean/Rule54/BankModel.lean) and check two extra cells on
+the left and one on the right. In the [planar audit](../lean/Rule54/variants/PlanarAudit.lean),
+`same_observers` compares the original and compact programs on the eight
+probes and the entire padded word. On a halt, `compact_display` locates
+that word and both margins together on the compact orbit.
 Loader and Combined use the compact input encoding.
 Their `tape_both` theorems give one packet for both tests with fixed periods
 and a linear middle. Lean checks release and the absence of earlier
@@ -779,8 +782,8 @@ decision procedures for 809 classes (1,584 rules) on uniform finite changes
 and eight classes (twelve rules) on tiled starts.
 
 **Planar** checks the packet and fixed decoder for each source machine
-and initial state. **Printed** checks the full statement of Theorem L
-and its filled-square corollary. One printer per host takes arbitrary
+and initial state. **Printed** checks all three tests of Theorem L.
+One printer per host takes arbitrary
 binary strings, including malformed ones. The fixed interpreter and
 the literal tile printers of [Appendix B](census/census-printing.tex)
 give all three tests on one plane. For 82 classes a second printer
@@ -837,10 +840,8 @@ def result_name(label, labels):
         return "Corollary (unrestricted occurrence)"
     if label == "cor:short-marker":
         return "Corollary (shorter span)"
-    if label == "cor:filled-square":
-        return "Corollary (filled square)"
     if label == "cor:compact":
-        return "Corollary (compact Rule 54 row)"
+        return "Compact-row lemma"
     if label == "eq:block-lower":
         return f"Side and time ({labels[label][0]})"
     kind = KINDS[label.split(":")[0]]

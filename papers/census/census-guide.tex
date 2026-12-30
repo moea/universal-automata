@@ -1,19 +1,23 @@
 \phantomsection\label{sec:guide}
-\runin{Which starts and which observations?}Theorem~\ref{thm:planar-logspace} counts the tiled starts and the
-bitmaps of changes to a fixed plane. The table compares those starts with finite changes to doubly periodic
-and uniform backgrounds. In the last two rows the pattern and grid
-may both be inputs. Counts are lower bounds up to colour exchange.
-A fixed piecewise-periodic exterior can have infinite seams, as in
-594 (Section~\ref{sec:finite}).
+\runin{Which starts and which observations?}The top four rows give
+halting reductions with fixed tests. The four-site and square
+tests allow all places and times. In the last two rows occurrence
+is decidable even with the pattern and grid as inputs.
+Counts are lower bounds and can overlap across input formats.
+A fixed tiled exterior may have infinite seams, as in 594
+(Section~\ref{sec:finite}).
 
 \begin{center}\small
+\setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}llrr@{}}
 \toprule
 Start & Observation & Classes & Rules\\\midrule
-Finite changes to a doubly periodic plane & Four sites or a filled square anywhere &13&26\\
-Finite changes to either uniform plane & Four horizontal sites anywhere &2&4\\\midrule
-Finite changes to either uniform plane & Decidable on any grid &809&1,584\\
-Piecewise periodic & Decidable on any grid &8&12\\
+Piecewise periodic & Three tests (Theorem~\ref{thm:planar-logspace}) &335&650\\
+Finite changes to a fixed tiled plane & Three tests (Theorem~\ref{thm:planar-logspace}) &82&152\\
+Finite changes to a doubly periodic plane & Four sites or a square (Prop.~\ref{prop:four}, \S\ref{sec:planar-logspace}) &13&26\\
+Finite changes to either uniform plane & Four sites anywhere~\cite[Sec.~7]{companionFinite} &2&4\\\midrule
+Finite changes to either uniform plane & Decidable on any grid (App.~\ref{app:limits}) &809&1,584\\
+Piecewise periodic & Decidable on any grid (App.~\ref{sec:decidable}) &8&12\\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -22,16 +26,17 @@ Piecewise periodic & Decidable on any grid &8&12\\
 four-site test detects halting on finite changes to a suitable doubly
 periodic tiling (Proposition~\ref{prop:four}), while even unrestricted
 pattern occurrence is decidable on finite changes to either uniform
-plane~\cite[Proposition~6]{companionFinite}. Confinement covers 804
+plane~\cite[Section~10]{companionFinite}. Confinement covers 804
 classes, including eleven of the thirteen with a doubly periodic exterior.
 Three affine classes and two disjunction classes bring the uniform total
 to 809 (Appendix~\ref{sec:decidable}).
 
-\runin{What the printer can change.}On Vukovic's original row, moving
-the cuts between the periodic tails and the middle cannot avoid an
-exponential output (Proposition~\ref{prop:output}). We change the
-program. Theorem~\ref{thm:loader} fixes the machine and initial state,
-then prints a linear middle between fixed periods. The expansion now
-takes place inside the automaton, even before an immediate halt.
-Theorem~\ref{thm:planar-logspace} uses a fixed interpreter so that
-the simulated machine table can itself be part of the input.
+\runin{What the printer can change.}Fix a machine and initial state.
+Start the head at the first input bit and encode the rest, including
+trailing zeros, to its right. Moving the periodic cuts on Vukovic's
+original row cannot avoid exponential output in this input length
+(Proposition~\ref{prop:output}). We change the program to print a linear
+middle between fixed periods (Theorem~\ref{thm:loader}). The expansion
+now takes place inside the automaton, even before an immediate halt.
+In Theorem~\ref{thm:planar-logspace} a fixed interpreter accepts a
+machine table as part of its input.

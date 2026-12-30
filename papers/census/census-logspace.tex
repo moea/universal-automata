@@ -2,45 +2,25 @@
 \section{One logspace encoder for three planar tests}\label{sec:planar-logspace}
 
 \begin{proof}[Proof of Theorem~\ref{thm:planar-logspace}]
-Fix a host rule $r$. The binary machine $U$ of Appendix~\ref{app:printing},
-started in its fixed initial state on the tape word $e(x)$, halts exactly
-when $x$ encodes a halting instance. For each binary tape word $z$ define
-the plane $C_r(z)$ as follows. In the 296 direct and 26 circuit classes,
-apply the guarded layout of Section~\ref{sec:direct-guards}
-or~\ref{sec:circuit-guards} to the compact Rule~54 row for $U(z)$,
-using the band of Section~\ref{sec:finite} in the 43 cut cases. In the
-thirteen intrinsic classes, compile $U(z)$ onto the 15-state interpreter
-tape in the column-alarm layout of Section~\ref{sec:alarm}.
-Colour exchange complements the start and the prescribed test colours.
-On every input string $x$ take $c_x=C_r(e(x))$.
+The binary machine $U$ of Appendix~\ref{app:printing} halts on
+$e(x)$ exactly when $x$ encodes a halting instance. For host $r$
+let $C_r(z)$ be the layout for $U$ on tape word $z$ specified below.
+Take $c_x=C_r(e(x))$. For the exchanged rule complement the layout
+and all prescribed colours.
 
-\runin{Direct codes and circuits.}The three zeros occur on the grid
-of the compact row if and only if $U(e(x))$ halts
-(\hyperref[cor:compact]{compact-row corollary}). In a direct host read
-columns $g(x'_j+\delta)$ of $c_x$ at time $4gt$. Their source residues
-are $3,1,1$ modulo four.
-The heights and colours in the proof of Theorem~\ref{thm:F} apply to
-the periodic layouts. All cuts read in row zero by
-Section~\ref{sec:finite}. In a circuit use~\eqref{eq:read} with
-$k=4t$ and $i=x'_j+\delta$, including the three-addition layout in 131.
-Lemma~\ref{lem:readout} gives affine grids with $C',D'$ in place of
-$C,D$. Nonzero block widths keep the three sites distinct.
+\runin{Direct codes and circuits.}Use the compact row for $U(z)$
+and a band in the 43 cut classes (Section~\ref{sec:finite}). Theorems~\ref{thm:F}
+and~\ref{thm:tower54} transfer the grid $i=x'_j+\delta$ of the
+\hyperref[cor:compact]{compact-row lemma}~(1). On halting the earlier
+crossing of Section~\ref{sec:word} gives the display in~(2), hence
+every guarded sample by Sections~\ref{sec:direct-guards}--\ref{sec:circuit-guards}.
+Any sparse hit, even across a cut, recovers $S_8$ at one source
+origin and time, proving halting by~(3).
 
-On halting the compact row displays the padded word at $(4Z,4t)$.
-In a direct host translate by $(4gZ,0)$ at time $4gt$. The phase returns since $4t$
-is even and $q\mid4Z$ preserves the column residues. The bits on
-$A=S_8\cup\{3,4,5,6\}$ force every colour, including the guards.
-Conversely the alignment check recovers $S_8$ at one common origin
-from any match, even across a cut. In the circuits the guards and
-readout transfer an eight-bit match in either direction for
-\emph{every} source row. In either family the compact-row converse
-therefore makes every sparse hit on $c_x$ a witness to halting.
-The grid and sparse hits may occur at different times and places.
-
-\runin{Intrinsic hosts.}Proposition~\ref{prop:four} gives the unrestricted
-four-site test on $c_x$. For the grid test use the same pixel $(i,j)$,
-of colours $a,b$ in the alarm and blank blocks of side $w$, with $a\ne b$.
-Test for $b,a,b$ in that order at
+\runin{Intrinsic hosts.}Compile $U(z)$ onto the 15-state interpreter
+tape of Proposition~\ref{prop:four}. The pixel $(i,j)$ of the
+four-site test has distinct colours $a,b$ in the alarm and blank
+blocks of side $w$. Test for $b,a,b$ in that order at
 \[
   \bigl(w(\xi+\delta)+i,w+j,gt\bigr),\qquad \delta=-1,0,1,\quad \xi\in\mathbb Z,\quad t\ge0 .
 \]
@@ -50,27 +30,19 @@ later row one has an alarm at $\xi$ between two blanks. Thus the
 middle site alone suffices on this grid. We keep the triple for a
 common statement across all hosts.
 
-\runin{Printing $c_x$.}Appendix~\ref{app:printing} prints $C_r(z)$
-as at most five tiled rectangles in $O(|z|+1)$ bits and logarithmic
-workspace. The program in Theorem~\ref{thm:loader} has fixed unary
-cost since $U$ is fixed. In $43+26+13$ classes a second logspace printer
-gives the same plane by a bitmap of changes to $C_r(\varepsilon)$, the
-plane for the empty tape word. The bitmap has constant height and area
-$O(|z|+1)$. The word $e(x)$ has two fixed $b$-bit blocks followed by
-one $b$-bit block per input bit. Its $b(|x|+2)$ bits can thus be read
-by index in logspace. Substituting $z=e(x)$ in either printer preserves
-the bounds. A malformed $x$ still gives a valid plane, on which both
-tests fail because $U(e(x))$ runs forever.
-\end{proof}
+\runin{Printing $c_x$.}Appendix~\ref{app:printing} gives the
+five-rectangle bound for $C_r(z)$ and, in $43+26+13$ classes, a
+bitmap relative to $C_r(\varepsilon)$. Since $U$ is fixed and $e$
+is a fixed block substitution with a constant prefix, taking
+$z=e(x)$ preserves logarithmic workspace and linear output length.
 
-\begin{proof}[Proof of the {\hyperref[cor:filled-square]{filled-square corollary}}]
-For each rule we exhibit one square filling that occurs on $c_x$ whenever
-$U(e(x))$ halts. Each square contains the unrestricted sparse test for
-that rule, so any occurrence implies halting.
-Put $n_0=h-\ell+1$.
+\runin{Filling the square.}Each square below contains the sparse
+pattern, so any occurrence implies halting. On halting use the
+display of $\widehat\eta$ at $(4Z,4t)$ in the two Rule~54
+constructions. Put $n_0=h-\ell+1$.
 
 \runin{Direct codes.}Take $[g\ell,g(h+1))\times[-8,gn_0-8)$ at
-the alignment above. All probes lie in rows $-8\le y<8$ by the
+the translate of Section~\ref{sec:direct-guards}. All probes lie in rows $-8\le y<8$ by the
 witness lists. Column $gi+j$, $0\le j<g$, needs at most the source
 triple at $i$, fixed by the padded word. In the 43 bands keep the
 cut and fill the exterior with the zero-source code at the same phase.
@@ -78,7 +50,8 @@ For a periodic code repeat one vertical period over these columns,
 truncating at the top and bottom of the square.
 
 \runin{Circuits.}With block width $W$ put $N=Wn_0$. Relative to
-the translate of Section~\ref{sec:circuit-guards} at the crossing, take
+the translate of Section~\ref{sec:circuit-guards} for source position
+$4Z$ and generation $4t$, take
 $[-Wh,W(1-\ell))\times[H-N,H)$. The guards fit since $N\ge2H$ and
 $\ell\le0\le h$. The bottom layer is at local time $d$. On the
 25 still-wire layouts the seam histories of Section~\ref{sec:tower54}
@@ -96,9 +69,13 @@ Indeed a horizontal triple touching an alarm gives blank off the
 alarm column. Take the encoded square of side $3D+1$ starting at
 $(w\xi+i-w,w+j)$. It lies in these rows and contains the four probes
 at column offset $w$. Complement each square for the exchange.
+
+Thus each of the three tests succeeds on $c_x$ exactly when $U(e(x))$
+halts. In particular a malformed $x$ still gives a valid plane, on
+which all three tests fail.
 \end{proof}
 
-\begin{corollary}
+\begin{corollary}[logspace completeness]
 In the formats of Section~\ref{sec:languages}, the occurrence
 language of each of the three fixed tests above is
 $\Sigma^0_1$-complete under logspace many-one reductions on tiled

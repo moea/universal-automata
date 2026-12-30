@@ -49,34 +49,16 @@ and $P=U\land\neg m$ to avoid crossings. Finish with
 Again the merge is disjoint, with $Z=P\lor Q$. Thus $b=r\lor\ell$
 for $m=0$ and $b=\neg r\land\neg\ell$ for $m=1$, as required.
 
-Bends and junctions come from the \paperlink[3]{census/supplement.pdf}{Rule~110 layouts}
+Bends and junctions come from the \paperlink[2]{census/supplement.pdf}{Rule~110 layouts}
 of the circuit supplement~\cite[Section~3]{circuitsupp}. A veto needs the blocking pulse first.
 Both merge inputs must give the same output timing.
 
-\runin{Reconstructing the start.}In \repopath{lean/Rule54/Circuits/towers.json} the
-25 still-wire hosts share 15 layouts. Under \code{circuits} find the
-\code{rule} identifier from Section~\ref{sec:2.3} and follow its
-\code{layout} key into \code{layouts}
-(\paperlink[9]{census/supplement.pdf}{supplement, Appendix~B}).
-Read the \code{block} rows first,
-then the \code{foot} rows for the zero cap. A count before
-\code{.} or \code{\#} repeats that many dead or live cells.
-For example, \code{11.\#} places a single live cell at $x=11$.
-Complete each row to width $W$ and the cap to height $H$ with
-dead cells. For a one cap apply the \code{signal} triples
-$(y,x,\text{bit})$ in this combined picture, counting from zero.
-In 594 the sole triple $(575,10,1)$ adds a live cell at $(10,15)$
-within the cap.
-
-The \repofile{lean/Rule54/Circuits/generate.py\#L31-L103}{decoder} uses a
-\repofile{lean/Rule54/Circuits/films.cpp}{cylinder} three blocks
-wide with two block rows above the caps. The eight choices of cap
-bits suggest the seam histories for the row just above them.
-Number the cap bits $r,m,\ell$ from left to right, reversing
-source order. Record the two columns at the left edge of block zero
-and of its cap, and both rows straddling each horizontal edge of the
-block. Varying $\ell$ must leave the left seam unchanged, and varying
-$m,\ell$ must leave the bottom seam unchanged.
+The 25 still-wire hosts share 15 layouts
+(\paperlink[10]{census/supplement.pdf}{Supplementary Appendix~B.2}).
+The eight choices of cap bits $r,m,\ell$ in three consecutive
+columns suggest the required seam histories. In particular varying
+$\ell$ must leave the left seam unchanged, and varying $m,\ell$
+must leave the bottom seam unchanged.
 
 \begin{proof}[Proof of Theorem~\ref{thm:tower54}]
 The alternating construction proves~\eqref{eq:read} for 131.
@@ -97,7 +79,7 @@ cell at offset $p$ reads $v\oplus r$ at $d$. The seams are constant
 from $L$, and the framed pictures at $L$ and $L+2$ agree. In 594 on
 triple $010$ the seams settle by step 1,397, but the interior still
 changes between 1,397 and 1,399
-(\paperlink[17]{census/supplement.pdf}{Supplementary Appendix~F}).
+(\paperlink[16]{census/supplement.pdf}{Supplementary Appendix~F}).
 
 Set $c_0(j)=a(-j)$ and $c_{k+1}(j)=c_k(j+1)\oplus(c_k(j)\lor c_k(j+2))$.
 With inputs $c_k$ in row $k$, adjacent columns share $V_{m\ell}(u_k)$.
@@ -107,10 +89,10 @@ therefore gives the orbit of $C_a$. Induction on $k$ gives
 $c_k(j)=R^k(a)(-k-j)$, proving~\eqref{eq:read} at
 $j=-k-i$ and local time $d$.
 
-Apply Lemma~\ref{lem:readout} to all 26 rules with $q=1$.
-The three zeros of Theorem~\ref{thm:E} require colour $v$ at
+For either starting row Lemma~\ref{lem:readout} with $q=1$ gives
+all 26 grids. The three source positions $i$ of
+Section~\ref{sec:transfer} require colour $v$ at distinct sites
 \[
-  \bigl(p+W(4st-x_j-\delta),\, H-1-4Ht,\, d+4Gt\bigr),
-  \qquad \delta\in\{0, 644\,346, 684\,330\}.
+  \bigl(p+W(4st-i),\, H-1-4Ht,\, d+4Gt\bigr).\qedhere
 \]
 \end{proof}

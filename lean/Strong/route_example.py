@@ -135,7 +135,7 @@ def check_serial(host, build):
 
 
 def check_feedback(plan, pitch):
-    """Follow the phase-counter feedback across one slot boundary (§6.3)."""
+    """Follow the phase-counter feedback across one slot boundary (supplement, §A.5)."""
     grid = plan.g
     assert grid.net["veto"][0] == ["v0", "p5", "1"]
     assert grid.net["registers"]["p0"] == "v0"

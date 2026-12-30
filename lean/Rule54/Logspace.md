@@ -39,10 +39,11 @@ The companion theorem [`tape_words`](variants/LoaderPrinter.lean) also gives a t
 word separately. The [lower bound](TuringLower.lean) uses the same model.
 For the original marker, both proofs use [the same literal target](LiteralWord.lean).
 [The comparison](variants/PlanarAudit.lean) covers the probes and the word
-with one extra bit at each end, independently of either program period.
-[The compact row](../../papers/census/census.pdf#page=5) also displays the
-second bit to the left. [LoaderAlignment](LoaderAlignment.lean) proves this
-for the filled square on reflected circuits.
+with two extra bits on the left and one on the right, independently of
+either program period. Reflected circuits need the second bit on the left.
+On a halt, `compact_display` combines this equality with
+[LoaderAlignment](LoaderAlignment.lean) to locate the entire padded word
+on [the compact row](../../papers/census/census.pdf#page=17).
 
 ## Why changing the cuts cannot rescue the published compiler
 
@@ -305,7 +306,7 @@ upper bound on the middle. On the restored row, halting is
 equivalent both to a match of the [short literal word](ShortLiteral.lean)
 and to a match of the eight probes. Each match can occur at any time
 and position. The [shared comparison proof](CommonWord.lean) includes
-both padding cells and is replayed with the short marker for either seed.
+all three padding cells and is replayed with the short marker for either seed.
 
 ### Counting output and workspace
 
@@ -453,8 +454,8 @@ Rule 54, the machine model, transducer semantics and packet format.
 
 ### Literal rectangles for arbitrary binary inputs
 
-[`CA.Weak.Literal.theorem_L`](../Computability/TheoremL.lean) combines
-Theorem L with its filled-square corollary. For each of **650 rules in
+[`CA.Weak.Literal.theorem_L`](../Computability/TheoremL.lean) proves
+all three guarantees of Theorem L. For each of **650 rules in
 335 exchange classes**, one logspace transducer prints at most five
 tiled rectangles using $O(n+1)$ bits on every $n$-bit input. Each of
 three fixed observations on that start is equivalent to membership in

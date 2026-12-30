@@ -90,7 +90,7 @@ coordinates. The \repofile{lean/Rule54/SparseCatalogue.lean}{catalogue}
 chooses the cut whenever available. Its 43 cut and 253 periodic
 witnesses use at most eleven sites each.
 
-\subsection{The 26 circuits}
+\subsection{The 26 circuits}\label{sec:circuit-index}
 Use the row of the representative in
 Table~\ref{tab:tower54} for
 $W,H,G,d,p,v$ and the row of the \emph{same rule} in
@@ -101,11 +101,11 @@ In 131 use all three additions in Figure~\ref{fig:stripe81} and both
 live and dead guards, giving twelve sites. The two-addition version
 in Proposition~\ref{prop:two81} is a different simulation.
 
-For the 25 still-wire rules, the
-\repofile{lean/Rule54/Circuits/towers.json}{circuit file}
-lists a \code{rule} identifier and a \code{layout} key for each host.
-The following groups share layouts. Elsewhere the key equals
-the file identifier.
+\runin{Reconstructing a circuit.}For the 25 still-wire rules use
+\repopath{lean/Rule54/Circuits/towers.json}. Under \code{circuits}
+find the \code{rule} identifier and follow its \code{layout} key into
+\code{layouts}. The following groups share layouts. Elsewhere the
+key equals the file identifier.
 \begin{center}\small
 \begin{tabular}{@{}rl@{\qquad}rl@{}}
 \toprule
@@ -115,6 +115,22 @@ Layout ID & Rules & Layout ID & Rules\\\midrule
 3216 & 3216, 3218, 3344, 3346, 3472 & &\\\bottomrule
 \end{tabular}
 \end{center}
+Read the \code{block} rows, then the \code{foot} rows for the zero
+cap. A count before \code{.} or \code{\#} repeats that many dead or
+live cells. Thus \code{11.\#} puts a live cell at $x=11$. Pad rows
+to width $W$ and the cap to height $H$ with dead cells. For a one
+cap apply the \code{signal} triples $(y,x,\text{bit})$ in the combined
+picture, counting from zero. In 594 the triple $(575,10,1)$ adds a
+live cell at $(10,15)$ within the cap.
+
+The \repofile{lean/Rule54/Circuits/generate.py\#L31-L103}{decoder}
+uses a \repofile{lean/Rule54/Circuits/films.cpp}{cylinder} three blocks
+wide with two block rows above the caps. For each cap triple
+$r,m,\ell$ from left to right, record the two columns straddling the
+left edge of block zero and its cap and both rows straddling each
+horizontal edge of the block. These histories are candidates for
+the independent boundary checks in the article.
+
 For rule~3344 use entry \code{3232}, layout \code{3216} and delay $d=33$.
 The guard pair $(17,47),(190,51)$ becomes $(17,-513),(190,-509)$.
 Use the histories for rule~3344 in the

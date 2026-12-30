@@ -68,9 +68,9 @@ private theorem station (k : Int) (left : -(profile.marker.slot : Int) ≤ k) (r
       h, List.getElem?_eq_getElem hj]
   rfl
 
-/-- Even the padding used in the planar transfers agrees. The proof compares
-one arbitrary cell, without traversing the whole string. -/
-theorem padded_literal (i : Int) (l : profile.marker.first-1 ≤ i) (r : i ≤ Literal.last+1) :
+/-- Compare one arbitrary cell, including both extra cells on the left
+for reflected circuits and the extra cell on the right. -/
+theorem padded_literal (i : Int) (l : profile.marker.first - 2 ≤ i) (r : i ≤ Literal.last + 1) :
     word i = profile.marker.bit i := by
   have bounds := profile.marker.bounds i l r
   change (fly (Grid.row (fun k => Layout.leftWord bank.cycle (-bank.offset 98 + k)))

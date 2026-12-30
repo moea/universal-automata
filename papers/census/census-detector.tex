@@ -222,7 +222,7 @@ The incoming train has amplitude $u+xd$. Consume
  d'=d+w_b,\qquad u'=1241-h-d'.
 \]
 Here $h=6$ except at the last bit, where $h=2$. The debit $u-\beta_b$ is
-zero or at least three. Subtractors take three units each, with any
+zero or at least three, as we verify in Lemma~\ref{lem:geometry}. Subtractors take three units each, with any
 remainder added to the last charge. Two further stations hold the
 candidate record and turn the signal back. Sum over all bits of all phase
 words before $p$ to get $O(p)$.
@@ -284,8 +284,11 @@ It has length $8n-3$.
 
 \needspace{10\baselineskip}
 \begin{lemma}[flights and collisions]\label{lem:geometry}
-At every grouped tick of the compiled orbit at least one of the
-following descriptions applies.
+Use the layout of Section~\ref{sec:detector} with a finite queue
+containing at least three ones. Let the 396 appendants each have
+weight $1{,}233$ and end in one. Assemble each batch at pitch $P$,
+resetting $(d,u)$ to $(8,1242)$ and using the stations and recurrence
+above. At every grouped tick at least one description applies.
 \begin{enumerate}[label=(\roman*),nosep]
 \item At most 131,072 ticks have elapsed since a row quiet to radius 40,010.
 \item An eastbound word of at most 9,942 digits from
@@ -310,15 +313,25 @@ every integer from $(L+1)P-200{,}000$ down to $LP+161{,}087$.
 \end{lemma}
 
 \begin{proof}
-Between successive checkpoints $t_i,t_{i+1}$ of~\cite{rule54},
-only the trip from the first surviving record to the first subtractor
-on a read of one can carry a train as long as $B_{1250}$.
-We first show why, then locate this trip in spacetime.
+We use Vukovic's encounters and checkpoint construction~\cite{rule54}.
+The three initial padding tokens and Lemma~\ref{lem:signal} give
+the hypotheses for the original row. We separate the bounds on a
+physical read from the choice of which read signals halting.
 
-\emph{Route of one read.} Three padding tokens supply at least
-three ones. Deleting zero preserves their number, and deleting one
-appends a word ending in one. Thus at least two old records survive
-each head removal to normalise signals in both directions.
+\emph{What can reach a writer?} Before processing bit $b$, $d$ is eight
+plus the weight already processed. Before the final bit, $8\le d$
+and $d+w_b\le1231$ since the last one still costs ten. Thus the
+writer uses $h=6$ in this range, and $(h,b,d)=(2,1,1231)$ at the
+last bit. Initially $u=1242$ and the first charge is three.
+Thereafter $u=1235-d$. At a nonfinal bit the debit $u-\beta_b$
+is at least four for $b=0$ and ten for $b=1$. At the last bit it
+is zero. These are exactly the writer ranges and admissible debits
+needed in \paperlink[17]{census/supplement.pdf}{Supplementary Appendix~G}.
+
+\emph{Route of one read.} Deleting zero preserves the number of
+ones, and deleting one appends a word ending in one. At least two
+old records therefore survive every head removal to normalise
+signals in both directions.
 
 Table~\ref{tab:route} uses hexadecimal digits. The read command is
 $Y=\mathtt{11ddd11d}\,1^{4\cdot1241-6}$, the raw result
@@ -330,15 +343,14 @@ Put
 \[
  r=1242+8x,\qquad n=\beta_b+xd,\qquad m=h+(1-x)(d+w_b).
 \]
-The first row of the table ends at $t_i$. After the head and survivors,
-the writer processes each $b$ in turn, moving west along the program.
-Its return to the first row marks $t_{i+1}$. Each encounter can
-change only the named slot.
+The first row of the table ends at $t_i$ and recurs at $t_{i+1}$.
+The writer works westwards, one bit $b$ at a time. Each encounter
+can change only the named slot.
 
 \begin{table}[htbp]
 \centering\small
-\caption{Route through a phase. Rows for the two candidates are
-alternatives. A pass through records repeats for as many as remain.}
+\caption{One read. Choose the candidate row by $b$. Repeat each pass
+through records until none remain ahead.}
 \label{tab:route}
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{.257\linewidth}%
 >{\raggedright\arraybackslash}p{.274\linewidth}%
@@ -371,6 +383,13 @@ $\rightarrow E_2$ to active receiver\\
 \bottomrule
 \end{tabular}
 \end{table}
+
+Take the first bit $b=0$ of the phase~98 appendant. For $x=1$ the 413
+subtractors remove $412\cdot3+5=1{,}241$ units from $B_{1250}$,
+leaving $B_9$. The candidate survives. The passive receiver takes
+$E_6$ and returns $U_{1235}$, normalised to $B_{1235}$ at a record.
+Indeed $u'+d'=1226+9=1235$. For $x=0$ the writer uses the same
+415 stations and erases the candidate.
 
 Subtracting $u-\beta_b$ leaves amplitude $n$. Before the final bit
 the passive return normalises to $1241-m=u'+xd'$. At the final
@@ -412,7 +431,7 @@ most $131{,}072$ ticks. Enlarge the input interval by that time for the
 output, then once more for its backward cone. Even with a five-digit
 record displacement and a $4{,}096$-digit stationary word,
 $5+40{,}000+2\cdot131{,}072+4{,}096<P$. The cone misses the other
-stations, so the local equality of \paperlink[18]{census/supplement.pdf}{Supplementary Appendix~G}
+stations, so the local equality of \paperlink[17]{census/supplement.pdf}{Supplementary Appendix~G}
 holds on the actual infinite row.
 At each departure the packet faces the next word in
 Table~\ref{tab:route} across empty slots. This invariant holds by
@@ -435,28 +454,11 @@ a collision $[f,f+c)$ even if the packet loses its shape. At $f+c$
 the verified encounter replaces only the destination word and supplies
 the next departing packet.
 
-\phantomsection\label{ex:encounter}
-For example, on reading one, at least two records survive. The first
-normalises $R_{1250}$, so $B_{1250}$ reaches the last survivor $T_k$
-in slot $j$.
-The local entrance $a_k=k+6$ puts two background digits after $T_k$.
-The first transport equality keeps $T_k$ and emits $B_{1250}$ at
-anchor $e=o+a_k+1-65{,}536$ relative to the slot origin, where $o$ is
-the record displacement. Even for $o=5$ and $k=18$, the train of length
-$p=9{,}997$ clears that slot by $e+p+1\le-55{,}508$. The next occupied slot is $L$ and its $Q_3$
-has length 12. Its entrance is 14, so the anchor of the train is
-$jP+e-u$ for every $0\le u\le(j-L)P+e-14$. This is the interval
-on which we locate the crossing below.
-
-\emph{Forcing the crossing.} Fix $L,H$ at $t_i$. The encounter list
-for this read begins at the head and ends at the active receiver
-that launches the next $Y$. Its prefix is forced by the queue order.
-After the head receives $Y$, the survivors receive $R_r$ at the
-first record and $B_r$ at every later one, in strictly decreasing
-slots between $L$ and $H$. For either first program bit the debit
-$1242-\beta_b$ is at least 1,238, so its first charge is three.
-Thus the next entry after the last survivor is this subtraction at
-$L$, with incoming $B_r$.
+\emph{Forcing the crossing.} Fix $L,H$ at $t_i$.
+The read command consumes the head. The surviving records receive
+$R_r$ at the first record and $B_r$ at every later one, in strictly
+decreasing slots between $L$ and $H$. The next encounter is the
+first subtraction at $L$, with incoming $B_r$.
 
 The following invariant isolates the exceptional flight. Mark a
 suffix of the encounter list if $x=1$ and the first subtraction is
@@ -468,28 +470,33 @@ the updated row. Otherwise this encounter is the first subtraction,
 with incoming amplitude $1242+8x=1250$
 (\repofile{lean/Rule54/RouteAudit.lean}{\code{audit\_route}}).
 
-At the westernmost surviving record $T$, in slot $s\ge L+1$ with
-displacement $\epsilon=0$ or 5, the westward pass starts $|T|+2$
-digits past the record origin. After 65,536 ticks the record survives
-and the outgoing anchor lies one digit east of its free-motion position, at
+\phantomsection\label{ex:encounter}
+For a read of one, the first survivor normalises $R_{1250}$.
+The westernmost survivor $T_k$ in slot $j\ge L+1$ therefore receives
+$B_{1250}$. Its entrance is $|T_k|+2=k+6$ past the record origin,
+displaced by $o=0$ or 5 from the slot origin. The first transport
+equality keeps $T_k$ and after 65,536 ticks gives the outgoing anchor
 \[
- a=sP+\epsilon+|T|+3-65{,}536\ge (L+1)P-200{,}000.
+ a=jP+e,\qquad e=o+k+7-65{,}536.
 \]
-No occupied slot intervenes before the charge-three subtractor, with
-entrance anchor $LP+14$. Keeping both fronts from $t_i$, the route gives
-$t_i\le t\le t+m\le t_{i+1}$ for departure time $t$ and duration $m$,
-with anchor $a-d$ at $t+d$ for $0\le d\le m$. Even the coarser bound
-$a-m\le LP+40{,}005$ places each required anchor $z$ before arrival,
-at $t+(a-z)<t_{i+1}$.
+Even at $o=5$, $k=18$ the train clears the slot since
+$e+9{,}997+1\le-55{,}508$. The next station is the charge-three
+subtractor at $L$, with entrance $LP+14$. From departure time $t$
+to arrival $t+m$ the anchor is $a-v$ at $t+v$, $0\le v\le m$.
+Since $a\ge(L+1)P-200{,}000$ and $a-m=LP+14$, each required
+anchor $z$ occurs at $t+(a-z)$ in $[t_i,t_{i+1})$.
 
 \emph{Time coverage.} Startup moves $E_2$ east 8,388,593 digits and
 uses 65,536 ticks at the first receiver, giving (ii) and (i) up to
 $t_0=8{,}454{,}129$, with $L=0$ and $H=N+2$.
-Induct on $i$. At $t_i$ the actual row equals the
-checkpoint, all earlier ticks are classified and each earlier read of
-one has its crossing. The route extends the latter assertions and
-the checkpoint identity of~\cite{rule54} gives the first at $t_{i+1}$.
-Each read is finite and the head encounter alone takes 65,536 ticks,
+At $t_i$ the checkpoint consists of the unused program and receivers,
+the ordered queue records and a departing command. The route removes
+the head, keeps the surviving records and places the new records
+exactly when $x=1$. It consumes one batch and launches the next
+command. The encounter equalities thus give the next checkpoint
+at $t_{i+1}$ on the actual orbit, with all intervening ticks classified
+and the required crossing on a one. Induct on $i$. Each read is
+finite and the head encounter alone takes 65,536 ticks,
 so $t_i\ge i$ and $i=t+1$ covers any tick $t$.
 In \repofile{lean/Rule54/Physical.lean}{\code{Physical.lean}},
 \code{indexed\_crossing} keeps both checkpoints. The detector needs
@@ -498,7 +505,7 @@ only existence of the crossing at the required phase.
 
 \subsection{Recognising the read}
 \begin{lemma}[observation]\label{lem:observe}
-Choose any integer $g$ with $161{,}087\le g\le P-200{,}000$.
+Choose an integer distance $\Delta$ in digits with $161{,}087\le \Delta\le P-200{,}000$.
 The following three bits are simultaneously zero at some grouped
 tick and some slot $k=-D-jC$ if and only if the queue reads a one
 at phase~98.
@@ -507,8 +514,8 @@ at phase~98.
 \toprule
 Digit position & Bit tested & Purpose \\\midrule
 $kP$ & weight one & Identify the front station \\
-$kP+g$ & weight four & Find the start of a train \\
-$kP+g+9{,}996$ & weight four & Find its end \\
+$kP+\Delta$ & weight four & Find the start of a train \\
+$kP+\Delta+9{,}996$ & weight four & Find its end \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -517,8 +524,9 @@ $kP+g+9{,}996$ & weight four & Find its end \\
 \begin{proof}
 The probes read the last cell of the first digit and second cell of
 each other digit. Relative to $x_j=4kP+3$ their offsets are $0$,
-$4g-2$ and $4g+39{,}982$. Choosing $g=161{,}087$ gives last offset 684,330, compared with
-33,594,414 at $g=P/2$. We claim no optimality.
+$4\Delta-2$ and $4\Delta+39{,}982$. The last offset is 684,330 cells
+at $\Delta=161{,}087$ digits and 33,594,414 cells at $\Delta=P/2$.
+We claim no optimality.
 
 \begin{center}
 \begin{minipage}{\linewidth}
@@ -534,15 +542,15 @@ $4g-2$ and $4g+39{,}982$. Choosing $g=161{,}087$ gives last offset 684,330, comp
  \draw[dashed,thick] (5.55,-.08) -- (5.55,2.98);
  \node[above] at (0,0) {$0$};
  \node[above] at (1.65,0) {$40{,}010$};
- \node[above] at (4.34,-.08) {$g$};
- \node[right] at (5.55,2.02) {$g+9{,}996$};
+ \node[above] at (4.34,-.08) {$\Delta$};
+ \node[right] at (5.55,2.02) {$\Delta+9{,}996$};
  \node[align=center] at (1.65,1.55) {possible\\disturbance};
  \node[below right] at (0,2.4) {$131{,}072$};
  \draw[->] (5.2,2.67) -- (5.55,2.67);
  \node[below left] at (5.25,2.65) {one digit};
 \end{tikzpicture}
 \captionsetup{margin=0pt,justification=raggedright}
-\caption{A collision at a slot for the smallest allowed $g$. The
+\caption{A collision at a slot for the smallest allowed $\Delta$. The
 far probe (dashed) lies one digit beyond the possible disturbance.
 Distances from the slot origin are schematic.}\label{fig:collision-margin}
 \end{minipage}\hfill
@@ -560,18 +568,18 @@ In flight both train probes
 are more than 4,096 digits from any slot, so both zeros must come
 from the moving word. Every eastbound digit has second bit one.
 Only $B_{1250}$ is long enough westbound. Its 9,997 digits force
-anchor $kP+g$, with both ends $1=0001$.
+anchor $kP+\Delta$, with both ends $1=0001$.
 
-Now $LP\le kP+g<HP$ gives $L\le k<H$. The train lies east of the
+Now $LP\le kP+\Delta<HP$ gives $L\le k<H$. The train lies east of the
 station probe at $kP$. Only $k=L$ gives zero there, since
 $\mathtt c=1100$ ends in zero and $\mathtt f=1111$, $\mathtt d=1101$
 in one. The cursor progression forces phase~98 and the amplitude a
-read of one. Conversely the final flight on such a read crosses $LP+g$,
+read of one. Conversely the final flight on such a read crosses $LP+\Delta$,
 giving the three zeros in Figure~\ref{fig:crossing}.
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:E}]
-Apply Lemma~\ref{lem:observe} with $g=161{,}087$ and then
+Apply Lemma~\ref{lem:observe} with $\Delta=161{,}087$ and then
 Lemma~\ref{lem:signal}. The two train offsets in elementary cells
-are $4g-2=644{,}346$ and $4g+39{,}982=684{,}330$.
+are $4\Delta-2=644{,}346$ and $4\Delta+39{,}982=684{,}330$.
 \end{proof}

@@ -57,7 +57,7 @@ In the first two builds [`batch_literal`](CommonWord.lean) identifies the actual
 phase-98 batch with these 165,819 stations. For any position in the
 padded interval the station index is between 0 and 106,009, so no bit
 can depend on another phase. The theorem `padded_literal` covers the
-whole interval, including one extra bit at each end. Then
+whole interval, including two extra bits on the left and one on the right. Then
 `target_literal` identifies the finite word as a function on indices.
 This is why the new loader can keep Theorem I's target even though
 its program period changes.
@@ -126,7 +126,7 @@ discarding the margins, each residue pair modulo $w$ occurs in two
 rows $w$ apart. At least one lies outside the tape strip. On a nonhalting
 run, periodicity would therefore make the evolved alarm plane a translate
 of the blank plane, contradicting the alternation of the alarm. This proves
-the halting reduction of [Proposition 2 of the intrinsic universality article](../../papers/intrinsic/intrinsic.pdf#page=19)
+the halting reduction of [Proposition 2 of the intrinsic universality article](../../papers/intrinsic/intrinsic.pdf#page=18)
 for any intrinsically universal host. The usual computability argument
 for completeness remains external.
 
@@ -143,8 +143,10 @@ under the [compiler premise](Reduction.lean).
 
 ## The eight elementary bits
 
-Write $P=2^{24}$ for the station pitch in **four-bit digits**, $g=P/2$,
-$K=106009$, $G=4g$ and $J=39984$. Read each row at its listed
+The station pitch is $P=2^{24}$ **four-bit digits**. At the midpoint
+the train's first digit lies $\Delta=P/2$ digits east of the station,
+a distance of $G=4\Delta$ elementary cells.
+Set $K=106009$ and $J=39984$. Read each row at its listed
 offsets from a common origin. The sites within a row may be separated.
 
 | Offsets in elementary cells | Required bits | Role |
@@ -179,8 +181,8 @@ indicated string from left to right starting at $X$ plus the given offset.
 | $-4KP+9$ | `0` | Program phase |
 | $3$ | `001111` | First unused subtractor |
 | $P$ | `110` | Background clock |
-| $4g-3$ | `10100` | Leading end of the train |
-| $4(g+9996)-2$ | `0100` | Trailing end of the train |
+| $4\Delta-3$ | `10100` | Leading end of the train |
+| $4(\Delta+9996)-2$ | `0100` | Trailing end of the train |
 
 The clock is one quarter of a station pitch from the origin in physical
 space. [FreeSamples](FreeSamples.lean) defines the test.
@@ -218,7 +220,7 @@ its station fronts and the two physical checkpoints bounding the flight.
    identify phase 98 from the unused program bit, including wrap into
    the next batch. Full amplitude means that the deleted bit is one.
    Conversely every such deletion has a crossing with the entire
-   contiguous target and an extra cell at each end.
+   contiguous target, two cells to its left and one to its right.
 
 [UnrestrictedWords](UnrestrictedWords.lean) expresses the starting row by
 two nonempty periods and a finite middle. The left period is indexed
@@ -280,8 +282,8 @@ the first signal.
 source row is chosen. The [compact loader](LoaderAlignment.lean) supplies
 the aligned row for all direct and circuit classes. In the thirteen
 intrinsic classes the [alarm](AlarmGrid.lean) supplies both tests.
-The corollary gives a [fixed square](SquareTest.lean) on the same
-start. Its occurrence is unrestricted in both time and position.
+The third test in Theorem L looks for a [fixed square](SquareTest.lean)
+on the same start at any time and position.
 The [packet theorem](PlanarLogspace.lean) allows a separate printer per
 machine and state. The [final printer](Logspace.md#literal-rectangles-for-arbitrary-binary-inputs)
 accepts the table as part of its input. For 82 classes the checked
@@ -340,4 +342,6 @@ dependency `LiteralWord` in the early build. In `CommonWord` the replay selects 
 profile and redirects imports. The supporting physical proofs still use
 counted source substitutions. [`same_observers`](variants/PlanarAudit.lean)
 checks both long-marker banks together, comparing the eight probes and
-every bit of the padded word.
+every bit of the padded word. The same audit checks `compact_display`,
+which locates that word and its margins together on the compact orbit
+when the machine halts.

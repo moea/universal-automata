@@ -4,10 +4,13 @@
 Lean~4~\cite{lean4} checks all elementary times in Theorems~\ref{thm:E}
 and~\ref{thm:word}, including 28,314 encounter cases in 56 batches.
 Overlapping windows establish each local evolution. The route induction
-places it in the full row (Lemma~\ref{lem:geometry}). The original
-middle-length lower bound, release without an earlier halt signal, and
-preservation of the padded word are kernel-checked. The lower bounds on
-tag deletions and queue reads before release are written deductions.
+places it in the full row for both programs of
+Lemma~\ref{lem:geometry}. Lean checks the
+original middle-length lower bound and release without an earlier
+halt signal. For the two programs it checks equality of the probes
+and of every bit on $[\ell-2,h+1]$, and the aligned display of that
+whole interval on the compact row. The bounds on tag deletions and
+queue reads through release are written deductions.
 
 The planar checks cover assembly on arbitrary rows, both edges of
 each band, the guard and class counts, the fixed interpreter and the
@@ -22,15 +25,23 @@ every tile to have its declared positive dimensions, and exactly one
 record to give the correct colour at each site. The bitmap reconstructs
 that same plane. The printer proof includes the work-tape and output
 bounds and colour exchange. The \proofindex{} links the original
-detector to the Joint audit, the compact row to Loader and
-Theorem~\ref{thm:planar-logspace} and its filled-square corollary to Printed.
+detector to Joint, the compact loader to Loader, the comparison and
+display to Planar, and Theorem~\ref{thm:planar-logspace} to Printed.
 
-For 1283 and 1785 Lean proves transfer of every nonempty Rule~110 word.
-The halting transfer assumes a terminating counter program printing two
-nonempty periods and a middle with Cook's equivalence~\cite[Section~1]{cook09}.
-Written arguments establish validation of arbitrary target strings,
+The written arguments cover validation of arbitrary target strings,
 the completeness deductions, the finite-alphabet extension to
-Theorem~\ref{thm:loader} and the point-prediction reductions in the supplement.
+Theorem~\ref{thm:loader} and the supplementary point-prediction reductions.
+
+\runin{The extra Rule~110 class.}In 1283 and its exchange 1785 Lean
+proves transfer of every nonempty Rule~110 word. The halting transfer
+assumes that a terminating counter program prints two nonempty periods
+and a middle such that Cook's 14-bit word occurs on the resulting orbit
+exactly when the machine halts~\cite[Section~1]{cook09}.
+Under this hypothesis a $28\times9$ test raises the count for unrestricted
+rectangle occurrence to 336 classes (652 rules).
+\paperlink[5]{census/supplement.pdf}{Supplementary Section~5.1} gives
+the logspace argument with variable periods.
+Theorem~\ref{thm:planar-logspace} uses no Rule~110 compiler.
 
 \section{Related work and open questions}
 
@@ -115,6 +126,12 @@ remain unchecked here.
 verify Life in Life in HOL4, accounting for delays in an infinite
 circuit. Our timing proof uses histories on both sides of a seam
 and recurrence of the entire framed picture.
+
+Spivack's Rule~110 development~\cite{spivack} describes a conditional
+readout at the origin given a compilation into cyclic tags and five
+assumptions about Cook's construction. Our transfer in 1283 instead
+takes unrestricted word occurrence in Rule~110 as its starting point.
+Theorem~\ref{thm:planar-logspace} is independent of Rule~110.
 
 \runin{Prediction.}Montealegre and Ríos-Wilson~\cite{majority} prove
 P-completeness for majority with tie retention (4000) on a torus.

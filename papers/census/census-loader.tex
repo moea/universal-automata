@@ -129,15 +129,8 @@ so $r\mapsto2r+b$. At $h'=0$ it repeats. At $h'=1$ the next sweep
 releases the folded interpreter queue
 $\mathtt1(\mathtt{22})^l\mathtt{00}(\mathtt{33})^r$.
 During all these sweeps, including release, only loader letters and the
-guard are active. None can select 98. \paperlink[19]{census/supplement.pdf}{Supplementary Appendix~H} gives
+guard are active. None can select 98. \paperlink[18]{census/supplement.pdf}{Supplementary Appendix~H} gives
 the productions and the parity calculation for each sweep.
-
-Release processes $r_*$ counter pairs, hence takes at least $2^{28m+155}$
-deletions even for an immediate halt. Two 198-bit frames are read per
-deletion, giving at least $396r_*$ queue reads. More generally, a
-deletion-two loader appending at most four letters grows by at most two
-per step. Starting from $O(n+1)$ letters it needs $\Omega(r_*)$ deletions
-to hand over this unary queue of length $3+2l+2r_*$.
 
 \runin{Scheduling the digits and release.}Round $d$ up to the least
 power of two $N$. Pad $r_*$ on the left to $N$ digits $b_1,\ldots,b_N$,
@@ -177,26 +170,52 @@ modulo two, hence equals one only for $k=0$. As $k$ decreases from
 $N-1$ to zero the counter receives $b_1,\ldots,b_N$ and first releases
 at $r=r_*$.
 
-\runin{The new station program.}Use $\pi'$ with the same 198-bit
-frames, 396 phases and padding. Appendant weight 1,233, final one
-and three initial padding tokens preserve at least three queue ones.
-Padding consumes whole cycles without signalling. The pair argument of
-Lemma~\ref{lem:signal} applies throughout loading and folded interpretation.
-The queue reads one at phase~98 exactly on halting.
+\runin{Time to release.}After $j$ digits the counter is
+$r_j=\lfloor r_*/2^{N-j}\rfloor$. The two sweeps for the next digit
+take $O(N+l+r_j)$ tag deletions by the word forms in
+\paperlink[18]{census/supplement.pdf}{Supplementary Appendix~H}.
+Since $\sum_{j=0}^N r_j<2r_*$, the total including the release sweep
+is $O(N^2+Nl+r_*)$. Release alone processes $r_*$ counter pairs.
+For fixed $M,i$, $l$ is constant and $N=O(n+1)$, so loading costs
+$\Theta(r_*)$ tag deletions, exponential even for an immediate halt.
+Each deletion reads two 198-bit frames besides any padding, giving
+at least $396r_*$ queue reads. This count excludes flight times.
 
-For the changed left bank write $C',D'$ for the numbers of stations
-per cycle and before phase~98 respectively. The same pitch,
-weights, final bits and minimum number of ones give the same route
-bounds at startup and every tick. The first charge remains three and
-later passive returns have amplitude at most 1,235.
+Any deletion-two loader appending at most four letters grows by at
+most two per step. Starting with $O(n+1)$ letters it therefore needs
+$\Omega(r_*)$ deletions to hand over this particular unary queue of
+length $3+2l+2r_*$.
 
-Checking station $K=106{,}009$ over batches $p,(p+1)\bmod396$
-reproduces the table in Section~\ref{sec:word}, including wraparound.
-Thus the tenth bit vanishes only at phase~98. Since $\pi'(98)$ remains
-the single letter 99, padding and the recurrence preserve all 165,819
-stations of this batch, covering even $\ell-2$. The gap and train agree
-through $h+1$ before the next slot. The proof of Theorem~\ref{thm:word}
-therefore gives both unrestricted tests on the new orbit.
+\runin{Changing the program.}Three facts transfer the detector.
+First, $\pi'$ uses the same 198-bit frames, 396 phases and padding.
+The pair argument of Lemma~\ref{lem:signal} applies during loading
+and folded interpretation. The queue reads one at phase~98 exactly
+on halting.
+
+Second, the three initial padding tokens supply at least three ones.
+Every production has at most four letters, so the padding calculation
+still gives weight $1{,}233$ and a final one. At the same pitch $P$
+and reset $(8,1242)$, Lemma~\ref{lem:geometry} gives the flights,
+collisions and crossing on the new orbit. In Lean the compact build
+rechecks the checkpoint identities \code{start\_bits} and
+\code{physicalSweepExact} with this seed and program, using the same
+local encounter equalities.
+
+Third, the phase test must be checked afresh. Summing the station
+costs gives the new cycle length and offset before phase~98,
+\[
+             C'=56{,}933{,}154,\qquad D'=20{,}864{,}914.
+\]
+Indexing station $K=106{,}009$ in the consecutive batches
+$p,(p+1)\bmod396$ reproduces the table in Section~\ref{sec:word}
+for every $p$, including 395. Thus its tenth bit vanishes only at
+phase~98. Both programs emit the single letter 99 there. The
+identical padding and reset give the same 165,819 stations at
+the same relative positions. Even $\ell-2=-4KP+7$ lies in this
+batch, at the low bit of the second digit of $\mathtt{c71dc77ef}$.
+The gap and train agree through $h+1$ before the next slot.
+The proof of Theorem~\ref{thm:word} now applies with the same padded
+word and eight probes.
 
 \runin{What to print.}The initial word has $4N+2l+6$ letters.
 Including padding, the queue length satisfies
@@ -214,46 +233,44 @@ one slot per bit in reverse queue order. Only the final slot, the
 head, carries the trigger at digit $P/2$. Hence $|v(w)|=4P(u'+1)-4$.
 With the middle starting at cell 4 this restores the exact initial row.
 
-\runin{Computing one output bit.}Represent each intermediate word
-by expressions for length and indexed bit. The input and fixed tables
-admit both. For concatenation compare the index with the first length
-and subtract that length on the second branch. Reversal and dropping
-the first bit just reindex. For substitution by two fixed blocks of
-possibly unequal lengths sum the lengths, recomputing prefix lengths
-to find the requested block and residual index.
+\runin{Computing one output bit.}Compute each word's length and any indexed bit.
+Concatenation uses the first length. Reversal and dropping a head just
+reindex. For unequal substitution blocks rescan, summing prefix
+lengths to locate the block and offset.
 
-This gives indexed access to $\rho$. Double from one to round up $d$.
-For $x_{N-k}$ count $j$ down from $k$ through zero, XORing bit $j$
-of $\rho$ (zero-based, extended by zeros) when the bitwise AND of
-$j,k$ equals $j$. Complement for the other stream. Substitute fixed
-frame pairs to obtain the queue. Drop its head, reverse the rest,
-substitute records and append the special block selected by the head.
-Add the fixed prefix and periods. One more substitution and
-concatenation gives the joint encoding. Emit successive bits from
-index zero to the computed length exclusive.
+Double from one to round up $d$. For $x_{N-k}$ scan $j=k,\ldots,0$.
+Include bit $j$ of $\rho$ (zero-based, extended by zeros) in the XOR
+if the bitwise AND of $j,k$ is $j$. Complement for $y$. Substitute
+frame pairs, drop the head and reverse the queue. Replace bits by
+records and append the head's special block. Add the fixed prefix
+and periods and emit the framed result.
 
-At fixed $M,i$, every intermediate length, index and partial sum is at
-most $B=(c+1)(n+1)$ for a constant $c$. Each loop keeps an index and
-an accumulator. The nesting depth is fixed, and the same registers can
-be reused when a rescan ends. Thus a fixed number of $O(\log(n+2))$-bit
-registers suffices on one work tape, including on empty input. The
-machine emits the bits in order and never stores $r_*$. See
-\paperlink[19]{census/supplement.pdf}{Supplementary Appendix~H} for the tape implementation.
+For fixed $M,i$ the loops have constant nesting depth, each with an
+index and accumulator bounded by $O(n+1)$. None stores $r_*$.
+Thus $O(\log(n+2))$ work cells suffice even on empty input
+(\paperlink[18]{census/supplement.pdf}{Supplementary Appendix~H}).
 \end{proof}
 
+\Needspace{14\baselineskip}
 \subsection{Alignment of the compact row}\label{sec:compact}
-\begin{proof}[Proof of the compact-row corollary in Section~\ref{sec:languages}]
-Write $a_t=R^t(a)$ for the row of Theorem~\ref{thm:loader}. Its three-site
-grid tests $a_{4t}(x'_j+\delta)=0$ for $\delta\in\{0,644\,346,684\,330\}$
-at some $j\in\mathbb Z$ and $t\ge0$, where
+\begin{compactrow}\phantomsection\label{cor:compact}
+Let $a$ be the row of Theorem~\ref{thm:loader} and $a_t=R^t(a)$. For fixed
+$M,i$ the periods and their absolute phases are independent of $w$.
+\begin{enumerate}[nosep]
+\item The machine halts if and only if, for some $j\in\mathbb Z$
+and $t\ge0$, all three $a_{4t}(x'_j+\delta)$ vanish, where
 \[
- C'=56{,}933{,}154,\qquad D'=20{,}864{,}914,\qquad
- x'_j=3-4P(D'+jC').
+ x'_j=3-4P(D'+jC'),\qquad \delta\in\{0,644\,346,684\,330\}.
 \]
-Summing the station costs of Section~\ref{sec:detector} for the new
-program gives $C',D'$. Lemma~\ref{lem:observe} applies with $g=161{,}087$.
-The same train crosses $g=P/2$ and supplies the display $a_{4t}(4Z+r)=\widehat\eta_r$
-throughout $[\ell-2,h+1]$, including the extra bit at $\ell-2$ needed by the reflected circuits. The converse
-is Theorem~\ref{thm:loader}. The left period ends at cell 3 and the
-right starts at a multiple of its length $4P$, so both phases are fixed.
+\item On halting, for some $Z\in\mathbb Z$ and $t\ge0$,
+$a_{4t}(4Z+r)=\widehat\eta_r$ throughout $[\ell-2,h+1]$.
+\item A match on $S_8$ at any translate and elementary time implies
+halting, including during loading.
+\end{enumerate}
+\end{compactrow}
+\begin{proof}
+The left period ends at cell 3 and the right starts at a multiple
+of $4P$. Apply Lemma~\ref{lem:observe} at $\Delta=161{,}087$ with the new
+offsets. At $\Delta=P/2$ the same train displays the padded word as in
+Section~\ref{sec:word}. The converse is Theorem~\ref{thm:loader}.
 \end{proof}

@@ -97,8 +97,10 @@ def Marker.target (m : Marker) (i : Fin m.span) := m.bit (m.first + i.val)
 theorem long_target : Marker.long.target = Literal.target := rfl
 theorem short_target : Marker.short.target = ShortLiteral.target := rfl
 
+/-- The second cell west of the marker still lies in its own station,
+for either marker. The eastern margin ends in the front slot. -/
 theorem Marker.bounds (m : Marker) (i : Int)
-    (l : m.first - 1 ≤ i) (r : i ≤ Literal.last + 1) :
+    (l : m.first - 2 ≤ i) (r : i ≤ Literal.last + 1) :
     -(m.slot : Int) ≤ i/4/Grid.P ∧ i/4/Grid.P ≤ 0 := by
   cases m <;> simp only [first, slot, Literal.first, ShortLiteral.first, Literal.last,
     Grid.P, Layout.P] at * <;> omega

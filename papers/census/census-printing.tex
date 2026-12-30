@@ -18,16 +18,13 @@ $x$ and halts within the budget. The comparison includes both list
 lengths and every bit. A malformed string therefore runs forever,
 as does a valid description of a nonhalting computation.
 
-The checked compiler retains every bit in order. Give the search
-procedure the positive integer with binary
-expansion $\mathtt1x$. Removing the leading one and reversing the
-remaining low-bit-first digit list recovers $x$. Mathlib's compilation of
-partial recursive functions to stack machines puts the digits on the
-initial stack low bit first. The translation to a single tape reverses
-this stack. The initial tape now holds a marked separator, the leading
-one and the bits of $x$ in order. Encode the tape alphabet in blocks
-of $b>0$ bits, with the zero block reserved for blank. The final
-translation to a binary machine preserves halting. Thus
+Give this search the integer with binary expansion $\mathtt1x$.
+Removing the leading one recovers $x$ including all its zeros.
+Mathlib's compilation of partial recursive functions to stack machines
+puts the digits on the initial stack low bit first. Translation to a
+single tape reverses the stack, giving a marked separator, the leading
+one and $x$ in order. Encoding symbols in $b$-bit blocks ($b>0$,
+zero block reserved for blank) preserves halting. Thus
 \code{CA.Effective.fixed\_interpreter} gives a single binary machine
 $U$ and initial state recognising $H$ on
 \[
@@ -101,17 +98,14 @@ $[0,w)$ at $-wL_0$ and $w(1+|\rho|)$ where $L_0$ and $\rho$ are
 the left list length and right list of the 15-state interpreter.
 In the middle tile put the scanned block first, then the right list,
 then the left list in reverse order. This is again absolute residue
-order. The four remaining rectangles repeat the blank block. Since $w>0$,
-the central interval contains column zero even for an empty tape list
-on either side. Its two horizontal neighbours and both outer half-planes
-also contain lattice sites. In the row constructions $A,h>0$ give the
-same nonemptiness for all three or five records, including when printing
-the fixed reference.
+order. The other four rectangles repeat the blank block. Since $w>0$,
+the middle contains column zero even for empty lists. All other
+rectangles are unbounded along at least one axis and nonempty.
+Likewise $A,h>0$ ensure nonempty records in the row constructions.
 
-\runin{Finite changes.}Print the at most five rectangles of the fixed
-reference $C_r(\varepsilon)$ from Section~\ref{sec:planar-logspace} once.
-Here $\varepsilon$ is the empty tape word. The empty input string has
-its own encoding $e(\varepsilon)=u$ and produces $c_{\varepsilon}=C_r(u)$.
+\runin{Finite changes.}Fix the at most five rectangles for $C_r(\varepsilon)$,
+using the empty tape word. The empty input string has encoding
+$e(\varepsilon)=u$, so $c_\varepsilon=C_r(u)$.
 For the bands and circuits only triples
 meeting $[4,\max(T,T_0))$ can change, where $T_0$ is the reference
 endpoint, since the tail phases are fixed (Section~\ref{sec:compact}).

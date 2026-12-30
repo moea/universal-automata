@@ -27,28 +27,49 @@ protected strip of Proposition~\ref{prop:strip110}
 could contain the entire target.
 Complementing the repeated layout and test gives 1785.
 
-\runin{What the published compilers give.}Cook~\cite[Section~1]{cook09}
-specifies $\mathtt{01101001101000}$ as a word occurring somewhere at
-some time exactly on halting. Applying his compiler with two periodic
-tails gives a computable reduction to a $28\times9$ rectangle in
-1283 and its complement in 1785, hence 336 classes (652 rules) for
-unrestricted occurrence. On a grid in 1283 read the complemented
-word at $(2i+2j,4,2k)$ for $0\le j<14$, $i\in\mathbb Z$, $k\ge0$.
-This argument needs no space bound on the compiler.
+\runin{A fixed rectangle.}Cook~\cite[Section~1]{cook09} gives a
+compiler with two periodic tails. His word $\mathtt{01101001101000}$
+occurs somewhere at some time exactly on halting. This gives a
+$28\times9$ rectangle in 1283 and its complement in 1785, raising
+the count for unrestricted occurrence to 336 classes (652 rules).
+For a grid in 1283 read the complemented word at $(2i+2j,4,2k)$
+for $0\le j<14$, $i\in\mathbb Z$, $k\ge0$.
 
-Richard~\cite[Definition~1.1 and Theorem~1.2]{richard} states
-universality of Rule~110 with a logspace printer. Apply it to a fixed
-machine recognising the halting encodings in \paperlink[31]{census/census.pdf}{Appendix~B of the article}.
-This fixes one word, necessarily nonempty since some inputs never halt,
-and gives a printer for the middle and two possibly varying periods.
-Substitute tiles, rescanning the output to count lengths and place
-each period in absolute residue order. We obtain logspace hardness
-for a fixed rectangle of unspecified width.
+\runin{Space for printing.}Applying Richard's theorem as
+stated~\cite[Definition~1.1 and Theorem~1.2]{richard} gives a logspace
+reduction for a rectangle of unspecified width. Fix a machine recognising
+the halting encodings in \paperlink[31]{census/census.pdf}{Appendix~B of the article}.
+Its word is nonempty since some inputs never halt. The unary count for a
+tape half of $m$ ones in~\cite[Section~2.2, Figure~6]{richard}
+would cost $2^m-1$ symbols if printed explicitly, too many for logspace.
 
-Lean verifies the transfer for every nonempty word. Its halting theorem
+For Cook's rectangle we can bound the space directly, assuming
+correctness of his compiler~\cite[Sections~1.2--1.5]{cook09}.
+Add $O(n+1)$ states to write the $n$-bit input on blank tape and
+return the head, starting in a preparatory state even on empty input.
+A state index and a rescan give each transition. The fixed alphabet
+and blank periods bound the tag production lengths and initial tape length.
+Pad the tag alphabet to a multiple $q$ of six with
+at most five dummy rules. Each letter expands to $q=O(n+1)$ symbols
+with a single Y at its index. For deletion number $s$ list the $q$
+expanded productions followed by $(s-1)q$ empty appendants.
+
+The block substitutions are fixed. In the middle replace the last D
+by G. On the right use L for an empty appendant and replace the first I
+of each nonempty one by KH. The first H production is nonempty, so
+move the initial K to the end. Count Y and N and the empty and
+nonempty appendants to obtain the left exponent $v$.
+From block C track the seam phase. Offsets add modulo 3 on the left
+and 30 on the right, so three and thirty copies of the respective
+lists give whole periods. All lengths are $O((n+1)^2)$. With counters
+and rescans we can count lengths, reverse the left traversal, rotate
+both periods to absolute residue order and substitute tiles in
+logspace. Both periods may vary with the input.
+
+Lean checks the transfer for every nonempty word. Its halting theorem
 assumes a terminating counter program printing three words with Cook's
-equivalence. The same-start result of \paperlink[5]{census/census.pdf}{Theorem~L}
-in the article uses the Rule~54 detector and the intrinsic alarm.
+equivalence. \paperlink[5]{census/census.pdf}{Theorem~L} in the article
+uses neither Rule~110 compiler.
 
 \needspace{11\baselineskip}
 \section{Point prediction}\label{sec:prediction}
@@ -66,31 +87,27 @@ can be fixed in advance.
 
 \begin{proposition}[intrinsic hosts]\label{prop:prediction}
 For every binary radius-one planar host satisfying
-\paperlink[3]{census/census.pdf}{Definition~1 of the article}, point prediction is P-complete under
+\paperlink[4]{census/census.pdf}{Definition~1 of the article}, point prediction is P-complete under
 logspace many-one reductions, even with $b=1$ fixed. This gives
 at least thirteen classes (26 rules) in our catalogue.
 \end{proposition}
 \begin{proof}
-The backward cone can be evaluated in polynomial time. Reduce
-from circuit value, P-complete under logspace many-one reductions
-\cite{ladner}. Write $f(x)$ for its answer, with $f(x)=0$ for
-invalid descriptions.
+Evaluate the backward cone in polynomial time. Reduce from circuit
+value $f(x)$, P-complete under logspace many-one reductions~\cite{ladner},
+taking $f(x)=0$ on invalid descriptions.
 
-Use a fixed polynomial-time one-tape decider. Start its head on
-a marked left end with a selector bit $s$, the string $x$ and an
-endmarker to the right. Carry $s$ in the control. After deciding,
-return to the mark, write the permanent answer state $A_{f(x)\oplus s}$
-and remove the head. Fix an integer polynomial deadline $p(|x|)$
-including this return, which costs at most the number of steps
-already taken.
+Start a polynomial-time one-tape decider at a left mark followed
+by a selector bit $s$, $x$ and an endmarker. Carry $s$ in the control.
+After deciding, return to the mark, write the permanent state
+$A_{f(x)\oplus s}$ and remove the head. Fix an integer polynomial
+deadline $p(|x|)$ including the return.
 
-Run a copy on each row independently, one step per round. A cell
-stores a tape symbol, the mark if present and any head state.
-The head writes locally and the destination sees the incoming
-state in its horizontal triple. Complete the rule arbitrarily on
-illegal triples.
+Run one copy per row, one step per round. Store each tape symbol
+with any mark and head state. The head writes locally and the next
+site sees the incoming state in its horizontal triple. Complete
+the rule arbitrarily on illegal triples.
 
-By \paperlink[3]{census/census.pdf}{Definition~1 of the article} fix a simulation of this automaton
+By \paperlink[4]{census/census.pdf}{Definition~1 of the article} fix a simulation of this automaton
 with block side $w$ and delay $G$. Some pixel distinguishes $A_0$
 from $A_1$, hence has colour $j\oplus e$ in the block for $A_j$
 for a fixed bit $e$. Now set $s=e$. This changes only the input.
@@ -109,15 +126,13 @@ with $b=1$ suffices for either colour convention.
 
 \runin{Two freezing classes.}Goles et al.~\cite[Definition~1 and
 Theorem~1]{goles2016} state P-completeness of predicting a live
-origin at time $t$ in 3706 and 3962. Both preserve every live cell.
-Birth requires two live neighbours in the first rule, two or four
-in the second. These are the exchanges of 3090 and 3088 in
-Theorem~\ref{thm:D}. Given their explicit radius-$t$ diamond,
-pad it with zeros to $[-t,t]^2$ and print $t$ in unary. Both operations
-take logarithmic space. The authors describe a logspace layout for
-synchronous alternating monotone circuits of fanout two, but do not
-separately specify how to compute the output deadline. We therefore
-leave the logspace count in Proposition~\ref{prop:prediction} at thirteen.
+origin at time $t$ in 3706 and 3962. These exchanges of 3090 and 3088 in
+Theorem~\ref{thm:D} preserve every live cell and allow births at counts
+$\{2\}$ and $\{2,4\}$ respectively. Padding their radius-$t$ diamond with
+zeros to $[-t,t]^2$ and printing unary $t$ take logarithmic space.
+The authors describe a logspace circuit layout but do not separately
+specify how to compute the deadline. We therefore leave the logspace
+count in Proposition~\ref{prop:prediction} at thirteen.
 
 Their later theorem~\cite[Section~1, Definition~2.1 and Theorem~4.12]{goles}
 gives P-completeness under NC reductions for deciding whether a given
@@ -131,13 +146,12 @@ Thus prediction with $b=1$ is P-complete under NC reductions in
 all four rules, since the complement of a P-complete language is
 P-complete. Send malformed inputs to constant queries at time zero.
 
-\runin{Transfer from Rule~110.}For all 40 classes (80 rules) comprising
-the thirteen above, the 26 of Theorem~\ref{thm:D} and the class of
-1283, Rule~110 point prediction reduces in logspace to one host
-query with $b$ supplied. Ask if site zero is one after $k$ steps,
-given $k$ in unary and the $2k+1$ bits centred on zero
-\cite[Definition~1]{predict110}. Radius one makes this word
-sufficient~\cite[Definition~3]{invasion}. Extend it by zeros.
+\runin{Transfer from Rule~110.}In 40 classes (80 rules) Rule~110
+prediction reduces in logspace to one host query with $b$ supplied.
+These are the thirteen above, the 26 of Theorem~\ref{thm:D} and
+the class of 1283. Given unary $k$ and $2k+1$ bits centred on zero,
+is site zero live after $k$ steps~\cite[Definition~1]{predict110}?
+Radius one lets us extend the word by zeros~\cite[Definition~3]{invasion}.
 
 Simulate independent Rule~110 rows in the intrinsic hosts and read
 a distinguishing pixel at $Gk$. In the circuits use~\eqref{eq:read}

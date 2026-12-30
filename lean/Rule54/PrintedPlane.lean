@@ -2,7 +2,7 @@ import AlarmRectanglePrinter
 import PrintedRectangles
 import SquareTest
 
-/-! The output contract for pattern occurrence (Theorem L and its square corollary).
+/-! The output contract for all three tests in Theorem L.
 Only bits cross the transducer's output port. Rectangles use the agreed
 absolute residues, even when the left or upper cut is negative. -/
 namespace CA.Weak.Literal

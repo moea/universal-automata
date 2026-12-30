@@ -39,7 +39,7 @@ use the following notation.
 | `B` | $L=2h$ | Side measured in operations |
 | `G` | $2L=4h$ | Ticks per simulated step before physical substitution |
 
-[Theorem A″](../../papers/intrinsic/intrinsic.pdf#page=5),
+[Theorem A″](../../papers/intrinsic/intrinsic.pdf#page=4),
 `CA.Balanced.universal_vn_optimal`, chooses **one sequence** of hard
 tables before quantifying over hosts. Fix any intrinsically universal
 $F$ with a finite alphabet (witnessed by `Coded`). A single constant

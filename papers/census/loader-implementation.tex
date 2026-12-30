@@ -71,28 +71,13 @@ $\mathtt 0$, leaving
                \mathtt 1\,(\mathtt{22})^l\,\mathtt{00}\,
                      (\mathtt{33})^r .
 \]
-At $r=r_*$ this is the folded interpreter input. We call the first
-handover of this word to the interpreter \emph{release}. Only loader letters
-and the guard have been active, so even the release sweep cannot
-select 98. That sweep alone processes $r_*$ pairs $\mathtt{RE}$,
-requiring at least $2^{28m+155}$ deletions even for an immediate
-source halt. Each deletion reads two 198-bit frames, besides any
-padding (\paperlink[7]{census/census.pdf}{Lemma~1 of the article}). Thus at least $396r_*$ queue reads
-precede a halt signal.
+At $r=r_*$ this releases the folded interpreter input. Only loader
+letters and the guard have been active, so no sweep through release
+can select 98. For the time bound see
+\paperlink[14]{census/census.pdf}{Section~5 of the article}.
 
-The output length itself obstructs a faster handover. Starting with
-$L_0$ letters, any deletion-two system appending at most four per
-step has at most $L_0+2t$ letters after $t$ deletions. Release requires
-$3+2l+2r_*$ letters. Thus for $L_0=O(n+1)$ even a different loader
-for this representation requires $\Omega(r_*)$ deletions. This bound
-depends on handing over the counter in unary.
-
-
-The article computes each output bit by indexing fixed substitutions,
-reversals and concatenations. The following implementation uses one
-semi-infinite work tape with a fixed number of binary tracks.
-
-\runin{Compiling to one work tape.}Cap arithmetic at $B$.
+\runin{Compiling to one work tape.}Use one semi-infinite work tape
+with a fixed number of binary tracks. Cap arithmetic at $B$.
 Concatenation adds length bounds, substitution multiplies by at
 most the longest block length and rounding sends $d$ to at most
 $2d+1$. Thus some constant $c$ bounds lengths, indices and partial

@@ -26,41 +26,32 @@ constructions and point prediction.
 
 \section{Where to read a simulated cell}\label{sec:clock}
 
-A planar rule updates a bit from itself and its four edge neighbours.
-Wolfram~\cite[p.~928]{nks} orders the output bits from least to
-most significant as B0, S0, B1, B2o, S1, S2o, B2a, B3, B4, S2a,
-S3, S4. B and S denote birth and survival. The digit counts live
-neighbours, distinguishing adjacent (2a) and opposite (2o) pairs.
-Exchanging colours conjugates the global map $F$ by complementation.
-On the line the triple $(\ell,m,r)$ selects bit $4\ell+2m+r$ of the
-elementary rule number~\cite{wolfram83}.
+Our rules use the centre and its four edge neighbours. Wolfram's bit
+order~\cite[p.~928]{nks} from least to most significant is
+B0, S0, B1, B2o, S1, S2o, B2a, B3, B4, S2a, S3, S4. Birth (B) and
+survival (S) depend on the live neighbour count, distinguishing
+adjacent (2a) and opposite (2o) pairs. On the line $(\ell,m,r)$
+selects bit $4\ell+2m+r$ of the rule number~\cite{wolfram83}.
 
-\begin{figure}[!ht]
-\centering
-\includegraphics[width=.94\linewidth]{figures/fig-rule110-layout.pdf}
-\caption{The label in each block is the source index $i$. The shaded
-blocks follow site zero. Dots mark the pixels to sample.}\label{fig:readout}
-\end{figure}
-
-Let $a_k$ be generation $k$ of the source row $a\in\{0,1\}^{\mathbb Z}$.
-Use $W\times H$ blocks with $x$ increasing rightwards and $y$ downwards.
-Block $(j,k)$ starts at $(Wj,-Hk)$, for $j\in\mathbb Z$, $k\ge0$.
-In the initial plane $C_a$ all blocks have the same picture. In column
-$j$ place a $W\times H$ \emph{cap} chosen by $a(-j)$ at height $H$.
-Start $y\ge2H$ dead, live for the exchange. After a delay $d$, read every $G$ ticks
-at offset $p$ on the bottom edge. With shift $s$ and colour $v$ for zero,
-the identity to prove is
+Let $a_k$ be generation $k$ of the source row $a$, and $F$ the host
+map. In $C_a$ repeat one $W\times H$ block at $(Wj,-Hk)$ for
+$j\in\mathbb Z$, $k\ge0$, measuring right and down from its top left.
+At $(Wj,H)$ put a cap of the same size chosen by $a(-j)$, reversing
+source order. Leave $y\ge2H$ dead. Starting after $d$ ticks, move
+up one block and across $s$ columns every $G$ ticks. Read at offset
+$p$ on the bottom edge, with colour $v$ for zero and XOR denoted
+by $\oplus$.
 \begin{equation}\label{eq:read}
  a_k(i)=v\oplus F^{Gk+d}(C_a)\bigl(W(sk-i)+p,\ H-1-Hk\bigr)
  \qquad (i\in\mathbb Z,\ k\ge0).
 \end{equation}
-Here $\oplus$ denotes exclusive or. Complement $C_a$ and $v$ for the exchange.
+For the exchanged rule complement $C_a$ and $v$.
 
-\clearpage
+
 \section{Two added cells in rule 131}\label{sec:two81}
 
-Rule~131 gives birth at counts zero and three and survival at zero.
-Extend Naszvadi's six-lane Rule~110 cylinder~\cite{naszvadi21} to infinitely many lanes.
+Extend Naszvadi's six-lane cylinder in B03/S0V~\cite{naszvadi21} to
+infinitely many lanes as in Figure~\ref{fig:stripe81}.
 
 \begin{figure}[!ht]
 \centering
@@ -69,12 +60,11 @@ Extend Naszvadi's six-lane Rule~110 cylinder~\cite{naszvadi21} to infinitely man
 except $(40,32)$. The dashed line marks the cap cut in the first component of each lane.}\label{fig:stripe81}
 \end{figure}
 
-Use the figure's coordinates $(X,Y)$, increasing to the right and down.
-Translate the component by $(128k,64j)$ for $k\ge0$, $j\in\mathbb Z$.
-In lane $j$ fill columns $0,1$ from $64j+2$ through $64j+4$ and set
-$(2,64j+3)$ to $a(-j)$. All other sites start dead.
-The change $(x,y)=(Y+16,131-X)$ gives $W=64$, $H=128$.
-Read $(128k+4,3-64i)$ in the figure at time $516k+4$.
+In figure coordinates translate the component by $(128k,64j)$.
+Fill columns $0,1$ from $64j+2$ through $64j+4$ and set $(2,64j+3)$
+to $a(-j)$ in each lane $j$. All other sites start dead. With
+$(x,y)=(Y+16,131-X)$ the block is $64\times128$. Read
+$(128k+4,3-64i)$ at time $516k+4$ in the figure.
 
 \begin{proposition}[two additions]\label{prop:two81}
 The original layout runs Rule~110. Adding $(30,22)$ and $(49,20)$
@@ -82,18 +72,12 @@ per component gives Rule~54 with the same timing. Complement
 starts and readout for rule~1775.
 \end{proposition}
 \begin{proof}
-A seam comprises the two lines straddling a block edge.
-Supply the exterior line and check the interior one by evolution.
-When neighbours agree on both, each supplies exactly the inputs
-used by the other. The cross has no diagonals, so induction on time
-verifies the whole plane.
-
-For Rule~110 let $\ell,m,r$ be the source bits centred at $-j$
-in generation $k$. Use signed time $u=t-516k$. The left seam
-carries $m$ and $r\oplus m$ in opposite directions at component
-columns 20 and 59. The right seam replaces $(r,m)$ by $(m,\ell)$.
-The bottom seam depends only on $m$. The top copies the bottom
-history of the output bit at $u-516$.
+Use signed time $u=t-516k$. For $\ell,m,r$ centred at $-j$ in
+generation $k$ the left seam carries $m$ and $r\oplus m$, the
+right $\ell$ and $m\oplus\ell$. The bottom depends only on $m$.
+The top copies the bottom history for the output at $u-516$.
+Matching both lines of each seam supplies each block with the
+prescribed boundary inputs.
 
 With two additions a late pulse can mean zero. On the
 \repofile{data/stripe81.py}{eight-lane cylinder} $\mathtt{00010111}$
@@ -110,15 +94,14 @@ emits 1. Delay the live port history by four ticks for 2. The first
 lateral channel carries the middle pulse. The second fires on unequal
 symbols, four ticks late if neither is prompt.
 
-Lean checks both seam lines through 534 on the
+Lean checks both seam lines through step 534 for
 \repofile{lean/Universal/Stripe81/Finite.lean}{8 binary} and
-\repofile{lean/Universal/Stripe81/TwoFinite.lean}{17 legal three-symbol}
-triples, both caps and a blank block. At $u=4$ the bottom cell
-at offset 19 reads the middle bit. For $u<0$ the block alternates
-between two pictures, reaching a common initial state at zero.
-From 528 the seams depend only on parity and the framed block
-repeats after six steps. Determinism extends~\eqref{eq:read}
-to every generation with $s=v=0$.
+\repofile{lean/Universal/Stripe81/TwoFinite.lean}{17 legal ternary}
+triples, both caps and a blank block. At $u=4$ offset 19 reads
+the decoded middle bit. Unused blocks alternate until a common
+start at zero. From 528 the seams depend only on parity and the
+framed block repeats after six steps, extending~\eqref{eq:read}
+indefinitely with $s=v=0$.
 \end{proof}
 
 \section{Twenty-six circuits for Rule 110}\label{sec:rule110}
@@ -267,7 +250,6 @@ the shared seams prove simultaneous evolution. Induction from
 $c(j)=a(-j)$ gives~\eqref{eq:read} at every generation.
 \end{proof}
 
-\clearpage
 \section{A protected Rule 110 strip in rule 1283}\label{sec:strip110}
 Rule~1283 gives birth at counts zero and four and survival at zero
 and three. In rows $0$ to $20$ encode $a(i)$ by columns $2i,2i+1$.

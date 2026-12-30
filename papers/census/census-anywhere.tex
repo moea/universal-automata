@@ -4,8 +4,7 @@ We need \emph{one source origin} for all eight.
 In 390 the code repeats $ab$ down each column, where
 $a$ is the source bit and $b$ its right neighbour. Translating the
 eight probes in row zero by $(X,Y)$ reads from $X$ if $Y$ is even
-and $X+1$ otherwise. Either origin proves halting by
-Theorem~\ref{thm:word}.
+and $X+1$ otherwise. Either origin proves halting.
 
 \runin{A false hit.}In the family of sixteen rules in
 \paperlink[13]{census/supplement.pdf}{Supplementary Table~4}, row zero mixes the two origins.
@@ -21,20 +20,18 @@ of \code{a0ab0b}, at index $Y+3(X+t)$ modulo six in generation $t$.
 At alignment this is $a$. At any match it is $a$ or $b$, since a
 constant row cannot supply both colours.
 
-\runin{A common test for all 296 codes.}The code repeats every $H$
-rows and every $q$ source sites, $q\in\{1,2,4\}$. Each site uses $g=1$ or 2
-columns and each generation takes $g$ ticks.
-In 253 classes the code repeats vertically. In 43 just one band of
-$H$ rows lies between copies of the zero-source code
-(Section~\ref{sec:finite}).
+\runin{A common test for all 296 codes.}Use $g=1$ or 2 columns per site
+and $g$ ticks per generation. The code repeats after $q\in\{1,2,4\}$
+source sites and $H$ rows. In 253 classes it fills the plane. In 43
+keep one period between copies of the zero-source code (Section~\ref{sec:finite}).
 
-At alignment Theorem~\ref{thm:word} gives $\eta_i$ on $S_8$ and
-$\mathtt{0011}$ at offsets 3 through 6. Write $A=S_8\cup\{3,4,5,6\}$.
+On halting translate by $(4gZ,0)$ at time $4gt$. Since $q\mid4Z$
+and $4t$ is even, the column types and phase are unchanged.
+The display gives $\eta_i$ on $S_8$ and $\mathtt{0011}$ at offsets
+3 through 6. Write $A=S_8\cup\{3,4,5,6\}$.
 At each chosen site $(gi+j,y)$, with $i\in A$, $0\le j<g$ and $y$
 in the band or one period, all source triples centred at $i$ consistent
-with these bits give the same colour.
-The intended time and origin are multiples of four. This proves that
-the listed samples occur together on halting.
+with these bits give the same colour. Thus all samples occur together.
 
 Conversely, suppose the pattern occurs at time $gt+u$ and translate
 $(gX+d,Y)$, with $0\le u,d<g$. For each $i\in A$ let $T_i$ consist
@@ -59,35 +56,37 @@ meeting these necessary conditions the finite check proves
  \exists\delta\in\{0,1\}\quad\forall i\in S_8\quad
  \forall (a_{-1},a_0,a_1)\in T_i,\qquad a_\delta=\eta_i .
 \]
-The actual triples belong to these sets. Hence the eight bits occur
-in the source at $X+\delta$, proving halting by Theorem~\ref{thm:word}.
+The actual triples therefore give all eight bits at $X+\delta$,
+proving halting.
 
 \paperlink[9]{census/supplement.pdf}{Supplementary Appendix~B} lists the probes for each host.
-\paperlink[14]{census/supplement.pdf}{Supplementary Appendix~D}
+\paperlink[13]{census/supplement.pdf}{Supplementary Appendix~D}
 works through a wrong phase, an intermediate tick and a pair of
 inconsistent neighbours.
 
-All 296 classes also have vertically periodic witnesses of at most
-eleven sites. Where we cut a band these may use different probes,
-as in 604. We keep the cuts for the \hyperref[cor:filled-square]{filled
-square test} proved in Section~\ref{sec:planar-logspace}.
+All 296 classes admit vertically periodic witnesses of at most eleven
+sites. A cut may change the probes, as in 604. We keep the cuts for
+the \hyperref[cor:filled-square]{square test} in Section~\ref{sec:planar-logspace}.
 
 \subsection{Circuits}\label{sec:circuit-guards}
 
 Use \paperlink[14]{census/supplement.pdf}{Supplementary Table~6}, with the three-addition stripe for rule~131.
 For each $i\in S_8$ prescribe $v\oplus \eta_i$ at $(p-Wi,H-1)$. Add the guards
 of \paperlink[14]{census/supplement.pdf}{Supplementary Table~7} one block higher.
-In the \hyperref[ex:594-guards]{rule~594 example} the guards require live
-cells at $(200,-512)$ and $(234,-506)$. A source occurrence at position
-$Z$ in generation $k$ gives the translate
+On any source row a match on $S_8$ at position $z$ in generation
+$k$ gives the translate
 \[
-   \bigl(W(sk-Z),-Hk\bigr)\qquad\text{at time }Gk+d .
+   \bigl(W(sk-z),-Hk\bigr)\qquad\text{at time }Gk+d .
 \]
 Equation~\eqref{eq:read} supplies the data. The block above has signed
 local time $d-G<0$, so the guards see the idle picture, in its even
 phase for rule~131.
 
-
+In the \hyperref[ex:594-guards]{single-bit read in rule~594},
+$(W,H,s,G,d)=(400,560,-1,1378,16)$. For $(z,k)=(0,1)$ the shift
+$(-400,-560)$ takes $(10,559)$ to $(-390,-1)$ at step 1,394.
+The halt test shifts all eight sites and the live guards at
+$(200,-512)$ and $(234,-506)$ together.
 
 \runin{Why the guards fix the displacement.}All eight data sites
 share a residue modulo $(W,H)$ but carry both colours. A residue
@@ -115,16 +114,19 @@ clock and layer type independently for each guard can only enlarge
 the set of candidates. The
 \repofile{lean/Rule54/CircuitMasks.lean}{mask check} shifts each
 set back by its probe offset and intersects the results.
+To find the guards, try a live site of the waiting block, then a
+second live site that removes all remaining false displacements.
+In 131 two more sites, both dead, exclude the odd clocks.
 
 Of the $5\,234\,264$ cases across all hosts and time groups, only
 $a=(0,0)$ survives for each host, and none survives at odd times in
 rule~131. The \repofile{data/check_circuit_occurrence.py}{finite replay}
 checks the histories, readout and displacements together.
 
-\runin{Reading a used circuit.}At alignment both caps are dead at
-$(p,H-1)$ at every remaining clock. Thus the data lie in circuit
-layer $k\ge0$ at signed clock $u=t-Gk$. The same histories give
-the bottom cell at offset $p$ for entering bit $c$.
+\runin{Reading a used circuit.}Both caps stay dead at $(p,H-1)$ at
+all surviving clocks. The data thus lie in layer $k\ge0$ at signed
+time $u=t-Gk$. The histories give the bottom cell at offset $p$ for
+input bit $c$.
 \begin{center}\small
 \begin{tabular}{@{}lcc@{}}
 \toprule
@@ -134,21 +136,30 @@ Other 23 still-wire circuits & $u\ge d$ & $v$\\
 131, even clocks only & $u\ge4$ & $0$\\\bottomrule
 \end{tabular}
 \end{center}
-The table covers all time. On wires the picture at $L+2$ repeats
-that at $L$. In 131 the picture at 534 repeats that at 528, preserving
-parity. Thus the idle pictures and the histories through $L+1$ and
-533 respectively suffice. Both colours occur, excluding constant readings even
-long after the computation finishes. At translate $(X,Y)$ the block
-columns $X/W-i$ give source generation $k$ at origin $sk-X/W$.
-Theorem~\ref{thm:word} proves the converse for ten cells on wires
-and twelve on the stripe.
+On wires the picture at $L+2$ repeats that at $L$. In 131 step 534
+repeats step 528, preserving parity. Thus the idle pictures and the
+histories through $L+1$ and 533 respectively cover all time. Both
+colours are required, excluding constant readings.
+
+Invert the shift at a surviving translate $(X,Y)$. The layer gives
+$k=-Y/H$. Site $i$ lies in block column $X/W-i$, so after XOR with
+$v$ it gives the bit at $sk-(X/W-i)=z+i$ with $z=sk-X/W$.
+In 594 the shift gives back $k=1$ and $z=-1+1=0$. The ten sites
+on wires and twelve on the stripe thus recover $S_8$ at one origin
+and time, proving halting for either compiled row.
 
 \subsection{Four collinear cells in the intrinsic hosts}\label{sec:alarm}
-On the line, Ollinger and Richard~\cite[Theorem~11]{fourstates} state
-pattern undecidability for a \emph{finite configuration}. Ollinger's
-talk~\cite[p.~25]{ollingerslides} allows ultimately periodic inputs.
-The planar analogue with a quiescent uniform exterior fails in eleven
-intrinsic classes~\cite[Section~10]{companionFinite}.
+Ollinger's survey~\cite[pp.~202--203, Theorem~9]{ollinger08} states
+that pattern occurrence is undecidable for intrinsically universal
+automata. The question takes a pattern and a \emph{finite configuration}
+as inputs, as on the line in~\cite[Theorem~11]{fourstates}.
+The survey also notes that block substitution can turn a finite
+configuration into an ultimately periodic one. Ollinger's
+talk~\cite[p.~25]{ollingerslides} explicitly allows such starts.
+The distinction matters in the plane. With a quiescent uniform
+exterior the problem is decidable in eleven of our intrinsic
+classes~\cite[Section~10]{companionFinite}. We fix a doubly periodic
+exterior and a single four-site pattern before varying the input.
 
 The alternating diamond of~\cite[Section~7.1]{companionIntrinsic} gives
 a fully prescribed square whose corner can be fixed without drift.

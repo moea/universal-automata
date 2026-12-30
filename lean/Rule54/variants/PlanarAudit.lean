@@ -13,12 +13,11 @@ import Lean.Util.CollectAxioms
 
 namespace Detector.BankModel
 
-/-- The original and compact banks agree on the probes and on the word
-with one extra bit at each end. For reflected circuits, `Alignment.display`
-uses `displays_padded` to obtain one more bit on the left from the compact bank. -/
+/-- The original and compact banks agree on the probes and throughout
+the interval needed for the square, including the reflected circuits. -/
 theorem same_observers :
     Unrestricted.Short.probes = Compact.Detector.Unrestricted.Short.probes ∧
-    ∀ i : Int, Literal.first - 1 ≤ i → i ≤ Literal.last + 1 →
+    ∀ i : Int, Literal.first - 2 ≤ i → i ≤ Literal.last + 1 →
       Unrestricted.word i = Compact.Detector.Unrestricted.word i := by
   constructor
   · exact Unrestricted.bank_implementation.samples.trans
@@ -27,14 +26,30 @@ theorem same_observers :
     exact (Unrestricted.padded_literal i l r).trans
       (Compact.Detector.Unrestricted.padded_literal i l r).symm
 
+/-- The compact orbit displays the original padded word at one common
+aligned place and time. The margins use the same witness as the word. -/
+theorem compact_display {n : Nat} (M : Rule54Lean.Tag.Machine (Fin n))
+    (z : Fin n × Rule54Lean.SourceMachine.Tape) :
+    CA.Weak.PlanarSource.Display Unrestricted.word
+      (Compact.Detector.Unrestricted.encoded M z).read
+      (∃ k, Rule54Lean.Tag.StopsIn (Rule54Lean.U15Universal.sourceStep M) k z) := by
+  intro stops
+  obtain ⟨t, X, display⟩ := Compact.Alignment.display M z stops
+  refine ⟨t, X, fun i l r => ?_⟩
+  exact (display i l r).trans (same_observers.2 i l r).symm
+
 end Detector.BankModel
+
+#check Detector.BankModel.same_observers
+#check Detector.BankModel.compact_display
 
 open Lean
 set_option maxHeartbeats 0
 set_option maxRecDepth 300000
 run_cmd do
   let names := #[
-    ``Detector.BankModel.same_observers, ``Compact.Detector.Unrestricted.bank_implementation,
+    ``Detector.BankModel.same_observers, ``Detector.BankModel.compact_display,
+    ``Compact.Detector.Unrestricted.bank_implementation, ``Compact.Alignment.display,
     ``Compact.Detector.Program.offsets, ``Compact.Detector.Program.coordinate,
     ``Compact.Alignment.source, ``Compact.Alignment.printed,
     ``Compact.Alignment.printed_display, ``Compact.Alignment.valid,

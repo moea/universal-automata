@@ -345,7 +345,7 @@ Run [route_example.py](route_example.py) from the repository root. Supply the di
 python3 -B lean/Strong/route_example.py --serial "$SERIAL"
 ```
 
-The check also follows link 382 across a slot boundary (§6.3). Signal
+The check also follows link 382 across a slot boundary (supplement, §A.5). Signal
 32 carries the complement of the last phase bit from veto `v0` to the
 positive input of register `p0`, with its inhibitor off. From the slot
 boundary, departure is at 31,250P + 128 and arrival at the receiver's

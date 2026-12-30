@@ -1,11 +1,12 @@
-\clearpage
+\Needspace{10\baselineskip}
 \section{Circuit parameters and guards}\label{app:host-guards}
 \subsection{Circuit readout}
-For generation $k$ the cell $(W(sk-i)+p,H-1-Hk)$ at time $Gk+d$
-reads source bit $i$, inverted if $v=1$. On still wires $s=-1$,
-and in 131 $s=0$. Here $W,H$ are the block width and height.
-The construction and seam argument are in \paperlink[19]{census/census.pdf}{Section~7 of the article}.
-\begin{table}[tbp]
+Use~\eqref{eq:read} with $s=-1$ on still wires and $s=0$ in 131.
+Tables~\ref{tab:tower54} and~\ref{tab:guards} give the parameters
+for \paperlink[19]{census/census.pdf}{Section~7 of the article}.
+Measure guards and data sites $(p-Wi,H-1)$ from the same origin
+as in Appendix~\ref{app:452}.
+\begin{table}[!b]
 \caption{The 26 Rule~54 circuits. Read at offset $p$ at step $d$ and every $G$ steps thereafter, with colour $v$ for zero. The framed block returns to its state at $L$ after two steps, or six in rule~131. A dagger marks the eight still-wire layouts with XOR gates.}\label{tab:tower54}
 \centering\small
 \setlength{\tabcolsep}{3.3pt}
@@ -31,7 +32,7 @@ rule & \multicolumn{2}{c}{block} & $G$ & $d$ & $p$ & $v$ & $L$ \\
 \end{tabular}
 \end{table}
 
-\begin{table}[htbp]
+\begin{table}[!b]
 \centering\small
 \caption{Guards for the eight data cells. Each listed pair $(x,y)$
 prescribes a live cell at offset $(x,y-H)$. Rule~131 also requires
@@ -55,26 +56,18 @@ Rule & First & Second & Rule & First & Second\\\midrule
 \end{tabular}
 \end{table}
 
-Each guard is measured from the origin of the eight data sites
-$(p-Wi,H-1)$, $i\in S_8$, using the same coordinate system.
-Appendix~\ref{app:452} follows rule~594 through an entire read.
 
-\subsection{Direct-code guards}
-At a candidate translate let $T_i$ be the possible source triples at
-offset $i$ compatible with the samples there. The article tests that
-every surviving alignment reads all eight bits from a common source
-origin (\paperlink[23]{census/census.pdf}{Section~8.1 of the article}). Write $a,b$ for a bit and its
-right neighbour and $B=1-b$.
-\phantomsection\label{ex:extra-guards}
-\runin{What extra samples rule out.}The guards serve three purposes.
+\subsection{Direct-code guards}\label{ex:extra-guards}
+Write $a,b$ for a bit and its right neighbour and $B=1-b$.
+As in \paperlink[23]{census/census.pdf}{Section~8.1 of the article},
+$T_i$ lists the source triples consistent with the samples at $i$.
 \begin{itemize}[nosep]
 \item \emph{Wrong phase.} In 1561, 1563 and 1817, \code{a1aB0B}
-alternates with its complement. Two guards extend the first zero
-to the vertical prefix \code{010}. The constant rows cannot supply
-both colours. In even phase, rows 3 and 5 give \code{B0B} and
-\code{Ba1}, failing at the middle and last bits respectively.
-The same exclusions apply to rows 0 and 2 in odd phase. Survivors
-read $a$ throughout or the next bit throughout.
+alternates with its complement. Extend the first zero to the
+vertical prefix \code{010}. Constant rows cannot give both colours.
+In even phase rows 3 and 5 give \code{B0B} and \code{Ba1}, failing
+at the middle and last bits. These failures recur in rows 0 and 2
+in odd phase. Survivors all read $a$ or all read $b$.
 \item \emph{Intermediate tick.} In 1670 and 3718, shifting right one
 column at tick one puts probe zero on a spacer. Its neighbours
 $1-a,1$ horizontally and $0,0$ vertically give $a$ by B1 and the

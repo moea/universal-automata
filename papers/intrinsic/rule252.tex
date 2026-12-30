@@ -1,62 +1,53 @@
 \subsection{Rule 474 carries a bit by its time of arrival}\label{subsec:252}
 
-A cell flips if and only if at least two neighbours are live. The
-dead plane is fixed and the live plane becomes dead in one step.
-For the tile background start with just the even--even sites live.
-The $2\times2$ block based at
-any such site cycles through
+A cell flips exactly when at least two neighbours are live. Starting
+with just the even--even sites live, each $2\times2$ block based at
+such a site cycles through
 \[
  \begin{pmatrix}1&0\\0&0\end{pmatrix},\quad
  \begin{pmatrix}1&1\\1&0\end{pmatrix},\quad
  \begin{pmatrix}0&0\\0&1\end{pmatrix},\quad
  \begin{pmatrix}0&1\\1&1\end{pmatrix}.
 \]
-We record only deviations from this background.
-
 Montealegre and Ríos-Wilson~\cite{majority} encode both bits by arrival
 time to cross signals for majority prediction on a finite torus.
 Here the tile must also reset with matching edge histories every round.
 
 \runin{One particle for either bit.}A one arrives earlier than a zero.
-At a multiple of four steps, a particle with centre $(x,y)$, both coordinates even, and direction $(i,j)$, $i,j\in\{-1,1\}$, consists of the three sites
-\[
-                 (x-i,y),\quad (x,y-j),\quad (x-i,y-j).
-\]
-In four steps it moves by $(2i,2j)$. Thus to reach a mark $p$ after $e$ steps, with $4\mid e$, put its centre at $p-\tfrac e2(i,j)$.
+At phase zero a particle with even centre coordinates $(x,y)$ and
+direction $(i,j)\in\{-1,1\}^2$ differs from the background at
+$(x-i,y),(x,y-j),(x-i,y-j)$. In four steps it moves by $(2i,2j)$.
 
-In Figure~\ref{fig:252} take $-320\le x,y<320$ with marks
-$(\pm320,0),(0,\pm320)$ at edge midpoints. Input $a$ crosses the
-west edge in direction $(1,1)$ at step $164-128a$ and $b$ the north
-in direction $(-1,1)$ at step $92-56b$. Rotate clockwise about the
-origin by $0,1,2,3$ quarter turns for column and row parities
-$00,01,11,10$. The east exit feeds the next tile's \emph{other}
-input, the south exit its \emph{main} input. The outputs keep
-the input directions and exchange the time scales.
+In Figure~\ref{fig:252} take $-320\le x,y<320$. The particle for $a$
+crosses $(-320,0)$ in direction $(1,1)$ at step $164-128a$. The one
+for $b$ crosses $(0,-320)$ in direction $(-1,1)$ at step $92-56b$.
+Rotate clockwise about the origin by $0,1,2,3$ quarter turns for
+column and row parities $00,01,11,10$. The south exit at $(0,320)$
+keeps the direction of $b$ but uses the timing of $a$, since it
+feeds a main input. The east exit at $(320,0)$ keeps the direction
+of $a$ and uses the timing of $b$.
 
 \input{figures/fig-252}
 
-\runin{A station with two paths.}Extend free flight to fixed input and output marks.
-The \repofile{data/search/rule252/layout.py}{isolated station replay}
-starts two particles on the incoming diagonals and checks the whole
-picture after departure. The eleven input pairs in the gate and pass
-give six absolute gaps. At gaps 72, 100 and 156 each particle takes
-148 steps. At gaps 0, 16 and 28 the paths exchange arrival times and
-take only 92 steps, saving 56. Thus entries at $t+d_1,t+d_2$ give exits at $t+148$
-plus the components of
+\needspace{7\baselineskip}
+\runin{Timing stations.}At each numbered station measure times
+by extending free flight to fixed marks. For close arrivals the exit
+times swap and advance by 56 steps. For the eleven pairs used in the two tiles, entrances
+at $t+d_1,t+d_2$ give exits at $t+148$ plus the components of
 \[
  J(d_1,d_2)=
  \begin{cases}
-   (d_2-56,d_1-56)& |d_1-d_2|\le28,\\
-   (d_1,d_2)& |d_1-d_2|\ge72.
+   (d_2-56,d_1-56)& |d_1-d_2|\in\{0,16,28\},\\
+   (d_1,d_2)& |d_1-d_2|\in\{72,100,156\}.
  \end{cases}
 \]
-These cases cover only the tested pairs. To derive the gate's first
-pair, count two steps per diagonal unit and 24 extra per turn. The west
-path takes $2(21+141)+24=348$ steps and the north $2(96+43+61)+48=448$.
-Zeroes arrive at $164+348=512$ and $92+448=540$. Relative to 512
-the offsets for arbitrary inputs are $-128a,28-56b$.
 
-The next flights take 52 and 544 steps including turns, giving reference times $512+148+52=712$ and $712+148+544=1{,}404$. Clock particles enter these stations at offsets $44$ and $-28$ respectively. Write $J_2$ for the second component. The connections give
+\needspace{11\baselineskip}
+\runin{How the gate computes.}The \paperlink[11]{intrinsic/optimisations.pdf}{flight
+times in the supplement} give reference times $512$, $712$ and $1{,}404$ at the
+three stations. Each of the first two forwards its second output $J_2$
+and discards the first. Clocks supply offsets $44$ and $-28$ at
+stations 2 and 3, giving
 \[
  u=J_2(-128a,28-56b),\qquad
  v=J_2(u,44),\qquad
@@ -73,16 +64,20 @@ $a$ & $b$ & $u$ & $v$ & south $s$ & east $e$ \\ \midrule
 \bottomrule
 \end{tabular}
 \end{center}
-For example, on $10$ the second station sees $28$ and $44$. The gap is $16$, so it takes the shortcut and $v=28-56=-28$. In the other three cases the gap is at least $72$. Each exit path takes 428 steps. Adding $1{,}404+148+428$ to the last two columns gives $1{,}860+164-128g$ and $1{,}860+92-56g$, where $g=a\land\neg b$.
+Only on input $10$ does station 2 see a small gap, $44-28=16$.
+Each exit then comes $148-56=92$ steps after the opposite entrance,
+at offsets $44+92=136$ and $28+92=120$ from the same reference.
+Thus $v=120-148=-28$. Adding $1{,}404+148+428=1{,}980$ to the last two columns
+gives $1{,}860+164-128g$ and $1{,}860+92-56g$. Both exits therefore
+send $g=a\land\neg b$ on time for the next round.
 
-\needspace{7\baselineskip}
+The pass absorbs $a$. A clock sets the first offset to $-72$, giving
+$J_2(-72,-56b)=-128b$ and sending $b$ south. A second clock sends
+zero east. In each clock three returning particles produce four.
+Three loop back and one leaves for the circuit.
 
-The pass absorbs $a$. A clock supplies the station's first input,
-giving second output $J_2(-72,-56b)=-128b$. The south path adds
-$1{,}336$ steps for arrival at $540+148+1{,}336-128b=1{,}860+164-128b$.
-A clock supplies the eastward zero. Both tiles absorb unused outputs
-and use two clocks each. In each clock three returning particles
-produce four. Three loop back along folded paths and one leaves for
-the circuit.
-
-\runin{Checking the complete tile.}The \repofile{data/tiles/252.json}{eight starting pictures} give both kinds in all four orientations with outputs $00$. Each includes the circulating clocks and two outgoing particles. The masks move these particles for outputs of one. By step 176 the four choices of old bits give the same picture for fixed kind, orientation and inputs. From then to reset the seams show only the background. The four checks can share the last $1{,}684$ steps. At step $1{,}860$ the hardware is restored and the particles carry the new bits. Thus one cell of $U$ needs a square of side $1{,}280$ in this construction.
+For fixed kind, orientation and inputs the four choices of old bits
+give the same picture by step~176. The runs can share the last
+$1{,}684$ steps, during which the seams show only the background.
+At step~$1{,}860$ the clocks and hardware are restored and the two
+outgoing particles carry the new bits.
