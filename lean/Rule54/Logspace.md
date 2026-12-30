@@ -8,7 +8,7 @@ this row's orbit, at any position and any nonnegative time, exactly on
 halting inputs.
 
 The [pattern occurrence paper](../../papers/census/census.pdf) also treats **complete machine descriptions** as input to
-the planar encoders. [Theorem L](#literal-rectangles-for-arbitrary-binary-inputs)
+the planar encoders. [Theorem 1](#literal-rectangles-for-arbitrary-binary-inputs)
 fixes a printer per host and covers every bit string.
 
 **Which binary inputs are distinct?** [`inputTape`](LogspaceCompile.lean)
@@ -22,8 +22,8 @@ The simulated head starts at the left edge of a block. This preliminary
 encoding and the simulation by a fixed binary machine are written
 arguments. The tape printer is checked from the binary input onward.
 
-The specified compiler in Theorem E requires exponential output.
-A second program loads the right counter during the evolution. It uses
+The compiler used for the fixed-grid test in Theorem 2 requires exponential output.
+In Theorem 4 a second program loads the right counter during the evolution. It uses
 **a different left periodic background** and a linear-length seed per
 fixed source machine. The [separate Lean replay](variants.py) verifies
 the resulting elementary Rule 54 orbit and the unrestricted target word.
@@ -43,7 +43,7 @@ with two extra bits on the left and one on the right, independently of
 either program period. Reflected circuits need the second bit on the left.
 On a halt, `compact_display` combines this equality with
 [LoaderAlignment](LoaderAlignment.lean) to locate the entire padded word
-on [the compact row](../../papers/census/census.pdf#page=17).
+on [the compact row](../../papers/census/census.pdf#page=16).
 
 ## Why changing the cuts cannot rescue the published compiler
 
@@ -429,8 +429,8 @@ Neither tape bound nor the compact physical replay depends on this model.
 The intermediate result [`CA.Weak.Planar.filled_bound`](PlanarLogspace.lean)
 fixes a decoder and three observers per host. For each binary source
 machine and initial state, a logspace transducer prints a self-delimiting
-packet of linear total length. The grid, sparse and
-[filled-square](SquareTest.lean) tests all read the same decoded plane.
+packet of linear total length. The grid test, the sparse pattern and the
+[fully specified square pattern](SquareTest.lean) all use the same decoded plane.
 Their times and positions can differ.
 
 - The 296 direct and 26 circuit classes use the long marker. The
@@ -455,7 +455,7 @@ Rule 54, the machine model, transducer semantics and packet format.
 ### Literal rectangles for arbitrary binary inputs
 
 [`CA.Weak.Literal.theorem_L`](../Computability/TheoremL.lean) proves
-all three guarantees of Theorem L. For each of **650 rules in
+all three guarantees of Theorem 1. For each of **650 rules in
 335 exchange classes**, one logspace transducer prints at most five
 tiled rectangles using $O(n+1)$ bits on every $n$-bit input. Each of
 three fixed observations on that start is equivalent to membership in
@@ -463,7 +463,7 @@ three fixed observations on that start is equivalent to membership in
 
 - Three distinct horizontal sites match on a fixed affine spacetime grid.
 - A nonempty pattern of at most twelve distinct sites matches anywhere.
-- A filled square with every cell prescribed matches anywhere.
+- A square pattern with every cell prescribed matches anywhere.
 
 [`literal_pair_exact`](../Computability/TheoremL.lean) takes an entry
 $(m,k)$ of [the catalogue](ObserverCounts.lean). For both colour choices
@@ -550,7 +550,7 @@ calculation on longer vectors by linearity and reconstructs the modified
 station program. See [Unrestricted.md](Unrestricted.md) for the two
 other programs and the scope of the planar transfers.
 
-### Checking Theorem L
+### Checking Theorem 1
 
 Start at the repository root with the [two Lean toolchains and build
 prerequisites](README.md#reproduce-from-the-repository-root). For a

@@ -1,5 +1,5 @@
 """Run from the repository root with Python 3.10+ and assertions enabled.
-Replay the crossing in §5.1 and the tile certificates in §6 of the intrinsic universality article using packed integers.
+Replay the crossing in §5.5 and the tile certificates in §6 of the intrinsic universality article using packed integers.
 This is an independent diagnostic for the concrete inputs to the Lean proof.
 """
 from ast import literal_eval

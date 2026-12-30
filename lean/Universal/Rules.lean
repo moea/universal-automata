@@ -73,7 +73,7 @@ theorem Simulates.exch {T : Type} {r : Rule} {B : Automaton T} (h : Simulates r.
 theorem IntrinsicallyUniversal.exch {r : Rule} (h : IntrinsicallyUniversal r.ca) : IntrinsicallyUniversal r.exch.ca :=
   fun n B => (h n B).exch
 
-/-- The exchange numbers in the table of Theorem A. -/
+/-- The exchange numbers for the ten wire constructions of Theorem 2. -/
 theorem exchange_numbers : [3824, 3832, 3760, 3768, 3792, 3800, 3736, 3728, 3312, 3320].map (fun n => (Rule.ofNat n).exch.number)
     = [3844, 3332, 3876, 3364, 3908, 3396, 3428, 3940, 3852, 3340] := by decide
 

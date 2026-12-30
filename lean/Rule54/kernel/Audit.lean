@@ -158,7 +158,7 @@ run_cmd do
     ``CA.R252Tiles.runs, ``CA.R252Tiles.binary_cross,
     ``CA.R252Tiles.universal252, ``CA.R252Tiles.universal3087,
     ``CA.R453.universal453, ``CA.R453.universal1739,
-    ``CA.R461.universal461, ``CA.R461.universal1227, ``CA.table_A, ``CA.theorem_A_all,
+    ``CA.R461.universal461, ``CA.R461.universal1227, ``CA.intrinsic_exchange_table, ``CA.thirteen_universal_classes,
     ``CA.Weak.Staggered.valid, ``CA.Weak.Staggered.sample, ``CA.Weak.Staggered.universal,
     ``CA.Weak.Staggered.Double.valid, ``CA.Weak.Staggered.Double.sample,
     ``CA.Weak.Staggered.Double.universal, ``CA.Weak.staggered_counts,

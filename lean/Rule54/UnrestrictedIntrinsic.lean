@@ -42,7 +42,7 @@ theorem intrinsic {r : Rule} (h : IntrinsicallyUniversal r.ca) :
 theorem catalogue {n : Nat} (hn : n ∈ allIntrinsic) :
     Recognises AlarmMachine.blank AlarmMachine.start (Rule.ofNat n) ∧
     Recognises AlarmMachine.blank AlarmMachine.start (Rule.ofNat n).exch := by
-  obtain ⟨a, b⟩ := theorem_A_all n hn
+  obtain ⟨a, b⟩ := thirteen_universal_classes n hn
   exact ⟨intrinsic a, intrinsic b⟩
 
 end CA.Weak.Alarm

@@ -27,7 +27,7 @@ The first stage certifies the computations used by the prescribed roots. There i
 
 ## Axiom audit
 
-[Audit.lean](Audit.lean) uses the same dependency collector as Lean's `#print axioms`. Its named roots include the collision theorem, upstream sampler and universality theorems, common periodic tails, the three-cell detector, each planar family, all three bounds, the rule comparisons and the scope of Theorem B. The audit checks that all named declarations exist, traverses their combined dependencies, and fails on any axiom outside
+[Audit.lean](Audit.lean) uses the same dependency collector as Lean's `#print axioms`. Its named roots include the collision theorem, upstream sampler and universality theorems, common periodic tails, the three-cell detector, each planar family, all three bounds, the rule comparisons and the scope of the still-wire theorem. The audit checks that all named declarations exist, traverses their combined dependencies, and fails on any axiom outside
 
 ```text
 propext    Classical.choice    Quot.sound

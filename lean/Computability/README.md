@@ -45,9 +45,9 @@ In [TheoremL.lean](TheoremL.lean), `CA.Weak.Literal.OnTapes.uniform`
 composes this encoding with the [planar printer](../Rule54/PlanarPrinter.lean).
 The resulting `CA.Weak.Literal.theorem_L` fixes one logspace printer per
 host across 335 classes. It prints at most five tiled rectangles in linear
-output length. The grid, sparse pattern and filled square test the same
-plane. In 82 classes a second printer gives a bitmap of changes to a fixed
-reference plane.
+output length. The grid test, the sparse pattern and the fully specified
+square pattern all use the same plane. In 82 classes a second printer gives
+a bitmap of changes to a fixed reference plane chosen for each rule.
 
 ## Run the checks
 
@@ -88,8 +88,9 @@ and 13 [combined](Strong.lean) audit entries and the eight
 For membership and the abstract completeness of K alone, run
 `python3 -B lean/Computability/check.py --mathlib "$MATHLIB"` without building Strong.
 
-For Theorem L use [printed.py](../Rule54/printed.py) with the same Mathlib
-checkout and a retained Rule 54 build. If `$JOINT` already contains both
+For [Theorem 1 of the census](../../papers/census/census.pdf#page=5),
+use [printed.py](../Rule54/printed.py) with the same Mathlib checkout
+and a retained Rule 54 build. If `$JOINT` already contains both
 the occurrence and planar proofs, run only the last command.
 
 ```sh

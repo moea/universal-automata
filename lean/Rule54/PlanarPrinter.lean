@@ -187,7 +187,7 @@ theorem pair_size {m : Nat} (hm : m ∈ allRules) :
       OnTapesAt k (m ∈ Counts.bandStarts) (Rule.ofNat m).exch := by
   simp only [allRules,List.mem_append] at hm
   rcases hm with (h|h)|h
-  · obtain ⟨a,b⟩ := theorem_A_all m h
+  · obtain ⟨a,b⟩ := thirteen_universal_classes m h
     exact ⟨4,List.mem_append_left _ (List.mem_append_left _ (List.mem_map.mpr ⟨m,h,rfl⟩)),
       intrinsic_four a,intrinsic_four b⟩
   · obtain ⟨k,mem,⟨u⟩⟩ := RowWitness.direct h

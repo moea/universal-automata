@@ -76,7 +76,7 @@ theorem drift_separates :
   let r := Rule.ofNat 3824
   refine ⟨r.drifting, ?_, ?_⟩
   · intro n B
-    obtain ⟨w, g, φ, hw, hg, inj, reset⟩ := (theorem_A 3824 (by decide)).1 n B
+    obtain ⟨w, g, φ, hw, hg, inj, reset⟩ := (thirteen_universal_classes 3824 (by decide)).1 n B
     refine ⟨w, g, φ, hw, hg, inj, fun c x y => ?_⟩
     rw [Rule.drifting_iter, reset]
   · intro h

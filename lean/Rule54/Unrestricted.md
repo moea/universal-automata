@@ -1,11 +1,11 @@
 # Halting by unrestricted pattern occurrence
 
-This guide covers Theorems I, J and L of [Halting by Pattern Occurrence](../../papers/census/census.pdf).
+This guide covers Theorems 1, 3 and 4 of [Halting by Pattern Occurrence](../../papers/census/census.pdf).
 The question is whether a single finite pattern can recognise halting when
 the observer is allowed **every nonnegative elementary time and every
 integer translation**. In the plane both coordinates are unrestricted.
 All specified cells must match at the same time. The planar pattern and input plan are fixed per host. The logspace
-printer in Theorem J is fixed per machine and initial state.
+printer in Theorem 4 is fixed per machine and initial state.
 
 ## Results
 
@@ -14,16 +14,17 @@ printer in Theorem J is fixed per machine and initial state.
 | Original elementary Rule 54 start | Eight specified bits, 19 specified bits, or one contiguous word of length 7,114,177,158,185 | [`Short.eight`](ShortDetector.lean), [`Unrestricted.sparse` and `contiguous`](Unrestricted.lean) |
 | 296 direct classes, 572 numbered rules | 8–11 cells, including 43 single-band encodings | [`Sparse.catalogueExact`](SparseCatalogue.lean), [`sparse_direct_bound`](SparseCount.lean) |
 | 25 wire classes and the stripe for 131 | 10 cells on wires, 12 on the stripe | [`CircuitOccurrence.unrestricted`](UnrestrictedCensus.lean) |
-| 13 intrinsic classes, 26 numbered rules | Four collinear cells, or a filled square, with a periodic exterior | [`FourCells.four`](FourCells.lean), [`Alarm.catalogue`](UnrestrictedIntrinsic.lean) |
+| 13 intrinsic classes, 26 numbered rules | Four collinear cells, or a fully specified square pattern, with a periodic exterior | [`FourCells.four`](FourCells.lean), [`Alarm.catalogue`](UnrestrictedIntrinsic.lean) |
 | All unconditional families | At most 12 cells in 335 classes (650 rules) | [`CA.Weak.sparse_bound`](SparseCount.lean) |
 | With a fixed exterior | The same bound in 82 classes (152 rules) | [`CA.Weak.sparse_finite_bound`](SparseCount.lean) |
 | 1283 and 1785, assuming Cook | A 28 by 9 rectangle, bringing the totals to 336 classes and 652 rules | [`Unrestricted110.unrestricted`](Unrestricted110.lean), [`unrestricted_lower_bound`](UnrestrictedCount.lean) |
 | Shorter program marker | Eight or 19 bits spanning 137,539,656,746 cells | [Early program](EarlyRules.lean) and [separate replay](variants.py) |
 | Compact input loader | Logarithmic workspace per fixed machine and initial control, with the same eight probes as the original row | [`Loader.tape_both`](variants/LoaderAudit.lean) and [proof guide](Logspace.md) |
 
-The unrestricted transfer in §8 uses the original Rule 54 starts on direct and circuit hosts.
-[Theorem L](../Computability/TheoremL.lean) uses the compact loader with the original
-marker on those hosts. The [combined construction](variants/CombinedAudit.lean) gives
+The unrestricted transfer in §8 works on both the original and compact
+Rule 54 rows in the direct and circuit classes. For these hosts,
+[Theorem 1(iii)](../Computability/TheoremL.lean) uses the compact loader
+with the original marker. The [combined construction](variants/CombinedAudit.lean) gives
 one logspace printer whose output works for both the 137,539,656,746-bit
 word and the eight probes with the shorter span.
 
@@ -59,7 +60,7 @@ padded interval the station index is between 0 and 106,009, so no bit
 can depend on another phase. The theorem `padded_literal` covers the
 whole interval, including two extra bits on the left and one on the right. Then
 `target_literal` identifies the finite word as a function on indices.
-This is why the new loader can keep Theorem I's target even though
+This is why the new loader can keep the target from Theorem 3 even though
 its program period changes.
 
 The last two builds use [ShortLiteral.lean](ShortLiteral.lean) with
@@ -106,10 +107,10 @@ still blank.
 [`alarm_witness`](FourCells.lean) collects the geometry, encoding and
 observers for this construction. On the aligned grid the centre alone
 suffices. The two flanks give the same test format as the other hosts.
-The unrestricted four sites and the filled square of side $3D+1$ share
+The unrestricted four sites and the fully specified square of side $3D+1$ share
 that start and require no alignment.
 
-A separate filled-square construction uses a different alarm.
+A separate square construction uses a different alarm.
 [`AlarmMachine.simulation`](AlarmMachine.lean) runs the verified 15-state
 interpreter on one row. A cell holds a tape bit and either no head or
 one of the 15 controls. A missing instruction triggers exactly once and
@@ -126,7 +127,7 @@ discarding the margins, each residue pair modulo $w$ occurs in two
 rows $w$ apart. At least one lies outside the tape strip. On a nonhalting
 run, periodicity would therefore make the evolved alarm plane a translate
 of the blank plane, contradicting the alternation of the alarm. This proves
-the halting reduction of [Proposition 2 of the intrinsic universality article](../../papers/intrinsic/intrinsic.pdf#page=18)
+the halting reduction of [Proposition 2 of the intrinsic universality article](../../papers/intrinsic/intrinsic.pdf#page=19)
 for any intrinsically universal host. The usual computability argument
 for completeness remains external.
 
@@ -229,7 +230,7 @@ outwards from its right endpoint. The finite middle begins at coordinate
 
 ### Why the planar patterns work
 
-The [host index](../../papers/census/supplement.pdf#page=9) gives the probe
+The [host index](../../papers/census/supplement.pdf#page=4) gives the probe
 rows, inversions and guards used in each direct class. Follow the cut first.
 For example, 2588 uses a height-four band in place of its checkerboard.
 
@@ -277,12 +278,12 @@ the first signal.
 
 ## Common input for the planar tests
 
-[Theorem L](../Computability/TheoremL.lean) strengthens the two separate counts.
+[Theorem 1](../Computability/TheoremL.lean) strengthens the two separate counts.
 [PlanarRows](PlanarRows.lean) fixes a stamp and both tests before the
 source row is chosen. The [compact loader](LoaderAlignment.lean) supplies
 the aligned row for all direct and circuit classes. In the thirteen
 intrinsic classes the [alarm](AlarmGrid.lean) supplies both tests.
-The third test in Theorem L looks for a [fixed square](SquareTest.lean)
+Theorem 1(iv) looks for a [fully specified square pattern](SquareTest.lean)
 on the same start at any time and position.
 The [packet theorem](PlanarLogspace.lean) allows a separate printer per
 machine and state. The [final printer](Logspace.md#literal-rectangles-for-arbitrary-binary-inputs)
@@ -309,8 +310,8 @@ python3 -B lean/Rule54/logspace.py
 python3 -B data/check_circuit_occurrence.py
 ```
 
-For the literal output of Theorem L, [retain the planar build and
-check the printers with Mathlib](Logspace.md#checking-theorem-l).
+For the literal output of Theorem 1, [retain the planar build and
+check the printers with Mathlib](Logspace.md#checking-theorem-1).
 
 Each variant builds its own modules under `Variant/` in a fresh directory.
 Use `--keep NEW_DIRECTORY` to inspect the generated Lean sources and

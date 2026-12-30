@@ -40,7 +40,7 @@ noncomputable def sites (layout : Layout) (host : Host) (M : Machine (Fin N)) (z
   | .serial, .r453 => _root_.Strong.Serial453.CA.SerialLine.Planar.anySites M z
   | .serial, .r461 => _root_.Strong.Serial461.CA.SerialLine.Planar.anySites M z
 
-/-- Theorem H′ and its even-sampling consequence H on the same list. -/
+/-- Finite-start Theorem 1 and its even-sampling consequence on the same list. -/
 structure Reduction (r d : Nat) (s : Sites) (halts : Prop) : Prop where
   even : halts ↔ ∃ t, run r (2*t) (draw s) 0 0 = true
   anyTick : halts ↔ ∃ t, run r t (draw s) 0 0 = true
@@ -77,7 +77,7 @@ theorem correct (layout : Layout) (host : Host) (M : Machine (Fin N)) (z : Fin N
 open Weak.InstanceBinary (Bits haltingCode read_halts)
 
 /-- The same construction on arbitrary strings in the binary format used in
-the pattern occurrence paper (Appendix D). A malformed string selects a nonhalting source machine. -/
+the pattern occurrence paper (Appendix B). A malformed string selects a nonhalting source machine. -/
 noncomputable def binarySites (layout : Layout) (host : Host) (bits : Bits) : Sites :=
   let z := Weak.InstanceBinary.read bits
   sites layout host z.machine (z.state,z.tape)

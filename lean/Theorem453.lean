@@ -4,7 +4,7 @@ import Universal.Crossing
 namespace CA.R453
 
 theorem universal453 : IntrinsicallyUniversal (Rule.ofNat 453).ca :=
-  planar_universal.of_simulates runs.sim
+  planar_street_universal.of_simulates runs.sim
 
 theorem exchange : (Rule.ofNat 453).exch = Rule.ofNat 1739 := by
   have eq : ∀ f g : Fin 6 → Bool, (∀ i, f i = g i) → f = g :=

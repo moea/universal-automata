@@ -1,6 +1,6 @@
 import Universal.Bend
 
-/-! The independence assertion of Theorem B uses only the birth table.
+/-! The independence assertion of Theorem 5 uses only the birth table.
 Consider the five neighbourhood classes of size at most three. Requiring
 the nonbirth classes to form an order ideal under deletion of neighbours
 suffices. The count below concerns that local condition only. -/

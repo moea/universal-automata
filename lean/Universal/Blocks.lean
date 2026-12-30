@@ -1,7 +1,7 @@
 /-
 Blocks that are run separately and fit together.
 1. If every block of the plane has its own evolution, obeying the rule inside and agreeing with its four neighbours along the seams, then together they are the true evolution (whole_eq).
-2. The evolutions come from the packed simulator of Grid.lean (Shape.next). Tiles.lean uses this for Theorem A, Climb.lean for Theorem D.
+2. The evolutions come from the packed simulator of Grid.lean (Shape.next). Tiles.lean uses this for the intrinsic hosts and Climb.lean for the Rule 110 circuits.
 -/
 import Universal.Grid
 namespace CA

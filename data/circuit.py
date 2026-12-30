@@ -1,9 +1,9 @@
-"""How much can the Rule 110 circuit of Theorem D be simplified?
+"""How much can the Rule 110 circuit of census Theorem 7 be simplified?
 
 Python 3, standard library only. This finite calculation concerns a restricted
 circuit model, not the size or timing of the cellular automata in the paper.
 
-Use the left-to-right orientation of Theorem D. Top boundary outputs in order are
+Use the left-to-right orientation of Theorem 7. Top boundary outputs in order are
 r=c(j), R=A(r,m). Bottom boundary inputs in the same order are m=c(j+1),
 L=A(m,l) from the next block. Sweep these terminals to the left and right.
 Top-to-bottom ordered lists must transform (r, m, L) to (r, R, F), where F is
@@ -102,7 +102,7 @@ def paper_witness():
 
 if __name__ == '__main__':
     size = paper_witness()
-    print(f'Theorem D witness uses {size} operations')
+    print(f'Census Theorem 7 witness uses {size} operations')
     # Equal input and output arities imply an even number of operations.
     # To beat 14 it suffices to try all paths of length at most 12.
     for a in range(16):

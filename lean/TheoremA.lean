@@ -1,5 +1,5 @@
 /-
-Theorem A: thirteen rules with two states and four neighbours are intrinsically universal (Definition 1).
+Thirteen universal classes (Theorem 2 of the intrinsic simulation paper).
 Each rule simulates the street automaton U (Universal/Tiles), U simulates the street automaton with crossings (Universal/Crossing), and that one simulates every cellular automaton of the plane (Universal/Macro, Plane, Radius).
 -/
 import Theorem252
@@ -21,7 +21,7 @@ import Universal.Tiles.T3832
 namespace CA
 
 /-- Three particle constructions followed by the ten wire constructions. -/
-def allIntrinsic : List Nat := 252 :: 453 :: 461 :: rulesA
+def allIntrinsic : List Nat := 252 :: 453 :: 461 :: wireHosts
 
 /-- The complete tile data agree within each of the two shared designs.
 The local runs are certified separately under each host rule. -/
@@ -32,7 +32,7 @@ theorem shared_tiles :
 
 /-- Extend the wire check `exchange_numbers` to the full list. Each class
 contributes two distinct rule numbers, with no overlap between classes. -/
-theorem table_A :
+theorem intrinsic_exchange_table :
     let exchanged := allIntrinsic.map (fun n => (Rule.ofNat n).exch.number)
     let numbered := allIntrinsic ++ exchanged
     exchanged = [3087, 1739, 1227, 3852, 3340, 3940, 3428, 3876, 3364, 3908, 3396, 3844, 3332] ∧
@@ -127,38 +127,33 @@ theorem rows_valid : ∀ (d : HostCost), d ∈ hostCosts →
     valid3728, valid3736, valid3760, valid3768, valid3792,
     valid3800, valid3824, valid3832]
 
-/-- **Theorem A**, for both numbered members of every row of the cost table. -/
-theorem theorem_A_numbered : ∀ n ∈ hostCosts.flatMap (fun d => [d.rule, d.exchange]),
+/-- **Theorem 2**, for both numbered members of every row of the cost table. -/
+theorem intrinsic_numbered_hosts : ∀ n ∈ hostCosts.flatMap (fun d => [d.rule, d.exchange]),
     IntrinsicallyUniversal (Rule.ofNat n).ca := by
   intro n hn
   obtain ⟨d, hd, h⟩ := List.mem_flatMap.mp hn
   obtain ⟨exchanged, run⟩ := rows_valid d hd
-  have universal := planar_universal.of_simulates run.sim
+  have universal := planar_street_universal.of_simulates run.sim
   simp only [List.mem_cons, List.not_mem_nil, or_false] at h
   rcases h with rfl | rfl
   · exact universal
   · rw [← exchanged]
     exact universal.exch
 
-/-- The same result indexed by the thirteen representatives used in the census. -/
-theorem theorem_A_all : ∀ r ∈ allIntrinsic, IntrinsicallyUniversal (Rule.ofNat r).ca ∧
+/-- **Theorem 2 (thirteen universal classes).** Each representative and its colour exchange
+simulate every planar cellular automaton. -/
+theorem thirteen_universal_classes : ∀ r ∈ allIntrinsic, IntrinsicallyUniversal (Rule.ofNat r).ca ∧
     IntrinsicallyUniversal (Rule.ofNat r).exch.ca := by
   intro r hr
   rw [← hostCosts_distinct.1, List.mem_map] at hr
   obtain ⟨d, hd, rfl⟩ := hr
-  have h := theorem_A_numbered d.rule (List.mem_flatMap.mpr ⟨d, hd, by simp⟩)
+  have h := intrinsic_numbered_hosts d.rule (List.mem_flatMap.mpr ⟨d, hd, by simp⟩)
   exact ⟨h, h.exch⟩
 
-/-- Theorem A covers all thirteen classes. The earlier ten-class statement
-is available as `theorem_A_wires`. Census clients can keep using `theorem_A_all`. -/
-theorem theorem_A : ∀ r ∈ allIntrinsic, IntrinsicallyUniversal (Rule.ofNat r).ca ∧
-    IntrinsicallyUniversal (Rule.ofNat r).exch.ca :=
-  theorem_A_all
-
 /-- The ten wire rules and their exchanges of live and dead. -/
-theorem theorem_A_wires : ∀ r ∈ rulesA, IntrinsicallyUniversal (Rule.ofNat r).ca ∧
+theorem universal_wire_classes : ∀ r ∈ wireHosts, IntrinsicallyUniversal (Rule.ofNat r).ca ∧
     IntrinsicallyUniversal (Rule.ofNat r).exch.ca :=
-  fun r hr => theorem_A_all r (by simp [allIntrinsic, hr])
+  fun r hr => thirteen_universal_classes r (by simp [allIntrinsic, hr])
 
 def waveSide (q : Nat) : Nat := 4 + 16*q + 8*q^3
 
@@ -195,10 +190,9 @@ theorem printed_costs (r e : Nat) (w : Int) (g : Nat) (h : ⟨r,e,w,g⟩ ∈ hos
 #print axioms printed_costs
 
 #print axioms banks_binary_exact
-#print axioms theorem_A
-#print axioms theorem_A_wires
+#print axioms thirteen_universal_classes
+#print axioms universal_wire_classes
 #print axioms shared_tiles
-#print axioms table_A
-#print axioms theorem_A_all
-#print axioms theorem_A_numbered
+#print axioms intrinsic_exchange_table
+#print axioms intrinsic_numbered_hosts
 end CA

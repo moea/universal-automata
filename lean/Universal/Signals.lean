@@ -132,17 +132,17 @@ theorem signal_conditions {r : Rule}
   · obtain ⟨a,b,c,_,_,d,_⟩ := (carriesWide_iff w hw _).1 h
     exact ⟨⟨b2a,c,d⟩,a,b⟩
 
-/-- **Theorem B, part 1.** Take a rule that carries one of the two signals on a wire three cells wide, or Banks' signal on a wider wire.
+/-- **Theorem 5, part 1.** Take a rule that carries one of the two signals on a wire three cells wide, or Banks' signal on a wider wire.
 If it has birth in case 2a, it has only straight, endless wires. By the lemmas above these are twelve rules; `twelve_rules` lists them. -/
-theorem theorem_B (n : Nat) (h : CarriesBanks (Rule.ofNat n) ∨ CarriesTwoPhase (Rule.ofNat n) ∨ ∃ w, 4 ≤ w ∧ CarriesWide w (Rule.ofNat n))
+theorem still_wire_geometry (n : Nat) (h : CarriesBanks (Rule.ofNat n) ∨ CarriesTwoPhase (Rule.ofNat n) ∨ ∃ w, 4 ≤ w ∧ CarriesWide w (Rule.ofNat n))
     (b2a : (Rule.ofNat n).born 2 = true) (c : Config Bool) (still : (Rule.ofNat n).ca.step c = c) (x y : Int)
     (h00 : Solid c x y) (h10 : Solid c (x + 1) y) (h01 : Solid c x (y + 1)) (h11 : Solid c (x + 1) (y + 1)) :
     (∀ a b, Piece c x y a b → ∀ i, Piece c x y i b) ∨ (∀ a b, Piece c x y a b → ∀ j, Piece c x y a j) := by
   exact wires_are_straight (signal_conditions h b2a).1 still x y h00 h10 h01 h11
 
-/-- **Theorem B, part 2.** Agreement on any piece persists, even for a piece
+/-- **Theorem 5, part 2.** Agreement on any piece persists, even for a piece
 containing no 2 × 2 square. -/
-theorem theorem_B_independent {r : Rule}
+theorem still_wire_independence {r : Rule}
     (h : CarriesBanks r ∨ CarriesTwoPhase r ∨ ∃ w, 4 ≤ w ∧ CarriesWide w r)
     (b2a : r.born 2 = true) {c d d' : Config Bool} (still : r.ca.step c = c)
     (hd : ∀ a b, d a b = true → Solid c a b) (hd' : ∀ a b, d' a b = true → Solid c a b)
@@ -154,6 +154,6 @@ theorem theorem_B_independent {r : Rule}
 #print axioms banks_signal_rules
 #print axioms wide_signal_rules
 #print axioms two_phase_rules
-#print axioms theorem_B
-#print axioms theorem_B_independent
+#print axioms still_wire_geometry
+#print axioms still_wire_independence
 end CA

@@ -1,5 +1,6 @@
 """Extract current result numbers and pages, and check the Lean audit coverage."""
 import argparse
+import csv
 import hashlib
 import json
 from pathlib import Path
@@ -44,11 +45,11 @@ RESULTS = {
         ("cor:complete", "Mathlib", "Computability/Reductions", "CA.Effective.rule453_complete"),
         ("cor:complete", "Mathlib", "Computability/Reductions", "CA.Effective.rule461_complete"),
         ("cor:complete", "Mathlib", "Computability/Reductions", "CA.Effective.site_reduction"),
-        ("cor:anywhere", "Serial", "Strong/Serial/MarkerReduction", "CA.SerialLine.Planar.Marked.first"),
-        ("cor:anywhere", "Library", "Strong/Strong", "CA.Strong.marker_large"),
-        ("cor:anywhere", "Library", "Strong/Strong", "CA.Strong.marker_binary"),
-        ("cor:anywhere", "Marker", "Computability/Marker", "CA.Effective.marker_reduction"),
-        ("cor:anywhere", "Marker", "Computability/Marker", "CA.Effective.marker_complete"),
+        ("thm:anywhere", "Serial", "Strong/Serial/MarkerReduction", "CA.SerialLine.Planar.Marked.first"),
+        ("thm:anywhere", "Library", "Strong/Strong", "CA.Strong.marker_large"),
+        ("thm:anywhere", "Library", "Strong/Strong", "CA.Strong.marker_binary"),
+        ("thm:anywhere", "Marker", "Computability/Marker", "CA.Effective.marker_reduction"),
+        ("thm:anywhere", "Marker", "Computability/Marker", "CA.Effective.marker_complete"),
         ("sec:methods", "Mathlib", "Computability/Source", "CA.Effective.fixed_machine"),
         ("sec:methods", "Mathlib", "Computability/Source", "CA.Effective.haltingCode_hard"),
         ("sec:methods", "Mathlib", "Computability/Strong", "CA.Effective.haltingCode_complete"),
@@ -84,15 +85,15 @@ RESULTS = {
         ("sec:beacon", "453", "Strong/Common/Interior", "CA.AnyTick.terminal_only"),
         ("fig:impact", "453", "Strong/Common/Beacon", "CA.AnyTick.impact_trace"),
         ("sec:beacon", "453", "Strong/Common/RunBeacon", "CA.AnyTick.first_hit"),
-        ("prop:diamond", "Joint", "Rule54/Box", "Detector.Counts.TwoStep.more"),
-        ("prop:diamond", "Joint", "Rule54/Diamond", "Detector.Counts.Diamond.confined"),
-        ("prop:diamond", "Joint", "Rule54/Diamond", "Detector.Counts.Diamond.covered"),
-        ("prop:diamond", "Joint", "Rule54/Diamond", "Detector.Counts.Diamond.total"),
-        ("prop:diamond", "Joint", "Rule54/GridDecision", "Detector.Counts.Diamond.checkGrid_iff"),
-        ("prop:diamond", "Joint", "Rule54/GridDecision", "Detector.Counts.Diamond.occurrenceDecidable"),
-        ("prop:diamond", "Joint", "Rule54/GridDecision", "Detector.Counts.Diamond.decisions"),
-        ("prop:diamond", "Joint", "Rule54/GridDecision", "Detector.Counts.Diamond.source_decider"),
-        ("prop:diamond", "Joint", "Rule54/GridDecision", "Detector.Counts.Diamond.not_strong"),
+        ("thm:diamond", "Joint", "Rule54/Box", "Detector.Counts.TwoStep.more"),
+        ("thm:diamond", "Joint", "Rule54/Diamond", "Detector.Counts.Diamond.confined"),
+        ("thm:diamond", "Joint", "Rule54/Diamond", "Detector.Counts.Diamond.covered"),
+        ("thm:diamond", "Joint", "Rule54/Diamond", "Detector.Counts.Diamond.total"),
+        ("thm:diamond", "Joint", "Rule54/GridDecision", "Detector.Counts.Diamond.checkGrid_iff"),
+        ("thm:diamond", "Joint", "Rule54/GridDecision", "Detector.Counts.Diamond.occurrenceDecidable"),
+        ("thm:diamond", "Joint", "Rule54/GridDecision", "Detector.Counts.Diamond.decisions"),
+        ("thm:diamond", "Joint", "Rule54/GridDecision", "Detector.Counts.Diamond.source_decider"),
+        ("thm:diamond", "Joint", "Rule54/GridDecision", "Detector.Counts.Diamond.not_strong"),
         ("prop:serial", "453", "Strong/Common/NoLast", "Stream15.NoLast.extended"),
         ("prop:serial", "453", "Strong/OnePort", "CA.OnePort.port_read"),
         ("lem:schedule", "453", "Strong/Common/Together", "CA.Together.clock"),
@@ -235,16 +236,22 @@ RESULTS = {
         ("app:panel", "453", "Strong/Common/SeedList", "CA.Loader.Smaller.packet_count"),
     ],
     "intrinsic": [
-        ("thm:A", "Main", "TheoremA", "CA.theorem_A"),
-        ("thm:A", "Main", "TheoremA", "CA.theorem_A_wires"),
+        ("thm:A", "Main", "TheoremA", "CA.thirteen_universal_classes"),
+        ("thm:A", "Main", "TheoremA", "CA.universal_wire_classes"),
         ("thm:A", "Main", "TheoremA", "CA.shared_tiles"),
+        ("thm:A", "Main", "TheoremA", "CA.intrinsic_numbered_hosts"),
+        ("thm:A", "Main", "TheoremA", "CA.intrinsic_exchange_table"),
+        ("thm:A", "Main", "TheoremA", "CA.hostCosts_distinct"),
+        ("thm:A", "Main", "TheoremA", "CA.rows_valid"),
+        ("thm:A", "Main", "TheoremA", "CA.printed_costs"),
+        ("thm:A", "Main", "TheoremA", "CA.banks_binary_exact"),
         ("sec:2.5", "Main", "Universal/Drift", "CA.drift_separates"),
         ("lem:wave", "Main", "Universal/Plane", "CA.waveRealizes"),
         ("lem:wave", "Main", "Universal/Plane", "CA.street_vn_exact"),
-        ("thm:optimal", "Main", "BalancedHosts", "CA.Balanced.host_vn_optimal"),
+        ("thm:optimal", "Main", "BalancedHosts", "CA.Balanced.uniform_costs_for_thirteen_classes"),
         ("thm:optimal", "Main", "BalancedHosts", "CA.Balanced.host_vn_exact"),
         ("thm:optimal", "Main", "BalancedHosts", "CA.Balanced.host_vn_bounds"),
-        ("thm:universal-cost", "Main", "BalancedHosts", "CA.Balanced.universal_vn_optimal"),
+        ("thm:universal-cost", "Main", "BalancedHosts", "CA.Balanced.optimal_costs_in_universal_hosts"),
         ("thm:universal-cost", "Main", "Universal/BlockLower", "CA.BlockLower.runsDrift_comp"),
         ("lem:balanced", "Main", "Universal/BalancedCost", "CA.Balanced.side_bound"),
         ("lem:balanced", "Main", "Universal/BalancedCost", "CA.Balanced.cost_bound"),
@@ -253,14 +260,8 @@ RESULTS = {
         ("tab:balanced", "Main", "Universal/BalancedMacro", "CA.Balanced.v_step"),
         ("lem:balanced", "Main", "Universal/BalancedPlane", "CA.Balanced.street_vn_exact"),
         ("lem:balanced", "Main", "Universal/BalancedPlane", "CA.Balanced.planar_vn_exact"),
-        ("thm:A", "Main", "TheoremA", "CA.theorem_A_numbered"),
-        ("thm:A", "Main", "TheoremA", "CA.table_A"),
-        ("thm:A", "Main", "TheoremA", "CA.hostCosts_distinct"),
-        ("thm:A", "Main", "TheoremA", "CA.rows_valid"),
-        ("thm:A", "Main", "TheoremA", "CA.printed_costs"),
-        ("thm:A", "Main", "TheoremA", "CA.banks_binary_exact"),
-        ("thm:B", "Main", "Universal/Signals", "CA.theorem_B"),
-        ("thm:B", "Main", "Universal/Signals", "CA.theorem_B_independent"),
+        ("thm:B", "Main", "Universal/Signals", "CA.still_wire_geometry"),
+        ("thm:B", "Main", "Universal/Signals", "CA.still_wire_independence"),
         ("prop:periodic", "Mathlib", "Computability/Periodic", "CA.Effective.periodic_re"),
         ("prop:periodic", "Joint", "Rule54/IntrinsicAlarm", "CA.Weak.Alarm.SquareAt"),
         ("prop:periodic", "Joint", "Rule54/IntrinsicAlarm", "CA.Weak.Alarm.transferSquareAt"),
@@ -272,7 +273,7 @@ RESULTS = {
         ("sec:nine", "Main", "Universal/WaveKinds", "CA.Balanced.wave_kinds"),
         ("sec:nine", "Main", "Universal/WaveKinds", "CA.nine_examples"),
         ("sec:radius", "Main", "Universal/Radius", "CA.Route.size"),
-        ("thm:C", "Main", "Universal/Crossing", "CA.planar_universal"),
+        ("thm:C", "Main", "Universal/Crossing", "CA.planar_street_universal"),
         ("thm:C", "Main", "Universal/Crossing", "CA.planar_exact"),
         ("thm:C", "Main", "Universal/Crossing", "CA.planar_vn_exact"),
         ("thm:C", "Main", "Universal/Crossing", "CA.planar_binary_exact"),
@@ -554,6 +555,28 @@ def link(file, name, audit):
     return f"[{name}](../lean/{file}.lean#L{line})"
 
 
+def check_census_directory():
+    """Match the linked directory to the catalogue and the two cut tables."""
+    cuts = (ROOT / "census/band-cuts.tex").read_text()
+    cut_hosts = [int(n) for row in re.findall(r"^([\d, ]+) &", cuts, re.M)
+                 for n in row.split(",")]
+    if len(cut_hosts) != 43 or len(set(cut_hosts)) != 43:
+        raise ValueError("Expected 43 distinct direct hosts in the cut tables")
+    expected = []
+    with (LEAN / "Rule54/aliases.csv").open() as f:
+        for row in csv.DictReader(f):
+            if row["weak_proof"] == "Cook":
+                continue
+            host = wolfram.from_lean(int(row["host"]))
+            other = wolfram.from_lean(int(row["exchange"]))
+            kind = {"A": "a", "G": "c", "F": "b" if host in cut_hosts else "d"}[row["weak_proof"]]
+            expected.append((kind, str(host) if host == other else f"{host}/{other}"))
+    directory = (ROOT / "census/census-directory.tex").read_text()
+    printed = re.findall(r"\\host([abcd])\{([\d/]+)\}", directory)
+    if len(printed) != 335 or sorted(printed) != sorted(expected):
+        raise ValueError("The census directory differs from the catalogue or cut tables")
+
+
 def check_direct_histogram():
     """Match the printed sizes with all nonzero counts in the kernel theorem."""
     tex = (ROOT / "census/host-guards.tex").read_text()
@@ -673,7 +696,7 @@ def check_intrinsic_tables():
             exceptions.append(f"{' and '.join(varying)} in set~{group}")
     expected = "consult every entry except " + " and ".join(exceptions) + "."
     if expected not in " ".join(paper.split()):
-        raise ValueError("The stated free entries differ from the rule variants in Theorem A")
+        raise ValueError("The stated free entries differ from the rule variants in Theorem 2")
 
 
 GUIDES = {
@@ -685,11 +708,11 @@ The [Mathlib supplement](../lean/Computability/README.md) proves
 completeness on arbitrary lists for both schedules and both polarities.
 It checks the reduction from a universal partial recursive evaluator
 and primitive recursiveness of the exact list on all bit strings.
-For the four-site test, `CA.Strong.marker_large` adds a second terminal
+For the four-site test in Theorem 2, `CA.Strong.marker_large` adds a second terminal
 to the serial start. `import Computability.Marker` gives completeness
 for unrestricted search on either uniform background.
 
-For the single diagonal of Theorem H′, use `CA.SerialLine.anyTick453`
+For the single diagonal of Theorem 1, use `CA.SerialLine.anyTick453`
 or `anyTick461`. Every first hit on an encoded list is even, so `rule453` and `rule461` use
 the same list `Planar.anySites`. Appendix B of the [finite-start supplement](#finite-start-supplement) gives the parallel benchmark
 with `CA.AnyTick.sites`. The [source map](finite-start/builds.md) identifies the
@@ -704,10 +727,12 @@ audit the [specialised proofs](../lean/Strong/Serial/geometry.py) for two lanes.
 Colour exchange complements both start and observation. The paper
 deduces sampling at powers of two from the exact time formula.
 
-**Joint** checks finite-cone search and affine-grid decidability in 804
-confined classes. Nonuniversality assumes source undecidability and effective
-composition with the checker. The paper gives the logarithmic space bound
-for serialized input. The general radius bound assumes the
+**Joint** checks finite-cone search and affine-grid decidability for the 804
+confined classes of Theorem 3. Nonuniversality assumes source undecidability and effective
+composition with the checker. Section 8.1 gives the logarithmic space
+bound and derives a linear radius for binary descriptions by using a
+[fixed interpreter](../lean/Computability/Interpreter.lean).
+The general radius lower bound assumes the
 source can run bounded searches using the proposed encoder.""",
     "finite-start-supplement": """Appendix A gives the packed delay and the clearance checks for the
 single-diagonal controller. Appendix B gives the nine-diagonal installation.
@@ -719,15 +744,18 @@ rule 3506 separates stationary simulation from simulation with drift. The altern
 [common clock](../lean/Universal/Clock/README.md#routing) requires positive
 size, a periodic program with local wires and single-use ports, an injective
 code, legal register initialization and a schedule for every configuration.
-[Theorem A′](../lean/BalancedHosts.lean) combines the [balanced layout](../lean/Universal/BalancedPlane.lean)
+[Theorem 3](../lean/BalancedHosts.lean) combines the [balanced layout](../lean/Universal/BalancedPlane.lean)
 with the [two-block count](../lean/Universal/BlockLower.lean) for 26 hosts.
 The [operation proofs](../lean/Universal/WaveKinds.lean) cover the cubic
-and balanced layouts separately. Theorem A″ transfers the order
+and balanced layouts separately. Theorem 1 transfers the order
 $q^{5/2}\\sqrt{\\log q}$ for both worst-case costs to every fixed
 universal host of Definition 1. The same target sequence
 forces both lower bounds for all hosts, even with drift and unrestricted delay.
-The paper separately proves that a finite search on tori can select
-the hard target for each $q$.
+The [Lean proof](../lean/BalancedHosts.lean) uses rule 3506 as its
+reference host. The paper also gives a proof using the grouped
+[operations](../lean/Universal/Street.lean) directly. The count for a
+general alphabet, the cost bounds for rectangular blocks and selection
+of hard targets by finite search on tori are written arguments.
 See the [intrinsic supplement](#intrinsic-supplement) for smaller alphabets
 and the 64-run and 40-run tile tests.
 
@@ -748,14 +776,17 @@ Appendix B gives the cubic lookup and its binary trace. **Main** checks the
 64-run test for the projected street and the 40-run universality criterion
 using the cubic storage exits, as well as the four- and six-state universal
 rules. Appendix C gives the gap-signal classification and the proof of
-Theorem B. The [main article](#intrinsic-universality) gives the two-wave
+Theorem 5. The [main article](#intrinsic-universality) gives the two-wave
 invariant, balanced lookup and physical seam argument.""",
     "census": """The **Audit** column distinguishes [four programs](../lean/Rule54/Unrestricted.md#reproduction).
 **Joint** and **Loader** check the [long word](../lean/Rule54/LiteralWord.lean).
 **Early** and **Combined** change the signalling production and check the
 [short word](../lean/Rule54/ShortLiteral.lean). All four builds use the same
 [bank model](../lean/Rule54/BankModel.lean) and check two extra cells on
-the left and one on the right. In the [planar audit](../lean/Rule54/variants/PlanarAudit.lean),
+the left and one on the right. In Lemma 2, Lean checks the checkpoint
+induction for the programs and seeds used in these builds. The article
+proves the invariant for every program and queue satisfying the lemma's
+hypotheses. In the [planar audit](../lean/Rule54/variants/PlanarAudit.lean),
 `same_observers` compares the original and compact programs on the eight
 probes and the entire padded word. On a halt, `compact_display` locates
 that word and both margins together on the compact orbit.
@@ -769,8 +800,10 @@ and queue reads on paper and collects the guarantees used by the planar proofs.
 **Joint** checks three distinct grid sites in each of 335 classes.
 **Occurrence** checks the eleven-cell bound in 296 direct classes.
 The 25 wire certificates, stripe and intrinsic alarm bring the total to
-335 with at most twelve cells, including 82 with a fixed exterior.
-Only the extra class raising the count to 336 assumes Cook's compiler.
+335 with at most twelve cells, including 82 with a suitable fixed exterior.
+The separate Rule 110 transfer assumes Cook's compiler. It raises the
+unrestricted rectangle count to 336 classes. The simultaneous three
+tests of Theorem 1 cover 335 classes.
 
 For Lemma 5, **Occurrence** checks a [decision procedure](../lean/Rule54/AffineDecision.lean)
 for four affine rules on arbitrary piecewise-periodic planes. These add
@@ -782,32 +815,33 @@ decision procedures for 809 classes (1,584 rules) on uniform finite changes
 and eight classes (twelve rules) on tiled starts.
 
 **Planar** checks the packet and fixed decoder for each source machine
-and initial state. **Printed** checks all three tests of Theorem L.
+and initial state. **Printed** checks all three tests of Theorem 1.
 One printer per host takes arbitrary
 binary strings, including malformed ones. The fixed interpreter and
 the literal tile printers of [Appendix B](census/census-printing.tex)
-give all three tests on one plane. For 82 classes a second printer
-outputs a bitmap of changes to a fixed reference. The exact count for
+give all three tests on one plane. For each of 152 rules in 82 classes,
+there is a fixed reference plane and a second printer that outputs
+a bitmap of changes to that plane. The exact count for
 each sparse test uses [distinct coordinates](../lean/Rule54/DistinctObservers.lean)
 and applies to both colour choices. The audit includes
 both the single-work-tape space bound and linear output length.
 
-The paper gives the finite-alphabet framing for Theorem J, the computability
+The paper gives the finite-alphabet framing for Theorem 4, the computability
 arguments and the general affine readout lemma. The entries for that lemma
 check grid range and transfer to a planar probe. For prediction,
-Section 6 of the census supplement distinguishes the thirteen direct logspace reductions
+Appendix N of the census supplement distinguishes the thirteen direct logspace reductions
 from published results for two freezing classes under NC reductions.
 The uniform transfer to 27 further classes assumes logspace hardness
 of Rule 110 point prediction, independently of Cook's halting test.
 See the [census supplement](#census-supplement)
-for the proof of Theorem D.""",
+for the proof of Theorem 7 on Rule 110 circuits.""",
     "supplement": """**Main** checks the two-addition Rule 54 circuit for rule 131
-and the Rule 110 simulations in Theorem D. This index compares the
+and the Rule 110 simulations in Theorem 7. This index compares the
 table and its caption with the [26 certified layouts](../lean/TheoremD.lean).
 **Joint** checks the protected strip in rule 1283 and the nineteen-site
 Rule 54 test in Appendix A of the supplement. Cook’s compiler
 hypothesis enters the Rule 110 halting tests on the strip and the circuits.
-Section 6 gives the written point-prediction reductions, including Proposition 3.
+Appendix N gives the written point-prediction reductions, including Proposition 3.
 The [host index](census/census-index.tex) leads to the column, circuit, guard and cut tables.""",
 }
 
@@ -833,11 +867,9 @@ def labels_for(paper):
 
 def result_name(label, labels):
     if label == "cor:even":
-        return "Even sampling (H)"
+        return "Even sampling"
     if label == "cor:complete":
         return "Corollary (completeness)"
-    if label == "cor:anywhere":
-        return "Corollary (unrestricted occurrence)"
     if label == "cor:short-marker":
         return "Corollary (shorter span)"
     if label == "cor:compact":
@@ -933,6 +965,7 @@ def strong_sources(nine, serial):
 def generate():
     wolfram.check()
     check_intrinsic_tables()
+    check_census_directory()
     check_direct_histogram()
     check_rule110_table()
     yield "# From each paper to Lean\n"
@@ -963,7 +996,8 @@ def generate():
             number, page = labels["fig:14"]
             appendix, start = labels["app:witnesses"]
             yield (f"[Figure {number}]({doc}.pdf#page={page}) shows the circuit and its layout for rule 3376. "
-                   f"[Appendix {appendix}]({doc}.pdf#page={start}) identifies the witnesses for all 335 classes by rule number.\n")
+                   f"The [index of 335 classes]({doc}.pdf) links each class "
+                   f"to its construction in [Appendix {appendix}]({doc}.pdf#page={start}).\n")
         yield "| Result | Page | Declaration | Audit |"
         yield "|---|---:|---|---|"
         # A common source can be checked by several independent builds.

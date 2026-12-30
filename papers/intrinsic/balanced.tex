@@ -7,6 +7,7 @@ the decoder on the return path. With $m$ quotient indices,
 $\ell=\lceil q/m\rceil$ remainder indices and $C$ rails, the row
 counts are $q^2m$ and $q^2\ell C$, with $q\le m\ell<2q$.
 
+\needspace{11\baselineskip}
 \begin{lemma}[balanced tables]\label{lem:balanced}
 For any cross rule $f$ on $q\ge2$ states put
 \[
@@ -17,11 +18,10 @@ For any cross rule $f$ on $q\ge2$ states put
  M&=\max\{q^2m,q^2\ell C\}, & h&=2+16q+4M.
 \end{aligned}
 \]
-With $L=L_{\rm b}(q)=2h$, the automaton grouping operations two
-by two simulates $f$ with side $L/2$ and time $2L$ ticks. The
+With $L=L_{\rm b}(q)=2h$, the automaton $\mathcal X$ simulates $f$ with side $L/2$ and time $2L$ ticks. The
 operations depend only on $q$ and $f$. Starting from any encoded
-configuration, at tick $2L$ each square has exactly the two outputs
-of the storage fork for its new state set. Moreover
+configuration, at tick $2L$ each square has just two lit outputs,
+both on the storage fork for its new state. Moreover
 $L^2\le2352q^5(\lfloor\log_2 q\rfloor+1)$.
 \end{lemma}
 
@@ -42,7 +42,7 @@ the least significant end. For $i<k$ and $v\in\{0,1\}$ put
 The digits in a row index are \emph{trial} values. A test vetoes
 each lane it does not allow.
 \begin{itemize}
-\item A has $q^2m$ rows. Row $r=w+q(n+qa)$ copies $W_w$, allows
+\item A has $q^2m$ rows. Row $r=\omega+q(n+qa)$ copies $W_\omega$, allows
 $O_i$ when $\lfloor i/\ell\rfloor=a$ and $N_i$ when $i=n$, and turns
 north into $T_r$. Exactly one row survives.
 \item B has $q^2\ell C$ rows. Row $j=e+q(s+q(b+\ell c))$ copies
@@ -50,21 +50,22 @@ $S_s$, tests $E,T,J$ in this order and joins into rail $R_c$.
 Allow $E_i$ when $i=e$ and $J_i$ when $i\bmod\ell=b$.
 At the intersection with $T_r$ put a crossing precisely when
 \[
- \rho_c\!\left(f\bigl((\ell a+b)\bmod q,w,e,n,s\bigr)\right)=1.
+ \rho_c\!\left(f\bigl((\ell a+b)\bmod q,\omega,e,n,s\bigr)\right)=1.
 \]
-Put a veto otherwise. The digits $w,n,a$ come from $r$ and
+Put a veto otherwise. The digits $\omega,n,a$ come from $r$ and
 $e,s,b,c$ from $j$, so this test is fixed when we lay out the square.
 \end{itemize}
 The reduction modulo $q$ fills unused entries. For the winning
 A row and any B row passing the $J$ test we have $\ell a+b=o<q$.
 For each $c$ just one B row matches the east, south and remainder
 inputs. Its $T$ test passes precisely when $\rho_c(z')=1$ for the
-required output $z'=f(o,w,e,n,s)$.
+required output $z'=f(o,\omega,e,n,s)$.
 
 \needspace{13\baselineskip}
 \runin{Why the $J$ test matters.}Take $q=32$, so $m=19$,
 $\ell=2$ and $C=11$. The tables now have $19\cdot32^2$ and
-$22\cdot32^2$ rows. Set $f(o,w,e,n,s)=(o+22)\bmod32$.
+$22\cdot32^2$ rows. Only 16 of the 19 quotient indices can be active,
+since $\lfloor31/2\rfloor=15$. Set $f(o,\omega,e,n,s)=(o+22)\bmod32$.
 With centre $23$ and four zero neighbours the answer is $13$.
 The winning A row $r_*=11\cdot32^2$ reports the quotient $11$.
 Consider the two B rows guessing $e'=s'=0$ for rail~7, which asks
@@ -166,7 +167,7 @@ Clear rails & $h+2q+2$ & Stop all $R$ lanes.\\
 Decode $\gets$ & $h+2q+3+2z$ & Copy from $R_{2k}$, test bits, join into $Z_z$.\\
 Clear B & $h+6q+2$ & Stop all $T,E,J$ lanes.\\
 B $\gets$ & $h+6q+3+2j$ & Copy from $S_s$, test $E,T,J$, join into $R_c$.\\
-A $\to$ & $h+6q+2M+2+2r$ & Copy from $W_w$, test $O,N$, turn into $T_r$.\\
+A $\to$ & $h+6q+2M+2+2r$ & Copy from $W_\omega$, test $O,N$, turn into $T_r$.\\
 Clear A & $L-10q$ & Stop all $W,O,N$ lanes.\\
 West $\gets$ & $L-6q-1-2z$ & Turn into $E_z$, copy from $D_z$.\\
 South $\to$ & $L-6q+2z$ & Turn from $D_z$ and into $N_z$.\\
@@ -205,32 +206,56 @@ Trial $b'$ & Copy $S_0$ & Pass $E_0$ & Pass $T_{r_*}$ & Test $J_{23}$ & Join $R_
 The $b'=1$ trial starts $2\cdot32^2=2{,}048$ ticks earlier.
 Only this trial reaches $R_7$.
 
-\needspace{10\baselineskip}
-\runin{Shared lanes.}Each of $S_z,N_z$ can carry both a local copy and
-a neighbour's input. Write $Y_z=h+2+2z$ for the Store row. At the
-indicated column $x$ and $0\le t\le2L$ the vertical output is one
-exactly in the following cases.
+\needspace{18\baselineskip}
+\runin{All vertical outputs.}Here is the vertical part of the
+induction in Section~\ref{sec:waves}. Use row names for their
+$y$-coordinates. A downward segment from row $i$ to $j$ has outputs
+$i\le y<j$ and an upward segment has $j<y\le i$. Use $-1,L$ for
+the rows just outside the square. At a column's coordinate $x$ put
+$\Delta_-=t-x-y$ and $\Delta_+=t+x+y$. For $0\le t\le2L$ a vertical output is
+one exactly on the following segments at the stated time. Here
+$r_*$ denotes the winning A row and $j_c$ the B row with the actual
+$e,s,b$ for rail $c$.
 \begin{center}\small
-\begin{tabular}{@{}lllll@{}}
+\begin{tabular}{@{}llll@{}}
 \toprule
-Column & Source & Lane & Position & Timing\\\midrule
-$S_z\ \uparrow$ & Local & $z=o$ & $y\le Y_z$ & $t+x+y=L+\sigma$\\
-                & South & $z=s$ & $y>Y_z$ & $t+x+y=2L+\sigma$\\\addlinespace
-$N_z\ \downarrow$ & North & $z=n$ & $y<L-10q$ & $t-x-y=L-\sigma$\\
-                & Local & $z=o$ & $y\ge L-6q+2z$ & $t-x-y=-\sigma$\\
+Column & From & To & Time\\\midrule
+$Z_o\uparrow$ & Store $o$ & Own $o$ & $\Delta_+=\sigma$\\
+$D_o\downarrow$ & Store $o$ & South $o$ & $\Delta_-=-\sigma$\\
+$N_o\downarrow$ & South $o$ & $L$ & $\Delta_-=-\sigma$\\
+$S_o\uparrow$ & Store $o$ & $-1$ & $\Delta_+=L+\sigma$\\
+$W_\omega\downarrow$ & Store $\omega$ & Clear A & $\Delta_-=L-\sigma$\\
+$O_o\downarrow$ & Own $o$ & Clear A & $\Delta_-=L-\sigma$\\
+$N_n\downarrow$ & $0$ & Clear A & $\Delta_-=L-\sigma$\\
+$P_o\downarrow$ & Own $o$ & Back $o$ & $\Delta_-=L-\sigma$\\
+$S_s\uparrow$ & $L-1$ & Store $s$ & $\Delta_+=2L+\sigma$\\
+$E_e\uparrow$ & West $e$ & Clear B & $\Delta_+=2L+\sigma$\\
+$T_{r_*}\uparrow$ & A $r_*$ & Clear B & $\Delta_+=2L+\sigma$\\
+$J_o\uparrow$ & Back $o$ & Clear B & $\Delta_+=2L+\sigma$\\
+$R_c\uparrow$ if $\rho_c(z')=1$ & B $j_c$ & Clear rails & $\Delta_+=2L+\sigma$\\
+$Z_{z'}\uparrow$ & Decode $z'$ & Store $z'$ & $\Delta_+=2L+\sigma$\\
 \bottomrule
 \end{tabular}
 \end{center}
+The last segment includes its endpoint because Store copies the bit.
+All turns and copies follow Table~\ref{tab:balanced}. In particular
+the West row carries the local symbol west from $D_o$ to the edge,
+and the eastern input from the opposite edge to $E_e$. The ranges
+are disjoint since $x(D_o)<x(E_e)$. The South and Back rows simply
+connect their two turns. A row of A starts only for a correct west
+guess and stops at its first lit veto on $O,N$ or turns onto $T$.
+Thus $T_{r_*}$ alone carries a pulse.
+
 On $S_z$ the fork at $Y_z$ copies the horizontal input and discards the vertical
-one. If $z=s=o$, the local pulse leaves this fork at $h$ and the
+one. If $s=o$, the local pulse leaves this fork at $h$ and the
 southern pulse stops there at $3h$. On $N_z$ Clear A stops the northern
 pulse above the South row where the local copy enters. The intervening
 outputs stay zero even if $n=o$.
 
 \runin{Where a guess survives.}Let $r_*$ be the winning A row,
-carrying the true $w,n,a$. For a B row $j$ with guesses $e',s',b'$
+carrying the true $\omega,n,a$. For a B row $j$ with guesses $e',s',b'$
 and rail $c$, put
-$\tilde z=f((\ell a+b')\bmod q,w,e',n,s')$.
+$\tilde z=f((\ell a+b')\bmod q,\omega,e',n,s')$.
 At height $y_B(j)$ the westbound output is one exactly when
 \[
 \begin{aligned}
@@ -244,16 +269,10 @@ For the induction, the source checks $s'=s$. A step west adds a
 condition exactly at a lit test lane. A veto on an unlit lane passes
 the row unchanged, and each test preserves its vertical input.
 
-\runin{Decoding and reset.}For each $c$, let $j_c$ be its B row with the actual $e,s,b$, and
-let $y_B(j_c)$ be its height. The vertical output on $R_c$ is one
-exactly when
-\[
- \rho_c(z')=1,\quad h+2q+2<y\le y_B(j_c),\quad
- t+x(R_c)+y=2L+\sigma .
-\]
-At the joins all three tests apply, so only $j_c$ can inject a pulse
-into $R_c$. Its trial answer is $z'$. The other joins pass the pulse
-and Clear rails stops it. On decoder row $z$, at that same time sum,
+\runin{Decoding and reset.}At the joins all three tests apply, so
+only $j_c$ can inject a pulse into $R_c$. Its trial answer is $z'$.
+Every other join passes that pulse north until Clear rails stops it.
+On decoder row $z$, at $t+x+y=2L+\sigma$,
 the westward output is one for $x(Z_z)<x\le x(R_{2k})$
 until the first lit veto, excluding that veto. The rails occupy
 distinct columns and every decoder test preserves its rail.
@@ -262,7 +281,10 @@ to the storage fork on $x+y=\sigma$ at tick $2L$.
 
 At Clear A, $x\le14q$ gives $t\le2L+4q-\sigma<2L$.
 At Clear B and Clear rails, $x+y>\sigma$, so the returning test
-pulses stop before $2L$. At tick $2L$ only the two outputs of
+pulses stop before $2L$. The southern input stops at Store at $3h$.
+The outbound paths have already continued into neighbouring squares
+and every trial row has either met its veto or reached its turn or
+join. At tick $2L$ only the two outputs of
 the storage fork for $z'$ remain.
 Their position distinguishes the new state.
 

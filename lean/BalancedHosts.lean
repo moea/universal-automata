@@ -52,10 +52,10 @@ theorem host_vn_bounds {q : Nat} (hq : 2 ≤ q) :
   · rw [Nat.mul_pow]
     exact Nat.mul_le_mul (Nat.pow_le_pow_left (Nat.mul_le_mul_left 42 ticks) 2) (side_bound hq)
 
-/-- Matching worst-case orders for the 26 hosts. One pair of dimensions
+/-- **Theorem 3.** Matching worst-case orders for the 26 hosts. One pair of dimensions
 works for all tables at this alphabet size. A single table forces the
 lower bounds on both dimensions even if translations are allowed. -/
-theorem host_vn_optimal {q : Nat} (hq : 4 ≤ q) :
+theorem uniform_costs_for_thirteen_classes {q : Nat} (hq : 4 ≤ q) :
     ∀ r ∈ hostCosts.flatMap (fun d => [d.rule, d.exchange]),
       let F := (Rule.ofNat r).ca
       (∃ (w : Int) (g : Nat),
@@ -91,7 +91,7 @@ theorem host_vn_optimal {q : Nat} (hq : 4 ≤ q) :
 
 #print axioms host_vn_exact
 #print axioms host_vn_bounds
-#print axioms host_vn_optimal
+#print axioms uniform_costs_for_thirteen_classes
 end CA.Balanced
 
 namespace CA
@@ -110,10 +110,10 @@ theorem IntrinsicallyUniversal.simulates_coded {S T : Type} {F : Automaton S}
 namespace Balanced
 open BlockLower
 
-/-- One sequence of labelled cross rules is hard for every finite-alphabet
+/-- **Theorem 1.** One sequence of labelled cross rules is hard for every finite-alphabet
 universal host. Only the constant depends on the host. The upper bounds
 hold simultaneously without translation, the lower bounds even with drift. -/
-theorem universal_vn_optimal :
+theorem optimal_costs_in_universal_hosts :
     ∃ target : ∀ q, 4 ≤ q → Table q q,
       ∀ {S : Type} (F : Automaton S), Coded S → IntrinsicallyUniversal F →
         ∃ C : Nat, 0 < C ∧ ∀ (q : Nat) (hq : 4 ≤ q),
@@ -125,14 +125,14 @@ theorem universal_vn_optimal :
             RunsDrift F.step (VN (target q hq)).step w g dx dy →
             D ≤ C * w.toNat^2 ∧ D ≤ C * g^2) := by
   -- Choose the hard tables from 3824 before introducing F.
-  have bounds (q : Nat) (hq : 4 ≤ q) := host_vn_optimal hq 3824 (by decide)
+  have bounds (q : Nat) (hq : 4 ≤ q) := uniform_costs_for_thirteen_classes hq 3824 (by decide)
   let target := fun q hq => Classical.choose (bounds q hq).2
   refine ⟨target, ?_⟩
   intro S F code universal
   let binary : Coded Bool := ⟨2, fun v => if v then 1 else 0,
     fun i => i == 1, fun v => by cases v <;> rfl⟩
   obtain ⟨s, t, forward⟩ := universal.simulates_coded (Rule.ofNat 3824).ca binary
-  obtain ⟨a, b, reverse⟩ := (theorem_A 3824 (by decide)).1.simulates_coded F code
+  obtain ⟨a, b, reverse⟩ := (thirteen_universal_classes 3824 (by decide)).1.simulates_coded F code
   let C := s.toNat^2 * ((13 * 640)^2 * 3528) + t^2 * ((42 * 1860)^2 * 3528)
     + 110 * a.toNat^2 + 110 * b^2 + 1
   refine ⟨C, Nat.succ_pos _, ?_⟩
@@ -160,6 +160,6 @@ theorem universal_vn_optimal :
     exact ⟨Nat.le_trans area (Nat.mul_le_mul_right _ (by unfold C; omega)),
       Nat.le_trans time (Nat.mul_le_mul_right _ (by unfold C; omega))⟩
 
-#print axioms universal_vn_optimal
+#print axioms optimal_costs_in_universal_hosts
 end Balanced
 end CA

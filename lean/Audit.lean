@@ -12,9 +12,9 @@ open Lean
 set_option maxHeartbeats 0 in
 run_cmd do
   let roots := #[
-    ``CA.theorem_A, ``CA.theorem_A_wires, ``CA.shared_tiles, ``CA.waveRealizes, ``CA.street_vn_exact,
-    ``CA.theorem_A_numbered, ``CA.theorem_A_all, ``CA.table_A, ``CA.banks_binary_exact,
-    ``CA.theorem_B, ``CA.theorem_B_independent,
+    ``CA.thirteen_universal_classes, ``CA.universal_wire_classes, ``CA.shared_tiles, ``CA.waveRealizes, ``CA.street_vn_exact,
+    ``CA.intrinsic_numbered_hosts, ``CA.intrinsic_exchange_table, ``CA.banks_binary_exact,
+    ``CA.still_wire_geometry, ``CA.still_wire_independence,
     ``CA.BlockLower.hard_target, ``CA.BlockLower.hard_target_explicit,
     ``CA.BlockLower.hard_target_drift, ``CA.BlockLower.hard_target_drift_explicit,
     ``CA.BlockLower.hard_target_sharp, ``CA.BlockLower.hard_target_drift_sharp,
@@ -22,10 +22,10 @@ run_cmd do
     ``CA.BlockLower.hard_target_sharp_explicit, ``CA.BlockLower.hard_target_drift_sharp_explicit,
     ``CA.Balanced.side_bound, ``CA.Balanced.cost_bound, ``CA.Balanced.envOf_ok,
     ``CA.Balanced.h_step, ``CA.Balanced.v_step, ``CA.Balanced.street_vn_exact, ``CA.Balanced.planar_vn_exact,
-    ``CA.Balanced.host_vn_exact, ``CA.Balanced.host_vn_bounds, ``CA.Balanced.host_vn_optimal,
-    ``CA.BlockLower.runsDrift_comp, ``CA.Balanced.universal_vn_optimal,
+    ``CA.Balanced.host_vn_exact, ``CA.Balanced.host_vn_bounds, ``CA.Balanced.uniform_costs_for_thirteen_classes,
+    ``CA.BlockLower.runsDrift_comp, ``CA.Balanced.optimal_costs_in_universal_hosts,
     ``CA.banks_signal_rules, ``CA.wide_signal_rules, ``CA.two_phase_rules,
-    ``CA.absorber, ``CA.planar_universal, ``CA.planar_binary_exact,
+    ``CA.absorber, ``CA.planar_street_universal, ``CA.planar_binary_exact,
     ``CA.Clock.Compiled.bound, ``CA.Clock.Compiled.binary_budget,
     ``CA.Radius42.bound, ``CA.Radius42.binary,
     ``CA.Radius37.bound, ``CA.Radius37.binary,

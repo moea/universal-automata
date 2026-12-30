@@ -236,7 +236,7 @@ theorem pieces_independent {r : Rule} {c d d' : Config Bool} (hr : Corner r) (b0
     (agree : ∀ a b, Piece c x y a b → d a b = d' a b) : ∀ n a b, Piece c x y a b → iter r.ca.step n d a b = iter r.ca.step n d' a b := by
   exact independent_of_support (r := r) (fun hp => stays_inside hr b0 b1 still hp 1) hd hd' x y agree
 
-/-- The twelve rules of Theorem B satisfy the hypotheses of wires_are_straight (part 1) and pieces_independent (part 2).
+/-- The twelve signal rules in Theorem 5 satisfy the hypotheses of wires_are_straight (part 1) and pieces_independent (part 2).
 The first four carry Banks' signal on wires of every width from three on, the next four only on wires four or more cells wide, and the last four carry the two-phase signal. -/
 theorem twelve_rules : ∀ n ∈ [3764, 3772, 3828, 3836, 3252, 3260, 3316, 3324, 3732, 3740, 3796, 3804],
     Corner (Rule.ofNat n) ∧ (Rule.ofNat n).born 0 = false ∧ (Rule.ofNat n).born 1 = false := by

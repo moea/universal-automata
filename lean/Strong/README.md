@@ -1,4 +1,4 @@
-# Theorem H′ · Detecting halting from a finite start
+# Detecting halting from a finite start
 
 [Wolfram](../../papers/README.md#reading-a-rule-number) rules 595 and 603 have Lean identifiers `453` and `461`. Their exchanges, 1087 and 1055, have identifiers `1739` and `1227`. The code blocks, commands and directory names use these Lean identifiers.
 
@@ -6,11 +6,11 @@ Given a binary Turing machine, its initial state and a two-way infinite tape wit
 
 [Finite-Start Computation](../../papers/finite-start/finite-start.pdf) uses **one memory diagonal** for the clock and tape. Two finite input lanes supply an enable pulse and the initial word. Once loaded, the circuit runs autonomously. The [nine-line benchmark](#optional-nine-line-benchmark) gives a second implementation of the same reductions.
 
-The origin stays dark through both phases of the alternating background until the first halt signal. The 13-site terminal lights the origin ten ticks after nominal entry. The first hit is even, so even sampling (**H**) suffices on encoded starts. Both pairs occur among the 335 classes of the [Rule 54 bound](../Rule54/README.md).
+The origin stays dark through both phases of the alternating background until the first halt signal. The 13-site terminal lights the origin ten ticks after nominal entry. The first hit is even, so even sampling suffices on encoded starts. Both pairs occur among the 335 classes of the [Rule 54 bound](../Rule54/README.md).
 
 The single-diagonal theorems below are in `CA.SerialLine`. They use `CA.SerialLine.Planar.anySites` and state the physical rule numbers explicitly. [SerialAudit](Serial/SerialAudit.lean) checks both the list definitions and the proofs.
 
-| Host and exchange | Any tick (H′) | Even ticks (H) |
+| Host and exchange | Any tick | Even ticks |
 |---|---|---|
 | 595 and 1087 | [`anyTick453`, `anyTick1739`](Rule453/SerialPair.lean) | [`rule453`, `rule1739`](Rule453/SerialPair.lean) |
 | 603 and 1055 | [`anyTick461`, `anyTick1227`](Rule461/SerialPair.lean) | [`rule461`, `rule1227`](Rule461/SerialPair.lean) |
@@ -375,7 +375,7 @@ Here ε is −7 for 595 and +7 for 603. Both corrections to the multiples of P l
 
 The parallel installation uses one clock diagonal and eight data diagonals. This reduces the spacing of consecutive tape pairs from 36 slots to three. It gives the same origin tests with its own list, `CA.AnyTick.sites`. The raw public statements use `CA.Strong` and the same theorem suffixes as `CA.SerialLine`. All sixteen public statements across the two layouts explicitly name the numeric physical rule.
 
-| Host and exchange | Any tick (H′) | Even ticks (H) | Axiom checks |
+| Host and exchange | Any tick | Even ticks | Axiom checks |
 |---|---|---|---|
 | 595 and 1087 | [`anyTick453`, `anyTick1739`](Rule453/StrongPair.lean) | [`rule453`, `rule1739`](Rule453/StrongPair.lean) | [AuditStrong](Rule453/AuditStrong.lean) |
 | 603 and 1055 | [`anyTick461`, `anyTick1227`](Rule461/StrongPair.lean) | [`rule461`, `rule1227`](Rule461/StrongPair.lean) | [AuditStrong](Rule461/AuditStrong.lean) |

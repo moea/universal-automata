@@ -1,4 +1,4 @@
-"""Compare the pattern files for Theorems A and D and all three rule 81 layouts.
+"""Compare the pattern files for the intrinsic hosts, Rule 110 circuits and three rule 81 layouts.
 
 Run with Python 3 from any directory. This checks the literal representations.
 The Lean proofs check their dynamics.
@@ -27,10 +27,10 @@ def capture(text, pattern):
     return match[1]
 
 
-def check_rules(letter, rules):
+def check_rules(declaration, rules):
     source = (LEAN / "Universal" / "Catalogue.lean").read_text()
-    expected = json.loads(capture(source, rf"^def rules{letter} : List Nat := (\[.*\])$"))
-    require(sorted(rules) == sorted(expected), f"Rule list mismatch for Theorem {letter}")
+    expected = json.loads(capture(source, rf"^def {declaration} : List Nat := (\[.*\])$"))
+    require(sorted(rules) == sorted(expected), f"Rule list mismatch for CA.{declaration}")
 
 
 def compare(rows, width, height, literal, label):
@@ -72,7 +72,7 @@ def check_tiles():
                         mask[y][x] = "#"
                     compare(["".join(row) for row in mask], width, width, literal,
                             f"{rule} {key} {axis} mask")
-    check_rules("A", rules)
+    check_rules("wireHosts", rules)
     from rule461 import generate
     replay = (DATA / "461.html").read_text()
     match = re.search(r"const layouts=(.*?);", replay, re.DOTALL)
@@ -90,18 +90,18 @@ def check_tiles():
                 f"Rule {rule} pictures, readout or seam histories differ")
         rules.append(rule)
     tile_rules = {int(p.stem[1:]) for p in (LEAN / "Universal" / "Tiles").glob("T*.lean")}
-    require(sorted(rules) == sorted(tile_rules), "Theorem A tile files and data differ")
+    require(sorted(rules) == sorted(tile_rules), "Intrinsic tile files and data differ")
     # The four-phase tiles have their own data type and generator.
     subprocess.run([sys.executable, "-B", str(DATA / "search/rule252/generate.py"), "--check"],
                    check=True)
     rules.append(252)
-    print(f"Theorem A passed for {len(rules)} rules, both tile kinds and both masks in all four orientations.")
+    print(f"Intrinsic tile checks passed for {len(rules)} rules, both tile kinds and both masks in all four orientations.")
 
 
 def check_towers():
     data = json.loads((DATA / "rule110.json").read_text())
     # Rule 81 uses its own stripe certificate and has no JSON tower.
-    check_rules("D", [81] + [entry["rule"] for entry in data])
+    check_rules("rulesD", [81] + [entry["rule"] for entry in data])
     subprocess.run([sys.executable, "-B", str(DATA / "stripe81.py"), "--check-only"],
                    check=True)
     for entry in data:
@@ -126,7 +126,7 @@ def check_towers():
         for name, rows in (("restPic", rest), ("cap0", cap0), ("cap1", cap1)):
             literal = capture(src, rf"^def {name} : Nat := (0x[\da-f]+)$")
             compare(rows, w, h, literal, f"{rule} {name}")
-    print(f"Theorem D patterns passed for {len(data)} JSON towers and the rule 81 stripe.")
+    print(f"Census Theorem 7 patterns passed for {len(data)} JSON towers and the rule 81 stripe.")
 
 
 if __name__ == "__main__":

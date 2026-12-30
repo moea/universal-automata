@@ -15,7 +15,7 @@ lake env lean Audit.lean
 ## Matching bounds for a labelled cross rule
 
 [BalancedHosts.lean](../BalancedHosts.lean) contains the combined theorem
-`CA.Balanced.host_vn_optimal`. For each of the 26 numbered binary hosts
+`CA.Balanced.uniform_costs_for_thirteen_classes`. For each of the 26 numbered binary hosts
 and each $q\ge4$, the worst-case side and delay for exact simulation of
 **one step** of a $q$-state von Neumann rule both have order
 $\Theta(q^{5/2}\sqrt{\log q})$. The proof uses integer inequalities on
@@ -28,26 +28,29 @@ squares. Write $D=q^5\lfloor\log_2 q\rfloor$.
   every simulation, even allowing a fixed translation $(d_x,d_y)$ per
   round. In particular $D\le110g^2$. These numerical bounds allow the witness to depend on the host.
 
-For the [balanced tables](../../papers/intrinsic/intrinsic.pdf#page=10),
+For the [balanced tables](../../papers/intrinsic/intrinsic.pdf#page=9),
 [`geometry`](BalancedTable.lean) and [`WaveGeometry`](BalancedMacro.lean)
 use the following notation.
 
-| Lean | [Balanced tables, §5.3](../../papers/intrinsic/intrinsic.pdf#page=10) | Meaning |
+| Lean | [Balanced tables, §5.3](../../papers/intrinsic/intrinsic.pdf#page=9) | Meaning |
 | --- | --- | --- |
 | `n` | $q$ | Alphabet size |
 | `K` | $2k$ | Index of the unconditional rail, with $C=K+1$ rails in all |
 | `B` | $L=2h$ | Side measured in operations |
 | `G` | $2L=4h$ | Ticks per simulated step before physical substitution |
 
-[Theorem A″](../../papers/intrinsic/intrinsic.pdf#page=4),
-`CA.Balanced.universal_vn_optimal`, chooses **one sequence** of hard
+Here `G` counts operation ticks. The host delay $G$ in Lemma 5 counts physical steps per step of $U$. In [BalancedSpec.lean](BalancedSpec.lean) the fixed `WaveProgram` determines the operations. `Env` supplies the current states and winning rows.
+
+[Theorem 1](../../papers/intrinsic/intrinsic.pdf#page=4),
+`CA.Balanced.optimal_costs_in_universal_hosts`, chooses **one sequence** of hard
 tables before quantifying over hosts. Fix any intrinsically universal
 $F$ with a finite alphabet (witnessed by `Coded`). A single constant
 $C_F>0$ works for every $q\ge4$. One pair of dimensions with
 $w^2,g^2\le C_F D$ suffices for all tables without drift. Every simulation
 of the chosen table, even with drift, has $D\le C_F w^2$ and $D\le C_F g^2$.
 
-The upper bound uses a fixed simulation of 3506 in $F$. For the converse
+The article first derives the bounds using the grouped operation automaton.
+The Lean proof uses a fixed simulation of 3506 in $F$ for the upper bound. For the converse
 choose the hard tables of 3506 and simulate $F$ in 3506 with side $a$ and
 delay $b$. [`runsDrift_comp`](BlockLower.lean) sends side, delay and drift
 $(w,g,d)$ in $F$ to $(aw,bg,ad)$ in 3506. Both simulations between the
@@ -105,11 +108,11 @@ Start with `Runs` in [Basic.lean](Basic.lean). A single substitution has positiv
 | --- | --- |
 | Arbitrary offsets to the cross | [Radius.lean](Radius.lean) bounds the number of steps and states. |
 | Cross to two waves | In [Macro.lean](Macro.lean) `hb` and `vb` specify **every** outgoing bit. Compare `.st` and `.tabB` of `hb` and `.cS` and `.cN` of `vb` with the four segment formulas in [Supplementary Appendix B.1](../../papers/intrinsic/optimisations.pdf#page=4). The four `edge_*` lemmas match neighbouring blocks. In [Plane.lean](Plane.lean) `pic_step` proves the update, `pic_zero` and `pic_end` identify both ends of a round. [WaveKinds.lean](WaveKinds.lean) checks the nine-operation restriction for the cubic and balanced layouts separately (`CA.wave_kinds` and `CA.Balanced.wave_kinds`). It also checks the 3474 example and the projection onto the western neighbour. |
-| Operations to the street automaton $U$ | The triples in [CrossingData.lean](CrossingData.lean) encode the kind and two output masks with bit $13y+x$ at $(x,y)$. [CrossingBlocks.lean](CrossingBlocks.lean) uses all 832 runs in Lemma 1. [Crossing.lean](Crossing.lean) proves Theorem C. |
+| Operations to the street automaton $U$ | The triples in [CrossingData.lean](CrossingData.lean) encode the kind and two output masks with bit $13y+x$ at $(x,y)$. [CrossingBlocks.lean](CrossingBlocks.lean) uses all 832 runs in Lemma 1. [Crossing.lean](Crossing.lean) proves Theorem 4 as `CA.planar_street_universal`. |
 | $U$ to physical tiles | [Tiles.lean](Tiles.lean) and [BlinkTiles.lean](BlinkTiles.lean) join the histories on each seam. In addition to the 128 runs, verify that each orientation distinguishes all eight pictures. [The numbered files](Tiles/) cover twelve rules. For 474 start at [Data.lean](../Theorem252/Data.lean) and follow the checked pieces into [Theorem252.lean](../Theorem252.lean). |
-| Thirteen hosts and their exchanges | In [TheoremA.lean](../TheoremA.lean) the witnesses `HostCost.valid252` through `HostCost.valid3832` prove the physical simulation and rule exchange for each row. `rows_valid` combines them. `shared_tiles` checks equality of the complete tables within sets 1 and 6. `theorem_A` covers all thirteen classes. The earlier ten-class result is now named `theorem_A_wires`. `theorem_A_numbered` gives universality and `printed_costs` gives the costs. |
+| Thirteen hosts and their exchanges | In [TheoremA.lean](../TheoremA.lean) the witnesses `HostCost.valid252` through `HostCost.valid3832` prove the physical simulation and rule exchange for each row. `rows_valid` combines them. `shared_tiles` checks equality of the complete tables within sets 1 and 6. `thirteen_universal_classes` covers all thirteen classes. `universal_wire_classes` covers the ten wire constructions. `intrinsic_numbered_hosts` gives universality and `printed_costs` gives the costs. |
 
-Section 6.3 states the independent obstruction for still wires. Appendix C of the intrinsic supplement gives its proof. [Signals.lean](Signals.lean) states Theorem B. See [Widths.lean](Widths.lean) for the signal classification and [Independence.lean](Independence.lean) for the more general sufficient condition. Both initial live sets must lie in the same filled still pattern.
+Section 6.3 states the independent obstruction for still wires. Appendix C of the intrinsic supplement gives its proof. [Signals.lean](Signals.lean) proves the two parts of Theorem 5 as `CA.still_wire_geometry` and `CA.still_wire_independence`. See [Widths.lean](Widths.lean) for the signal classification and [Independence.lean](Independence.lean) for the more general sufficient condition. Both initial live sets must lie in the same filled still pattern.
 
 The alternative [common clock](Clock/README.md) has a checked cost **given a schedule**. The schedule construction is a written argument.
 
@@ -144,3 +147,5 @@ python3 -B data/binary_radius.py
 ```
 
 The first checks both families of logical masks, supplied and rotated. The second checks the [worked crossing](../../data/README.md#replaying-a-crossing), the seam of 3506 and the physical cases for all thirteen rules. Both work from the stored pictures, independently of the [device searches](../../data/search/README.md). The last supports the nonlinear lower bound for **disjoint alphabets** in [§A.1 of the intrinsic supplement](../../papers/intrinsic/optimisations.pdf). These Python checks are outside the Lean proofs.
+
+For the [rotated family](../../data/replay_rotations.py), a clockwise quarter turn sends $(x,y)$ to $(12-y,x)$ and exchanges the bit planes. Local parity stays fixed. Changing the block parities from $(i,j)$ to $(j,1-i)$ reverses global parity because the block side is 13. Thus the main port rotates with the streets, preserving silence and reset. The 208 even–even cases suffice to generate this alternative family. Use each physical tile in its supplied orientation, as the [wire examples](../../data/README.md) show.

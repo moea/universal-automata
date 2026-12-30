@@ -27,18 +27,21 @@ protected strip of Proposition~\ref{prop:strip110}
 could contain the entire target.
 Complementing the repeated layout and test gives 1785.
 
-\runin{A fixed rectangle.}Cook~\cite[Section~1]{cook09} gives a
-compiler with two periodic tails. His word $\mathtt{01101001101000}$
-occurs somewhere at some time exactly on halting. This gives a
-$28\times9$ rectangle in 1283 and its complement in 1785, raising
-the count for unrestricted occurrence to 336 classes (652 rules).
+\runin{A fixed rectangle.}The transfer above holds for every
+nonempty word. Applying Cook's construction~\cite[Section~1]{cook09}
+with two periodic tails gives a particular word,
+$\mathtt{01101001101000}$, occurring anywhere at any time exactly
+in the halting case. Its image is a $28\times9$ rectangle in 1283
+and the complementary rectangle in 1785. With this compiler the
+count for unrestricted rectangle occurrence reaches 336 classes
+(652 rules). The additional class has no twelve-site guarantee here.
 For a grid in 1283 read the complemented word at $(2i+2j,4,2k)$
 for $0\le j<14$, $i\in\mathbb Z$, $k\ge0$.
 
 \runin{Space for printing.}Applying Richard's theorem as
 stated~\cite[Definition~1.1 and Theorem~1.2]{richard} gives a logspace
 reduction for a rectangle of unspecified width. Fix a machine recognising
-the halting encodings in \paperlink[31]{census/census.pdf}{Appendix~B of the article}.
+the halting encodings in \paperlink[30]{census/census.pdf}{Appendix~B of the article}.
 Its word is nonempty since some inputs never halt. The unary count for a
 tape half of $m$ ones in~\cite[Section~2.2, Figure~6]{richard}
 would cost $2^m-1$ symbols if printed explicitly, too many for logspace.
@@ -66,10 +69,12 @@ and rescans we can count lengths, reverse the left traversal, rotate
 both periods to absolute residue order and substitute tiles in
 logspace. Both periods may vary with the input.
 
-Lean checks the transfer for every nonempty word. Its halting theorem
-assumes a terminating counter program printing three words with Cook's
-equivalence. \paperlink[5]{census/census.pdf}{Theorem~L} in the article
-uses neither Rule~110 compiler.
+The Lean result
+\repofile{lean/Rule54/UnrestrictedCount.lean}{\code{unrestricted\_lower\_bound}}
+takes a compiler as a hypothesis. It requires a terminating counter
+program printing two nonempty periods and a middle with Cook's
+equivalence. The space analysis above is separate.
+\paperlink[5]{census/census.pdf}{Theorem~1} uses neither Rule~110 compiler.
 
 \needspace{11\baselineskip}
 \section{Point prediction}\label{sec:prediction}
@@ -124,58 +129,47 @@ supply the required symbol in logarithmic space. Thus one query
 with $b=1$ suffices for either colour convention.
 \end{proof}
 
-\runin{Two freezing classes.}Goles et al.~\cite[Definition~1 and
-Theorem~1]{goles2016} state P-completeness of predicting a live
-origin at time $t$ in 3706 and 3962. These exchanges of 3090 and 3088 in
-Theorem~\ref{thm:D} preserve every live cell and allow births at counts
-$\{2\}$ and $\{2,4\}$ respectively. Padding their radius-$t$ diamond with
-zeros to $[-t,t]^2$ and printing unary $t$ take logarithmic space.
-The authors describe a logspace circuit layout but do not separately
-specify how to compute the deadline. We therefore leave the logspace
-count in Proposition~\ref{prop:prediction} at thirteen.
+\runin{Other reductions.}In each row below translate the readout to
+the origin and print just $[-T,T]^2$ with $T$ in unary. Radius one
+makes the exterior irrelevant. Complementing the square for the
+exchanged rule inverts the answer bit at the origin. Use constant time-zero queries for
+malformed inputs.
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Source & Host & Readout before translation\\\midrule
+Periodic stability & 3706, 3962 & Queried site at $T=n^2$\\
+Rule~110 & 13 intrinsic classes & Distinguishing pixel at $Gk$\\
+ & 26 circuits (Theorem~\ref{thm:D}) & \eqref{eq:read} with $i=0$, at $Gk+d$\\
+ & 1283 & $(0,4)$ at $2k$\\
+\bottomrule
+\end{tabular}
+\end{center}
 
-Their later theorem~\cite[Section~1, Definition~2.1 and Theorem~4.12]{goles}
-gives P-completeness under NC reductions for deciding whether a given
-zero stays zero on a periodic $n\times n$ tile. Each nonstationary
-step changes at least one of the $n^2$ sites permanently, so $T=n^2$
-suffices. Centre the queried zero at the origin and copy the periodic
-plane onto $[-T,T]^2$ in logspace. With zero exterior, a live origin
-at $T$ detects instability. Complement just the square for the exchanged
-rule. By the backward cone, a live origin now detects stability.
-Thus prediction with $b=1$ is P-complete under NC reductions in
-all four rules, since the complement of a P-complete language is
-P-complete. Send malformed inputs to constant queries at time zero.
+In 3706 and 3962 live sites persist. Each nonstationary step
+changes at least one site of a periodic $n\times n$ tile permanently,
+so $T=n^2$ suffices. For an initially dead site, a live answer detects
+instability, or stability in the exchanges 3090 and 3088. Periodic
+stability is P-complete under NC reductions~\cite[Theorem~4.12]{goles}.
+Copying the tile into the square takes logspace. Since P is closed
+under complement, prediction with $b=1$ is P-complete under NC
+reductions in all four rules. The circuit layout
+in~\cite[Theorem~1]{goles2016} leaves the logspace computation of the
+deadline unspecified.
 
-\runin{Transfer from Rule~110.}In 40 classes (80 rules) Rule~110
-prediction reduces in logspace to one host query with $b$ supplied.
-These are the thirteen above, the 26 of Theorem~\ref{thm:D} and
-the class of 1283. Given unary $k$ and $2k+1$ bits centred on zero,
-is site zero live after $k$ steps~\cite[Definition~1]{predict110}?
-Radius one lets us extend the word by zeros~\cite[Definition~3]{invasion}.
-
-Simulate independent Rule~110 rows in the intrinsic hosts and read
-a distinguishing pixel at $Gk$. In the circuits use~\eqref{eq:read}
-with $i=0$. In 1283 read $(0,4)$ at time $2k$. Translate the
-readout to zero and choose $b$ as the colour for one. The host time
-$T$ is affine in $k$. A fixed table supplies each initial cell,
-using source bit $-j$ for the cap in circuit column $j$. Again
-print only $[-T,T]^2$. Complement the square and bit for exchanges.
-
-If Rule~110 point prediction is P-hard under logspace many-one
-reductions, this gives P-completeness in all 27 further classes
-under those reductions, also for fixed $b=1$. An inverted readout
-with this fixed bit reduces the complementary language, itself
-P-complete by closure of P under complement. Handle malformed source
-queries separately by a constant answer at $T=0$. Under logspace
-Turing reductions the analogous implication holds by translating
-each query and inverting the reply when needed. To rescan a query,
-save the configuration at the start of writing it and replay that
-segment of the reduction.
+For Rule~110 extend the $2k+1$ input bits by zeros and predict the
+central bit at unary time $k$~\cite[Definition~1]{predict110}.
+Use independent rows in the intrinsic hosts and source bit $-j$
+for the cap in circuit column $j$. The deadline is affine in $k$.
+Fixed block tables give a logspace reduction to one query in all
+40 classes (80 rules), with $b$ set to the colour encoding one.
+Logspace many-one P-hardness of Rule~110 prediction would therefore
+give P-completeness even for $b=1$ in the 27 additional classes,
+using the complementary language for inverted readouts.
 
 Neary and Woods~\cite[Theorem~1]{predict110} state logspace
-completeness. Their Lemma~3 describes the initial word. For a
-many-one reduction to point prediction one must also compute where
-and when one bit records acceptance. Richard~\cite[p.~151]{richard}
-uses Turing reducibility. We therefore state the transfer for each
-reduction type separately. Proposition~\ref{prop:prediction} uses
-neither result.
+completeness. Their Lemma~3 describes the input word. A many-one
+reduction must also locate the acceptance bit in space and time.
+For Turing reductions as in Richard~\cite[p.~151]{richard}, replay each
+query from its saved starting configuration and invert the answer if
+needed. Proposition~\ref{prop:prediction} is independent of both claims.

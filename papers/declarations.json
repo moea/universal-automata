@@ -928,8 +928,8 @@
       },
       {
         "module": "BalancedHosts",
-        "name": "CA.Balanced.host_vn_optimal",
-        "type": "∀ {q : Nat},\n  4 ≤ q →\n    ∀ (r : Nat),\n      r ∈ List.flatMap (fun d => [d.rule, d.exchange]) CA.hostCosts →\n        have F := (CA.Rule.ofNat r).ca;\n        (∃ w g,\n            (∀ (f : CA.BlockLower.Table q q), CA.Runs F.step (CA.VN f).step w g) ∧\n              w.toNat ^ 2 ≤ (13 * 640) ^ 2 * (3528 * q ^ 5 * q.log2) ∧\n                g ^ 2 ≤ (42 * 1860) ^ 2 * (3528 * q ^ 5 * q.log2)) ∧\n          ∃ f,\n            ∀ (w : Int) (g : Nat) (dx dy : Int),\n              CA.BlockLower.RunsDrift F.step (CA.VN f).step w g dx dy →\n                q ^ 5 * q.log2 ≤ 110 * w.toNat ^ 2 ∧ w + ↑dx.natAbs ≤ ↑g ∧ q ^ 5 * q.log2 ≤ 110 * g ^ 2"
+        "name": "CA.Balanced.optimal_costs_in_universal_hosts",
+        "type": "∃ target,\n  ∀ {S : Type} (F : CA.Automaton S) (a : CA.Coded S),\n    CA.IntrinsicallyUniversal F →\n      ∃ C,\n        0 < C ∧\n          ∀ (q : Nat) (hq : 4 ≤ q),\n            have D := q ^ 5 * q.log2;\n            (∃ w g,\n                (∀ (f : CA.BlockLower.Table q q), CA.Runs F.step (CA.VN f).step w g) ∧\n                  w.toNat ^ 2 ≤ C * D ∧ g ^ 2 ≤ C * D) ∧\n              ∀ (w : Int) (g : Nat) (dx dy : Int),\n                CA.BlockLower.RunsDrift F.step (CA.VN (target q hq)).step w g dx dy →\n                  D ≤ C * w.toNat ^ 2 ∧ D ≤ C * g ^ 2"
       },
       {
         "module": "Universal.BalancedPlane",
@@ -948,8 +948,8 @@
       },
       {
         "module": "BalancedHosts",
-        "name": "CA.Balanced.universal_vn_optimal",
-        "type": "∃ target,\n  ∀ {S : Type} (F : CA.Automaton S) (a : CA.Coded S),\n    CA.IntrinsicallyUniversal F →\n      ∃ C,\n        0 < C ∧\n          ∀ (q : Nat) (hq : 4 ≤ q),\n            have D := q ^ 5 * q.log2;\n            (∃ w g,\n                (∀ (f : CA.BlockLower.Table q q), CA.Runs F.step (CA.VN f).step w g) ∧\n                  w.toNat ^ 2 ≤ C * D ∧ g ^ 2 ≤ C * D) ∧\n              ∀ (w : Int) (g : Nat) (dx dy : Int),\n                CA.BlockLower.RunsDrift F.step (CA.VN (target q hq)).step w g dx dy →\n                  D ≤ C * w.toNat ^ 2 ∧ D ≤ C * g ^ 2"
+        "name": "CA.Balanced.uniform_costs_for_thirteen_classes",
+        "type": "∀ {q : Nat},\n  4 ≤ q →\n    ∀ (r : Nat),\n      r ∈ List.flatMap (fun d => [d.rule, d.exchange]) CA.hostCosts →\n        have F := (CA.Rule.ofNat r).ca;\n        (∃ w g,\n            (∀ (f : CA.BlockLower.Table q q), CA.Runs F.step (CA.VN f).step w g) ∧\n              w.toNat ^ 2 ≤ (13 * 640) ^ 2 * (3528 * q ^ 5 * q.log2) ∧\n                g ^ 2 ≤ (42 * 1860) ^ 2 * (3528 * q ^ 5 * q.log2)) ∧\n          ∃ f,\n            ∀ (w : Int) (g : Nat) (dx dy : Int),\n              CA.BlockLower.RunsDrift F.step (CA.VN f).step w g dx dy →\n                q ^ 5 * q.log2 ≤ 110 * w.toNat ^ 2 ∧ w + ↑dx.natAbs ≤ ↑g ∧ q ^ 5 * q.log2 ≤ 110 * g ^ 2"
       },
       {
         "module": "Universal.BalancedMacro",
@@ -1242,6 +1242,16 @@
         "type": "List.map CA.HostCost.rule CA.hostCosts = CA.allIntrinsic ∧\n  (List.flatMap (fun d => [d.rule, d.exchange]) CA.hostCosts).Nodup"
       },
       {
+        "module": "TheoremA",
+        "name": "CA.intrinsic_exchange_table",
+        "type": "have exchanged := List.map (fun n => (CA.Rule.ofNat n).exch.number) CA.allIntrinsic;\nhave numbered := CA.allIntrinsic ++ exchanged;\nexchanged = [3087, 1739, 1227, 3852, 3340, 3940, 3428, 3876, 3364, 3908, 3396, 3844, 3332] ∧\n  CA.allIntrinsic.length = 13 ∧ numbered.length = 26 ∧ numbered.Nodup"
+      },
+      {
+        "module": "TheoremA",
+        "name": "CA.intrinsic_numbered_hosts",
+        "type": "∀ (n : Nat),\n  n ∈ List.flatMap (fun d => [d.rule, d.exchange]) CA.hostCosts → CA.IntrinsicallyUniversal (CA.Rule.ofNat n).ca"
+      },
+      {
         "module": "Universal.WaveKinds",
         "name": "CA.nine_examples",
         "type": "_private.Universal.WaveKinds.0.CA.atXY 10 2 = CA.Full.cross ∧\n  _private.Universal.WaveKinds.0.CA.atXY 14 52 = CA.Full.forkA ∧\n    _private.Universal.WaveKinds.0.CA.atXY 57 52 = CA.Full.forkB ∧\n      _private.Universal.WaveKinds.0.CA.atXY 7 57 = CA.Full.joinB ∧\n        _private.Universal.WaveKinds.0.CA.atXY 2 88 = CA.Full.onlyA ∧\n          _private.Universal.WaveKinds.0.CA.atXY 37 56 = CA.Full.onlyB ∧\n            _private.Universal.WaveKinds.0.CA.atXY 37 72 = CA.Full.turnA ∧\n              _private.Universal.WaveKinds.0.CA.atXY 8 2 = CA.Full.turnB ∧\n                _private.Universal.WaveKinds.0.CA.atXY 37 59 = CA.Full.vetoA"
@@ -1258,7 +1268,7 @@
       },
       {
         "module": "Universal.Crossing",
-        "name": "CA.planar_universal",
+        "name": "CA.planar_street_universal",
         "type": "CA.IntrinsicallyUniversal (CA.Street CA.Planar.out)"
       },
       {
@@ -1282,6 +1292,16 @@
         "type": "CA.T3832.tiles = CA.T3824.tiles ∧\n  CA.T3760.tiles = CA.T3824.tiles ∧ CA.T3768.tiles = CA.T3824.tiles ∧ CA.T3320.tiles = CA.T3312.tiles"
       },
       {
+        "module": "Universal.Signals",
+        "name": "CA.still_wire_geometry",
+        "type": "∀ (n : Nat),\n  (CA.CarriesBanks (CA.Rule.ofNat n) ∨\n      CA.CarriesTwoPhase (CA.Rule.ofNat n) ∨ ∃ w, 4 ≤ w ∧ CA.CarriesWide w (CA.Rule.ofNat n)) →\n    (CA.Rule.ofNat n).born 2 = true →\n      ∀ (c : CA.Config Bool),\n        (CA.Rule.ofNat n).ca.step c = c →\n          ∀ (x y : Int),\n            CA.Solid c x y →\n              CA.Solid c (x + 1) y →\n                CA.Solid c x (y + 1) →\n                  CA.Solid c (x + 1) (y + 1) →\n                    (∀ (a b : Int), CA.Piece c x y a b → ∀ (i : Int), CA.Piece c x y i b) ∨\n                      ∀ (a b : Int), CA.Piece c x y a b → ∀ (j : Int), CA.Piece c x y a j"
+      },
+      {
+        "module": "Universal.Signals",
+        "name": "CA.still_wire_independence",
+        "type": "∀ {r : CA.Rule},\n  (CA.CarriesBanks r ∨ CA.CarriesTwoPhase r ∨ ∃ w, 4 ≤ w ∧ CA.CarriesWide w r) →\n    r.born 2 = true →\n      ∀ {c d d' : CA.Config Bool},\n        r.ca.step c = c →\n          (∀ (a b : Int), d a b = true → CA.Solid c a b) →\n            (∀ (a b : Int), d' a b = true → CA.Solid c a b) →\n              ∀ (x y : Int),\n                (∀ (a b : Int), CA.Piece c x y a b → d a b = d' a b) →\n                  ∀ (n : Nat) (a b : Int), CA.Piece c x y a b → CA.iter r.ca.step n d a b = CA.iter r.ca.step n d' a b"
+      },
+      {
         "module": "Universal.Plane",
         "name": "CA.street_vn_exact",
         "type": "∀ {n : Nat},\n  0 < n →\n    ∀ (f : Fin n → Fin n → Fin n → Fin n → Fin n → Fin n),\n      CA.Runs (CA.Street CA.Full.out).step (CA.VN f).step (↑(CA.half n)) (CA.period n)"
@@ -1297,39 +1317,9 @@
         "type": "List.map CA.Line.rule CA.tableD = CA.rulesD"
       },
       {
-        "module": "TheoremA",
-        "name": "CA.table_A",
-        "type": "have exchanged := List.map (fun n => (CA.Rule.ofNat n).exch.number) CA.allIntrinsic;\nhave numbered := CA.allIntrinsic ++ exchanged;\nexchanged = [3087, 1739, 1227, 3852, 3340, 3940, 3428, 3876, 3364, 3908, 3396, 3844, 3332] ∧\n  CA.allIntrinsic.length = 13 ∧ numbered.length = 26 ∧ numbered.Nodup"
-      },
-      {
         "module": "TheoremD",
         "name": "CA.table_D",
         "type": "∀ (e : CA.Line),\n  e ∈ CA.tableD →\n    (CA.Rule.ofNat e.rule).exch.number = e.exchange ∧\n      CA.RunsRule110With (CA.Rule.ofNat e.rule) e.W e.H e.G e.d e.s e.p e.v ∧\n        CA.RunsRule110With (CA.Rule.ofNat e.rule).exch e.W e.H e.G e.d e.s e.p !e.v"
-      },
-      {
-        "module": "TheoremA",
-        "name": "CA.theorem_A",
-        "type": "∀ (r : Nat),\n  r ∈ CA.allIntrinsic →\n    CA.IntrinsicallyUniversal (CA.Rule.ofNat r).ca ∧ CA.IntrinsicallyUniversal (CA.Rule.ofNat r).exch.ca"
-      },
-      {
-        "module": "TheoremA",
-        "name": "CA.theorem_A_numbered",
-        "type": "∀ (n : Nat),\n  n ∈ List.flatMap (fun d => [d.rule, d.exchange]) CA.hostCosts → CA.IntrinsicallyUniversal (CA.Rule.ofNat n).ca"
-      },
-      {
-        "module": "TheoremA",
-        "name": "CA.theorem_A_wires",
-        "type": "∀ (r : Nat),\n  r ∈ CA.rulesA → CA.IntrinsicallyUniversal (CA.Rule.ofNat r).ca ∧ CA.IntrinsicallyUniversal (CA.Rule.ofNat r).exch.ca"
-      },
-      {
-        "module": "Universal.Signals",
-        "name": "CA.theorem_B",
-        "type": "∀ (n : Nat),\n  (CA.CarriesBanks (CA.Rule.ofNat n) ∨\n      CA.CarriesTwoPhase (CA.Rule.ofNat n) ∨ ∃ w, 4 ≤ w ∧ CA.CarriesWide w (CA.Rule.ofNat n)) →\n    (CA.Rule.ofNat n).born 2 = true →\n      ∀ (c : CA.Config Bool),\n        (CA.Rule.ofNat n).ca.step c = c →\n          ∀ (x y : Int),\n            CA.Solid c x y →\n              CA.Solid c (x + 1) y →\n                CA.Solid c x (y + 1) →\n                  CA.Solid c (x + 1) (y + 1) →\n                    (∀ (a b : Int), CA.Piece c x y a b → ∀ (i : Int), CA.Piece c x y i b) ∨\n                      ∀ (a b : Int), CA.Piece c x y a b → ∀ (j : Int), CA.Piece c x y a j"
-      },
-      {
-        "module": "Universal.Signals",
-        "name": "CA.theorem_B_independent",
-        "type": "∀ {r : CA.Rule},\n  (CA.CarriesBanks r ∨ CA.CarriesTwoPhase r ∨ ∃ w, 4 ≤ w ∧ CA.CarriesWide w r) →\n    r.born 2 = true →\n      ∀ {c d d' : CA.Config Bool},\n        r.ca.step c = c →\n          (∀ (a b : Int), d a b = true → CA.Solid c a b) →\n            (∀ (a b : Int), d' a b = true → CA.Solid c a b) →\n              ∀ (x y : Int),\n                (∀ (a b : Int), CA.Piece c x y a b → d a b = d' a b) →\n                  ∀ (n : Nat) (a b : Int), CA.Piece c x y a b → CA.iter r.ca.step n d a b = CA.iter r.ca.step n d' a b"
       },
       {
         "module": "TheoremD",
@@ -1337,9 +1327,19 @@
         "type": "∀ (n : Nat), n ∈ CA.rulesD → CA.RunsRule110 (CA.Rule.ofNat n) ∧ CA.RunsRule110 (CA.Rule.ofNat n).exch"
       },
       {
+        "module": "TheoremA",
+        "name": "CA.thirteen_universal_classes",
+        "type": "∀ (r : Nat),\n  r ∈ CA.allIntrinsic →\n    CA.IntrinsicallyUniversal (CA.Rule.ofNat r).ca ∧ CA.IntrinsicallyUniversal (CA.Rule.ofNat r).exch.ca"
+      },
+      {
         "module": "Universal.Signals",
         "name": "CA.two_phase_rules",
         "type": "∀ (n : Nat), n < 4096 → (CA.CarriesTwoPhase (CA.Rule.ofNat n) ↔ n ∈ [3728, 3732, 3736, 3740, 3792, 3796, 3800, 3804])"
+      },
+      {
+        "module": "TheoremA",
+        "name": "CA.universal_wire_classes",
+        "type": "∀ (r : Nat),\n  r ∈ CA.wireHosts →\n    CA.IntrinsicallyUniversal (CA.Rule.ofNat r).ca ∧ CA.IntrinsicallyUniversal (CA.Rule.ofNat r).exch.ca"
       },
       {
         "module": "Universal.Plane",

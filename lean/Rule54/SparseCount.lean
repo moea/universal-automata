@@ -112,7 +112,7 @@ private theorem sparse_pair {n : Nat} (hn : n ∈ allRules) :
     h.weaken hk fun _ p _ => p
   simp only [allRules,List.mem_append] at hn
   rcases hn with (h | h) | h
-  · obtain ⟨a,b⟩ := theorem_A_all n h
+  · obtain ⟨a,b⟩ := thirteen_universal_classes n h
     exact ⟨lift (.intrinsic a) (by decide),lift (.intrinsic b) (by decide)⟩
   · obtain ⟨a,b⟩ := direct_pair h
     exact ⟨a.weaken (by decide) (fun _ q => q), b.weaken (by decide) (fun _ q => q)⟩

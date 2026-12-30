@@ -3,9 +3,122 @@
 
 Here are the finite checks used in \paperlink[9]{census/census.pdf}{Lemma~2 of the article}.
 We follow the \href{https://github.com/SpectralOP/rule54/blob/2be37e794e10230edf76c3546af7b595976b7c4c/lean/Rule54Lean/Manifest.lean\#L104-L114}{collision
-manifest} of~\cite{rule54}. Use the stationary words, trains and
-commands of \paperlink[6]{census/census.pdf}{Section~3 of the article}. The digit $1$ stands for
-the four cells $\mathtt{0001}$.
+manifest} of~\cite{rule54}. Write $B_n$ for $n$ copies of $\mathtt{11d11}$
+separated by $\mathtt{ddd}$. The digit $1$ represents the four
+cells $\mathtt{0001}$.
+
+\runin{Station words.}Take $P=2^{24}$ digits per slot. Each digit
+represents four cells, most significant bit first. Write each station
+of~\cite{rule54} eastwards from its slot origin. For a bit $b$ of the
+appendant put $(w_b,\beta_b)=(1,1)$ for zero and $(10,4)$ for one.
+Use $h=6$ except at the last bit, where $h=2$. Start a batch at
+$(d,u)=(8,1242)$. For each bit put $s=h+d$, then set
+$d'=d+w_b$ and $u'=1241-h-d'$. Charge the debit $u-\beta_b$ in
+threes, adding any remainder to the last three. Retain
+$T_r=\mathtt{f8}\,\mathtt{7}^{\,r}\,\mathtt{e1}$ for a record. Subtractors of charges
+three, four and five are respectively
+\[
+  \mathtt{c7c3f77777ef},\qquad \mathtt{c71f870eee1},\qquad
+  \mathtt{c71dc77ef}.
+\]
+The last two stations for each bit are
+\[
+\begin{array}{ccl}
+ b & \text{Candidate} & \text{Terminal}\\
+ 0 & \mathtt{c7ee1}\,T_2 & \mathtt f\,\mathtt7^{\,2s-2}\,\mathtt{e1c7ef}\\
+ 1 & T_{18} & \mathtt c\,\mathtt7^{\,2s-9}\,\mathtt{c7e1f70e1}.
+\end{array}
+\]
+
+To assemble the initial row, put the program stations at slots
+$0,-1,-2,\ldots$ in encounter order, repeating the cycle. For a
+queue $x_1\ldots x_N$ put $T_{2+16x_j}$ at slot $N+1-j$.
+Every slot from $N+1$ eastwards starts with the receiver
+$\mathtt{c38771df}\,\mathtt7^{\,2\cdot1241-9}$. Write the trigger
+$E_2=\mathtt{c45c45ddc45c45}$ at digit $NP+P/2$ and fill unused digits
+with $\mathtt d$.
+
+\runin{Itinerary.}Table~\ref{tab:route} uses hexadecimal digits. The read command is
+$Y=\mathtt{11ddd11d}\,1^{4\cdot1241-6}$, the raw result
+$R_n=\mathtt{11d}\,1^{4n-2}$ and the passive return $U_n=1^{4n}$.
+For the eastward encoding $E_n$ of $B_n$, mark digits equal to one
+by bits $z_i$, zero outside the word. Encode each successive pair,
+including both boundary pairs, by $\mathtt d\oplus8z_{i-1}\oplus z_i$.
+Put
+\[
+ r=1242+8x,\qquad n=\beta_b+xd,\qquad m=h+(1-x)(d+w_b).
+\]
+Here $x$ is the bit read, with $x=0$ the low branch and $x=1$ the high
+branch. The first row of the table ends at checkpoint tick $t_i$
+and recurs at $t_{i+1}$.
+The writer works westwards, one bit $b$ at a time. Each encounter
+can change only the named slot.
+
+\begin{table}[htbp]
+\centering\small
+\caption{One read. Choose the candidate row by $b$. Repeat each pass
+through records until none remain ahead.}
+\label{tab:route}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.257\linewidth}%
+>{\raggedright\arraybackslash}p{.274\linewidth}%
+>{\raggedright\arraybackslash}p{.397\linewidth}@{}}
+\toprule
+Arrival & Stationary result & Next flight \\
+\midrule
+$E_2$ at active receiver & Receiver consumed & $\leftarrow Y$ to queue head\\
+$Y$ at head & Head consumed & $\leftarrow R_r$ to first survivor\\
+$R_r$ or $B_r$ at survivor & Record kept in place & $\leftarrow B_r$ to next record or bank\\
+\midrule
+$B_a$ at charge $c$ & Subtractor consumed & $\leftarrow B_{a-c}$ to next subtractor or candidate\\
+$B_n$ at candidate 1 & $T_{18}$ kept & $\leftarrow B_n$ to terminal\\
+$B_n$ at candidate 0 & Prefix $\mathtt{c7ee1}$ removed,
+$T_2$ kept at offset 5 & $\leftarrow 1$ if low,
+$\leftarrow\mathtt{1dddddd}\,B_d$ if high, to terminal\\
+Candidate output at terminal & Terminal consumed &
+$\rightarrow$ turned word if low, high reply otherwise, to candidate\\
+Back at candidate & Erased if low, kept if high &
+$\rightarrow$ erasure reply if low, $E_h$ if high, to older records\\
+Erasure reply or $E_m$ at record & Record kept in place &
+$\rightarrow E_m$ to next record or receiver\\
+\midrule
+$E_m$ at passive receiver & Receiver consumed &
+$\leftarrow U_{1241-m}$ to updated queue\\
+$U_a$ or $B_a$ at record & Record kept in place &
+$\leftarrow B_a$ to next record or next bit of the program\\
+$E_{1243}$ at overflow & Receiver consumed &
+$\rightarrow E_2$ to active receiver\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Take the first bit $b=0$ of the phase~98 appendant. For $x=1$ the 413
+subtractors remove $412\cdot3+5=1{,}241$ units from $B_{1250}$,
+leaving $B_9$. The candidate survives. The passive receiver takes
+$E_6$ and returns $U_{1235}$, normalised to $B_{1235}$ at a record.
+Indeed $u'+d'=1226+9=1235$. For $x=0$ the writer uses the same
+415 stations and erases the candidate.
+
+Subtracting $u-\beta_b$ leaves amplitude $n$. Before the final bit
+the passive return normalises to $1241-m=u'+xd'$. At the final
+$b=1$, $d=1231$ and $h=2$. The high branch sends $E_2$ straight to
+an active receiver, the low branch $E_{1243}$ through overflow first.
+Both give a new command $Y$.
+
+\runin{Packet lengths.}For $n<1250$ the train $B_n$ has at most
+$8\cdot1249-3=9989$ digits. Westbound commands, raw reads
+and uniform returns have at most 5,001 digits. Candidate 0 sends
+one digit or a seven-digit prefix and a train of amplitude at most
+1,231, hence at most 9,852 digits.
+
+Eastbound words use only $\mathtt d,\mathtt c,5,4$. Encoding adds one
+digit. Return amplitudes are $h$ and $h+d+w_b$. Before the last bit
+$h=6$ and $d+w_b\le1{,}231$ since the last one still costs ten.
+At the last bit $h=2$, $d=1{,}231$, $w_b=10$. Including the trigger
+and overflow (amplitudes 2 and $1{,}243$), canonical words have at most
+$8\cdot1{,}243-2=9{,}942$ digits. For $s=h+d$ the high reply
+has length $4h$. Before encoding, the lengths of $C_0,C_1$ are
+$4s+9,4s+3$ and those of $D_0,D_1$ are $4s+8,4s+41$. All fit the
+bound after encoding.
 
 \runin{The equality to check.}Write $u@a$ for a word starting at digit
 $a$ and $[S,u@a]$ for the row with stationary word $S$ at zero,
@@ -23,7 +136,7 @@ that it contains the output and evolve with background padding.
 The background is fixed by $\Phi$. Each stationary word on its own
 also passes a one-tick identity check. On $\{1,\mathtt d\}$ the
 eight triples give the right digit, hence westward motion. For
-$\mathcal E(u)$, the eastward encoding of \paperlink[6]{census/census.pdf}{Section~3 of the article},
+$\mathcal E(u)$, the eastward encoding defined above,
 the sixteen choices of four successive indicator bits give the left
 encoded digit, hence eastward motion. Thus $E_n=\mathcal E(B_n)$.
 
@@ -92,7 +205,7 @@ $E_{s+w_b}@(t-A-4s+[2,-37]_b)$\\
 The two passes, head, passive, active and overflow cases give
 $8\cdot1250+2+1236+2=11{,}240$ checks. Writing gives
 $8\cdot1223+6\cdot1215=17{,}074$. These are the 28,314 batch cases
-of \paperlink[28]{census/census.pdf}{Section~11 of the article}. The upstream proof separately checks rest
+of \paperlink[27]{census/census.pdf}{Section~11 of the article}. The upstream proof separately checks rest
 and subtraction, extending the latter from $n=40$ to longer trains.
 
 \runin{Placing a collision.}In the tables each incoming packet lies in
@@ -124,5 +237,5 @@ destination. Thus if intervening slots are empty, a two-digit margin
 stays clear at every step up to the one producing the arrival.
 
 
-The proof of \paperlink[9]{census/census.pdf}{Lemma~2 of the article} in the main article applies these
+\paperlink[9]{census/census.pdf}{Lemma~2 of the article} applies these
 bounds to the flight from the last surviving record to the first subtractor.

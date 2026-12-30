@@ -1,28 +1,23 @@
 \input{../shared/article-preamble}
 \hypersetup{pdftitle={Constructions and Witnesses for the Planar Pattern-Occurrence Census},pdfauthor={Moe Aboulkheir}}
+% Continue the theorem numbering of the main article.
+\setcounter{theoremx}{6}
 \begin{document}
 \title[Constructions and Witnesses for the Planar Pattern-Occurrence Census]{Constructions and Witnesses for the\\ Planar Pattern-Occurrence Census}
 \input{../shared/byline}
 
 \begin{abstract}
-We give the column codes, circuit parameters, guards and cuts for the
-planar census, indexed by host rule. For the Rule~54 construction we
-give the collision records, the compact loader and its work-tape
-implementation, and a shorter marker obtained by changing one production.
-Twenty-six circuit hosts also run Rule~110. In rule~1283 a protected
-strip gives a grid readout, while a repeated nine-row tile transfers
-unrestricted word occurrence. We give the resulting halting and point
-prediction reductions with their respective hypotheses, and the
-decision procedure for affine hosts on tiled starts.
+We index the witnesses for all 335 classes in the
+\paperlink{census/census.pdf}{planar pattern-occurrence census}
+and give the Rule~54 tests, layouts, collision tables and loader
+(Appendices~\ref{app:separate}--\ref{app:marker}).
+Appendix~\ref{app:limit-proofs} treats decidability.
+Appendices~\ref{sec:rule110}--\ref{sec:prediction} cover Rule~110 and point prediction.
 \end{abstract}
 \maketitle
 
-\noindent Supplement to
-\paperlink{census/census.pdf}{\emph{Halting by Pattern Occurrence in
-Elementary Rule~54 and 335 Classes of Planar Cellular Automata}}.
-Appendix~\ref{app:witnesses} is the index for a given host.
-Sections~\ref{sec:clock}--\ref{sec:prediction} treat the Rule~110
-constructions and point prediction.
+\input{census-directory}
+\clearpage
 
 \section{Where to read a simulated cell}\label{sec:clock}
 
@@ -50,21 +45,13 @@ For the exchanged rule complement $C_a$ and $v$.
 
 \section{Two added cells in rule 131}\label{sec:two81}
 
-Extend Naszvadi's six-lane cylinder in B03/S0V~\cite{naszvadi21} to
-infinitely many lanes as in Figure~\ref{fig:stripe81}.
-
-\begin{figure}[!ht]
-\centering
-\resizebox{.775\linewidth}{!}{\input{figures/fig-stripe81}}
-\caption{Use the 78 black sites for Rule~110. For Rule~54 add the circled sites
-except $(40,32)$. The dashed line marks the cap cut in the first component of each lane.}\label{fig:stripe81}
-\end{figure}
-
-In figure coordinates translate the component by $(128k,64j)$.
-Fill columns $0,1$ from $64j+2$ through $64j+4$ and set $(2,64j+3)$
-to $a(-j)$ in each lane $j$. All other sites start dead. With
-$(x,y)=(Y+16,131-X)$ the block is $64\times128$. Read
-$(128k+4,3-64i)$ at time $516k+4$ in the figure.
+Start with the 78 black sites of Naszvadi's component~\cite{naszvadi21}
+in \paperlink[20]{census/census.pdf}{Figure~5 of the article}.
+Translate by $(128k,64j)$ for $k\ge0$, $j\in\mathbb Z$. In lane $j$
+fill columns $0,1$ from $64j+2$ to $64j+4$ and set $(2,64j+3)$ to
+$a(-j)$. All other sites start dead. With $(x,y)=(Y+16,131-X)$
+each block is $64\times128$. In figure coordinates read
+$(128k+4,3-64i)$ at time $516k+4$.
 
 \begin{proposition}[two additions]\label{prop:two81}
 The original layout runs Rule~110. Adding $(30,22)$ and $(49,20)$
@@ -104,13 +91,26 @@ framed block repeats after six steps, extending~\eqref{eq:read}
 indefinitely with $s=v=0$.
 \end{proof}
 
+\clearpage
+\input{clock-proof}
+\input{census-index}
+\input{direct-witnesses}
+\input{host-guards}
+\input{band-cuts}
+\input{census-clock}
+\input{census-encounters}
+\input{loader-implementation}
+\input{census-marker}
+\input{limit-proofs}
+
+\needspace{22\baselineskip}
 \section{Twenty-six circuits for Rule 110}\label{sec:rule110}
 Write $F_{110}$ for the global map of Rule~110. Its local function is
 $f(\ell,m,r)=(m\lor r)\land\neg(\ell\land m\land r)$.
-\begin{lettered}{D}[Rule~110 on single-use circuits]\label{thm:D}
+\begin{theoremx}[Rule~110 on single-use circuits]\label{thm:D}
 The 26 rules of Table~\ref{tab:110} and their exchanges run Rule~110
 forever from every starting row with readout~\eqref{eq:read}.
-\end{lettered}
+\end{theoremx}
 
 \begin{table}[!ht]
 \caption{Rule~110 layouts. Each pair lists the host and its exchange.
@@ -140,7 +140,7 @@ Rules & \multicolumn{2}{c}{Block} & $G$ & $s$ & $p$ & $v$ \\\midrule
 \end{table}
 
 
-\runin{Reconstructing the start.}For 131 use Figure~\ref{fig:stripe81}.
+\runin{Reconstructing the start.}For 131 use Section~\ref{sec:two81}.
 In \repopath{data/rule110.json} find each other host by its
 \code{rule} identifier. For rule~3376, run
 \repofile{papers/wolfram.py}{\mbox{\code{python3 papers/wolfram.py 3376}}}
@@ -316,16 +316,6 @@ and starts for the exchanges.
 \repofile{lean/Rule54/ShieldTransfer.lean}{strip} transfers.
 
 \input{census-circuits}
-\input{clock-proof}
-\input{census-index}
-\input{direct-witnesses}
-\input{host-guards}
-\input{band-cuts}
-\input{census-clock}
-\input{census-encounters}
-\input{loader-implementation}
-\input{census-marker}
-\input{limit-proofs}
 
 \input{../shared/article-references}
 \end{document}

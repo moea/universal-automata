@@ -10,7 +10,7 @@ The [model](model.ts) updates a periodic 3 × 3 array of simulated cells. The fo
 
 **Host tile.** Select a pass or gate, then choose any of the thirteen representatives. The [physical replay](host.ts) supplies one exterior line from each recorded seam. It checks the adjoining interior line at every step and the entire tile at reset. Differences are measured relative to the empty plane, the alternating plane for 595 and 603, or the four-phase background for 474. **Raw · still** reveals the actual cells on a paused frame.
 
-**Re-encode.** Select a pixel and a new host. Its current bit and its four actual neighbours form a new target input. At an edge these include the recorded exterior values. At the final frame the last available transition is used. The new block predicts the selected physical cell's next state. It replays a single local update, with the other four corners again set to zero. The **Full-plane costs** section multiplies the factors from Theorems A and C. Returning to the parent regenerates its former tile, position and clock.
+**Re-encode.** Select a pixel and a new host. Its current bit and its four actual neighbours form a new target input. At an edge these include the recorded exterior values. At the final frame the last available transition is used. The new block predicts the selected physical cell's next state. It replays a single local update, with the other four corners again set to zero. The **Full-plane costs** section multiplies the factors from Theorems 2 and 4. Returning to the parent regenerates its former tile, position and clock.
 
 ## Checking the data
 

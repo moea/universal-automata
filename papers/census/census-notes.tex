@@ -1,11 +1,17 @@
 \needspace{9\baselineskip}
 \section{Scope of the verification}\label{sec:10}
 
-Lean~4~\cite{lean4} checks all elementary times in Theorems~\ref{thm:E}
-and~\ref{thm:word}, including 28,314 encounter cases in 56 batches.
-Overlapping windows establish each local evolution. The route induction
-places it in the full row for both programs of
-Lemma~\ref{lem:geometry}. Lean checks the
+Lean~4~\cite{lean4} checks 28,314 encounter cases in 56 batches
+using overlapping windows for the local evolution. The route induction
+places each encounter in the full row. In the original build
+\repofile{lean/Rule54/Complete.lean}{\code{full\_geometry}}
+discharges the encounter hypotheses of
+\repofile{lean/Rule54/Physical.lean}{\code{geometry}} for the
+compiled seed. The compact build repeats the argument for the modified
+program. The wider quantification in Lemma~\ref{lem:geometry} is a
+written deduction. On the original row
+\repofile{lean/Rule54/ShortDetector.lean}{\code{eight}} checks the
+unrestricted test at elementary times. Lean also checks the
 original middle-length lower bound and release without an earlier
 halt signal. For the two programs it checks equality of the probes
 and of every bit on $[\ell-2,h+1]$, and the aligned display of that
@@ -25,8 +31,13 @@ every tile to have its declared positive dimensions, and exactly one
 record to give the correct colour at each site. The bitmap reconstructs
 that same plane. The printer proof includes the work-tape and output
 bounds and colour exchange. The \proofindex{} links the original
-detector to Joint, the compact loader to Loader, the comparison and
-display to Planar, and Theorem~\ref{thm:planar-logspace} to Printed.
+detector to Joint, the compact
+\repofile{lean/Rule54/variants/LoaderAudit.lean}{\code{tape\_both}}
+to Loader, the comparison and display to Planar, and
+\repofile{lean/Computability/TheoremL.lean}{\code{theorem\_L}} to
+Printed. The \repofile{lean/Rule54/Circuits/replay_452.py}{594 replay}
+checks the histories and guards of one layout. The
+all-time claim uses the assembly and recurrence proofs.
 
 The written arguments cover validation of arbitrary target strings,
 the completeness deductions, the finite-alphabet extension to
@@ -38,11 +49,14 @@ assumes that a terminating counter program prints two nonempty periods
 and a middle such that Cook's 14-bit word occurs on the resulting orbit
 exactly when the machine halts~\cite[Section~1]{cook09}.
 Under this hypothesis a $28\times9$ test raises the count for unrestricted
-rectangle occurrence to 336 classes (652 rules).
-\paperlink[5]{census/supplement.pdf}{Supplementary Section~5.1} gives
+rectangle occurrence to 336 classes (652 rules), of which 66 are
+outer-totalistic classes. This adds no class to the simultaneous
+three-test result.
+\paperlink[20]{census/supplement.pdf}{Supplementary Appendix~M.1} gives
 the logspace argument with variable periods.
 Theorem~\ref{thm:planar-logspace} uses no Rule~110 compiler.
 
+\needspace{9\baselineskip}
 \section{Related work and open questions}
 
 \runin{Compact inputs.}For deletion number two, Cocke and
@@ -64,6 +78,16 @@ head at each simulated step, including step zero. On $n$ input bits,
 can we reach step $t$ or signal an earlier halt within
 $\operatorname{poly}(n+t)$ tag deletions from the start? Without a time bound,
 can changing only the seed of the original program suffice?
+
+\runin{Other observation problems.}In configuration
+reachability~\cite[p.~64]{nearythesis} the target specifies an entire
+configuration. In the invasion problem of Goles et
+al.~\cite[Section~3.2]{invasion}, a periodic row and a finite
+perturbation evolve together. The question concerns the growing
+distance between the extreme sites of disagreement. Here the starting
+configuration is fully specified, but matching the pattern leaves
+every site outside its finite support unconstrained. Even a transient
+match suffices.
 
 \runin{Counting universal rules.}Boyer and Theyssier~\cite[Section~5]{boyer}
 obtain density one for intrinsic universality in several symmetric
@@ -92,7 +116,7 @@ a fresh row, adding a waiting state. Our four freezing hosts
 (Proposition~\ref{prop:2}) use two states. In 3706 and 3962 the
 circuits of Goles et al.\ give P-completeness results for point
 prediction~\cite[Theorem~1]{goles2016} and
-stability~\cite[Theorem~4.12]{goles}. \paperlink[6]{census/supplement.pdf}{Supplementary Section~6}
+stability~\cite[Theorem~4.12]{goles}. \paperlink[21]{census/supplement.pdf}{Supplementary Appendix~N}
 compares the reductions.
 
 Cylinder reachability allows any completion of a finite pattern
@@ -137,7 +161,7 @@ Theorem~\ref{thm:planar-logspace} is independent of Rule~110.
 P-completeness for majority with tie retention (4000) on a torus.
 Rule~4000 fails the broader intrinsic universality test
 of~\cite[Theorem~14]{signed}. For the thirteen intrinsic classes,
-\paperlink[6]{census/supplement.pdf}{Supplementary Proposition~3} uses only the finite past of the
+\paperlink[21]{census/supplement.pdf}{Supplementary Proposition~3} uses only the finite past of the
 origin at the given time. The exterior can therefore be zero even
 in the eleven classes where confinement decides eventual occurrence.
 

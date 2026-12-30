@@ -14,67 +14,20 @@ time to cross signals for majority prediction on a finite torus.
 Here the tile must also reset with matching edge histories every round.
 
 \runin{One particle for either bit.}A one arrives earlier than a zero.
-At phase zero a particle with even centre coordinates $(x,y)$ and
-direction $(i,j)\in\{-1,1\}^2$ differs from the background at
-$(x-i,y),(x,y-j),(x-i,y-j)$. In four steps it moves by $(2i,2j)$.
-
-In Figure~\ref{fig:252} take $-320\le x,y<320$. The particle for $a$
-crosses $(-320,0)$ in direction $(1,1)$ at step $164-128a$. The one
-for $b$ crosses $(0,-320)$ in direction $(-1,1)$ at step $92-56b$.
-Rotate clockwise about the origin by $0,1,2,3$ quarter turns for
-column and row parities $00,01,11,10$. The south exit at $(0,320)$
-keeps the direction of $b$ but uses the timing of $a$, since it
-feeds a main input. The east exit at $(320,0)$ keeps the direction
-of $a$ and uses the timing of $b$.
+At a close encounter a station swaps the arrival times and advances
+both by 56 steps. Only input $10$ brings the particles within 16 steps
+at station~2 (Figure~\ref{fig:252}). The advance makes the signal
+coincide with the clock at station~3, so both outputs arrive early.
+The other inputs give two late arrivals. Thus both exits carry
+$\gamma=a\land\neg b$.
+The pass absorbs $a$ and uses clocks to send $b$ south and zero east.
 
 \input{figures/fig-252}
 
-\needspace{7\baselineskip}
-\runin{Timing stations.}At each numbered station measure times
-by extending free flight to fixed marks. For close arrivals the exit
-times swap and advance by 56 steps. For the eleven pairs used in the two tiles, entrances
-at $t+d_1,t+d_2$ give exits at $t+148$ plus the components of
-\[
- J(d_1,d_2)=
- \begin{cases}
-   (d_2-56,d_1-56)& |d_1-d_2|\in\{0,16,28\},\\
-   (d_1,d_2)& |d_1-d_2|\in\{72,100,156\}.
- \end{cases}
-\]
-
-\needspace{11\baselineskip}
-\runin{How the gate computes.}The \paperlink[11]{intrinsic/optimisations.pdf}{flight
-times in the supplement} give reference times $512$, $712$ and $1{,}404$ at the
-three stations. Each of the first two forwards its second output $J_2$
-and discards the first. Clocks supply offsets $44$ and $-28$ at
-stations 2 and 3, giving
-\[
- u=J_2(-128a,28-56b),\qquad
- v=J_2(u,44),\qquad
- (s,e)=J(v,-28).
-\]
-\begin{center}\small
-\begin{tabular}{@{}ccrrrr@{}}
-\toprule
-$a$ & $b$ & $u$ & $v$ & south $s$ & east $e$ \\ \midrule
-0 & 0 & $-56$ & 44 & 44 & $-28$ \\
-0 & 1 & $-56$ & 44 & 44 & $-28$ \\
-1 & 0 & 28 & $-28$ & $-84$ & $-84$ \\
-1 & 1 & $-28$ & 44 & 44 & $-28$ \\
-\bottomrule
-\end{tabular}
-\end{center}
-Only on input $10$ does station 2 see a small gap, $44-28=16$.
-Each exit then comes $148-56=92$ steps after the opposite entrance,
-at offsets $44+92=136$ and $28+92=120$ from the same reference.
-Thus $v=120-148=-28$. Adding $1{,}404+148+428=1{,}980$ to the last two columns
-gives $1{,}860+164-128g$ and $1{,}860+92-56g$. Both exits therefore
-send $g=a\land\neg b$ on time for the next round.
-
-The pass absorbs $a$. A clock sets the first offset to $-72$, giving
-$J_2(-72,-56b)=-128b$ and sending $b$ south. A second clock sends
-zero east. In each clock three returning particles produce four.
-Three loop back and one leaves for the circuit.
+The south exit inherits the direction of $b$ but the timing of $a$,
+since it feeds a main input. The east exit does the reverse.
+The \paperlink[11]{intrinsic/optimisations.pdf}{flight calculation}
+gives both exit times.
 
 For fixed kind, orientation and inputs the four choices of old bits
 give the same picture by step~176. The runs can share the last

@@ -244,7 +244,7 @@ def bit (b : Bool) : Fin 2 := if b then 1 else 0
 
 def rows (a : Int → Bool) : Config (Fin 2) := fun x _ => bit (a x)
 
-/-- The target for Theorem A runs Rule 54 independently on each row. -/
+/-- The target for the thirteen universal classes runs Rule 54 independently on each row. -/
 def horizontal54 : Automaton (Fin 2) :=
   VN fun o w e _ _ => bit (local54 (w.val == 1) (o.val == 1) (e.val == 1))
 

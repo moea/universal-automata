@@ -176,7 +176,7 @@ odd columns north. Each tile has a fixed kind and sends one bit
 along each street. At $(x,y)$ the main input $a$ is horizontal
 when $x+y$ is even and vertical otherwise. Write $b$ for the other
 input. Listing the main output first, a pass sends $(0,b)$ and a gate sends
-$(g,g)$ with $g=a\land\neg b$. A cell of $U$ groups a $2\times2$
+$(\gamma,\gamma)$ with $\gamma=a\land\neg b$. A cell of $U$ groups a $2\times2$
 square of tiles and so has $8^4$ possible states.
 
 \input{cubic}
@@ -214,7 +214,7 @@ by one, forcing the three signal sets to contain one another
 cyclically, contrary to injectivity.
 
 \needspace{6\baselineskip}
-\runin{A smaller test.}As in \paperlink[14]{intrinsic/intrinsic.pdf}{Section~6.1},
+\runin{A smaller test.}As in \paperlink[15]{intrinsic/intrinsic.pdf}{Section~6.1},
 use a square of side $W>0$ per tile and a delay $G>0$. At each step
 adjacent squares must agree on the two lines straddling their common
 edge. At reset each square must show its exact new picture. For $V$
@@ -242,7 +242,7 @@ Proposition~\ref{prop:targets}, including \code{numbered\_checker}
 for the six-state simulation of the 64-state rule.
 
 \runin{Replay of one gate in 3506.}\phantomsection\label{app:gate-replay}Use the masks in \code{lean/Universal/Tiles/T3824.lean}.
-For the seam example in \paperlink[14]{intrinsic/intrinsic.pdf}{Section~6.1 of the article}, take $W=69$ and the even--even gate with old
+For the seam example in \paperlink[15]{intrinsic/intrinsic.pdf}{Section~6.1 of the article}, take $W=69$ and the even--even gate with old
 outputs $00$ and inputs $(a,b)=(1,0)$ from west and north. With the
 frame, each row has $W+2=71$ cells. Local $(x,y)$ occupies bit
 $71(y+1)+x+1$, counting from bit zero. The left seam at time $t$ is
@@ -261,7 +261,28 @@ must therefore give \code{rest} XOR \code{hm} XOR \code{vm}. The
 horizontal mask flips bits 3119 and 3191 and the vertical mask flips
 4729 and 4801. Every other interior bit must match \code{rest}.
 
-\runin{Flight times in 474.}In \paperlink[17]{intrinsic/intrinsic.pdf}{Figure~9
+\runin{Reset and parity.}The wire junctions in 3506, 3248 and the
+width-four hosts reset by steps 42, 50 and 63 respectively.
+In 603 the particle
+$H=\{(0,1),(1,0),(1,2),(2,1),(2,3),(3,2),(3,4)\}$
+moves by $(1,1)$ in two ticks from phase zero. Resting devices have
+period four. A splitter with one exit blocked corrects one branch
+modulo two. In 595 put $H'=H\setminus\{(2,3),(3,4)\}$.
+In $H\to H'\to H\to H'\to(H,H)$ the first two conversions change
+both coordinate parities relative to free flight. The last two
+restore them on each branch.
+
+\runin{Ports in 474.}In phase zero the particle centred at even
+coordinates $(x,y)$ and moving in direction $(i,j)\in\{-1,1\}^2$
+differs from the background at $(x-i,y),(x,y-j),(x-i,y-j)$.
+It advances by $(2i,2j)$ in four steps. In $[-320,320)^2$ the west
+input crosses $(-320,0)$ in direction $(1,1)$ at $164-128a$ and
+the north input crosses $(0,-320)$ in direction $(-1,1)$ at $92-56b$.
+For column and row parities $00,01,11,10$ rotate clockwise about
+the origin by $0,1,2,3$ quarter turns respectively. The unrotated
+south and east exits are $(0,320)$ and $(320,0)$.
+
+\runin{Flight times in 474.}\phantomsection\label{app:timing}In \paperlink[18]{intrinsic/intrinsic.pdf}{Figure~9
 of the article}, count two steps per diagonal unit and 24 extra per
 turn between station marks. The west and north routes to the first
 gate station take $2(21+141)+24=348$ and $2(96+43+61)+48=448$
@@ -271,6 +292,52 @@ times are $512+148+52=712$ and $712+148+544=1{,}404$.
 Both exit routes take 428 steps, so add the final offsets to
 $1{,}404+148+428=1{,}980$. In the pass, the southbound particle
 arrives at $540+148+1{,}336-128b=1{,}860+164-128b$.
+
+\needspace{7\baselineskip}
+\runin{Timing stations.}At each numbered station measure times
+by extending free flight to fixed marks. For close arrivals the exit
+times swap and advance by 56 steps. For the eleven pairs used in the two tiles, entrances
+at $t+d_1,t+d_2$ give exits at $t+148$ plus the components of
+\[
+ J(d_1,d_2)=
+ \begin{cases}
+   (d_2-56,d_1-56)& |d_1-d_2|\in\{0,16,28\},\\
+   (d_1,d_2)& |d_1-d_2|\in\{72,100,156\}.
+ \end{cases}
+\]
+
+\needspace{11\baselineskip}
+\runin{How the gate computes.}Each of the first two stations forwards
+its second output $J_2$
+and discards the first. Clocks supply offsets $44$ and $-28$ at
+stations 2 and 3, giving
+\[
+ u=J_2(-128a,28-56b),\qquad
+ v=J_2(u,44),\qquad
+ (s,e)=J(v,-28).
+\]
+\begin{center}\small
+\begin{tabular}{@{}ccrrrr@{}}
+\toprule
+$a$ & $b$ & $u$ & $v$ & south $s$ & east $e$ \\ \midrule
+0 & 0 & $-56$ & 44 & 44 & $-28$ \\
+0 & 1 & $-56$ & 44 & 44 & $-28$ \\
+1 & 0 & 28 & $-28$ & $-84$ & $-84$ \\
+1 & 1 & $-28$ & 44 & 44 & $-28$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+Only on input $10$ does station 2 see a small gap, $44-28=16$.
+Each exit then comes $148-56=92$ steps after the opposite entrance,
+at offsets $44+92=136$ and $28+92=120$ from the same reference.
+Thus $v=120-148=-28$. Adding $1{,}404+148+428=1{,}980$ to the last two columns
+gives $1{,}860+164-128\gamma$ and $1{,}860+92-56\gamma$. Both exits therefore
+send $\gamma=a\land\neg b$ on time for the next round.
+
+The pass absorbs $a$. A clock sets the first offset to $-72$, giving
+$J_2(-72,-56b)=-128b$ and sending $b$ south. A second clock sends
+zero east. In each clock three returning particles produce four.
+Three loop back and one leaves for the circuit.
 
 \input{../shared/acknowledgment}
 Work with Codex during revision led to the extended checks in

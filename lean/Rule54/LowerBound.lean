@@ -104,7 +104,7 @@ theorem all_towers54 (n : Nat) (hn : n ∈ rulesD) : Universal (Rule.ofNat n) :=
 theorem three_grid_rules (n : Nat) (hn : n ∈ allRules) : ThreeGrid (Rule.ofNat n) := by
   simp only [allRules, List.mem_append] at hn
   rcases hn with (ha | hf) | hd
-  · exact intrinsic54_three (theorem_A_all n ha).1
+  · exact intrinsic54_three (thirteen_universal_classes n ha).1
   · obtain ⟨_,_,observes,_⟩ := (Staggered.certified hf).1
     exact observes.threeGrid
   · obtain ⟨_,_,_,_,_,_,_,delay,sim⟩ := circuits n hd

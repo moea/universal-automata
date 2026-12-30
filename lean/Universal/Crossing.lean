@@ -1,5 +1,5 @@
 /-
-Theorem C via the more economical two-wave layout. The alternative clock layout
+Universality of the street automaton via the two-wave layout. The alternative clock layout
 uses the same crossing lemma independently in Universal.Clock.
 -/
 import Universal.CrossingBlocks
@@ -29,9 +29,9 @@ theorem planar_exact {n : Nat} (hn : 0 < n) (B : Automaton (Fin n)) :
 
 #print axioms planar_exact
 
-/-- **Theorem C.** U is intrinsically universal. -/
-theorem planar_universal : IntrinsicallyUniversal (Street Planar.out) := street_universal.of_simulates planar_simulates_full
+/-- **Theorem 4.** U is intrinsically universal. -/
+theorem planar_street_universal : IntrinsicallyUniversal (Street Planar.out) := street_universal.of_simulates planar_simulates_full
 
 #print axioms planar_binary_exact
-#print axioms planar_universal
+#print axioms planar_street_universal
 end CA

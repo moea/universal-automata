@@ -66,7 +66,7 @@ theorem readout (n : Nat) (hn : n ∈ rules) (a : Int → Bool) (t : Nat) (x : I
   rw [all_steps n hn]
   simp [encode, col]
 
-def previous : List Nat := rulesA ++ rulesD
+def previous : List Nat := wireHosts ++ rulesD
 
 /-- Number each exchange class by its smaller member. -/
 def representative (r : Nat) := min r (Weak.exchange r)
@@ -79,7 +79,7 @@ theorem distinct_classes :
     (previous ++ rules).length = 45 ∧
     ((previous ++ rules).map representative).Nodup := by decide
 
-/- The scope of Theorem B before quotienting by exchange. -/
+/- The scope of Theorem 5 before quotienting by exchange. -/
 section
 local instance (r : Rule) : Decidable (Corner r) :=
   decidable_of_iff (r.born 2 = true ∧ r.born 4 = true ∧ r.surv 2 = false)

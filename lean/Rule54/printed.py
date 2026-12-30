@@ -1,4 +1,4 @@
-"""Check the literal planar printers and Theorem L against a trusted joint build."""
+"""Check the literal planar printers and census Theorem 1 against a trusted joint build."""
 
 import argparse
 import hashlib

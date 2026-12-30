@@ -152,7 +152,7 @@ theorem pair_size {n : Nat} (hn : n ∈ allRules) :
       FilledAt k (n ∈ Counts.bandStarts) (Rule.ofNat n).exch := by
   simp only [allRules,List.mem_append] at hn
   rcases hn with (h | h) | h
-  · obtain ⟨a,b⟩ := theorem_A_all n h
+  · obtain ⟨a,b⟩ := thirteen_universal_classes n h
     exact ⟨4,List.mem_append_left _ (List.mem_append_left _ (List.mem_map.mpr ⟨n,h,rfl⟩)),
       intrinsic_filled a,intrinsic_filled b⟩
   · obtain ⟨k,mem,a,b⟩ := PlanarRows.direct_filled _ Compact.Alignment.valid h

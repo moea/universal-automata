@@ -56,7 +56,7 @@ theorem binary_cross (f : Fin 2 → Fin 2 → Fin 2 → Fin 2 → Fin 2 → Fin 
   runs.trans (planar_binary_exact f)
 
 theorem universal252 : IntrinsicallyUniversal (Rule.ofNat 252).ca :=
-  planar_universal.of_simulates runs.sim
+  planar_street_universal.of_simulates runs.sim
 
 theorem universal3087 : IntrinsicallyUniversal (Rule.ofNat 3087).ca :=
   exchange ▸ universal252.exch
