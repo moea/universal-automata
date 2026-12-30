@@ -174,11 +174,10 @@ python3 -B lean/Rule54/printed.py --joint "$BUILD" --mathlib "$MATHLIB" --keep "
 
 ## Matching the papers to the proofs
 
-Links between papers, supplements and proof sources use absolute GitHub URLs at the [base revision
-1b110ce](https://github.com/moea/universal-automata/tree/1b110ce28e477cc2be7dc9d5ec0298c45c2ffab9).
-At that revision the intrinsic supplement is in Appendices A and B of the
-main article, pp. 27–30. The [shared preamble](shared/article-preamble.tex)
-selects those pages for that pin and the separate PDF for the next one.
+The [shared preamble](shared/article-preamble.tex) pins links between the
+articles, their supplements and the proof sources to [revision
+23bd638](https://github.com/moea/universal-automata/tree/23bd638faca6fe9d5a2b8e15b981a94eee7a4e5e).
+Both title-page footnotes link directly to the corresponding supplement PDF.
 The [snapshot manifest](manifest.json) identifies the sources for this
 draft, including changes since that revision.
 

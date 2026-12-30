@@ -67,7 +67,7 @@ function showNotes(){
   ${slug==='atlas'?'<h3>How to read the terrain</h3><p>Birth runs across the matrix and survival down it, both in Gray-code order. Height and colour measure the mean fraction of unlike neighbouring pairs over ticks 12–17 of this seed. Blue is low, gold high. Tile lights show differences from an initially empty plane evolving under the same rule. The inspector shows actual live cells.</p><h3>Other views</h3><p>One bit away compares all twelve single-bit changes to the selected rule. Exchange keeps one representative per pair. Activity orders the same measurements outwards in a spiral. Families groups rules by their role in the census. Cook is conditional. Unclassified means outside the listed constructions.</p>':''}
   <h3>Keyboard</h3><p>Space to play or pause. Arrow keys move by one tick. R restarts the clock. I toggles the inspector. Use + and − to zoom, 0 to recenter and F for fullscreen.</p>
   <a href="./papers/${scene.pdf}/${scene.pdf}.pdf#page=${scene.page}" target="_blank" rel="noopener">Read the paper · PDF ${icon('external')}</a>
-  <a href="https://github.com/moea/universal-automata/blob/1b110ce28e477cc2be7dc9d5ec0298c45c2ffab9/${scene.source}" target="_blank" rel="noopener">Proofs and data ${icon('external')}</a>
+  <a href="https://github.com/moea/universal-automata/blob/23bd638faca6fe9d5a2b8e15b981a94eee7a4e5e/${scene.source}" target="_blank" rel="noopener">Proofs and data ${icon('external')}</a>
   <p>Research by Moe Aboulkheir · 2026</p>`
  $('#notes-content .close').onclick=()=>guide.close()
  guide.showModal()
