@@ -39,6 +39,18 @@ proves exact timing and excludes false matches forever without a halt.
 The [Mathlib supplement](../Computability/Marker.lean) gives completeness
 on arbitrary finite changes to either uniform background.
 
+For a concrete spacing use **L = 2¹⁸⁰ + 1**. This numerical choice comes
+from the written argument in §7.1. The Lean theorem gives a common
+existential threshold. Run `python3 -B lean/Strong/route_example.py --serial`
+to recompute the bounds, optionally supplying the retained serial build
+directory to compare both route tables. The script encloses straight legs
+by the endpoint ranges plus 11 and all other legs by the entry plus or
+minus 2¹⁰⁶, as in [Guard.region](Rule453/GateGuard.lean). All 12,090
+and 12,038 boxes have both absolute diagonal coordinates below 2¹⁴⁹.
+The proof of [reference_support](Serial/MarkerSupport.lean) then allows
+2¹⁷⁶ + 300. Another 20 covers the final shift and odd tick, and ten
+times the resulting bound is strictly below L.
+
 ## Start with a point query
 
 The one-state machine in [SerialExample](Serial/SerialExample.lean) halts immediately on a one under the head and moves right forever on blanks. The fixed hardware fits in a square of side 2¹⁶¹ + 1. A point query checks a single site of the initial picture without enumerating that square.
@@ -115,6 +127,13 @@ The [checker](check.py) uses the [same pinned archive and digest](../Rule54/chec
 ### Identifying a build
 
 The [source map](../../papers/finite-start/builds.md) lists the selected module for each indexed result in the four environments. [HitTimes](Common/HitTimes.lean) shares the first-hit, even-time and colour-exchange arguments between both layouts.
+
+The serial [contact generator](Serial/physical.py) uses one `ContactLayout`
+for the sizes of the station, lane and bank index types and the start
+of each address range. It instantiates those parameters in the common
+Lean definitions and lemmas. [build.py](Serial/build.py) checks which
+source each generated module replaces. The generated proofs are checked
+by Lean for each host.
 
 Each `--keep` directory contains a `Rule453/sources.json` or `Rule461/sources.json` file for every selected host. It records the host, colour exchange, layout, Lean toolchain, pinned machine revision and digest, roots and public declarations. The checker prints the SHA-256 digest of each manifest. Under `sources`, each selected `Strong` module has a selected path, direct imports and a SHA-256 hash. Paths are relative to `lean/Strong`, except for `generated/`, which denotes that host's output directory. These files describe the planned local graph. Check for the final verification message before treating a retained build as complete. They do not authenticate reused object files.
 
@@ -308,6 +327,16 @@ Run [route_example.py](route_example.py) from the repository root. Supply the di
 ```sh
 python3 -B lean/Strong/route_example.py --serial "$SERIAL"
 ```
+
+The check also follows link 382 across a slot boundary (§6.3). Signal
+32 carries the complement of the last phase bit from veto `v0` to the
+positive input of register `p0`, with its inhibitor off. From the slot
+boundary, departure is at 31,250P + 128 and arrival at the receiver's
+cut is at Q + 30,722P − 128. The extra Q gives the register its one-slot
+lag. The [strip lemma](Common/HStrip.lean) composes the physical delays.
+[HRepeat](Common/HRepeat.lean) handles the two runs of blocks and
+[HEntrance](Common/HEntrance.lean) puts the leading stage between cuts
+−64 and 576. The first ordinary block begins at 512 + 64.
 
 The script checks that each link has two packed delays, recovers both handovers of every crossing from its anchor and runs the two rectangle tests below. These examples illustrate particular decisions of the checker. Lean verifies the entire installation.
 

@@ -37,7 +37,7 @@ use the following notation.
 | `B` | $L=2h$ | Side measured in operations |
 | `G` | $2L=4h$ | Ticks per simulated step before physical substitution |
 
-The [corollary on page 6](../../papers/intrinsic/intrinsic.pdf#page=6),
+[Theorem A″](../../papers/intrinsic/intrinsic.pdf#page=5),
 `CA.Balanced.universal_vn_optimal`, chooses **one sequence** of hard
 tables before quantifying over hosts. Fix any intrinsically universal
 $F$ with a finite alphabet (witnessed by `Coded`). A single constant
@@ -102,7 +102,7 @@ Start with `Runs` in [Basic.lean](Basic.lean). A single substitution has positiv
 | Step in the paper | Where to read the proof |
 | --- | --- |
 | Arbitrary offsets to the cross | [Radius.lean](Radius.lean) bounds the number of steps and states. |
-| Cross to two waves | In [Macro.lean](Macro.lean) `hb` and `vb` specify **every** outgoing bit. Compare `.st` and `.tabB` of `hb` and `.cS` and `.cN` of `vb` with the four examples in §5.2. The four `edge_*` lemmas match neighbouring blocks. In [Plane.lean](Plane.lean) `pic_step` proves the update, `pic_zero` and `pic_end` identify both ends of a round. [WaveKinds.lean](WaveKinds.lean) checks the nine operations, the 3312 example and the projection onto the western neighbour. |
+| Cross to two waves | In [Macro.lean](Macro.lean) `hb` and `vb` specify **every** outgoing bit. Compare `.st` and `.tabB` of `hb` and `.cS` and `.cN` of `vb` with the four examples in §5.2. The four `edge_*` lemmas match neighbouring blocks. In [Plane.lean](Plane.lean) `pic_step` proves the update, `pic_zero` and `pic_end` identify both ends of a round. [WaveKinds.lean](WaveKinds.lean) checks the nine-operation restriction for the cubic and balanced layouts separately (`CA.wave_kinds` and `CA.Balanced.wave_kinds`). It also checks the 3312 example and the projection onto the western neighbour. |
 | Operations to the street automaton $U$ | The triples in [CrossingData.lean](CrossingData.lean) encode the kind and two output masks with bit $13y+x$ at $(x,y)$. [CrossingBlocks.lean](CrossingBlocks.lean) uses all 832 runs in Lemma 1. [Crossing.lean](Crossing.lean) proves Theorem C. |
 | $U$ to physical tiles | [Tiles.lean](Tiles.lean) and [BlinkTiles.lean](BlinkTiles.lean) join the histories on each seam. In addition to the 128 runs, verify that each orientation distinguishes all eight pictures. [The numbered files](Tiles/) cover twelve rules. For 252 start at [Data.lean](../Theorem252/Data.lean) and follow the checked pieces into [Theorem252.lean](../Theorem252.lean). |
 | Thirteen hosts and their exchanges | In [TheoremA.lean](../TheoremA.lean) the witnesses `HostCost.valid252` through `HostCost.valid3832` prove the physical simulation and rule exchange for each row. `rows_valid` combines them. `shared_tiles` checks equality of the complete tables within sets 1 and 6. `theorem_A` covers all thirteen classes. The earlier ten-class result is now named `theorem_A_wires`. `theorem_A_numbered` gives universality and `printed_costs` gives the costs. |
@@ -113,7 +113,7 @@ The alternative [common clock](Clock/README.md) has a checked cost **given a sch
 
 ### How the two seam lines give a tiling
 
-In the [3824 example](../../papers/intrinsic/intrinsic.pdf#page=17), use [`TileSet.pic`](Tiles.lean#L34) for the interior and [`BlinkTiles.seams`](Tiles.lean#L48) for the four ordered pairs of lines. [`Shape.check_sound`](Blocks.lean#L137) gives all seam checks through time $G$ and the masked interior at $G$.
+In the [3824 example](../../papers/intrinsic/intrinsic.pdf#page=18), use [`TileSet.pic`](Tiles.lean#L34) for the interior and [`BlinkTiles.seams`](Tiles.lean#L48) for the four ordered pairs of lines. [`Shape.check_sound`](Blocks.lean#L137) gives all seam checks through time $G$ and the masked interior at $G$.
 
 1. [`sharedSeams`](Tiles.lean#L96) identifies the prescribed histories on the two sides of each edge.
 2. In [`assembly_of_runs`](Tiles.lean#L108), [`vert`](Tiles.lean#L130) equates the two columns bit by bit and [`horiz`](Tiles.lean#L139) does the same for rows. One line belongs to the first interior and the other to its neighbour.
@@ -123,7 +123,7 @@ In the [3824 example](../../papers/intrinsic/intrinsic.pdf#page=17), use [`TileS
 
 The [intrinsic universality supplement](../../papers/intrinsic/optimisations.pdf) reduces the number of states at two stages of the simulation. Its [proof index](../../papers/proofs.md#intrinsic-supplement) lists the declarations and their audits.
 
-* **Section A, Proposition 3.** For binary rules of Manhattan radius three, [Radius42.lean](Radius42.lean) uses disjoint alphabets at successive steps. [Radius37.lean](Radius37.lean) reuses five states while keeping side one and time three. The separate [nonlinear lower bound](../../data/README.md#register-bounds-and-finite-examples) assumes disjoint full binary alphabets and recovery of the entire diamond.
+* **Section A, Proposition 3.** For binary rules of Manhattan radius three, [Radius42.lean](Radius42.lean) uses disjoint alphabets at successive steps. [Radius37.lean](Radius37.lean) reuses five states while keeping side one and time three. Each target determines its own 37-state rule. The separate [nonlinear lower bound](../../data/README.md#register-bounds-and-finite-examples) assumes disjoint full binary alphabets and recovery of the entire diamond.
 * **Section B.1.** [SmallStreet.lean](SmallStreet.lean) keeps one signal bit per tile. Its `universal_64_runs` tests an implementation using 64 local runs.
 * **Section B.2, Proposition 4.** [Checker.lean](Checker.lean) gives the storage test and a 40-run criterion. Its `universal_64_states` concerns the size of the alphabet. [Four.lean](Four.lean) and [Six.lean](Six.lean) prove universality with four and six states respectively. In the six-state system, `checker` simulates the checkerboard subtype with side two and time two. The inverse law `encode_decode` transports this simulation to the numbered alphabet in `numbered_checker`.
 

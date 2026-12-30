@@ -7,7 +7,7 @@ import Universal.Clock.Logic
 
 namespace CA.Clock
 
-/-- Common clock comparison in Section 10. h counts layers before the return to the register bank. -/
+/-- Common clock comparison in Section 9. h counts layers before the return to the register bank. -/
 theorem Compiled.binary_budget {B : Automaton (Fin 2)} {n : Int} {h : Nat}
     (C : Compiled B n h) (labels : n ≤ 560) (layers : h + 1 ≤ 17) :
     ∃ W T, W ≤ (23296000 : Int) ∧ T ≤ (5117952000 : Nat) ∧

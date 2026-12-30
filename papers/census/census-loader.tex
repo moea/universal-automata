@@ -1,7 +1,11 @@
 \section{Printing the Rule~54 input in logarithmic space}\label{sec:loader}
 
-To meet Richard's logspace requirement~\cite[Definition~1.1]{richard},
-we move an exponential expansion from the encoder into the evolution.
+The obstacle to Richard's logspace requirement~\cite[Definition~1.1]{richard}
+is a tape half represented by a unary counter. Printing that counter
+already costs exponentially many bits, wherever we cut the tails.
+Instead we print two short streams. The tag program reads a digit
+from the first, doubles the counter and adds the digit. The second
+stream tells it when to hand control to the interpreter.
 
 Fix a binary machine $M$ with $s$ states and initial state $i$.
 On input $w$ of length $n$ the head scans the first bit. The left
@@ -32,9 +36,8 @@ Each test allows every integer translation and every nonnegative
 elementary time.
 \end{lettered}
 
-Print the words separately or encode each bit $e$ as $0e$ and
-terminate each word with a one. The constants may depend on $M,i$.
-Even before framing, the fixed left period has
+Use the framing of Section~\ref{sec:languages}. The constants may
+depend on $M,i$. Even before framing the fixed left period has
 $3{,}820{,}719{,}288{,}877{,}056$ bits.
 
 \begin{corollary}[finite input alphabets]
@@ -196,7 +199,8 @@ The output length itself obstructs a faster handover. Starting with
 $L_0$ letters, any deletion-two system appending at most four per
 step has at most $L_0+2t$ letters after $t$ deletions. Release requires
 $3+2l+2r_*$ letters. Thus for $L_0=O(n+1)$ even a different loader
-for this representation requires $\Omega(r_*)$ deletions.
+for this representation requires $\Omega(r_*)$ deletions. This bound
+depends on handing over the counter in unary.
 
 \runin{Scheduling the digits and release.}Round $d$ up to the least
 power of two $N$. Pad $r_*$ on the left to $N$ digits $b_1,\ldots,b_N$,
@@ -243,11 +247,8 @@ Padding consumes whole cycles without signalling. The pair argument of
 Lemma~\ref{lem:signal} applies throughout loading and folded interpretation.
 The queue reads one at phase~98 exactly on halting.
 
-For the changed left bank the recurrence in Section~\ref{sec:detector} gives
-\[
-       C'=56{,}933{,}154,\qquad D'=20{,}864{,}914
-\]
-stations per cycle and before phase~98 respectively. The same pitch,
+For the changed left bank write $C',D'$ for the numbers of stations
+per cycle and before phase~98 respectively. The same pitch,
 weights, final bits and minimum number of ones give the same route
 bounds at startup and every tick. The first charge remains three and
 later passive returns have amplitude at most 1,235.
@@ -333,22 +334,39 @@ The machine needs no advance space allocation. This bounds only
 the encoder.
 \end{proof}
 
-\needspace{10\baselineskip}
-\begin{corollary}[shorter span]\phantomsection\label{cor:short-marker}
-With either the original or the compact seed, a change to one production
-reduces the span of the eight probes to $137{,}539{,}656{,}746$ cells.
-The same shorter word works for both seeds.
+\needspace{21\baselineskip}
+\subsection{The compact row for planar simulations}\label{sec:compact}
+\begin{corollary}[one compact row]\phantomsection\label{cor:compact}
+Fix $M,i$. For the row $a$ of Theorem~\ref{thm:loader} set $a_t=R^t(a)$ and
+\[
+ C'=56{,}933{,}154,\quad D'=20{,}864{,}914,\quad
+ x'_j=3-4P(D'+jC'),\quad \Delta=\{0,\,644\,346,\,684\,330\}.
+\]
+The following statements hold for every input.
+\begin{enumerate}[nosep]
+\item \emph{Grid.} The machine halts exactly when
+$a_{4t}(x'_j+\delta)=0$ for all $\delta\in\Delta$ at some
+$t\ge0$ and $j\in\mathbb Z$.
+\item \emph{Display.} On halting, for some $t\ge0$ and $Z\in\mathbb Z$,
+$a_{4t}(4Z+r)=\widehat\eta_r$ throughout $[\ell-2,h+1]$.
+\item \emph{Converse.} A match to $\eta$ on $S_8$ at any translate
+and any elementary time implies halting.
+\item \emph{Printing.} Both periods and their absolute phases are fixed.
+Only the linear middle varies. All three words are printable in logspace.
+\end{enumerate}
 \end{corollary}
 \begin{proof}
-In either program replace the production $98\mapsto99$ by $98\mapsto4$.
-Only a one at phase~98 uses this production, so queues agree up to
-the first signal. The western bank changes from time zero. The
-recurrence gives 165,534 stations in the batch, 285 fewer.
-The same weights and final bits preserve the route bounds.
-In both programs station 2,049 has charge four at phase~98 and
-three otherwise. Its third digit has high bit zero only at phase~98.
-Thus only the western probe moves in Theorem~\ref{thm:word}, to
-$\ell'=-4\cdot2{,}049P+8$. The batch, gap and train agree across
-seeds on $[\ell',h]$. Only the fixed western period changes in
-Theorem~\ref{thm:loader}, preserving the printing bounds.
+Summing the station costs of Section~\ref{sec:detector} for the new
+program gives $C',D'$. Lemma~\ref{lem:observe} applies with $g=161{,}087$.
+The same train crosses $g=P/2$ and supplies the display, including the
+extra bit at $\ell-2$ needed by the reflected circuits. The converse
+is Theorem~\ref{thm:loader}. The left period ends at cell 3 and the
+right starts at a multiple of its length $4P$, so both phases are fixed.
 \end{proof}
+
+We keep the marker at $\ell$. The shorter one in
+Appendix~\ref{app:marker} illustrates why a transfer needs the actual
+alignment. In 315 and 3780 the extra test at $(\ell,1)$ requires zero.
+Moving it to $\ell'=-4\cdot2{,}049P+8\equiv0\bmod4$ would put it in
+column $X$ of Table~\ref{tab:staggered}, whose second cell is always
+one at alignment.

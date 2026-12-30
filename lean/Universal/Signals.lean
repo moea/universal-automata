@@ -1,5 +1,5 @@
 /-
-Lemma 4 of Section 7 classifies the rules that carry either signal.
+Lemma 4 of Section 8.1 classifies the rules that carry either signal.
 The wire is endless and horizontal. The signal moves right with its centre in row 0 and its side at the top.
 Rows 1 and 3 of the table use wire rows -1, 0 and 1. Row 2 uses wire rows -1 through w - 2 for any w ≥ 4.
 -/

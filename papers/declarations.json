@@ -932,6 +932,11 @@
         "type": "∀ (e : CA.Balanced.Env),\n  e.Ok →\n    ∀ (r : CA.Balanced.StRow) (c : CA.Balanced.StCol) (x y t : Int),\n      CA.Balanced.StRow.At e.toWaveGeometry r y →\n        CA.Balanced.StCol.At e.toWaveGeometry c x →\n          0 ≤ x →\n            x < e.B →\n              0 ≤ y →\n                y < e.B →\n                  0 ≤ t →\n                    t < e.G →\n                      (CA.Balanced.vb e c y (t + 1) ↔\n                        CA.outV (CA.Balanced.kindAt e.toWaveProgram r c) (CA.Balanced.hb e r (CA.before y x) t)\n                          (CA.Balanced.vb e c (CA.before x y) t))"
       },
       {
+        "module": "Universal.WaveKinds",
+        "name": "CA.Balanced.wave_kinds",
+        "type": "∀ {q : Nat} (hq : 2 ≤ q) (f : Fin q → Fin q → Fin q → Fin q → Fin q → Fin q) (z : Fin q) (x y : Int),\n  (CA.Balanced.patT hq f z x y).kind ≠ CA.Full.andA ∧\n    (CA.Balanced.patT hq f z x y).kind ≠ CA.Full.andB ∧\n      (CA.Balanced.patT hq f z x y).kind ≠ CA.Full.joinA ∧ (CA.Balanced.patT hq f z x y).kind ≠ CA.Full.vetoB"
+      },
+      {
         "module": "Universal.BlinkTiles",
         "name": "CA.BlinkTiles.runs_U",
         "type": "∀ (T : CA.TileSet) (F : CA.BlinkTiles.Film) (r : CA.Rule),\n  0 < T.W →\n    0 < T.G →\n      (∀ (k : CA.Planar) (ox oy h v a b : Bool), CA.BlinkTiles.run T F r k ox oy h v a b = true) →\n        (T.Distinguishes fun x x_1 t => t) → CA.Runs r.ca.step (CA.Street CA.Planar.out).step (2 * ↑T.W) T.G"
@@ -1437,6 +1442,16 @@
         "module": "LoaderAlignment",
         "name": "Compact.Alignment.printed_display",
         "type": "∀ {n : Nat} (M : Rule54Lean.Tag.Machine (Fin n)) (i : Fin n),\n  ∃ f,\n    Detector.TM.TuringLogspace f ∧\n      ∃ B,\n        ∀ (v : List Bool),\n          have a := (CA.Weak.Words.restore (Detector.Loader.unpack (f v))).read;\n          have b := (CA.Weak.Words.restore (Detector.Loader.unpack (f []))).read;\n          (f v).length ≤ B * (v.length + 1) ∧\n            CA.Weak.PlanarSource.Correct a\n                (∃ k,\n                  Rule54Lean.Tag.StopsIn (Rule54Lean.U15Universal.sourceStep M) k\n                    (i, Compact.Detector.Loader.inputTape v)) ∧\n              CA.Weak.PlanarSource.Display Compact.Detector.Unrestricted.word a\n                  (∃ k,\n                    Rule54Lean.Tag.StopsIn (Rule54Lean.U15Universal.sourceStep M) k\n                      (i, Compact.Detector.Loader.inputTape v)) ∧\n                ∀ (x : Int), x ≤ 3 ∨ ↑B * (↑v.length + 1) ≤ x → a x = b x"
+      },
+      {
+        "module": "LoaderAlignment",
+        "name": "Compact.Alignment.source",
+        "type": "∀ {n : Nat} (M : Rule54Lean.Tag.Machine (Fin n)) (z : Fin n × Rule54Lean.SourceMachine.Tape),\n  CA.Weak.PlanarSource.Correct (Compact.Detector.Unrestricted.encoded M z).read\n    (∃ k, Rule54Lean.Tag.StopsIn (Rule54Lean.U15Universal.sourceStep M) k z)"
+      },
+      {
+        "module": "LoaderGrid",
+        "name": "Compact.Detector.Program.coordinate",
+        "type": "∀ (j : Int), 4 * Detector.origin (Compact.Detector.Program.bank.slot j) + 3 = CA.Weak.PlanarSource.origin j"
       },
       {
         "module": "LoaderGrid",
@@ -1962,6 +1977,11 @@
       },
       {
         "module": "Together",
+        "name": "CA.Together.blank",
+        "type": "∀ {m b : Nat},\n  max 114 (36 * b + 49) + 1 ≤ 2 ^ m →\n    m % 2 = 0 →\n      ∀ {W : CA.Echo.Port.Stream},\n        CA.OnePort.Three.Scheduled3 m b W →\n          ∀ (r : Nat),\n            r ∈ [453, 461] →\n              ∀ (n : Nat),\n                CA.Echo.Port.result r 176 0 (CA.Together.stored W) CA.Together.query\n                    (CA.Together.atSlot (CA.OnePort.Three.probe m n (b + 2 * n) 0)) =\n                  true"
+      },
+      {
+        "module": "Together",
         "name": "CA.Together.clock",
         "type": "∀ {m b : Nat},\n  max 114 (36 * b + 49) + 1 ≤ 2 ^ m →\n    m % 2 = 0 →\n      ∀ {W : CA.Echo.Port.Stream},\n        CA.OnePort.Three.Scheduled3 m b W →\n          ∀ (r : Nat),\n            r ∈ [453, 461] →\n              ∀ {q : Nat},\n                CA.Together.clockPhase q →\n                  (CA.Echo.Port.result r 176 0 (CA.Together.stored W) CA.Together.query q = false ↔\n                    CA.Diagonal.Pair.Power q)"
       },
@@ -1969,6 +1989,11 @@
         "module": "Together",
         "name": "CA.Together.data",
         "type": "∀ {m b : Nat},\n  max 114 (36 * b + 49) + 1 ≤ 2 ^ m →\n    m % 2 = 0 →\n      ∀ {W : CA.Echo.Port.Stream},\n        CA.OnePort.Three.Scheduled3 m b W →\n          ∀ (r : Nat),\n            r ∈ [453, 461] →\n              ∀ (n i j : Nat),\n                i < b + 2 * n →\n                  j < 3 →\n                    CA.Echo.Port.result r 176 0 (CA.Together.stored W) CA.Together.query\n                        (CA.Together.atSlot (CA.OnePort.Three.probe m n i j)) =\n                      !W (CA.OnePort.Three.field m n i j)"
+      },
+      {
+        "module": "Together",
+        "name": "CA.Together.prefixQuiet",
+        "type": "∀ {m b : Nat},\n  max 114 (36 * b + 49) + 1 ≤ 2 ^ m →\n    m % 2 = 0 →\n      ∀ {W : CA.Echo.Port.Stream},\n        CA.OnePort.Three.Scheduled3 m b W →\n          ∀ (r : Nat),\n            r ∈ [453, 461] →\n              ∀ (n q : Nat),\n                CA.OnePort.sample (CA.Echo.start m n) q →\n                  q < CA.OnePort.Three.probe m n 0 0 →\n                    CA.Echo.Port.result r 176 0 (CA.Together.stored W) CA.Together.query (CA.Together.atSlot q) = true"
       },
       {
         "module": "HEntrance",
@@ -2220,6 +2245,11 @@
         "module": "NineSpace",
         "name": "CA.Strong.space",
         "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (q : Fin N),\n  CA.RadiusLower.Linear (fun t => CA.Strong.sites M (q, t)) 10"
+      },
+      {
+        "module": "HEntrance",
+        "name": "CA.Wire.guarded_ok",
+        "type": "∀ (D : Int),\n  511 + 316 * ↑CA.Trunk.count ≤ D →\n    D ≤ 2 * ↑CA.Trunk.period → CA.Wire.Strip (CA.Wire.guarded D) (2 * ↑CA.Trunk.count) (-64) (-64) CA.Wire.span D"
       }
     ],
     "root": "AuditStrong",

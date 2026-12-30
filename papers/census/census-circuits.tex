@@ -56,26 +56,32 @@ could contain the entire target.
 Complementing the repeated layout and test gives 1949.
 
 \phantomsection\label{sec:cook}
-\runin{A specified rectangle.}Assume Cook's compiler~\cite[Section~1]{cook09}
-effectively produces a row with two periodic tails where
-$\mathtt{01101001101000}$ occurs somewhere at some time exactly on
-halting. This gives a computable reduction to a $28\times9$ rectangle
-in 1121 and its complement in 1949, hence 336 classes (652 rules).
-On a grid in 1121 read the complemented word at
-$(2i+2j,4,2k)$ for $0\le j<14$, $i\in\mathbb Z$, $k\ge0$.
-The hypothesis puts no space bound on the compiler.
+\runin{What the published compilers give.}Cook~\cite[Section~1]{cook09}
+specifies $\mathtt{01101001101000}$ as a word occurring somewhere at
+some time exactly on halting. Applying his compiler with two periodic
+tails gives a computable reduction to a $28\times9$ rectangle in
+1121 and its complement in 1949, hence 336 classes (652 rules) for
+unrestricted occurrence. On a grid in 1121 read the complemented
+word at $(2i+2j,4,2k)$ for $0\le j<14$, $i\in\mathbb Z$, $k\ge0$.
+This argument needs no space bound on the compiler.
 
-\runin{An unspecified rectangle.}Assume Rule~110 is universal
-in Richard's sense~\cite[Definition~1.1 and Theorem~1.2]{richard}.
-Fix a machine recognising the halting encodings of
-Appendix~\ref{app:printing}.
+Richard~\cite[Definition~1.1 and Theorem~1.2]{richard} states
+universality of Rule~110 with a logspace printer. Apply it to a fixed
+machine recognising the halting encodings of Appendix~\ref{app:printing}.
 This fixes one word, necessarily nonempty since some inputs never halt,
-and a logspace printer for the middle and two possibly varying periods.
-Substitute the tiles above, rescanning the output to count lengths
-and place each period in absolute residue order. This gives logspace
-hardness for a fixed rectangle of unspecified width. Neither
-argument supplies the twelve-site test and linear-size starts of
-Theorem~\ref{thm:planar-logspace} for the extra pair.
+and gives a printer for the middle and two possibly varying periods.
+Substitute tiles, rescanning the output to count lengths and place
+each period in absolute residue order. We obtain logspace hardness
+for a fixed rectangle of unspecified width.
+
+We keep these external dependencies explicit in
+Theorem~\ref{thm:anywhere}. Lean verifies the transfer of every
+nonempty word. Its halting theorem takes as a premise a terminating
+counter program printing the three words with Cook's equivalence
+(Section~\ref{sec:10}). Neither published statement supplies
+the three simultaneous tests and linear-size starts required for
+Theorem~\ref{thm:planar-logspace}. Neither occurrence reduction
+requires predicting the time or place of the first hit.
 
 \needspace{11\baselineskip}
 \subsection{Point prediction}\label{sec:prediction}
@@ -186,8 +192,9 @@ save the configuration at the start of writing it and replay that
 segment of the reduction.
 
 Neary and Woods~\cite[Theorem~1]{predict110} state logspace
-completeness. Their Lemma~3 describes the initial word. A many-one
-reduction must also specify where and when one bit records acceptance.
-Richard~\cite[p.~151]{richard} uses Turing reducibility.
-The word hypothesis of Section~\ref{sec:strip110} gives no such
-deadline. Proposition~\ref{prop:prediction} uses neither hypothesis.
+completeness. Their Lemma~3 describes the initial word. For a
+many-one reduction to point prediction one must also compute where
+and when one bit records acceptance. Richard~\cite[p.~151]{richard}
+uses Turing reducibility. We therefore state the transfer for each
+reduction type separately. Proposition~\ref{prop:prediction} uses
+neither result.

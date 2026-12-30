@@ -1,0 +1,134 @@
+\clearpage
+\section{Finding the witnesses for a given rule}\label{app:witnesses}
+
+This index gives the choices in Theorem~L of the
+\paperlink{census/census.pdf}{main article}. Look up the representative
+or its colour exchange. On exchanging, complement the start and every
+prescribed colour, leaving coordinates and the bitmap of changes alone.
+All site counts are achieved bounds.
+
+\subsection{The 296 direct codes}
+For Theorem~I put $P=2^{24}$, $\ell=-4\cdot106{,}009P+9$ and
+$v_*=2P+39{,}977$. The eight prescribed bits are
+\[
+\begin{array}{c|rrrrrrrr}
+ i\in S_8 &\ell&0&12&43&2P-4&2P&v_*&v_*+8\\\hline
+ \eta_i&0&1&0&0&1&0&1&0
+\end{array}
+\]
+In Section~6 of the article find the column code. For any rule with
+a cut below, use the code of Section~9 instead.
+The entry $(h,c)$ means keep rows $c+1-h$ through $c$ between copies
+of the zero-source code. A dash means repeat vertically.
+
+\runin{Reading the table.}For each $i\in S_8$ prescribe $\eta_i$ at
+$(gi,y)$, taking the first row $y$ for even $i$ and the second for odd
+$i$. Invert the bits indicated by the next column. Write $L_y^b$
+for an additional bit $b$ at $(g\ell,y)$ and $(x,y)^b$ for one at
+physical coordinates $(x,y)$. Here $g$ is the number of columns
+per bit. In rule numbers take $0\le i<8$, $0\le j<2$ and $0\le k<4$.
+\begin{center}\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccccr@{}}
+\toprule
+Representatives & $(h,c)$ & Rows & Invert & Extra bits & Sites\\\midrule
+\multicolumn{6}{@{}l}{\emph{Single columns, $g=1$, repeated vertically}}\\
+Checkerboard except 2442 & --- & $1,0$ & --- & --- & 8\\
+Double rows of the checkerboard & --- & $2,0$ & --- & --- & 8\\
+$642+16i+2048j$ & --- & $3,0$ & --- & --- & 8\\
+2614, 1417, 1449, 1481 & --- & $0,0$ & --- & $L_1^1,L_2^0$ &10\\
+599, 1448, 3496 & --- & $0,0$ & even & see below &11\\
+315, 3780 & --- & $0,0$ & $1,2\bmod4$ & $L_1^0,L_4^1,(0,4)^0$ &11\\
+Remaining 109 single columns & --- & $0,0$ & --- & --- &8\\
+\midrule
+\multicolumn{6}{@{}l}{\emph{Single columns, $g=1$, with a cut (Table~8 of the article)}}\\
+$2708+32k+8j$ & $5,3$ & $0,0$ & --- & --- &8\\
+3164, 931 & $6,4$ & $0,0$ & --- & $L_{-1}^0$ &9\\
+3156 & $5,2$ & $0,0$ & --- & $L_{-2}^1$ &9\\
+2709, 2741, 2773, 2805 & $6,3$ & $0,0$ & --- & --- &8\\
+678, 679, 2726 & $4,2$ & $1,0$ & even & $L_{-1}^1$ &9\\
+1368, 1369, 3416 & $4,2$ & $1,0$ & even & --- &8\\
+1557, 1589, 1621 & $4,2$ & $1,0$ & even & --- &8\\
+2442, 2474, 2506 & $4,2$ & $1,0$ & even & $L_{-1}^0$ &9\\
+2717, 2749, 2781, 2813 & $7,2$ & $0,0$ & --- & --- &8\\
+1841, 2254 & $5,2$ & $0,0$ & even & $L_{-1}^1$ &9\\
+\midrule
+\multicolumn{6}{@{}l}{\emph{Pairs, $g=2$, first three from Table~2 of the article, last four from Table~5}}\\
+398, 430, 462, 494 & $6,1$ & $-2,-2$ & all & $L_{-4}^1,L_{-1}^0$ &10\\
+898, 914, 930, 946 & --- & $0,0$ & all & $L_2^1$ &9\\
+902, 934, 966, 998 & $6,4$ & $0,0$ & all & $L_{-1}^1,L_3^1$ &10\\
+$789+32i+2048j$ & --- & $4,1$ & --- & $L_3^1,(1,0)^1$ &10\\
+1362, 3410 & --- & $4,2$ & all & $(1,4)^0$ &9\\
+1194 & --- & $6,0$ & --- & $L_1^0$ &9\\
+1205, 1269 & $10,4$ & $2,0$ & --- & $L_{-2}^0$ &9\\
+\bottomrule
+\end{tabular}
+\end{center}
+In 599, 1448 and 3496 omit the sample at $\ell$ and add
+$L_2^0,L_4^0,(4,0)^1,(5,1)^1$. Test triples at offsets four and five
+with the two shared bits identified. All eight decoded bits must use
+one source origin (Section~8.2 of the article).
+
+\clearpage
+\runin{Checking a cut in 2442.}The checkerboard of Section~6.5
+carries data in every row, so no horizontal cut isolates it.
+Use the height-four code of Table~8 instead. At even times read down from row zero.
+The even and odd columns are $\mathtt{0}A\mathtt{10}$ and
+$a\mathtt{110}$, where $a$ is the source bit and $A=1-a$. Keep
+$-1\le y\le2$. At odd times the columns become $A\mathtt{001}$
+and $\mathtt{1}a\mathtt{01}$. In both phases rows 2 and 3 are
+independent of the source, as are $-2$ and $-1$. The cut therefore
+survives every tick. Read $1-\eta_i$ in row one for even $i$ and
+$\eta_i$ in row zero for odd $i$. The ninth cell at $(\ell,-1)$
+must be dead. It tests a boundary row at the intended alignment.
+
+The \repofile{lean/Rule54/SparseTables.lean}{probe lists} give the
+coordinates. The \repofile{lean/Rule54/SparseCatalogue.lean}{catalogue}
+chooses the cut whenever available. Its 43 cut and 253 periodic
+witnesses use at most eleven sites each.
+
+\subsection{The 26 circuits}
+Use the row of the representative in
+\paperlink[25]{census/census.pdf}{Table~6 of the article} for
+$W,H,G,d,p,v$ and the row of the \emph{same rule} in
+\paperlink[28]{census/census.pdf}{Table~7} for the guards.
+Prescribe $v\oplus\eta_i$ at $(p-Wi,H-1)$ and use the listed
+guard coordinates with $H$ subtracted from each height.
+In 81 use all three additions in Figure~5 of the article and both
+live and dead guards, giving twelve sites. The two-addition version
+in Proposition~\ref{prop:two81} is a different simulation.
+
+For the 25 still-wire rules, the
+\repofile{lean/Rule54/Circuits/towers.json}{circuit file}
+indexes the block and cap pictures by layout number. Ordinarily
+this is the rule number. The following groups share pictures.
+\begin{center}\small
+\begin{tabular}{@{}rl@{\qquad}rl@{}}
+\toprule
+Layout & Representatives & Layout & Representatives\\\midrule
+3200 & 3200, 3264 & 3272 & 3272, 3304\\
+3208 & 3208, 3240 & 3712 & 3712, 3744, 3776, 3808\\
+3216 & 3216, 3232, 3248, 3280, 3296 & &\\\bottomrule
+\end{tabular}
+\end{center}
+For 3232 use picture 3216 with the 3232 delay $d=33$.
+The guard pair $(17,47),(190,51)$ becomes $(17,-513),(190,-509)$.
+Use the 3232 histories in the
+\repofile{lean/Rule54/CircuitMasks.lean}{displacement test}. With eight data sites and two live
+guards every still-wire witness has ten sites. The
+\repofile{lean/Rule54/Circuits/replay_452.py}{452 replay}
+works through the complete test for one host.
+
+\subsection{The thirteen intrinsic hosts}
+For 252, 453, 461, 3312, 3320, 3728, 3736, 3760, 3768, 3792, 3800,
+3824 and 3832 use the column alarm of Section~8.4 of the article.
+Choose a pixel distinguishing the alarm from blank. For block side
+$w$ and delay $g$, the vertical radius is one, so use spacing
+$w\lceil(w+2g-2)/w\rceil$. Read the alarm colour twice, then the
+blank colour twice. The same pixel in three horizontally adjacent
+blocks gives the separate grid test of Section~10.
+
+\runin{Cumulative counts.}At budgets $4,8,9,10,11,12$ the
+\repofile{lean/Rule54/ObserverCounts.lean}{class counts}
+are 13, 256, 276, 329, 334 and 335. Restricting these witnesses
+to fixed exteriors gives 13, 35, 48, 81, 81 and 82.

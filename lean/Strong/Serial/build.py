@@ -13,11 +13,13 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 
 GENERATED = {
-    "Common": """FastSeed GateDrawing GateLoad GateReality GateRealize
-        GateSystem GateTable HContactBase HDict HRef HScan HSignals Interior Patch
-        PortBanks PortDrawing PortFabric PortFence PortGuard PortMove PortPins RunBeacon""",
-    "Host": "GateAisle Literal",
-    "Serial": "PortLayout SerialLoader SerialPacketCount SerialPackets SerialPorts",
+    "Common": physical.CONTACT_MODULES | {
+        "FastSeed", "GateDrawing", "GateLoad", "GateReality", "GateTable",
+        "HRef", "HScan", "Interior", "Patch", "PortBanks", "PortDrawing",
+        "PortFabric", "PortFence", "PortGuard", "PortMove", "PortPins", "RunBeacon",
+    },
+    "Host": {"GateAisle", "Literal"},
+    "Serial": {"PortLayout", "SerialLoader", "SerialPacketCount", "SerialPackets", "SerialPorts"},
 }
 
 
@@ -39,7 +41,10 @@ def sources(rule, out):
     select(folders["Common"], {})
     select(host, {})
     select(HERE, {"PortLayout": host, "StationLayout": folders["Common"]})
-    select(out, {n: folders[src] for src, names in GENERATED.items() for n in names.split()})
+    expected = {n: folders[src] for src, names in GENERATED.items() for n in names}
+    if len(expected) != sum(map(len, GENERATED.values())):
+        raise ValueError("A generated module shadows more than one owner")
+    select(out, expected)
     return files
 
 

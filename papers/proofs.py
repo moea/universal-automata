@@ -94,7 +94,8 @@ RESULTS = {
         ("lem:assembly", "453", "Strong/Common/GateRealize", "CA.Gate.Node.System.matching"),
         ("lem:assembly", "453", "Strong/Common/GateReality", "CA.Gate.Node.System.full"),
         ("lem:assembly", "453", "Strong/Common/GateReality", "CA.Gate.Node.System.autonomous"),
-        ("sec:assembly", "453", "Strong/Common/HEntrance", "CA.Wire.guarded_ok"),
+        ("lem:strip", "453", "Strong/Common/HEntrance", "CA.Wire.guarded_ok"),
+        ("lem:strip", "461", "Strong/Common/HEntrance", "CA.Wire.guarded_ok"),
         ("app:panel", "453", "Strong/Common/AnyTick", "CA.AnyTick.sites"),
         ("app:panel", "453", "Strong/Common/AnyTick", "CA.AnyTick.cell"),
         ("app:panel", "453", "Strong/Common/AnyTick", "CA.AnyTick.new_encoder"),
@@ -122,9 +123,11 @@ RESULTS = {
         ("prop:diamond", "Joint", "Rule54/GridDecision", "Detector.Counts.Diamond.not_strong"),
         ("prop:serial", "453", "Strong/Common/NoLast", "Stream15.NoLast.extended"),
         ("prop:serial", "453", "Strong/OnePort", "CA.OnePort.port_read"),
-        ("prop:serial", "453", "Strong/Common/Together", "CA.Together.clock"),
-        ("prop:serial", "453", "Strong/Common/Together", "CA.Together.data"),
-        ("prop:serial", "Serial", "Strong/Common/Together", "CA.Together.timing"),
+        ("lem:schedule", "453", "Strong/Common/Together", "CA.Together.clock"),
+        ("lem:schedule", "453", "Strong/Common/Together", "CA.Together.prefixQuiet"),
+        ("lem:schedule", "453", "Strong/Common/Together", "CA.Together.data"),
+        ("lem:schedule", "453", "Strong/Common/Together", "CA.Together.blank"),
+        ("lem:schedule", "Serial", "Strong/Common/Together", "CA.Together.timing"),
         ("prop:serial", "Serial", "Strong/Common/Serial", "Stream15.Serial.round"),
         ("prop:serial", "453", "Strong/Common/SerialSlots", "Stream15.Serial.block"),
         ("prop:serial", "453", "Strong/Common/SerialClock", "Stream15.Serial.timer"),
@@ -237,8 +240,8 @@ RESULTS = {
         ("thm:optimal", "Main", "BalancedHosts", "CA.Balanced.host_vn_optimal"),
         ("thm:optimal", "Main", "BalancedHosts", "CA.Balanced.host_vn_exact"),
         ("thm:optimal", "Main", "BalancedHosts", "CA.Balanced.host_vn_bounds"),
-        ("cor:universal-cost", "Main", "BalancedHosts", "CA.Balanced.universal_vn_optimal"),
-        ("cor:universal-cost", "Main", "Universal/BlockLower", "CA.BlockLower.runsDrift_comp"),
+        ("thm:universal-cost", "Main", "BalancedHosts", "CA.Balanced.universal_vn_optimal"),
+        ("thm:universal-cost", "Main", "Universal/BlockLower", "CA.BlockLower.runsDrift_comp"),
         ("lem:balanced", "Main", "Universal/BalancedCost", "CA.Balanced.side_bound"),
         ("lem:balanced", "Main", "Universal/BalancedCost", "CA.Balanced.cost_bound"),
         ("lem:balanced", "Main", "Universal/BalancedTable", "CA.Balanced.envOf_ok"),
@@ -272,6 +275,7 @@ RESULTS = {
         ("lem:1", "Main", "Universal/Signals", "CA.two_phase_rules"),
         ("lem:2", "Main", "Universal/CrossingBlocks", "CA.blocks13_exact"),
         ("sec:nine", "Main", "Universal/WaveKinds", "CA.wave_kinds"),
+        ("sec:nine", "Main", "Universal/WaveKinds", "CA.Balanced.wave_kinds"),
         ("sec:nine", "Main", "Universal/WaveKinds", "CA.nine_examples"),
         ("tab:3312", "Main", "Universal/WaveKinds", "CA.WaveExample.lookup3312"),
         ("fig:3312", "Main", "Universal/WaveKinds", "CA.WaveExample.example_layout"),
@@ -359,7 +363,7 @@ RESULTS = {
         ("cor:short-marker", "Early", "Rule54/CommonWord", "Detector.Unrestricted.bank_signal"),
         ("cor:short-marker", "Combined", "Rule54/CommonWord", "Detector.Unrestricted.bank_implementation"),
         ("cor:short-marker", "Combined", "Rule54/CommonWord", "Detector.Unrestricted.bank_signal"),
-        ("thm:loader", "Planar", "Rule54/variants/PlanarAudit", "Detector.BankModel.same_observers"),
+        ("cor:compact", "Planar", "Rule54/variants/PlanarAudit", "Detector.BankModel.same_observers"),
         ("thm:word", "Joint", "Rule54/CommonWord", "Detector.Unrestricted.padded_literal"),
         ("thm:word", "Joint", "Rule54/CommonWord", "Detector.Unrestricted.literal_occurrence"),
         ("cor:short-marker", "Joint", "Rule54/EarlyMarker", "Detector.EarlyMarker.phase_test"),
@@ -431,8 +435,11 @@ RESULTS = {
         ("thm:planar-logspace", "Planar", "Rule54/PlanarLogspace", "CA.Weak.Planar.bound"),
         ("thm:planar-logspace", "Planar", "Rule54/PlanarLogspace", "CA.Weak.Planar.finite_bound"),
         ("thm:planar-logspace", "Planar", "Rule54/PlanarLogspace", "CA.Weak.Planar.pair"),
-        ("thm:planar-logspace", "Planar", "Rule54/LoaderGrid", "Compact.Detector.Program.offsets"),
-        ("thm:planar-logspace", "Planar", "Rule54/LoaderAlignment", "Compact.Alignment.printed"),
+        ("cor:compact", "Planar", "Rule54/LoaderGrid", "Compact.Detector.Program.offsets"),
+        ("cor:compact", "Planar", "Rule54/LoaderGrid", "Compact.Detector.Program.coordinate"),
+        ("cor:compact", "Planar", "Rule54/LoaderAlignment", "Compact.Alignment.source"),
+        ("cor:compact", "Planar", "Rule54/LoaderAlignment", "Compact.Alignment.printed"),
+        ("cor:compact", "Planar", "Rule54/LoaderAlignment", "Compact.Alignment.printed_display"),
         ("thm:planar-logspace", "Occurrence", "Rule54/PlanarRows", "CA.Weak.PlanarRows.direct"),
         ("thm:planar-logspace", "Occurrence", "Rule54/PlanarRows", "CA.Weak.PlanarRows.circuits"),
         ("thm:planar-logspace", "Occurrence", "Rule54/PlanarRows", "CA.Weak.PlanarRows.exteriorCounts"),
@@ -442,7 +449,6 @@ RESULTS = {
         ("cor:filled-square", "Planar", "Rule54/PlanarLogspace", "CA.Weak.Planar.filled_bound"),
         ("cor:filled-square", "Planar", "Rule54/PlanarLogspace", "CA.Weak.Planar.filled_finite_bound"),
         ("cor:filled-square", "Planar", "Rule54/PlanarLogspace", "CA.Weak.Planar.pair_exact"),
-        ("cor:filled-square", "Planar", "Rule54/LoaderAlignment", "Compact.Alignment.printed_display"),
         ("cor:filled-square", "Occurrence", "Rule54/PlanarRows", "CA.Weak.PlanarRows.direct_filled"),
         ("cor:filled-square", "Occurrence", "Rule54/PlanarRows", "CA.Weak.PlanarRows.circuits_filled"),
         ("cor:filled-square", "Occurrence", "Rule54/FourCells", "CA.Weak.FourCells.four_filled"),
@@ -507,9 +513,21 @@ KINDS = {"app": "Appendix", "thm": "Theorem", "lem": "Lemma", "prop": "Propositi
 
 def link(file, name, audit):
     path = LEAN / (file + ".lean")
-    decl = re.search(r"^(?:theorem|def|structure|inductive) ((?:\w+\.)*" + name.split(".")[-1] + r")\b", path.read_text(), re.M)
-    if not decl or not name.endswith(decl[1]):
-        raise ValueError(f"Cannot locate {name} in {path}")
+    source = path.read_text()
+    pattern = (r"^(?:theorem|def|structure|inductive) ((?:\w+\.)*" +
+               re.escape(name.split(".")[-1]) + r")(?![\w.'])")
+    matches = [d for d in re.finditer(pattern, source, re.M)
+               if name == d[1] or name.endswith("." + d[1])]
+    if len(matches) > 1:
+        # WaveKinds gives both layouts a theorem named wave_kinds. Identify
+        # its explicit enclosing namespace instead of linking both to the first.
+        def qualified(d):
+            scopes = re.findall(r"^namespace ([\w.]+)$", source[:d.start()], re.M)
+            return scopes and f"{scopes[-1]}.{d[1]}" == name
+        matches = [d for d in matches if qualified(d)]
+    if len(matches) != 1:
+        raise ValueError(f"Cannot uniquely locate {name} in {path}")
+    line = 1 + source.count("\n", 0, matches[0].start())
     checker = LEAN / AUDITS[audit]
     roots = checker.read_text()
     if audit in {"Early", "Loader", "Combined"}:
@@ -520,7 +538,6 @@ def link(file, name, audit):
         roots = path.read_text().split("def pairRoots", 1)[1]
     if not re.search("``" + re.escape(name) + r"\b", roots):
         raise ValueError(f"{name} missing from {checker}")
-    line = 1 + path.read_text().count("\n", 0, decl.start())
     # Companion replays import the same declaration names in different banks.
     if audit in {"Early", "Loader", "Combined"} or file == "Rule54/CommonWord":
         name = f"{audit} · {name}"
@@ -662,14 +679,16 @@ to the serial start. `import Computability.Marker` gives completeness
 for unrestricted search on either uniform background.
 
 For the single diagonal of Theorem H′, use `CA.SerialLine.anyTick453`
-or `anyTick461`. The first hit is even, so `rule453` and `rule461` use
+or `anyTick461`. Every first hit on an encoded list is even, so `rule453` and `rule461` use
 the same list `Planar.anySites`. Appendix B gives the parallel benchmark
 with `CA.AnyTick.sites`. The [source map](finite-start/builds.md) identifies the
 modules in each of the [four builds](../lean/Strong/README.md#reproduce).
-For Lemma 3 the Common files for `GateSystem`, `GateRealize` and
-`GateReality` describe the nine-diagonal layout. The One columns
-link to the generators for the two-lane serial loader. For Proposition 5
-the links to `Interior` and `Patch` show the templates. Both serial builds
+To follow a signal across a slot boundary, start with the
+[finite strip](../lean/Strong/Common/HStrip.lean) and
+[its repetition](../lean/Strong/Common/HRepeat.lean). The Common files
+for `GateSystem`, `GateRealize` and `GateReality` describe the nine-diagonal
+layout. The One columns link to the generators for the two-lane serial
+loader. The links to `Interior` and `Patch` show the templates. Both serial builds
 audit the [specialised proofs](../lean/Strong/Serial/geometry.py) for two lanes.
 Colour exchange complements both start and observation. The paper
 deduces sampling at powers of two from the exact time formula and
@@ -687,8 +706,10 @@ size, a periodic program with local wires and single-use ports, an injective
 code, legal register initialization and a schedule for every configuration.
 [Theorem A′](../lean/BalancedHosts.lean) combines the [balanced layout](../lean/Universal/BalancedPlane.lean)
 with the [two-block count](../lean/Universal/BlockLower.lean) for 26 hosts.
-The corollary transfers the order $q^{5/2}\\sqrt{\\log q}$ for both worst-case
-costs to every fixed universal host of Definition 1. The same target sequence
+The [operation proofs](../lean/Universal/WaveKinds.lean) cover the cubic
+and balanced layouts separately. Theorem A″ transfers the order
+$q^{5/2}\\sqrt{\\log q}$ for both worst-case costs to every fixed
+universal host of Definition 1. The same target sequence
 forces both lower bounds for all hosts, even with drift and unrestricted delay.
 See the [intrinsic supplement](#intrinsic-supplement) for smaller alphabets
 and the 64-run and 40-run tile tests.
@@ -701,7 +722,8 @@ The paper gives the hardness argument, the fixed-corner consequence,
 the separation with drift and the extension to drifting rectangles.
 For uniform exteriors, see [finite-start computation](#finite-start-computation).""",
     "optimisations": """**Main** checks the radius-three constructions of Appendix A.
-The 37-state construction shares states across phases. The lower bounds for
+Each target gets its own 37-state rule, which shares states across phases.
+The lower bounds for
 disjoint record alphabets use written arguments and a separate
 [enumeration for binary records](../data/binary_radius.py).
 
@@ -712,14 +734,17 @@ gives the block simulation model, cubic layout and seam argument.""",
     "census": """The **Audit** column distinguishes [four programs](../lean/Rule54/Unrestricted.md#reproduction).
 **Joint** and **Loader** check the [long word](../lean/Rule54/LiteralWord.lean).
 **Early** and **Combined** change the signalling production and check the
-[short word](../lean/Rule54/ShortLiteral.lean). Both comparisons include one
+[short word](../lean/Rule54/ShortLiteral.lean). The word proofs include one
 padding cell at each end. All four builds implement the same
 [bank model](../lean/Rule54/BankModel.lean). The planar audit also
-checks equality of the [long-marker observers](../lean/Rule54/variants/PlanarAudit.lean)
-directly. Loader and Combined use the compact input encoding.
+compares the [long-marker observers](../lean/Rule54/variants/PlanarAudit.lean).
+It covers the word with one extra bit on each side. A separate display
+lemma supplies a second bit on the left for reflected circuits.
+Loader and Combined use the compact input encoding.
 Their `tape_both` theorems give one packet for both tests with fixed periods
 and a linear middle. Lean checks release and the absence of earlier
-signals. Section 9 bounds the tag deletions and queue reads on paper.
+signals. [Section 5](census/census-loader.tex) bounds the tag deletions
+and queue reads on paper and collects the guarantees used by the planar proofs.
 [Appendix E](census/census-encounters.tex) works through the collision checks.
 
 **Joint** checks three distinct grid sites in each of 335 classes.
@@ -759,7 +784,8 @@ and the Rule 110 simulations in Theorem D. This index compares the
 table and its caption with the [26 certified layouts](../lean/TheoremD.lean).
 **Joint** checks the protected strip in rule 1121 and the nineteen-site
 Rule 54 test in Appendix A of the supplement. Cook’s compiler
-hypothesis enters the halting tests on the strip and the circuits.""",
+hypothesis enters the Rule 110 halting tests on the strip and the circuits.
+For the witness tables see the [TeX source](census/census-index.tex).""",
 }
 
 
@@ -783,8 +809,6 @@ def labels_for(paper):
 
 
 def result_name(label, labels):
-    if label == "cor:universal-cost":
-        return "Corollary (cost in every universal host)"
     if label == "cor:even":
         return "Even sampling (H)"
     if label == "cor:complete":
@@ -795,10 +819,12 @@ def result_name(label, labels):
         return "Corollary (shorter span)"
     if label == "cor:filled-square":
         return "Corollary (filled square)"
+    if label == "cor:compact":
+        return "Corollary (one compact row)"
     if label == "eq:block-lower":
         return f"Side and time ({labels[label][0]})"
     kind = KINDS[label.split(":")[0]]
-    result = labels[label][0].replace("'", "′")
+    result = labels[label][0].replace("$", "").replace("''", "″").replace("'", "′")
     return f"{kind} {result}"
 
 
@@ -901,7 +927,9 @@ def generate():
                    "[Replay its seam and alignment checks](../lean/Rule54/Circuits/replay_452.py).\n")
         if paper == "supplement":
             number, page = labels["fig:14"]
-            yield f"[Figure {number}]({doc}.pdf#page={page}) shows the circuit and its layout for rule 3744.\n"
+            appendix, start = labels["app:witnesses"]
+            yield (f"[Figure {number}]({doc}.pdf#page={page}) shows the circuit and its layout for rule 3744. "
+                   f"[Appendix {appendix}]({doc}.pdf#page={start}) identifies the witnesses for all 335 classes by rule number.\n")
         yield "| Result | Page | Declaration | Audit |"
         yield "|---|---:|---|---|"
         # A common source can be checked by several independent builds.

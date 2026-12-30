@@ -38,8 +38,11 @@ can match at different times and positions. The separate statements
 The companion theorem [`tape_words`](variants/LoaderPrinter.lean) also gives a transducer for each
 word separately. The [lower bound](TuringLower.lean) uses the same model.
 For the original marker, both proofs use [the same literal target](LiteralWord.lean).
-[The comparison](variants/PlanarAudit.lean) covers the probes, the interior and
-both padding cells, independently of the length of either program period.
+[The comparison](variants/PlanarAudit.lean) covers the probes and the word
+with one extra bit at each end, independently of either program period.
+[The compact row](../../papers/census/census.pdf#page=18) also displays the
+second bit to the left. [LoaderAlignment](LoaderAlignment.lean) proves this
+for the filled square on reflected circuits.
 
 ## Why changing the cuts cannot rescue the published compiler
 

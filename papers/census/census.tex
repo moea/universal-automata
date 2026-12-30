@@ -11,28 +11,25 @@
 
 \begin{abstract}
 In at least \textbf{335 of the 2,080} binary isotropic von Neumann classes
-up to colour exchange (650 rules), three fixed tests detect halting
-on the same plane. One reads three sites on a spacetime grid. Two
-search anywhere at any time, one for at most twelve bits and one
+up to colour exchange (650 rules), three fixed tests detect halting on
+the same plane. One reads three sites on a spacetime grid.
+Two search anywhere at any time, one for at most twelve bits and one
 for a filled square. A logspace transducer per rule prints at most
 five tiled rectangles in linear length. In 82 classes (152 rules)
-a linear bitmap of changes to a fixed plane suffices. Each problem
-is $\Sigma^0_1$-complete under logspace many-one reductions.
+a linear bitmap of changes to a fixed plane suffices. For either
+input format each occurrence language is $\Sigma^0_1$-complete under
+logspace many-one reductions.
 
-For 322 classes we transfer a halt signal from elementary Rule~54.
-On Vukovic's row, eight bits suffice anywhere at any time, as does
-the word spanning all $7{,}114{,}177{,}158{,}185$ cells from first to
-last. Every choice of periodic tails leaves an exponential middle.
-A new program keeps both tests and allows a linear middle between
-fixed periods per machine and initial state, at the cost of
-exponentially many tag deletions to build the counter.
+For 322 classes the key is to recognise a halt in elementary Rule~54
+even during collisions. Eight bits suffice on Vukovic's row, as does
+the word spanning their $7{,}114{,}177{,}158{,}185$ cells. Every choice of
+periodic tails leaves an exponential middle. A new program preserves
+both tests and reduces the middle to linear length by building a
+counter during the evolution. This takes exponentially many tag
+deletions. Even the fixed left period has over $10^{15}$ bits.
 
 For thirteen classes we use intrinsic universality directly.
-Predicting a live origin at a given unary time in these classes
-is P-complete under logspace many-one reductions.
-Cook's Rule~110 compiler would give a computable reduction to a
-$28\times9$ pattern in one further class. Lean~4 checks the
-detectors, counts and printers down to the tile bits.
+Lean~4 checks the detectors, counts and printers down to the tile bits.
 \end{abstract}
 \maketitle
 \pdfbookmark[1]{\contentsname}{contents}
@@ -82,7 +79,7 @@ Rule~990 accepts totals 1 through 3, hence B123/S012V with number
 $(2+4+8+16)+(64+128+256+512)=990$. Naszvadi's B03/S0V gives
 $1+16+64=81$. Their exchanges are 2115 and 1887 respectively.
 
-Our unconditional list contains 65 outer-totalistic classes, two from
+The list for Theorem~\ref{thm:planar-logspace} contains 65 outer-totalistic classes, two from
 Theorem~A of~\cite{companionIntrinsic}, ten from Theorem~\ref{thm:tower54}
 and 53 from Theorem~\ref{thm:F}. Four are totalistic, represented by
 206 (exchange 2255), 990 and the self-exchanges 1841 and 2254.
@@ -139,12 +136,34 @@ On the line we likewise allow every integer translate. A \emph{word}
 specifies an entire finite interval. Removing a grid restriction can
 introduce false positives.
 
-For any fixed grid enumerate coefficients in $[-B,B]^m$ for increasing
-$B$. Skip negative times and evaluate the pattern's finite backward
-cone from the rectangular description. Thus occurrence is computably
-enumerable and each halting reduction gives $\Sigma^0_1$-completeness
-under computable many-one reductions. Definition~\ref{def:2} places
-no time bound on the encoder.
+\subsection{Occurrence languages}\label{sec:languages}
+Fix the rule and observer, including any grid. The input describes
+only a start. Accept exactly the valid descriptions on which the
+observer succeeds. Reject malformed descriptions, including trailing
+bits. We use three binary formats.
+\begin{itemize}[nosep]
+\item \emph{Tiled plane.} Allow any finite partition as in
+Definition~\ref{def:2}. Use the count and rectangle records of
+Appendix~\ref{app:printing}, with tile indices taken modulo the
+dimensions in absolute coordinates.
+\item \emph{Bitmap.} Fix a tiled reference plane. Give one bounded
+rectangle record without a count. Its tile has the size of the box.
+Flip precisely the sites marked one, leaving the exterior unchanged.
+\item \emph{Row.} Give three words in spatial order. Repeat the
+nonempty outer words on either side of the middle, which starts at
+cell 4. Encode each bit $e$ as $0e$ and end each word with a one.
+\end{itemize}
+The size bounds below concern only the outputs of the reductions.
+The languages admit all valid descriptions.
+
+Validity is decidable. For a partition, split each axis at all
+finite bounds and check unique coverage on each resulting box.
+For a valid start enumerate grid coefficients in $[-B,B]^m$ for
+increasing $B$, skipping negative times. Evaluate each candidate
+by its finite backward cone. This proves computable enumerability
+and hence $\Sigma^0_1$-completeness under computable many-one
+reductions whenever we reduce halting. We next bound the space
+needed for the reductions.
 
 \needspace{14\baselineskip}
 \begin{lettered}{L}[one start per string]\label{thm:planar-logspace}
@@ -158,8 +177,9 @@ rectangles in $O(n+1)$ bits, with
  \iff\ \text{unrestricted sparse hit on }c_x .
 \]
 The grid test specifies three distinct horizontal sites. The sparse
-test specifies at most twelve distinct sites. Both fail on malformed
-strings (Appendix~\ref{app:printing}).
+test specifies at most twelve distinct sites. Even a malformed source
+string $x$ (Appendix~\ref{app:printing}) gives a valid plane in the
+format of Section~\ref{sec:languages}, on which both tests fail.
 
 In 82 classes (152 rules), fix also a reference plane per rule
 given by at most five tiled rectangles. A second logspace transducer
@@ -175,9 +195,8 @@ of halting instances.
 \end{corollary}
 
 \noindent
-The three construction families are disjoint up to exchange.
-The last two columns give the size of our sparse tests and the
-number of classes allowing the bitmap.
+The families below are disjoint up to exchange. The site counts
+are achieved bounds. The last column counts classes admitting bitmaps.
 \begin{center}\small
 \begin{tabular}{@{}lrrlr@{}}
 \toprule
@@ -190,11 +209,11 @@ Column alarm (Proposition~\ref{prop:four}) &13&26&4 in a line&13\\\midrule
 \end{tabular}
 \end{center}
 
-Sections~\ref{sec:detector}--\ref{sec:finite} first allow
-computable encoders (Theorem~\ref{thm:anywhere}).
-Section~\ref{sec:loader} shortens the Rule~54 input.
-Section~\ref{sec:planar-logspace} proves Theorem~\ref{thm:planar-logspace},
-its corollary and logspace completeness for all three tests.
+Sections~\ref{sec:detector}--\ref{sec:loader} construct and compress
+the Rule~54 row. Sections~\ref{sec:54}--\ref{sec:finite} transfer the
+tests and locate the 82 fixed exteriors. Section~\ref{sec:planar-logspace}
+proves Theorem~\ref{thm:planar-logspace}, its corollary and logspace
+completeness.
 
 \runin{What may the observer compute?}Sutner~\cite[pp.~228--229]{sutner}
 poses this question. Delvenne, K\r{u}rka and Blondel~\cite{delvenne}
@@ -202,8 +221,8 @@ use model checking. Our pattern and grid precede even the choice of
 machine. The synchronous definition of Durand and Róka~\cite{durandroka}
 in~\cite[full version, Appendix~A, Definition~30]{baburin} also requires
 an output decoder and confines input changes to finitely many cells
-of a fixed ultimately periodic background. In 990 one bit changes an
-entire column.
+of a fixed ultimately periodic background. Our code for 990 repeats
+each input bit along an entire column.
 
 Richard~\cite[Definition~1.1]{richard} fixes the machine and requires
 a logspace encoder into ultimately periodic rows with a contiguous
@@ -213,12 +232,12 @@ linearly and keeps the same target word even across machines.
 
 \input{census-detector}
 \input{census-word}
-
+\input{census-loader}
 
 \section{Direct encodings of rows}\label{sec:54}
 \subsection{Transferring the grid test}\label{sec:transfer}
-The three constructions below all transfer the grid test by locating
-individual source bits.
+To transfer the grid it suffices to locate individual source bits.
+The same calculation works on the original and compact rows.
 
 \begin{lemma}[affine readout]\label{lem:readout}
 Suppose we can effectively lay out each starting row of
@@ -242,7 +261,9 @@ instance halts. For $n=4t$ the translation generators are
  (\alpha b,0,0)\qquad\text{and}\qquad(4\beta,4\gamma,4g).
 \]
 As $0\le d<4g$, time is nonnegative exactly for $t\ge0$.
-Theorem~\ref{thm:E} applies in both directions.
+Theorem~\ref{thm:E} applies in both directions. On the compact row
+use $C',D'$ throughout and the \hyperref[cor:compact]{compact-row corollary}
+instead.
 \end{proof}
 
 \begin{center}\small
@@ -517,9 +538,10 @@ signals. Some layouts also have an XOR gate.
 \input{circuits54}
 
 \section{From grid tests to unrestricted occurrence}\label{sec:anywhere}
-We first allow a different encoder for each test. The intrinsic
-hosts illustrate the distinction. They can simulate a row of Rule~54
-to read the grid, but for unrestricted occurrence we use an alarm.
+On a grid we know which pixels to read. Without a grid we must
+rule out every false alignment, even between simulated generations.
+We do this first for computable encoders, allowing the two tests
+to use different starts. Section~\ref{sec:planar-logspace} combines them.
 
 \begin{lettered}{K}[unrestricted occurrence in the plane]\label{thm:anywhere}
 In 335 classes (650 rules) a fixed pattern specifying four to twelve
@@ -568,14 +590,12 @@ give thirteen distinct new classes without self-exchanges, hence
 $322+13=335$ classes and $624+26=650$ rules.
 \end{proof}
 
-For unrestricted occurrence the site counts in
-Section~\ref{sec:2.5} are upper bounds. Ten or fewer sites suffice in
+For unrestricted occurrence ten or fewer sites suffice in
 329 classes (642 rules), including 81 of the fixed-exterior classes
 (150 rules).
 
 \input{census-anywhere}
 \input{census-bands}
-\input{census-loader}
 \input{census-logspace}
 \input{census-notes}
 \input{census-clock}
@@ -583,6 +603,7 @@ Section~\ref{sec:2.5} are upper bounds. Ten or fewer sites suffice in
 \input{census-circuits}
 \input{census-printing}
 \input{census-encounters}
+\input{census-marker}
 \input{../shared/acknowledgment}
 
 \input{../shared/article-references}

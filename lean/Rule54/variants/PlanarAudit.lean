@@ -13,8 +13,9 @@ import Lean.Util.CollectAxioms
 
 namespace Detector.BankModel
 
-/-- Both physical banks are present here. Compare the observers directly,
-including every padded bit used by the reflected circuit transfer. -/
+/-- The original and compact banks agree on the probes and on the word
+with one extra bit at each end. For reflected circuits, `Alignment.display`
+uses `displays_padded` to obtain one more bit on the left from the compact bank. -/
 theorem same_observers :
     Unrestricted.Short.probes = Compact.Detector.Unrestricted.Short.probes ∧
     ∀ i : Int, Literal.first - 1 ≤ i → i ≤ Literal.last + 1 →

@@ -1,8 +1,12 @@
 \subsection{Balancing the two tables}\label{sec:balanced}
 
 The cubic layout uses a $q^3\times q^3$ array of $T$ tests.
-For each of the $q^5$ inputs it tries $q$ answers. Instead, let B
-request the bits of the answer, using two vertical lanes, or
+For each of the $q^5$ inputs it tries $q$ answers. We keep the
+storage forks, the four neighbour paths and the two wave equations
+of Lemma~\ref{lem:wave}. We change how the tables divide the inputs
+and what B sends back to storage.
+
+Let B request the bits of the answer, using two vertical lanes, or
 \emph{rails}, per bit and one more to start a decoder. This reduces
 the row count of B to $q^2C$, where $C=2\lceil\log_2 q\rceil+1$,
 but A still needs $q^3$ rows and determines the side of the square.
@@ -176,36 +180,54 @@ Back $\gets$ & $L-4q-1-2z$ & Turn from $P_z$ and into $J_z$.\\
 \end{tabular}
 \end{table}
 
-\runin{Timing and reset.}The A rows and the added local copy travel
-with $t-x-y=L-\sigma$. At the turns from A into $T_r$ and from
-$P_z$ into Back, $x+y=L+4q+1=\sigma+h$. Both turns therefore occur
-at tick $3h$. The forks on $D_z$ at West and on $S_z$ at Store still have
-this coordinate sum in the sending square and occur at tick $h$.
-Thus all four inputs to B, including $J$, agree on
-$t+x+y=2L+\sigma$ in the receiving square.
+\needspace{6\baselineskip}
+\runin{Timing.}The A rows and the added local copy travel with
+$t-x-y=L-\sigma$. Both the turn from A into $T_r$ and the turn from
+$P_z$ into Back lie on $x+y=\sigma+h$ and occur at tick $3h$.
+The neighbour forks on $D_z$ and $S_z$ still lie on this diagonal
+in the sending square at tick $h$. The four inputs to B therefore
+share the return wave $t+x+y=2L+\sigma$. All new paths stay inside
+the square, so the boundary argument of Lemma~\ref{lem:wave} applies.
 
-For each $c$, let $j_c$ be its B row with the actual $e,s,b$, and
+\runin{Where a guess survives.}Let $r_*$ be the winning A row,
+carrying the true $w,n,a$. For a B row $j$ with guesses $e',s',b'$
+and rail $c$, put
+$\tilde z=f((\ell a+b')\bmod q,w,e',n,s')$.
+At height $y_B(j)$ the westbound output is one exactly when
+\[
+\begin{aligned}
+ x(R_c)<x&\le x(S_{s'}), & t+x+y_B(j)&=2L+\sigma,\\
+ s'&=s, & x\le x(E_e)&\ \Longrightarrow\ e'=e,\\
+ && x\le x(T_{r_*})&\ \Longrightarrow\ \rho_c(\tilde z)=1,\\
+ && x\le x(J_o)&\ \Longrightarrow\ b'=b .
+\end{aligned}
+\]
+The source checks only $s'$. Moving one column west adds a condition
+exactly when the pulse reaches a lit test lane. A veto on an unlit
+lane passes the row unchanged, and each test preserves the vertical
+input. This proves the row invariant by the same induction as for
+the cubic tables.
+
+The two rows in the $q=32$ example both pass $T_{r_*}$ and still
+send a pulse west from $x=304$ at their respective ticks.
+At $x(J_{23})=303$ the row guessing centre $22$ sends zero.
+The row guessing $23$ continues to the join at $x(R_7)=143$.
+
+\runin{Decoding and reset.}For each $c$, let $j_c$ be its B row with the actual $e,s,b$, and
 let $y_B(j_c)$ be its height. The vertical output on $R_c$ is one
 exactly when
 \[
  \rho_c(z')=1,\quad h+2q+2<y\le y_B(j_c),\quad
  t+x(R_c)+y=2L+\sigma .
 \]
-Indeed the join on that row starts the pulse, the other joins pass
-it and Clear rails stops it. On decoder row $z$, at that same
-time sum, the westward output is one for $x(Z_z)<x\le x(R_{2k})$
-until the first lit veto, excluding that veto. Decoding only
-changes the route within this wave. Each westward or northward
-step decreases $x+y$ by one, so the winner arrives at the storage
-fork on $x+y=\sigma$ at tick $2L$.
-
-To check the step induction of Lemma~\ref{lem:wave}, observe that
-a veto with no vertical pulse passes its row unchanged. A join on
-an inactive row likewise passes the vertical pulse. Even though
-several rails are lit, they occupy distinct columns and all their
-tests preserve the vertical input. The new paths stay inside the
-square. Translating the four neighbour paths by one square still
-changes the time sums by $L$.
+At the joins all three tests apply, so only $j_c$ can inject a pulse
+into $R_c$. Its trial answer is $z'$. The other joins pass the pulse
+and Clear rails stops it. On decoder row $z$, at that same time sum,
+the westward output is one for $x(Z_z)<x\le x(R_{2k})$
+until the first lit veto, excluding that veto. The rails occupy
+distinct columns and every decoder test preserves its rail.
+Only the row for $z'$ reaches $Z_{z'}$. It sends the pulse north
+to the storage fork on $x+y=\sigma$ at tick $2L$.
 
 At Clear A, $x\le14q$ gives $t\le2L+4q-\sigma<2L$.
 At Clear B and Clear rails, $x+y>\sigma$, so all returning test

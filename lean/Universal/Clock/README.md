@@ -1,6 +1,6 @@
 # A common clock on the streets
 
-This supplement to [Intrinsic Universality in Thirteen Two-State Isotropic Cellular Automata](../../../papers/intrinsic/intrinsic.pdf) gives an alternative proof of Theorem C. The paper synchronises two waves by direction. Here every wire, even one that goes to a neighbouring square, has the same delay.
+This supplement to [Optimal Costs of Intrinsic Simulation and Thirteen Universal Classes of Two-State Isotropic Automata](../../../papers/intrinsic/intrinsic.pdf) gives an alternative proof of Theorem C. The paper synchronises two waves by direction. Here every wire, even one that goes to a neighbouring square, has the same delay.
 
 Use **cross**, **fork**, **and** and **join** in the port order of Lemma 1. One operation occupies a square of 13 by 13 primitive tiles. One tick takes 21 steps of $U$. The [formal bound](Bound.lean) assumes a periodic circuit, an injective code, a valid start and a schedule for every configuration. The construction of the schedule from a local rule below is a written argument. To check the routing, costs and [auxiliary facts](Logic.lean), run `lake build Universal.Clock` in `lean/`.
 

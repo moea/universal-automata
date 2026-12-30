@@ -1,4 +1,4 @@
-"""Check the finite-start routes in Appendix B.3 or, with --serial, Section 6.3."""
+"""Replay the routes in Appendix B.3 or the feedback and marker checks in §§6–7."""
 
 import argparse
 from collections import Counter
@@ -106,6 +106,8 @@ def check_serial(host, build):
     assert pitch == zones.pitch
     assert plan.g.when["detector"] == 31916 * pitch
     assert (len(plan.g.links), len(plan.spans)) == (974, 976)
+    check_feedback(plan, pitch)
+    check_marker(plan)
     leads = {i: end.role for i, pair in enumerate(plan.g.links)
              for end in pair if end.owner == "line"}
     assert leads == {190: "reply", 396: "probe", 972: "top", 973: "bottom"}
@@ -130,6 +132,66 @@ def check_serial(host, build):
                for a in shared(0) for b in shared(1))
     assert [plan.g.trunk[i] // pitch for i in (0, 1)] == [45072, 30721]
     print(f"Rule {host} verified serial crossings 190 and 973, pruning and phases 45072, 30721")
+
+
+def check_feedback(plan, pitch):
+    """Follow the phase-counter feedback across one slot boundary (§6.3)."""
+    grid = plan.g
+    assert grid.net["veto"][0] == ["v0", "p5", "1"]
+    assert grid.net["registers"]["p0"] == "v0"
+    assert grid.links[382] == (layout.End("v0", "out"), layout.End("p0", "B", 1))
+    assert grid.when["v0"] == 31250 * pitch
+    assert grid.trunk[382] == 45168 * pitch
+    assert grid.when["p0"] == 30722 * pitch
+    [(link, signal, start, end, ops, _, _)] = [s for s in plan.spans if s[0] == 382]
+    assert signal == 32 and link == 382
+    assert start[3] == 16 + 31250 * pitch + 128
+    assert end[3] == 16 + Q + 30722 * pitch - 128
+    assert end[2] == ("eye" if plan.host == 453 else "ccw")
+    assert start[3] + sum(map(duration, ops)) == end[3]
+    assert sum(op[0] == "pack" for op in ops) == 2
+    print(f"Rule {plan.host} verified feedback on link 382 through phase 45168")
+
+
+def check_marker(plan):
+    """Calculate the bound R from MarkerSupport.span_bound on the compiled table.
+
+    GateGuard.region encloses a straight leg by both endpoints plus 11
+    and every other leg by its entry plus 2^106 in doubled coordinates.
+    These boxes are distinct from the tighter packing boxes in zones.py.
+    """
+    frames = {name: m for m, name in road.frames.items()}
+    radius = legs = 0
+    for _, _, (x, y, mode, time), stop, ops, *_ in plan.spans:
+        frame = frames[mode]
+        for op in ops:
+            legs += 1
+            # max(|x+y|, |x-y|) = |x|+|y|.
+            start = abs(x) + abs(y)
+            if op[0] == "line":
+                time, (x, y), frame = road.advance((time, (x, y), frame), op[1])
+                bound = max(start, abs(x) + abs(y)) + 11
+            else:
+                bound = start + 2**106
+                if op[0] == "pack":
+                    span = 64 + 512 * (layout.R + 1)
+                    time, (x, y), frame = road.advance((time, (x, y), frame), span)
+                    time += op[1]
+                else:
+                    assert op[0] == "turn"
+                    ticks, displacement, turn = layout.corner(*op[1:])
+                    time += ticks // 2
+                    x, y = layout.offset((x, y), layout.apply(frame, displacement))
+                    frame = layout.compose(frame, turn)
+            radius = max(radius, bound)
+        assert (x, y, road.frames[frame], time) == stop
+    assert legs == {453: 12090, 461: 12038}[plan.host]
+    assert radius < 2**149
+    # MarkerSupport.reference_support, then MarkerOrbit.Clearance.
+    reference = max(radius, Q) + 300
+    spacing = 2**180 + 1
+    assert Q == 2**176 and 10 * (reference + 20) < spacing and spacing % 2 == 1
+    print(f"Rule {plan.host} checked {legs} guard boxes, R = {radius} < 2^149, L = 2^180 + 1")
 
 
 def main():

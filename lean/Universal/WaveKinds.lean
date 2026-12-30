@@ -1,7 +1,7 @@
-import Universal.Plane
+import Universal.BalancedPlane
 import Universal.Rules
 
-/-! The operations needed by the two-wave layout and the worked examples in Section 5.2. -/
+/-! The nine operations used by the cubic and balanced layouts and the binary examples. -/
 namespace CA
 open WaveGeometry
 
@@ -9,11 +9,11 @@ open WaveGeometry
 theorem wave_omits (e : WaveProgram) (r : StRow) (c : StCol) (x y : Int)
     (hr : r.At e.toWaveGeometry y) (hc : c.At e.toWaveGeometry x) :
     dress x y (kindAt e r c) ≠ .andA ∧ dress x y (kindAt e r c) ≠ .andB ∧ dress x y (kindAt e r c) ≠ .joinA ∧ dress x y (kindAt e r c) ≠ .vetoB := by
-  cases r <;> cases c <;>
-    simp [StRow.At, StCol.At, xW, xZ, xO, xD, xN, xT, xE, xS,
-      yOwn, yStore, yEndB, yB, yA, yEndA, yWest, ySouth, WaveGeometry.h, WaveGeometry.B,
-      dress, kindAt] at * <;>
-    (repeat' split) <;> first | omega | simp [Full.sw]
+  cases r <;> cases c <;> simp only [kindAt, dress, beq_iff_eq] <;>
+    (repeat' split) <;> simp [Full.sw]
+  all_goals
+    simp only [StRow.At, StCol.At, xZ, xO, xN, xT, xE, yB, yA, WaveGeometry.h] at hr hc
+    omega
 
 #print axioms wave_omits
 
@@ -110,3 +110,31 @@ theorem west_projection :
 
 end WaveExample
 end CA
+
+namespace CA.Balanced
+open CA.Balanced.WaveGeometry
+
+/-- In the balanced layout the new J vetoes, rail joins and decoder gates
+also lie at intersections of equal parity, so their ports stay in order. -/
+private theorem wave_omits (p : WaveProgram) (r : StRow) (c : StCol) (x y : Int)
+    (hr : r.At p.toWaveGeometry y) (hc : c.At p.toWaveGeometry x) :
+    dress x y (kindAt p r c) ≠ .andA ∧ dress x y (kindAt p r c) ≠ .andB ∧
+    dress x y (kindAt p r c) ≠ .joinA ∧ dress x y (kindAt p r c) ≠ .vetoB := by
+  cases r <;> cases c <;> simp only [kindAt, dress, beq_iff_eq] <;>
+    (repeat' split) <;> simp [Full.sw]
+  all_goals
+    simp only [StRow.At, StCol.At, xZ, xO, xR, xJ, xN, xT, xE, yDec, yB, yA,
+      WaveGeometry.h] at hr hc
+    omega
+
+/-- Every square in the executable balanced layout uses one of the same
+nine operations exhibited in the cubic layout by `CA.nine_examples`. -/
+theorem wave_kinds {q : Nat} (hq : 2 ≤ q)
+    (f : Fin q → Fin q → Fin q → Fin q → Fin q → Fin q) (z : Fin q) (x y : Int) :
+    (patT hq f z x y).kind ≠ .andA ∧ (patT hq f z x y).kind ≠ .andB ∧
+    (patT hq f z x y).kind ≠ .joinA ∧ (patT hq f z x y).kind ≠ .vetoB :=
+  wave_omits (programOf hq f) _ _ _ _ (rowOf_at q y) (colOf_at q x)
+
+#print axioms wave_kinds
+
+end CA.Balanced

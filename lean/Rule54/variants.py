@@ -17,6 +17,7 @@ import os
 from pathlib import Path
 import re
 import tempfile
+from typing import NamedTuple
 
 from check import HERE, check, verified_sources, write_sources
 from kernel.replay import defer_reports
@@ -54,10 +55,28 @@ RULES = {"Rule54Lean." + name: count for name, count in {
 RULES.update(ReadPhase=2, Physical=1)
 
 
+class Bank(NamedTuple):
+    """Parameters checked against the corresponding Lean BankModel.Choice."""
+    compact: bool
+    short: bool
+    dependency: str
+    rules: str
+
+
+BANKS = {
+    "early": Bank(False, True, "EarlyRules", "SourceMachine.earlyRules"),
+    "loader": Bank(True, False, "LogspaceSchedule", "Detector.Loader.rules"),
+    "combined": Bank(True, True, "CombinedRules", "Detector.Combined.rules"),
+}
+
+# Only these modules specialise proofs to a numeric slot. Match the slot
+# itself, independent of how it is cast, negated or used in a coordinate.
+SLOT_USES = dict(FreeProgram=3, FreeAlign=2, FreeSamples=1, FreeWord=4, ShortDetector=2)
+OFFSET_USES = dict(FreeWord=2, FreeSamples=2, ShortSamples=1, ShortDetector=4)
+
+
 def adapt(module, text, program):
-    loader = program in {"loader", "combined"}
-    short = program in {"early", "combined"}
-    combined = program == "combined"
+    bank = BANKS[program]
 
     def edit(old, new, count=1):
         nonlocal text
@@ -77,22 +96,19 @@ def adapt(module, text, program):
         edit("import Pairs\nimport Universal.Plane\n", "")
         edit("Detector CA.Strip54", "Detector")
     if module == "Rule54Lean.Stations":
-        if loader:
-            text = ("import CombinedRules\n" if combined else "import LogspaceSchedule\n") + text
+        text = f"import {bank.dependency}\n" + text
+        if bank.compact:
             edit("def seed (s :", "def seed (_s :")
             edit("Weighted.encode (SourceMachine.initial s t)",
                  "Detector.Loader.compact t (Detector.Loader.width t)")
-        else:
-            text = "import EarlyRules\n" + text
-    table = "Detector.Combined.rules" if combined else "Detector.Loader.rules"
     if module in RULES:
-        edit("SourceMachine.codedRules", table if loader else "SourceMachine.earlyRules", RULES[module])
+        edit("SourceMachine.codedRules", bank.rules, RULES[module])
     if module == "Orbit":
-        edit("Weighted.run codedRules", "Weighted.run " + (table if loader else "earlyRules"))
-    if combined and module == "EarlyMarker":
-        edit("import EarlyRules", "import CombinedRules")
-        edit("emit earlyRules", "emit Combined.rules")
-    if loader:
+        edit("Weighted.run codedRules", "Weighted.run " + bank.rules.removeprefix("SourceMachine."))
+    if bank.compact and bank.short and module == "EarlyMarker":
+        edit("import EarlyRules", "import " + bank.dependency)
+        edit("emit earlyRules", "emit " + bank.rules.removeprefix("Detector."))
+    if bank.compact:
         if module in {"Rule54Lean.InitialClock", "Rule54Lean.FirstRead"}:
             # Let Lean infer the seed from the same goal for either bank.
             # Match exactly the two uses of the original explicit encoding.
@@ -111,7 +127,7 @@ def adapt(module, text, program):
             text = prefix(text, "compiled", "Detector")
         if module == "Complete":
             text = (TEMPLATES / "LoaderGeometry.lean").read_text()
-            if combined:
+            if bank.short:
                 proof = "Loader.Signal.halting_iff M z _ (Loader.width_spec _)"
                 edit(proof, f"({proof}).trans (Combined.first_signal _).symm")
         if module in {"Unrestricted", "ShortDetector"}:
@@ -119,25 +135,26 @@ def adapt(module, text, program):
                  2 if module == "Unrestricted" else 1)
     elif module in {"Result", "Complete", "Unrestricted", "ShortDetector"}:
         edit("halting_iff", "EarlyMarker.halting", 2 if module == "Unrestricted" else 1)
-    if short:
+    if bank.short:
         if module == "FreePhase":
             text = (TEMPLATES / "EarlyPhase.lean").read_text()
-        for token, replacement, counts in [
-            ("L-106009", "L-2049", dict(FreeProgram=1, FreeAlign=2, ShortDetector=2)),
-            ("((106009:Nat):Int) = 106009 by rfl", "((2049:Nat):Int) = 2049 by rfl",
-             dict(FreeProgram=1, FreeWord=1)),
-            ("reference (-106009)", "reference (-2049)", dict(FreeWord=1)),
-            ("(-reach+2)/Grid.P = -106009 by", "(-reach+2)/Grid.P = -2049 by", dict(FreeWord=1)),
-            ("reach : Int := 106009 * Layout.P", "reach : Int := 2049 * Layout.P", dict(FreeSamples=1)),
-            ("bit9 (Layout.leftWord", "bit8 (Layout.leftWord", dict(FreeProgram=1)),
-            ("reach+9", "reach+8", dict(FreeWord=2, FreeSamples=2, ShortSamples=1, ShortDetector=4)),
-            ("reach+2)).getLsbD 2", "reach+2)).getLsbD 3", dict(FreeWord=2, FreeSamples=1)),
-            ("(pos _ _).1,show 4*(q-reach+2)+1", "(pos _ _).2.2,show 4*(q-reach+2)", dict(FreeSamples=1)),
-            ("reach+8)%4 = 1", "reach+8)%4 = 0", dict(ShortDetector=1)),
-            ("length : Nat := 7114177158185\n", "length : Nat := 137539656746\n", dict(Unrestricted=1)),
-        ]:
-            if module in counts:
-                edit(token, replacement, counts[module])
+        if module in SLOT_USES:
+            text, uses = re.subn(r"\b106009\b", "2049", text)
+            if uses != SLOT_USES[module]:
+                raise ValueError(f"{module}: expected {SLOT_USES[module]} marker slots, got {uses}")
+        if module in OFFSET_USES:
+            edit("reach+9", "reach+8", OFFSET_USES[module])
+        # The earlier marker reads the high bit of the same digit.
+        if module == "FreeProgram":
+            edit("bit9 (Layout.leftWord", "bit8 (Layout.leftWord")
+        if module in {"FreeWord", "FreeSamples"}:
+            edit("reach+2)).getLsbD 2", "reach+2)).getLsbD 3", 2 if module == "FreeWord" else 1)
+        if module == "FreeSamples":
+            edit("(pos _ _).1,show 4*(q-reach+2)+1", "(pos _ _).2.2,show 4*(q-reach+2)")
+        if module == "ShortDetector":
+            edit("reach+8)%4 = 1", "reach+8)%4 = 0")
+        if module == "Unrestricted":
+            edit("length : Nat := 7114177158185\n", "length : Nat := 137539656746\n")
     return defer_reports(text)
 
 
@@ -190,7 +207,8 @@ def compact_namespace(module, text):
 
 def replay(cache, out, program):
     planar = program == "planar"
-    loader = program in {"loader", "combined"}
+    profile = "loader" if planar else program
+    loader = BANKS[profile].compact
     upstream = cache / "upstream"
     verified_sources(upstream, out)
     paths = (out, cache / "main/.lake/build/lib/lean", cache / "proofs/replay", upstream / ".verify")
@@ -223,7 +241,7 @@ def replay(cache, out, program):
         if not src.is_file():
             return module
         original = src.read_text()
-        text = adapt(module, original, "loader" if planar else program)
+        text = adapt(module, original, profile)
         rewritten = re.sub(r"^import (\S+)", lambda m: "import " + build(m[1]), text, flags=re.M)
         if (upstream_module or planar) and module != "Rule54Lean.Stations" and rewritten == text:
             return module

@@ -47,7 +47,9 @@ by $00$ and a negative one by $01$. Use the integer code above for
 the count and positive dimensions, and follow each finite tag by
 the code for the magnitude plus one. At $(x,y)$ read the tile of
 width $a$ and height $b$ in column $x\bmod a$, row $y\bmod b$.
-Indices start at zero even when the cuts are negative.
+Indices start at zero even when the cuts are negative. A negative
+tag requires nonzero magnitude. Reject empty rectangles, inconsistent
+dimensions or any failure of unique coverage.
 
 \runin{From three words to pixels.}For the queue of length $u'$ in
 Theorem~\ref{thm:loader} put $T=4P(u'+1)$, $p_-=4PC'$ and $p_+=4P$.
@@ -105,31 +107,24 @@ order. The four remaining rectangles repeat the blank block.
 the plane on tape $z$. Fix $c(\varepsilon)$ by printing its at most
 five rectangles once. This reference uses the empty \emph{tape input}
 to the fixed machine, whereas the empty \emph{serialised string}
-gives $c(e(\varepsilon))$. For the 43 bands and 26 circuit strips
-the right tail has fixed phase since $p_+\mid T$, and the left
-period ends at 3. Only triples meeting $[4,\max(T,T_0))$ can
-change, with $T_0$ the endpoint for the reference. In the thirteen
-alarm layouts only the tape row can change. Here even the reference
-$c(\varepsilon)$ can contain interpreter data. It differs from the
-doubly periodic blank tiling in only finitely many cells. In all three cases
-differences lie in $|x|\le C(|z|+1)$, $|y|\le C$ for a constant $C$.
+gives $c(e(\varepsilon))$. For the bands and circuits only triples
+meeting $[4,\max(T,T_0))$ can change, where $T_0$ is the reference
+endpoint, since the tail phases are fixed (Section~\ref{sec:compact}).
+In the alarm layouts only the tape row varies. Here $c(\varepsilon)$
+itself differs from the blank tiling on finitely many interpreter
+blocks. In all cases the changes lie in $|x|\le C(|z|+1)$, $|y|\le C$
+for a constant $C$.
 Put $h=C+1$ and $A=h(|z|+1)$. Print one rectangle record, without
 a count, on $[-A,A)\times[-h,h)$ with the exclusive or of the
 two planes as its tile. Each one flips the corresponding cell.
 Substituting $z=e(x)$ leaves the reference fixed.
 
 \runin{Cost.}All heights, periods and block widths are constant.
-The varying widths are $O(n+1)$, so the total tile area is linear
-and the headers cost $O(\log(n+2))$ bits. To print a tile, enumerate
-residue pairs and query the colour at the representative. Recompute
-the required word bits by index, reusing the same work cells.
-A fixed number of counters bounded by a constant times $n+1$
-suffices for the indices, signs, residues and lengths.
-
-In Lean, \code{Generates.tabulate} turns a length and indexed
-bit computation into a writer. \code{Generates.comp} replaces
-requests for an intermediate word by requests for its length and
-bits. Since that word has linear length, increasing the register
-bound by a constant factor suffices. The compilation of
-Section~\ref{sec:loader} therefore gives a single work tape with
-$O(\log(n+2))$ visited cells for each output convention.
+Only widths of order $O(n+1)$ vary, giving linear tile area and
+$O(\log(n+2))$ header bits. Enumerate residue pairs, recomputing
+the colour at each representative by index. In Lean,
+\code{Generates.tabulate} turns indexed access into a writer and
+\code{Generates.comp} lets it query intermediate words by length
+and index. All these words have linear length. A fixed register
+count with bound $O(n+1)$ therefore suffices. Section~\ref{sec:loader}
+gives one work tape with $O(\log(n+2))$ visited cells in either format.

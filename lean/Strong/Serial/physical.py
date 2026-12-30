@@ -4,15 +4,74 @@ Use the common gate, slot, layout and finite-check libraries. The two hosts
 have different pin geometry but the same assignment of signal numbers.
 All generated data and contacts are checked by the Lean kernel.
 """
+from dataclasses import dataclass
 from pathlib import Path
+import re
 
 import layout
 
 ROOT = Path(__file__).resolve().parent.parent
+CONTACT_MODULES = {"HContactBase", "HSignals", "GateSystem", "GateRealize", "HDict"}
 
 
 def template(name, host=None):
     return (ROOT / (f"Rule{host}" if host else "Common") / f"{name}.lean").read_text()
+
+
+@dataclass(frozen=True)
+class ContactLayout:
+    """Index domains and disjoint address ranges used by HDict and the two ledgers."""
+
+    stations: int
+    lanes: int
+    banks: int
+
+    @property
+    def first_lane(self):
+        return 2 * self.stations
+
+    @property
+    def first_bank(self):
+        return self.first_lane + self.lanes
+
+    def instantiate(self, name):
+        """Specialize domain sizes independently of how often a lemma uses them.
+
+        Only these five modules use the three numeric Fin domains as station,
+        loader or memory indices. Other modules have unrelated Fin types.
+        Address constants occur only in HDict.find and HDict.Complete.
+        """
+        if name not in CONTACT_MODULES:
+            raise ValueError(f"Unknown contact module {name}")
+        sizes = {NINE.stations: self.stations, NINE.lanes: self.lanes, NINE.banks: self.banks}
+        bases = {NINE.first_lane: self.first_lane, NINE.first_bank: self.first_bank}
+
+        def parameters(code, pattern, mapping):
+            def parameter(m):
+                value = int(m[2])
+                if value not in mapping:
+                    raise ValueError(f"Unexpected contact parameter {m[0]!r} in {name}")
+                return m[1] + str(mapping[value])
+
+            return re.sub(pattern, parameter, code)
+
+        src = parameters(template(name), r"\b((?:Fin|List\.finRange)\s+)(\d+)\b", sizes)
+        if name != "HDict":
+            return src
+        # Keep the lookup and coverage proofs verbatim. Only the two
+        # definitions that bind the address ranges need parameters.
+        prefix, rest = cut(src, "def find ")
+        lookup, rest = cut(rest, "theorem from_catalog ")
+        shared, rest = cut(rest, "def Complete ")
+        coverage, suffix = cut(rest, "theorem Ledger.equiv ")
+        lookup = parameters(lookup, r"(<\s*)(\d+)(?=\s+then)", sizes)
+        lookup = parameters(lookup, r"(\bn\s*-\s*)(\d+)\b", bases)
+        coverage = parameters(coverage, r"(\(\s*)(\d+)(?=\s*\+)", bases)
+        return prefix + lookup + shared + coverage + suffix
+
+
+NINE = ContactLayout(stations=1292, lanes=10, banks=9)
+SERIAL = ContactLayout(stations=657, lanes=2, banks=1)
 
 
 def specialize(src, *edits):
@@ -44,19 +103,19 @@ def balanced(rows, start=0):
 
 def table(routes):
     g = routes.g
-    assert len(g.kind) == 657
+    assert ContactLayout(len(g.kind), len(g.lanes), len(g.banks)) == SERIAL
     entries = []
     for i, owner in enumerate(g.kind):
         d, rem = divmod(g.when[owner], layout.Q // 65536)
         assert not rem
         f = routes.ids[layout.End(owner, "side")] if i >= 343 else 0
         entries.append((d, f))
-    return """import Std
+    return f"""import Std
 /-! Owner slots and splitter signals for the serial circuit. -/
 namespace CA.Gate.Node.Row
 set_option maxHeartbeats 0
 set_option maxRecDepth 24000
-abbrev stationCount := 657
+abbrev stationCount := {SERIAL.stations}
 abbrev Index := Fin stationCount
 def entry (i : Index) : Nat × Nat :=
  let j := i.val
@@ -71,7 +130,7 @@ def gates(routes, out):
 
 
 def base_contacts():
-    pre, rest = cut(template("HContactBase"), "def loaderId")
+    pre, rest = cut(SERIAL.instantiate("HContactBase"), "def loaderId")
     _, rest = cut(rest, "def load (")
     load, rest = cut(rest, "def readId")
     _, tags = cut(rest, "def portTag")
@@ -84,18 +143,13 @@ def crossId (i : Nat) : Nat :=
 
 """ + tags
     return specialize(src,
-                      ("Fin 10)", "Fin 2)", 1), ("Fin 9)", "Fin 1)", 4),
-                      ("List.finRange 10)", "List.finRange 2)", 1),
-                      ("List.finRange 9)", "List.finRange 1)", 2),
                       ("Loader.anchor", "SerialLoader.anchor", 1),
                       ("  if i.val=0 then [] else\n    [portTag", "  [portTag", 1))
 
 
 def signals():
-    pre, _ = cut(template("HSignals"), "theorem Alignment.bank_input")
+    pre, _ = cut(SERIAL.instantiate("HSignals"), "theorem Alignment.bank_input")
     pre = specialize(pre,
-                     ("Fin 10 → Loader.Train", "Fin 2 → Loader.Train", 2),
-                     ("Fin 10)", "Fin 2)", 1), ("Fin 9)", "Fin 1)", 6),
                      ("Loader.anchor", "SerialLoader.anchor", 1),
                      ("write : ∀ i, i≠0 → ", "write : ∀ i, ", 1))
     return pre + """theorem Alignment.bank_input (h : Alignment s d w)
@@ -114,8 +168,7 @@ end CA.Fabric.Path
 
 
 def system():
-    return specialize(template("GateSystem"),
-                      ("Fin 10 → Loader.Train", "Fin 2 → Loader.Train", 11),
+    return specialize(SERIAL.instantiate("GateSystem"),
                       ("Loader.lanes", "SerialLoader.lanes", 3), (CLOCK, "", 3),
                       ("h.bank_input clock", "h.bank_input", 1),
                       ("bank_receive _ _ _ h clock", "bank_receive _ _ _ h", 1),
@@ -125,17 +178,19 @@ def system():
 def gate_refs(r, tx):
     """The address of the external contact adjoining each route span."""
     owners = {k: 2*i for i, k in enumerate(r.g.kind)}
-    loaders = {k: 1314+i for i, k in enumerate(r.g.lanes)}
-    memory = {"reply": 1316, "probe": 1316, "top": 1317, "bottom": 1318}
+    loaders = {k: SERIAL.first_lane+i for i, k in enumerate(r.g.lanes)}
+    # Sends list the reply before crossings. Receives list the probe and
+    # both write particles first. These are the orders in HDict.banks.
+    memory = ("reply",) if tx else ("probe", "top", "bottom")
     inhibitory = {b.owner for _, b in r.g.links if b.role == "A"}
     for span in r.spans:
         end = span[5 if tx else 6]
         if isinstance(end, tuple):
-            yield 1316 + (1 if tx else 3) + r.through.index(end)
+            yield SERIAL.first_bank + len(memory) + r.through.index(end)
         elif end.owner in loaders:
             yield loaders[end.owner]
         elif end.owner == "line":
-            yield memory[end.role]
+            yield SERIAL.first_bank + memory.index(end.role)
         else:
             # The contacts omit constant zero. In particular, a register
             # uses only B and so its B contact has index zero.
@@ -172,19 +227,10 @@ def contacts(r, out):
     (out / "HContactBase.lean").write_text(base_contacts())
     (out / "HSignals.lean").write_text(signals())
     (out / "GateSystem.lean").write_text(system())
-    (out / "HDict.lean").write_text(specialize(
-        template("HDict"),
-        ("Fin 1292)", "Fin 657)", 1), ("Fin 1292,", "Fin 657,", 1),
-        ("Fin 10)", "Fin 2)", 1), ("Fin 10,", "Fin 2,", 1),
-        ("Fin 9)", "Fin 1)", 1), ("Fin 9,", "Fin 1,", 1),
-        ("n/2 < 1292 then", "n/2 < 657 then", 1),
-        ("n-2584 < 10 then", "n-1314 < 2 then", 1),
-        ("n-2584,g", "n-1314,g", 1), ("2584+i.val", "1314+i.val", 1),
-        ("(n-2594)/40 < 9 then", "(n-1316)/40 < 1 then", 1),
-        ("(n-2594)", "(n-1316)", 2), ("2594+40*i.val", "1316+40*i.val", 1)))
+    (out / "HDict.lean").write_text(SERIAL.instantiate("HDict"))
     (out / "HRef.lean").write_text(references(r))
     (out / "GateRealize.lean").write_text(specialize(
-        template("GateRealize"), ("Fin 10 → Loader.Train", "Fin 2 → Loader.Train", 1),
+        SERIAL.instantiate("GateRealize"),
         (CLOCK, "", 1), ("a d w h clock", "a d w h", 1)))
 
 

@@ -84,7 +84,7 @@ def word(tape, head, width):
 
 
 def check_right_move(writes, echoes):
-    """Check the first sweep in §4.3, including both output tails."""
+    """Check the first sweep in §4.2, including both output tails."""
     command = 1024
 
     def triple(start, bit):
@@ -173,7 +173,7 @@ if __name__ == "__main__":
     if not __debug__:
         raise SystemExit("Run with assertions enabled")
     for name, args, check_trace in [
-        ("right move in section 4.3", (1, {-2, 1, 2}, 2, None), check_right_move),
+        ("right move in section 4.2", (1, {-2, 1, 2}, 2, None), check_right_move),
         ("immediate halt", (9, {0}, 2, 0), None),
         ("halt after two moves", (7, {-2, -1}, 4, 2), None),
         ("both directions", (0, {-2, -1, 2}, 4, None), None),

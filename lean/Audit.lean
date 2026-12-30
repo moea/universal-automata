@@ -38,7 +38,7 @@ run_cmd do
     ``CA.SmallStreet.Storage.two_pictures, ``CA.SmallStreet.Checker.universal_64_states,
     ``CA.SmallStreet.Four.fixed, ``CA.SmallStreet.Six.fixed, ``CA.SmallStreet.Six.checker,
     ``CA.SmallStreet.Six.numbered_checker,
-    ``CA.SmallStreet.Storage.binary, ``CA.wave_kinds, ``CA.nine_examples,
+    ``CA.SmallStreet.Storage.binary, ``CA.wave_kinds, ``CA.Balanced.wave_kinds, ``CA.nine_examples,
     ``CA.WaveExample.lookup3312, ``CA.WaveExample.example_layout, ``CA.WaveExample.example_timing,
     ``CA.WaveExample.example_update, ``CA.WaveExample.west_projection, ``CA.drift_separates,
     ``CA.RadiusThree.binary, ``CA.R252Tiles.binary_cross,

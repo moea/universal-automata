@@ -95,20 +95,14 @@ $8\cdot1223+6\cdot1215=17{,}074$. These are the 28,314 batch cases
 of Section~\ref{sec:10}. The upstream proof separately checks rest
 and subtraction, extending the latter from $n=40$ to longer trains.
 
-\runin{Placing a collision.}Let $o$ be the displacement of the
-stationary word from its slot origin. Take $o=0$ except for a
-record at $o=5$.
-In particular every receiver has $o=0$. Relative to the word, the incoming packet lies in $[-40{,}000,40{,}000]$,
-and the output lies in this interval enlarged by $t$ at both ends.
-These bounds follow by substitution in the tables. To compute the
-whole enlarged interval takes a further margin $t$ at input.
-Since
-\[
-       5+40{,}000+2\cdot131{,}072+4096<P ,
-\]
-even this larger interval misses every other stationary slot.
-Outside the output interval the packet cannot have had any effect.
-This proves the same equality with all other slots present.
+\runin{Placing a collision.}In the tables each incoming packet lies in
+$[-40{,}000,40{,}000]$ relative to the stationary word.
+Enlarge this interval by $t$ at each end for the output and again
+by $t$ for its backward cone. The stationary word has displacement
+$o=0$ from its slot origin, except that a record may have $o=5$.
+Since $5+40{,}000+2\cdot131{,}072+4096<P$, the cone misses every
+other stationary word. Outside the output interval the packet has
+no effect. Thus the equality survives in the full row.
 
 \runin{Joining two encounters.}Measure anchors from their respective
 slot origins, including $o$. Let $e$ be the departing anchor, $a$
@@ -123,12 +117,11 @@ Substitution in the tables gives
 \text{east}& r\le e-2 & a+p<0 .
 \end{array}
 \]
-Both anchors lie within 200,000 digits of their slots. Thus a flight
+Both anchors lie within 200,000 digits of their slots, so the flight
 to a distinct slot in the stated direction has positive duration.
-Before the final step the packet is still at least one digit farther
-from its destination than at arrival. At every step the two-digit
-margin around the packet is therefore clear, provided intervening
-slots are empty. This proves free motion up to and including arrival.
+Before arrival the packet is at least one digit farther from its
+destination. Thus if intervening slots are empty, a two-digit margin
+stays clear at every step up to the one producing the arrival.
 
 For example, on reading one, at least two records survive. The first
 normalises $R_{1250}$, so $B_{1250}$ reaches the last survivor $T_k$
@@ -141,9 +134,7 @@ has length 12. Its entrance is 14, so the anchor of the train is
 $jP+e-u$ for every $0\le u\le(j-L)P+e-14$. This is the interval
 used to force the crossing in Lemma~\ref{lem:geometry}.
 
-\runin{Global obligations.}The route induction supplies the empty
-slots, packet identities and front positions. In \code{Orbit.lean},
-\code{View} classifies one grouped row and \code{crossing} records
-one full flight on a fixed stationary row. For the converse,
-\code{Geometry} requires a view at every tick. For the forward
-implication it requires a crossing for every read of one.
+The route induction supplies the empty slots, packets and front
+positions. In \repofile{lean/Rule54/Orbit.lean}{\code{Orbit.lean}},
+\code{Geometry} requires a \code{View} for every grouped tick and
+a \code{crossing} on a fixed stationary row for each read of one.

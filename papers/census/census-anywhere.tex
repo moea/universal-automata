@@ -1,107 +1,92 @@
 \subsection{Direct codes}\label{sec:direct-guards}
-Transfer the eight bits $\eta_i$, $i\in S_8$, through direct codes and circuits.
-The intrinsic hosts use a separate alarm. Measure lengths in host
-cells unless specified. A direct code has vertical period $H$ and
-horizontal period $q\mid4$ in source sites, with $g=1$ or 2 columns
-and ticks per bit and generation. In 253 classes repeat it vertically.
-In 43 keep one band of $H$ rows between copies of the all-zero source
-encoding. Section~\ref{sec:finite} justifies the cuts at every tick.
+A translate can read the right bits from the wrong columns.
+We need \emph{one source origin} for all eight.
+In 114 the code repeats $ab$ down each column, where
+$a$ is the source bit and $b$ its right neighbour. Translating the
+eight probes in row zero by $(X,Y)$ reads from $X$ if $Y$ is even
+and $X+1$ otherwise. Either origin proves halting by
+Theorem~\ref{thm:word}.
 
-\runin{Choosing samples.}The aligned occurrence in
-Theorem~\ref{thm:word} supplies the eight bits and $\mathtt{0011}$
-at offsets 3 through 6. Put $A=S_8\cup\{3,4,5,6\}$. Sample at
-$(gi+j,y)$ with $i\in A$, $0\le j<g$ and $y$ in the band or one
-period $[0,H-1]$. Require a colour common to all source triples
-centred at $i$ consistent with $A$. Time and origin are multiples
-of four, so the chosen colours appear together at the intended
-phase and column residues.
+\runin{A false hit.}In the family $642+16i+2048j$ of
+Table~\ref{tab:staggered}, row zero mixes the two origins.
+The required ones lie at $0$, $u=2P-4$ and $v=2P+J-7$. At time zero
+the host reads the right neighbour in even columns and the current
+bit in odd ones. A source row with ones only at $1,u+1,v$ therefore
+passes all eight probes, yet its extreme ones are just $v-1$ apart.
+This counterexample to the decoding rule need never arise from the compiler.
 
-\runin{Shifting the source origin.}In rule~114 sample all eight
-bits in row zero. Since columns repeat $ab$ vertically, translation
-by $(X,Y)$ reads source origin $X$ for even $Y$, $X+1$ for odd $Y$.
-Either suffices. For $aabb$ and $a0ab0b$ in Table~\ref{tab:windows}
-each row likewise reads $a$ throughout, $b$ throughout or all zeros.
-The last cannot match both colours.
+Taking height three at even offsets and zero at odd ones cancels
+the stagger of Section~\ref{sec:staggered}. All eight now read the same letter
+of \code{a0ab0b}, at index $Y+3(X+t)$ modulo six in generation $t$.
+At alignment this is $a$. At any match it is $a$ or $b$, since a
+constant row cannot supply both colours.
 
-For $642+16i+2048j$ in Table~\ref{tab:staggered}, row zero mixes
-origins. The required ones are at $0$, $u=2P-4$ (even) and
-$v=2P+J-7$ (odd). Consider a general source row with ones only at
-$1,u+1,v$. At time zero row zero reads the right neighbour in even
-columns and the current bit in odd columns. It passes at the origin
-although the source ones span only $v-1$ between extremes. This
-counterexample need not arise from the compiler.
+\runin{A common test for all 296 codes.}The code repeats every $H$
+rows and every $q$ source sites, $q\in\{1,2,4\}$. Each site uses $g=1$ or 2
+columns and each generation takes $g$ ticks.
+In 253 classes the code repeats vertically. In 43 just one band of
+$H$ rows lies between copies of the zero-source code
+(Section~\ref{sec:finite}).
 
-Instead sample at height three for even offsets and zero for odd ones.
-This cancels the shift of Section~\ref{sec:staggered}. Each translated
-sample reads the same letter of \code{a0ab0b}, at index $Y+3(X+t)$
-modulo six in generation $t$. Alignment gives $a$. Any match gives
-origin $X$ or $X+1$. Together these codes yield eight-site tests in
-$12+12+6+16=46$ classes.
+At alignment Theorem~\ref{thm:word} gives $\eta_i$ on $S_8$ and
+$\mathtt{0011}$ at offsets 3 through 6. Write $A=S_8\cup\{3,4,5,6\}$.
+At each chosen site $(gi+j,y)$, with $i\in A$, $0\le j<g$ and $y$
+in the band or one period, all source triples centred at $i$ consistent
+with these bits give the same colour.
+The intended time and origin are multiples of four. This proves that
+the listed samples occur together on halting.
 
-\runin{Resolving the phase.}In 1417, 1449 and 1481 the column
-\code{a1aB0B} alternates with its complement. Read $\eta_i$ at $(i,0)$
-for $i\in S_8$. Require a live cell at $(\ell,1)$ and a dead one at
-$(\ell,2)$, since $\eta_\ell=0$ gives the aligned prefix \code{010}.
-
-Rows 1 and 4 modulo six are constant. In even phase row 3 gives
-\code{B0B} with wrong middle bit, row 5 gives \code{Ba1} with wrong
-last bit. The same tests exclude rows 0 and 2 in odd phase.
-Surviving translates read $a$ throughout (even phase, rows 0 or 2)
-or the next bit throughout (odd phase, rows 3 or 5).
-
-\runin{Rejecting an intermediate tick.}For 1362 and 3410 in
-Table~\ref{tab:spacer}, read $1-\eta_i$ in column $2i$ at height 4 for
-even $i$ and 2 for odd $i$. Add a dead cell at $(1,4)$. Shift right
-one column at the first intermediate tick. The sample for offset zero
-now hits a spacer at $(1,4)$. Its initial neighbours are $1-a,1$
-horizontally and zeros vertically. B1 on and B2o off give $a$, so
-$a=0$ produces the desired $1-\eta_0=0$ spuriously. But the extra sample
-at $(2,4)$ sees an isolated one surviving by S0, rejecting either $a$.
-
-\runin{Checking every alignment.}Write any proposed time and translate
-as $gt+u$ and $(gX+d,Y)$, with $0\le u,d<g$. Test all choices of
+Conversely, suppose the pattern occurs at time $gt+u$ and translate
+$(gX+d,Y)$, with $0\le u,d<g$. For each $i\in A$ let $T_i$ consist
+of the possible source triples at $X+i$ in generation $t$, given just
+the samples at offset $i$. The sets depend on the five parameters
 \[
         t\bmod2,\qquad u,\qquad d,\qquad X\bmod q,\qquad Y .
 \]
-Test $0\le Y<H$ for a periodic code. Bands overlap only for
-$1-H\le Y\le H-1$. Also test $H\le Y<2H$ to represent every disjoint
-translate on either side, since both exteriors encode the zero row.
+For $g=1$ the code gives the colours directly. For $g=2$ each pair
+encodes its middle bit alone. Even when $d=j=1$ and $u=1$, the
+neighbourhood reaches only the second column of the next pair.
+Thus three source bits suffice. A sample outside the band has the
+colour given by the zero triple, independently of the input.
+Periodicity reduces $Y$ to $[0,H-1]$ for a repeated code.
+For a band, overlaps require $1-H\le Y<H$, and $H\le Y<2H$
+represents all disjoint translates on either side.
 
-For each $i\in A$ list all triples centred at $X+i$ in generation $t$
-compatible with its samples. Inside the band run the encoded block
-for $u$ ticks and read relative column $d+j$, row $Y+y$ of its
-periodic continuation. Outside use the zero triple. For $g=1$ this
-reads the code directly. For $g=2$ each pair depends on its middle
-bit alone. Even at $d=j=1$ a one-step neighbourhood stops at the
-next pair's second column.
-
-Discard an alignment if any list is empty or no triples at 4 and 5
-agree on both shared bits. Actual occurrences survive. For each
-surviving alignment require one $\delta\in\{0,1\}$ satisfying
+An actual hit makes every $T_i$ nonempty and gives triples in
+$T_4,T_5$ agreeing on their two shared bits. For every alignment
+meeting these necessary conditions the finite check proves
 \[
- \text{for each }i\in S_8,\qquad
-      (a_{-1},a_0,a_1)\text{ in the list at }i \ \Longrightarrow\
-      a_\delta=\eta_i.
+ \exists\delta\in\{0,1\}\quad\forall i\in S_8\quad
+ \forall (a_{-1},a_0,a_1)\in T_i,\qquad a_\delta=\eta_i .
 \]
-The same $\delta$ must work for all eight offsets. Thus the actual
-source row has the eight specified bits at $X+\delta$ and
-Theorem~\ref{thm:word} gives halting.
+The actual triples belong to these sets. Hence the eight bits occur
+in the source at $X+\delta$, proving halting by Theorem~\ref{thm:word}.
 
-\runin{Why compare overlapping triples?}In 599, 1448 and 3496
-read $\eta_i$ at $(i,0)$ for $i\in S_8\setminus\{\ell\}$, inverting
-the colour for even $i$. Require zeros at $(\ell,2),(\ell,4)$ and
-ones at $(4,0),(5,1)$. At even times translate down three rows.
-Each offset now has compatible triples in isolation. But the last two
-samples read $B$ in column 4 and $a$ in column 5 of
-Table~\ref{tab:staggered}. They demand that the same source bit
-be both zero and one. The overlap check rejects this alignment.
+\runin{What extra samples rule out.}The guards serve three purposes.
+\begin{itemize}[nosep]
+\item \emph{Wrong phase.} In 1417, 1449 and 1481, \code{a1aB0B}
+alternates with its complement. Two guards extend the first zero
+to the vertical prefix \code{010}. The constant rows cannot supply
+both colours. In even phase, rows 3 and 5 give \code{B0B} and
+\code{Ba1}, failing at the middle and last bits respectively.
+The same exclusions apply to rows 0 and 2 in odd phase. Survivors
+read $a$ throughout or the next bit throughout.
+\item \emph{Intermediate tick.} In 1362 and 3410, shifting right one
+column at tick one puts probe zero on a spacer. Its neighbours
+$1-a,1$ horizontally and $0,0$ vertically give $a$ by B1 and the
+absence of B2o. This could equal $1-\eta_0=0$. The guard at $(1,4)$
+sees an isolated one at $(2,4)$ surviving by S0, ruling out either $a$.
+\item \emph{Inconsistent neighbours.} In 599, 1448 and 3496, a shift
+down three rows at even times leaves every $T_i$ nonempty. The
+two live samples at $(4,0),(5,1)$ now read $B$ in column 4 and
+$a$ in column 5 of Table~\ref{tab:staggered}. These demand opposite
+values of the same bit. This is why the test compares $T_4$ and $T_5$.
+\end{itemize}
 
-The two other eleven-site patterns, for 315 and 3780, read all
-$\eta_i$ at $(i,0)$, inverting at residues 1 and 2 modulo four.
-Require $\mathtt{010}$ at $(\ell,1),(\ell,4),(0,4)$ respectively.
-Lean checks the \repofile{lean/Rule54/SparseTables.lean}{witness lists}
-against the preceding test, giving these upper bounds with a band
-wherever available.
+The \paperlink[7]{census/supplement.pdf}{supplementary index}
+\cite[Appendix~B]{circuitsupp} gives the probes and guards by host.
+Lean checks the \repofile{lean/Rule54/SparseTables.lean}{lists}
+against the preceding test, using a band wherever available.
 \begin{center}\small
 \begin{tabular}{@{}lrrrr@{}}
 \toprule
@@ -153,9 +138,11 @@ Rule & First & Second & Rule & First & Second\\\midrule
 \end{tabular}
 \end{table}
 
-\runin{Testing displacements.}Work modulo $(W,H)$. Pool all times
-on still wires. For 81 separate even and odd times since $G=516$
-keeps all clocks in phase, including waiting blocks.
+\runin{Why the guards fix the displacement.}All eight data sites
+share a residue modulo $(W,H)$ but carry both colours. A residue
+that always has the same colour is therefore impossible. We can
+even forget the time on still wires. In 81 we retain just its parity,
+since $G=516$ keeps all clocks in phase, including waiting blocks.
 
 Let $B_b$ contain the residues where colour $b$ appears in any of
 the eight block histories at any time in the group, and $C_b$
@@ -198,9 +185,10 @@ Other 23 still-wire circuits & $u\ge d$ & $v$\\
 81, even clocks only & $u\ge4$ & $0$\\\bottomrule
 \end{tabular}
 \end{center}
-Include idle pictures and scan through $L+1$ on wires and 533 in
-81. Recurrence at $L+2$ to $L$ or at 534 to 528 suffices, preserving
-parity in 81. Both colours occur, excluding constant readings even
+The table covers all time. On wires the picture at $L+2$ repeats
+that at $L$. In 81 the picture at 534 repeats that at 528, preserving
+parity. Thus the idle pictures and the histories through $L+1$ and
+533 respectively suffice. Both colours occur, excluding constant readings even
 long after the computation finishes. At translate $(X,Y)$ the block
 columns $X/W-i$ give source generation $k$ at origin $sk-X/W$.
 Theorem~\ref{thm:word} proves the converse for ten cells on wires
@@ -211,9 +199,9 @@ On the line, Ollinger and Richard~\cite[Theorem~11]{fourstates} state
 pattern undecidability for a \emph{finite configuration}. Ollinger's
 talk~\cite[p.~25]{ollingerslides} allows ultimately periodic inputs.
 The planar analogue with a quiescent uniform exterior fails in eleven
-intrinsic classes~\cite[Section~9]{companionFinite}.
+intrinsic classes~\cite[Section~10]{companionFinite}.
 
-The alternating diamond of~\cite[Section~9]{companionIntrinsic} gives
+The alternating diamond of~\cite[Section~7.1]{companionIntrinsic} gives
 a fully prescribed square whose corner can be fixed without drift.
 Here a different target sends an alarm down one column. We search all
 translates of four probes, possibly on a different periodic tiling.
@@ -281,7 +269,7 @@ The evolving blank tiling retains vertical period $w$. Since $w\mid D$,
 at least three samples have the same colour $c$, ruling out $a,a,b,b$
 at every translate.
 Enumeration of finite backward cones gives membership as in
-Section~\ref{sec:2.5}.
+Section~\ref{sec:languages}.
 \end{proof}
 
 Complement starts and tests for exchanges, completing the list in

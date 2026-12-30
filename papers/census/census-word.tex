@@ -7,11 +7,17 @@ $\mathtt{1101}$ becomes $\mathtt{0010}$. Both nonzero offsets are
 $2\bmod4$, so a start at residue one gives three dead cells. The
 pitch $4P$ ensures room in every initial program bank.
 
-The train ends and station recover the grouped tick boundary.
-The program identifies phase~98. On the same row $a$ look halfway across the gap,
-at $g=P/2$ digits for $P=2^{24}$. In elementary cells the train begins
-at $4g=2P$ and its last digit starts $J=4\cdot9{,}996$ cells later.
-Put $K=106{,}009$. The diagram gives the eight offsets $S_8$ in elementary
+We can recover the clock from the row itself. Two pairs of probes
+at the train ends force the long train and constrain the clock
+residue. Three bits at the station then identify the grouped tick
+and the front. One more bit must distinguish phase~98. Why so far
+away? The first 106,008 unused stations in phases 92 and 98 agree,
+by the recurrence in Section~\ref{sec:detector}. No test confined to
+that prefix can separate the phases.
+
+Look halfway across the gap, at $g=P/2$ digits. In elementary cells
+the train begins at $4g=2P$ and its last digit starts $J=4\cdot9{,}996$
+cells later. Put $K=106{,}009$. The diagram gives the eight offsets $S_8$ in elementary
 cells. Each circle contains the required bit. Breaks compress the
 three large gaps, and distances within groups are schematic.
 \begin{center}
@@ -37,8 +43,9 @@ There is a fixed binary word $\eta$ on $[\ell,h]\cap\mathbb Z$, where
 \[
  \ell=-4KP+9,\qquad h=2P+J+1,\qquad h-\ell+1=7{,}114{,}177{,}158{,}185,
 \]
-whose restriction to $S_8$ is shown above. For every binary
-machine and input the following are equivalent.
+whose restriction to $S_8$ is shown above. For the row $a$ of
+Theorem~\ref{thm:E} on any binary machine and input, the following
+are equivalent.
 \begin{enumerate}
 \item The machine halts.
 \item For some $t\in\mathbb N$ and $X\in\mathbb Z$,
@@ -56,7 +63,8 @@ with two further prescribed bits on the left and one on the right.
 westwards from digit zero at pitch $P$, each station written eastwards.
 Fill gaps with $\mathtt d$ and place $B_{1250}$ at digit $g$.
 Expand digits most significant bit first and restrict to $[\ell,h]$
-for $\eta$. This picture fixes $[\ell-2,h+1]$ since the batch has
+for $\eta$. Write $\widehat\eta$ for the same picture on
+$[\ell-2,h+1]$. It is fixed since the batch has
 165,819 stations, $\ell-2$ is bit 7 of station $K$ counting from
 zero, and the eastern end precedes digit $P$.
 
@@ -158,7 +166,3 @@ Thus $k=L$ and $X=4LP$ at a grouped tick.
 The tenth bit at $L-K$ forces phase~98 by the program table.
 Lemma~\ref{lem:signal} gives halting.
 \end{proof}
-
-\runin{Why look so far west?}By the same recurrence the first
-$106{,}008$ unused stations agree in phases 92 and 98. No test
-confined to this program prefix can distinguish them.
