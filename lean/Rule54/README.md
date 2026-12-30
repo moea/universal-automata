@@ -2,7 +2,7 @@
 
 [Complete.lean](Complete.lean) proves a fixed test for halting in elementary Rule 54. A finite-state binary Turing machine halts on its input exactly when three specified cells are simultaneously dead somewhere on a fixed spacetime grid. The grid and pattern work for every machine and input. The [census paper](../../papers/census/census.pdf) gives the argument, and the [repository README](../../README.md#what-is-proved) maps the results to their Lean statements.
 
-**Theorems I–K of Paper III.** [The unrestricted observer](Unrestricted.md) allows every position and every elementary time. [Eight bits](ShortDetector.lean) suffice on the original Rule 54 row. The [combined theorem](SparseCount.lean) gives unrestricted tests with at most 11 specified cells in the 296 direct classes and at most 12 across all 335 classes. The [conditional extension](UnrestrictedCount.lean) adds a class under Cook’s hypothesis with a separate rectangle. Check these totals with `--occurrence`. The [logspace analysis](Logspace.md) proves an output obstruction for the original compiler and verifies a compact seed with either marker. For each marker, a single transducer supports the word and its eight probes on the same output. See [Loader](variants/LoaderAudit.lean) and [Combined](variants/CombinedAudit.lean). Both space theorems use the [same Turing transducer model](Turing.lean) with one work tape.
+**Theorems I–K.** [The unrestricted observer](Unrestricted.md) allows every position and every elementary time. [Eight bits](ShortDetector.lean) suffice on the original Rule 54 row. The [combined theorem](SparseCount.lean) gives unrestricted tests with at most 11 specified cells in the 296 direct classes and at most 12 across all 335 classes. The [conditional extension](UnrestrictedCount.lean) adds a class under Cook’s hypothesis with a separate rectangle. Check these totals with `--occurrence`. The [logspace analysis](Logspace.md) proves an output obstruction for the original compiler and verifies a compact seed with either marker. For each marker, a single transducer supports the word and its eight probes on the same output. See [Loader](variants/LoaderAudit.lean) and [Combined](variants/CombinedAudit.lean). Both space theorems use the [same Turing transducer model](Turing.lean) with one work tape.
 
 **Theorem L and the filled-square corollary.** [`CA.Weak.Literal.theorem_L`](../Computability/TheoremL.lean) fixes one logspace transducer per rule in **335 classes (650 rules)**. Its input is any binary string, including a variable machine table. It prints at most five tiled rectangles in $O(n+1)$ bits for an $n$-bit input. On that one plane each of three fixed tests detects exactly the strings encoding halting instances. The tests use three distinct horizontal sites on an affine grid, at most twelve sites anywhere, and a [filled square](SquareTest.lean) anywhere. Their matches may occur at different times and places. Malformed strings give no match.
 
@@ -30,6 +30,25 @@ In **82 classes (152 rules)** a second logspace transducer prints a [bitmap of f
 **Rule 110 status.** The [circuit supplement](../../papers/census/supplement.pdf) gives the proof and [readout table](../../papers/census/supplement.pdf#page=3) for Theorem D. See [the separate index](../../papers/proofs.md#circuit-supplement) for the Lean declarations. All 26 classes of Theorem G also have explicit Rule 110 circuits. In rule 1121 an [injective block code](Direct110.lean) runs Rule 110 in parallel on independent nine-row bands. Both this code and the two-column Rule 54 codes use the [same local check](PairTile.lean). The [strip](Shield.lean) simulates every row for all time even with an arbitrary exterior. [ShieldTransfer.lean](ShieldTransfer.lean) uses Cook to obtain a halting reduction for that strip. None of the 336 classes overlaps the [15 candidates with single-use parts](../../data/README.md#candidates-for-computational-universality), even after exchanging live and dead.
 
 The finite-box argument excludes strong universality for at least **804 classes (1,576 rules)**, including **49 classes (90 rules)** in the unconditional list. [Counts](Counts.lean) handles 784 classes in which one exceptional neighbour cannot affect a cell in the uniform exterior after the first step. [Diamond](Diamond.lean) adds twenty alternating classes where each dark diagonal half-plane is restored every two steps. None of these twenty is in the unconditional list or the band list. [Box](Box.lean) gives a sharper square bound for nine of them when the starting radius exceeds one. The [separate finite-start proof](../Strong/README.md) establishes strong universality in 453 and 461 and their exchanges. Both classes already occur in the intrinsic list.
+
+### Decidability without confinement
+
+For [1170, 2925, 2898 and 1197](AffineRules.lean) a change at the origin reaches
+`(t,0)` at every tick. [Lemma 5](../../papers/census/census.pdf#page=36) uses
+binary sections instead of a fixed box. [TiledSections](TiledSections.lean)
+stores one period of each tail along both axes. The [automaton](AffineAutomaton.lean)
+reads the same coordinate and time digits for every prescribed site.
+[GridAutomaton](GridAutomaton.lean) searches the reachable states together
+with the carries for the integer grid generators. The state space can be
+very large even for small tiles.
+
+In [AffineDecision](AffineDecision.lean), `CA.Affine.rectangles_iff` verifies
+`checkRectangles` for any valid tiled description, finite pattern and grid.
+`CA.Affine.decisions` combines the four rules with confinement in `checkFinite`,
+covering **807 classes (1,580 rules)** on finite changes to either uniform plane.
+The three added classes are disjoint from the 335. Only `CA.Affine.not_weak`
+needs source undecidability and effective composition with the encoder.
+Run `check.py --occurrence` for these proofs and the executable examples.
 
 ### Finite changes to a fixed plane
 

@@ -1,5 +1,5 @@
 \subsection{Direct codes}\label{sec:direct-guards}
-Transfer $h_i=W_i$, $i\in S_8$, through direct codes and circuits.
+Transfer the eight bits $\eta_i$, $i\in S_8$, through direct codes and circuits.
 The intrinsic hosts use a separate alarm. Measure lengths in host
 cells unless specified. A direct code has vertical period $H$ and
 horizontal period $q\mid4$ in source sites, with $g=1$ or 2 columns
@@ -39,9 +39,9 @@ origin $X$ or $X+1$. Together these codes yield eight-site tests in
 $12+12+6+16=46$ classes.
 
 \runin{Resolving the phase.}In 1417, 1449 and 1481 the column
-\code{a1aB0B} alternates with its complement. Read $h_i$ at $(i,0)$
+\code{a1aB0B} alternates with its complement. Read $\eta_i$ at $(i,0)$
 for $i\in S_8$. Require a live cell at $(\ell,1)$ and a dead one at
-$(\ell,2)$, since $h_\ell=0$ gives the aligned prefix \code{010}.
+$(\ell,2)$, since $\eta_\ell=0$ gives the aligned prefix \code{010}.
 
 Rows 1 and 4 modulo six are constant. In even phase row 3 gives
 \code{B0B} with wrong middle bit, row 5 gives \code{Ba1} with wrong
@@ -50,12 +50,12 @@ Surviving translates read $a$ throughout (even phase, rows 0 or 2)
 or the next bit throughout (odd phase, rows 3 or 5).
 
 \runin{Rejecting an intermediate tick.}For 1362 and 3410 in
-Table~\ref{tab:spacer}, read $1-h_i$ in column $2i$ at height 4 for
+Table~\ref{tab:spacer}, read $1-\eta_i$ in column $2i$ at height 4 for
 even $i$ and 2 for odd $i$. Add a dead cell at $(1,4)$. Shift right
 one column at the first intermediate tick. The sample for offset zero
 now hits a spacer at $(1,4)$. Its initial neighbours are $1-a,1$
 horizontally and zeros vertically. B1 on and B2o off give $a$, so
-$a=0$ produces the desired $1-h_0=0$ spuriously. But the extra sample
+$a=0$ produces the desired $1-\eta_0=0$ spuriously. But the extra sample
 at $(2,4)$ sees an isolated one surviving by S0, rejecting either $a$.
 
 \runin{Checking every alignment.}Write any proposed time and translate
@@ -81,14 +81,14 @@ surviving alignment require one $\delta\in\{0,1\}$ satisfying
 \[
  \text{for each }i\in S_8,\qquad
       (a_{-1},a_0,a_1)\text{ in the list at }i \ \Longrightarrow\
-      a_\delta=h_i.
+      a_\delta=\eta_i.
 \]
 The same $\delta$ must work for all eight offsets. Thus the actual
 source row has the eight specified bits at $X+\delta$ and
 Theorem~\ref{thm:word} gives halting.
 
 \runin{Why compare overlapping triples?}In 599, 1448 and 3496
-read $h_i$ at $(i,0)$ for $i\in S_8\setminus\{\ell\}$, inverting
+read $\eta_i$ at $(i,0)$ for $i\in S_8\setminus\{\ell\}$, inverting
 the colour for even $i$. Require zeros at $(\ell,2),(\ell,4)$ and
 ones at $(4,0),(5,1)$. At even times translate down three rows.
 Each offset now has compatible triples in isolation. But the last two
@@ -97,7 +97,7 @@ Table~\ref{tab:staggered}. They demand that the same source bit
 be both zero and one. The overlap check rejects this alignment.
 
 The two other eleven-site patterns, for 315 and 3780, read all
-$h_i$ at $(i,0)$, inverting at residues 1 and 2 modulo four.
+$\eta_i$ at $(i,0)$, inverting at residues 1 and 2 modulo four.
 Require $\mathtt{010}$ at $(\ell,1),(\ell,4),(0,4)$ respectively.
 Lean checks the \repofile{lean/Rule54/SparseTables.lean}{witness lists}
 against the preceding test, giving these upper bounds with a band
@@ -114,12 +114,12 @@ Direct classes &243&20&28&5\\
 All 296 classes also have vertically periodic witnesses of at most
 eleven sites. Where we cut a band these may use different probes,
 as in 398. We keep the cuts for the \hyperref[cor:filled-square]{filled
-square test} of Section~\ref{sec:planar-logspace}.
+square test} proved in Section~\ref{sec:planar-logspace}.
 
 \subsection{Circuits}\label{sec:circuit-guards}
 
 Use Table~\ref{tab:tower54}, with the three-addition stripe for rule~81.
-For each $i\in S_8$ prescribe $v\oplus h_i$ at $(p-Wi,H-1)$. Add the guards
+For each $i\in S_8$ prescribe $v\oplus \eta_i$ at $(p-Wi,H-1)$. Add the guards
 of Table~\ref{tab:guards} one block higher. A source occurrence at
 position $Z$ in generation $k$ gives the translate
 \[
@@ -178,9 +178,8 @@ the set of candidates. The
 \repofile{lean/Rule54/CircuitMasks.lean}{mask check} shifts each
 set back by its probe offset and intersects the results.
 
-For 452 the data test leaves 5,089 of $400\cdot560=224{,}000$
-displacements. Requiring a live cell at offset $(200,-512)$ leaves
-51. The live cell at $(234,-506)$ leaves only $(0,0)$.
+Appendix~\ref{app:452} shows how the two guards in 452 reduce
+5,089 candidate displacements to one.
 Of the $5\,234\,264$ cases across all hosts and time groups, only
 $a=(0,0)$ survives for each host, and none survives at odd times in
 rule~81. The \repofile{data/check_circuit_occurrence.py}{finite replay}
@@ -208,37 +207,38 @@ Theorem~\ref{thm:word} proves the converse for ten cells on wires
 and twelve on the stripe.
 
 \subsection{Four collinear cells in the intrinsic hosts}\label{sec:alarm}
-Ollinger and Richard~\cite[Theorem~11]{fourstates} prove
-undecidability for a one-dimensional pattern problem with a
-\emph{finite configuration} and a pattern as inputs. Ollinger's
-talk~\cite{ollingerslides} allows an ultimately periodic configuration.
-Here we fix both the pattern and the periodic exterior for each host.
-Allowing gaps in the filled square of~\cite[Proposition~2]{companionIntrinsic}
-reduces the test to four cells, independently of the block size.
+On the line, Ollinger and Richard~\cite[Theorem~11]{fourstates} state
+pattern undecidability for a \emph{finite configuration}. Ollinger's
+talk~\cite[p.~25]{ollingerslides} allows ultimately periodic inputs.
+The planar analogue with a quiescent uniform exterior fails in eleven
+intrinsic classes~\cite[Section~9]{companionFinite}.
+
+The alternating diamond of~\cite[Section~9]{companionIntrinsic} gives
+a fully prescribed square whose corner can be fixed without drift.
+Here a different target sends an alarm down one column. We search all
+translates of four probes, possibly on a different periodic tiling.
 
 \begin{proposition}[four collinear cells]\label{prop:four}
-Let $F$ be intrinsically universal as in Definition~\ref{def:1}.
-Let the nonnegative integer $R$ bound the absolute vertical offsets
-of its neighbourhood.
-There are a doubly periodic plane and a fixed pattern of four cells
-with colours $a,a,b,b$ ($a\ne b$) down one column such that, given
-a finite change to this plane, unrestricted occurrence is
-$\Sigma^0_1$-complete under computable many-one reductions.
-For a simulation of the alarm rule below with side $w$ and delay
-$g$, the spacing $D$ can be taken as
+Let $F$ be intrinsically universal as in Definition~\ref{def:1} and
+let an integer $R\ge0$ bound its absolute vertical offsets.
+There are a doubly periodic plane and a fixed pattern $a,a,b,b$
+($a\ne b$) down one column for which unrestricted occurrence on finite
+changes to that plane is $\Sigma^0_1$-complete under computable many-one
+reductions. For a simulation of the alarm below with side $w$ and delay
+$g$, we may space the four sites by $D$ where
 \[
    B=w+2R(g-1),\qquad m=\lceil B/w\rceil,\qquad
    D=wm,\qquad B\le D\le B+w-1.
 \]
 \end{proposition}
 \begin{proof}
-Run the 15-state interpreter~\cite{rule54} along row zero with
-all other rows blank. A tape bit and either a control state
-or no head give 32 ordinary symbols. Add an alarm. A site is active
-if it is an alarm or a head with an undefined instruction. Place an
-alarm wherever the site or its northern neighbour is active.
-Elsewhere use the ordinary horizontal update on ordinary triples
-and blank on other triples. Positive $y$ points south.
+Run the 15-state interpreter~\cite{rule54} on row zero, with all other
+rows initially blank. Each cell carries a tape bit and either a control
+state or no head, giving 32 ordinary symbols. Add one alarm symbol.
+Alarms and heads with undefined
+instructions set alarms at their own sites and one site south
+($+y$). Elsewhere apply the interpreter to ordinary horizontal triples
+and output blank on other triples.
 
 Fix a block simulation of this rule. Repeat the blank block in
 both directions. Compiling the instance onto the interpreter tape

@@ -1,72 +1,64 @@
 \needspace{9\baselineskip}
 \section{Scope of the verification}\label{sec:10}
 
-The accompanying \code{papers/proofs.md} lists Lean~4 declarations
-by build~\cite{lean4}.
+The \proofindex{} links the statements below to their Lean~4
+declarations and audits~\cite{lean4}.
 
 \runin{Rule~54.}Lean checks every tick between reads in
-Theorems~\ref{thm:E} and~\ref{thm:word}. The eight probes recover
-the clock jointly. The nineteen-site test of Appendix~\ref{app:clock}
-uses a separate clock. Its proof is in the \href{supplement.pdf}{supplement}.
-For the 28,314 encounters in Appendix~\ref{app:encounters} the
-kernel checks 56 batches of proofs. Each encounter uses two overlapping
-windows. Each recursive step joins five smaller evolutions. At fixed
-length, base-16 integers give exact boundary-word comparisons.
+Theorems~\ref{thm:E} and~\ref{thm:word}, including the 28,314
+encounters of Appendix~\ref{app:encounters} in 56 batches.
+Each encounter uses two overlapping windows. Each recursive step
+joins five smaller evolutions, comparing boundary words as
+fixed-length base-16 integers. The \paperlink[5]{census/supplement.pdf}{supplement}
+gives a second clock test~\cite[Appendix~A]{circuitsupp}.
 
-Lean checks the length lower bound for every presentation of the
-original row and all transitions of the new printer through its
-stopping bound. In \code{BankModel.lean} the seed and signal marker
-vary independently. Lean checks that changing the marker preserves
-the existence of a signal and that its phase~98 output is independent
-of the seed.
-Each of the four physical banks must realise the selected program,
-seed and probes. For the original marker, \code{same\_observers}
-compares the old and new banks in one Lean environment, including
-the eight probes and every bit of the word with one extra bit at each end.
-For Theorem~\ref{thm:loader} and its shorter-marker
-variant, \code{Detector.Loader.tape\_both}
-and \code{Detector.Combined.tape\_both} give the same bounds on the
-printer and middle for the two marker choices. Within each choice
-both tests use one transcript.
+In \code{BankModel.lean} the original or compact seed combines
+with either marker. For each marker the phase~98 output is
+independent of the seed. Changing the marker preserves the signal.
+For the original marker \code{same\_observers} compares the eight
+probes and the word with one extra bit at each end.
+For both markers \code{tape\_both} verifies the two tests on one
+transcript and bounds the work tape and middle length.
+
+Lean proves the lower bound on the original middle for all cuts
+and periods. It verifies release for the compact loader and excludes
+earlier signals. The quantitative bounds on tag deletions and queue
+reads before release, including the length argument for other
+loaders, are proved on paper.
 
 \runin{Planar hosts.}The build combines the intrinsic
 simulations~\cite{companionIntrinsic}, circuits and compiler~\cite{rule54}.
-For each host Lean checks a fixed nonempty pattern, an input plan for
-every instance, colour exchange, sizes and counts. This includes
-assembly on arbitrary rows, readout at every generation, both edges
-of each band and the decision procedures of Appendix~\ref{app:limits}.
-The \repofile{data/search/README.md}{searches} extend the supercell
-model of~\cite{hudcova}. Only witnesses enter the positive proofs.
+Lean checks assembly on arbitrary rows, readout at every generation,
+both edges of each band and the decision procedures of
+Appendix~\ref{app:limits}. The \repofile{data/search/README.md}{searches}
+extend the supercell model of~\cite{hudcova}. Only the witnesses
+enter the proofs.
 
-For 1121 and 1949 Lean transfers every nonempty Rule~110 word.
-The halting reduction assumes a terminating counter program printing
-a middle and two nonempty periods with Cook's equivalence. Integer
-codes for finite words and tables suffice for his procedure~\cite[Section~1]{cook09}.
+In \code{PrintedPlane.lean}, \code{Tiled} requires valid tiles
+and a unique covering rectangle of the correct colour at every site.
+\code{Changes} requires the bitmap to reconstruct that same plane
+by exclusive or. \code{Detects} gives three equivalences with the
+tests fixed before the input. The square uses the extra bit at
+$\ell-2$ from \code{displays\_padded}. The audit of
+\code{theorem\_L} covers the fixed interpreter, both printers,
+their work and output bounds, colour exchange and both counts.
+The audit of \code{literal\_pair\_exact} counts distinct sparse
+sites, excluding coincidences between guards and data.
 
-\runin{From packets to bits.}The \code{Printed} build imports the
-catalogue and the compact loader. In \code{PrintedPlane.lean},
-\code{Tiled} requires valid tiles and exactly one covering rectangle
-of the correct colour at every site. \code{Changes} requires the
-bitmap to reconstruct that same plane by exclusive or.
-\code{Observers} records the tests before any input is chosen.
-\code{Detects} states their three equivalences for a common plane.
-In \code{DistinctObservers.lean}, \code{chart\_distinct} also excludes
-coincidences between circuit guards and data sites.
-\code{WriterCost} bounds output length and work cells on a
-deterministic transducer. In \code{Computability/TheoremL.lean},
-\code{theorem\_L} counts both lists with these guarantees on all
-binary strings. Its audit includes the fixed interpreter, composition
-and both kinds of printer. The filled-square proof uses the extra
-bit at $\ell-2$ supplied by \code{displays\_padded}.
-
-The finite-alphabet extension of Theorem~\ref{thm:loader} and the
-deduction of logspace completeness from Theorem~\ref{thm:planar-logspace}
-are written arguments. Lean checks the simulations used in
-Appendix~\ref{app:circuits}. The reductions for point prediction
-in Section~\ref{sec:prediction} are proved on paper. The
-\href{supplement.pdf}{circuit supplement} gives the parameters of
+\runin{Hypotheses and written deductions.}For 1121 and 1949
+Lean transfers every nonempty Rule~110 word. For halting it
+assumes a terminating counter program printing a middle and two
+nonempty periods with Cook's equivalence~\cite[Section~1]{cook09}.
+Lean checks the simulations in Appendix~\ref{app:circuits}.
+The \paperlink[2]{census/supplement.pdf}{supplement}~\cite[Sections~2--5]{circuitsupp}
+gives the parameters of
 Theorem~\ref{thm:D}, the two-addition variant in 81, the protected
 strip in 1121 and a second conditional grid test.
+
+The finite-alphabet extension of Theorem~\ref{thm:loader}, logspace
+completeness from Theorem~\ref{thm:planar-logspace} and the
+complexity reductions of Appendix~\ref{app:circuits} are written
+arguments.
 
 \section{Related work and open questions}
 
@@ -77,10 +69,18 @@ Cook and Neary~\cite[pp.~20:5--20:8]{cookneary19} use $n+O(\log n)$
 prescribed bits and as many arbitrary padding bits. They mark alternate
 unmarked pairs, double a counter and detect the last pass by parity.
 Here even padding must fit Vukovic's collisions~\cite{rule54}.
-Two prefix XOR streams let us print a linear middle, but
-the release sweep alone takes exponential time. Can another logspace
-encoding keep the middle linear and load in polynomial time?
-Can a change of seed alone give a linear middle?
+Cook~\cite[Section~1.2]{cook09} can add machine states to write
+the input onto the tape. Here the fixed machine and fixed periods
+leave only the middle to carry the input.
+
+Can a different representation avoid the exponential delay in
+Section~\ref{sec:loader}? For each fixed source machine, seek a fixed
+tag program compatible with the same stations and a logspace printer
+for a linear middle. Require a fixed decoder for the tape, state and
+head at each simulated step, including step zero. On $n$ input bits,
+can we reach step $t$ or signal an earlier halt within
+$\operatorname{poly}(n+t)$ tag deletions from the start? Without a time bound,
+can changing only the seed of the original program suffice?
 
 \runin{Counting universal rules.}Boyer and Theyssier~\cite[Section~5]{boyer}
 obtain density one for intrinsic universality in several symmetric
@@ -106,11 +106,11 @@ universality. Our still-wire layouts avoid crossings.
 \runin{Freezing rules.}Goles, Ollinger and
 Theyssier~\cite[Proposition~4]{introducing} write each generation in
 a fresh row, adding a waiting state. Our four freezing hosts
-(Proposition~\ref{prop:2}) use two states. For the exchanges 4076
-and 4044 (their rules 24 and 2), Goles et al.~\cite[Section~4.3
-and Theorem~4.12]{goles} call these rules Turing universal and prove
-P-completeness of deciding whether a cell ever changes using finite
-circuits. Our halting test fixes one infinite orbit. Cylinder
+(Proposition~\ref{prop:2}) use two states. In 4044 and 4076 the
+circuits of Goles et al.\ give P-completeness results for point
+prediction~\cite[Theorem~1]{goles2016} and
+stability~\cite[Theorem~4.12]{goles}. Section~\ref{sec:prediction}
+compares the reductions. Our halting test fixes one infinite orbit. Cylinder
 reachability allows any completion of a finite pattern~\cite[Definition~5
 and Proposition~4]{boundedchange}.
 
@@ -138,18 +138,17 @@ and recurrence of the entire framed picture.
 
 Spivack's Lean formalisation~\cite{spivack} at revision \code{cbbc170}
 assumes a compilation witness and five axioms on Rule~110 dynamics
-for its readout theorem. We assume Cook's compiler theorem directly
-and use no results from that library.
+for its readout theorem. Only the extra class in Theorem~\ref{thm:anywhere}
+uses Cook's compiler hypothesis. We use no results from that library.
 
 \runin{Prediction.}Montealegre and Ríos-Wilson~\cite{majority} prove
 P-completeness for majority with tie retention (3888) on a torus.
-Proposition~\ref{prop:prediction} uses a zero exterior and no
-periodic boundary conditions. Even the eleven intrinsic classes in
-which unrestricted occurrence is decidable on finite changes to a
-uniform plane have P-complete point prediction. Rule~3888 fails the
-broader intrinsic universality test of~\cite[Theorem~14]{signed}.
+Rule~3888 fails the broader intrinsic universality test
+of~\cite[Theorem~14]{signed}. For the thirteen intrinsic classes,
+Proposition~\ref{prop:prediction} uses only the finite past of the
+origin at the given time. The exterior can therefore be zero even
+in the eleven classes where confinement decides eventual occurrence.
 
-\needspace{5\baselineskip}
 \runin{Open problems.}Can 1121 admit a twelve-site unrestricted
 test without assuming a Rule~110 compiler?
 For fifteen more rules in \repopath{data/README.md} we have tested

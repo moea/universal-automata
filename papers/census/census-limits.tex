@@ -56,3 +56,70 @@ These two classes also admit unrestricted four-site tests on either
 uniform background~\cite[Section~7]{companionFinite}. Within the 82
 classes this leaves 38 (68 rules) open here for both fixed grids and
 unrestricted occurrence on uniform backgrounds.
+
+\subsection{Decidability without confinement}
+
+A single change at the origin reaches $(t,0)$ at every tick $t$ in
+the four rules below. At tick $t$ only the western neighbour of
+$(t+1,0)$ can have changed, and flipping it flips the output.
+Yet even the input convention of Definition~\ref{def:2} admits a decision
+procedure.
+
+\begin{lemma}[affine rules]\label{lem:affine}
+For 1170, 2925, 2898 and 1197, occurrence is decidable given a
+piecewise-periodic plane, a finite pattern and a spacetime grid.
+None of these rules is weakly computationally universal.
+\end{lemma}
+\begin{proof}
+Over $\mathbb F_2$ write $F(c)=Ac+b$, where $A$ adds the four
+neighbours and $a$ times the centre. The four rules in order have
+$(a,b)=(0,0),(0,1),(1,0),(1,1)$. Squaring $A$ doubles each shift
+since the mixed terms cancel. Thus each parity class evolves in two
+ticks by the same rule with constant $(1+a)b$. Only 1197 changes,
+to 2898. Call the resulting rule $F'$.
+
+Write $S_{ij}c(x,y)=c(2x+i,2y+j)$. Reading the low bits $i,j,k$
+of position and time replaces $(F,c)$ by $(F',S_{ij}F^k c)$ since
+\[
+ S_{ij}F^{2t+k}c=(F')^t S_{ij}F^k c.
+\]
+For a pattern, start one copy per prescribed site, translating the
+input by its offset. Feed all copies the same digits of the anchor
+and time. Test all prescribed bits together.
+
+These copies have finitely many possible states. Take $p>0$ a common
+multiple of all tile widths and heights and $R>0$ greater than every
+absolute cut coordinate after translation. On either axis identify
+coordinates if equal or congruent modulo $p$ in the same tail outside
+$[-R,R]$. Each initial plane is constant on products of these classes.
+Each digit step preserves this property. It reads coordinates $2x+d$
+with $-1\le d\le2$, so equivalent coordinates stay equivalent.
+The square $[-R-p,R+p]^2$ thus determines each copy's entire plane.
+On signed spatial inputs the final high parts are $0$ or $-1$ and
+the final time is zero. This gives a binary automaton for matches.
+
+To search the grid, include both signs of each generator and use
+nonnegative coefficients. Start a carry $v$ at the grid base.
+Choose the low bit of each coefficient and add the corresponding
+generator sum $d$ to $v$. Read $(v+d)\bmod 2$ and replace $v$ by
+$\lfloor(v+d)/2\rfloor$ coordinatewise. The carry stays bounded by
+the largest absolute coordinate of the base and possible sums $d$.
+At any stage we may set all remaining coefficients to zero. Accept
+then if the carry time is nonnegative and the residual test holds at
+the carry. Every finite path specifies such coefficients, and every
+grid point has a finite expansion. Reachability in this finite graph
+decides occurrence. Composing with an encoder of Definition~\ref{def:2}
+would decide halting.
+\end{proof}
+
+Automatic spacetime diagrams for linear rules on the line are studied
+by Rowland and Yassawi~\cite[Corollary~3.15]{rowlandyassawi} and, for
+more general alphabets, by Nesme~\cite[Theorem~3]{nesme}. Here the
+finite sections give a direct planar algorithm. Lean checks the
+rectangle and grid tests. The exclusion in \code{CA.Affine.not\_weak}
+assumes source undecidability and effectiveness of the composition.
+
+Exchange pairs 1170 with 2925 and fixes the other two. These three
+classes meet neither confinement test and are disjoint from the 335.
+Thus finite changes to a uniform plane give decidable grid occurrence
+in at least \textbf{807 classes (1,580 rules)}.

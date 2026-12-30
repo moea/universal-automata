@@ -1,4 +1,4 @@
-# Paper II microscope
+# Intrinsic universality microscope
 
 Playback continues as you move between scales, re-encode a cell or return to its parent. Click a cell to select it. Pause to hold a particular instant while you explore. A new **Two waves** block starts at tick zero and keeps the current play or pause setting.
 

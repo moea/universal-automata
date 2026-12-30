@@ -116,7 +116,7 @@ test('the catalogue agrees with the proof CSV on each numbered rule', () => {
   expect(rules.filter(n=>!seen.has(n)).every(n=>proofs[n]==='')).toBe(true)
 })
 
-test('confinement agrees with both geometric criteria in Paper I, §9', () => {
+test('confinement agrees with both geometric criteria in the finite-start paper, §9', () => {
   // Evaluate the plain cross patterns in Propositions 5 and 6 without
   // using the engine's bit mask. A centre in state 1 contributes 16.
   const square=(n:number)=>[output(n,0),output(n,31)].every(background=>

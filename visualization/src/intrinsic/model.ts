@@ -33,7 +33,7 @@ export function operationResult(op: Operation, x: number, y: number, input: numb
   const f = lookup[operations.indexOf(op)]
   return (x + y) & 1 ? swap(f[swap(input)]) : f[input]
 }
-// The target rule number uses the twelve isotropic classes from Paper II, §2.3.
+// The target rule number uses the twelve isotropic classes from the intrinsic universality article, §2.3.
 export function ruleBit(rule: number, [o, w, e, n, s]: readonly number[]) {
   const count = w + e + n + s
   const index = count === 2 ? (w === e ? 3 : 2) : count > 2 ? count + 1 : count

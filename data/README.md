@@ -131,9 +131,9 @@ for t = 0,...,20
 assert (H,V) = saved pair
 ```
 
-Run [`python3 -B data/replay_tiles.py`](replay_tiles.py) from the repository root with Python 3.10 or newer and assertions enabled. The changed bit counts relative to `H0,V0` at steps 0, 1, 20 and 21 are (1, 2), (10, 12), (10, 12) and (1, 2). The script checks every exit and the final picture. It also reads the [physical tile literals](../lean/Universal/Tiles/) and [Rule 252 data](../lean/Theorem252/Data.lean), replays 128 runs per rule, checks seam histories and reset, compares unused rule entries with the 64-run test and prints the changes along the 3824 vertical seam. The seam coordinates are (row including frame, column within seam).
+Run [`python3 -B data/replay_tiles.py`](replay_tiles.py) from the repository root with Python 3.10 or newer and assertions enabled. The changed bit counts relative to `H0,V0` at steps 0, 1, 20 and 21 are (1, 2), (10, 12), (10, 12) and (1, 2). The script checks every exit and the final picture. It also reads the [physical tile literals](../lean/Universal/Tiles/) and [Rule 252 data](../lean/Theorem252/Data.lean), replays 128 runs per rule, checks seam histories and reset, compares unused rule entries with the [64-run test in §B.1 of the intrinsic supplement](../papers/intrinsic/optimisations.pdf) and prints the changes along the 3824 vertical seam. The seam coordinates are (row including frame, column within seam).
 
-For the [worked 3824 gate](../papers/intrinsic/intrinsic.pdf#page=14), the replay also checks the stride of 71, the change at bit 1846 at step 2, both output masks and the complete interior at step 87. With old outputs 00 and inputs 10, the changed bits relative to the resting gate are 3119, 3191, 4729 and 4801.
+For the [worked 3824 gate](../papers/intrinsic/intrinsic.pdf#page=17), the replay also checks the stride of 71, the change at bit 1846 at step 2, both output masks and the complete interior at step 87. With old outputs 00 and inputs 10, the changed bits relative to the resting gate are 3119, 3191, 4729 and 4801.
 
 Run [the scalar street checker](replay_rotations.py) with `python3 -B data/replay_rotations.py`. It checks all 832 runs for the 52 supplied triples, then repeats with four rotations of each of the 13 even-even triples. A clockwise turn sends `(x,y)` to `(12-y,x)` and column and row parities `(i,j)` to `(j,1-i)`. The two families differ at 33 triples. Lean uses the supplied triples. With `--generators-only` the checker replays just the 208 even-even cases and checks the north exit of the rotated storage fork.
 
@@ -148,7 +148,7 @@ To regenerate the two selective veto witnesses with the bundled CaDiCaL, run the
 
 ### Register bounds and finite examples
 
-Run [`python3 -B data/binary_radius.py`](binary_radius.py) for the nonlinear lower bound in [Appendix A](../papers/intrinsic/intrinsic.pdf). The check leaves 14 of 110,155 normalised colourings after the ring tests and finds a collision in all 4,704 remaining cases. It assumes disjoint alphabets of full binary tuples.
+Run [`python3 -B data/binary_radius.py`](binary_radius.py) for the nonlinear lower bound in [§A.1 of the intrinsic supplement](../papers/intrinsic/optimisations.pdf). The check leaves 14 of 110,155 normalised colourings after the ring tests and finds a collision in all 4,704 remaining cases. The 42-state lower bound assumes disjoint alphabets of full binary tuples and recovery of the whole radius-three diamond. The [37-state construction](../lean/Universal/Radius37.lean) shares states between phases.
 
 Run [`python3 -B data/last_examples.py`](last_examples.py) to compare the entire next picture after one simulated generation on each of two tori. Use Python 3.10 or newer without `-O`.
 

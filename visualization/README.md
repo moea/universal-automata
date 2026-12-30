@@ -10,7 +10,7 @@ Open the local URL Vite prints, usually [127.0.0.1:5173](http://127.0.0.1:5173).
 
 ## Where to start
 
-**III · [Atlas](http://127.0.0.1:5173/#atlas)** opens first. All 4,096 rules evolve from a common editable seed on separate periodic 64 × 64 grids. The matrix uses Gray code on each axis, with births across and survivals down. Height and colour show the mean fraction of unlike neighbour pairs over ticks 12–17. Lit points show departures from the evolving blank grid. The inspector shows actual live cells.
+**[Atlas](http://127.0.0.1:5173/#atlas)** opens first. All 4,096 rules evolve from a common editable seed on separate periodic 64 × 64 grids. The matrix uses Gray code on each axis, with births across and survivals down. Height and colour show the mean fraction of unlike neighbour pairs over ticks 12–17. Lit points show departures from the evolving blank grid. The inspector shows actual live cells.
 
 - Try **One bit away** at tick 18. Each panel compares the current rule with a rule that differs by one bit. Click any panel to continue from that rule. A match at one tick says nothing about other seeds or times.
 - Click **Spacetime** or the rule preview to play from tick zero at the selected speed. Click again to restart. Drag **Depth** to cut into the last 64 ticks. Rotate by dragging. Choose live cells, changes, or departures from blank.
@@ -18,9 +18,9 @@ Open the local URL Vite prints, usually [127.0.0.1:5173](http://127.0.0.1:5173).
 - In [296 worlds](http://127.0.0.1:5173/#transfer), edit the periodic 24-bit row and compare each independently evolved host with elementary Rule 54. The 296 direct classes account for 572 rule numbers including exchange. The other 39 proved classes use circuits or intrinsic simulations.
 - In [Eight probes](http://127.0.0.1:5173/#detector), compare phases 98 and 92 at the crossing. Only the program marker distinguishes them. The shorter construction opens first. The four windows omit the long intervening gaps. **Band cut** lets you move a boundary through the five-row encodings for 2254 and 1841.
 
-**I · [Machine](http://127.0.0.1:5173/#machine)** runs one command of the 15-state interpreter on a five-bit tape. Toggle +2 and watch the echo from slot 621 change the read at 1133. Select **Cancellation** for the two returns at 593. **Follow echo** is the only camera tracking sequence and runs on request. **Local ticks** evolves physical contacts under 453 or 461. The overview computes at slot boundaries and skips the full physical routing between devices.
+**[Machine](http://127.0.0.1:5173/#machine)** runs one command of the 15-state interpreter on a five-bit tape. Toggle +2 and watch the echo from slot 621 change the read at 1133. Select **Cancellation** for the two returns at 593. **Follow echo** is the only camera tracking sequence and runs on request. **Local ticks** evolves physical contacts under 453 or 461. The overview computes at slot boundaries and skips the full physical routing between devices.
 
-**II · [Universe](http://127.0.0.1:5173/#intrinsic)** takes any of the 4,096 rules as a target. Descend from the two waves through an operation to one physical tile in any of thirteen hosts. Re-encode a pixel using its actual neighbourhood. Each descent replays a local update with recorded boundary data. See the [microscope notes](src/intrinsic/README.md) for the precise scope.
+**[Universe](http://127.0.0.1:5173/#intrinsic)** takes any of the 4,096 rules as a target. Descend from the two waves through an operation to one physical tile in any of thirteen hosts. Re-encode a pixel using its actual neighbourhood. Each descent replays a local update with recorded boundary data. See the [microscope notes](src/intrinsic/README.md) for the precise scope.
 
 ## Controls
 
@@ -65,7 +65,7 @@ git fetch origin gh-pages
 git worktree add --track -b gh-pages ../pages origin/gh-pages
 ```
 
-To publish an update, commit the source changes on `main` first. Check that `../pages` is the clean publishing worktree. The build replaces its contents, including the copies of all three manuscripts and the census supplement.
+To publish an update, commit the source changes on `main` first. Check that `../pages` is the clean publishing worktree. The build replaces its contents, including copies of the three manuscripts and the [intrinsic](../papers/intrinsic/optimisations.pdf) and [circuit](../papers/census/supplement.pdf) supplements.
 
 ```sh
 git -C ../pages status -sb

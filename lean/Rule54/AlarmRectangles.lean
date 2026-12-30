@@ -1,9 +1,9 @@
 import InstancePrinter
 import AlarmPrinter
 
-/-! Literal tiled rectangles for the intrinsic alarm construction of
-Paper III, Appendix D. Bounds are half-open. Rows are printed in order of
-absolute residues, so the left tape must appear *after* the right tape.
+/-! Literal tiled rectangles for the intrinsic alarm construction in
+Appendix D of the pattern occurrence paper. Bounds are half-open. Rows use
+absolute residue order, so the left tape must appear *after* the right tape.
 The five regions and their tiles are finite data, independent of any
 choice of a default background in the reader. -/
 namespace CA.Weak.Rectangles

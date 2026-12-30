@@ -3,7 +3,7 @@ import GateScene
 
 /-! # Eventual origin observations on arbitrary lists of sites
 
-The four predicates in Paper I take arbitrary lists, including duplicates
+The four finite-start predicates take arbitrary lists, including duplicates
 and the empty list. Neither layout nor a valid encoded machine is required.
 -/
 

@@ -1,4 +1,4 @@
-"""Check the worked routes in sections 6.2 and 8.2 of the finite-start paper."""
+"""Check the finite-start routes in Appendix B.3 or, with --serial, Section 6.3."""
 
 import argparse
 from collections import Counter

@@ -59,7 +59,7 @@ theorem unpatched (h : PinsOK M z) :
 theorem alarm_wire (h : PinsOK M z) :
     (station (row M z)).a = signal hostRule (delay M z) (Stream15.input M z) := by
   change (row M z).s 85 = _
-  exact funext fun q => (h q).2.2.2.2.1
+  exact funext fun q => (h q).haltWire
 
 theorem unrestricted (h : PinsOK M z) :
     (∃ n, StopsIn (sourceStep M) n z) ↔

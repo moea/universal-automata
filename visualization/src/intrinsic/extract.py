@@ -1,4 +1,4 @@
-"""Export Paper II's literal witnesses. Run python3 -B visualization/src/intrinsic/extract.py.
+"""Export the literal witnesses for intrinsic universality. Run python3 -B visualization/src/intrinsic/extract.py.
 
 Only coordinates and masks cross this boundary. The browser evolves each selected
 case directly. Column parity is the low bit of an orientation index.
@@ -72,4 +72,4 @@ if __name__ == '__main__':
             raise SystemExit('witnesses.json must be regenerated')
     else:
         target.write_text(text)
-    print(f'Paper II witnesses, {len(text):,} bytes')
+    print(f'Intrinsic universality witnesses, {len(text):,} bytes')

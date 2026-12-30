@@ -39,12 +39,12 @@ theorem cons (v : V) (vs : List V) (q : V) :
   · rintro ⟨k,r,⟨b,h⟩,e⟩
     exact ⟨max k b,k,r,by omega,grow (by omega) h,e⟩
 
-private theorem trivial_rep (vs : List V) : Rep 0 vs zero := by
+theorem trivial_rep (vs : List V) : Rep 0 vs zero := by
   induction vs with
   | nil => rfl
   | cons v vs ih => exact ⟨0,zero,by decide,ih,by simp [shift,zero]⟩
 
-private theorem empty_bits {vs : List V} {q : V} (h : Rep 0 vs q) : q = zero := by
+theorem empty_bits {vs : List V} {q : V} (h : Rep 0 vs q) : q = zero := by
   induction vs generalizing q with
   | nil => exact h
   | cons v vs ih =>
@@ -101,7 +101,7 @@ private theorem regroup (v e r : V) (a k : Nat) :
   simp only [shift,Int.natCast_add,Int.natCast_mul,Int.natCast_succ,Int.natCast_zero,Int.add_mul,Int.mul_assoc]
   congr 1 <;> omega
 
-private theorem low {b : Nat} {vs : List V} {q : V} (h : Rep b vs q) :
+theorem low {b : Nat} {vs : List V} {q : V} (h : Rep b vs q) :
     ∃ d ∈ digits vs, ∃ r, Rep (b/2) vs r ∧ q = shift r 2 d := by
   induction vs generalizing q with
   | nil =>
@@ -113,7 +113,7 @@ private theorem low {b : Nat} {vs : List V} {q : V} (h : Rep b vs q) :
       shift v (↑(k/2 : Nat)) r,⟨k/2,r,by omega,hr,rfl⟩,?_⟩
     rw [← regroup,show k%2+2*(k/2) = k by omega]
 
-private theorem high {vs : List V} {d r : V} (hd : d ∈ digits vs) (hr : Span vs r) :
+theorem high {vs : List V} {d r : V} (hd : d ∈ digits vs) (hr : Span vs r) :
     Span vs (shift r 2 d) := by
   induction vs generalizing d r with
   | nil =>
@@ -161,7 +161,7 @@ def radius : List V → Nat
   | [] => 0
   | d::ds => max (size d) (radius ds)
 
-private theorem small {ds : List V} {d : V} (h : d ∈ ds) : size d ≤ radius ds := by
+theorem small {ds : List V} {d : V} (h : d ∈ ds) : size d ≤ radius ds := by
   induction ds with
   | nil => contradiction
   | cons a ds ih =>
@@ -175,11 +175,11 @@ def interval (n : Nat) := (List.range (2*n+1)).map fun (i : Nat) => (i:Int)-n
 theorem interval_mem {n : Nat} {x : Int} (h : x.natAbs ≤ n) : x ∈ interval n :=
   List.mem_map.mpr ⟨(x+n).toNat,List.mem_range.mpr (by omega),by omega⟩
 
-private def cube (n : Nat) :=
+def cube (n : Nat) :=
   (interval n).flatMap fun x => (interval n).flatMap fun y =>
     (interval n).map fun t => V.mk x y t
 
-private theorem cube_mem {q : V} {n : Nat} (h : size q ≤ n) : q ∈ cube n := by
+theorem cube_mem {q : V} {n : Nat} (h : size q ≤ n) : q ∈ cube n := by
   unfold size at h
   exact List.mem_flatMap.mpr ⟨q.x,interval_mem (by omega),List.mem_flatMap.mpr
     ⟨q.y,interval_mem (by omega),List.mem_map.mpr ⟨q.t,interval_mem (by omega),rfl⟩⟩⟩
@@ -190,7 +190,7 @@ private theorem times (xs : List Int) (f : Int → List V) (k : Nat)
   | nil => simp
   | cons a xs ih => simp [ih,h,Nat.add_mul,Nat.add_comm]
 
-private theorem cube_length (n : Nat) : (cube n).length = (2*n+1)^3 := by
+theorem cube_length (n : Nat) : (cube n).length = (2*n+1)^3 := by
   rw [cube,times _ _ ((2*n+1)*(2*n+1))]
   · simp [interval,Nat.pow_succ,Nat.mul_assoc]
   · intro x

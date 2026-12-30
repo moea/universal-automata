@@ -75,7 +75,7 @@ export default function mount(ctx:Context):View {
     <details class="panel-fold"><summary>How the rows are checked</summary>
       <p>The input repeats every 24 cells. Each host evolves its own periodic grid. One Rule 54 step takes one tick in 263 hosts and two ticks in the other 33.</p>
       <p>At each generation we check the full grid against the expected encoding and independently decode its row. Both must agree.</p>
-      <p>With colour exchange, the 296 direct codes in Paper III §5 cover 572 rule numbers. The 26 circuit and 13 intrinsic classes use separate constructions.</p>
+      <p>With colour exchange, the 296 direct codes in §5 of the rule census cover 572 rule numbers. The 26 circuit and 13 intrinsic classes use separate constructions.</p>
     </details>
   </div>`
   const $ = <T extends HTMLElement=HTMLElement>(s:string)=>ctx.stage.querySelector<T>(s)!

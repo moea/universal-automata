@@ -84,6 +84,76 @@
   "Joint": {
     "declarations": [
       {
+        "module": "AffineRules",
+        "name": "CA.Affine.affine",
+        "type": "∀ (n : Nat),\n  n ∈ CA.Affine.rules →\n    ∀ (a u r d l : Bool),\n      (CA.Rule.ofNat n).next a u r d l = (u ^^ r ^^ d ^^ l ^^ CA.Affine.centre n && a ^^ CA.Affine.bias n)"
+      },
+      {
+        "module": "AffineAutomaton",
+        "name": "CA.Affine.automatic",
+        "type": "∀ {R p : Nat},\n  0 < R →\n    0 < p →\n      ∀ (sx sy : Int) (ds : List CA.Affine.Digit) {s : CA.Affine.State},\n        s.rule ∈ CA.Affine.rules →\n          (CA.Affine.checkAt R p (List.foldl (CA.Affine.transition R p) s ds) sx sy 0 = true ↔\n            match CA.Affine.digitsValue sx sy ds with\n            | (x, y, t) => CA.Affine.Matches R p s x y t)"
+      },
+      {
+        "module": "TiledSections",
+        "name": "CA.Affine.cells_eq",
+        "type": "∀ (R p : Nat), CA.Affine.cells R p = (2 * (R + p) + 1) ^ 2"
+      },
+      {
+        "module": "AffineRules",
+        "name": "CA.Affine.classification",
+        "type": "List.map CA.Weak.exchange CA.Affine.rules = [2925, 1170, 2898, 1197] ∧\n  List.filter CA.Affine.rules.contains CA.Weak.classes = [1170, 1197, 2898] ∧\n    (∀ (n : Nat),\n        n ∈ CA.Affine.rules →\n          n < 4096 ∧ Detector.Counts.Diamond.extended n = false ∧ CA.Weak.exchange n ∈ CA.Affine.rules) ∧\n      (List.filter CA.Affine.rules.contains CA.Weak.allRules).length = 0 ∧\n        (List.filter CA.Affine.rules.contains (CA.Weak.withExchanges CA.Weak.allRules)).length = 0"
+      },
+      {
+        "module": "AffineDecision",
+        "name": "CA.Affine.decisions",
+        "type": "(List.filter CA.Affine.combined CA.Weak.classes).length = 807 ∧\n  (List.filter CA.Affine.combined CA.Weak.catalogue).length = 1580 ∧\n    ∀ (n : Nat),\n      n ∈ List.filter CA.Affine.combined CA.Weak.catalogue →\n        ∀ (b : Bool) (g : CA.GridCarry.Grid) (h : CA.FiniteOrbit.Pattern) (s : CA.FiniteOrbit.Sites),\n          CA.Affine.checkFinite n b g h s = true ↔\n            CA.FiniteOrbit.Occurs (CA.Rule.ofNat n) (CA.FiniteOrbit.start b s) g h"
+      },
+      {
+        "module": "AffineAutomaton",
+        "name": "CA.Affine.digits_cover",
+        "type": "∀ (x y : Int) (t : Nat), ∃ sx, sx ∈ [0, -1] ∧ ∃ sy, sy ∈ [0, -1] ∧ ∃ ds, CA.Affine.digitsValue sx sy ds = (x, y, t)"
+      },
+      {
+        "module": "AffineAutomaton",
+        "name": "CA.Affine.finite_states",
+        "type": "∀ (R p m : Nat),\n  ∃ pool, pool.length = CA.Affine.stateBound R p m ∧ ∀ (s : CA.Affine.State), CA.Affine.Good R p m s → s ∈ pool"
+      },
+      {
+        "module": "AffineDecision",
+        "name": "CA.Affine.not_weak",
+        "type": "∀ {n : Nat},\n  n ∈ CA.Affine.rules →\n    ∀ (admitted : (CA.Weak.Instance → List CA.Weak.Rectangles.Rectangle) → Prop)\n      (effective : (CA.Weak.Instance → Bool) → Prop),\n      (¬∃ d, effective d ∧ ∀ (z : CA.Weak.Instance), d z = true ↔ z.halts) →\n        (∀ (E : CA.Weak.Instance → List CA.Weak.Rectangles.Rectangle),\n            admitted E →\n              ∀ (g : CA.GridCarry.Grid) (h : CA.FiniteOrbit.Pattern),\n                effective fun z => CA.Affine.checkRectangles n (E z) g h) →\n          ¬CA.Affine.WeakBy admitted n"
+      },
+      {
+        "module": "AffineRules",
+        "name": "CA.Affine.propagates",
+        "type": "∀ {n : Nat},\n  n ∈ CA.Affine.rules →\n    ∀ (b : Bool) (t : Nat),\n      have run := CA.iter (CA.Rule.ofNat n).ca.step t;\n      run (CA.FiniteOrbit.start b [(0, 0)]) (↑t) 0 ≠ run (fun x x => b) (↑t) 0"
+      },
+      {
+        "module": "TiledSections",
+        "name": "CA.Affine.read_tame",
+        "type": "∀ {rs : List CA.Weak.Rectangles.Rectangle} {c : CA.Config Bool},\n  CA.Weak.Rectangles.Represents rs c → CA.Affine.Tame (CA.Affine.radius rs) (CA.Affine.period rs) (CA.Affine.read rs)"
+      },
+      {
+        "module": "AffineDecision",
+        "name": "CA.Affine.rectangles_iff",
+        "type": "∀ {n : Nat},\n  n ∈ CA.Affine.rules →\n    ∀ {rs : List CA.Weak.Rectangles.Rectangle} {c : CA.Config Bool},\n      CA.Weak.Rectangles.Represents rs c →\n        ∀ (g : CA.GridCarry.Grid) (h : CA.FiniteOrbit.Pattern),\n          CA.Affine.checkRectangles n rs g h = true ↔ CA.FiniteOrbit.Occurs (CA.Rule.ofNat n) c g h"
+      },
+      {
+        "module": "AffineRules",
+        "name": "CA.Affine.section_iter",
+        "type": "∀ {n : Nat},\n  n ∈ CA.Affine.rules →\n    ∀ (c : CA.Config Bool) (i j : Int) (t k : Nat),\n      CA.iter (CA.Rule.ofNat (CA.Affine.nextRule n)).ca.step t\n          (CA.Affine.sectionAt (CA.iter (CA.Rule.ofNat n).ca.step k c) i j) =\n        CA.Affine.sectionAt (CA.iter (CA.Rule.ofNat n).ca.step (2 * t + k) c) i j"
+      },
+      {
+        "module": "AffineDecision",
+        "name": "CA.Affine.source_decider",
+        "type": "∀ {n : Nat},\n  n ∈ CA.Affine.rules →\n    ∀ (E : CA.Weak.Instance → List CA.Weak.Rectangles.Rectangle) (g : CA.GridCarry.Grid) (h : CA.FiniteOrbit.Pattern),\n      (∀ (z : CA.Weak.Instance),\n          ∃ c, CA.Weak.Rectangles.Represents (E z) c ∧ (z.halts ↔ CA.FiniteOrbit.Occurs (CA.Rule.ofNat n) c g h)) →\n        ∀ (z : CA.Weak.Instance), CA.Affine.checkRectangles n (E z) g h = true ↔ z.halts"
+      },
+      {
+        "module": "TiledSections",
+        "name": "CA.Affine.unpack_pack",
+        "type": "∀ {R p : Nat} {c : CA.Config Bool}, 0 < p → CA.Affine.Tame R p c → CA.Affine.unpack R p (CA.Affine.pack R p c) = c"
+      },
+      {
         "module": "BandTables",
         "name": "CA.Band.all_cases",
         "type": "∀ (c : CA.Band.Code), c ∈ CA.Band.casesList → CA.Band.good c"
@@ -172,6 +242,11 @@
         "module": "GridCarry",
         "name": "CA.GridCarry.Grid.meets_iff",
         "type": "∀ (g : CA.GridCarry.Grid) (x y dx dy : Int) (t p : Nat),\n  g.meets x y dx dy t p = true ↔ ∃ i j k, g.atPoint (x + ↑i * dx) (y + ↑j * dy) (t + k * p)"
+      },
+      {
+        "module": "GridAutomaton",
+        "name": "CA.GridCarry.acceptsGrid_iff",
+        "type": "∀ {S : Type} [inst : DecidableEq S] (bound : Nat) (next : S → Int → Int → Nat → S) (last : S → Int → Int → Nat → Bool)\n  (s : S) (g : CA.GridCarry.Grid) (P : S → Int → Int → Nat → Prop) (ok : S → Prop) (pool : List S),\n  pool.length ≤ bound →\n    (∀ (a : S), ok a → a ∈ pool) →\n      (∀ (a : S), ok a → ∀ (i j : Int) (k : Nat), 0 ≤ i → i ≤ 1 → 0 ≤ j → j ≤ 1 → k ≤ 1 → ok (next a i j k)) →\n        ok s →\n          (∀ (a : S), ok a → ∀ (x y : Int) (t : Nat), last a x y t = true ↔ P a x y t) →\n            (∀ (a : S),\n                ok a →\n                  ∀ (i j : Int) (k : Nat),\n                    0 ≤ i →\n                      i ≤ 1 →\n                        0 ≤ j →\n                          j ≤ 1 →\n                            k ≤ 1 →\n                              ∀ (x y : Int) (t : Nat),\n                                P (next a i j k) x y t ↔ P a (2 * x + i) (2 * y + j) (2 * t + k)) →\n              (CA.GridCarry.acceptsGrid bound next last s g = true ↔ ∃ t x y, g.atPoint x y t ∧ P s x y t)"
       },
       {
         "module": "GridCarry",
@@ -847,6 +922,11 @@
         "type": "∀ {q : Nat},\n  2 ≤ q →\n    ∀ (f : Fin q → Fin q → Fin q → Fin q → Fin q → Fin q),\n      CA.Runs (CA.Street CA.Full.out).step (CA.VN f).step (↑(CA.Balanced.h q)) (2 * CA.Balanced.L q)"
       },
       {
+        "module": "BalancedHosts",
+        "name": "CA.Balanced.universal_vn_optimal",
+        "type": "∃ target,\n  ∀ {S : Type} (F : CA.Automaton S) (a : CA.Coded S),\n    CA.IntrinsicallyUniversal F →\n      ∃ C,\n        0 < C ∧\n          ∀ (q : Nat) (hq : 4 ≤ q),\n            have D := q ^ 5 * q.log2;\n            (∃ w g,\n                (∀ (f : CA.BlockLower.Table q q), CA.Runs F.step (CA.VN f).step w g) ∧\n                  w.toNat ^ 2 ≤ C * D ∧ g ^ 2 ≤ C * D) ∧\n              ∀ (w : Int) (g : Nat) (dx dy : Int),\n                CA.BlockLower.RunsDrift F.step (CA.VN (target q hq)).step w g dx dy →\n                  D ≤ C * w.toNat ^ 2 ∧ D ≤ C * g ^ 2"
+      },
+      {
         "module": "Universal.BalancedMacro",
         "name": "CA.Balanced.v_step",
         "type": "∀ (e : CA.Balanced.Env),\n  e.Ok →\n    ∀ (r : CA.Balanced.StRow) (c : CA.Balanced.StCol) (x y t : Int),\n      CA.Balanced.StRow.At e.toWaveGeometry r y →\n        CA.Balanced.StCol.At e.toWaveGeometry c x →\n          0 ≤ x →\n            x < e.B →\n              0 ≤ y →\n                y < e.B →\n                  0 ≤ t →\n                    t < e.G →\n                      (CA.Balanced.vb e c y (t + 1) ↔\n                        CA.outV (CA.Balanced.kindAt e.toWaveProgram r c) (CA.Balanced.hb e r (CA.before y x) t)\n                          (CA.Balanced.vb e c (CA.before x y) t))"
@@ -890,6 +970,11 @@
         "module": "Universal.BlockSize",
         "name": "CA.BlockLower.quintic_area_bound",
         "type": "∀ {q b : Nat}, 4 ≤ q → ((q - 2) ^ 5 - q) * q.log2 ≤ 3 * b ^ 2 → q ^ 5 * q.log2 ≤ 110 * b ^ 2"
+      },
+      {
+        "module": "Universal.BlockLower",
+        "name": "CA.BlockLower.runsDrift_comp",
+        "type": "∀ {A B C : Type} {F : CA.Config A → CA.Config A} {G : CA.Config B → CA.Config B} {H : CA.Config C → CA.Config C}\n  {a : Int} {b : Nat} {w : Int} {g : Nat} {dx dy : Int},\n  CA.Runs F G a b →\n    CA.BlockLower.RunsDrift G H w g dx dy → CA.BlockLower.RunsDrift F H (a * w) (b * g) (a * dx) (a * dy)"
       },
       {
         "module": "Universal.Clock",
@@ -2143,6 +2228,26 @@
   "serial-453": {
     "declarations": [
       {
+        "module": "Patch",
+        "name": "CA.AnyTick.local_at",
+        "type": "∀ (a : CA.Gate.Node.Row.Run) (d : CA.Echo.Port.Cross.Layout.Traffic) (w : Fin 2 → CA.Loader.Train) (t : Nat)\n  (x y : Int),\n  CA.Gate.Close 42 (0, 0) (x, y) →\n    CA.AnyTick.old a d w t x y =\n      (CA.AnyTick.station a).startAt t (x + CA.Gate.Node.observeOrigin.fst) (y + CA.Gate.Node.observeOrigin.snd)"
+      },
+      {
+        "module": "Patch",
+        "name": "CA.AnyTick.patch_at",
+        "type": "∀ (a : CA.Gate.Node.Row.Run) (d : CA.Echo.Port.Cross.Layout.Traffic) (w : Fin 2 → CA.Loader.Train) (q : Nat),\n  (CA.AnyTick.station a).a q = true →\n    ∀ (x y : Int),\n      CA.Gate.Close 42 (0, 0) (x, y) →\n        have t := CA.AnyTick.atSlot (CA.AnyTick.station a) q;\n        CA.AnyTick.patch t (CA.AnyTick.old a d w t) x y = CA.AnyTick.impact x y"
+      },
+      {
+        "module": "Interior",
+        "name": "CA.AnyTick.terminal_only",
+        "type": "∀ (a : CA.Gate.Node.Row.Run) (d : CA.Echo.Port.Cross.Layout.Traffic) (w : Fin 2 → CA.Loader.Train) (t : Nat)\n  (x y : Int),\n  CA.AnyTick.near x y → CA.Fabric.layer (CA.Gate.Node.System.fabric a d w) t x y = (CA.AnyTick.station a).startAt t x y"
+      },
+      {
+        "module": "GateClocked",
+        "name": "CA.Gate.Movie.gate_before",
+        "type": "∀ {r P : Nat} (g : CA.Gate.Device) (a b : Bool) (lead tail : Nat) (p : CA.Gate.Point) (m : CA.Gate.Frame) (hr : g.r = r)\n  (hP : lead + g.len + tail = P) (j k : Nat),\n  k + j = lead →\n    (CA.Gate.Movie.gate g a b lead tail p m hr hP).frame k = CA.Gate.draw (CA.Gate.pose p m (g.inSites a b j))"
+      },
+      {
         "module": "StationLayout",
         "name": "CA.Gate.Node.Row.Run.laws",
         "type": "∀ (a : CA.Gate.Node.Row.Run), CA.Gate.Node.Row.spec.Laws a.s"
@@ -2288,6 +2393,21 @@
         "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (z : Fin N × Rule54Lean.SourceMachine.Tape) {B L : Int},\n  CA.SerialLine.Planar.Marked.Clearance B L →\n    ∀ (n : Nat),\n      Rule54Lean.Tag.StopsIn (Rule54Lean.Tag.tmStep Rule54Lean.SourceMachine.u15) n\n          (Rule54Lean.U15Universal.compile M 0 z) →\n        have t := CA.SerialLine.Planar.time M z n;\n        CA.SerialLine.Planar.Marked.seen M z L t ∧\n          CA.Gate.run 453 t (CA.SerialLine.Planar.Marked.seedWith M z L) 0 0 = true ∧\n            ∀ (j : Nat),\n              j < t →\n                ¬CA.SerialLine.Planar.Marked.seen M z L j ∧\n                  CA.Gate.run 453 j (CA.SerialLine.Planar.Marked.seedWith M z L) 0 0 = false"
       },
       {
+        "module": "SerialAssembly",
+        "name": "CA.SerialLine.Planar.PinsAt",
+        "type": "Nat → Stream15.Frame → (Nat → Nat → Bool) → Nat → Prop"
+      },
+      {
+        "module": "SerialAssembly",
+        "name": "CA.SerialLine.Planar.PinsOK",
+        "type": "{N : Nat} → Rule54Lean.Tag.Machine (Fin N) → Fin N × Rule54Lean.SourceMachine.Tape → Prop"
+      },
+      {
+        "module": "SerialObserve",
+        "name": "CA.SerialLine.Planar.alarm_wire",
+        "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (z : Fin N × Rule54Lean.SourceMachine.Tape),\n  CA.SerialLine.Planar.PinsOK M z →\n    (CA.AnyTick.station (CA.SerialLine.Planar.row M z)).a =\n      CA.SerialLine.signal 453 (CA.SerialLine.delay M z) (Stream15.input M z)"
+      },
+      {
         "module": "SerialObserve",
         "name": "CA.SerialLine.Planar.anySites",
         "type": "{N : Nat} → Rule54Lean.Tag.Machine (Fin N) → Fin N × Rule54Lean.SourceMachine.Tape → CA.Gate.Sites"
@@ -2403,6 +2523,11 @@
         "type": "∀ (b : Nat),\n  max 114 (36 * b + 49) + 1 ≤ 2 ^ CA.SerialLine.exponent b ∧ 2 ^ CA.SerialLine.exponent b ≤ 4 * max 114 (36 * b + 49)"
       },
       {
+        "module": "SerialObserve",
+        "name": "CA.SerialLine.Planar.unpatched",
+        "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (z : Fin N × Rule54Lean.SourceMachine.Tape),\n  CA.SerialLine.Planar.PinsOK M z →\n    CA.AnyTick.follows (CA.SerialLine.Planar.row M z) (CA.SerialLine.Planar.memory M z)\n      (CA.SerialLine.Planar.word M z).train"
+      },
+      {
         "module": "SerialStride",
         "name": "CA.SerialLine.Stride.minimum",
         "type": "∀ {d : Nat} {base width : Nat → Nat} {test : Nat → Prop},\n  CA.SerialLine.Stride.Shared d base width test → CA.SerialLine.Stride.FixedLag base → 12 ≤ d"
@@ -2493,6 +2618,26 @@
   },
   "serial-461": {
     "declarations": [
+      {
+        "module": "Patch",
+        "name": "CA.AnyTick.local_at",
+        "type": "∀ (a : CA.Gate.Node.Row.Run) (d : CA.Echo.Port.Cross.Layout.Traffic) (w : Fin 2 → CA.Loader.Train) (t : Nat)\n  (x y : Int),\n  CA.Gate.Close 42 (0, 0) (x, y) →\n    CA.AnyTick.old a d w t x y =\n      (CA.AnyTick.station a).startAt t (x + CA.Gate.Node.observeOrigin.fst) (y + CA.Gate.Node.observeOrigin.snd)"
+      },
+      {
+        "module": "Patch",
+        "name": "CA.AnyTick.patch_at",
+        "type": "∀ (a : CA.Gate.Node.Row.Run) (d : CA.Echo.Port.Cross.Layout.Traffic) (w : Fin 2 → CA.Loader.Train) (q : Nat),\n  (CA.AnyTick.station a).a q = true →\n    ∀ (x y : Int),\n      CA.Gate.Close 42 (0, 0) (x, y) →\n        have t := CA.AnyTick.atSlot (CA.AnyTick.station a) q;\n        CA.AnyTick.patch t (CA.AnyTick.old a d w t) x y = CA.AnyTick.impact x y"
+      },
+      {
+        "module": "Interior",
+        "name": "CA.AnyTick.terminal_only",
+        "type": "∀ (a : CA.Gate.Node.Row.Run) (d : CA.Echo.Port.Cross.Layout.Traffic) (w : Fin 2 → CA.Loader.Train) (t : Nat)\n  (x y : Int),\n  CA.AnyTick.near x y → CA.Fabric.layer (CA.Gate.Node.System.fabric a d w) t x y = (CA.AnyTick.station a).startAt t x y"
+      },
+      {
+        "module": "GateClocked",
+        "name": "CA.Gate.Movie.gate_before",
+        "type": "∀ {r P : Nat} (g : CA.Gate.Device) (a b : Bool) (lead tail : Nat) (p : CA.Gate.Point) (m : CA.Gate.Frame) (hr : g.r = r)\n  (hP : lead + g.len + tail = P) (j k : Nat),\n  k + j = lead →\n    (CA.Gate.Movie.gate g a b lead tail p m hr hP).frame k = CA.Gate.draw (CA.Gate.pose p m (g.inSites a b j))"
+      },
       {
         "module": "StationLayout",
         "name": "CA.Gate.Node.Row.Run.laws",
@@ -2639,6 +2784,21 @@
         "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (z : Fin N × Rule54Lean.SourceMachine.Tape) {B L : Int},\n  CA.SerialLine.Planar.Marked.Clearance B L →\n    ∀ (n : Nat),\n      Rule54Lean.Tag.StopsIn (Rule54Lean.Tag.tmStep Rule54Lean.SourceMachine.u15) n\n          (Rule54Lean.U15Universal.compile M 0 z) →\n        have t := CA.SerialLine.Planar.time M z n;\n        CA.SerialLine.Planar.Marked.seen M z L t ∧\n          CA.Gate.run 461 t (CA.SerialLine.Planar.Marked.seedWith M z L) 0 0 = true ∧\n            ∀ (j : Nat),\n              j < t →\n                ¬CA.SerialLine.Planar.Marked.seen M z L j ∧\n                  CA.Gate.run 461 j (CA.SerialLine.Planar.Marked.seedWith M z L) 0 0 = false"
       },
       {
+        "module": "SerialAssembly",
+        "name": "CA.SerialLine.Planar.PinsAt",
+        "type": "Nat → Stream15.Frame → (Nat → Nat → Bool) → Nat → Prop"
+      },
+      {
+        "module": "SerialAssembly",
+        "name": "CA.SerialLine.Planar.PinsOK",
+        "type": "{N : Nat} → Rule54Lean.Tag.Machine (Fin N) → Fin N × Rule54Lean.SourceMachine.Tape → Prop"
+      },
+      {
+        "module": "SerialObserve",
+        "name": "CA.SerialLine.Planar.alarm_wire",
+        "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (z : Fin N × Rule54Lean.SourceMachine.Tape),\n  CA.SerialLine.Planar.PinsOK M z →\n    (CA.AnyTick.station (CA.SerialLine.Planar.row M z)).a =\n      CA.SerialLine.signal 461 (CA.SerialLine.delay M z) (Stream15.input M z)"
+      },
+      {
         "module": "SerialObserve",
         "name": "CA.SerialLine.Planar.anySites",
         "type": "{N : Nat} → Rule54Lean.Tag.Machine (Fin N) → Fin N × Rule54Lean.SourceMachine.Tape → CA.Gate.Sites"
@@ -2752,6 +2912,11 @@
         "module": "SerialCount",
         "name": "CA.SerialLine.Planar.startup_bound",
         "type": "∀ (b : Nat),\n  max 114 (36 * b + 49) + 1 ≤ 2 ^ CA.SerialLine.exponent b ∧ 2 ^ CA.SerialLine.exponent b ≤ 4 * max 114 (36 * b + 49)"
+      },
+      {
+        "module": "SerialObserve",
+        "name": "CA.SerialLine.Planar.unpatched",
+        "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (z : Fin N × Rule54Lean.SourceMachine.Tape),\n  CA.SerialLine.Planar.PinsOK M z →\n    CA.AnyTick.follows (CA.SerialLine.Planar.row M z) (CA.SerialLine.Planar.memory M z)\n      (CA.SerialLine.Planar.word M z).train"
       },
       {
         "module": "SerialStride",

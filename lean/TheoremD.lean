@@ -1,5 +1,5 @@
 /-
-Theorem D of the paper: twenty-six rules, and their exchanges, run Rule 110 forever, from every starting row.
+Theorem D of the pattern occurrence paper. Twenty-six rules, and their exchanges, run Rule 110 forever, from every starting row.
 Rule 81 is checked in Universal/Stripe81. The other 25 entries have one file each in Universal/D, with the patterns of data/rule110.json. The files were written by a program; Lean's kernel does all the runs itself.
 The files import one another in two chains, so that no more than two are checked at a time: a run needs one to four gigabytes of memory.
 -/
@@ -64,7 +64,7 @@ def certifiedD : List CertifiedLine := [
 
 def tableD : List Line := certifiedD.map CertifiedLine.line
 
-/-- **The Rule 110 readout table in Paper III.** Every rule runs Rule 110 with the numbers of its line; so does its exchange, with v negated. -/
+/-- **The Rule 110 readout table in the circuit supplement.** Every rule runs Rule 110 with the numbers of its line; so does its exchange, with v negated. -/
 theorem table_D : ∀ e, e ∈ tableD → (Rule.ofNat e.rule).exch.number = e.exchange ∧
     RunsRule110With (Rule.ofNat e.rule) e.W e.H e.G e.d e.s e.p e.v ∧ RunsRule110With (Rule.ofNat e.rule).exch e.W e.H e.G e.d e.s e.p (!e.v) := by
   intro e h

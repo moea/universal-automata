@@ -1,6 +1,6 @@
 import Instance
 
-/-! The binary instances of Paper III, Appendix D. All parsing functions
+/-! Binary instances (pattern occurrence, Appendix D). All parsing functions
 are executable. The input table is finite, in increasing state order,
 with the entry for false first. The two tape lists are nearest first. -/
 

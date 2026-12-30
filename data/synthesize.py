@@ -1,4 +1,4 @@
-"""Regenerate the two veto witnesses for Paper II with Lean's CaDiCaL.
+"""Regenerate the two veto witnesses for intrinsic universality with Lean's CaDiCaL.
 
 Run from lean/ with 'python3 ../data/synthesize.py vetoA' or 'vetoB'.
 SAT solves only the even-even case. Lean separately checks every orientation,

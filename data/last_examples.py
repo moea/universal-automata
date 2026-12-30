@@ -1,4 +1,4 @@
-"""Whole-picture tests for the two experimental tori in Paper II, §12.
+"""Whole-picture tests for the two experimental tori in §12 of the intrinsic universality article.
 
 Run with Python 3.10 or later. Rows occupy consecutive bits, low bit first.
 The ring and Life examples each test one target generation, including reset.

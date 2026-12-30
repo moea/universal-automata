@@ -1,6 +1,6 @@
 # Kernel verification of the Rule 54 collisions
 
-The collision proofs here support the [three-cell halting test and its planar simulations](../README.md#main-theorems) in [Paper III](../../../papers/census/census.pdf). See the section on verification for the proof boundary.
+The collision proofs here support the [three-cell halting test and its planar simulations](../README.md#main-theorems) in [Halting by Pattern Occurrence](../../../papers/census/census.pdf). See the section on verification for the proof boundary.
 
 Run [`python3 lean/Rule54/check.py --jobs 3`](../check.py) from the repository root. The [main proof notes](../README.md#reproduce-from-the-repository-root) give the two Lean versions and the pinned source revision. All proof generation happens in a temporary directory. Lower the job count to limit memory use.
 

@@ -73,8 +73,8 @@ and $P=U\land\neg m$ to avoid crossings. Finish with
 Again the merge is disjoint, with $Z=P\lor Q$. Thus $b=r\lor\ell$
 for $m=0$ and $b=\neg r\land\neg\ell$ for $m=1$, as required.
 
-Bends and junctions come from the Rule~110 layouts in the
-\href{supplement.pdf}{circuit supplement}. A veto needs the blocking pulse first.
+Bends and junctions come from the \paperlink[3]{census/supplement.pdf}{Rule~110 layouts}
+of the circuit supplement~\cite[Section~3]{circuitsupp}. A veto needs the blocking pulse first.
 Both merge inputs must give the same output timing.
 
 \runin{Reconstructing the start.}The 25 still-wire hosts share
@@ -119,28 +119,9 @@ At $d$ the bottom cell at offset $p$ reads $v\oplus r$.
 Seams are constant from $L$. The entire framed picture at $L+2$
 must equal its state at $L$, extending all checks by periodicity.
 
-\emph{The complete seams for 452.} At rest the two columns $(-1,0)$
-of $V_{rm}$ have live rows $\{431,528\}$ and $\{429,526\}$ respectively.
-If $r=1$ a pulse starts in row 527 at step 62. If $r\ne m$ another
-starts in row 430 at step 569. In each case the pair $00$ becomes
-$01,11,10$ on three successive steps and stays $10$.
-Cap sides are dead. In $D_0$ the live sites are $(9,-1),(11,0)$
-relative to the top left of the lower rectangle. $D_1$ adds $(10,0)$
-from step 15 and $(10,-1)$ at steps 16 and 17 only.
-
-Take $a(0)=1$ and all other bits zero. In row zero, blocks $-1,0$
-use triples $010,100$ and share $V_{10}$, the right seam of the
-first and left seam of the second. Both pulses cross it. At step 63
-the two blocks independently produce live cells at $(-1,527)$ and
-$(0,527)$. The lower seam of block 0 reads one at $(10,559)$ at
-step 16. Block $-1$ has
-$b=1$, so its top seam reads one at $(-390,-1)$ at step
-$1{,}378+16=1{,}394$, the update of cell zero.
-
-For $010$ the seams settle by step 1,397, yet the interior still
-differs between 1,397 and 1,399 at columns 40 through 42 of local
-row 352. We use $L=1{,}480$. Replay this example from the repository
-root with \code{python3 -B lean/Rule54/Circuits/replay\_452.py}.
+For instance, the seams in 452 on input triple $010$ settle by
+step 1,397. The interior still changes between 1,397 and 1,399
+(Appendix~\ref{app:452}).
 
 \emph{Assembly.} Set $c_0(j)=a(-j)$ and $c_{k+1}(j)=c_k(j+1)\oplus(c_k(j)\lor c_k(j+2))$.
 Use $c_k$ in row $k$ at $u_k=\max(0,t-Gk)$, caps at $t$.

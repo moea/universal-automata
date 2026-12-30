@@ -13,9 +13,12 @@ set_option maxHeartbeats 4000000
 
 variable {N : Nat} (M : Machine (Fin N)) (z : Fin N × Tape)
 
-theorem pins : PinsOK M z :=
-  Logic.outputs hostRule (delay M z) (Stream15.input M z) (large _) (enabled M z)
-    (by decide) (Loader.width_pos M z) rfl rfl
+theorem pins : PinsOK M z := by
+  intro q
+  obtain ⟨start,load,reply,probe,halt,write⟩ :=
+    Logic.outputs hostRule (delay M z) (Stream15.input M z) (large _) (enabled M z)
+      (by decide) (Loader.width_pos M z) rfl rfl q
+  exact ⟨start,load,reply,probe,halt,write⟩
 
 theorem autonomous :
     Autonomous (row M z) (memory M z) (word M z).train :=

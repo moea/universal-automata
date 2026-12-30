@@ -2,9 +2,9 @@ import TheoremA
 import Universal.BlockSize
 import Universal.BalancedPlane
 
-/-! Physical costs for direct simulation of a labelled cross rule.
-The dimensions are fixed by the host row and the alphabet size. Only
-the block contents depend on the simulated table. -/
+/-! Costs of simulating one step of a labelled cross rule. The physical
+rows give explicit bounds. Composition transfers the optimal order to
+all finite-alphabet universal hosts with one shared family of hard tables. -/
 namespace CA.Balanced
 open BlockLower
 
@@ -93,3 +93,73 @@ theorem host_vn_optimal {q : Nat} (hq : 4 ≤ q) :
 #print axioms host_vn_bounds
 #print axioms host_vn_optimal
 end CA.Balanced
+
+namespace CA
+
+/-- Number the target symbols without changing its neighbourhood or clock. -/
+theorem IntrinsicallyUniversal.simulates_coded {S T : Type} {F : Automaton S}
+    (h : IntrinsicallyUniversal F) (G : Automaton T) (code : Coded T) : Simulates F G := by
+  let numbered : Automaton (Fin code.m) :=
+    ⟨G.nbhd, fun v => code.enc (G.rule (fun i => code.dec (v i)))⟩
+  apply (h code.m numbered).trans
+  apply Sim.cellwise code.enc (fun s t e => by rw [← code.dec_enc s, e, code.dec_enc]) 1 (by decide)
+  intro c
+  funext x y
+  simp only [iter, numbered, Automaton.step, code.dec_enc]
+
+namespace Balanced
+open BlockLower
+
+/-- One sequence of labelled cross rules is hard for every finite-alphabet
+universal host. Only the constant depends on the host. The upper bounds
+hold simultaneously without translation, the lower bounds even with drift. -/
+theorem universal_vn_optimal :
+    ∃ target : ∀ q, 4 ≤ q → Table q q,
+      ∀ {S : Type} (F : Automaton S), Coded S → IntrinsicallyUniversal F →
+        ∃ C : Nat, 0 < C ∧ ∀ (q : Nat) (hq : 4 ≤ q),
+          let D := q^5 * q.log2
+          (∃ (w : Int) (g : Nat),
+            (∀ f : Table q q, Runs F.step (VN f).step w g) ∧
+            w.toNat^2 ≤ C * D ∧ g^2 ≤ C * D) ∧
+          (∀ (w : Int) (g : Nat) (dx dy : Int),
+            RunsDrift F.step (VN (target q hq)).step w g dx dy →
+            D ≤ C * w.toNat^2 ∧ D ≤ C * g^2) := by
+  -- Choose the hard tables from 3824 before introducing F.
+  have bounds (q : Nat) (hq : 4 ≤ q) := host_vn_optimal hq 3824 (by decide)
+  let target := fun q hq => Classical.choose (bounds q hq).2
+  refine ⟨target, ?_⟩
+  intro S F code universal
+  let binary : Coded Bool := ⟨2, fun v => if v then 1 else 0,
+    fun i => i == 1, fun v => by cases v <;> rfl⟩
+  obtain ⟨s, t, forward⟩ := universal.simulates_coded (Rule.ofNat 3824).ca binary
+  obtain ⟨a, b, reverse⟩ := (theorem_A 3824 (by decide)).1.simulates_coded F code
+  let C := s.toNat^2 * ((13 * 640)^2 * 3528) + t^2 * ((42 * 1860)^2 * 3528)
+    + 110 * a.toNat^2 + 110 * b^2 + 1
+  refine ⟨C, Nat.succ_pos _, ?_⟩
+  intro q hq
+  constructor
+  · obtain ⟨w, g, run, side, time⟩ := (bounds q hq).1
+    have scale {x y k : Nat} (bound : y^2 ≤ k * (3528 * q^5 * q.log2))
+        (fits : x^2 * (k * 3528) ≤ C) : (x * y)^2 ≤ C * (q^5 * q.log2) := by
+      rw [Nat.mul_pow]
+      apply Nat.le_trans (Nat.mul_le_mul_left _ bound)
+      simpa only [Nat.mul_assoc] using Nat.mul_le_mul_right (q^5 * q.log2) fits
+    refine ⟨s * w, t * g, fun f => forward.trans (run f), ?_, ?_⟩
+    · have hs := forward.choose_spec.1
+      have hw := (run (target q hq)).choose_spec.1
+      rw [Int.toNat_mul (by omega) (by omega)]
+      exact scale side (by unfold C; omega)
+    · exact scale time (by unfold C; omega)
+  · intro w g dx dy run
+    have hard := Classical.choose_spec (bounds q hq).2
+    obtain ⟨area, _, time⟩ := hard _ _ _ _ (runsDrift_comp reverse run)
+    have ha := reverse.choose_spec.1
+    have hw := run.choose_spec.1
+    rw [Int.toNat_mul (by omega) (by omega), Nat.mul_pow, ← Nat.mul_assoc] at area
+    rw [Nat.mul_pow, ← Nat.mul_assoc] at time
+    exact ⟨Nat.le_trans area (Nat.mul_le_mul_right _ (by unfold C; omega)),
+      Nat.le_trans time (Nat.mul_le_mul_right _ (by unfold C; omega))⟩
+
+#print axioms universal_vn_optimal
+end Balanced
+end CA

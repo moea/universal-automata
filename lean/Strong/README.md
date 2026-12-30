@@ -218,11 +218,11 @@ Run `python3 -B lean/Strong/serial_example.py` to compare five logical echo trac
 - [SerialStart](Serial/SerialStart.lean) identifies the time-zero plane independently of the signal history. [SerialObserve](Serial/SerialObserve.lean) supplies the common list `anySites` and point query `cellAtAnyTick`. The intermediate absorber layout uses `sites` and `cell`. [SerialCount](Serial/SerialCount.lean) proves the distinct site counts and linear radius bounds.
 - [SerialAudit](Serial/SerialAudit.lean) checks the axiom sets. The encoders use at most `propext` and `Quot.sound`. Proofs may also use `Classical.choice`. Both checks reject additional axioms. The [builder](Serial/build.py) generates a separate import tree for each host, including the tables, paths, contact checks and terminal geometry. The build compares the [Boolean graph](Serial/logic.py) with the checked-in Lean sources before kernel checking.
 
-#### The six signals in Paper I, §5
+#### The six signals in §5 of Finite-Start Computation
 
 At each command [`Ready`](Serial/LogicBoundary.lean#L18) relates the active registers to the sweep state and clears the holding bit. The [query schedule](Common/Together.lean#L30) probes in phases 3, 4, 5 and 8 even after the stop latch is set. The latch prevents a second alarm or another instruction launch.
 
-Read [`Logic.outputs`](Serial/Logic.lean#L149) and [`PinsOK`](Serial/SerialAssembly.lean#L18) in the same order. Every signal is measured in slot $q$ at its source.
+Read [`Logic.outputs`](Serial/Logic.lean#L149) and [`PinsAt`](Serial/SerialAssembly.lean#L18) in the same order. Every signal is measured in slot $q$ at its source.
 
 | Signal | Meaning | Slot at the memory port, if applicable |
 |---|---|---|
@@ -233,7 +233,7 @@ Read [`Logic.outputs`](Serial/Logic.lean#L149) and [`PinsOK`](Serial/SerialAssem
 | 85 | Halt pulse to the terminal | — |
 | 345 | Write request including the loader contribution | $q+1$ |
 
-[`pins`](Serial/SerialFinal.lean#L16) supplies all six equations. [`installed`](Serial/SerialAssembly.lean#L27) uses the five loader and port equations to establish the autonomous orbit. [`alarm_wire`](Serial/SerialObserve.lean#L59) uses signal 85 for the observation. [`initialized`](Serial/SerialStart.lean#L28) identifies the physical seed without running the controller. The [source map](../../papers/finite-start/builds.md) links the One columns to the serial generators.
+[`pins`](Serial/SerialFinal.lean#L16) proves [`PinsOK`](Serial/SerialAssembly.lean#L28), the six equations for every slot. [`installed`](Serial/SerialAssembly.lean#L31) uses the five loader and port equations to establish the autonomous orbit. [`alarm_wire`](Serial/SerialObserve.lean#L59) uses signal 85 for the observation. [`initialized`](Serial/SerialStart.lean#L28) identifies the physical seed without running the controller. The [source map](../../papers/finite-start/builds.md) links the One columns to the serial generators.
 
 ### How the two controllers use the same station proof
 
@@ -277,7 +277,7 @@ These smaller checks can isolate routing errors. Use `check.py --serial` for the
 
 ## Resource bounds
 
-[Paper I](../../papers/finite-start/finite-start.pdf) distinguishes the memory left after loading, the rate during one word and the space occupied at tick zero. Both checker commands run [OptimalAudit](Common/OptimalAudit.lean). Each host audit also checks the concrete loader positions for its memory design.
+[Finite-Start Computation](../../papers/finite-start/finite-start.pdf) distinguishes the memory left after loading, the rate during one word and the space occupied at tick zero. Both checker commands run [OptimalAudit](Common/OptimalAudit.lean). Each host audit also checks the concrete loader positions for its memory design.
 
 | Result | Checked claims and scope |
 |---|---|
@@ -287,7 +287,7 @@ These smaller checks can isolate routing errors. Use `check.py --serial` for the
 
 The general lower bounds have two explicit program premises. To pass from finite search to impossibility of a halting reduction, the source can run the complement of the bounded test on its own input. For the general radius bound the source can run bounded searches using the given total computable encoder. The paper explains why standard universal programs supply these premises. The two clock obstructions and the direct bounds on the concrete starts are unconditional.
 
-[WidthLower](Common/WidthLower.lean) and [InputWidth](Common/InputWidth.lean) compute the exact initial width. A zero in a side list costs 28 queue bits and a one costs 48. [PlaneSpace](Common/PlaneSpace.lean) bounds a packet’s diagonal coordinates and tracks the enable packet through the change of terminal. [SerialSpace](Serial/SerialSpace.lean) and [NineSpace](Common/NineSpace.lean) prove linear radius in the side-list length for each fixed machine. In the serial installation the two input lanes allow four diagonal coordinates to vary. The benchmark allows ten. These counts concern the initial picture only. The matching lower bound is a worst-case statement in the total length of the explicit side lists for the interpreter and input convention in Paper I. Its proof needs the stated linear-size family of self-applications.
+[WidthLower](Common/WidthLower.lean) and [InputWidth](Common/InputWidth.lean) compute the exact initial width. A zero in a side list costs 28 queue bits and a one costs 48. [PlaneSpace](Common/PlaneSpace.lean) bounds a packet’s diagonal coordinates and tracks the enable packet through the change of terminal. [SerialSpace](Serial/SerialSpace.lean) and [NineSpace](Common/NineSpace.lean) prove linear radius in the side-list length for each fixed machine. In the serial installation the two input lanes allow four diagonal coordinates to vary. The benchmark allows ten. These counts concern the initial picture only. The matching lower bound is a worst-case statement in the total length of the explicit side lists for the interpreter and input convention in the finite-start paper. Its proof needs the stated linear-size family of self-applications.
 
 ## From a routing certificate to an orbit
 

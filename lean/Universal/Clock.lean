@@ -1,5 +1,5 @@
 /-
-Supplement to Paper II. Compiled.bound proves the cost of the clock layout for any scheduled
+Common clock construction for intrinsic universality. Compiled.bound proves the cost of the clock layout for any scheduled
 circuit. Logic checks auxiliary facts about building schedules from local rules.
 The unconditional proof of Theorem C is in Universal.Crossing.
 -/

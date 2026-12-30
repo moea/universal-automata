@@ -29,7 +29,7 @@ pattern **1001** at offsets `0, L, 2L, 3L` gives a complete problem for
 Only these four sites are prescribed. The same threshold works in all
 eight cases.
 
-## Paper III and the fixed interpreter
+## The fixed interpreter for pattern occurrence
 
 [`CA.Effective.fixed_interpreter`](Interpreter.lean) gives one finite
 binary machine and start state for the entire [halting language](Language.lean).
@@ -137,7 +137,7 @@ All public names below are in `CA.Effective`.
 
 Primitive recursiveness gives no logarithmic space bound. The search used
 for the parser proof can be much more expensive than the implementation.
-Paper I gives the space analysis separately. The [periodic background
+[Finite-Start Computation](../../papers/finite-start/finite-start.pdf) gives the space analysis separately. The [periodic background
 theorem](Periodic.lean) proves membership for finite patterns on finite
 changes to a fixed periodic plane. General membership proofs for
 piecewise-periodic starts and affine grids, and the effectiveness of the

@@ -6,30 +6,33 @@
 \begingroup\setbox0=\hbox{\scriptsize $0$}\endgroup
 \title[Halting by Pattern Occurrence in Elementary Rule 54]{Halting by Pattern Occurrence in Elementary Rule 54 and 335 Classes of Planar Cellular Automata}
 \input{../shared/byline}
+\thanks{Technical supplement \circuittitle~\cite{circuitsupp}
+(\paperlink{census/supplement.pdf}{\code{supplement.pdf}}).}
 
 \begin{abstract}
-On Vukovic's Rule~54 row, halting is equivalent to occurrence
-anywhere at any time of eight prescribed bits, or of the fixed word
-spanning all $7{,}114{,}177{,}158{,}185$ cells from first to last.
-Every choice of periodic tails leaves an exponentially long middle.
-A new program builds a counter while preserving both tests. For each
-fixed machine and initial state a logspace transducer prints a fixed
-left period, a linear middle and a fixed right period. Releasing the
-counter takes exponentially many tag deletions, even for an immediate halt.
+In at least \textbf{335 of the 2,080} binary isotropic von Neumann classes
+up to colour exchange (650 rules), three fixed tests detect halting
+on the same plane. One reads three sites on a spacetime grid. Two
+search anywhere at any time, one for at most twelve bits and one
+for a filled square. A logspace transducer per rule prints at most
+five tiled rectangles in linear length. In 82 classes (152 rules)
+a linear bitmap of changes to a fixed plane suffices. Each problem
+is $\Sigma^0_1$-complete under logspace many-one reductions.
 
-At least \textbf{335 of the 2,080} two-state isotropic von Neumann
-classes up to colour exchange (650 rules) admit three halting tests
-on one plane. One reads three cells on a grid. The others search
-anywhere for at most twelve prescribed cells or a filled square.
-A logspace transducer encodes machine and input in at most five
-tiled rectangles of linear description length. In 82 classes (152
-rules) a linear bitmap of changes to a fixed plane suffices.
-Each occurrence problem is complete for the computably enumerable
-sets under logspace many-one reductions. Cook's Rule~110 compiler would add one class
-for unrestricted occurrence. In thirteen intrinsically universal classes,
-predicting a live origin at a given unary time is P-complete under
-the same reductions. Lean~4 checks the detectors, counts and printers,
-including all rectangle and bitmap bits.
+For 322 classes we transfer a halt signal from elementary Rule~54.
+On Vukovic's row, eight bits suffice anywhere at any time, as does
+the word spanning all $7{,}114{,}177{,}158{,}185$ cells from first to
+last. Every choice of periodic tails leaves an exponential middle.
+A new program keeps both tests and allows a linear middle between
+fixed periods per machine and initial state, at the cost of
+exponentially many tag deletions to build the counter.
+
+For thirteen classes we use intrinsic universality directly.
+Predicting a live origin at a given unary time in these classes
+is P-complete under logspace many-one reductions.
+Cook's Rule~110 compiler would give a computable reduction to a
+$28\times9$ pattern in one further class. Lean~4 checks the
+detectors, counts and printers down to the tile bits.
 \end{abstract}
 \maketitle
 \pdfbookmark[1]{\contentsname}{contents}
@@ -38,27 +41,30 @@ including all rectangle and bitmap bits.
 
 \section{How can a pattern tell time?}\label{sec:1}
 
-In Vukovic's Rule~54 simulation~\cite{rule54}, a queue changes length
-as the machine runs. His
-\href{https://github.com/SpectralOP/rule54/blob/2be37e794e10230edf76c3546af7b595976b7c4c/lean/Rule54Lean/HonestHalts.lean\#L117-L125}{\code{HonestHalts.physical\_halting\_iff}}
-searches over a checkpoint index and a computational budget to locate
-and decode a control state and a bit. Can a fixed picture identify a
-halt, even during collisions?
+Vukovic's Rule~54 simulation~\cite{rule54} reports halting at
+checkpoints. As the queue changes length, locating and decoding a
+checkpoint takes a computation of its own. His
+\href{https://github.com/SpectralOP/rule54/blob/2be37e794e10230edf76c3546af7b595976b7c4c/lean/Rule54Lean/HonestHalts.lean\#L117-L125}{\code{physical\_halting\_iff}}
+quantifies over both a checkpoint index and a decoding budget.
+He leaves a locally recognisable halt signal as an open problem~\cite{rule54reply}.
+Can a fixed picture identify a halt, even during collisions?
 
-A train of signals crosses a gap between stations. On a grid two bits
-identify its length and a third identifies the station
-(Theorem~\ref{thm:E}). Without the grid four bits at the ends constrain
-the time, three at the station resolve the ambiguity and one in the
-distant program identifies the instruction (Theorem~\ref{thm:word}).
-These eight sites span $7{,}114{,}177{,}158{,}185$ elementary cells.
+A train of signals crosses a gap between stations. On a grid two
+bits give its length and a third picks out the station
+(Theorem~\ref{thm:E}, Figure~\ref{fig:crossing}). Remove the grid
+and every machine passes after one step. Four bits at the train ends
+and three at the station recover the clock. One more, far back in
+the program, identifies the instruction (Theorem~\ref{thm:word}).
+Appendix~\ref{app:encounters} works through a collision.
 
-\runin{From a row to a plane.}Rule~54 updates a triple by
-$R(\ell,m,r)=m\oplus(\ell\lor r)$, where $\oplus$ denotes exclusive or.
+\runin{From a row to a plane.}Rule~54 sends $(\ell,m,r)$ to
+$R(\ell,m,r)=m\oplus(\ell\lor r)$, with $\oplus$ denoting exclusive or.
 Copy the row vertically. The live count $3m+\ell+r$ on a cross of five
-lies in $\{1,2,3\}$ exactly when $R(\ell,m,r)=1$. Thus rule~990, which
-accepts these totals, preserves constant columns and inherits the test
-on any row. Other codes can imitate a halt in idle hardware or between
-simulated steps. Theorem~\ref{thm:anywhere} excludes these accidents.
+lies in $\{1,2,3\}$ exactly when $R(\ell,m,r)=1$. Rule~990 accepts
+these totals, so it preserves constant columns and inherits the test
+on any row. In rule~452 we must exclude false hits between simulated
+steps. Appendix~\ref{app:452} follows the input from the circuit to
+the two extra sites that exclude them.
 
 \input{census-guide}
 \needspace{10\baselineskip}
@@ -140,25 +146,55 @@ enumerable and each halting reduction gives $\Sigma^0_1$-completeness
 under computable many-one reductions. Definition~\ref{def:2} places
 no time bound on the encoder.
 
-\begin{lettered}{K}[unrestricted occurrence in the plane]\label{thm:anywhere}
-In at least 335 classes (650 numbered rules) each rule admits
-a fixed pattern specifying four to twelve distinct cells and a total computable
-encoder as in
-Definition~\ref{def:2}. The machine halts if and only if the pattern
-occurs at some integer translate at some time $t\ge0$. In 82 of
-these classes (152 rules), the same test works with starts differing
-only finitely from one fixed piecewise-periodic plane per rule.
-Assuming Cook's Rule~110 compiler~\cite[Section~1]{cook09}, a
-$28\times9$ rectangle in 1121 and 1949 raises the count to 336
-classes and 652 rules.
+\needspace{14\baselineskip}
+\begin{lettered}{L}[one start per string]\label{thm:planar-logspace}
+For each of the 650 rules in the 335 classes below there are
+two fixed tests and a logspace transducer. On every $n$-bit string
+$x$ the transducer prints a plane $c_x$ as at most five tiled
+rectangles in $O(n+1)$ bits, with
+\[
+ \text{grid hit on }c_x
+ \ \iff\ x\text{ encodes a halting instance}
+ \iff\ \text{unrestricted sparse hit on }c_x .
+\]
+The grid test specifies three distinct horizontal sites. The sparse
+test specifies at most twelve distinct sites. Both fail on malformed
+strings (Appendix~\ref{app:printing}).
+
+In 82 classes (152 rules), fix also a reference plane per rule
+given by at most five tiled rectangles. A second logspace transducer
+prints a bitmap of changes from this reference to the same $c_x$,
+of constant height and area $O(n+1)$.
 \end{lettered}
 
-Section~\ref{sec:transfer} constructs the rectangular descriptions.
-Sections~\ref{sec:anywhere} and~\ref{sec:finite} prove the unconditional
-bounds, including a three-site grid test for the same classes
-(Proposition~\ref{prop:unconditional}). Theorem~\ref{thm:planar-logspace}
-gives both tests a common logspace encoder on complete instances.
-Section~\ref{sec:strip110} treats the conditional pair separately.
+\begin{corollary}[filled square]\phantomsection\label{cor:filled-square}
+On the same starts, including the 82 classes with a fixed exterior,
+a third test prescribes every cell of one fixed square per rule.
+It occurs at some translate and time $t\ge0$ exactly on encodings
+of halting instances.
+\end{corollary}
+
+\noindent
+The three construction families are disjoint up to exchange.
+The last two columns give the size of our sparse tests and the
+number of classes allowing the bitmap.
+\begin{center}\small
+\begin{tabular}{@{}lrrlr@{}}
+\toprule
+From the fixed interpreter to the plane & Classes & Rules & Sites & Bitmap\\\midrule
+Rule~54 (\ref{thm:loader}) $\to$ direct codes (\ref{thm:F}) &296&572&8 to 11&43\\
+Rule~54 (\ref{thm:loader}) $\to$ circuits (\ref{thm:tower54}) &26&52&10 or 12&26\\
+Column alarm (Proposition~\ref{prop:four}) &13&26&4 in a line&13\\\midrule
+\textbf{Total} &\textbf{335}&\textbf{650}& &\textbf{82}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Sections~\ref{sec:detector}--\ref{sec:finite} first allow
+computable encoders (Theorem~\ref{thm:anywhere}).
+Section~\ref{sec:loader} shortens the Rule~54 input.
+Section~\ref{sec:planar-logspace} proves Theorem~\ref{thm:planar-logspace},
+its corollary and logspace completeness for all three tests.
 
 \runin{What may the observer compute?}Sutner~\cite[pp.~228--229]{sutner}
 poses this question. Delvenne, K\r{u}rka and Blondel~\cite{delvenne}
@@ -481,6 +517,25 @@ signals. Some layouts also have an XOR gate.
 \input{circuits54}
 
 \section{From grid tests to unrestricted occurrence}\label{sec:anywhere}
+We first allow a different encoder for each test. The intrinsic
+hosts illustrate the distinction. They can simulate a row of Rule~54
+to read the grid, but for unrestricted occurrence we use an alarm.
+
+\begin{lettered}{K}[unrestricted occurrence in the plane]\label{thm:anywhere}
+In 335 classes (650 rules) a fixed pattern specifying four to twelve
+distinct sites per rule detects halting at unrestricted times and
+translations with a total computable encoder as in Definition~\ref{def:2}.
+In 82 classes (152 rules) the same test works with finite changes to
+a fixed piecewise-periodic plane per rule.
+
+Assuming Cook's Rule~110 compiler~\cite[Section~1]{cook09}, a larger
+$28\times9$ rectangle in 1121 and 1949 raises the lower bound for
+unrestricted occurrence to 336 classes (652 rules).
+\end{lettered}
+
+Section~\ref{sec:strip110} treats this conditional pair separately.
+Only the first 335 classes enter Theorem~\ref{thm:planar-logspace}.
+
 \subsection{Counting the grid tests}\label{sec:3.3}
 
 \begin{proposition}[unconditional bounds]\label{prop:unconditional}
@@ -513,25 +568,10 @@ give thirteen distinct new classes without self-exchanges, hence
 $322+13=335$ classes and $624+26=650$ rules.
 \end{proof}
 
-The next three constructions give unrestricted tests. The last
-column counts classes permitting finite changes to a fixed
-piecewise-periodic plane.
-
-\begin{center}\small
-\begin{tabular}{@{}lrrlr@{}}
-\toprule
-Construction & Classes & Rules & Specified cells & Fixed exterior\\\midrule
-Direct codes (\ref{thm:F}) &296&572& 8 to 11 &43\\
-Circuits (\ref{thm:tower54}) &26&52& 10 or 12 &26\\
-Intrinsic alarm (Proposition~\ref{prop:four}) &13&26& 4 in a line &13\\\midrule
-\textbf{Total} &\textbf{335}&\textbf{650}& &\textbf{82}\\
-\bottomrule
-\end{tabular}
-\end{center}
-
-These are sizes of particular tests. Ten or fewer sites suffice in
+For unrestricted occurrence the site counts in
+Section~\ref{sec:2.5} are upper bounds. Ten or fewer sites suffice in
 329 classes (642 rules), including 81 of the fixed-exterior classes
-(150 rules). We make no claim of minimality.
+(150 rules).
 
 \input{census-anywhere}
 \input{census-bands}

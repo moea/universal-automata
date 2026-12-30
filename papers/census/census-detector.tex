@@ -17,16 +17,19 @@ independent of the input and machine.
 without extra padding or translation. Expand hexadecimal digits
 most significant bit first. Put $P=2^{24}$.
 \begin{center}\small
-\begin{tabular}{@{}llll@{}}
+\begin{tabular}{@{}ll@{}}
 \toprule
-Digit $x$ & Slot $k$ & Grouped tick $t$ & Queue read $i$\\\midrule
-Cells $4x$ to $4x+3$ & Digits $kP$ to $(k+1)P-1$ &
-Step $4t$ & Phase $i\bmod396$\\
+Unit & Conversion\\\midrule
+Digit $x$ & Elementary cells $4x$ through $4x+3$\\
+Slot $k$ & Digits $kP$ through $(k+1)P-1$\\
+Grouped tick $t$ & Elementary step $4t$\\
+Queue read $i$ & One bit at phase $i\bmod396$, variable duration in ticks\\
+Tag deletion & $396(q+1)$ reads for two real letters and $q$ padding tokens\\
 \bottomrule
 \end{tabular}
 \end{center}
-Count reads from zero. One read (\code{visit} in Lean) deletes one
-queue bit and involves many encounters over a variable number of ticks.
+Count reads from zero. Each read (\code{visit} in Lean) crosses many
+stations. Lemma~\ref{lem:signal} explains the padding.
 The trigger starts halfway between the queue head and first receiver,
 travels east and launches the first read westwards.
 \[

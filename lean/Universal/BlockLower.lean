@@ -21,6 +21,34 @@ theorem runsDrift_zero {A B : Type} {F : Config A → Config A} {G : Config B �
     {W : Int} {T : Nat} : RunsDrift F G W T 0 0 ↔ Runs F G W T := by
   simp only [RunsDrift, Runs, Int.add_zero, funext_iff]
 
+/-- Regard one round, read in the translated frame, as a single global map. -/
+private def sample {S : Type} (F : Config S → Config S) (g : Nat) (dx dy : Int)
+    (c : Config S) : Config S := fun x y => iter F g c (x + dx) (y + dy)
+
+private theorem runs_sample {A B : Type} {F : Config A → Config A} {G : Config B → Config B}
+    {w g dx dy} : RunsDrift F G w g dx dy ↔ 0 < g ∧ Runs (sample F g dx dy) G w 1 := by
+  simp only [RunsDrift, Runs, sample, iter, funext_iff, Nat.zero_lt_succ, true_and]
+  constructor
+  · rintro ⟨φ, hw, hg, inj, step⟩
+    exact ⟨hg, φ, hw, inj, step⟩
+  · rintro ⟨hg, φ, hw, inj, step⟩
+    exact ⟨φ, hw, hg, inj, step⟩
+
+/-- An exact outer substitution scales both components of the inner drift
+by its side, even when the drift is not a multiple of the inner side. -/
+theorem runsDrift_comp {A B C : Type}
+    {F : Config A → Config A} {G : Config B → Config B} {H : Config C → Config C}
+    {a b w g dx dy} (outer : Runs F G a b) (inner : RunsDrift G H w g dx dy) :
+    RunsDrift F H (a * w) (b * g) (a * dx) (a * dy) := by
+  obtain ⟨φ, ha, hb, inj, step⟩ := outer
+  obtain ⟨hg, run⟩ := runs_sample.mp inner
+  have lift : Runs (sample F (b * g) (a * dx) (a * dy)) (sample G g dx dy) a 1 := by
+    refine ⟨φ, ha, by decide, inj, fun c => ?_⟩
+    funext x y
+    simp only [iter, sample, iter_scaled step, enc, Int.add_mul_ediv_left _ _ (Int.ne_of_gt ha),
+      Int.add_mul_emod_self_left]
+  exact runs_sample.mpr ⟨Nat.mul_pos hb hg, lift.trans run⟩
+
 /-! Counting with the finite encodings of the radius reduction. A source
 code must use every index. An upper bound on the destination suffices. -/
 

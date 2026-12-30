@@ -1,9 +1,10 @@
 import {defineConfig} from 'vite'
 import {readFileSync} from 'node:fs'
-// Keep the supplement alongside the census so their relative PDF links resolve.
+// Include both supplements alongside the three articles in the static build.
 const papers = [
   'papers/finite-start/finite-start.pdf',
   'papers/intrinsic/intrinsic.pdf',
+  'papers/intrinsic/optimisations.pdf',
   'papers/census/census.pdf',
   'papers/census/supplement.pdf'
 ]

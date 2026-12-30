@@ -1,5 +1,5 @@
 """Run from the repository root with Python 3.10+ and assertions enabled.
-Replay the crossing in §5.1 and the tile certificates in §6 of Paper II using packed integers.
+Replay the crossing in §5.1 and the tile certificates in §6 of the intrinsic universality article using packed integers.
 This is an independent diagnostic for the concrete inputs to the Lean proof.
 """
 from ast import literal_eval
@@ -156,7 +156,7 @@ def replay(file):
                               if delta >> (j*stride+i) & 1]
                 print(t, changes[t])
         assert changes == {2: [(26, 0)], 3: [(26, 1), (27, 0)], 4: [(27, 1)]}
-        # Paper II, §6.1. Bit numbers include the one-cell frame.
+        # Intrinsic universality, §6.1. Bit numbers include the one-cell frame.
         assert (size, stride, ticks) == (69, 71, 87)
         assert history[2] ^ tab['V0', (0, 0)] == 1 << 1846
         assert tab['hm', (0, 0)] == (1 << 3119) | (1 << 3191)

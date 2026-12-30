@@ -54,7 +54,7 @@ function inspector() {
       <div class="legend" style="--swatch:#ffb762">A probe disagrees with its target</div>
       <p>A filled ring reads 1. An empty ring reads 0. A matching ring is mint. The numbers above the train mark its two endpoints at step 32. The probe pairs lie at −4 and 0 cells from the leading end, −7 and +1 from the trailing end.</p>
       <p class="station-data tiny"></p>
-      <p>This is a local replay of a free flight from Paper III §4. Step 32 is the midpoint crossing. The 68 trials compare only the four end probes. The proof also excludes false matches during collisions and in the other possible station layouts.</p>
+      <p>This replays a free flight from §4 of the rule census. Step 32 is the midpoint crossing. The 68 trials compare only the four end probes. The proof also excludes false matches during collisions and in the other possible station layouts.</p>
   </details>`
 }
 

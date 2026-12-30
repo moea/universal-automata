@@ -1,4 +1,4 @@
-"""Replay the Rule 452 example of Paper III using only Python 3.10+.
+"""Replay the Rule 452 example from the pattern occurrence paper using only Python 3.10+.
 
 The two-line seams below are specified directly in the paper. The general
 checker in data/check_circuit_occurrence.py tests them against the rule and

@@ -76,8 +76,8 @@ theorem correct (layout : Layout) (host : Host) (M : Machine (Fin N)) (z : Fin N
 
 open Weak.InstanceBinary (Bits haltingCode read_halts)
 
-/-- The same construction on arbitrary strings in the format of Paper III,
-Appendix D. A malformed string selects a nonhalting source machine. -/
+/-- The same construction on arbitrary strings in the binary format used in
+the pattern occurrence paper (Appendix D). A malformed string selects a nonhalting source machine. -/
 noncomputable def binarySites (layout : Layout) (host : Host) (bits : Bits) : Sites :=
   let z := Weak.InstanceBinary.read bits
   sites layout host z.machine (z.state,z.tape)

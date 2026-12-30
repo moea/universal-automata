@@ -24,7 +24,32 @@ squares. Write $D=q^5\lfloor\log_2 q\rfloor$.
   $g^2\le (42\cdot1860)^2\,3528D$. Each table has its own encoding.
 * For each host some table forces $D\le110w^2$ and $w+|d_x|\le g$ in
   every simulation, even allowing a fixed translation $(d_x,d_y)$ per
-  round. In particular $D\le110g^2$. The witness can depend on the host.
+  round. In particular $D\le110g^2$. These numerical bounds allow the witness to depend on the host.
+
+For the [balanced tables](../../papers/intrinsic/intrinsic.pdf#page=14),
+[`geometry`](BalancedTable.lean) and [`WaveGeometry`](BalancedMacro.lean)
+use the following notation.
+
+| Lean | [Balanced tables, §5.3](../../papers/intrinsic/intrinsic.pdf#page=14) | Meaning |
+| --- | --- | --- |
+| `n` | $q$ | Alphabet size |
+| `K` | $2k$ | Index of the unconditional rail, with $C=K+1$ rails in all |
+| `B` | $L=2h$ | Side measured in operations |
+| `G` | $2L=4h$ | Ticks per simulated step before physical substitution |
+
+The [corollary on page 6](../../papers/intrinsic/intrinsic.pdf#page=6),
+`CA.Balanced.universal_vn_optimal`, chooses **one sequence** of hard
+tables before quantifying over hosts. Fix any intrinsically universal
+$F$ with a finite alphabet (witnessed by `Coded`). A single constant
+$C_F>0$ works for every $q\ge4$. One pair of dimensions with
+$w^2,g^2\le C_F D$ suffices for all tables without drift. Every simulation
+of the chosen table, even with drift, has $D\le C_F w^2$ and $D\le C_F g^2$.
+
+The upper bound uses a fixed simulation of 3824 in $F$. For the converse
+choose the hard tables of 3824 and simulate $F$ in 3824 with side $a$ and
+delay $b$. [`runsDrift_comp`](BlockLower.lean) sends side, delay and drift
+$(w,g,d)$ in $F$ to $(aw,bg,ad)$ in 3824. Both simulations between the
+hosts are fixed before $q$ varies.
 
 ### Lower bound with unrestricted delay
 
@@ -49,11 +74,11 @@ The construction applies for $q\ge2$. It coexists with the cubic layout
 used for the paper's examples and small-alphabet costs.
 
 1. [BalancedCost.lean](BalancedCost.lean) takes $k=\lceil\log_2 q\rceil$,
-   $C=2k+1$, $m=\min(q,\lfloor\sqrt{qC}\rfloor+1)$ and $n=\lceil q/m\rceil$.
-   For $M=\max(q^2m,q^2nC)$ the operation square has half-side
+   $C=2k+1$, $m=\min(q,\lfloor\sqrt{qC}\rfloor+1)$ and $\ell=\lceil q/m\rceil$.
+   For $M=\max(q^2m,q^2\ell C)$ the operation square has half-side
    $h=2+16q+4M$, side $L=2h$ and delay $2L$.
 2. [BalancedTable.lean](BalancedTable.lean) splits the centre symbol into
-   quotient and remainder modulo $n$. The first table tests the quotient,
+   quotient and remainder modulo $\ell$. The first table tests the quotient,
    west and north. The second tests the remainder, east and south and
    selects output rails. Each bit has two rails. One additional rail
    starts every candidate decoder row. [BalancedSpec.lean](BalancedSpec.lean)
@@ -76,7 +101,7 @@ Start with `Runs` in [Basic.lean](Basic.lean). A single substitution has positiv
 
 | Step in the paper | Where to read the proof |
 | --- | --- |
-| Arbitrary offsets to the cross | [Radius.lean](Radius.lean) bounds the number of steps and states. [Radius37.lean](Radius37.lean) gives the separate three-step, 37-state binary construction in Appendix A. |
+| Arbitrary offsets to the cross | [Radius.lean](Radius.lean) bounds the number of steps and states. |
 | Cross to two waves | In [Macro.lean](Macro.lean) `hb` and `vb` specify **every** outgoing bit. Compare `.st` and `.tabB` of `hb` and `.cS` and `.cN` of `vb` with the four examples in §5.2. The four `edge_*` lemmas match neighbouring blocks. In [Plane.lean](Plane.lean) `pic_step` proves the update, `pic_zero` and `pic_end` identify both ends of a round. [WaveKinds.lean](WaveKinds.lean) checks the nine operations, the 3312 example and the projection onto the western neighbour. |
 | Operations to the street automaton $U$ | The triples in [CrossingData.lean](CrossingData.lean) encode the kind and two output masks with bit $13y+x$ at $(x,y)$. [CrossingBlocks.lean](CrossingBlocks.lean) uses all 832 runs in Lemma 1. [Crossing.lean](Crossing.lean) proves Theorem C. |
 | $U$ to physical tiles | [Tiles.lean](Tiles.lean) and [BlinkTiles.lean](BlinkTiles.lean) join the histories on each seam. In addition to the 128 runs, verify that each orientation distinguishes all eight pictures. [The numbered files](Tiles/) cover twelve rules. For 252 start at [Data.lean](../Theorem252/Data.lean) and follow the checked pieces into [Theorem252.lean](../Theorem252.lean). |
@@ -84,17 +109,23 @@ Start with `Runs` in [Basic.lean](Basic.lean). A single substitution has positiv
 
 The obstruction in §8 is independent of the simulation. [Signals.lean](Signals.lean) states Theorem B. See [Widths.lean](Widths.lean) for the signal classification and [Independence.lean](Independence.lean) for the more general sufficient condition. Both initial live sets must lie in the same filled still pattern.
 
-For Appendix B start at [SmallStreet.lean](SmallStreet.lean) for the one-bit projection and [Checker.lean](Checker.lean) for the storage test. The 64 local runs in `universal_64_runs` test an implementation. The separate theorem `universal_64_states` concerns a numbered alphabet. In [Six.lean](Six.lean), `checker` gives a side-two, two-step simulation on the checkerboard subtype. The inverse law `encode_decode` transports it to the numbered alphabet in `numbered_checker`.
-
 The alternative [common clock](Clock/README.md) has a checked cost **given a schedule**. The schedule construction is a written argument.
 
 ### How the two seam lines give a tiling
 
-In the [3824 example](../../papers/intrinsic/intrinsic.pdf#page=14), use [`TileSet.pic`](Tiles.lean#L34) for the interior and [`BlinkTiles.seams`](Tiles.lean#L48) for the four ordered pairs of lines. [`Shape.check_sound`](Blocks.lean#L137) gives all seam checks through time $G$ and the masked interior at $G$.
+In the [3824 example](../../papers/intrinsic/intrinsic.pdf#page=17), use [`TileSet.pic`](Tiles.lean#L34) for the interior and [`BlinkTiles.seams`](Tiles.lean#L48) for the four ordered pairs of lines. [`Shape.check_sound`](Blocks.lean#L137) gives all seam checks through time $G$ and the masked interior at $G$.
 
 1. [`sharedSeams`](Tiles.lean#L96) identifies the prescribed histories on the two sides of each edge.
 2. In [`assembly_of_runs`](Tiles.lean#L108), [`vert`](Tiles.lean#L130) equates the two columns bit by bit and [`horiz`](Tiles.lean#L139) does the same for rows. One line belongs to the first interior and the other to its neighbour.
 3. [`tiling`](Tiles.lean#L148) uses each equality twice, once in each direction, to supply the missing neighbour of every boundary cell. [`Tiling.whole_eq`](Blocks.lean#L74) then identifies the joined pictures with the global orbit. The initial and final interiors give exact simulation.
+
+## Smaller alphabets and tile sets
+
+The [intrinsic universality supplement](../../papers/intrinsic/optimisations.pdf) reduces the number of states at two stages of the simulation. Its [proof index](../../papers/proofs.md#intrinsic-supplement) lists the declarations and their audits.
+
+* **Section A, Proposition 3.** For binary rules of Manhattan radius three, [Radius42.lean](Radius42.lean) uses disjoint alphabets at successive steps. [Radius37.lean](Radius37.lean) reuses five states while keeping side one and time three. The separate [nonlinear lower bound](../../data/README.md#register-bounds-and-finite-examples) assumes disjoint full binary alphabets and recovery of the entire diamond.
+* **Section B.1.** [SmallStreet.lean](SmallStreet.lean) keeps one signal bit per tile. Its `universal_64_runs` tests an implementation using 64 local runs.
+* **Section B.2, Proposition 4.** [Checker.lean](Checker.lean) gives the storage test and a 40-run criterion. Its `universal_64_states` concerns the size of the alphabet. [Four.lean](Four.lean) and [Six.lean](Six.lean) prove universality with four and six states respectively. In the six-state system, `checker` simulates the checkerboard subtype with side two and time two. The inverse law `encode_decode` transports this simulation to the numbered alphabet in `numbered_checker`.
 
 ## Periodic exterior
 
@@ -110,4 +141,4 @@ python3 -B data/replay_tiles.py
 python3 -B data/binary_radius.py
 ```
 
-The first checks both families of logical masks, supplied and rotated. The second checks the [worked crossing](../../data/README.md#replaying-a-crossing), the seam of 3824 and the physical cases for all thirteen rules. Both work from the stored pictures, independently of the [device searches](../../data/search/README.md). The last supports the nonlinear lower bound for **separate phases** in [Appendix A](../../papers/intrinsic/intrinsic.pdf). The 37-state construction shares states across phases. These Python checks are outside the Lean proofs.
+The first checks both families of logical masks, supplied and rotated. The second checks the [worked crossing](../../data/README.md#replaying-a-crossing), the seam of 3824 and the physical cases for all thirteen rules. Both work from the stored pictures, independently of the [device searches](../../data/search/README.md). The last supports the nonlinear lower bound for **disjoint alphabets** in [§A.1 of the intrinsic supplement](../../papers/intrinsic/optimisations.pdf). These Python checks are outside the Lean proofs.

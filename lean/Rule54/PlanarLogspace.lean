@@ -6,7 +6,7 @@ import AlarmPrinter
 /-! One logspace transducer and three fixed observers on the same plane.
 The transcript is a self-delimiting three-word packet. A fixed finite
 table expands it at each site. The conversion of this representation
-to literal tiled rectangles is described in Paper III, Appendix D. -/
+to literal tiled rectangles is described in Appendix D of the pattern occurrence paper. -/
 namespace CA.Weak.Planar
 open Rule54Lean Detector Detector.Loader Alarm AlarmMachine
 

@@ -24,12 +24,26 @@ from kernel.replay import defer_reports
 TEMPLATES = HERE / "variants"
 
 
-def prefix(text, stop, namespace):
-    """Omit later theorems about decoding a continuing U15 trajectory."""
-    before, found, _ = text.partition(stop)
-    if not found or text.count(stop) != 1:
-        raise ValueError(stop)
-    return before + f"end Rule54Lean.{namespace}\n"
+# Each retained prefix ends before a theorem about the original compiler.
+# Index declarations by name so editing their documentation is harmless.
+PREFIXES = {
+    "QueueTransfer": ("queue_agrees", "CA.Weak"),
+    "Rule54Lean.CheckpointSimulation": ("u15_if_sweep", "Rule54Lean.Checkpoint"),
+    "Rule54Lean.UniversalCheckpoint": ("ordinary_if_sweep", "Rule54Lean.UniversalCheckpoint"),
+}
+
+
+def prefix(text, theorem, namespace):
+    """Drop a top-level theorem, its optional doc comment and all later declarations."""
+    sites = list(re.finditer(rf"^theorem\s+{re.escape(theorem)}\b", text, re.M))
+    if len(sites) != 1:
+        raise ValueError(f"{namespace}: expected one theorem {theorem}")
+    before = text[:sites[0].start()]
+    if before.rstrip().endswith("-/"):
+        start = before.rfind("\n/--")
+        if start >= 0 and before[start:].count("-/") == 1:
+            before = before[:start + 1]
+    return before + f"end {namespace}\n"
 
 
 # Pin the sites where the replay substitutes a new transition table.
@@ -51,12 +65,8 @@ def adapt(module, text, program):
             raise ValueError(f"{module}: expected {count} occurrences of {old!r}")
         text = text.replace(old, new)
 
-    def cut(stop, ending):
-        nonlocal text
-        if text.count(stop) != 1:
-            raise ValueError(f"{module}: missing or repeated {stop!r}")
-        text = text[:text.index(stop)] + ending
-
+    if module in PREFIXES:
+        text = prefix(text, *PREFIXES[module])
     if module == "CommonWord":
         # All three replayed proofs use the same model as the original.
         # Lean checks the entire bank, marker and seed against this choice.
@@ -64,13 +74,8 @@ def adapt(module, text, program):
              f"abbrev profile : BankModel.Choice := .{program}")
     if module == "QueueTransfer":
         # The prefix reconstructs the row from three explicit words.
-        cut("/-- All compiled rows agree", "end CA.Weak\n")
         edit("import Pairs\nimport Universal.Plane\n", "")
         edit("Detector CA.Strip54", "Detector")
-    if module == "Rule54Lean.CheckpointSimulation":
-        text = prefix(text, "/-- Exactly what the physical sweep", "Checkpoint")
-    if module == "Rule54Lean.UniversalCheckpoint":
-        text = prefix(text, "/-- Every finite ordinary Turing", "UniversalCheckpoint")
     if module == "Rule54Lean.Stations":
         if loader:
             text = ("import CombinedRules\n" if combined else "import LogspaceSchedule\n") + text
@@ -89,18 +94,21 @@ def adapt(module, text, program):
         edit("emit earlyRules", "emit Combined.rules")
     if loader:
         if module in {"Rule54Lean.InitialClock", "Rule54Lean.FirstRead"}:
-            # Both lemmas used to name the original input word explicitly.
-            text, hits = re.subn(r"have h := Weighted.seed_ones .*SourceMachine.symbolCode\)\s*"
-                          r"change (3\s*≤\s*\(Stations.seed .*?\).count true) at h",
-                          r"have h : \1 := Weighted.seed_ones _", text)
-            if hits != 1:
-                raise ValueError(f"{module}: expected one seed proof")
+            # Let Lean infer the seed from the same goal for either bank.
+            # Match exactly the two uses of the original explicit encoding.
+            args, goal = {
+                "Rule54Lean.InitialClock": ("s t", "3≤(Stations.seed s t).count true"),
+                "Rule54Lean.FirstRead": ("state tape", "3 ≤ (Stations.seed state tape).count true"),
+            }[module]
+            edit(f"have h := Weighted.seed_ones ((SourceMachine.encode {args} false).map "
+                 f"SourceMachine.symbolCode)\n  change {goal} at h",
+                 f"have h : {goal} := Weighted.seed_ones _")
         if module == "Rule54Lean.SignedRoute":
             # Keep congruence from unfolding the scheduled loader word.
             edit("have hs : boundary (start w)=firstRead w",
                  "have hs (w : List Bool) : boundary (start w)=firstRead w")
         if module == "Physical":
-            cut("theorem compiled", "end Detector\n")
+            text = prefix(text, "compiled", "Detector")
         if module == "Complete":
             text = (TEMPLATES / "LoaderGeometry.lean").read_text()
             if combined:

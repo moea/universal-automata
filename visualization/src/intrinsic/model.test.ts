@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test'
 import { waves, operation, operationAt, operations, ruleBit, operationResult } from './model'
 import { hosts, physical, sampleCross } from './host'
 
-test('Paper II §5.2, both lookup tables and exact reset', () => {
+test('Intrinsic universality §5.2, both lookup tables and exact reset', () => {
   const w = waves(3312, [1,0,1,0,0])
   expect([w.r, w.j, w.result]).toEqual([1, 3, 1])
   expect(w.frames[140][8217]).toBe(1)

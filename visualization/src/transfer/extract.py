@@ -1,4 +1,4 @@
-"""Regenerate codes.json from the five direct certificate families of Paper III.
+"""Regenerate codes.json from the five direct certificate families in the rule census.
 Run python3 -B visualization/src/transfer/extract.py from the project root.
 
 For each phase store the array of physical columns in one horizontal period.

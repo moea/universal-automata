@@ -2,7 +2,7 @@ import PlanarPrinter
 import Computability.Interpreter
 import Lean.Util.CollectAxioms
 
-/-! # Paper III, Theorem L
+/-! # Pattern occurrence, Theorem L
 
 One fixed binary interpreter changes the quantifier order from a printer
 per source table to a printer per host. The only variable-length part of

@@ -5,24 +5,24 @@ import {icon,type Icon} from './icons'
 
 const $=<T extends HTMLElement=HTMLElement>(sel:string)=>document.querySelector<T>(sel)!
 const scenes = {
- machine: {paper:'I',name:'Machine',deck:'Finite starts on a single diagonal',accent:'#ffbf77',pdf:'finite-start',page:11,
+ machine: {paper:'Finite-start computation',name:'Machine',deck:'Finite starts on a single diagonal',accent:'#ffbf77',pdf:'finite-start',page:11,
    text:'One diagonal carries both the clock and the tape. Each write returns at delays that are powers of two. Earlier writes can cancel one another, so the controller must choose the moments at which to listen.',
    try:'Follow a write into the memory and look for its echo. Change an input bit and see which samples change. The slot model skips the enormous distances travelled by physical particles.',
    source:'lean/Strong/README.md'},
- intrinsic:{paper:'II',name:'Universe',deck:'Thirteen hosts, one programmable simulation',accent:'#acaaff',pdf:'intrinsic',page:7,
+ intrinsic:{paper:'Intrinsic universality',name:'Universe',deck:'Thirteen hosts, one programmable simulation',accent:'#acaaff',pdf:'intrinsic',page:7,
    text:'Each cell of a simulated world becomes a square of smaller machines. Two waves select the new state, then reset the workspace for the next update.',
    try:'Change the five inputs. Inspect an operation, then its underlying physical tile. Each scale has its own clock and boundary conditions. A replay of one tile is a local witness.',
    source:'lean/Universal/README.md'},
- atlas:{paper:'III',name:'Atlas',deck:'4,096 rules · 2,080 exchange classes',accent:'#ffc484',pdf:'census',page:3,
+ atlas:{paper:'Rule census',name:'Atlas',deck:'4,096 rules · 2,080 exchange classes',accent:'#ffc484',pdf:'census',page:3,
    text:'Each miniature evolves a different rule from the same seed on a periodic square. A rule has twelve binary choices. The first six decide births and the last six survivals. Adjacent and opposite pairs count separately.',
    try:'Select a rule, then open Transitions to change one bit or exchange the meanings of live and dead. A patterned finite sample cannot establish universality. The catalogue marks what the papers prove.',
    source:'lean/Rule54/aliases.csv'},
- transfer:{paper:'III',name:'296 worlds',deck:'The direct encodings of Rule 54',accent:'#78e1d3',pdf:'census',page:13,
+ transfer:{paper:'Rule census',name:'296 worlds',deck:'The direct encodings of Rule 54',accent:'#78e1d3',pdf:'census',page:13,
    text:'The same elementary Rule 54 row can be written into 296 distinct planar hosts. Some store one bit in a repeated column. Others need two columns and an extra tick to complete the update.',
    try:'Compare the row you recover from a host with the original Rule 54 evolution. In a two-tick code the intermediate picture need not encode a row at all. The other 39 classes in the census use circuits or intrinsic simulations.',
    source:'lean/Rule54/Direct54.lean'},
- detector:{paper:'III',name:'Eight probes',deck:'A halting pattern in Rule 54',accent:'#87e6cb',pdf:'census',page:11,
-   text:'On the rows constructed in Paper III, eight simultaneous observations suffice to recognize halting. These observations can span trillions of cells. The detector compares distant windows with one shared clock.',
+ detector:{paper:'Rule census',name:'Eight probes',deck:'A halting pattern in Rule 54',accent:'#87e6cb',pdf:'census',page:12,
+   text:'For the Rule 54 inputs in the census, eight simultaneous observations suffice to recognize halting. These observations can span trillions of cells. The detector compares distant windows with one shared clock.',
    try:'Look for a competing alignment. Compare the bits at the station, the train ends and the program marker. The examples show local evidence. The separation argument for all times is in the paper.',
    source:'lean/Rule54/Unrestricted.md'}
 }
@@ -58,15 +58,15 @@ function inspector(on:boolean){
 }
 function showNotes(){
  const band=slug==='detector'&&!!document.querySelector('[data-exp="1"].active')
- const scene=band?{...scenes.detector,name:'Band cut',page:23,source:'lean/Rule54/SparseBand.lean',
+ const scene=band?{...scenes.detector,name:'Band cut',page:25,source:'lean/Rule54/SparseBand.lean',
    text:'A periodic column code carries the input through the entire height of the plane. To keep just one copy, find an interface whose adjacent rows are independent of the input at every tick.',
    try:'Drag the cut through a data row to break the agreement. With rule 2254, the rows on each side of a cut after row 2 stay independent of the input.'}:scenes[slug]
  $('#notes-content').innerHTML=`<button class="close icon bare" aria-label="Close">${icon('close',20)}</button>
-  <div class="label">Field notes &nbsp; / &nbsp; Paper ${scene.paper}</div><h2>${scene.name}</h2>
+  <div class="label">Field notes &nbsp; / &nbsp; ${scene.paper}</div><h2>${scene.name}</h2>
   <p>${scene.text}</p><h3>Explore</h3><p>${scene.try}</p>
   ${slug==='atlas'?'<h3>How to read the terrain</h3><p>Birth runs across the matrix and survival down it, both in Gray-code order. Height and colour measure the mean fraction of unlike neighbouring pairs over ticks 12–17 of this seed. Blue is low, gold high. Tile lights show differences from an initially empty plane evolving under the same rule. The inspector shows actual live cells.</p><h3>Other views</h3><p>One bit away compares all twelve single-bit changes to the selected rule. Exchange keeps one representative per pair. Activity orders the same measurements outwards in a spiral. Families groups rules by their role in the census. Cook is conditional. Unclassified means outside the listed constructions.</p>':''}
   <h3>Keyboard</h3><p>Space to play or pause. Arrow keys move by one tick. R restarts the clock. I toggles the inspector. Use + and − to zoom, 0 to recenter and F for fullscreen.</p>
-  <a href="./papers/${scene.pdf}/${scene.pdf}.pdf#page=${scene.page}" target="_blank" rel="noopener">Read Paper ${scene.paper} · PDF ${icon('external')}</a>
+  <a href="./papers/${scene.pdf}/${scene.pdf}.pdf#page=${scene.page}" target="_blank" rel="noopener">Read the paper · PDF ${icon('external')}</a>
   <a href="https://github.com/moea/universal-automata/blob/1b110ce28e477cc2be7dc9d5ec0298c45c2ffab9/${scene.source}" target="_blank" rel="noopener">Proofs and data ${icon('external')}</a>
   <p>Research by Moe Aboulkheir · 2026</p>`
  $('#notes-content .close').onclick=()=>guide.close()
@@ -112,7 +112,7 @@ async function load(){
  document.body.dataset.scene=slug
  document.documentElement.style.setProperty('--accent',s.accent)
  for(const a of document.querySelectorAll('nav a'))a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+((slug==='detector'||slug==='transfer')?'atlas':slug))
- $('#eyebrow').textContent='Paper '+s.paper
+ $('#eyebrow').textContent=s.paper
  if(slug==='detector'||slug==='transfer')$('#eyebrow').innerHTML='<a style="pointer-events:auto" href="#atlas">'+icon('back',14)+' Back to Atlas</a>'
  $('h1').textContent=s.name;$('#deck').textContent=s.deck
  for(const id of ['tools','overlay','panel','hint'])$('#'+id).replaceChildren()

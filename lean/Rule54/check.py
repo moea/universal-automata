@@ -39,7 +39,8 @@ Direct110 Unrestricted110 Shield ShieldTransfer""".split()
 OCCURRENCE = """WindowStamp SparseModel SparseCheck SparseBandView SparseBand SquareTest
 SparseOccurrence SparseTables SparseCatalogue UnrestrictedCensus UnrestrictedCount
 SparseCount CircuitSquare ObserverCounts PlanarRows PlanarPacket AlarmGrid AlarmPrinter InstanceBinary InstancePrinter
-AlarmRectangles AlarmRectanglePrinter""".split()
+AlarmRectangles AlarmRectanglePrinter
+GridAutomaton TiledSections AffineRules AffineAutomaton AffineDecision""".split()
 FILES = re.compile(
     r"(?:(?:Rule54Lean/)?\w+\.lean|BulkData/\w+\.txt|lake-manifest\.json|"
     r"lakefile\.toml|lean-toolchain|tools/(?:check|verify|native_check)\.py)"
@@ -242,7 +243,13 @@ def audit(out, env, occurrence):
         marker = "let names := #["
         if source.count(marker) != 1:
             raise RuntimeError("Cannot extend the axiom audit")
-        extra = ("\n    ``CA.Weak.unrestricted_census, ``CA.Weak.unrestricted_bound,"
+        extra = ("\n    ``CA.Affine.affine, ``CA.Affine.propagates, ``CA.Affine.section_iter,"
+                 "\n    ``CA.Affine.read_tame, ``CA.Affine.unpack_pack, ``CA.Affine.cells_eq,"
+                 "\n    ``CA.Affine.finite_states, ``CA.Affine.digits_cover, ``CA.Affine.automatic,"
+                 "\n    ``CA.GridCarry.acceptsGrid_iff, ``CA.Affine.rectangles_iff,"
+                 "\n    ``CA.Affine.source_decider, ``CA.Affine.not_weak,"
+                 "\n    ``CA.Affine.classification, ``CA.Affine.decisions,"
+                 "\n    ``CA.Weak.unrestricted_census, ``CA.Weak.unrestricted_bound,"
                  " ``CA.Weak.unrestricted_lower_bound,"
                  "\n    ``CA.Weak.Occurrence.Sparse.transfer, ``CA.Weak.Occurrence.Sparse.catalogue,"
                  "\n    ``CA.Weak.Occurrence.Sparse.splice_models, ``CA.Weak.Occurrence.Sparse.seam_models,"
@@ -258,7 +265,8 @@ def audit(out, env, occurrence):
                  "\n    ``CA.Weak.InstanceBinary.printed, ``CA.Weak.InstanceBinary.generates_instance,"
                  "\n    ``CA.Weak.Rectangles.intrinsic, ``CA.Weak.Rectangles.Strip.represents,"
                  "\n    ``CA.Weak.FourCells.both, ``CA.Weak.FourCells.printed, ``CA.Weak.FourCells.input_exterior,")
-        imports = "import SparseCount\nimport ObserverCounts\nimport PlanarRows\nimport AlarmRectanglePrinter\n"
+        imports = ("import SparseCount\nimport ObserverCounts\nimport PlanarRows\n"
+                   "import AlarmRectanglePrinter\nimport AffineDecision\n")
         (out / "Audit.lean").write_text(imports + source.replace(marker, marker + extra))
         folder = out
     report = check("Audit", folder, out, env)
@@ -280,7 +288,7 @@ def finish(out, certificate, upstream, main_lib, env, jobs, native=False, occurr
         selected[module] = folder / f"{module}.lean"
         check(module, folder, out, env)
     selected.update(check_circuits(out, env, jobs, occurrence))
-    # The confinement decider shares the finite counting proof with Paper I.
+    # The confinement decider reuses the counting argument from the finite-start paper.
     common = PROJECT / "Strong" / "Common"
     selected["FiniteRepeat"] = common / "FiniteRepeat.lean"
     check("FiniteRepeat", common, out, env)
@@ -298,6 +306,8 @@ def finish(out, certificate, upstream, main_lib, env, jobs, native=False, occurr
     write_sources(out, "original", selected)
     print("Verified finite-cone search and affine-grid decision for 804 classes (1576 rules).")
     if occurrence:
+        print("Verified grid decision on tiled rectangles for 3 additional classes (4 rules).")
+        print("Verified grid decision on finite changes to uniform planes for 807 classes (1580 rules).")
         print("Verified at most 11 cells for the 296 direct classes (572 rules).")
         print("Verified unrestricted occurrence with at most 12 cells in 335 classes (650 rules).")
         print("The same test permits a fixed exterior in 82 classes (152 rules).")

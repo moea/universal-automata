@@ -11,8 +11,8 @@ triple is not $111$. Write $F_{110}$ for its global map.
 \begin{lettered}{D}[Rule~110 on single-use circuits]\label{thm:D}
 The 26 hosts of Theorem~\ref{thm:tower54} and their exchanges
 also run Rule~110 forever from every starting row, with
-readout~\eqref{eq:read} and the parameters in Table~1 of the
-\href{supplement.pdf}{circuit supplement}.
+readout~\eqref{eq:read} and the parameters in the
+\paperlink[3]{census/supplement.pdf}{circuit supplement}~\cite[Table~1]{circuitsupp}.
 \end{lettered}
 \begin{proof}
 For 81 remove the three added sites of Figure~\ref{fig:stripe81}.
@@ -20,8 +20,8 @@ For the other 25 rules use the messages of Section~\ref{sec:9}
 with $A$ equal to AND. A block receives $m$ and $m\land\ell$
 besides its own input $r$. Its two disjoint output cases are
 $r\oplus m$ and $r\land m\land\neg\ell$. Their union gives Rule~110.
-Section~3 of the supplement verifies the seam histories for these
-layouts. Assemble as in Section~\ref{sec:9}, with the output of
+The \paperlink[3]{census/supplement.pdf}{supplement} verifies the seam histories
+for these layouts~\cite[Section~3]{circuitsupp}. Assemble as in Section~\ref{sec:9}, with the output of
 block $j$ in column $j$ or $j+1$. Complement the start and readout
 for the exchange.
 \end{proof}
@@ -51,19 +51,31 @@ starts at $X/2$ in generation $t/2$ of $a$.
 Repetition of one row matters. Encode all zeros in band zero and all
 ones in the next band. At time zero the tile for one occurs at $(0,9)$,
 although row zero has no one. An arbitrary exterior to the
-\href{supplement.pdf}{protected strip} could contain the entire target.
+\paperlink[5]{census/supplement.pdf}{protected strip} of~\cite[Proposition~2]{circuitsupp}
+could contain the entire target.
 Complementing the repeated layout and test gives 1949.
 
 \phantomsection\label{sec:cook}
-\runin{Conditional halting test.}Assume Cook's compiler~\cite[Section~1]{cook09}
+\runin{A specified rectangle.}Assume Cook's compiler~\cite[Section~1]{cook09}
 effectively produces a row with two periodic tails where
 $\mathtt{01101001101000}$ occurs somewhere at some time exactly on
-halting. The repeated layout gives $28\times9$ rectangles and totals
-of 336 classes and 652 rules. On a grid in 1121 read the complemented word at
+halting. This gives a computable reduction to a $28\times9$ rectangle
+in 1121 and its complement in 1949, hence 336 classes (652 rules).
+On a grid in 1121 read the complemented word at
 $(2i+2j,4,2k)$ for $0\le j<14$, $i\in\mathbb Z$, $k\ge0$.
-For an unspecified size, Richard's formulation~\cite[Definition~1.1
-and Theorem~1.2]{richard} suffices. A universal machine has a
-nonempty test word since some inputs never halt.
+The hypothesis puts no space bound on the compiler.
+
+\runin{An unspecified rectangle.}Assume Rule~110 is universal
+in Richard's sense~\cite[Definition~1.1 and Theorem~1.2]{richard}.
+Fix a machine recognising the halting encodings of
+Appendix~\ref{app:printing}.
+This fixes one word, necessarily nonempty since some inputs never halt,
+and a logspace printer for the middle and two possibly varying periods.
+Substitute the tiles above, rescanning the output to count lengths
+and place each period in absolute residue order. This gives logspace
+hardness for a fixed rectangle of unspecified width. Neither
+argument supplies the twelve-site test and linear-size starts of
+Theorem~\ref{thm:planar-logspace} for the extra pair.
 
 \needspace{11\baselineskip}
 \subsection{Point prediction}\label{sec:prediction}
@@ -122,6 +134,30 @@ supply the required symbol in logarithmic space. Thus one query
 with $b=1$ suffices for either colour convention.
 \end{proof}
 
+\runin{Two freezing classes.}Goles et al.~\cite[Definition~1 and
+Theorem~1]{goles2016} state P-completeness of predicting a live
+origin at time $t$ for rules 2 and 24. These allow births at two
+neighbours, or at two and four respectively, and preserve every
+live cell. Thus they are 4044 and 4076, the exchanges of 3264 and
+3200 in Theorem~\ref{thm:D}. Given their explicit radius-$t$ diamond,
+pad it with zeros to $[-t,t]^2$ and print $t$ in unary. Both operations
+take logarithmic space. The authors describe a logspace layout for
+synchronous alternating monotone circuits of fanout two, but do not
+separately specify how to compute the output deadline. We therefore
+leave the logspace count in Proposition~\ref{prop:prediction} at thirteen.
+
+Their later theorem~\cite[Section~1, Definition~2.1 and Theorem~4.12]{goles}
+gives P-completeness under NC reductions for deciding whether a given
+zero stays zero on a periodic $n\times n$ tile. Each nonstationary
+step changes at least one of the $n^2$ sites permanently, so $T=n^2$
+suffices. Centre the queried zero at the origin and copy the periodic
+plane onto $[-T,T]^2$ in logspace. With zero exterior, a live origin
+at $T$ detects instability. Complement just the square for the exchanged
+rule. By the backward cone, a live origin now detects stability.
+Thus prediction with $b=1$ is P-complete under NC reductions in
+all four rules, since the complement of a P-complete language is
+P-complete. Send malformed inputs to constant queries at time zero.
+
 \runin{Transfer from Rule~110.}For all 40 classes (80 rules) comprising
 the thirteen above, the 26 of Theorem~\ref{thm:D} and the class of
 1121, Rule~110 point prediction reduces in logspace to one host
@@ -139,7 +175,7 @@ using source bit $-j$ for the cap in circuit column $j$. Again
 print only $[-T,T]^2$. Complement the square and bit for exchanges.
 
 If Rule~110 point prediction is P-hard under logspace many-one
-reductions, the remaining 27 classes are therefore P-complete
+reductions, this gives P-completeness in all 27 further classes
 under those reductions, also for fixed $b=1$. An inverted readout
 with this fixed bit reduces the complementary language, itself
 P-complete by closure of P under complement. Handle malformed source
@@ -153,4 +189,5 @@ Neary and Woods~\cite[Theorem~1]{predict110} state logspace
 completeness. Their Lemma~3 describes the initial word. A many-one
 reduction must also specify where and when one bit records acceptance.
 Richard~\cite[p.~151]{richard} uses Turing reducibility.
-Proposition~\ref{prop:prediction} uses neither hypothesis.
+The word hypothesis of Section~\ref{sec:strip110} gives no such
+deadline. Proposition~\ref{prop:prediction} uses neither hypothesis.

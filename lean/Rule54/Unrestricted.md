@@ -1,6 +1,6 @@
 # Halting by unrestricted pattern occurrence
 
-This guide covers Theorems I–L of [Paper III](../../papers/census/census.pdf).
+This guide covers Theorems I–L of [Halting by Pattern Occurrence](../../papers/census/census.pdf).
 The question is whether a single finite pattern can recognise halting when
 the observer is allowed **every nonnegative elementary time and every
 integer translation**. In the plane both coordinates are unrestricted.
@@ -126,7 +126,7 @@ discarding the margins, each residue pair modulo $w$ occurs in two
 rows $w$ apart. At least one lies outside the tape strip. On a nonhalting
 run, periodicity would therefore make the evolved alarm plane a translate
 of the blank plane, contradicting the alternation of the alarm. This proves
-the halting reduction of [Paper II, Proposition 2](../../papers/intrinsic/intrinsic.pdf#page=22)
+the halting reduction of [Proposition 2 of the intrinsic universality article](../../papers/intrinsic/intrinsic.pdf#page=24)
 for any intrinsically universal host. The usual computability argument
 for completeness remains external.
 

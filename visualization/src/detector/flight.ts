@@ -1,4 +1,4 @@
-// Paper III §§3–4. All coordinates here count elementary cells and steps.
+// Rule census §§3–4. All coordinates here count elementary cells and steps.
 // The zero of local time is the grouped tick with the train halfway across
 // the gap. The displayed interval lies entirely inside that free flight.
 export const PITCH = 4 * 2 ** 24

@@ -1,5 +1,5 @@
 /-
-Rule 110, and what it means for one of our rules to run it (Theorem D in Paper III).
+Rule 110, and what it means for one of our rules to run it (Theorem D of the pattern occurrence paper).
 -/
 import Universal.Rules
 namespace CA

@@ -7,7 +7,7 @@ Repeat the outer two indefinitely. The fixed word must occur somewhere in
 this row's orbit, at any position and any nonnegative time, exactly on
 halting inputs.
 
-Paper III also treats **complete machine descriptions** as input to
+The [pattern occurrence paper](../../papers/census/census.pdf) also treats **complete machine descriptions** as input to
 the planar encoders. [Theorem L](#literal-rectangles-for-arbitrary-binary-inputs)
 fixes a printer per host and covers every bit string.
 

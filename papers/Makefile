@@ -1,9 +1,10 @@
 TEXBIN := $(firstword $(wildcard $(HOME)/texlive/*/bin/*))
-DOCUMENTS := finite-start/finite-start intrinsic/intrinsic census/census census/supplement
+DOCUMENTS := finite-start/finite-start intrinsic/intrinsic intrinsic/optimisations census/census census/supplement
 TARGETS := $(notdir $(DOCUMENTS))
 
 .PHONY: all $(TARGETS) index clean
 all: $(TARGETS)
+intrinsic: optimisations
 census: supplement
 
 # latexmk tracks each article's own inputs, including files under shared/.

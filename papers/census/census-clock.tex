@@ -1,27 +1,103 @@
-\needspace{16\baselineskip}
+\clearpage
 \appendix
-\section{A nineteen-site test with a separate clock}\label{app:clock}
+\section{Reading a bit and a halt in rule 452}\label{app:452}
 
-Theorem~\ref{thm:word} uses the train and station to tell time.
-A second test reads three clock bits in an undisturbed gap.
-Each string starts at the given offset in the notation of
-Section~\ref{sec:word}.
-\input{clock-probes}
+\runin{Writing a bit.}Start with any Rule~54 row $a$.
+In 452 each column of width 400 has a stack of identical
+$400\times560$ circuits above a cap. To write a one at site $i$,
+change just the cap cell $(10-400i,575)$ from dead to live.
+All other cells of that cap stay fixed. For a fixed machine and state,
+any two rows printed by Theorem~\ref{thm:loader} differ at only
+finitely many sites since both tails have fixed phase
+(Appendix~\ref{app:printing}). The bitmap of changes fits on a
+single line even though the seam at rows 559 and 560 extends forever.
 
-\begin{corollary}
-These nineteen sites are a restriction of $W$ including both endpoints.
-They occur together at some time and translate on the row of
-Theorem~\ref{thm:word} exactly when the machine halts.
-\end{corollary}
-The front and the leading end both differ from every rotation of
-the background. Their backward cones must therefore meet the two
-possible sources of disturbance, the stations and the moving train.
-This leaves the clock on pure background. Its three bits reduce the
-possible time and space residues modulo four to $(0,0)$ and $(2,2)$.
-Advancing the latter case by two ticks forces a front that no station
-can display. At the surviving alignment the train spans 9,997 digits
-and the western bit selects phase~98.
+\runin{Reading a bit.}Put $G=1{,}378$, $d=16$, $s=-1$, $p=10$,
+$v=0$ in~\eqref{eq:read}. Source site $i$ in generation $k$ is
+read at
+\[
+  (x,y,t)=\bigl(10-400(k+i),\ 559-560k,\ 16+1{,}378k\bigr).
+\]
+The negative signs reflect both reversal of the row and drift
+by one block per generation. To check one update take $a(0)=1$ and all other bits zero. In
+block row zero, columns $-1,0$ use triples $010,100$ in circuit
+order $r,m,\ell$. They share the seam $V_{10}$, the right edge
+of the first and left edge of the second. Follow the live sites
+in time order, from the cap on the right to the next layer on the
+left. The sketch superposes the four events. Distances are schematic.
 
-Appendix~A of the \href{supplement.pdf}{supplement} gives the full
-calculation. It also covers the compact row and the
-\hyperref[cor:short-marker]{shorter marker}.
+\par\smallskip\noindent
+\begin{minipage}{.44\linewidth}\centering
+\begin{tikzpicture}[x=2.55cm,y=1.03cm,font=\small,
+    dot/.style={circle,fill=blue!55!black,inner sep=1.55pt}]
+  \fill[blue!4] (0,0) rectangle (2,1.9);
+  \draw[black!55] (0,-.68)--(0,2.48) (2,-.68)--(2,2.48)
+    (1,-.68)--(1,2.48) (0,0)--(2,0) (0,1.9)--(2,1.9);
+  \draw[very thick,blue!55!black] (1,0)--(1,1.9);
+  \node at (.5,-.37) {Cap 0};
+  \node at (1.54,-.37) {Cap 1};
+  \node at (.43,1.42) {$010$};
+  \node at (1.59,1.42) {$100$};
+  \node[dot,label=right:{$a(0)$}] at (1.10,.23) {};
+  \node[dot,label=right:{$R(a)(0)$}] at (.1,2.18) {};
+  \foreach \y in {.55,.97}{
+    \node[dot] at (.96,\y) {};
+    \node[dot] at (1.04,\y) {};
+  }
+  \node at (.43,.76) {$V_{10}$};
+  \draw[->,thin] (.65,.76)--(.91,.76);
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}{.54\linewidth}\small
+\begin{tabular}{@{}rll@{}}
+\toprule
+Step & Live sites & Event\\\midrule
+16 & $(10,559)$ & Input read\\
+63 & $(-1,527),(0,527)$ & First pulse\\
+570 & $(-1,430),(0,430)$ & Second pulse\\
+1,394 & $(-390,-1)$ & Output read\\
+\bottomrule
+\end{tabular}
+\end{minipage}
+\par\smallskip
+
+\runin{Checking the four edges.}At rest the two columns $(-1,0)$
+of $V_{rm}$ have live rows $\{431,528\}$ and $\{429,526\}$ respectively.
+If $r=1$ a pulse starts in row 527 at step 62. If $r\ne m$ another
+starts in row 430 at step 569. In each case the pair $00$ becomes
+$01,11,10$ on three successive steps and stays $10$.
+Cap sides are dead. In $D_0$ the live sites are $(9,-1),(11,0)$
+relative to the top left of the lower rectangle. $D_1$ adds $(10,0)$
+from step 15 and $(10,-1)$ at steps 16 and 17 only.
+Section~\ref{sec:tower54} gives the four edges from $V$ and $D$.
+For $010$ the seams settle by step 1,397, yet columns 40 through 42
+in local row 352 still differ between steps 1,397 and 1,399.
+The whole framed block repeats at 1,480 and 1,482.
+
+\runin{Reading a halt.}Now take the compiled row. For the grid test,
+substitute $k=4t$ and $i=x'_j+\delta$ from
+Section~\ref{sec:planar-logspace} in the readout above and require
+three zeros. For unrestricted occurrence prescribe $\eta_i$ at
+$(10-400i,559)$ for $i\in S_8$.
+All eight sites have the same residue within their blocks yet
+must show both colours. This leaves 5,089 of the
+$400\cdot560=224{,}000$ displacements modulo a block
+(Section~\ref{sec:circuit-guards}). Requiring a live cell at
+$(200,-512)$ leaves 51. A second at $(234,-506)$ leaves only
+$(0,0)$. At alignment both colours can occur only 16 or 17 steps
+into a layer. Thus all eight bits come from one Rule~54 generation.
+Theorem~\ref{thm:loader} implies that the source machine halts.
+
+\runin{Filling the square.}At a halt choose the crossing in the
+proof of Theorem~\ref{thm:planar-logspace}. Relative to this
+alignment the bottom left corner is $(-400h,559)$ and the side is
+$400(h-\ell+1)=2{,}845{,}670{,}863{,}274{,}000$. The word padded by
+two bits on the left determines the bottom layer. Every layer above is
+waiting. Thus the same filling occurs for every halting input.
+Conversely any occurrence includes the ten sites just checked.
+
+From the repository root, replay the seam and displacement checks with
+\begin{center}
+\code{python3 -B lean/Rule54/Circuits/replay\_452.py}
+\end{center}
+\clearpage

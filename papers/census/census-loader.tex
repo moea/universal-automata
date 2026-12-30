@@ -18,7 +18,7 @@ each head at most one cell and emits at most one bit. Count every
 work cell visited, including the initial and final positions.
 
 \begin{lettered}{J}[logspace input for Rule~54]\label{thm:loader}
-Fix the word $W$ and its eight probes $S_8$ from Theorem~\ref{thm:word}.
+Fix the word $\eta$ and its eight probes $S_8$ from Theorem~\ref{thm:word}.
 For each $M,i$ there is a transducer which on every $w$ prints
 three words $a_-,v(w),a_+$ in increasing spatial order and halts, using
 $O(\log(n+2))$ work cells. The nonempty periods $a_-,a_+$ are independent
@@ -26,7 +26,7 @@ of the input and $|v(w)|=O(n+1)$. On the row
 \[
                    \cdots a_-a_-\,v(w)\,a_+a_+\cdots
 \]
-the machine $M$ halts on $w$ from $i$ if and only if $W$ occurs,
+the machine $M$ halts on $w$ from $i$ if and only if $\eta$ occurs,
 and if and only if the eight probes match simultaneously.
 Each test allows every integer translation and every nonnegative
 elementary time.
@@ -183,13 +183,20 @@ $\mathtt 0$, leaving
                \mathtt 1\,(\mathtt{22})^l\,\mathtt{00}\,
                      (\mathtt{33})^r .
 \]
-At $r=r_*$ this is the folded interpreter input. Only loader letters
+At $r=r_*$ this is the folded interpreter input. We call the first
+handover of this word to the interpreter \emph{release}. Only loader letters
 and the guard have been active, so even the release sweep cannot
 select 98. That sweep alone processes $r_*$ pairs $\mathtt{RE}$,
 requiring at least $2^{28m+155}$ deletions even for an immediate
 source halt. Each deletion reads two 198-bit frames, besides any
 padding (Lemma~\ref{lem:signal}). Thus at least $396r_*$ queue reads
 precede a halt signal.
+
+The output length itself obstructs a faster handover. Starting with
+$L_0$ letters, any deletion-two system appending at most four per
+step has at most $L_0+2t$ letters after $t$ deletions. Release requires
+$3+2l+2r_*$ letters. Thus for $L_0=O(n+1)$ even a different loader
+for this representation requires $\Omega(r_*)$ deletions.
 
 \runin{Scheduling the digits and release.}Round $d$ up to the least
 power of two $N$. Pad $r_*$ on the left to $N$ digits $b_1,\ldots,b_N$,

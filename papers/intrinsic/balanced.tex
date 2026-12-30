@@ -1,10 +1,19 @@
 \subsection{Balancing the two tables}\label{sec:balanced}
 
-The array of $T$ tests in Table~\ref{tab:lookup} spends $q$
-intersections on each answer. We can write the answer in binary,
-using two vertical lanes, or \emph{rails}, per bit. This alone
-shortens B but leaves A with $q^3$ rows. To shorten A as well,
-give each table part of the centre symbol.
+The cubic layout uses a $q^3\times q^3$ array of $T$ tests.
+For each of the $q^5$ inputs it tries $q$ answers. Instead, let B
+request the bits of the answer, using two vertical lanes, or
+\emph{rails}, per bit and one more to start a decoder. This reduces
+the row count of B to $q^2C$, where $C=2\lceil\log_2 q\rceil+1$,
+but A still needs $q^3$ rows and determines the side of the square.
+
+Split the centre state into a quotient with at most $m$ values and
+a remainder with $\ell=\lceil q/m\rceil$ values. Give the quotient
+to A and the remainder to B. The new row counts are $q^2m$ and
+$q^2\ell C$. Since $q\le m\ell<2q$, their product is between
+$q^5C$ and $2q^5C$.
+Balancing them gives $m^2\simeq qC$. The decoder lies on the return
+path to storage, so the answer needs no further trip across the square.
 
 \begin{lemmavariant}[balanced tables]\label{lem:balanced}
 For $q\ge2$ put
@@ -22,10 +31,10 @@ Moreover $L^2\le2352q^5(\lfloor\log_2 q\rfloor+1)$.
 
 \begin{proof}
 Keep the storage forks at $(4q-1-2z,h+2+2z)$ and put
-$\sigma=h+4q+1$ as before. Write the centre state as
-$o=\ell a+b$, with $0\le a<m$ and $0\le b<\ell$. Both tables
-receive a copy of $o$ on one of $q$ lanes. A reads the quotient
-from the first copy and B the remainder from the second.
+$\sigma=h+4q+1$ as before. Write $o=\ell a+b$, with $0\le a<m$
+and $0\le b<\ell$. The two copies of the centre state travel on
+lanes $O_o$ and $J_o$. A tests the quotient $a$ on $O$ and B
+the remainder $b$ on $J$.
 
 \runin{What the tables compute.}For $0\le c<C$ let $\rho_c(z)$ be
 the signal on rail $c$ for output $z$. Number bits from zero at
@@ -34,9 +43,8 @@ the least significant end. For $i<k$ and $v\in\{0,1\}$ put
   \rho_{2i+v}(z)=[\text{bit $i$ of $z$ equals $v$}],
   \qquad \rho_{2k}(z)=1 .
 \]
-The extra rail starts the decoder. In the following row indices
-the fastest varying digit comes first. A test vetoes each lane
-it does not allow.
+As in Table~\ref{tab:lookup}, the digits in a row index are
+\emph{trial} values. A test vetoes each lane it does not allow.
 \begin{itemize}
 \item A has $q^2m$ rows. Row $r=w+q(n+qa)$ copies $W_w$, allows
 $O_i$ when $\lfloor i/\ell\rfloor=a$ and $N_i$ when $i=n$, and turns
@@ -57,14 +65,33 @@ For each $c$ just one B row matches the east, south and remainder
 inputs. Its $T$ test passes precisely when $\rho_c(z')=1$ for the
 required output $z'=f(o,w,e,n,s)$.
 
+\runin{Why the $J$ test matters.}Take $q=32$, so $m=19$,
+$\ell=2$ and $C=11$. The tables now have $19\cdot32^2$ and
+$22\cdot32^2$ rows. Set $f(o,w,e,n,s)=(o+22)\bmod32$.
+With centre $23$ and four zero neighbours the answer is $13$.
+The winning A row $r=11\cdot32^2$ reports the quotient $11$.
+Consider the two B rows requesting rail $7$, which asks whether
+bit three is one. Both copy $S_0$ and pass $E_0$.
+\begin{center}\small
+\begin{tabular}{@{}ccccccl@{}}
+\toprule
+Row $j$ & Trial $b$ & Centre & Answer & $T_r$ & $J_{23}$ & Result\\\midrule
+$14\cdot32^2$ & 0 & 22 & $(01100)_2$ & pass & veto & pulse stops\\
+$15\cdot32^2$ & 1 & 23 & $(01101)_2$ & pass & pass & pulse enters $R_7$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The $T$ test looks up a bit using the row's own guess for $b$.
+Both trial answers have that bit set. Only $J_{23}$ checks which
+remainder actually arrived. Without this check the same wrong
+guess would also light rail $0$, contradicting the low bit of $13$.
+
 \runin{Reading the rails.}Each candidate $z$ has a westward decoder
 row. Copy $R_{2k}$, veto on all $R_c$ with $\rho_c(z)=0$ and join
 into $Z_z$. A wrong candidate encounters a lit rail at the highest
 bit where it differs from $z'$. The correct candidate reaches its
 join. All tests preserve the rails for the rows farther north.
-Figure~\ref{fig:decode} shows two rows at $q=32$. For instance
-$o=23$ selects $a=11$ and $b=1$. The two tables then have
-$19\cdot32^2$ and $22\cdot32^2$ rows in place of $32^3$ each.
+Figure~\ref{fig:decode} continues the example.
 
 \begin{figure}[htbp]
 \centering
@@ -96,14 +123,24 @@ fails at bit three. The spacing is schematic.}
 \label{fig:decode}
 \end{figure}
 
+\needspace{6\baselineskip}
 \runin{Wiring.}Table~\ref{tab:balanced} gives the changes to
 Table~\ref{tab:plan}. Own now forks at $O_z$ and continues east to
 $P_z$. The extra copy descends to Back, travels one step west and
-turns north into $J_z$. The $R$ columns are odd and can share the
-horizontal range of the even $O$ columns. Since $k<q$,
-$x(R_{2k})<x(J_0)$. The $T$ columns run from right to left as $r$
-increases. Reserving room for $M$ rows in each band leaves any
-unused positions as crossings.
+turns north into $J_z$. The odd Back rows interleave with the even
+South rows. Likewise the odd $R$ columns can share the range of
+the even $O$ columns. Since $k<q$, $x(R_{2k})<x(J_0)$.
+
+Each table has room for $M$ rows. Unused positions are crossings.
+As $r$ increases, row A moves south and its turning column $T_r$
+moves west. Put $\Delta=M-q^2m\ge0$. Substitution of the last
+row $r=q^2m-1$ gives
+\[
+ y(\text{Clear A})-\max_r y(\text{A}_r)=2+2\Delta,\qquad
+ \min_r x(T_r)-\max_z x(N_z)=3+2\Delta .
+\]
+Thus the last row can test every $N$ lane before turning, and the
+vertical pulses reach every test before they are cleared.
 
 \begin{table}[htbp]
 \caption{Balanced layout. Keep $W,Z,O,E,S$, Store and the heights
@@ -157,7 +194,10 @@ exactly when
 Indeed the join on that row starts the pulse, the other joins pass
 it and Clear rails stops it. On decoder row $z$, at that same
 time sum, the westward output is one for $x(Z_z)<x\le x(R_{2k})$
-until the first lit veto, excluding that veto.
+until the first lit veto, excluding that veto. Decoding only
+changes the route within this wave. Each westward or northward
+step decreases $x+y$ by one, so the winner arrives at the storage
+fork on $x+y=\sigma$ at tick $2L$.
 
 To check the step induction of Lemma~\ref{lem:wave}, observe that
 a veto with no vertical pulse passes its row unchanged. A join on
@@ -170,8 +210,7 @@ changes the time sums by $L$.
 At Clear A, $x\le14q$ gives $t\le2L+4q-\sigma<2L$.
 At Clear B and Clear rails, $x+y>\sigma$, so all returning test
 pulses stop before $2L$. The $S$ inputs end at Store as before.
-The only surviving decoder pulse reaches its storage fork at
-$t=2L$. Its two outputs distinguish the new state.
+Only the two outputs of the winning storage fork remain.
 
 \runin{Size.}Let $u=\lfloor\sqrt{qC}\rfloor$. Since $k<q$ and
 $C=2k+1$, we have $u\ge k+1$, hence $m\le u+1\le2u$.
