@@ -129,7 +129,7 @@ the scripts that extend the corresponding audit lists.
 
 Companion links in the PDFs open the sibling PDFs when the three folders
 stay together. External source links point to the [base revision
-b832a78](https://github.com/moea/universal-automata/tree/b832a78ac69e7ad312478ff6ff66f02f8ce995eb).
+5aa88cb](https://github.com/moea/universal-automata/tree/5aa88cbdb0a81457f9e5d1146c3ce850fcb8dc98).
 The [snapshot manifest](manifest.json) identifies the sources for this
 draft, including changes since that revision.
 
