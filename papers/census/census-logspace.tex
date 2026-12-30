@@ -2,15 +2,23 @@
 \section{One logspace encoder for three planar tests}\label{sec:planar-logspace}
 
 \begin{proof}[Proof of Theorem~\ref{thm:planar-logspace}]
-Fix $M,i$, leaving the tape variable. For 322 classes use the
-compact row $a$ with the four guarantees of Section~\ref{sec:compact}.
-For the other thirteen use the column alarm for both tests. We will
-choose $M,i$ once to handle arbitrary strings.
+Fix a host rule $r$. The binary machine $U$ of Appendix~\ref{app:printing},
+started in its fixed initial state on the tape word $e(x)$, halts exactly
+when $x$ encodes a halting instance. For each binary tape word $z$ define
+the plane $C_r(z)$ as follows. In the 296 direct and 26 circuit classes,
+apply the guarded layout of Section~\ref{sec:direct-guards}
+or~\ref{sec:circuit-guards} to the compact Rule~54 row for $U(z)$,
+using the band of Section~\ref{sec:finite} in the 43 cut cases. In the
+thirteen intrinsic classes, compile $U(z)$ onto the 15-state interpreter
+tape in the column-alarm layout of Section~\ref{sec:alarm}.
+Colour exchange complements the start and the prescribed test colours.
+On every input string $x$ take $c_x=C_r(e(x))$.
 
-\runin{Direct codes and circuits.}Use exactly the starts of
-Sections~\ref{sec:direct-guards} and~\ref{sec:circuit-guards} on $a$,
-including the 43 cuts. At time $4gt$ read the three direct columns
-$g(x'_j+\delta)$. Their source residues remain $3,1,1$ modulo four.
+\runin{Direct codes and circuits.}The three zeros occur on the grid
+of the compact row if and only if $U(e(x))$ halts
+(\hyperref[cor:compact]{compact-row corollary}). In a direct host read
+columns $g(x'_j+\delta)$ of $c_x$ at time $4gt$. Their source residues
+are $3,1,1$ modulo four.
 The heights and colours in the proof of Theorem~\ref{thm:F} apply to
 the periodic layouts. All cuts read in row zero by
 Section~\ref{sec:finite}. In a circuit use~\eqref{eq:read} with
@@ -18,45 +26,47 @@ $k=4t$ and $i=x'_j+\delta$, including the three-addition layout in 131.
 Lemma~\ref{lem:readout} gives affine grids with $C',D'$ in place of
 $C,D$. Nonzero block widths keep the three sites distinct.
 
-For unrestricted occurrence use the display at $(4Z,4t)$.
-Translate by $(4gZ,0)$ at time $4gt$. The phase returns since $4t$
+On halting the compact row displays the padded word at $(4Z,4t)$.
+In a direct host translate by $(4gZ,0)$ at time $4gt$. The phase returns since $4t$
 is even and $q\mid4Z$ preserves the column residues. The bits on
 $A=S_8\cup\{3,4,5,6\}$ force every colour, including the guards.
 Conversely the alignment check recovers $S_8$ at one common origin
 from any match, even across a cut. In the circuits the guards and
 readout transfer an eight-bit match in either direction for
-\emph{every} source row. Both tests therefore work on one plane,
-possibly at different times and places.
+\emph{every} source row. In either family the compact-row converse
+therefore makes every sparse hit on $c_x$ a witness to halting.
+The grid and sparse hits may occur at different times and places.
 
-\runin{Intrinsic hosts.}Keep the four-cell alarm of
-Section~\ref{sec:alarm} on the 15-state interpreter tape. Let $(i,j)$
-have colours $a,b$ in the alarm and blank blocks of side $w$, with
-$a\ne b$. Test for $b,a,b$ in that order at
+\runin{Intrinsic hosts.}Proposition~\ref{prop:four} gives the unrestricted
+four-site test on $c_x$. For the grid test use the same pixel $(i,j)$,
+of colours $a,b$ in the alarm and blank blocks of side $w$, with $a\ne b$.
+Test for $b,a,b$ in that order at
 \[
-  \bigl(w(x+e)+i,w+j,gt\bigr),\qquad e=-1,0,1,\quad x\in\mathbb Z,\quad t\ge0 .
+  \bigl(w(\xi+\delta)+i,w+j,gt\bigr),\qquad \delta=-1,0,1,\quad \xi\in\mathbb Z,\quad t\ge0 .
 \]
 Without a halt simulated row one stays blank, so the middle test
-fails. At the first trigger the only head is in column $x$. One round
-later row one has an alarm at $x$ between two blanks. Thus the
+fails. At the first trigger the only head is in column $\xi$. One round
+later row one has an alarm at $\xi$ between two blanks. Thus the
 middle site alone suffices on this grid. We keep the triple for a
-common statement across all hosts. Complement starts and prescriptions
-for exchanges.
+common statement across all hosts.
 
-\runin{From tapes to strings.}Appendix~\ref{app:printing} turns
-these layouts into literal rectangle printers and, for the
-$43+26+13$ fixed exteriors, bitmap printers. This gives
-\code{CA.Weak.Literal.pair} for each rule and its exchange.
-Now choose $M,i$ to recognise precisely the encodings of halting instances.
-Its tape begins with two fixed blocks followed by a block for each
-input bit, $b(n+2)$ bits in all. The unary cost of the program in
-Theorem~\ref{thm:loader} is constant. Substituting this tape in the
-printers preserves both bounds, giving
-\code{CA.Weak.Literal.literal\_pair}. Only the simulated machine runs the search.
+\runin{Printing $c_x$.}Appendix~\ref{app:printing} prints $C_r(z)$
+as at most five tiled rectangles in $O(|z|+1)$ bits and logarithmic
+workspace. The program in Theorem~\ref{thm:loader} has fixed unary
+cost since $U$ is fixed. In $43+26+13$ classes a second logspace printer
+gives the same plane by a bitmap of changes to $C_r(\varepsilon)$, the
+plane for the empty tape word. The bitmap has constant height and area
+$O(|z|+1)$. The word $e(x)$ has two fixed $b$-bit blocks followed by
+one $b$-bit block per input bit. Its $b(|x|+2)$ bits can thus be read
+by index in logspace. Substituting $z=e(x)$ in either printer preserves
+the bounds. A malformed $x$ still gives a valid plane, on which both
+tests fail because $U(e(x))$ runs forever.
 \end{proof}
 
 \begin{proof}[Proof of the {\hyperref[cor:filled-square]{filled-square corollary}}]
-We exhibit one filling seen on every halt. Each square contains the
-unrestricted sparse test, so any occurrence suffices for the converse.
+For each rule we exhibit one square filling that occurs on $c_x$ whenever
+$U(e(x))$ halts. Each square contains the unrestricted sparse test for
+that rule, so any occurrence implies halting.
 Put $n_0=h-\ell+1$.
 
 \runin{Direct codes.}Take $[g\ell,g(h+1))\times[-8,gn_0-8)$ at
@@ -79,11 +89,12 @@ since $d<G$. It is at rest on wires. In 131 the clock $4-516j$
 gives the even idle picture.
 
 \runin{Intrinsic hosts.}The halted head sends no instruction and
-alarms create no heads. Thus after $m+1$ rounds the positive rows
-are blank except for the alarms at $(x,1),\ldots,(x,m+1)$.
+alarms create no heads. Thus $m+1$ rounds after a halt in column $\xi$,
+the positive rows are blank except for the alarms at
+$(\xi,1),\ldots,(\xi,m+1)$.
 Indeed a horizontal triple touching an alarm gives blank off the
 alarm column. Take the encoded square of side $3D+1$ starting at
-$(wx+i-w,w+j)$. It lies in these rows and contains the four probes
+$(w\xi+i-w,w+j)$. It lies in these rows and contains the four probes
 at column offset $w$. Complement each square for the exchange.
 \end{proof}
 
@@ -91,7 +102,7 @@ at column offset $w$. Complement each square for the exchange.
 In the formats of Section~\ref{sec:languages}, the occurrence
 language of each of the three fixed tests above is
 $\Sigma^0_1$-complete under logspace many-one reductions on tiled
-planes. This also holds on bitmaps for the 82
+planes. This also holds on bitmaps for the
 classes with a fixed exterior, and on Rule~54 rows for each of the
 two tests of Theorem~\ref{thm:word}.
 \end{corollary}

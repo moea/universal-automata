@@ -374,7 +374,11 @@ export default function mount(ctx: Context): View {
   }
   function controls() {
     ctx.share(wave.target,host===defaultHost(wave.target)?undefined:host)
-    const paperPage=[12,8,18][level]
+    const reading = [
+      {file: 'optimisations', title: 'Cubic lookup', page: 5},
+      {file: 'intrinsic', title: 'Street operations', page: 8},
+      {file: 'intrinsic', title: 'Seams and reset', page: 14},
+    ][level]
     // Keep expanded controls accessible when an input rebuilds this panel.
     const open=Array.from(panel.querySelectorAll('details[open]'),d=>d.id)
     panel.innerHTML=chain()+(level===0 ? neighbourhood() : level===1 ? logical() : physicalPanel())+
@@ -393,7 +397,7 @@ export default function mount(ctx: Context): View {
       <label><input type="checkbox" id="ii-trails" ${trails?'checked':''}>${level===0?'Trails':level===1?'Highlight changes':'Mark removals'}</label>
     </div>
     <div class="ii-desc">${guide()}</div>
-    <div class="ii-links"><a class="ii-foot" href="./papers/intrinsic/intrinsic.pdf#page=${paperPage}" target="_blank" rel="noopener">${icon('book',14)} Intrinsic universality · p. ${paperPage}</a>
+    <div class="ii-links"><a class="ii-foot" href="./papers/intrinsic/${reading.file}.pdf#page=${reading.page}" target="_blank" rel="noopener">${icon('book',14)} ${reading.title} · p. ${reading.page}</a>
     <button class="bare ii-jump" data-go="flat">${icon('grid',13)} Top view</button></div>`)
     for(const d of panel.querySelectorAll('details'))d.open=open.includes(d.id)
     previous=-1

@@ -1,8 +1,9 @@
 import {defineConfig} from 'vite'
 import {readFileSync} from 'node:fs'
-// Include both supplements alongside the three articles in the static build.
+// Include each supplement alongside its article in the static build.
 const papers = [
   'papers/finite-start/finite-start.pdf',
+  'papers/finite-start/supplement.pdf',
   'papers/intrinsic/intrinsic.pdf',
   'papers/intrinsic/optimisations.pdf',
   'papers/census/census.pdf',

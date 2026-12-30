@@ -40,7 +40,7 @@ word separately. The [lower bound](TuringLower.lean) uses the same model.
 For the original marker, both proofs use [the same literal target](LiteralWord.lean).
 [The comparison](variants/PlanarAudit.lean) covers the probes and the word
 with one extra bit at each end, independently of either program period.
-[The compact row](../../papers/census/census.pdf#page=18) also displays the
+[The compact row](../../papers/census/census.pdf#page=5) also displays the
 second bit to the left. [LoaderAlignment](LoaderAlignment.lean) proves this
 for the filled square on reflected circuits.
 
@@ -490,8 +490,10 @@ during the simulation.
 **What gets printed.** [`Rectangles.serialize`](AlarmRectangles.lean)
 writes the count, then the bounds of two half-open intervals, two
 positive tile dimensions and all tile bits in row order for each rectangle.
-`Represents` requires one covering rectangle of the right colour at
-every site. A tile uses the absolute coordinate residues, including
+[`ValidPartition`](PrintedRectangles.lean) requires a lattice site in every
+record, a valid tile in each, and exactly one covering rectangle of the right
+colour at each coordinate. It applies both to input-dependent tiled outputs
+and to fixed reference planes. A tile uses the absolute coordinate residues, including
 at negative coordinates.
 
 - For the 296 direct and 26 circuit classes,
@@ -518,7 +520,7 @@ arithmetic, tabulation and composition of writers.
 [PrintedPlane](PrintedPlane.lean) states both output contracts and
 derives the tape-space and output-length bounds. These proofs check the
 serialized output and its meaning on the whole plane.
-[Appendix D](../../papers/census/census-printing.tex) gives the encoding
+[Appendix B](../../papers/census/census-printing.tex) gives the encoding
 and cut formulas. The change format uses one bit per cell of the box.
 
 **What remains on paper.** The

@@ -15,7 +15,7 @@ sys.path.insert(0, str(LEAN))
 from Computability.check import MATHLIB, TOOLCHAIN, mathlib_path
 
 
-PRINTERS = ("LogspaceAccess", "WindowRectangles", "WindowPrinter", "PrintedPlane",
+PRINTERS = ("LogspaceAccess", "PrintedRectangles", "WindowRectangles", "WindowPrinter", "PrintedPlane",
             "PixelAccess", "ChangePrinter", "DistinctObservers", "PlanarPrinter")
 COMPUTABILITY = ("Cone", "Occurrence", "PacketBits", "Serialization", "Raw",
                  "Language", "Post", "Interpreter", "TheoremL")

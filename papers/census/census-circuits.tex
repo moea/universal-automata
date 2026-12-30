@@ -1,32 +1,4 @@
-\needspace{13\baselineskip}
-\section{Rule 110 and point prediction}\label{app:circuits}
-
-The 335 classes of Theorem~\ref{thm:anywhere} need no Rule~110
-compiler. Only the extra class in Section~\ref{sec:strip110} uses one.
-
-\subsection{Rule~110 on single-use circuits}
-Rule~110 outputs one when the centre or right bit is one and the
-triple is not $111$. Write $F_{110}$ for its global map.
-
-\begin{lettered}{D}[Rule~110 on single-use circuits]\label{thm:D}
-The 26 hosts of Theorem~\ref{thm:tower54} and their exchanges
-also run Rule~110 forever from every starting row, with
-readout~\eqref{eq:read} and the parameters in the
-\paperlink[3]{census/supplement.pdf}{circuit supplement}~\cite[Table~1]{circuitsupp}.
-\end{lettered}
-\begin{proof}
-For 131 remove the three added sites of Figure~\ref{fig:stripe81}.
-For the other 25 rules use the messages of Section~\ref{sec:9}
-with $A$ equal to AND. A block receives $m$ and $m\land\ell$
-besides its own input $r$. Its two disjoint output cases are
-$r\oplus m$ and $r\land m\land\neg\ell$. Their union gives Rule~110.
-The \paperlink[3]{census/supplement.pdf}{supplement} verifies the seam histories
-for these layouts~\cite[Section~3]{circuitsupp}. Assemble as in Section~\ref{sec:9}, with the output of
-block $j$ in column $j$ or $j+1$. Complement the start and readout
-for the exchange.
-\end{proof}
-
-\subsection{Rule~1283 and the conditional extra class}\label{sec:strip110}
+\subsection{The repeated nine-row encoding}\label{sec:repeated110}
 In 1283 (B04/S03V) encode zero by the two-column tile whose
 rows, from top to bottom, are
 \[
@@ -51,11 +23,10 @@ starts at $X/2$ in generation $t/2$ of $a$.
 Repetition of one row matters. Encode all zeros in band zero and all
 ones in the next band. At time zero the tile for one occurs at $(0,9)$,
 although row zero has no one. An arbitrary exterior to the
-\paperlink[5]{census/supplement.pdf}{protected strip} of~\cite[Proposition~2]{circuitsupp}
+protected strip of Proposition~\ref{prop:strip110}
 could contain the entire target.
 Complementing the repeated layout and test gives 1785.
 
-\phantomsection\label{sec:cook}
 \runin{What the published compilers give.}Cook~\cite[Section~1]{cook09}
 specifies $\mathtt{01101001101000}$ as a word occurring somewhere at
 some time exactly on halting. Applying his compiler with two periodic
@@ -67,24 +38,20 @@ This argument needs no space bound on the compiler.
 
 Richard~\cite[Definition~1.1 and Theorem~1.2]{richard} states
 universality of Rule~110 with a logspace printer. Apply it to a fixed
-machine recognising the halting encodings of Appendix~\ref{app:printing}.
+machine recognising the halting encodings in \paperlink[31]{census/census.pdf}{Appendix~B of the article}.
 This fixes one word, necessarily nonempty since some inputs never halt,
 and gives a printer for the middle and two possibly varying periods.
 Substitute tiles, rescanning the output to count lengths and place
 each period in absolute residue order. We obtain logspace hardness
 for a fixed rectangle of unspecified width.
 
-We keep these external dependencies explicit in
-Theorem~\ref{thm:anywhere}. Lean verifies the transfer of every
-nonempty word. Its halting theorem takes as a premise a terminating
-counter program printing the three words with Cook's equivalence
-(Section~\ref{sec:10}). Neither published statement supplies
-the three simultaneous tests and linear-size starts required for
-Theorem~\ref{thm:planar-logspace}. Neither occurrence reduction
-requires predicting the time or place of the first hit.
+Lean verifies the transfer for every nonempty word. Its halting theorem
+assumes a terminating counter program printing three words with Cook's
+equivalence. The same-start result of \paperlink[5]{census/census.pdf}{Theorem~L}
+in the article uses the Rule~54 detector and the intrinsic alarm.
 
 \needspace{11\baselineskip}
-\subsection{Point prediction}\label{sec:prediction}
+\section{Point prediction}\label{sec:prediction}
 For a fixed host, the input gives a square centred at the origin
 as a list of binary rows, a unary time $T$ and a bit $b$. Initially
 the exterior is zero. Does the origin equal $b$ at time $T$?
@@ -99,7 +66,7 @@ can be fixed in advance.
 
 \begin{proposition}[intrinsic hosts]\label{prop:prediction}
 For every binary radius-one planar host satisfying
-Definition~\ref{def:1}, point prediction is P-complete under
+\paperlink[3]{census/census.pdf}{Definition~1 of the article}, point prediction is P-complete under
 logspace many-one reductions, even with $b=1$ fixed. This gives
 at least thirteen classes (26 rules) in our catalogue.
 \end{proposition}
@@ -123,7 +90,7 @@ The head writes locally and the destination sees the incoming
 state in its horizontal triple. Complete the rule arbitrarily on
 illegal triples.
 
-By Definition~\ref{def:1} fix a simulation of this automaton
+By \paperlink[3]{census/census.pdf}{Definition~1 of the article} fix a simulation of this automaton
 with block side $w$ and delay $G$. Some pixel distinguishes $A_0$
 from $A_1$, hence has colour $j\oplus e$ in the block for $A_j$
 for a fixed bit $e$. Now set $s=e$. This changes only the input.

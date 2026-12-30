@@ -254,6 +254,31 @@
         "type": "∀ (vs : List CA.GridCarry.V) (q : CA.GridCarry.V), CA.GridCarry.solve vs q = true ↔ CA.GridCarry.Span vs q"
       },
       {
+        "module": "WalkRules",
+        "name": "CA.Walk.frontier",
+        "type": "∀ {n : Nat},\n  n ∈ [4094, 2048, 4030, 2080] →\n    ∀ (t : Nat),\n      CA.iter (CA.Rule.ofNat n).ca.step t (CA.FiniteOrbit.start (!CA.Walk.active n) [(0, 0)]) (↑t) 0 =\n          CA.Walk.active n ∧\n        CA.iter (CA.Rule.ofNat n).ca.step t (fun x x => !CA.Walk.active n) (↑t) 0 ≠ CA.Walk.active n"
+      },
+      {
+        "module": "WalkDecision",
+        "name": "CA.Walk.not_weak",
+        "type": "∀ {n : Nat},\n  CA.Walk.tiled n = true →\n    ∀ (admitted : (CA.Weak.Instance → List CA.Weak.Rectangles.Rectangle) → Prop)\n      (effective : (CA.Weak.Instance → Bool) → Prop),\n      (¬∃ d, effective d ∧ ∀ (z : CA.Weak.Instance), d z = true ↔ z.halts) →\n        (∀ (E : CA.Weak.Instance → List CA.Weak.Rectangles.Rectangle),\n            admitted E →\n              ∀ (g : CA.GridCarry.Grid) (h : CA.FiniteOrbit.Pattern),\n                effective fun z => CA.Walk.checkRectangles n (E z) g h) →\n          ¬CA.Affine.WeakBy admitted n"
+      },
+      {
+        "module": "WalkRules",
+        "name": "CA.Walk.spreading_iff",
+        "type": "∀ {n : Nat},\n  n ∈ [4094, 2048, 4030, 2080] →\n    ∀ (c : CA.Config Bool) (x y : Int) (t : Nat),\n      CA.iter (CA.Rule.ofNat n).ca.step t c x y = CA.Walk.active n ↔\n        ∃ u v,\n          c u v = CA.Walk.active n ∧\n            (u - x).natAbs + (v - y).natAbs ≤ t ∧\n              (CA.Walk.kind n = CA.Walk.Kind.neighbours → ((u - x).natAbs + (v - y).natAbs) % 2 = t % 2)"
+      },
+      {
+        "module": "WalkDecision",
+        "name": "CA.Walk.tiled_decisions",
+        "type": "(List.filter CA.Walk.tiled CA.Weak.classes).length = 8 ∧\n  (List.filter CA.Walk.tiled CA.Weak.catalogue).length = 12 ∧\n    ∀ (n : Nat),\n      n ∈ List.filter CA.Walk.tiled CA.Weak.catalogue →\n        ∀ (rs : List CA.Weak.Rectangles.Rectangle) (c : CA.Config Bool),\n          CA.Weak.Rectangles.Represents rs c →\n            ∀ (g : CA.GridCarry.Grid) (h : CA.FiniteOrbit.Pattern),\n              CA.Walk.checkRectangles n rs g h = true ↔ CA.FiniteOrbit.Occurs (CA.Rule.ofNat n) c g h"
+      },
+      {
+        "module": "WalkDecision",
+        "name": "CA.Walk.uniform_decisions",
+        "type": "(List.filter CA.Walk.uniform CA.Weak.classes).length = 809 ∧\n  (List.filter CA.Walk.uniform CA.Weak.catalogue).length = 1584 ∧\n    ∀ (n : Nat),\n      n ∈ List.filter CA.Walk.uniform CA.Weak.catalogue →\n        ∀ (b : Bool) (g : CA.GridCarry.Grid) (h : CA.FiniteOrbit.Pattern) (s : CA.FiniteOrbit.Sites),\n          CA.Walk.checkFinite n b g h s = true ↔ CA.FiniteOrbit.Occurs (CA.Rule.ofNat n) (CA.FiniteOrbit.start b s) g h"
+      },
+      {
         "module": "IntrinsicAlarm",
         "name": "CA.Weak.Alarm.SquareAt",
         "type": "{β α : Type} →\n  α → (CA.Weak.Instance → Int → α) → CA.Automaton β → Nat → Int → Nat → (α → Int → Int → β) → CA.Config β → Prop"
@@ -1537,7 +1562,7 @@
       {
         "module": "WindowRectangles",
         "name": "CA.Weak.Rectangles.Window.layout",
-        "type": "∀ (w : CA.Weak.WindowStamp),\n  CA.Weak.Occurrence.Sparse.Repeats w ∨ CA.Weak.PlanarRows.Exterior w.paint →\n    ∀ (P : ℕ),\n      0 < P →\n        ∃ d,\n          0 < d.p ∧\n            ∀ (a : CA.Weak.Words) (n : ℕ),\n              a.l + 1 ∣ P →\n                a.r + 1 ∣ P →\n                  (↑a.m + 5) * w.s.w ≤ ↑n →\n                    d.p ∣ n →\n                      CA.Weak.Rectangles.Represents (CA.Weak.Rectangles.Window.rectangles d n (w.paint a.read))\n                        (w.paint a.read)"
+        "type": "∀ (w : CA.Weak.WindowStamp),\n  CA.Weak.Occurrence.Sparse.Repeats w ∨ CA.Weak.PlanarRows.Exterior w.paint →\n    ∀ (P : ℕ),\n      0 < P →\n        ∃ d,\n          0 < d.p ∧\n            ∀ (a : CA.Weak.Words) (n : ℕ),\n              a.l + 1 ∣ P →\n                a.r + 1 ∣ P →\n                  (↑a.m + 5) * w.s.w ≤ ↑n →\n                    d.p ∣ n →\n                      CA.Weak.Rectangles.ValidPartition (CA.Weak.Rectangles.Window.rectangles d n (w.paint a.read))\n                        (w.paint a.read)"
       },
       {
         "module": "WindowRectangles",

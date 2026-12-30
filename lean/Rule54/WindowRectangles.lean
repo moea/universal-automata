@@ -1,4 +1,4 @@
-import AlarmRectangles
+import PrintedRectangles
 import PlanarRows
 
 /-! Literal rectangles for starts obtained by painting a source row.
@@ -41,6 +41,27 @@ def rectangles (d : Layout) (n : Nat) (c : Config Bool) : List Rectangle :=
 theorem count (d : Layout) (n : Nat) (c : Config Bool) :
     (rectangles d n c).length ≤ 5 := by
   cases h : d.bounded <;> simp [rectangles,caps,h]
+
+private theorem nonempty (d : Layout) (n : Nat) (c : Config Bool)
+    (hh : 0 < d.h) (hn : 0 < n) :
+    ∀ r ∈ rectangles d n c, ∃ x y : Int, r.covers x y = true := by
+  intro r hr
+  rcases List.mem_append.mp hr with cap | side
+  · cases hb : d.bounded with
+    | false => simp [caps, hb] at cap
+    | true =>
+      simp only [caps, hb, if_true, List.mem_cons, List.not_mem_nil, or_false] at cap
+      rcases cap with rfl | rfl
+      · exact ⟨0, -(d.h : Int) - 1, by simp [Rectangle.covers, Layout.top, hb, Option.all]; omega⟩
+      · exact ⟨0, d.h, by simp [Rectangle.covers, Layout.bottom, hb, Option.all]⟩
+  · simp only [List.mem_cons, List.not_mem_nil, or_false] at side
+    rcases side with rfl | rfl | rfl
+    · refine ⟨-(n : Int) - 1, 0, ?_⟩
+      cases hb : d.bounded <;> simp [Rectangle.covers, Layout.top, Layout.bottom, hb, Option.all, hh] <;> omega
+    · refine ⟨n, 0, ?_⟩
+      cases hb : d.bounded <;> simp [Rectangle.covers, Layout.top, Layout.bottom, hb, Option.all, hh]
+    · refine ⟨0, 0, ?_⟩
+      cases hb : d.bounded <;> simp [Rectangle.covers, Layout.top, Layout.bottom, hb, Option.all, hh, hn]
 
 /-- Only the two tails need a horizontal period in the central band.
 Each infinite cap has its own picture, at common periods p and t. -/
@@ -345,14 +366,14 @@ theorem layout (w : WindowStamp)
     (P : Nat) (hp : 0 < P) :
     ∃ d : Layout, 0 < d.p ∧ ∀ (a : Words) (n : Nat),
       a.l+1 ∣ P → a.r+1 ∣ P → ((a.m : Int)+5)*w.s.w ≤ n → d.p ∣ n →
-      Represents (rectangles d n (w.paint a.read)) (w.paint a.read) := by
+      ValidPartition (rectangles d n (w.paint a.read)) (w.paint a.read) := by
   have pos := period_pos w.s hp
   have big (a : Words) {n : Nat} (cut : ((a.m : Int)+5)*w.s.w ≤ n) : 0 < n :=
     Int.natCast_pos.mp (Int.lt_of_lt_of_le (Int.mul_pos (by omega) w.s.hw) cut)
   rcases h with ⟨_,t,ht,e⟩ | ⟨lo,hi,out⟩
   · let d : Layout := ⟨period w.s P,t,1,false⟩
-    refine ⟨d,pos,fun a n l r cut pn => represents pos ht (by decide : 0 < 1)
-      (big a cut) pn (Nat.one_dvd _) ?_⟩
+    refine ⟨d,pos,fun a n l r cut pn => ⟨represents pos ht (by decide : 0 < 1)
+      (big a cut) pn (Nat.one_dvd _) ?_, nonempty d n _ ht (big a cut)⟩⟩
     refine ⟨sides_eq w hp a l r cut,?_,by simp [d]⟩
     intro _ x y v hy
     exact repeat_eq (w.paint a.read x) t (e a.read x) hy
@@ -367,8 +388,8 @@ theorem layout (w : WindowStamp)
       unfold b t at margin
       have := w.s.hh
       omega
-    refine ⟨d,pos,fun a n l r cut pn => represents pos high ht
-      (big a cut) pn (Nat.dvd_mul_right _ _) ?_⟩
+    refine ⟨d,pos,fun a n l r cut pn => ⟨represents pos high ht
+      (big a cut) pn (Nat.dvd_mul_right _ _) ?_, nonempty d n _ high (big a cut)⟩⟩
     refine ⟨sides_eq w hp a l r cut, by simp [d], ?_⟩
     intro _ x z y v far hx hy
     have same : y % w.s.h = v % w.s.h := by

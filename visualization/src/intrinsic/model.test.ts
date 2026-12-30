@@ -3,7 +3,7 @@ import { waves, operation, operationAt, operations, ruleBit, operationResult } f
 import { hosts, physical, sampleCross } from './host'
 import { toWolfram, fromWolfram } from '../numbering'
 
-test('Intrinsic universality §5.2, both lookup tables and exact reset', () => {
+test('Intrinsic supplement §B.1, both cubic lookup tables and exact reset', () => {
   const w = waves(fromWolfram(3474), [1,0,1,0,0])
   expect([w.r, w.j, w.result]).toEqual([1, 3, 1])
   expect(w.frames[140][8217]).toBe(1)

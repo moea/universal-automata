@@ -1,0 +1,100 @@
+\clearpage
+\section{Circuit parameters and guards}\label{app:host-guards}
+\subsection{Circuit readout}
+For generation $k$ the cell $(W(sk-i)+p,H-1-Hk)$ at time $Gk+d$
+reads source bit $i$, inverted if $v=1$. On still wires $s=-1$,
+and in 131 $s=0$. Here $W,H$ are the block width and height.
+The construction and seam argument are in \paperlink[19]{census/census.pdf}{Section~7 of the article}.
+\begin{table}[tbp]
+\caption{The 26 Rule~54 circuits. Read at offset $p$ at step $d$ and every $G$ steps thereafter, with colour $v$ for zero. The framed block returns to its state at $L$ after two steps, or six in rule~131. A dagger marks the eight still-wire layouts with XOR gates.}\label{tab:tower54}
+\centering\small
+\setlength{\tabcolsep}{3.3pt}
+\begin{tabular}{@{}rr@{$\times$}lrrrrr@{\qquad}rr@{$\times$}lrrrrr@{}}
+\toprule
+rule & \multicolumn{2}{c}{block} & $G$ & $d$ & $p$ & $v$ & $L$ &
+rule & \multicolumn{2}{c}{block} & $G$ & $d$ & $p$ & $v$ & $L$ \\
+\cmidrule(r){1-8}\cmidrule(l){9-16}
+131 & 64 & 128 & 516 & 4 & 19 & 0 & 528 & 3120 & 324 & 756 & 1494 & 5 & 8 & 1 & 1509 \\
+594\rlap{$^\dagger$} & 400 & 560 & 1378 & 16 & 10 & 0 & 1480 & 3122 & 324 & 756 & 1494 & 5 & 8 & 1 & 1508 \\
+1082 & 440 & 520 & 1506 & 5 & 9 & 1 & 1512 & 3128 & 396 & 468 & 1434 & 5 & 8 & 1 & 1440 \\
+1618 & 440 & 640 & 1700 & 6 & 11 & 0 & 1709 & 3130 & 440 & 580 & 1644 & 5 & 9 & 1 & 1650 \\
+1650 & 374 & 408 & 1244 & 5 & 9 & 0 & 1250 & 3216\rlap{$^\dagger$} & 320 & 560 & 1222 & 34 & 8 & 1 & 1260 \\
+1696 & 306 & 391 & 1131 & 5 & 8 & 1 & 1138 & 3218\rlap{$^\dagger$} & 320 & 560 & 1222 & 34 & 8 & 1 & 1257 \\
+1698 & 306 & 391 & 1151 & 5 & 8 & 1 & 1157 & 3344\rlap{$^\dagger$} & 320 & 560 & 1222 & 33 & 8 & 1 & 1259 \\
+1704 & 306 & 391 & 1137 & 5 & 8 & 1 & 1147 & 3346\rlap{$^\dagger$} & 320 & 560 & 1222 & 33 & 8 & 1 & 1256 \\
+1706 & 306 & 391 & 1155 & 5 & 8 & 1 & 1161 & 3352 & 320 & 920 & 1787 & 5 & 49 & 1 & 1793 \\
+3088\rlap{$^\dagger$} & 320 & 560 & 1252 & 33 & 8 & 1 & 1289 & 3354 & 320 & 920 & 1720 & 5 & 49 & 1 & 1726 \\
+3090\rlap{$^\dagger$} & 320 & 560 & 1252 & 33 & 8 & 1 & 1286 & 3376 & 324 & 756 & 1494 & 5 & 8 & 1 & 1509 \\
+3096 & 320 & 920 & 1787 & 5 & 49 & 1 & 1793 & 3378 & 324 & 756 & 1494 & 5 & 8 & 1 & 1508 \\
+3098 & 320 & 920 & 1720 & 5 & 49 & 1 & 1726 & 3472\rlap{$^\dagger$} & 320 & 560 & 1222 & 34 & 8 & 1 & 1260 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Guards for the eight data cells. Each listed pair $(x,y)$
+prescribes a live cell at offset $(x,y-H)$. Rule~131 also requires
+dead cells at $(57,71-H)$ and $(43,36-H)$.}\label{tab:guards}
+\begin{tabular}{@{}rcc@{\qquad}rcc@{}}
+\toprule
+Rule & First & Second & Rule & First & Second\\\midrule
+131 & $(54,42)$ & $(28,2)$ & 3120 & $(126,30)$ & $(103,9)$\\
+594 & $(200,48)$ & $(234,54)$ & 3122 & $(126,30)$ & $(103,9)$\\
+1082 & $(322,50)$ & $(252,4)$ & 3128 & $(162,27)$ & $(228,4)$\\
+1618 & $(140,10)$ & $(324,47)$ & 3130 & $(282,530)$ & $(245,4)$\\
+1650 & $(170,25)$ & $(13,8)$ & 3216 & $(17,47)$ & $(190,51)$\\
+1696 & $(198,280)$ & $(108,26)$ & 3218 & $(17,47)$ & $(190,51)$\\
+1698 & $(192,283)$ & $(109,9)$ & 3344 & $(17,47)$ & $(190,51)$\\
+1704 & $(197,283)$ & $(108,10)$ & 3346 & $(17,47)$ & $(190,51)$\\
+1706 & $(152,29)$ & $(107,8)$ & 3352 & $(238,810)$ & $(211,45)$\\
+3088 & $(160,47)$ & $(12,51)$ & 3354 & $(242,850)$ & $(169,44)$\\
+3090 & $(162,48)$ & $(197,46)$ & 3376 & $(126,30)$ & $(103,9)$\\
+3096 & $(238,810)$ & $(211,45)$ & 3378 & $(126,30)$ & $(103,9)$\\
+3098 & $(242,850)$ & $(169,44)$ & 3472 & $(17,47)$ & $(190,51)$\\\bottomrule
+\end{tabular}
+\end{table}
+
+Each guard is measured from the origin of the eight data sites
+$(p-Wi,H-1)$, $i\in S_8$, using the same coordinate system.
+Appendix~\ref{app:452} follows rule~594 through an entire read.
+
+\subsection{Direct-code guards}
+At a candidate translate let $T_i$ be the possible source triples at
+offset $i$ compatible with the samples there. The article tests that
+every surviving alignment reads all eight bits from a common source
+origin (\paperlink[23]{census/census.pdf}{Section~8.1 of the article}). Write $a,b$ for a bit and its
+right neighbour and $B=1-b$.
+\phantomsection\label{ex:extra-guards}
+\runin{What extra samples rule out.}The guards serve three purposes.
+\begin{itemize}[nosep]
+\item \emph{Wrong phase.} In 1561, 1563 and 1817, \code{a1aB0B}
+alternates with its complement. Two guards extend the first zero
+to the vertical prefix \code{010}. The constant rows cannot supply
+both colours. In even phase, rows 3 and 5 give \code{B0B} and
+\code{Ba1}, failing at the middle and last bits respectively.
+The same exclusions apply to rows 0 and 2 in odd phase. Survivors
+read $a$ throughout or the next bit throughout.
+\item \emph{Intermediate tick.} In 1670 and 3718, shifting right one
+column at tick one puts probe zero on a spacer. Its neighbours
+$1-a,1$ horizontally and $0,0$ vertically give $a$ by B1 and the
+absence of B2o. This could equal $1-\eta_0=0$. The guard at $(1,4)$
+sees an isolated one at $(2,4)$ surviving by S0, ruling out either $a$.
+\item \emph{Inconsistent neighbours.} In 231, 1816 and 3864, a shift
+down three rows at even times leaves every $T_i$ nonempty. The
+two live samples at $(4,0),(5,1)$ now read $B$ in column 4 and
+$a$ in column 5 of Table~\ref{tab:staggered}. These demand opposite
+values of the same bit. This is why the test compares $T_4$ and $T_5$.
+\end{itemize}
+
+The index in Appendix~\ref{app:witnesses} gives the probes and guards by host.
+Lean checks the \repofile{lean/Rule54/SparseTables.lean}{lists}
+against the common-origin test, using a band wherever available.
+\begin{center}\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Specified cells & 8 & 9 & 10 & 11\\\midrule
+Direct classes &243&20&28&5\\
+\bottomrule
+\end{tabular}
+\end{center}

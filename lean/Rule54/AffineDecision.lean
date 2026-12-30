@@ -59,7 +59,7 @@ theorem rectangles_iff {n : Nat} (hn : n ∈ rules) {rs : List Rectangle} {c : C
   rw [checkRectangles, search_iff hn (period_pos rs) (read_tame hc), read_eq hc]
 
 /-- The uniform-input bound uses the original 'Sites' representation. -/
-private theorem finite_tame (b : Bool) (s : Sites) :
+theorem finite_tame (b : Bool) (s : Sites) :
     Tame (radiusOf s) 1 (FiniteOrbit.start b s) := by
   intro x z y v hx hy
   have h := initial s b

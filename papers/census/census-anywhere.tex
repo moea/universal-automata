@@ -8,7 +8,7 @@ and $X+1$ otherwise. Either origin proves halting by
 Theorem~\ref{thm:word}.
 
 \runin{A false hit.}In the family of sixteen rules in
-Table~\ref{tab:staggered}, row zero mixes the two origins.
+\paperlink[13]{census/supplement.pdf}{Supplementary Table~4}, row zero mixes the two origins.
 The required ones lie at $0$, $u=2P-4$ and $v=2P+J-7$. At time zero
 the host reads the right neighbour in even columns and the current
 bit in odd ones. A source row with ones only at $1,u+1,v$ therefore
@@ -16,7 +16,7 @@ passes all eight probes, yet its extreme ones are just $v-1$ apart.
 This counterexample to the decoding rule need never arise from the compiler.
 
 Taking height three at even offsets and zero at odd ones cancels
-the stagger of Section~\ref{sec:staggered}. All eight now read the same letter
+the stagger of \paperlink[11]{census/supplement.pdf}{Supplementary Section~C.1}. All eight now read the same letter
 of \code{a0ab0b}, at index $Y+3(X+t)$ modulo six in generation $t$.
 At alignment this is $a$. At any match it is $a$ or $b$, since a
 constant row cannot supply both colours.
@@ -62,39 +62,10 @@ meeting these necessary conditions the finite check proves
 The actual triples belong to these sets. Hence the eight bits occur
 in the source at $X+\delta$, proving halting by Theorem~\ref{thm:word}.
 
-\runin{What extra samples rule out.}The guards serve three purposes.
-\begin{itemize}[nosep]
-\item \emph{Wrong phase.} In 1561, 1563 and 1817, \code{a1aB0B}
-alternates with its complement. Two guards extend the first zero
-to the vertical prefix \code{010}. The constant rows cannot supply
-both colours. In even phase, rows 3 and 5 give \code{B0B} and
-\code{Ba1}, failing at the middle and last bits respectively.
-The same exclusions apply to rows 0 and 2 in odd phase. Survivors
-read $a$ throughout or the next bit throughout.
-\item \emph{Intermediate tick.} In 1670 and 3718, shifting right one
-column at tick one puts probe zero on a spacer. Its neighbours
-$1-a,1$ horizontally and $0,0$ vertically give $a$ by B1 and the
-absence of B2o. This could equal $1-\eta_0=0$. The guard at $(1,4)$
-sees an isolated one at $(2,4)$ surviving by S0, ruling out either $a$.
-\item \emph{Inconsistent neighbours.} In 231, 1816 and 3864, a shift
-down three rows at even times leaves every $T_i$ nonempty. The
-two live samples at $(4,0),(5,1)$ now read $B$ in column 4 and
-$a$ in column 5 of Table~\ref{tab:staggered}. These demand opposite
-values of the same bit. This is why the test compares $T_4$ and $T_5$.
-\end{itemize}
-
-The \paperlink[7]{census/supplement.pdf}{supplementary index}
-\cite[Appendix~B]{circuitsupp} gives the probes and guards by host.
-Lean checks the \repofile{lean/Rule54/SparseTables.lean}{lists}
-against the preceding test, using a band wherever available.
-\begin{center}\small
-\begin{tabular}{@{}lrrrr@{}}
-\toprule
-Specified cells & 8 & 9 & 10 & 11\\\midrule
-Direct classes &243&20&28&5\\
-\bottomrule
-\end{tabular}
-\end{center}
+\paperlink[9]{census/supplement.pdf}{Supplementary Appendix~B} lists the probes for each host.
+\paperlink[14]{census/supplement.pdf}{Supplementary Appendix~D}
+works through a wrong phase, an intermediate tick and a pair of
+inconsistent neighbours.
 
 All 296 classes also have vertically periodic witnesses of at most
 eleven sites. Where we cut a band these may use different probes,
@@ -103,10 +74,12 @@ square test} proved in Section~\ref{sec:planar-logspace}.
 
 \subsection{Circuits}\label{sec:circuit-guards}
 
-Use Table~\ref{tab:tower54}, with the three-addition stripe for rule~131.
+Use \paperlink[14]{census/supplement.pdf}{Supplementary Table~6}, with the three-addition stripe for rule~131.
 For each $i\in S_8$ prescribe $v\oplus \eta_i$ at $(p-Wi,H-1)$. Add the guards
-of Table~\ref{tab:guards} one block higher. A source occurrence at
-position $Z$ in generation $k$ gives the translate
+of \paperlink[14]{census/supplement.pdf}{Supplementary Table~7} one block higher.
+In the \hyperref[ex:594-guards]{rule~594 example} the guards require live
+cells at $(200,-512)$ and $(234,-506)$. A source occurrence at position
+$Z$ in generation $k$ gives the translate
 \[
    \bigl(W(sk-Z),-Hk\bigr)\qquad\text{at time }Gk+d .
 \]
@@ -114,29 +87,7 @@ Equation~\eqref{eq:read} supplies the data. The block above has signed
 local time $d-G<0$, so the guards see the idle picture, in its even
 phase for rule~131.
 
-\begin{table}[htbp]
-\centering\small
-\caption{Guards for the eight data cells. Each listed pair $(x,y)$
-prescribes a live cell at offset $(x,y-H)$. Rule~131 also requires
-dead cells at $(57,71-H)$ and $(43,36-H)$.}\label{tab:guards}
-\begin{tabular}{@{}rcc@{\qquad}rcc@{}}
-\toprule
-Rule & First & Second & Rule & First & Second\\\midrule
-131 & $(54,42)$ & $(28,2)$ & 3120 & $(126,30)$ & $(103,9)$\\
-594 & $(200,48)$ & $(234,54)$ & 3122 & $(126,30)$ & $(103,9)$\\
-1082 & $(322,50)$ & $(252,4)$ & 3128 & $(162,27)$ & $(228,4)$\\
-1618 & $(140,10)$ & $(324,47)$ & 3130 & $(282,530)$ & $(245,4)$\\
-1650 & $(170,25)$ & $(13,8)$ & 3216 & $(17,47)$ & $(190,51)$\\
-1696 & $(198,280)$ & $(108,26)$ & 3218 & $(17,47)$ & $(190,51)$\\
-1698 & $(192,283)$ & $(109,9)$ & 3344 & $(17,47)$ & $(190,51)$\\
-1704 & $(197,283)$ & $(108,10)$ & 3346 & $(17,47)$ & $(190,51)$\\
-1706 & $(152,29)$ & $(107,8)$ & 3352 & $(238,810)$ & $(211,45)$\\
-3088 & $(160,47)$ & $(12,51)$ & 3354 & $(242,850)$ & $(169,44)$\\
-3090 & $(162,48)$ & $(197,46)$ & 3376 & $(126,30)$ & $(103,9)$\\
-3096 & $(238,810)$ & $(211,45)$ & 3378 & $(126,30)$ & $(103,9)$\\
-3098 & $(242,850)$ & $(169,44)$ & 3472 & $(17,47)$ & $(190,51)$\\\bottomrule
-\end{tabular}
-\end{table}
+
 
 \runin{Why the guards fix the displacement.}All eight data sites
 share a residue modulo $(W,H)$ but carry both colours. A residue
@@ -165,8 +116,6 @@ the set of candidates. The
 \repofile{lean/Rule54/CircuitMasks.lean}{mask check} shifts each
 set back by its probe offset and intersects the results.
 
-Appendix~\ref{app:452} shows how the two guards in 594 reduce
-5,089 candidate displacements to one.
 Of the $5\,234\,264$ cases across all hosts and time groups, only
 $a=(0,0)$ survives for each host, and none survives at odd times in
 rule~131. The \repofile{data/check_circuit_occurrence.py}{finite replay}
@@ -272,6 +221,6 @@ Enumeration of finite backward cones gives membership as in
 Section~\ref{sec:languages}.
 \end{proof}
 
-Complement starts and tests for exchanges, completing the list in
-Section~\ref{sec:3.3} for Theorem~\ref{thm:anywhere}.
+Complementing the start and all four colours gives the same equivalence
+for the exchanged host.
 Section~\ref{sec:planar-logspace} gives completeness under logspace reductions.

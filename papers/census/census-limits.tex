@@ -16,14 +16,7 @@ equal offsets in distinct blocks. Independent bits again force
 equality, contradicting injectivity. Exchange preserves this obstruction.
 \end{proof}
 
-This extends to disjoint nonempty block sets per bit if independent
-choices are valid and shifted rounds preserve validity. Encode one
-marked bit per period square using one block per symbol. The finite
-quotient settles since each site changes at most once. Zero drift
-then precludes a flip. With drift, observations $2WH$ rounds apart
-force the marked plane by disjointness to be invariant under a nonzero
-whole-block displacement. Choose a period exceeding both absolute
-components in blocks.
+\paperlink[21]{census/supplement.pdf}{Supplementary Appendix~J} extends the obstruction to disjoint sets of independently chosen blocks.
 
 \subsection{What changes on a uniform background?}
 The two confinement criteria in~\cite{companionFinite} give decidable
@@ -57,7 +50,7 @@ uniform background~\cite[Section~7]{companionFinite}. Within the 82
 classes this leaves 38 (68 rules) open here for both fixed grids and
 unrestricted occurrence on uniform backgrounds.
 
-\subsection{Decidability without confinement}
+\subsection{Decidability without confinement}\label{sec:decidable}
 
 A single change at the origin reaches $(t,0)$ at every tick $t$ in
 the four rules below. At tick $t$ only the western neighbour of
@@ -70,56 +63,47 @@ For 1172, 2923, 2726 and 1369, occurrence is decidable given a
 piecewise-periodic plane, a finite pattern and a spacetime grid.
 None of these rules is weakly computationally universal.
 \end{lemma}
-\begin{proof}
-Over $\mathbb F_2$ write $F(c)=Ac+b$, where $A$ adds the four
-neighbours and $a$ times the centre. The four rules in order have
-$(a,b)=(0,0),(0,1),(1,0),(1,1)$. Squaring $A$ doubles each shift
-since the mixed terms cancel. Thus each parity class evolves in two
-ticks by the same rule with constant $(1+a)b$. Only 1369 changes,
-to 2726. Call the resulting rule $F'$.
+A binary digit step reduces the test to finitely many restrictions of
+the initial plane. Reachability in their product with a finite grid-carry
+automaton decides the question (\paperlink[21]{census/supplement.pdf}{Supplementary Appendix~J}).
 
-Write $S_{ij}c(x,y)=c(2x+i,2y+j)$. Reading the low bits $i,j,k$
-of position and time replaces $(F,c)$ by $(F',S_{ij}F^k c)$ since
-\[
- S_{ij}F^{2t+k}c=(F')^t S_{ij}F^k c.
-\]
-For a pattern, start one copy per prescribed site, translating the
-input by its offset. Feed all copies the same digits of the anchor
-and time. Test all prescribed bits together.
+Exchange pairs 1172 with 2923 and fixes the other two. Adding these
+three classes to the confinement count gives 807 classes (1,580 rules).
 
-These copies have finitely many possible states. Take $p>0$ a common
-multiple of all tile widths and heights and $R>0$ greater than every
-absolute cut coordinate after translation. On either axis identify
-coordinates if equal or congruent modulo $p$ in the same tail outside
-$[-R,R]$. Each initial plane is constant on products of these classes.
-Each digit step preserves this property. It reads coordinates $2x+d$
-with $-1\le d\le2$, so equivalent coordinates stay equivalent.
-The square $[-R-p,R+p]^2$ thus determines each copy's entire plane.
-On signed spatial inputs the final high parts are $0$ or $-1$ and
-the final time is zero. This gives a binary automaton for matches.
+\runin{Disjunctions.}Rule~4094 takes the disjunction of the centre
+and its four neighbours. At time $t\ge0$, site $z$ is live exactly
+when some initially live site $u$ has $d=\lVert z-u\rVert_1\le t$.
+Rule~4092 takes the disjunction of the four neighbours alone and
+requires also $d\equiv t\pmod2$. Unrolling either disjunction for
+$t$ steps tests whether a walk of length $t$ reaches $z$ from a
+live site. Rule~4094 permits waiting. In 4092 every step
+changes the parity of the coordinate sum, and a shortest path can
+be extended by any number of two-step returns.
 
-To search the grid, include both signs of each generator and use
-nonnegative coefficients. Start a carry $v$ at the grid base.
-Choose the low bit of each coefficient and add the corresponding
-generator sum $d$ to $v$. Read $(v+d)\bmod 2$ and replace $v$ by
-$\lfloor(v+d)/2\rfloor$ coordinatewise. The carry stays bounded by
-the largest absolute coordinate of the base and possible sums $d$.
-At any stage we may set all remaining coefficients to zero. Accept
-then if the carry time is nonnegative and the residual test holds at
-the carry. Every finite path specifies such coefficients, and every
-grid point has a finite expansion. Reachability in this finite graph
-decides occurrence. Composing with an encoder of Definition~\ref{def:2}
-would decide halting.
-\end{proof}
+On a tiled start, membership of $u$ in the initial live set is a
+finite disjunction of rectangle bounds and tile congruences. Thus
+the two tests above define the colour at $z,t$ in Presburger arithmetic.
+At one common grid anchor and time, require this predicate at each
+prescribed one and its negation at each prescribed zero, translating
+by the site offsets. Existentially quantify the grid coefficients
+and require $t\ge0$. The resulting Presburger sentence is
+decidable~\cite{presburger}. Complementing the start and pattern
+gives the same conclusion for 2048 and 2304, respectively.
 
-Automatic spacetime diagrams for linear rules on the line are studied
-by Rowland and Yassawi~\cite[Corollary~3.15]{rowlandyassawi} and, for
-more general alphabets, by Nesme~\cite[Theorem~3]{nesme}. Here the
-finite sections give a direct planar algorithm. Lean checks the
-rectangle and grid tests. The exclusion in \code{CA.Affine.not\_weak}
-assumes source undecidability and effectiveness of the composition.
+In either disjunction a single live cell at the origin reaches $(t,0)$
+at every time $t$, so neither class is confined. On finite changes to
+either uniform plane, grid occurrence is therefore decidable in at
+least \textbf{809 classes (1,584 rules)}. The two
+disjunction classes and the three affine classes are decidable even on
+tiled starts, so none belongs to the 335 classes of
+Theorem~\ref{thm:planar-logspace}.
 
-Exchange pairs 1172 with 2923 and fixes the other two. These three
-classes meet neither confinement test and are disjoint from the 335.
-Thus finite changes to a uniform plane give decidable grid occurrence
-in at least \textbf{807 classes (1,580 rules)}.
+Three more classes act pointwise. The constants 0 and 4095 form
+one class and are uniform after one step. Identity (3634) and
+negation (461) are self-exchanges. The first preserves each initial
+colour and the second complements it at odd times. Their
+spacetime colours are again Presburger-definable on tiled starts.
+These four rules already satisfy the square confinement test.
+On piecewise-periodic starts the three affine, two disjunction
+and three pointwise classes give at least \textbf{eight classes
+(twelve rules)}.

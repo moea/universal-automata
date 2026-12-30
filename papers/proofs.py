@@ -10,10 +10,11 @@ ROOT = Path(__file__).resolve().parent
 LEAN = ROOT.parent / "lean"
 DOCUMENTS = {
     "finite-start": ("Finite-start computation", "finite-start/finite-start"),
+    "finite-start-supplement": ("Finite-start supplement", "finite-start/supplement"),
     "intrinsic": ("Intrinsic universality", "intrinsic/intrinsic"),
     "optimisations": ("Intrinsic supplement", "intrinsic/optimisations"),
     "census": ("Pattern occurrence", "census/census"),
-    "supplement": ("Circuit supplement", "census/supplement"),
+    "supplement": ("Census supplement", "census/supplement"),
 }
 AUDITS = {
     "Main": "Audit.lean",
@@ -53,10 +54,6 @@ RESULTS = {
         ("sec:methods", "Mathlib", "Computability/Strong", "CA.Effective.haltingCode_complete"),
         ("sec:methods", "Mathlib", "Computability/Strong", "CA.Effective.binarySites_prim"),
         ("sec:methods", "Mathlib", "Computability/Strong", "CA.Effective.serialized_reduction"),
-        ("app:panel", "453", "Strong/Rule453/StrongPair", "CA.Strong.rule453"),
-        ("app:panel", "453", "Strong/Rule453/StrongPair", "CA.Strong.rule1739"),
-        ("app:panel", "461", "Strong/Rule461/StrongPair", "CA.Strong.rule461"),
-        ("app:panel", "461", "Strong/Rule461/StrongPair", "CA.Strong.rule1227"),
         ("sec:reduction", "Joint", "Rule54/FiniteOrbit", "CA.FiniteOrbit.cell_eq"),
         ("sec:reduction", "Joint", "Rule54/FiniteOrbit", "CA.FiniteOrbit.cone"),
         ("sec:reduction", "Joint", "Rule54/FiniteOrbit", "CA.FiniteOrbit.scan_iff"),
@@ -69,23 +66,12 @@ RESULTS = {
         ("prop:confined", "Joint", "Rule54/GridCarry", "CA.GridCarry.Grid.meets_iff"),
         ("prop:confined", "Joint", "Rule54/GridDecision", "CA.FiniteOrbit.checkFrame_iff"),
         ("prop:confined", "Joint", "Rule54/GridDecision", "CA.FiniteOrbit.checkOrbit_iff"),
-        ("app:panel", "453", "Strong/Rule453/StrongPair", "CA.Strong.anyTick453"),
-        ("app:panel", "453", "Strong/Rule453/StrongPair", "CA.Strong.anyTick1739"),
-        ("app:panel", "461", "Strong/Rule461/StrongPair", "CA.Strong.anyTick461"),
-        ("app:panel", "461", "Strong/Rule461/StrongPair", "CA.Strong.anyTick1227"),
-        ("app:panel", "453", "Strong/Common/FirstHit", "CA.AnyTick.first_even"),
-        ("app:panel", "461", "Strong/Common/FirstHit", "CA.AnyTick.first_even"),
         ("lem:diagonal", "453", "Strong/Common/Pair", "CA.Diagonal.Pair.advance"),
         ("lem:diagonal", "453", "Strong/Common/Pair", "CA.Diagonal.Pair.alternate"),
         ("lem:echo", "453", "Strong/Common/PairEcho", "CA.Diagonal.Pair.Echo.tap_spec"),
         ("lem:echo", "453", "Strong/Common/PairEcho", "CA.Diagonal.Pair.Echo.probe"),
         ("sec:port", "453", "Strong/Common/Epoch", "CA.Echo.Port.read_shift"),
         ("sec:port", "453", "Strong/Common/Epoch", "CA.Echo.Port.transactionGap"),
-        ("lem:recover", "453", "Strong/Common/Slots", "CA.Echo.recover"),
-        ("lem:recover", "453", "Strong/Common/Bank", "CA.Echo.Bank.read"),
-        ("lem:control", "453", "Strong/Common/Launch", "CA.Board.stops_iff"),
-        ("lem:control", "453", "Strong/Common/Reduction", "CA.Board.Program.consistent"),
-        ("lem:control", "453", "Strong/Common/Reduction", "CA.Board.Program.fires_at"),
         ("lem:assembly", "453", "Strong/Common/Fabric", "CA.Fabric.compose"),
         ("lem:certificate", "453", "Strong/Common/Fabric", "CA.Fabric.protect"),
         ("lem:certificate", "453", "Strong/Common/ZoneProof", "CA.Fabric.Path.Zones.safe"),
@@ -95,24 +81,9 @@ RESULTS = {
         ("lem:assembly", "453", "Strong/Common/GateRealize", "CA.Gate.Node.System.matching"),
         ("lem:assembly", "453", "Strong/Common/GateReality", "CA.Gate.Node.System.full"),
         ("lem:assembly", "453", "Strong/Common/GateReality", "CA.Gate.Node.System.autonomous"),
-        ("lem:strip", "453", "Strong/Common/HEntrance", "CA.Wire.guarded_ok"),
-        ("lem:strip", "461", "Strong/Common/HEntrance", "CA.Wire.guarded_ok"),
-        ("app:panel", "453", "Strong/Common/AnyTick", "CA.AnyTick.sites"),
-        ("app:panel", "453", "Strong/Common/AnyTick", "CA.AnyTick.cell"),
-        ("app:panel", "453", "Strong/Common/AnyTick", "CA.AnyTick.new_encoder"),
-        ("app:panel", "453", "Strong/Common/AnyTick", "CA.AnyTick.cell_correct"),
         ("sec:beacon", "453", "Strong/Common/Interior", "CA.AnyTick.terminal_only"),
         ("fig:impact", "453", "Strong/Common/Beacon", "CA.AnyTick.impact_trace"),
         ("sec:beacon", "453", "Strong/Common/RunBeacon", "CA.AnyTick.first_hit"),
-        ("app:panel", "453", "Strong/Common/FirstHit", "CA.AnyTick.first_time"),
-        ("app:panel", "453", "Strong/Common/FirstHit", "CA.AnyTick.first_time_dual"),
-        ("app:panel", "461", "Strong/Common/FirstHit", "CA.AnyTick.first_time"),
-        ("app:panel", "461", "Strong/Common/FirstHit", "CA.AnyTick.first_time_dual"),
-        ("sec:count", "453", "Strong/Common/OneState", "CA.Strong.Example.operation_lengths"),
-        ("sec:count", "453", "Strong/Common/OneState", "CA.Strong.Example.queue_lengths"),
-        ("app:panel", "453", "Strong/Common/DistinctPackets", "CA.Strong.live_count"),
-        ("app:panel", "453", "Strong/Common/DistinctPackets", "CA.AnyTick.extra_sites"),
-        ("app:panel", "461", "Strong/Common/DistinctPackets", "CA.AnyTick.extra_sites"),
         ("prop:diamond", "Joint", "Rule54/Box", "Detector.Counts.TwoStep.more"),
         ("prop:diamond", "Joint", "Rule54/Diamond", "Detector.Counts.Diamond.confined"),
         ("prop:diamond", "Joint", "Rule54/Diamond", "Detector.Counts.Diamond.covered"),
@@ -176,13 +147,6 @@ RESULTS = {
            f"Strong/Rule{host}/SerialPair", f"CA.SerialLine.{test}{rule}")
           for host, dual in ((453, 1739), (461, 1227))
           for rule in (host, dual) for test in ("anyTick", "rule")],
-        ("prop:storage", "Bounds", "Strong/Common/MemoryLower", "CA.MemoryLower.Controller.periodic"),
-        ("prop:storage", "Bounds", "Strong/Common/MemoryLower", "CA.MemoryLower.Controller.decide_hit"),
-        ("prop:storage", "Bounds", "Strong/Common/MemoryLower", "CA.MemoryLower.no_finite_reduction"),
-        ("app:parallel", "Bounds", "Strong/Common/MemoryLower", "CA.MemoryLower.nine_clock"),
-        ("prop:storage", "Bounds", "Strong/Common/MemoryLower", "CA.MemoryLower.single_clock"),
-        ("prop:storage", "Bounds", "Strong/Common/MemoryLower", "CA.MemoryLower.write_bound"),
-        ("app:parallel", "Bounds", "Strong/Common/MemoryLower", "CA.MemoryLower.nine_full"),
         ("prop:stride", "Bounds", "Strong/Common/SerialStride", "CA.SerialLine.Stride.rigid"),
         ("prop:stride", "Bounds", "Strong/Common/SerialStride", "CA.SerialLine.Stride.minimum"),
         ("prop:stride", "Bounds", "Strong/Common/SerialStride", "CA.SerialLine.Stride.minimum_overlap"),
@@ -204,15 +168,55 @@ RESULTS = {
         ("prop:radius", "Bounds", "Strong/Common/WidthLower", "CA.RadiusLower.width_lower"),
         ("prop:radius", "Bounds", "Strong/Common/InputWidth", "CA.RadiusLower.width_exact"),
         ("prop:radius", "Bounds", "Strong/Common/InputWidth", "CA.RadiusLower.input_width"),
+        ("prop:radius", "Serial", "Strong/Serial/SerialSpace", "CA.SerialLine.Planar.space"),
+        ("prop:radius", "Serial", "Strong/Serial/SerialSpace", "CA.SerialLine.Planar.any_space"),
+        ("prop:radius", "Serial", "Strong/Serial/SerialSpace", "CA.SerialLine.Planar.required"),
+        ("prop:flight", "453", "Strong/Common/Flight", "CA.Gate.Flight.unique"),
+    ],
+    "finite-start-supplement": [
+        ("app:panel", "453", "Strong/Rule453/StrongPair", "CA.Strong.rule453"),
+        ("app:panel", "453", "Strong/Rule453/StrongPair", "CA.Strong.rule1739"),
+        ("app:panel", "461", "Strong/Rule461/StrongPair", "CA.Strong.rule461"),
+        ("app:panel", "461", "Strong/Rule461/StrongPair", "CA.Strong.rule1227"),
+        ("app:panel", "453", "Strong/Rule453/StrongPair", "CA.Strong.anyTick453"),
+        ("app:panel", "453", "Strong/Rule453/StrongPair", "CA.Strong.anyTick1739"),
+        ("app:panel", "461", "Strong/Rule461/StrongPair", "CA.Strong.anyTick461"),
+        ("app:panel", "461", "Strong/Rule461/StrongPair", "CA.Strong.anyTick1227"),
+        ("app:panel", "453", "Strong/Common/FirstHit", "CA.AnyTick.first_even"),
+        ("app:panel", "461", "Strong/Common/FirstHit", "CA.AnyTick.first_even"),
+        ("lem:recover", "453", "Strong/Common/Slots", "CA.Echo.recover"),
+        ("lem:recover", "453", "Strong/Common/Bank", "CA.Echo.Bank.read"),
+        ("lem:control", "453", "Strong/Common/Launch", "CA.Board.stops_iff"),
+        ("lem:control", "453", "Strong/Common/Reduction", "CA.Board.Program.consistent"),
+        ("lem:control", "453", "Strong/Common/Reduction", "CA.Board.Program.fires_at"),
+        ("lem:strip", "453", "Strong/Common/HEntrance", "CA.Wire.guarded_ok"),
+        ("lem:strip", "461", "Strong/Common/HEntrance", "CA.Wire.guarded_ok"),
+        ("app:panel", "453", "Strong/Common/AnyTick", "CA.AnyTick.sites"),
+        ("app:panel", "453", "Strong/Common/AnyTick", "CA.AnyTick.cell"),
+        ("app:panel", "453", "Strong/Common/AnyTick", "CA.AnyTick.new_encoder"),
+        ("app:panel", "453", "Strong/Common/AnyTick", "CA.AnyTick.cell_correct"),
+        ("app:panel", "453", "Strong/Common/FirstHit", "CA.AnyTick.first_time"),
+        ("app:panel", "453", "Strong/Common/FirstHit", "CA.AnyTick.first_time_dual"),
+        ("app:panel", "461", "Strong/Common/FirstHit", "CA.AnyTick.first_time"),
+        ("app:panel", "461", "Strong/Common/FirstHit", "CA.AnyTick.first_time_dual"),
+        ("app:example", "453", "Strong/Common/OneState", "CA.Strong.Example.operation_lengths"),
+        ("app:example", "453", "Strong/Common/OneState", "CA.Strong.Example.queue_lengths"),
+        ("app:panel", "453", "Strong/Common/DistinctPackets", "CA.Strong.live_count"),
+        ("app:panel", "453", "Strong/Common/DistinctPackets", "CA.AnyTick.extra_sites"),
+        ("app:panel", "461", "Strong/Common/DistinctPackets", "CA.AnyTick.extra_sites"),
+        ("prop:storage", "Bounds", "Strong/Common/MemoryLower", "CA.MemoryLower.Controller.periodic"),
+        ("prop:storage", "Bounds", "Strong/Common/MemoryLower", "CA.MemoryLower.Controller.decide_hit"),
+        ("prop:storage", "Bounds", "Strong/Common/MemoryLower", "CA.MemoryLower.no_finite_reduction"),
+        ("app:parallel", "Bounds", "Strong/Common/MemoryLower", "CA.MemoryLower.nine_clock"),
+        ("prop:storage", "Bounds", "Strong/Common/MemoryLower", "CA.MemoryLower.single_clock"),
+        ("prop:storage", "Bounds", "Strong/Common/MemoryLower", "CA.MemoryLower.write_bound"),
+        ("app:parallel", "Bounds", "Strong/Common/MemoryLower", "CA.MemoryLower.nine_full"),
         ("app:panel", "453", "Strong/Common/NineSpace", "CA.Strong.space"),
         ("app:panel", "453", "Strong/Common/NineSpace", "CA.Strong.any_space"),
         ("app:panel", "453", "Strong/Common/NineSpace", "CA.Strong.required"),
         ("app:panel", "461", "Strong/Common/NineSpace", "CA.Strong.space"),
         ("app:panel", "461", "Strong/Common/NineSpace", "CA.Strong.any_space"),
         ("app:panel", "461", "Strong/Common/NineSpace", "CA.Strong.required"),
-        ("prop:radius", "Serial", "Strong/Serial/SerialSpace", "CA.SerialLine.Planar.space"),
-        ("prop:radius", "Serial", "Strong/Serial/SerialSpace", "CA.SerialLine.Planar.any_space"),
-        ("prop:radius", "Serial", "Strong/Serial/SerialSpace", "CA.SerialLine.Planar.required"),
         *(("tab:installation" if audit == "Serial" else "app:panel", audit, file, name)
           for audit in ("453", "461", "Serial")
           for file, name in [
@@ -226,7 +230,6 @@ RESULTS = {
         ("tab:installation", "Serial", "Strong/Serial/SerialAssembly", "CA.SerialLine.Planar.PinsAt"),
         ("tab:installation", "Serial", "Strong/Serial/SerialAssembly", "CA.SerialLine.Planar.PinsOK"),
         ("tab:installation", "Serial", "Strong/Serial/SerialFinal", "CA.SerialLine.Planar.pins"),
-        ("prop:flight", "453", "Strong/Common/Flight", "CA.Gate.Flight.unique"),
         ("app:panel", "453", "Strong/Common/SeedList", "CA.Strong.sites_eq"),
         ("app:panel", "453", "Strong/Common/SeedList", "CA.Strong.cell_correct"),
         ("app:panel", "453", "Strong/Common/SeedList", "CA.Loader.Smaller.packet_count"),
@@ -264,25 +267,10 @@ RESULTS = {
         ("prop:periodic", "Joint", "Rule54/UnrestrictedIntrinsic", "CA.Weak.Alarm.periodic_at"),
         ("prop:periodic", "Joint", "Rule54/UnrestrictedIntrinsic", "CA.Weak.Alarm.periodic_of_bound"),
         ("prop:periodic", "Joint", "Rule54/UnrestrictedIntrinsic", "CA.Weak.Alarm.periodic"),
-        ("sec:8", "Main", "Universal/Independence", "CA.Independence.simple"),
-        ("sec:8", "Main", "Universal/Independence", "CA.Independence.independent"),
-        ("sec:8", "Main", "Universal/Independence", "CA.Independence.low_bits"),
-        ("sec:8", "Main", "Universal/Independence", "CA.Independence.count"),
-        ("lem:1", "Main", "Universal/Widths", "CA.Widths.thin"),
-        ("lem:1", "Main", "Universal/Widths", "CA.Widths.all_widths"),
-        ("lem:1", "Main", "Universal/Widths", "CA.Widths.signal_rules"),
-        ("lem:1", "Main", "Universal/Signals", "CA.banks_signal_rules"),
-        ("lem:1", "Main", "Universal/Signals", "CA.wide_signal_rules"),
-        ("lem:1", "Main", "Universal/Signals", "CA.two_phase_rules"),
         ("lem:2", "Main", "Universal/CrossingBlocks", "CA.blocks13_exact"),
         ("sec:nine", "Main", "Universal/WaveKinds", "CA.wave_kinds"),
         ("sec:nine", "Main", "Universal/WaveKinds", "CA.Balanced.wave_kinds"),
         ("sec:nine", "Main", "Universal/WaveKinds", "CA.nine_examples"),
-        ("tab:3312", "Main", "Universal/WaveKinds", "CA.WaveExample.lookup3312"),
-        ("fig:3312", "Main", "Universal/WaveKinds", "CA.WaveExample.example_layout"),
-        ("fig:3312", "Main", "Universal/WaveKinds", "CA.WaveExample.example_timing"),
-        ("fig:3312", "Main", "Universal/WaveKinds", "CA.WaveExample.example_update"),
-        ("fig:3312", "Main", "Universal/WaveKinds", "CA.WaveExample.west_projection"),
         ("sec:radius", "Main", "Universal/Radius", "CA.Route.size"),
         ("thm:C", "Main", "Universal/Crossing", "CA.planar_universal"),
         ("thm:C", "Main", "Universal/Crossing", "CA.planar_exact"),
@@ -302,6 +290,21 @@ RESULTS = {
         ("sec:10", "Main", "Universal/Clock", "CA.Clock.Compiled.binary_budget"),
     ],
     "optimisations": [
+        ("sec:8", "Main", "Universal/Independence", "CA.Independence.simple"),
+        ("sec:8", "Main", "Universal/Independence", "CA.Independence.independent"),
+        ("sec:8", "Main", "Universal/Independence", "CA.Independence.low_bits"),
+        ("sec:8", "Main", "Universal/Independence", "CA.Independence.count"),
+        ("lem:1", "Main", "Universal/Widths", "CA.Widths.thin"),
+        ("lem:1", "Main", "Universal/Widths", "CA.Widths.all_widths"),
+        ("lem:1", "Main", "Universal/Widths", "CA.Widths.signal_rules"),
+        ("lem:1", "Main", "Universal/Signals", "CA.banks_signal_rules"),
+        ("lem:1", "Main", "Universal/Signals", "CA.wide_signal_rules"),
+        ("lem:1", "Main", "Universal/Signals", "CA.two_phase_rules"),
+        ("tab:3312", "Main", "Universal/WaveKinds", "CA.WaveExample.lookup3312"),
+        ("fig:3312", "Main", "Universal/WaveKinds", "CA.WaveExample.example_layout"),
+        ("fig:3312", "Main", "Universal/WaveKinds", "CA.WaveExample.example_timing"),
+        ("fig:3312", "Main", "Universal/WaveKinds", "CA.WaveExample.example_update"),
+        ("fig:3312", "Main", "Universal/WaveKinds", "CA.WaveExample.west_projection"),
         ("sec:small", "Main", "Universal/SmallStreet", "CA.SmallStreet.small_universal"),
         ("sec:small", "Main", "Universal/SmallStreet", "CA.SmallStreet.universal_64_runs"),
         ("sec:small", "Main", "Universal/SmallStreet", "CA.SmallStreet.noSingleKind"),
@@ -355,31 +358,15 @@ RESULTS = {
         ("thm:loader", "Joint", "Rule54/BankModel", "Detector.BankModel.phase98"),
         ("thm:loader", "Joint", "Rule54/BankModel", "Detector.BankModel.first_signal"),
         ("thm:loader", "Joint", "Rule54/BankModel", "Detector.BankModel.long_target"),
-        ("cor:short-marker", "Joint", "Rule54/BankModel", "Detector.BankModel.short_target"),
         ("thm:word", "Joint", "Rule54/CommonWord", "Detector.Unrestricted.bank_implementation"),
         ("thm:word", "Joint", "Rule54/CommonWord", "Detector.Unrestricted.bank_signal"),
         ("thm:loader", "Loader", "Rule54/CommonWord", "Detector.Unrestricted.bank_implementation"),
         ("thm:loader", "Loader", "Rule54/CommonWord", "Detector.Unrestricted.bank_signal"),
-        ("cor:short-marker", "Early", "Rule54/CommonWord", "Detector.Unrestricted.bank_implementation"),
-        ("cor:short-marker", "Early", "Rule54/CommonWord", "Detector.Unrestricted.bank_signal"),
-        ("cor:short-marker", "Combined", "Rule54/CommonWord", "Detector.Unrestricted.bank_implementation"),
-        ("cor:short-marker", "Combined", "Rule54/CommonWord", "Detector.Unrestricted.bank_signal"),
         ("cor:compact", "Planar", "Rule54/variants/PlanarAudit", "Detector.BankModel.same_observers"),
         ("thm:word", "Joint", "Rule54/CommonWord", "Detector.Unrestricted.padded_literal"),
         ("thm:word", "Joint", "Rule54/CommonWord", "Detector.Unrestricted.literal_occurrence"),
-        ("cor:short-marker", "Joint", "Rule54/EarlyMarker", "Detector.EarlyMarker.phase_test"),
-        ("cor:short-marker", "Early", "Rule54/ShortDetector", "Detector.Unrestricted.Short.eight"),
-        ("cor:short-marker", "Early", "Rule54/Unrestricted", "Detector.Unrestricted.contiguous"),
         ("thm:loader", "Loader", "Rule54/CommonWord", "Detector.Unrestricted.padded_literal"),
         ("thm:loader", "Loader", "Rule54/CommonWord", "Detector.Unrestricted.literal_occurrence"),
-        ("cor:short-marker", "Early", "Rule54/CommonWord", "Detector.Unrestricted.literal_occurrence"),
-        ("cor:short-marker", "Combined", "Rule54/CombinedRules", "Detector.Combined.first_signal"),
-        ("cor:short-marker", "Combined", "Rule54/CombinedRules", "Detector.Combined.emission"),
-        ("cor:short-marker", "Combined", "Rule54/CommonWord", "Detector.Unrestricted.padded_literal"),
-        ("cor:short-marker", "Combined", "Rule54/CommonWord", "Detector.Unrestricted.literal_occurrence"),
-        ("cor:short-marker", "Combined", "Rule54/variants/LoaderPrinter", "Detector.Loader.middle_linear"),
-        ("cor:short-marker", "Combined", "Rule54/variants/CombinedAudit", "Detector.Combined.offsets"),
-        ("cor:short-marker", "Combined", "Rule54/variants/CombinedAudit", "Detector.Combined.tape_both"),
         ("thm:loader", "Joint", "Rule54/LogspaceCompile", "Detector.Loader.printable_compact"),
         ("thm:loader", "Joint", "Rule54/TuringLogspace", "Detector.Loader.Printable.to_turing"),
         ("thm:loader", "Joint", "Rule54/TuringLogspace", "Detector.Loader.tape_compact"),
@@ -393,21 +380,17 @@ RESULTS = {
         ("thm:F", "Joint", "Rule54/Direct54", "CA.Weak.Staggered.certified"),
         ("thm:F", "Joint", "Rule54/Direct54", "CA.Weak.Staggered.full_read"),
         ("thm:F", "Joint", "Rule54/LowerBound", "CA.Weak.rule54_bound"),
-        ("thm:D", "Main", "TheoremD", "CA.theorem_D"),
         ("thm:tower54", "Joint", "Rule54/LowerBound", "CA.Weak.circuits"),
         ("thm:tower54", "Joint", "Rule54/LowerBound", "CA.Weak.all_towers54"),
-        ("prop:unconditional", "Joint", "Rule54/LowerBound", "CA.Weak.census_bound"),
-        ("prop:unconditional", "Joint", "Rule54/QueueTransfer", "CA.Weak.ThreeGrid"),
-        ("prop:unconditional", "Joint", "Rule54/LowerBound", "CA.Weak.three_grid_rules"),
-        ("prop:unconditional", "Joint", "Rule54/LowerBound", "CA.Weak.three_grid_bound"),
-        ("prop:unconditional", "Joint", "Rule54/LowerBound", "CA.Weak.unconditional_bound"),
+        ("thm:planar-logspace", "Joint", "Rule54/LowerBound", "CA.Weak.census_bound"),
+        ("thm:planar-logspace", "Joint", "Rule54/QueueTransfer", "CA.Weak.ThreeGrid"),
+        ("thm:planar-logspace", "Joint", "Rule54/LowerBound", "CA.Weak.three_grid_rules"),
+        ("thm:planar-logspace", "Joint", "Rule54/LowerBound", "CA.Weak.three_grid_bound"),
+        ("thm:planar-logspace", "Joint", "Rule54/LowerBound", "CA.Weak.unconditional_bound"),
         ("prop:2", "Main", "Universal/Freezing", "CA.freezing_no_shifted_switching"),
         ("prop:2", "Main", "Universal/Freezing", "CA.freezing_not_intrinsically_universal"),
         ("prop:2", "Joint", "Rule54/UniversalCount", "CA.Weak.separation"),
-        ("sec:strip110", "Joint", "Rule54/Direct110", "CA.Direct110.orbit"),
-        ("sec:strip110", "Joint", "Rule54/Direct110", "CA.Direct110.sample"),
-        ("sec:strip110", "Joint", "Rule54/Direct110", "CA.Direct110.exchange_orbit"),
-        ("thm:anywhere", "Joint", "Rule54/FourCells", "CA.Weak.FourCells.four"),
+        ("prop:four", "Joint", "Rule54/FourCells", "CA.Weak.FourCells.four"),
         ("prop:four", "Joint", "Rule54/FourCells", "CA.Weak.FourCells.alarm_witness"),
         ("prop:four", "Joint", "Rule54/FourCells", "CA.Weak.FourCells.four_aligned"),
         ("sec:direct-guards", "Occurrence", "Rule54/SparseOccurrence", "CA.Weak.Occurrence.Sparse.transfer"),
@@ -415,7 +398,7 @@ RESULTS = {
         ("sec:direct-guards", "Occurrence", "Rule54/SparseCatalogue", "CA.Weak.Occurrence.Sparse.catalogueExact"),
         ("sec:direct-guards", "Occurrence", "Rule54/SparseCatalogue", "CA.Weak.Occurrence.Sparse.histogram"),
         ("sec:direct-guards", "Occurrence", "Rule54/SparseCount", "CA.Weak.sparse_direct_bound"),
-        ("thm:anywhere", "Occurrence", "Rule54/SparseCount", "CA.Weak.sparse_bound"),
+        ("sec:anywhere", "Occurrence", "Rule54/SparseCount", "CA.Weak.sparse_bound"),
         ("thm:planar-logspace", "Printed", "Computability/TheoremL", "CA.Weak.Literal.theorem_L"),
         ("thm:planar-logspace", "Printed", "Computability/TheoremL", "CA.Weak.Literal.literal_bound"),
         ("thm:planar-logspace", "Printed", "Computability/TheoremL", "CA.Weak.Literal.literal_finite_bound"),
@@ -454,22 +437,13 @@ RESULTS = {
         ("cor:filled-square", "Occurrence", "Rule54/PlanarRows", "CA.Weak.PlanarRows.circuits_filled"),
         ("cor:filled-square", "Occurrence", "Rule54/FourCells", "CA.Weak.FourCells.four_filled"),
         ("sec:finite", "Occurrence", "Rule54/SparseCount", "CA.Weak.sparse_finite_bound"),
-        ("thm:anywhere", "Joint", "Rule54/UnrestrictedDirect", "CA.Weak.Occurrence.unrestricted"),
-        ("thm:anywhere", "Joint", "Rule54/UnrestrictedIntrinsic", "CA.Weak.Alarm.catalogue"),
-        ("thm:anywhere", "Joint", "Rule54/Unrestricted110", "CA.Weak.Unrestricted110.tile_sites"),
-        ("thm:anywhere", "Joint", "Rule54/Unrestricted110", "CA.Weak.Unrestricted110.aligned_word"),
-        ("thm:anywhere", "Joint", "Rule54/Unrestricted110", "CA.Weak.Unrestricted110.aligned_word_exchange"),
-        ("thm:anywhere", "Joint", "Rule54/Unrestricted110", "CA.Weak.Unrestricted110.detects_word"),
-        ("thm:anywhere", "Joint", "Rule54/Unrestricted110", "CA.Weak.Unrestricted110.detects_word_exchange"),
-        ("sec:cook", "Joint", "Rule54/Unrestricted110", "CA.Weak.Unrestricted110.unrestricted"),
-        ("thm:anywhere", "Occurrence", "Rule54/UnrestrictedCensus", "CA.Weak.unrestricted_census"),
-        ("thm:anywhere", "Occurrence", "Rule54/UnrestrictedCount", "CA.Weak.unrestricted_bound"),
-        ("thm:anywhere", "Occurrence", "Rule54/UnrestrictedCount", "CA.Weak.unrestricted_lower_bound"),
+        ("sec:anywhere", "Joint", "Rule54/UnrestrictedDirect", "CA.Weak.Occurrence.unrestricted"),
+        ("sec:anywhere", "Joint", "Rule54/UnrestrictedIntrinsic", "CA.Weak.Alarm.catalogue"),
+        ("sec:anywhere", "Occurrence", "Rule54/UnrestrictedCensus", "CA.Weak.unrestricted_census"),
+        ("sec:anywhere", "Occurrence", "Rule54/UnrestrictedCount", "CA.Weak.unrestricted_bound"),
+        ("sec:anywhere", "Occurrence", "Rule54/UnrestrictedCount", "CA.Weak.unrestricted_lower_bound"),
         ("sec:finite", "Joint", "Rule54/Band", "CA.Band.step"),
         ("sec:finite", "Occurrence", "Rule54/SparseBand", "CA.Weak.Occurrence.Sparse.splice_models"),
-        ("tab:cuts", "Occurrence", "Rule54/SparseBand", "CA.Weak.Occurrence.Sparse.seam_models"),
-        ("tab:cuts", "Occurrence", "Rule54/SparseBand", "CA.Weak.Occurrence.Sparse.band_models"),
-        ("tab:cuts", "Joint", "Rule54/BandTables", "CA.Band.all_cases"),
         ("sec:finite", "Joint", "Rule54/BandTransfer", "CA.Band.extra"),
         ("sec:finite", "Joint", "Rule54/BandCount", "Detector.Counts.band_count"),
         ("app:limits", "Joint", "Rule54/Diamond", "Detector.Counts.Diamond.covered"),
@@ -489,6 +463,11 @@ RESULTS = {
         ("lem:affine", "Occurrence", "Rule54/AffineDecision", "CA.Affine.not_weak"),
         ("lem:affine", "Occurrence", "Rule54/AffineRules", "CA.Affine.classification"),
         ("lem:affine", "Occurrence", "Rule54/AffineDecision", "CA.Affine.decisions"),
+        ("sec:decidable", "Occurrence", "Rule54/WalkRules", "CA.Walk.spreading_iff"),
+        ("sec:decidable", "Occurrence", "Rule54/WalkRules", "CA.Walk.frontier"),
+        ("sec:decidable", "Occurrence", "Rule54/WalkDecision", "CA.Walk.tiled_decisions"),
+        ("sec:decidable", "Occurrence", "Rule54/WalkDecision", "CA.Walk.uniform_decisions"),
+        ("sec:decidable", "Occurrence", "Rule54/WalkDecision", "CA.Walk.not_weak"),
     ],
     "supplement": [
         ("prop:two81", "Main", "Universal/Stripe81/Two", "CA.Stripe.Two.readout"),
@@ -506,6 +485,34 @@ RESULTS = {
         ("sec:cook", "Joint", "Rule54/CookTransfer", "CA.Weak.circuit"),
         ("app:separate", "Joint", "Rule54/FreeWord", "Detector.Unrestricted.support"),
         ("app:separate", "Joint", "Rule54/Unrestricted", "Detector.Unrestricted.sparse"),
+        ("cor:short-marker", "Joint", "Rule54/BankModel", "Detector.BankModel.short_target"),
+        ("cor:short-marker", "Early", "Rule54/CommonWord", "Detector.Unrestricted.bank_implementation"),
+        ("cor:short-marker", "Early", "Rule54/CommonWord", "Detector.Unrestricted.bank_signal"),
+        ("cor:short-marker", "Combined", "Rule54/CommonWord", "Detector.Unrestricted.bank_implementation"),
+        ("cor:short-marker", "Combined", "Rule54/CommonWord", "Detector.Unrestricted.bank_signal"),
+        ("cor:short-marker", "Joint", "Rule54/EarlyMarker", "Detector.EarlyMarker.phase_test"),
+        ("cor:short-marker", "Early", "Rule54/ShortDetector", "Detector.Unrestricted.Short.eight"),
+        ("cor:short-marker", "Early", "Rule54/Unrestricted", "Detector.Unrestricted.contiguous"),
+        ("cor:short-marker", "Early", "Rule54/CommonWord", "Detector.Unrestricted.literal_occurrence"),
+        ("cor:short-marker", "Combined", "Rule54/CombinedRules", "Detector.Combined.first_signal"),
+        ("cor:short-marker", "Combined", "Rule54/CombinedRules", "Detector.Combined.emission"),
+        ("cor:short-marker", "Combined", "Rule54/CommonWord", "Detector.Unrestricted.padded_literal"),
+        ("cor:short-marker", "Combined", "Rule54/CommonWord", "Detector.Unrestricted.literal_occurrence"),
+        ("cor:short-marker", "Combined", "Rule54/variants/LoaderPrinter", "Detector.Loader.middle_linear"),
+        ("cor:short-marker", "Combined", "Rule54/variants/CombinedAudit", "Detector.Combined.offsets"),
+        ("cor:short-marker", "Combined", "Rule54/variants/CombinedAudit", "Detector.Combined.tape_both"),
+        ("sec:repeated110", "Joint", "Rule54/Direct110", "CA.Direct110.orbit"),
+        ("sec:repeated110", "Joint", "Rule54/Direct110", "CA.Direct110.sample"),
+        ("sec:repeated110", "Joint", "Rule54/Direct110", "CA.Direct110.exchange_orbit"),
+        ("sec:repeated110", "Joint", "Rule54/Unrestricted110", "CA.Weak.Unrestricted110.tile_sites"),
+        ("sec:repeated110", "Joint", "Rule54/Unrestricted110", "CA.Weak.Unrestricted110.aligned_word"),
+        ("sec:repeated110", "Joint", "Rule54/Unrestricted110", "CA.Weak.Unrestricted110.aligned_word_exchange"),
+        ("sec:repeated110", "Joint", "Rule54/Unrestricted110", "CA.Weak.Unrestricted110.detects_word"),
+        ("sec:repeated110", "Joint", "Rule54/Unrestricted110", "CA.Weak.Unrestricted110.detects_word_exchange"),
+        ("sec:repeated110", "Joint", "Rule54/Unrestricted110", "CA.Weak.Unrestricted110.unrestricted"),
+        ("tab:cuts", "Occurrence", "Rule54/SparseBand", "CA.Weak.Occurrence.Sparse.seam_models"),
+        ("tab:cuts", "Occurrence", "Rule54/SparseBand", "CA.Weak.Occurrence.Sparse.band_models"),
+        ("tab:cuts", "Joint", "Rule54/BandTables", "CA.Band.all_cases"),
     ],
 }
 KINDS = {"app": "Appendix", "thm": "Theorem", "lem": "Lemma", "prop": "Proposition", "sec": "Section",
@@ -547,7 +554,7 @@ def link(file, name, audit):
 
 def check_direct_histogram():
     """Match the printed sizes with all nonzero counts in the kernel theorem."""
-    tex = (ROOT / "census/census-anywhere.tex").read_text()
+    tex = (ROOT / "census/host-guards.tex").read_text()
     lean = (LEAN / "Rule54/SparseCatalogue.lean").read_text()
     statement = lean.split("theorem histogram", 1)[1].split(":= by", 1)[0]
     sizes, counts = (list(map(int, row.split(",")))
@@ -599,9 +606,10 @@ def check_rule110_table():
 def check_intrinsic_tables():
     """Compare printed digits and physical dimensions with the audited literals."""
     paper = (ROOT / "intrinsic/intrinsic.tex").read_text()
+    cubic = (ROOT / "intrinsic/cubic.tex").read_text()
 
-    def table(label):
-        text = paper.split(r"\label{" + label + "}", 1)[1].split(r"\bottomrule", 1)[0]
+    def table(source, label):
+        text = source.split(r"\label{" + label + "}", 1)[1].split(r"\bottomrule", 1)[0]
         for row in text.splitlines():
             if "&" in row:
                 yield [col.strip() for col in row.split(r"\\", 1)[0].split("&")]
@@ -610,7 +618,7 @@ def check_intrinsic_tables():
         return re.sub(r"\\(?:textbf|lookupcell)\{([^{}]+)\}", r"\1", text)
 
     rows = []
-    for j, digits, *cells in table("tab:3312"):
+    for j, digits, *cells in table(cubic, "tab:3312"):
         if not j.isdecimal():
             continue
         expected = format(len(rows), "03b")[::-1]
@@ -631,7 +639,7 @@ def check_intrinsic_tables():
 
     switches = (3, 5, 6, 9)  # B2o, B4, S0, S2o
     numbers, designs = {}, {}
-    for rule, group, name, *rest, exchange in table("thm:A"):
+    for rule, group, name, *rest, exchange in table(paper, "thm:A"):
         if not exchange.isdecimal():
             continue
         n = wolfram.to_lean(int(plain(rule)))
@@ -642,7 +650,7 @@ def check_intrinsic_tables():
         if [bool(mark) for mark in rest[:4]] != [bool(n & (1 << i)) for i in switches]:
             raise ValueError(f"Wrong marked entries for {plain(rule)}")
     printed, groups = [], set()
-    for rules, group, wire, width, ticks, *entries in table("lem:5"):
+    for rules, group, wire, width, ticks, *entries in table(paper, "lem:5"):
         if not width.isdecimal():
             continue
         if int(group) in groups:
@@ -670,7 +678,7 @@ def check_intrinsic_tables():
 GUIDES = {
     "finite-start": """Use [`import Strong`](../lean/Strong/README.md#one-import-for-both-layouts)
 for both hosts and layouts. `CA.Strong.correct` takes a machine and tape.
-`CA.Strong.binary` uses the binary codec from Appendix D of the
+`CA.Strong.binary` uses the binary codec from Appendix B of the
 [pattern occurrence article](#pattern-occurrence).
 The [Mathlib supplement](../lean/Computability/README.md) proves
 completeness on arbitrary lists for both schedules and both polarities.
@@ -682,7 +690,7 @@ for unrestricted search on either uniform background.
 
 For the single diagonal of Theorem H′, use `CA.SerialLine.anyTick453`
 or `anyTick461`. Every first hit on an encoded list is even, so `rule453` and `rule461` use
-the same list `Planar.anySites`. Appendix B gives the parallel benchmark
+the same list `Planar.anySites`. Appendix B of the [finite-start supplement](#finite-start-supplement) gives the parallel benchmark
 with `CA.AnyTick.sites`. The [source map](finite-start/builds.md) identifies the
 modules in each of the [four builds](../lean/Strong/README.md#reproduce).
 To follow a signal across a slot boundary, start with the
@@ -693,14 +701,18 @@ layout. The One columns link to the generators for the two-lane serial
 loader. The links to `Interior` and `Patch` show the templates. Both serial builds
 audit the [specialised proofs](../lean/Strong/Serial/geometry.py) for two lanes.
 Colour exchange complements both start and observation. The paper
-deduces sampling at powers of two from the exact time formula and
-zero limiting write density from the finite sweep bounds.
+deduces sampling at powers of two from the exact time formula.
 
 **Joint** checks finite-cone search and affine-grid decidability in 804
 confined classes. Nonuniversality assumes source undecidability and effective
 composition with the checker. The paper gives the logarithmic space bound
 for serialized input. The general radius bound assumes the
 source can run bounded searches using the proposed encoder.""",
+    "finite-start-supplement": """Appendix A gives the packed delay and the clearance checks for the
+single-diagonal controller. Appendix B gives the nine-diagonal installation.
+Appendix C derives the counts for the one-state compiler example. Appendix D
+proves the finite-memory obstruction and separates the checked burst and
+spacing bounds from the written limiting-density argument.""",
     "intrinsic": """**Main** checks the block simulations, costs and exact reset. Translating
 rule 3506 separates stationary simulation from simulation with drift. The alternative
 [common clock](../lean/Universal/Clock/README.md#routing) requires positive
@@ -729,10 +741,12 @@ The lower bounds for
 disjoint record alphabets use written arguments and a separate
 [enumeration for binary records](../data/binary_radius.py).
 
-Appendix B projects the street automaton to one bit per tile. **Main**
-checks both reduced tile tests, the 64-state checkerboard construction
-and the four- and six-state universal rules. The [main article](#intrinsic-universality)
-gives the block simulation model, cubic layout and seam argument.""",
+Appendix B gives the cubic lookup and its binary trace. **Main** checks the
+64-run test for the projected street and the 40-run universality criterion
+using the cubic storage exits, as well as the four- and six-state universal
+rules. Appendix C gives the gap-signal classification and the proof of
+Theorem B. The [main article](#intrinsic-universality) gives the two-wave
+invariant, balanced lookup and physical seam argument.""",
     "census": """The **Audit** column distinguishes [four programs](../lean/Rule54/Unrestricted.md#reproduction).
 **Joint** and **Loader** check the [long word](../lean/Rule54/LiteralWord.lean).
 **Early** and **Combined** change the signalling production and check the
@@ -747,7 +761,7 @@ Their `tape_both` theorems give one packet for both tests with fixed periods
 and a linear middle. Lean checks release and the absence of earlier
 signals. [Section 5](census/census-loader.tex) bounds the tag deletions
 and queue reads on paper and collects the guarantees used by the planar proofs.
-[Appendix E](census/census-encounters.tex) works through the collision checks.
+[Supplementary Appendix G](census/census-encounters.tex) gives the collision tables and their clearances.
 
 **Joint** checks three distinct grid sites in each of 335 classes.
 **Occurrence** checks the eleven-cell bound in 296 direct classes.
@@ -760,12 +774,15 @@ for four affine rules on arbitrary piecewise-periodic planes. These add
 three classes to the confinement bound, giving 807 classes (1,580 rules)
 on finite changes to either uniform plane. Only the exclusion of weak
 universality assumes source undecidability and effective composition.
+For Appendix A.3, **Occurrence** checks the exact walk formula and the combined
+decision procedures for 809 classes (1,584 rules) on uniform finite changes
+and eight classes (twelve rules) on tiled starts.
 
 **Planar** checks the packet and fixed decoder for each source machine
 and initial state. **Printed** checks the full statement of Theorem L
 and its filled-square corollary. One printer per host takes arbitrary
 binary strings, including malformed ones. The fixed interpreter and
-the literal tile printers of [Appendix D](census/census-printing.tex)
+the literal tile printers of [Appendix B](census/census-printing.tex)
 give all three tests on one plane. For 82 classes a second printer
 outputs a bitmap of changes to a fixed reference. The exact count for
 each sparse test uses [distinct coordinates](../lean/Rule54/DistinctObservers.lean)
@@ -775,11 +792,11 @@ both the single-work-tape space bound and linear output length.
 The paper gives the finite-alphabet framing for Theorem J, the computability
 arguments and the general affine readout lemma. The entries for that lemma
 check grid range and transfer to a planar probe. For prediction,
-Appendix C distinguishes the thirteen direct logspace reductions
+Section 6 of the census supplement distinguishes the thirteen direct logspace reductions
 from published results for two freezing classes under NC reductions.
 The uniform transfer to 27 further classes assumes logspace hardness
 of Rule 110 point prediction, independently of Cook's halting test.
-See the [circuit supplement](#circuit-supplement)
+See the [census supplement](#census-supplement)
 for the proof of Theorem D.""",
     "supplement": """**Main** checks the two-addition Rule 54 circuit for rule 131
 and the Rule 110 simulations in Theorem D. This index compares the
@@ -787,7 +804,8 @@ table and its caption with the [26 certified layouts](../lean/TheoremD.lean).
 **Joint** checks the protected strip in rule 1283 and the nineteen-site
 Rule 54 test in Appendix A of the supplement. Cook’s compiler
 hypothesis enters the Rule 110 halting tests on the strip and the circuits.
-For the witness tables see the [TeX source](census/census-index.tex).""",
+Section 6 gives the written point-prediction reductions, including Proposition 3.
+The [host index](census/census-index.tex) leads to the column, circuit, guard and cut tables.""",
 }
 
 
@@ -822,7 +840,7 @@ def result_name(label, labels):
     if label == "cor:filled-square":
         return "Corollary (filled square)"
     if label == "cor:compact":
-        return "Corollary (one compact row)"
+        return "Corollary (compact Rule 54 row)"
     if label == "eq:block-lower":
         return f"Side and time ({labels[label][0]})"
     kind = KINDS[label.split(":")[0]]
@@ -832,7 +850,13 @@ def result_name(label, labels):
 
 def strong_sources(nine, serial):
     """Cross-reference the paper with four actual check.py module selections."""
-    labels = labels_for("finite-start")
+    papers = ("finite-start", "finite-start-supplement")
+    labels, documents = {}, {}
+    for paper in papers:
+        pages = labels_for(paper)
+        for key, *_ in RESULTS[paper]:
+            labels[key] = pages[key]
+            documents[key] = Path(DOCUMENTS[paper][1]).name
     manifests = {}
     for layout, folder in (("serial", serial), ("nine", nine)):
         for rule in (453, 461):
@@ -849,7 +873,7 @@ def strong_sources(nine, serial):
             manifests[layout, rule] = data["sources"]
 
     uses = {"Host": [], "HitTimes": ["thm:anytick", "app:panel"]}
-    for label, audit, file, _ in RESULTS["finite-start"]:
+    for label, audit, file, _ in (*RESULTS["finite-start"], *RESULTS["finite-start-supplement"]):
         if audit == "Library" or not file.startswith("Strong/"):
             continue
         name = Path(file).name
@@ -886,8 +910,8 @@ def strong_sources(nine, serial):
     yield "| Result | Module | One · 595 | One · 603 | Nine · 595 | Nine · 603 |"
     yield "|---|---|---|---|---|---|"
     for name, keys in sorted(uses.items(), key=lambda row: (min(
-            (int(labels[key][1]) for key in row[1]), default=0), row[0])):
-        results = ", ".join(f"[{result_name(k, labels)}](finite-start.pdf#page={labels[k][1]})"
+            ((documents[key], int(labels[key][1])) for key in row[1]), default=("", 0)), row[0])):
+        results = ", ".join(f"[{result_name(k, labels)}]({documents[k]}.pdf#page={labels[k][1]})"
                             for k in dict.fromkeys(keys)) or "Rule number"
         cells = []
         for sources in manifests.values():
@@ -911,11 +935,12 @@ def generate():
     check_direct_histogram()
     check_rule110_table()
     yield "# From each paper to Lean\n"
-    yield ("[Finite-start computation](#finite-start-computation) · [Intrinsic universality](#intrinsic-universality) · "
-           "[Intrinsic supplement](#intrinsic-supplement) · [Pattern occurrence](#pattern-occurrence) · [Circuit supplement](#circuit-supplement) · "
+    yield ("[Finite-start computation](#finite-start-computation) · [Finite-start supplement](#finite-start-supplement) · "
+           "[Intrinsic universality](#intrinsic-universality) · "
+           "[Intrinsic supplement](#intrinsic-supplement) · [Pattern occurrence](#pattern-occurrence) · [Census supplement](#census-supplement) · "
            "[Build instructions](README.md#build)\n")
     yield ("Generated by [proofs.py](proofs.py) with the page and result numbers "
-           "from the LaTeX builds of the papers and both supplements. Each entry points to a declaration "
+           "from the LaTeX builds of the papers and their supplements. Each entry points to a declaration "
            "and the build that audits it. The [declaration export](declarations.json) "
            "gives the defining modules and types read from each Lean environment. "
            "The [manifest](manifest.json) identifies the sources and toolchains.\n")
@@ -928,13 +953,12 @@ def generate():
         heading, doc = DOCUMENTS[paper]
         labels = labels_for(paper)
         yield f"## {heading}\n"
-        yield f"[Open {paper}.pdf]({doc}.pdf) · [TeX source]({doc}.tex)\n"
+        yield f"[Open {Path(doc).name}.pdf]({doc}.pdf) · [TeX source]({doc}.tex)\n"
         yield GUIDES[paper] + "\n"
-        if paper == "census":
+        if paper == "supplement":
             number, page = labels["app:452"]
             yield (f"[Appendix {number}]({doc}.pdf#page={page}) follows one input through rule 594. "
                    "[Replay its seam and alignment checks](../lean/Rule54/Circuits/replay_452.py).\n")
-        if paper == "supplement":
             number, page = labels["fig:14"]
             appendix, start = labels["app:witnesses"]
             yield (f"[Figure {number}]({doc}.pdf#page={page}) shows the circuit and its layout for rule 3376. "

@@ -8,7 +8,7 @@ of stride two. This keeps all cut points inside a fixed central interval. -/
 namespace CA.Affine
 open FiniteOrbit
 
-private theorem translate {r R p : Nat} {x z d : Int} (h : Same R p x z)
+theorem translate {r R p : Nat} {x z d : Int} (h : Same R p x z)
     (le : r + d.natAbs ≤ R) : Same r p (x+d) (z+d) := by
   rcases h with rfl | ⟨side, eq⟩
   · exact .inl rfl
@@ -16,7 +16,7 @@ private theorem translate {r R p : Nat} {x z d : Int} (h : Same R p x z)
     rw [Int.add_emod, Int.add_emod z, eq]
 
 /-- A spatial digit and a nearest neighbour give offsets from -1 to 2. -/
-private theorem scaled {R p : Nat} {x z i : Int} (pos : 0 < R) (h : Same R p x z)
+theorem scaled {R p : Nat} {x z i : Int} (pos : 0 < R) (h : Same R p x z)
     (lo : -1 ≤ i) (hi : i ≤ 2) : Same R p (2*x+i) (2*z+i) := by
   rcases h with rfl | ⟨side, eq⟩
   · exact .inl rfl
@@ -120,31 +120,31 @@ theorem initial_iff {r p : Nat} {c : Config Bool} (hp : 0 < p) (hc : Tame r p c)
 
 /- The exhaustive lists below witness finiteness. Only the size bound is
 used at run time. -/
-private def pairs {A B C : Type} (f : A → B → C) (as : List A) (bs : List B) :=
+def pairs {A B C : Type} (f : A → B → C) (as : List A) (bs : List B) :=
   as.flatMap fun a => bs.map (f a)
 
-private theorem pairs_length {A B C : Type} (f : A → B → C) (as : List A) (bs : List B) :
+theorem pairs_length {A B C : Type} (f : A → B → C) (as : List A) (bs : List B) :
     (pairs f as bs).length = as.length * bs.length := by
   unfold pairs
   induction as with
   | nil => simp
   | cons a as ih => simp [ih, Nat.succ_mul, Nat.add_comm]
 
-private theorem mem_pairs {A B C : Type} (f : A → B → C) {as : List A} {bs : List B}
+theorem mem_pairs {A B C : Type} (f : A → B → C) {as : List A} {bs : List B}
     {a : A} {b : B} (ha : a ∈ as) (hb : b ∈ bs) : f a b ∈ pairs f as bs :=
   List.mem_flatMap.mpr ⟨a, ha, List.mem_map.mpr ⟨b, hb, rfl⟩⟩
 
-private def words {A : Type} (as : List A) : Nat → List (List A)
+def words {A : Type} (as : List A) : Nat → List (List A)
   | 0 => [[]]
   | k+1 => pairs List.cons as (words as k)
 
-private theorem words_length {A : Type} (as : List A) (k : Nat) :
+theorem words_length {A : Type} (as : List A) (k : Nat) :
     (words as k).length = as.length ^ k := by
   induction k with
   | zero => rfl
   | succ k ih => rw [words, pairs_length, ih, Nat.pow_succ, Nat.mul_comm]
 
-private theorem mem_words {A : Type} {as xs : List A} {k : Nat}
+theorem mem_words {A : Type} {as xs : List A} {k : Nat}
     (len : xs.length = k) (ok : ∀ x ∈ xs, x ∈ as) : xs ∈ words as k := by
   subst k
   induction xs with

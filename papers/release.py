@@ -1,4 +1,4 @@
-"""Bundle the three papers and both supplements with proof inputs and build manifests."""
+"""Bundle the three papers and their supplements with proof inputs and build manifests."""
 import argparse
 import hashlib
 import json
@@ -111,7 +111,8 @@ def sources():
         ["git", "ls-files", "-z", "--others", "--exclude-standard", "--",
          "lean/*.lean", "lean/Strong/library.py", "lean/Computability/README.md",
          "lean/Computability/check.py", "lean/Rule54/printed.py", "lean/Rule54/Circuits/replay_452.py",
-         "papers/*.tex", "papers/intrinsic/optimisations.pdf", "papers/census/supplement.pdf",
+         "papers/*.tex", "papers/finite-start/supplement.pdf",
+         "papers/intrinsic/optimisations.pdf", "papers/census/supplement.pdf",
          "papers/declarations.py", "papers/declarations.json",
          "papers/release.py", "papers/wolfram.py"], cwd=PROJECT)
     for name in (names + added).decode().split("\0"):

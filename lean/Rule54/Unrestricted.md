@@ -1,6 +1,6 @@
 # Halting by unrestricted pattern occurrence
 
-This guide covers Theorems I–L of [Halting by Pattern Occurrence](../../papers/census/census.pdf).
+This guide covers Theorems I, J and L of [Halting by Pattern Occurrence](../../papers/census/census.pdf).
 The question is whether a single finite pattern can recognise halting when
 the observer is allowed **every nonnegative elementary time and every
 integer translation**. In the plane both coordinates are unrestricted.
@@ -21,7 +21,7 @@ printer in Theorem J is fixed per machine and initial state.
 | Shorter program marker | Eight or 19 bits spanning 137,539,656,746 cells | [Early program](EarlyRules.lean) and [separate replay](variants.py) |
 | Compact input loader | Logarithmic workspace per fixed machine and initial control, with the same eight probes as the original row | [`Loader.tape_both`](variants/LoaderAudit.lean) and [proof guide](Logspace.md) |
 
-Theorem K uses the original Rule 54 starts on direct and circuit hosts.
+The unrestricted transfer in §8 uses the original Rule 54 starts on direct and circuit hosts.
 [Theorem L](../Computability/TheoremL.lean) uses the compact loader with the original
 marker on those hosts. The [combined construction](variants/CombinedAudit.lean) gives
 one logspace printer whose output works for both the 137,539,656,746-bit
@@ -126,7 +126,7 @@ discarding the margins, each residue pair modulo $w$ occurs in two
 rows $w$ apart. At least one lies outside the tape strip. On a nonhalting
 run, periodicity would therefore make the evolved alarm plane a translate
 of the blank plane, contradicting the alternation of the alarm. This proves
-the halting reduction of [Proposition 2 of the intrinsic universality article](../../papers/intrinsic/intrinsic.pdf#page=22)
+the halting reduction of [Proposition 2 of the intrinsic universality article](../../papers/intrinsic/intrinsic.pdf#page=19)
 for any intrinsically universal host. The usual computability argument
 for completeness remains external.
 
@@ -227,7 +227,7 @@ outwards from its right endpoint. The finite middle begins at coordinate
 
 ### Why the planar patterns work
 
-The [host index](../../papers/census/supplement.pdf#page=7) gives the probe
+The [host index](../../papers/census/supplement.pdf#page=9) gives the probe
 rows, inversions and guards used in each direct class. Follow the cut first.
 For example, 2588 uses a height-four band in place of its checkerboard.
 

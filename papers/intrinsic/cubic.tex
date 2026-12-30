@@ -1,0 +1,220 @@
+\subsection{The cubic lookup}\label{app:cubic}
+
+For \paperlink[12]{intrinsic/intrinsic.pdf}{Lemma~$2'$ of the article},
+take $L=2h=4+16q+8q^3$ and $\sigma=h+4q+1$. Each square
+has $L$ operations per side. State $z$ sets both outputs of the
+storage fork at $(4q-1-2z,h+2+2z)$, with all other outputs zero.
+The two waves distribute the central, western, eastern, northern
+and southern symbols $(o,w,e,n,s)$ on the bundles $O,W,E,N,S$.
+
+\begin{table}[htbp]
+\caption{The two cubic lookup tables. Each has $q^3$ rows. Copy the indicated lane, put a veto at every listed column and cross the remaining test columns.}\label{tab:lookup}
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+Table & Row index & Copy & Veto columns & Finish \\\midrule
+A $\to$ & $r=o+qw+q^2n$ & $W_w$ & $O_i$ for $i\ne o$, $N_i$ for $i\ne n$ & Turn into $T_r$\\
+B $\gets$ & $j=z+qe+q^2s$ & $S_s$ & $E_i$ for $i\ne e$, $T_r$ for $f(o,w,e,n,s)\ne z$ & Join into $Z_z$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:lookup} uses trial values. Read $(o,w,n)$ from $r$
+and $(z,e,s)$ from $j$ in base $q$, least significant digit first.
+Only the actual triple in A activates a $T_r$. In B, copying $S_s$
+and testing $E$ leaves $q$ rows. Only the row with $z=f(o,w,e,n,s)$
+passes the active $T_r$. For $q=1$ all indices vanish and every test
+is a crossing.
+
+\begin{table}[htbp]
+\caption{Wiring for one square. Use $0\le z<q$, $0\le r,j<q^3$, $r=o+qw+q^2n$ and $j=z+qe+q^2s$. The operations on each row are in travel order.}\label{tab:plan}
+\centering\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Column & $x$ & Column & $x$\\\midrule
+$W_z$ & $2+2z$ & $N_z$ & $8q+2+2z$\\
+$Z_z$ & $4q-1-2z$ & $T_r$ & $10q+2q^3+1-2r$\\
+$O_z$ & $4q+2z$ & $E_z$ & $h+2q-1-2z$\\
+$D_z$ & $6q+2+2z$ & $S_z$ & $h+4q-1-2z$\\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\begin{tabular}{@{}lll@{}}
+\toprule
+Row & $y$ & Operations\\\midrule
+Own $\to$ & $2+2z$ & Turn from $Z_z$ and into $O_z$.\\
+Store $\to$ & $h+2+2z$ & Turn into $W_z$, copy from $Z_z$, copy to $D_z,S_z$.\\
+Clear B & $h+2q+2$ & Stop all $T,E$ lanes.\\
+B $\gets$ & $h+2q+3+2j$ & Copy from $S_s$, test $E,T$, join into $Z_z$.\\
+A $\to$ & $h+2q+2q^3+2+2r$ & Copy from $W_w$, test $O,N$, turn into $T_r$.\\
+Clear A & $L-6q$ & Stop all $W,O,N$ lanes.\\
+West $\gets$ & $L-2q-1-2z$ & Turn into $E_z$, copy from $D_z$.\\
+South $\to$ & $L-2q+2z$ & Turn from $D_z$ and into $N_z$.\\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{minipage}{.97\linewidth}\small
+\emph{From} takes a vertical input. \emph{Into} and \emph{to} take a horizontal input. A copy sets both outputs, a turn clears the unused output and a stop passes only the horizontal bit. A join sends the disjunction north and clears the horizontal bit. A test crosses every compatible lane and vetoes on every incompatible lane. Table~\ref{tab:lookup} specifies compatibility. Use a crossing everywhere else.
+\end{minipage}
+\end{table}
+
+Substitution in Table~\ref{tab:plan} puts the A turn at
+$(10q+2q^3+1-2r,\,h+2q+2q^3+2+2r)$. Its coordinate sum is
+$\sigma+h$, independent of $r$. The outward wave $t-x-y=L-\sigma$
+therefore turns at $3h$, and the return obeys $t+x+y=2L+\sigma$.
+The westward fork at $D_z$ and the northward fork at $S_z$ lie
+on $x+y=\sigma+h$ in the sending square, as required for the
+boundary induction in \paperlink[9]{intrinsic/intrinsic.pdf}{Section~5.2
+of the article}.
+
+\runin{Checking the invariant.}Consider the storage row $Y_z=h+2+2z$ at ticks
+$0\le t\le 2L$. Write $x(C)$ for the coordinate of column $C$ and
+$z'=f(o,w,e,n,s)$. The eastbound bit at $x$ is one in exactly
+the following cases.
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Source & Lane & Position & $t-x-Y_z$\\\midrule
+Initial state & $z=o$ & $x\ge x(Z_z)$ & $-\sigma$\\
+Western neighbour & $z=w$ & $x<x(W_z)$ & $L-\sigma$\\
+New state & $z=z'$ & $x=x(Z_z)$ & $2L-\sigma$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The incoming bit turns south at $W_z$. Since $x(Z_z)+Y_z=\sigma$,
+the last line contributes only at tick $2L$, when the storage fork
+sets both bits.
+
+Now let $r_*=o+qw+q^2n$ be the actual A row and
+$j=z+qe'+q^2s'$ a trial B row at height $y_j$. The westward output at $x$ on
+that row is 1 precisely under the following conditions.
+\[
+\begin{aligned}
+ x(Z_z)<x&\le x(S_{s'}), & t+x+y_j&=2L+\sigma,\\
+ s'&=s, & x\le x(E_e)&\ \Longrightarrow\ e'=e,\\
+ && x\le x(T_{r_*})&\ \Longrightarrow\ z=f(o,w,e',n,s').
+\end{aligned}
+\]
+At the active $T$ column the row pulse has already passed $E$.
+The last condition selects a crossing or a veto, both preserving
+the vertical bit. Even a veto passes the row at inactive columns
+since their input is zero. The eastward A rows test $O_o$ then $N_n$
+in increasing $x$.
+
+Both $S_z$ and $N_z$ carry a neighbour's symbol and a local copy.
+At the column's coordinate $x$ the vertical output is one exactly
+in the following cases.
+\begin{center}\small
+\begin{tabular}{@{}lllll@{}}
+\toprule
+Column & Source & Lane & Position & Timing\\\midrule
+$S_z\ \uparrow$ & Local & $z=o$ & $y\le Y_z$ & $t+x+y=L+\sigma$\\
+                & South & $z=s$ & $y>Y_z$ & $t+x+y=2L+\sigma$\\\addlinespace
+$N_z\ \downarrow$ & North & $z=n$ & $y<L-6q$ & $t-x-y=L-\sigma$\\
+                & Local & $z=o$ & $y\ge L-2q+2z$ & $t-x-y=-\sigma$\\
+\bottomrule
+\end{tabular}
+\end{center}
+On $S_z$ the fork at $Y_z$ discards the southern input after it
+serves the B rows below, even if $s=o$. On $N_z$ Clear A stops
+the northern input. The local copy from $D_z$ starts farther south,
+leaving the intervening outputs zero even if $n=o$.
+
+\runin{Clearing the tables.}Each row copies one input and either fails a test or reaches its
+designated column. A \textbf{straight} passing only the horizontal bit
+stops $W,O,N$ at $y=L-6q$. Since $x\le10q$, they clear by
+$t\le2L+4q-\sigma<2L$. The same operation stops $T,E$ at
+$y=h+2q+2$. Here $x\ge10q+3$, so $x+y>\sigma$ and
+$t=2L+\sigma-x-y<2L$. Each incoming $S_z$ stops at the storage fork.
+
+The sole surviving B pulse turns north at its join, clearing the row.
+The remaining joins pass it on. At $t=2L$ only the two bits at the new
+state position are set. These positions distinguish the $q$ states.
+Grouping operations two by two gives side $L/2$.
+See \repofile{lean/Universal/Macro.lean}{\code{Macro.lean}} for
+the complete segment predicates \code{hb}, \code{vb}, the output checks
+\code{h\_step}, \code{v\_step} and the four \code{edge\_} lemmas.
+
+\begin{table}[htbp]
+\caption{The $T$ tests in B for rule~3474. Each $\mathrm X$ is a crossing and each $\mathrm D$ a veto. The shaded entries in column $r=1$ decide the update in Figure~\ref{fig:3312}.}\label{tab:3312}
+\centering\small
+\begin{minipage}{.53\linewidth}
+\centering
+\setlength{\tabcolsep}{3.5pt}
+\newcommand{\lookupcell}[1]{\setlength{\fboxsep}{0pt}%
+  \makebox[.85em]{\colorbox{black!16}{\makebox[1.4em]{\strut\bfseries #1}}}}
+\begin{tabular}{@{}cc*{8}{c}@{}}
+\toprule
+$j$ & $(z,e,s)$ & \multicolumn{8}{c}{$r=o+2w+4n$}\\
+\cmidrule(l){3-10}
+ & & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7\\\midrule
+0 & 000 & X & D & X & D & X & D & X & X \\
+1 & 100 & D & X & D & X & D & X & D & D \\
+2 & 010 & X & \lookupcell{D} & X & X & X & X & D & D \\
+3 & 110 & D & \lookupcell{X} & D & D & D & D & X & X \\
+4 & 001 & X & D & X & X & X & X & D & D \\
+5 & 101 & D & X & D & D & D & D & X & X \\
+6 & 011 & X & X & D & D & D & D & D & D \\
+7 & 111 & D & D & X & X & X & X & X & X \\
+\bottomrule
+\end{tabular}
+\end{minipage}\hfill
+\begin{minipage}{.43\linewidth}
+Rows run from north to south. The columns are in the order a westbound pulse meets them, from east to west. Find $(j,r)$ at
+\[
+       (x,y)=(37-2r,\,57+2j).
+\]
+For $k=e+2s$, rows $2k,2k+1$ have one X per column. Its row gives the output bit. Lean checks all 64 entries against the local rule.
+\end{minipage}
+\end{table}
+
+\runin{A binary update.}Table~\ref{tab:3312} uses $(o,w,e,n,s)$.
+For rule~3474 evaluate the neighbours clockwise as $(n,e,s,w)$.
+Take $(o,w,e,n,s)=(1,0,1,0,0)$. The centre stays live.
+Here $L=100$, $h=50$ and $\sigma=59$. A selects row 1.
+The east and south inputs leave rows 2 and 3 of B, proposing
+zero and one. Figure~\ref{fig:3312} shows their encounters with
+$T_1$.\footnote{See the interactive trace at \visualizationurl{intrinsic}.}
+
+\begin{center}
+\begin{minipage}{\linewidth}
+\captionsetup{type=figure}
+\centering
+\begin{tikzpicture}[x=1.07cm,y=1.55cm,>=stealth,font=\small]
+\definecolor{outward}{RGB}{27,82,149}
+\definecolor{inward}{RGB}{155,46,38}
+\draw[very thick,outward,->] (0,0) -- (5.8,0);
+\draw[very thick,inward,->] (5.8,0) -- (5.8,3.36);
+\draw[very thick,inward,->] (11.6,1.42) -- (1.35,1.42);
+\draw[very thick,inward,->] (1.35,1.42) -- (1.35,3.36);
+\foreach \x/\lab/\coord/\tick in {0/{fork $W_0$}/2/117,2/{cross $O_1$}/10/125,3.9/{cross $N_0$}/18/133,5.8/turn/35/150}{
+  \fill[outward] (\x,0) circle (2pt);
+  \node[below,align=center] at (\x,-.05) {\lab\\$x=\coord$\\\textcolor{outward}{$t=\tick$}};}
+\foreach \x/\lab/\coord/\tick in {11.6/{fork $S_0$}/57/139,9.5/{cross $E_1$}/51/145}{
+  \fill[inward] (\x,1.42) circle (2pt);
+  \node[above,align=center] at (\x,1.47) {\lab\\$x=\coord$\\\textcolor{inward}{$t=\tick$}};}
+\fill[inward] (5.8,1.42) circle (2pt);
+\node[above left,align=center] at (5.65,1.47) {cross $T_1$\\$x=35$\\\textcolor{inward}{$t=161$}};
+\fill[inward] (1.35,1.42) circle (2pt);
+\node[above left,align=center] at (1.25,1.47) {join\\$x=5$\\\textcolor{inward}{$t=191$}};
+\node[right,outward] at (6.1,0) {A row 1, $y=74$};
+\node[right,inward] at (6.1,1.08) {B row 3, $y=63$};
+\node[above right,inward] at (1.45,3.25) {store 1 at $(5,54)$, $t=200$};
+\draw[thick,black!70,densely dashed,->] (0,-1.42) -- (3.74,-1.42);
+\foreach \x in {0,2} \draw[thick,fill=white] (\x,-1.42) circle (2pt);
+\draw[thick,black!70,densely dashed,->] (11.6,2.72) -- (5.96,2.72);
+\foreach \x in {11.6,9.5} \draw[thick,fill=white] (\x,2.72) circle (2pt);
+\foreach \x/\y in {3.9/-1.42,5.8/2.72}
+  \draw[line width=1.5pt] (\x,\y-.13) -- (\x,\y+.13);
+\node[below] at (3.9,-1.57) {veto at $N_0$};
+\node[right] at (6.1,-1.42) {A row 5, $y=82$, stop at $t=141$};
+\node[above right] at (6.1,2.81) {B row 2, $y=61$, stop at $t=163$};
+\end{tikzpicture}
+\caption{One update in 3474. The two pulses meet at tick $139+22=150+11=161$.
+Dashed paths end at a veto. The separate check $f(o,w,e,n,s)=w$
+detects an east--west interchange on this input, giving zero for
+the specified order and one for the swapped order.}\label{fig:3312}
+\end{minipage}
+\end{center}

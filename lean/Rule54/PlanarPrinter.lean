@@ -166,7 +166,7 @@ theorem intrinsic_four (h : IntrinsicallyUniversal r.ca) : OnTapesAt 4 fixed r :
   let c := alarmPlane w ψ M i
   have tiles : Tiled Generates c := by
     refine ⟨Strip.output w.toNat ψ M i,Strip.printable _ _ _ _ (by omega),fun v => ⟨show 5 ≤ 5 from Nat.le_refl _,?_⟩⟩
-    have rep := Strip.represents w.toNat ψ (by omega) (UniversalCheckpoint.initialTape M (i,inputTape v))
+    have rep := Strip.partition w.toNat ψ (by omega) (UniversalCheckpoint.initialTape M (i,inputTape v))
     rw [Int.toNat_of_nonneg (Int.le_of_lt hw)] at rep
     exact rep
   refine ⟨c,tiles,?_,fun v => ?_⟩

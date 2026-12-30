@@ -24,7 +24,7 @@ The difficulty is to exclude every other cause of the three zeros.
 \subsection{Why phase 98 signals halting}
 Vukovic's compiler~\cite{rule54} preserves halting on a fixed 15-state
 two-symbol interpreter. Its only undefined instruction is at $u_{10}$
-on $b$~\cite[Table~16]{nearywoods}.\footnote{Table~16 on p.~121 leaves
+on $b$~\cite[Table~16]{nearywoods}.\footnote{In the authors' copy, Table~16 on p.~121 leaves
 the entry for $b$ blank. The worked account on p.~123 says $c$. We
 use the table, with $b$ encoded as 1, as in the verified interpreter.}
 We must therefore recognise state~9 scanning one, numbering from zero.
@@ -188,18 +188,31 @@ westwards.
 
 On reading a bit $x$, a westbound train approaches the first unused
 program station. A one gives 1,250 particles and a zero gives 1,242.
-In either case the stations process every bit $b$ of the appendant.
-The high branch ($x=1$) adds the resulting records to the queue.
-The low branch ($x=0$) erases them. Both consume the same number
-of program stations. This is why the next read's position depends
-only on the number of reads, despite the varying queue length.
+The grouped rule has radius one digit and fixes the background
+$\mathtt d=1101$. Figure~\ref{fig:crossing} shows the longer train
+arriving at the two probes to the east of the station.
 
-\runin{Where to look.}One grouped tick has radius one digit
-and fixes the uniform background $\mathtt d=1101$. Let $O(p)$ count
-the stations used in the first $p$ phases of a cycle. Put
+\input{census-flight}
+
+\runin{Where to look.}To detect a read of one at phase~98, we must
+also choose the station. Both branches process every bit $b$ of the
+current appendant. The high branch ($x=1$) adds the resulting records
+to the queue and the low branch ($x=0$) erases them. Both use the
+same number of program stations for a given phase. The read count
+therefore determines the next station's position even as the queue
+changes length. Let $O(p)$ count the stations used in the first $p$
+phases of a cycle. Put
 \[
   C=O(396)=56{,}897{,}671,\qquad D=O(98)=20{,}829{,}431.
 \]
+The first unused station starts at slot zero and retreats by each
+phase's station count. At read $i$ its slot is therefore
+\[
+ L=-O(i\bmod396)-\lfloor i/396\rfloor C.
+\]
+Every phase uses at least one station, so $L$ belongs to the progression
+$-D-jC$ exactly in phase~98.
+
 To recover the numbers, start each phase word at $(d,u)=(8,1242)$.
 For a bit $b=0$ or $1$ use $(w_b,\beta_b)=(1,1)$ or $(10,4)$ respectively.
 The incoming train has amplitude $u+xd$. Consume
@@ -244,14 +257,6 @@ Every slot from $N+1$ eastwards starts with the receiver
 $\mathtt{c38771df}\,\mathtt7^{\,2\cdot1241-9}$. Write the trigger
 $\mathtt{c45c45ddc45c45}$ at digit $NP+P/2$ and fill unused digits
 with $\mathtt d$.
-
-On either branch the left front retreats by the phase's station
-count. Starting at slot zero, it therefore reaches read $i$ at slot
-\[
- L=-O(i\bmod396)-\lfloor i/396\rfloor C.
-\]
-Every phase uses at least one station, so $L$ belongs to the progression
-$-D-jC$ exactly in phase 98.
 
 \subsection{All times between successive reads}
 Boccara et al.~\cite{boccara} and Mart\'{\i}nez et al.~\cite{martinez}
@@ -401,8 +406,14 @@ and displacement. All stations at $j\le L$ remain intact and each
 $L<j<H$ is empty or holds a record (\code{ReadPhase.lean}), giving
 also the longer prefix for Section~\ref{sec:word}.
 
-\emph{From encounters to ticks.} Why do the local calculations of
-Appendix~\ref{app:encounters} still apply on the infinite row?
+\emph{From encounters to ticks.} Every incoming packet is within
+$40{,}000$ digits of its stationary word. A checked evolution takes at
+most $131{,}072$ ticks. Enlarge the input interval by that time for the
+output, then once more for its backward cone. Even with a five-digit
+record displacement and a $4{,}096$-digit stationary word,
+$5+40{,}000+2\cdot131{,}072+4{,}096<P$. The cone misses the other
+stations, so the local equality of \paperlink[18]{census/supplement.pdf}{Supplementary Appendix~G}
+holds on the actual infinite row.
 At each departure the packet faces the next word in
 Table~\ref{tab:route} across empty slots. This invariant holds by
 induction. Erased candidates and consumed terminals leave gaps, while
@@ -423,6 +434,19 @@ with $s=h+d\le1243$, hence at most 131,072. This gives (i) throughout
 a collision $[f,f+c)$ even if the packet loses its shape. At $f+c$
 the verified encounter replaces only the destination word and supplies
 the next departing packet.
+
+\phantomsection\label{ex:encounter}
+For example, on reading one, at least two records survive. The first
+normalises $R_{1250}$, so $B_{1250}$ reaches the last survivor $T_k$
+in slot $j$.
+The local entrance $a_k=k+6$ puts two background digits after $T_k$.
+The first transport equality keeps $T_k$ and emits $B_{1250}$ at
+anchor $e=o+a_k+1-65{,}536$ relative to the slot origin, where $o$ is
+the record displacement. Even for $o=5$ and $k=18$, the train of length
+$p=9{,}997$ clears that slot by $e+p+1\le-55{,}508$. The next occupied slot is $L$ and its $Q_3$
+has length 12. Its entrance is 14, so the anchor of the train is
+$jP+e-u$ for every $0\le u\le(j-L)P+e-14$. This is the interval
+on which we locate the crossing below.
 
 \emph{Forcing the crossing.} Fix $L,H$ at $t_i$. The encounter list
 for this read begins at the head and ends at the active receiver
@@ -496,11 +520,43 @@ each other digit. Relative to $x_j=4kP+3$ their offsets are $0$,
 $4g-2$ and $4g+39{,}982$. Choosing $g=161{,}087$ gives last offset 684,330, compared with
 33,594,414 at $g=P/2$. We claim no optimality.
 
-By Lemma~\ref{lem:geometry}, radius-one propagation bounds collision
-disturbance by $40{,}010+131{,}072=171{,}082$ digits from slot origins.
-The last probe is at least $161{,}087+9{,}996=171{,}083$ digits from
-this origin and $200{,}000-9{,}996$ from the next. It therefore sees
-$\mathtt d=1101$ with second bit one. In flight both train probes
+\begin{center}
+\begin{minipage}{\linewidth}
+\captionsetup{type=figure}
+\begin{minipage}[c]{.49\linewidth}
+\centering
+\begin{tikzpicture}[x=.95cm,y=-.82cm,>=stealth,font=\small]
+ \filldraw[fill=black!10,draw=black!60]
+   (0,0) -- (1.65,0) -- (5.2,2.4) -- (0,2.4) -- cycle;
+ \draw[->] (0,0) -- (0,3.18) node[below right]{grouped tick};
+ \draw[->] (0,0) -- (6.85,0) node[above left]{digit};
+ \draw[dotted,thick] (4.34,-.08) -- (4.34,2.44);
+ \draw[dashed,thick] (5.55,-.08) -- (5.55,2.98);
+ \node[above] at (0,0) {$0$};
+ \node[above] at (1.65,0) {$40{,}010$};
+ \node[above] at (4.34,-.08) {$g$};
+ \node[right] at (5.55,2.02) {$g+9{,}996$};
+ \node[align=center] at (1.65,1.55) {possible\\disturbance};
+ \node[below right] at (0,2.4) {$131{,}072$};
+ \draw[->] (5.2,2.67) -- (5.55,2.67);
+ \node[below left] at (5.25,2.65) {one digit};
+\end{tikzpicture}
+\captionsetup{margin=0pt,justification=raggedright}
+\caption{A collision at a slot for the smallest allowed $g$. The
+far probe (dashed) lies one digit beyond the possible disturbance.
+Distances from the slot origin are schematic.}\label{fig:collision-margin}
+\end{minipage}\hfill
+\begin{minipage}[c]{.48\linewidth}
+During a collision, Lemma~\ref{lem:geometry} puts each disturbed
+digit within $40{,}010+131{,}072=171{,}082$ digits of a slot origin
+by radius-one propagation (Figure~\ref{fig:collision-margin}).
+The far probe is at least $161{,}087+9{,}996=171{,}083$ digits from
+this origin and at least $200{,}000-9{,}996$ from the next.
+It therefore sees $\mathtt d=1101$ with second bit one.
+\end{minipage}
+\end{minipage}
+\end{center}
+In flight both train probes
 are more than 4,096 digits from any slot, so both zeros must come
 from the moving word. Every eastbound digit has second bit one.
 Only $B_{1250}$ is long enough westbound. Its 9,997 digits force
@@ -511,23 +567,11 @@ station probe at $kP$. Only $k=L$ gives zero there, since
 $\mathtt c=1100$ ends in zero and $\mathtt f=1111$, $\mathtt d=1101$
 in one. The cursor progression forces phase~98 and the amplitude a
 read of one. Conversely the final flight on such a read crosses $LP+g$,
-giving three zeros.
+giving the three zeros in Figure~\ref{fig:crossing}.
 \end{proof}
-
-\input{census-flight}
 
 \begin{proof}[Proof of Theorem~\ref{thm:E}]
 Apply Lemma~\ref{lem:observe} with $g=161{,}087$ and then
 Lemma~\ref{lem:signal}. The two train offsets in elementary cells
 are $4g-2=644{,}346$ and $4g+39{,}982=684{,}330$.
 \end{proof}
-
-\runin{A uniform choice of bit (written variant).}Keep the two train
-probes and move the station probe from $4kP+3$ to $4kP+13$.
-It now tests the bit of weight four in the fourth digit, hence the same bit
-as the other probes. At the forced alignment the train lies to its
-right. The fourth digit is $3$ at the front, $7$ in an undisplaced
-record, and $\mathtt d$ for an empty slot or a record displaced by
-five digits. Only the front passes. Thus all three elementary coordinates
-can be $1\bmod4$, with offsets $0,644{,}336,684{,}320$.
-The planar transfers use the station bit at $4kP+3$.

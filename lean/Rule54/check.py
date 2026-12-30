@@ -40,7 +40,8 @@ OCCURRENCE = """WindowStamp SparseModel SparseCheck SparseBandView SparseBand Sq
 SparseOccurrence SparseTables SparseCatalogue UnrestrictedCensus UnrestrictedCount
 SparseCount CircuitSquare ObserverCounts PlanarRows PlanarPacket AlarmGrid AlarmPrinter InstanceBinary InstancePrinter
 AlarmRectangles AlarmRectanglePrinter
-GridAutomaton TiledSections AffineRules AffineAutomaton AffineDecision""".split()
+GridAutomaton TiledSections AffineRules AffineAutomaton AffineDecision
+WalkRules WalkAutomaton WalkDecision""".split()
 FILES = re.compile(
     r"(?:(?:Rule54Lean/)?\w+\.lean|BulkData/\w+\.txt|lake-manifest\.json|"
     r"lakefile\.toml|lean-toolchain|tools/(?:check|verify|native_check)\.py)"
@@ -249,6 +250,9 @@ def audit(out, env, occurrence):
                  "\n    ``CA.GridCarry.acceptsGrid_iff, ``CA.Affine.rectangles_iff,"
                  "\n    ``CA.Affine.source_decider, ``CA.Affine.not_weak,"
                  "\n    ``CA.Affine.classification, ``CA.Affine.decisions,"
+                 "\n    ``CA.Walk.spreading_iff, ``CA.Walk.frontier, ``CA.Walk.nextBank_iff,"
+                 "\n    ``CA.Walk.classification, ``CA.Walk.tiled_decisions, ``CA.Walk.uniform_decisions,"
+                 "\n    ``CA.Walk.not_weak,"
                  "\n    ``CA.Weak.unrestricted_census, ``CA.Weak.unrestricted_bound,"
                  " ``CA.Weak.unrestricted_lower_bound,"
                  "\n    ``CA.Weak.Occurrence.Sparse.transfer, ``CA.Weak.Occurrence.Sparse.catalogue,"
@@ -266,7 +270,7 @@ def audit(out, env, occurrence):
                  "\n    ``CA.Weak.Rectangles.intrinsic, ``CA.Weak.Rectangles.Strip.represents,"
                  "\n    ``CA.Weak.FourCells.both, ``CA.Weak.FourCells.printed, ``CA.Weak.FourCells.input_exterior,")
         imports = ("import SparseCount\nimport ObserverCounts\nimport PlanarRows\n"
-                   "import AlarmRectanglePrinter\nimport AffineDecision\n")
+                   "import AlarmRectanglePrinter\nimport WalkDecision\n")
         (out / "Audit.lean").write_text(imports + source.replace(marker, marker + extra))
         folder = out
     report = check("Audit", folder, out, env)
@@ -306,8 +310,8 @@ def finish(out, certificate, upstream, main_lib, env, jobs, native=False, occurr
     write_sources(out, "original", selected)
     print("Verified finite-cone search and affine-grid decision for 804 classes (1576 rules).")
     if occurrence:
-        print("Verified grid decision on tiled rectangles for 3 additional classes (4 rules).")
-        print("Verified grid decision on finite changes to uniform planes for 807 classes (1580 rules).")
+        print("Verified grid decision on tiled rectangles for 8 classes (12 rules).")
+        print("Verified grid decision on finite changes to uniform planes for 809 classes (1584 rules).")
         print("Verified at most 11 cells for the 296 direct classes (572 rules).")
         print("Verified unrestricted occurrence with at most 12 cells in 335 classes (650 rules).")
         print("The same test permits a fixed exterior in 82 classes (152 rules).")

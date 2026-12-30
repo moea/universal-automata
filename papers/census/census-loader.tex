@@ -119,88 +119,25 @@ so we can print its value $l$ in unary at fixed cost for $M$.
 Two short binary streams build $r_*$. One supplies digits most
 significant first, the other signals release.
 
-\runin{Making room in the alphabet.}Let $\pi$ be the original
-deletion-two productions on $0,\ldots,150$. Each listed $j$ shares
-its production with $f(j)$. Fix all unlisted codes and reuse the
-seventeen freed codes as follows. Typewriter letters denote these
-codes only within the loader.
-\begin{center}\small
-\begin{tabular}{@{}crrl@{\qquad\qquad}crrl@{}}
-\toprule
-Name & $j$ & $f(j)$ & $\pi'(j)$ & Name & $j$ & $f(j)$ & $\pi'(j)$\\
-\midrule
-$\mathtt H$ &18& 8&$\mathtt{VV}$  & $\mathtt B$ &58&48&$\mathtt{AZ}$\\
-$\mathtt J$ &19& 9&$\mathtt{01}$  & $\mathtt D$ &59&49&$\mathtt{CZ}$\\
-$\mathtt V$ &20&10&$\mathtt{HJ}$  & $\mathtt P$ &60&50&$\mathtt{IF}$\\
-$\mathtt U$ &39&29&$\mathtt{WW}$  & $\mathtt I$ &69&26&$\mathtt{PZ}$\\
-$\mathtt L$ &40&30&$\mathtt{22}$  & $\mathtt F$ &70&27&$\mathtt{PZRE}$\\
-$\mathtt W$ &46& 9&$\mathtt{UL}$  & $\mathtt R$ &78&68&$\mathtt{TT}$\\
-$\mathtt A$ &47&10&$\mathtt{BD}$  & $\mathtt E$ &79&26&$\mathtt{33}$\\
-$\mathtt C$ &56&49&$\mathtt{DBZ}$ & $\mathtt T$ &80&27&$\mathtt{RERE}$\\
-$\mathtt Z$ &57&50&$\varepsilon$  &             &  &  &\\
-\bottomrule
-\end{tabular}
-\end{center}
+Fold seventeen letters onto retained letters with identical original
+productions, and use their freed codes for the loader. Folding commutes
+with deletion and production on the interpreter queue. Only 98 folds to
+98. In two sweeps the loader takes inclusive prefix XOR of the two
+streams read as one word. If their new last bits are $b$ and $h'$,
+respectively, it doubles the $r$ counter pairs and appends $b$ more,
+so $r\mapsto2r+b$. At $h'=0$ it repeats. At $h'=1$ the next sweep
+releases the folded interpreter queue
+$\mathtt1(\mathtt{22})^l\mathtt{00}(\mathtt{33})^r$.
+During all these sweeps, including release, only loader letters and the
+guard are active. None can select 98. \paperlink[19]{census/supplement.pdf}{Supplementary Appendix~H} gives
+the productions and the parity calculation for each sweep.
 
-On retained letters put $\pi'(j)=f(\pi(j))$ letterwise.
-Idempotence gives $\pi'(f(j))=f(\pi(j))$ for every $j$, so each
-deletion and production commutes with folding. Since only 98 maps
-to 98, folding preserves the halt signal. The retained codes
-$\mathtt{0},\mathtt{1},\mathtt{2},\mathtt{3}$ denote the guard, head
-and two counters in state zero. In particular $\mathtt{0}$ produces
-$\mathtt{00}$.
-
-\runin{Two sweeps per digit.}Let $\sigma(0)=\mathtt{AZ}$,
-$\sigma(1)=\mathtt{CZ}$. Each pair of sweeps starts with
-\[
-  \mathtt{HJ}\,(\mathtt{UL})^l\,\mathtt{00}\,\sigma(x)\,
-  \mathtt{PZ}\,(\mathtt{RE})^r\,\sigma(y).
-\]
-Initially $r=0$. A sweep deletes all letters present at its start.
-For odd length the last pair also discards the first output letter,
-which exists since every first deletion here emits a nonempty word.
-The first sweep gives
-\[
-  \mathtt{VV}\,(\mathtt{WW})^l\,\mathtt{00}\,\tau(x)\,
-  \mathtt{IF}\,(\mathtt{TT})^r\,\tau(y),
-  \qquad \tau(0)=\mathtt{BD},\quad \tau(1)=\mathtt{DBZ},
-\]
-extending $\tau$ by concatenation. In sweep two the parity before a
-stream block is the XOR of all preceding bits across both streams.
-At even parity the two blocks emit $\mathtt{AZ}$ and $\mathtt{CZ}$
-respectively, since $\mathtt Z$ emits nothing. Odd parity exchanges
-them. Thus the joint stream becomes the inclusive prefix XOR of $xy$.
-
-Let $e$ end the new first stream and $h'$ the second. At
-$\mathtt{IF}$ select $\mathtt I$ for $e=0$, $\mathtt F$ for $e=1$,
-giving $\mathtt{PZ}$ followed by $e$ copies of $\mathtt{RE}$.
-Each $\mathtt{TT}$ gives two copies at either parity, so $r$ becomes
-$2r+e$. If $h'=0$ the starting form returns. Otherwise the odd
-intermediate length costs the leading $\mathtt H$.
-
-Now $\mathtt J$ leads the next sweep and emits $\mathtt{01}$.
-The second letter in each remaining pair is active. All stream pairs
-and $\mathtt{PZ}$ select $\mathtt Z$. Odd length discards the first
-$\mathtt 0$, leaving
-\[
-               \mathtt 1\,(\mathtt{22})^l\,\mathtt{00}\,
-                     (\mathtt{33})^r .
-\]
-At $r=r_*$ this is the folded interpreter input. We call the first
-handover of this word to the interpreter \emph{release}. Only loader letters
-and the guard have been active, so even the release sweep cannot
-select 98. That sweep alone processes $r_*$ pairs $\mathtt{RE}$,
-requiring at least $2^{28m+155}$ deletions even for an immediate
-source halt. Each deletion reads two 198-bit frames, besides any
-padding (Lemma~\ref{lem:signal}). Thus at least $396r_*$ queue reads
-precede a halt signal.
-
-The output length itself obstructs a faster handover. Starting with
-$L_0$ letters, any deletion-two system appending at most four per
-step has at most $L_0+2t$ letters after $t$ deletions. Release requires
-$3+2l+2r_*$ letters. Thus for $L_0=O(n+1)$ even a different loader
-for this representation requires $\Omega(r_*)$ deletions. This bound
-depends on handing over the counter in unary.
+Release processes $r_*$ counter pairs, hence takes at least $2^{28m+155}$
+deletions even for an immediate halt. Two 198-bit frames are read per
+deletion, giving at least $396r_*$ queue reads. More generally, a
+deletion-two loader appending at most four letters grows by at most two
+per step. Starting from $O(n+1)$ letters it needs $\Omega(r_*)$ deletions
+to hand over this unary queue of length $3+2l+2r_*$.
 
 \runin{Scheduling the digits and release.}Round $d$ up to the least
 power of two $N$. Pad $r_*$ on the left to $N$ digits $b_1,\ldots,b_N$,
@@ -295,78 +232,28 @@ Add the fixed prefix and periods. One more substitution and
 concatenation gives the joint encoding. Emit successive bits from
 index zero to the computed length exclusive.
 
-\runin{Compiling to one work tape.}Cap arithmetic at $B$.
-Concatenation adds length bounds, substitution multiplies by at
-most the longest block length and rounding sends $d$ to at most
-$2d+1$. Thus some constant $c$ bounds lengths, indices and partial
-sums for all three words and their joint encoding by $c(n+1)$.
-Every positive $B\ge c(n+1)$ suffices. Use $B=(c+1)(n+1)$ even on
-empty input. The printer never stores $r_*$.
-
-To evaluate into register $j$, keep arguments below $j$ and temporaries
-above. Evaluate binary operands successively into $j,j+1$. A sum or
-parity loop keeps a descending index and accumulator at $j,j+1$ and
-reuses registers from $j+2$ for its body. Induction preserves lower
-registers and gives the result in $j$. A fixed expression tree thus
-needs a fixed register count. Branches and loop returns use finite
-control.
-
-Each work symbol stores one binary digit per register, least
-significant at the origin. A separate blank marks unallocated
-columns. Scan the input for $n$ and use a fixed number of additions
-for $B$. Each input request advances to the indexed bit or endmarker
-and rewinds. Sweeps copy, take bitwise AND, add or subtract with
-carry or borrow in finite control. Final borrow tests strict
-inequality. Compare before subtracting, cap sums after addition and
-build literals by capped doubling and adding a bit. Each routine
-returns both heads to their starting positions, so induction over
-commands preserves the output order.
-
-Even during doubling and literal construction temporaries are at most
-$2B+1$. For $z>0$ put $\lambda(z)=1+\lfloor\log_2 z\rfloor$. Then
-\[
-       2B+1<2^{\lambda(2(c+1)+1)+\lambda(n+1)} .
-\]
-Only a carry into the first blank needs a new high column.
-Thus $\lambda(2(c+1)+1)+\lambda(n+1)$ columns and one further blank
-suffice throughout, including initialisation on empty input.
-The machine needs no advance space allocation. This bounds only
-the encoder.
+At fixed $M,i$, every intermediate length, index and partial sum is at
+most $B=(c+1)(n+1)$ for a constant $c$. Each loop keeps an index and
+an accumulator. The nesting depth is fixed, and the same registers can
+be reused when a rescan ends. Thus a fixed number of $O(\log(n+2))$-bit
+registers suffices on one work tape, including on empty input. The
+machine emits the bits in order and never stores $r_*$. See
+\paperlink[19]{census/supplement.pdf}{Supplementary Appendix~H} for the tape implementation.
 \end{proof}
 
-\needspace{21\baselineskip}
-\subsection{The compact row for planar simulations}\label{sec:compact}
-\begin{corollary}[one compact row]\phantomsection\label{cor:compact}
-Fix $M,i$. For the row $a$ of Theorem~\ref{thm:loader} set $a_t=R^t(a)$ and
+\subsection{Alignment of the compact row}\label{sec:compact}
+\begin{proof}[Proof of the compact-row corollary in Section~\ref{sec:languages}]
+Write $a_t=R^t(a)$ for the row of Theorem~\ref{thm:loader}. Its three-site
+grid tests $a_{4t}(x'_j+\delta)=0$ for $\delta\in\{0,644\,346,684\,330\}$
+at some $j\in\mathbb Z$ and $t\ge0$, where
 \[
- C'=56{,}933{,}154,\quad D'=20{,}864{,}914,\quad
- x'_j=3-4P(D'+jC'),\quad \Delta=\{0,\,644\,346,\,684\,330\}.
+ C'=56{,}933{,}154,\qquad D'=20{,}864{,}914,\qquad
+ x'_j=3-4P(D'+jC').
 \]
-The following statements hold for every input.
-\begin{enumerate}[nosep]
-\item \emph{Grid.} The machine halts exactly when
-$a_{4t}(x'_j+\delta)=0$ for all $\delta\in\Delta$ at some
-$t\ge0$ and $j\in\mathbb Z$.
-\item \emph{Display.} On halting, for some $t\ge0$ and $Z\in\mathbb Z$,
-$a_{4t}(4Z+r)=\widehat\eta_r$ throughout $[\ell-2,h+1]$.
-\item \emph{Converse.} A match to $\eta$ on $S_8$ at any translate
-and any elementary time implies halting.
-\item \emph{Printing.} Both periods and their absolute phases are fixed.
-Only the linear middle varies. All three words are printable in logspace.
-\end{enumerate}
-\end{corollary}
-\begin{proof}
 Summing the station costs of Section~\ref{sec:detector} for the new
 program gives $C',D'$. Lemma~\ref{lem:observe} applies with $g=161{,}087$.
-The same train crosses $g=P/2$ and supplies the display, including the
-extra bit at $\ell-2$ needed by the reflected circuits. The converse
+The same train crosses $g=P/2$ and supplies the display $a_{4t}(4Z+r)=\widehat\eta_r$
+throughout $[\ell-2,h+1]$, including the extra bit at $\ell-2$ needed by the reflected circuits. The converse
 is Theorem~\ref{thm:loader}. The left period ends at cell 3 and the
 right starts at a multiple of its length $4P$, so both phases are fixed.
 \end{proof}
-
-We keep the marker at $\ell$. The shorter one in
-Appendix~\ref{app:marker} illustrates why a transfer needs the actual
-alignment. In 909 and 3186 the extra test at $(\ell,1)$ requires zero.
-Moving it to $\ell'=-4\cdot2{,}049P+8\equiv0\bmod4$ would put it in
-column $X$ of Table~\ref{tab:staggered}, whose second cell is always
-one at alignment.

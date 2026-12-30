@@ -133,9 +133,9 @@ for t = 0,...,20
 assert (H,V) = saved pair
 ```
 
-Run [`python3 -B data/replay_tiles.py`](replay_tiles.py) from the repository root with Python 3.10 or newer and assertions enabled. The changed bit counts relative to `H0,V0` at steps 0, 1, 20 and 21 are (1, 2), (10, 12), (10, 12) and (1, 2). The script checks every exit and the final picture. It also reads the [physical tile literals](../lean/Universal/Tiles/) and [Rule 474 data](../lean/Theorem252/Data.lean), replays 128 runs per rule, checks seam histories and reset, compares unused rule entries with the [64-run test in §B.1 of the intrinsic supplement](../papers/intrinsic/optimisations.pdf) and prints the changes along the 3506 vertical seam. The seam coordinates are (row including frame, column within seam).
+Run [`python3 -B data/replay_tiles.py`](replay_tiles.py) from the repository root with Python 3.10 or newer and assertions enabled. The changed bit counts relative to `H0,V0` at steps 0, 1, 20 and 21 are (1, 2), (10, 12), (10, 12) and (1, 2). The script checks every exit and the final picture. It also reads the [physical tile literals](../lean/Universal/Tiles/) and [Rule 474 data](../lean/Theorem252/Data.lean), replays 128 runs per rule, checks seam histories and reset, compares unused rule entries with the [64-run test in §B.2 of the intrinsic supplement](../papers/intrinsic/optimisations.pdf#page=6) and prints the changes along the 3506 vertical seam. The seam coordinates are (row including frame, column within seam).
 
-For the [worked 3506 gate](../papers/intrinsic/intrinsic.pdf#page=18), the replay also checks the stride of 71, the change at bit 1846 at step 2, both output masks and the complete interior at step 87. With old outputs 00 and inputs 10, the changed bits relative to the resting gate are 3119, 3191, 4729 and 4801.
+For the [worked 3506 gate](../papers/intrinsic/optimisations.pdf#page=11), the replay also checks the stride of 71, the change at bit 1846 at step 2, both output masks and the complete interior at step 87. With old outputs 00 and inputs 10, the changed bits relative to the resting gate are 3119, 3191, 4729 and 4801.
 
 Run [the scalar street checker](replay_rotations.py) with `python3 -B data/replay_rotations.py`. It checks all 832 runs for the 52 supplied triples, then repeats with four rotations of each of the 13 even-even triples. A clockwise turn sends `(x,y)` to `(12-y,x)` and column and row parities `(i,j)` to `(j,1-i)`. The two families differ at 33 triples. Lean uses the supplied triples. With `--generators-only` the checker replays just the 208 even-even cases and checks the north exit of the rotated storage fork.
 
@@ -199,7 +199,7 @@ Each of the 25 entries gives a repeating `block` and the end cap (`foot`) below 
 
 ### Coordinates for Theorem D
 
-[Table 1 of the circuit supplement](../papers/census/supplement.pdf#page=3) gives the readout parameters for all 26 host classes. The [worked example](../papers/census/supplement.pdf#page=4) follows one block in rule 594.
+[Table 1 of the census supplement](../papers/census/supplement.pdf#page=3) gives the readout parameters for all 26 host classes. The [worked example](../papers/census/supplement.pdf#page=4) follows one block in rule 594.
 
 The JSON block starts 5 rows below the cut used in Lean and the paper, or 10 rows below for rule 3096. To use the readout formula with the JSON origin, leave `x` and the time unchanged and subtract that offset from `y`.
 

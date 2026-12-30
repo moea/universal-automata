@@ -1,27 +1,28 @@
 \input{../shared/article-preamble}
-\hypersetup{pdftitle={Alternative Circuit Constructions and Rule 110 Simulations},pdfauthor={Moe Aboulkheir}}
+\hypersetup{pdftitle={Constructions and Witnesses for the Planar Pattern-Occurrence Census},pdfauthor={Moe Aboulkheir}}
 \begin{document}
-\title[Alternative Circuit Constructions and Rule 110 Simulations]{Alternative Circuit Constructions\\ and Rule 110 Simulations}
+\title[Constructions and Witnesses for the Planar Pattern-Occurrence Census]{Constructions and Witnesses for the\\ Planar Pattern-Occurrence Census}
 \input{../shared/byline}
 
 \begin{abstract}
-We give the layouts and proof of Theorem~D for 26 planar rules
-and their colour exchanges. Each runs elementary Rule~110 from an
-arbitrary row, using a fresh circuit for each generation.
-In rule~131 two added cells per component switch the simulation
-to Rule~54. A pulse arriving four ticks late must then count as zero.
-In rule~1283 a strip of 21 rows runs Rule~110 independently of its
-surroundings. Only the Rule~110 halting application assumes a compiler.
-Appendix~\ref{app:separate} gives a nineteen-site Rule~54 detector
-with a separate clock. Appendix~\ref{app:witnesses} indexes the codes,
-cuts and probes used for all 335 classes in the main article.
+We give the column codes, circuit parameters, guards and cuts for the
+planar census, indexed by host rule. For the Rule~54 construction we
+give the collision records, the compact loader and its work-tape
+implementation, and a shorter marker obtained by changing one production.
+Twenty-six circuit hosts also run Rule~110. In rule~1283 a protected
+strip gives a grid readout, while a repeated nine-row tile transfers
+unrestricted word occurrence. We give the resulting halting and point
+prediction reductions with their respective hypotheses, and the
+decision procedure for affine hosts on tiled starts.
 \end{abstract}
 \maketitle
 
 \noindent Supplement to
 \paperlink{census/census.pdf}{\emph{Halting by Pattern Occurrence in
 Elementary Rule~54 and 335 Classes of Planar Cellular Automata}}.
-Theorem~D retains its letter from the main article.
+Appendix~\ref{app:witnesses} is the index for a given host.
+Sections~\ref{sec:clock}--\ref{sec:prediction} treat the Rule~110
+constructions and point prediction.
 
 \section{Where to read a simulated cell}\label{sec:clock}
 
@@ -299,21 +300,17 @@ argument applies to the second. Iterate in pairs of steps.
 
 Complementing gives rule~1785. This protection concerns the cells
 \emph{inside} the strip. An exterior chosen freely could itself
-contain a target pattern. For unrestricted occurrence the main
-article uses a different encoding repeated vertically.
+contain a target pattern. Section~\ref{sec:repeated110} uses a
+different encoding repeated vertically for unrestricted occurrence.
 
-\section{A conditional grid test for halting}\label{sec:cook}
+\section{Transferring Rule~110 halt words}\label{sec:cook}
 
 The main article obtains grid tests for all the hosts of
-Table~\ref{tab:110} unconditionally via Rule~54. Here we use
-Rule~110, which also covers the strip in rule~1283. We ask whether a
-word ever occurs. This argument uses no hardness assumption about
-prediction at a supplied time.
-
-Assume Cook's compiler~\cite[Section~1]{cook09} effectively produces
-a Rule~110 row with two periodic tails on which
-$w=\mathtt{01101001101000}$ occurs somewhere at some time exactly
-on halting. Place this row in the caps of Theorem~\ref{thm:D}.
+Table~\ref{tab:110} via Rule~54. Rule~110 also covers the strip in
+rule~1283. Cook's compiler~\cite[Section~1]{cook09} computes a Rule~110
+row with two periodic tails on which $w=\mathtt{01101001101000}$
+occurs somewhere at some time exactly when the source machine halts.
+Place this row in the caps of Theorem~\ref{thm:D}.
 Both tails repeat in whole blocks. The finite middle, periodic
 upper half-plane and uniform lower half-plane complete a finite
 description of the start.
@@ -336,8 +333,17 @@ and starts for the exchanges.
 \repofile{lean/Rule54/CookTransfer.lean}{circuit} and
 \repofile{lean/Rule54/ShieldTransfer.lean}{strip} transfers.
 
+\input{census-circuits}
 \input{clock-proof}
 \input{census-index}
+\input{direct-witnesses}
+\input{host-guards}
+\input{band-cuts}
+\input{census-clock}
+\input{census-encounters}
+\input{loader-implementation}
+\input{census-marker}
+\input{limit-proofs}
 
 \input{../shared/article-references}
 \end{document}

@@ -1,0 +1,110 @@
+\clearpage
+\section{Column codes for Rule~54}\label{app:direct}
+Use the constant-column formula of \paperlink[18]{census/census.pdf}{Theorem~F} in the article.
+For the other codes write $a$ for the current bit, $l,b$ for its left
+and right neighbours, $R$ for the Rule~54 update, and $F$ for the host
+update. Encoded generation $t$ uses phase $t\bmod 2$.
+
+\begin{table}[htbp]
+\caption{Thirty codes using one source bit per block. Read each string downwards from row zero. Strips have a dead exterior. All other strings repeat vertically. Start an alternating code on the even step. A slash separates the left and right columns of a pair.}\label{tab:codes54}
+\centering\small
+\begin{tabular}{@{}llcc@{}}
+\toprule
+Rules & Layout & Source 0 & Source 1 \\\midrule
+2288, 2290, 2296, 2298 & Strip & \code{010} & \code{111} \\
+2544, 2546, 2552, 2554 & Strip & \code{010} & \code{111} \\
+3274 & Strip & \code{0111} & \code{1011} \\\midrule
+2289, 2291, 2545, 2547 & Periodic & \code{010010} & \code{111010} \\\midrule
+217, 219, 473, 475 & Even & \code{0100} & \code{1110} \\
+ & Odd & \code{0001} & \code{1011} \\
+821 & Even & \code{011100} & \code{101100} \\
+ & Odd & \code{100011} & \code{010011} \\\midrule
+604, 606, 860, 862 & Pair & \code{101010/101010} & \code{001000/001000} \\
+564, 692, 820, 948 & Pair & \code{11101/00000} & \code{00101/00000} \\
+628, 630, 884, 886 & Pair & \code{111111/000000} & \code{000011/000000} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+With B0 and B1 off, two dead rows isolate successive strips.
+The first eight rules thus also admit periodic columns
+$(\code{01000},\code{11100})$ and 3274 admits
+$(\code{011100},\code{101100})$ for zero and one. Rule~821 uses the
+same start as 3274, even for one strip. For bitwise negation $N$,
+inspection gives $F_{821}=NF_{3274}$ and self-exchange of 3274 gives
+$NF_{3274}=F_{3274}N$. Hence $F_{821}^t=N^tF_{3274}^t$ on every plane.
+For 217, 219, 473 and 475 the odd picture shifts the even one down two
+rows. The update commutes with this shift and two shifts give a period,
+so one phase check suffices. The last twelve rules need restore the
+code only at even steps (Figure~\ref{fig:pair54}).
+
+\begin{figure}[htbp]
+\centering
+% One digit per cell. Thin gaps mark the boundaries between column pairs.
+\def\pixel#1{\textcolor{\ifnum#1=1 blue!30!black\else black!15\fi}{\rule{.56em}{.56em}}\kern.07em}
+\def\pairs#1#2{\pixel#1\pixel#2\kern.12em\morepairs}
+\def\morepairs#1{\ifx#1\relax\else\expandafter\pairs\expandafter#1\fi}
+\def\bitrow#1{\hbox{\pairs#1\relax}\kern.07em}
+\def\panel#1#2{\vcenter{\offinterlineskip#2\kern.55em\hbox to 9.66em{\hfil\small #1\hfil}}}
+\(
+\panel{Step 0}{
+\bitrow{11111100111111}
+\bitrow{00000000000000}
+\bitrow{11111111111111}
+\bitrow{00000000000000}
+\bitrow{11111100111111}
+\bitrow{00000000000000}}
+\quad\longrightarrow\quad
+\panel{Step 1}{
+\bitrow{00000111100000}
+\bitrow{11111111111111}
+\bitrow{00000000000000}
+\bitrow{11111111111111}
+\bitrow{00000111100000}
+\bitrow{11111100111111}}
+\quad\longrightarrow\quad
+\panel{Step 2}{
+\bitrow{11110000001111}
+\bitrow{00000000000000}
+\bitrow{11111111111111}
+\bitrow{00000000000000}
+\bitrow{11110000001111}
+\bitrow{00000000000000}}
+\)
+\caption{Rule~604 runs Rule~54. One vertical period is shown. Dark cells are live. Starting with a single one in a row of zeros, the seven bits shown change from \code{0001000} to \code{0011100}. Read the first row in pairs, with two dark cells for zero and two pale cells for one. The code need only be restored at even steps.}\label{fig:pair54}
+\end{figure}
+\runin{Columns depending on neighbours.}For source triple $(l,a,b)$
+the column $ab$ copies the row at even heights and shifts it left one
+site at odd heights. One horizontal neighbour then appears three times
+and the other once, with roles reversed on alternate rows. By symmetry
+Rule~54 requires birth at counts 1, 3 and 4 and survival only at 0.
+Count 2 never occurs, leaving four free bits in
+$390+8i+32j+64k+512m$. Four choices occur in~\paperlink[18]{census/census.pdf}{(1)},
+leaving twelve.
+
+\begin{table}[htbp]
+\caption{Thirty-five further classes. For the current source triple
+$(l,a,b)$ put $B=1-b$ and $p=(1-a)\land(l\lor b)$. Repeat the word
+down the central column from row zero. In the alternating case
+complement the entire word, including its constant digits, at odd
+times. We list each class once.}\label{tab:windows}
+\centering\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Word & Phase & Representatives\\\midrule
+$ab$ & fixed & 390, 398, 422, 454, 462, 486, 902, 910, 934, 966, 974, 998\\
+$aabb$ & fixed & 212, 214, 220, 222, 244, 246, 468, 470, 476, 478, 500, 502\\
+$a0ab0b$ & fixed & 198, 230, 2246, 2278, 2502, 2534\\
+$a1aB0B$ & fixed & 2532\\
+$a1aB0B$ & alternating & 1561, 1563, 1817\\
+$ap110$ & fixed & 3266\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Only $ap110$ uses the left bit. Its second row precomputes births
+in the first. In 3266 the separating zero sees live neighbours only
+above or below. B0, B1 and B2o are off, so either copy can be removed
+and even one strip $ap11$ with dead exterior works.
+
+\input{staggered}

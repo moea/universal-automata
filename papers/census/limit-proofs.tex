@@ -1,0 +1,67 @@
+\section{Freezing block sets and affine decision procedures}\label{app:limit-proofs}
+\subsection{Independent choices of blocks}
+In \paperlink[30]{census/census.pdf}{Proposition~4 of the article}, the four birth-free rules and
+their exchanges cannot simulate bit flip by an injective block code.
+The obstruction extends to disjoint nonempty block sets per bit if independent
+choices are valid and shifted rounds preserve validity. Encode one
+marked bit per period square using one block per symbol. The finite
+quotient settles since each site changes at most once. Zero drift
+then precludes a flip. With drift, observations $2WH$ rounds apart
+force the marked plane by disjointness to be invariant under a nonzero
+whole-block displacement. Choose a period exceeding both absolute
+components in blocks.
+
+\subsection{Deciding occurrence for the four affine rules}
+We prove \paperlink[30]{census/census.pdf}{Lemma~5 of the article}. A starting plane is
+given by a finite partition into rectangles with periodic tiles.
+An anchor and time range over an affine integer grid, restricted to
+nonnegative times.
+
+\begin{proof}
+Over $\mathbb F_2$ write $F(c)=Ac+b$, where $A$ adds the four
+neighbours and $a$ times the centre. The four rules in order have
+$(a,b)=(0,0),(0,1),(1,0),(1,1)$. Squaring $A$ doubles each shift
+since the mixed terms cancel. Thus each parity class evolves in two
+ticks by the same rule with constant $(1+a)b$. Only 1369 changes,
+to 2726. Call the resulting rule $F'$.
+
+Write $S_{ij}c(x,y)=c(2x+i,2y+j)$. Reading the low bits $i,j,k$
+of position and time replaces $(F,c)$ by $(F',S_{ij}F^k c)$ since
+\[
+ S_{ij}F^{2t+k}c=(F')^t S_{ij}F^k c.
+\]
+For a pattern, start one copy per prescribed site, translating the
+input by its offset. Feed all copies the same digits of the anchor
+and time. Test all prescribed bits together.
+
+These copies have finitely many possible states. Take $p>0$ a common
+multiple of all tile widths and heights and $R>0$ greater than every
+absolute cut coordinate after translation. On either axis identify
+coordinates if equal or congruent modulo $p$ in the same tail outside
+$[-R,R]$. Each initial plane is constant on products of these classes.
+Each digit step preserves this property. It reads coordinates $2x+d$
+with $-1\le d\le2$, so equivalent coordinates stay equivalent.
+The square $[-R-p,R+p]^2$ thus determines each copy's entire plane.
+On signed spatial inputs the final high parts are $0$ or $-1$ and
+the final time is zero. This gives a binary automaton for matches.
+
+To search the grid, include both signs of each generator and use
+nonnegative coefficients. Start a carry $v$ at the grid base.
+Choose the low bit of each coefficient and add the corresponding
+generator sum $d$ to $v$. Read $(v+d)\bmod 2$ and replace $v$ by
+$\lfloor(v+d)/2\rfloor$ coordinatewise. The carry stays bounded by
+the largest absolute coordinate of the base and possible sums $d$.
+At any stage we may set all remaining coefficients to zero. Accept
+then if the carry time is nonnegative and the residual test holds at
+the carry. Every finite path specifies such coefficients, and every
+grid point has a finite expansion. Reachability in this finite graph
+decides occurrence. Composing with an encoder of \paperlink[4]{census/census.pdf}{Definition~2 of the article}
+would decide halting.
+\end{proof}
+
+Automatic spacetime diagrams for linear rules on the line are studied
+by Rowland and Yassawi~\cite[Corollary~3.15]{rowlandyassawi} and, for
+more general alphabets, by Nesme~\cite[Theorem~3]{nesme}. Here the
+finite sections give a direct planar algorithm. Lean checks the
+rectangle and grid tests. The exclusion in \code{CA.Affine.not\_weak}
+assumes source undecidability and effectiveness of the composition.

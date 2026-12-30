@@ -18,11 +18,11 @@ const scenes = {
    text:'Each miniature evolves a different rule from the same seed on a periodic square. Each entry in Transitions decides whether the centre will be live at the next tick. B means birth and S means survival. With two live neighbours, a marks an adjacent pair and o an opposite pair.',
    try:'Enter 595 and open Transitions. Turn on birth with two opposite neighbours. This adds 8 to the rule number, giving 603. Try One bit away to see which other changes affect this seed.',
    source:'lean/Rule54/aliases.csv'},
- transfer:{paper:'Rule census',name:'296 worlds',deck:'The direct encodings of Rule 54',accent:'#78e1d3',pdf:'census',page:20,
+ transfer:{paper:'Rule census',name:'296 worlds',deck:'The direct encodings of Rule 54',accent:'#78e1d3',pdf:'census',page:18,
    text:'The same elementary Rule 54 row can be written into 296 distinct planar hosts. Some store one bit in a repeated column. Others need two columns and an extra tick to complete the update.',
    try:'Compare the row you recover from a host with the original Rule 54 evolution. In a two-tick code the intermediate picture need not encode a row at all. The other 39 classes in the census use circuits or intrinsic simulations.',
    source:'lean/Rule54/Direct54.lean'},
- detector:{paper:'Rule census',name:'Eight probes',deck:'A halting pattern in Rule 54',accent:'#87e6cb',pdf:'census',page:12,
+ detector:{paper:'Rule census',name:'Eight probes',deck:'A halting pattern in Rule 54',accent:'#87e6cb',pdf:'census',page:13,
    text:'For the Rule 54 inputs in the census, eight simultaneous observations suffice to recognize halting. These observations can span trillions of cells. The detector compares distant windows with one shared clock.',
    try:'Look for a competing alignment. Compare the bits at the station, the train ends and the program marker. The examples show local evidence. The separation argument for all times is in the paper.',
    source:'lean/Rule54/Unrestricted.md'}

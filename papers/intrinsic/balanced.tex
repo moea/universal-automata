@@ -1,26 +1,14 @@
 \subsection{Balancing the two tables}\label{sec:balanced}
 
-The cubic layout uses a $q^3\times q^3$ array of $T$ tests.
-For each of the $q^5$ inputs it tries $q$ answers. We keep the
-storage forks, the four neighbour paths and the two wave equations
-of Lemma~\ref{lem:wave}. We change how the tables divide the inputs
-and what B sends back to storage.
+A tests west, north and the quotient of the centre state. B tests
+east, south and the remainder, requesting output bits in parallel
+on two vertical lanes, or \emph{rails}, per bit. One more rail starts
+the decoder on the return path. With $m$ quotient indices,
+$\ell=\lceil q/m\rceil$ remainder indices and $C$ rails, the row
+counts are $q^2m$ and $q^2\ell C$, with $q\le m\ell<2q$.
 
-Let B request the bits of the answer, using two vertical lanes, or
-\emph{rails}, per bit and one more to start a decoder. This reduces
-the row count of B to $q^2C$, where $C=2\lceil\log_2 q\rceil+1$,
-but A still needs $q^3$ rows and determines the side of the square.
-
-Split the centre state into a quotient with at most $m$ values and
-a remainder with $\ell=\lceil q/m\rceil$ values. Give the quotient
-to A and the remainder to B. The new row counts are $q^2m$ and
-$q^2\ell C$. Since $q\le m\ell<2q$, their product is between
-$q^5C$ and $2q^5C$.
-Balancing them gives $m^2\simeq qC$. The decoder lies on the return
-path to storage, so the answer needs no further trip across the square.
-
-\begin{lemmavariant}[balanced tables]\label{lem:balanced}
-For $q\ge2$ put
+\begin{lemma}[balanced tables]\label{lem:balanced}
+For any cross rule $f$ on $q\ge2$ states put
 \[
 \begin{aligned}
  k&=\lceil\log_2 q\rceil, & C&=2k+1,\\
@@ -29,13 +17,17 @@ For $q\ge2$ put
  M&=\max\{q^2m,q^2\ell C\}, & h&=2+16q+4M.
 \end{aligned}
 \]
-The conclusion of Lemma~\ref{lem:wave} holds with $L=L_{\rm b}(q)=2h$.
-Moreover $L^2\le2352q^5(\lfloor\log_2 q\rfloor+1)$.
-\end{lemmavariant}
+With $L=L_{\rm b}(q)=2h$, the automaton grouping operations two
+by two simulates $f$ with side $L/2$ and time $2L$ ticks. The
+operations depend only on $q$ and $f$. Starting from any encoded
+configuration, at tick $2L$ each square has exactly the two outputs
+of the storage fork for its new state set. Moreover
+$L^2\le2352q^5(\lfloor\log_2 q\rfloor+1)$.
+\end{lemma}
 
 \begin{proof}
-Keep the storage forks at $(4q-1-2z,h+2+2z)$ and put
-$\sigma=h+4q+1$ as before. Write $o=\ell a+b$, with $0\le a<m$
+Use the storage forks and wave times of Section~\ref{sec:waves}.
+Write $o=\ell a+b$, with $0\le a<m$
 and $0\le b<\ell$. The two copies of the centre state travel on
 lanes $O_o$ and $J_o$. A tests the quotient $a$ on $O$ and B
 the remainder $b$ on $J$.
@@ -47,8 +39,8 @@ the least significant end. For $i<k$ and $v\in\{0,1\}$ put
   \rho_{2i+v}(z)=[\text{bit $i$ of $z$ equals $v$}],
   \qquad \rho_{2k}(z)=1 .
 \]
-As in Table~\ref{tab:lookup}, the digits in a row index are
-\emph{trial} values. A test vetoes each lane it does not allow.
+The digits in a row index are \emph{trial} values. A test vetoes
+each lane it does not allow.
 \begin{itemize}
 \item A has $q^2m$ rows. Row $r=w+q(n+qa)$ copies $W_w$, allows
 $O_i$ when $\lfloor i/\ell\rfloor=a$ and $N_i$ when $i=n$, and turns
@@ -128,8 +120,8 @@ fails at bit three. The spacing is schematic.}
 \end{figure}
 
 \needspace{6\baselineskip}
-\runin{Wiring.}Table~\ref{tab:balanced} gives the changes to
-Table~\ref{tab:plan}. Own now forks at $O_z$ and continues east to
+\runin{Wiring.}Table~\ref{tab:balanced} places the lanes and fixes
+the operations on each row. The Own row forks at $O_z$ and continues east to
 $P_z$. The extra copy descends to Back, travels one step west and
 turns north into $J_z$. The odd Back rows interleave with the even
 South rows. Likewise the odd $R$ columns can share the range of
@@ -147,15 +139,17 @@ Thus the last row can test every $N$ lane before turning, and the
 vertical pulses reach every test before they are cleared.
 
 \begin{table}[htbp]
-\caption{Balanced layout. Keep $W,Z,O,E,S$, Store and the heights
-of Own from Table~\ref{tab:plan}, using the new $h$ and $L$.
-West and South retain their operations. Each index starts at zero.
-Stop a vertical bit by passing only the horizontal bit.}
+\caption{The balanced layout in operation coordinates. Indices start
+at zero. Rows list operations in travel order. A stop passes only the
+horizontal bit. Use a crossing at every unlisted intersection.}
 \label{tab:balanced}
 \centering\small
 \begin{tabular}{@{}llll@{}}
 \toprule
 Column & $x$ & Column & $x$\\\midrule
+$W_z$ & $2+2z$ & $Z_z$ & $4q-1-2z$\\
+$O_z$ & $4q+2z$ & $E_z$ & $h+2q-1-2z$\\
+$S_z$ & $h+4q-1-2z$ & & \\
 $R_c$ & $4q+1+2c$ & $D_z$ & $10q+2+2z$\\
 $J_z$ & $8q+1+2z$ & $N_z$ & $12q+2+2z$\\
 $P_z$ & $8q+2+2z$ & $T_r$ & $14q+2M+1-2r$\\
@@ -167,6 +161,7 @@ $P_z$ & $8q+2+2z$ & $T_r$ & $14q+2M+1-2r$\\
 \toprule
 Row & $y$ & Operations in travel order\\\midrule
 Own $\to$ & $2+2z$ & Turn from $Z_z$, copy to $O_z$, turn into $P_z$.\\
+Store $\to$ & $h+2+2z$ & Turn into $W_z$, copy from $Z_z$, copy to $D_z,S_z$.\\
 Clear rails & $h+2q+2$ & Stop all $R$ lanes.\\
 Decode $\gets$ & $h+2q+3+2z$ & Copy from $R_{2k}$, test bits, join into $Z_z$.\\
 Clear B & $h+6q+2$ & Stop all $T,E,J$ lanes.\\
@@ -186,8 +181,9 @@ $t-x-y=L-\sigma$. Both the turn from A into $T_r$ and the turn from
 $P_z$ into Back lie on $x+y=\sigma+h$ and occur at tick $3h$.
 The neighbour forks on $D_z$ and $S_z$ still lie on this diagonal
 in the sending square at tick $h$. The four inputs to B therefore
-share the return wave $t+x+y=2L+\sigma$. All new paths stay inside
-the square, so the boundary argument of Lemma~\ref{lem:wave} applies.
+share the return wave $t+x+y=2L+\sigma$. The $P,J$ path, the rails
+and the decoder lie inside the square. The four neighbour paths
+satisfy the boundary induction of Section~\ref{sec:waves}.
 
 \runin{Where a guess survives.}Let $r_*$ be the winning A row,
 carrying the true $w,n,a$. For a B row $j$ with guesses $e',s',b'$
@@ -202,16 +198,12 @@ At height $y_B(j)$ the westbound output is one exactly when
  && x\le x(J_o)&\ \Longrightarrow\ b'=b .
 \end{aligned}
 \]
-The source checks only $s'$. Moving one column west adds a condition
-exactly when the pulse reaches a lit test lane. A veto on an unlit
-lane passes the row unchanged, and each test preserves the vertical
-input. This proves the row invariant by the same induction as for
-the cubic tables.
-
-The two rows in the $q=32$ example both pass $T_{r_*}$ and still
-send a pulse west from $x=304$ at their respective ticks.
-At $x(J_{23})=303$ the row guessing centre $22$ sends zero.
-The row guessing $23$ continues to the join at $x(R_7)=143$.
+In the 32-state example the B row guessing $b'=0$ for rail~7 passes
+the lookup at $T_{r_*}$ and carries its pulse west through
+$x(J_{23})<x\le x(T_{r_*})$ before $J_{23}$ vetoes it.
+For the induction, the source checks $s'=s$. A step west adds a
+condition exactly at a lit test lane. A veto on an unlit lane passes
+the row unchanged, and each test preserves its vertical input.
 
 \runin{Decoding and reset.}For each $c$, let $j_c$ be its B row with the actual $e,s,b$, and
 let $y_B(j_c)$ be its height. The vertical output on $R_c$ is one
@@ -229,10 +221,13 @@ distinct columns and every decoder test preserves its rail.
 Only the row for $z'$ reaches $Z_{z'}$. It sends the pulse north
 to the storage fork on $x+y=\sigma$ at tick $2L$.
 
-At Clear A, $x\le14q$ gives $t\le2L+4q-\sigma<2L$.
-At Clear B and Clear rails, $x+y>\sigma$, so all returning test
-pulses stop before $2L$. The $S$ inputs end at Store as before.
-Only the two outputs of the winning storage fork remain.
+At Clear A, $x\le14q$ gives $t\le2L+4q-\sigma<2L$. On $N_z$ the
+northern input stops there at $y=L-10q$, above the local entry at
+$L-6q+2z$ even when $n=o$. At Clear B and Clear rails,
+$x+y>\sigma$, so the returning test pulses stop before $2L$.
+The fork on $S_z$ discards the southern input at Store. At tick
+$2L$ only the two outputs of the storage fork for $z'$ remain.
+Their position distinguishes the new state.
 
 \runin{Size.}Let $u=\lfloor\sqrt{qC}\rfloor$. Since $k<q$ and
 $C=2k+1$, we have $u\ge k+1$, hence $m\le u+1\le2u$.

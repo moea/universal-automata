@@ -1,4 +1,5 @@
 import AlarmRectanglePrinter
+import PrintedRectangles
 import SquareTest
 
 /-! The output contract for pattern occurrence (Theorem L and its square corollary).
@@ -23,7 +24,7 @@ theorem generated_cost {f : Bits → Bits} (h : Generates f) : WriterCost f := b
 endpoint, dimension and tile supplied by the writer. -/
 def Tiled (cost : (Bits → Bits) → Prop) (c : Bits → Config Bool) : Prop :=
   ∃ rs : Bits → List Rectangle, cost (fun v => serialize (rs v)) ∧
-    ∀ v, (rs v).length ≤ 5 ∧ Represents (rs v) (c v)
+    ∀ v, (rs v).length ≤ 5 ∧ ValidPartition (rs v) (c v)
 
 /-- Decode a single finite rectangle as a bitmap of changes to a reference. -/
 def flip (base : Config Bool) (patch : Rectangle) : Config Bool :=
@@ -40,7 +41,7 @@ structure Bitmap (base c : Config Bool) (patch : Rectangle) : Prop where
 chosen before reading any input, and the height bound is constant. -/
 def Changes (cost : (Bits → Bits) → Prop) (c : Bits → Config Bool) : Prop :=
   ∃ (base : Config Bool) (reference : List Rectangle) (patch : Bits → Rectangle) (B : Nat),
-    reference.length ≤ 5 ∧ Represents reference base ∧
+    reference.length ≤ 5 ∧ ValidPartition reference base ∧
     cost (fun v => (patch v).bits) ∧
     ∀ v, Bitmap base (c v) (patch v) ∧ (patch v).tile.height ≤ B ∧
       (patch v).tile.width * (patch v).tile.height ≤ B * (v.length + 1)

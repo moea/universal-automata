@@ -1,10 +1,10 @@
 \needspace{10\baselineskip}
 \section{Checking an encounter and its clearances}\label{app:encounters}
 
-Here are the finite checks used in Lemma~\ref{lem:geometry}.
+Here are the finite checks used in \paperlink[10]{census/census.pdf}{Lemma~2 of the article}.
 We follow the \href{https://github.com/SpectralOP/rule54/blob/2be37e794e10230edf76c3546af7b595976b7c4c/lean/Rule54Lean/Manifest.lean\#L104-L114}{collision
 manifest} of~\cite{rule54}. Use the stationary words, trains and
-commands of Section~\ref{sec:detector}. The digit $1$ stands for
+commands of \paperlink[6]{census/census.pdf}{Section~3 of the article}. The digit $1$ stands for
 the four cells $\mathtt{0001}$.
 
 \runin{The equality to check.}Write $u@a$ for a word starting at digit
@@ -23,7 +23,7 @@ that it contains the output and evolve with background padding.
 The background is fixed by $\Phi$. Each stationary word on its own
 also passes a one-tick identity check. On $\{1,\mathtt d\}$ the
 eight triples give the right digit, hence westward motion. For
-$\mathcal E(u)$, the eastward encoding of Section~\ref{sec:detector},
+$\mathcal E(u)$, the eastward encoding of \paperlink[6]{census/census.pdf}{Section~3 of the article},
 the sixteen choices of four successive indicator bits give the left
 encoded digit, hence eastward motion. Thus $E_n=\mathcal E(B_n)$.
 
@@ -92,7 +92,7 @@ $E_{s+w_b}@(t-A-4s+[2,-37]_b)$\\
 The two passes, head, passive, active and overflow cases give
 $8\cdot1250+2+1236+2=11{,}240$ checks. Writing gives
 $8\cdot1223+6\cdot1215=17{,}074$. These are the 28,314 batch cases
-of Section~\ref{sec:10}. The upstream proof separately checks rest
+of \paperlink[28]{census/census.pdf}{Section~11 of the article}. The upstream proof separately checks rest
 and subtraction, extending the latter from $n=40$ to longer trains.
 
 \runin{Placing a collision.}In the tables each incoming packet lies in
@@ -123,18 +123,6 @@ Before arrival the packet is at least one digit farther from its
 destination. Thus if intervening slots are empty, a two-digit margin
 stays clear at every step up to the one producing the arrival.
 
-For example, on reading one, at least two records survive. The first
-normalises $R_{1250}$, so $B_{1250}$ reaches the last survivor $T_k$
-in slot $j$.
-The local entrance $a_k=k+6$ puts two background digits after $T_k$.
-The first transport equality keeps $T_k$ and emits $B_{1250}$ at
-$e=o+a_k+1-65{,}536$. Even with $o=5$, $k=18$ and $p=9997$,
-$e+p+1\le-55{,}508$. The next occupied slot is $L$ and its $Q_3$
-has length 12. Its entrance is 14, so the anchor of the train is
-$jP+e-u$ for every $0\le u\le(j-L)P+e-14$. This is the interval
-used to force the crossing in Lemma~\ref{lem:geometry}.
 
-The route induction supplies the empty slots, packets and front
-positions. In \repofile{lean/Rule54/Orbit.lean}{\code{Orbit.lean}},
-\code{Geometry} requires a \code{View} for every grouped tick and
-a \code{crossing} on a fixed stationary row for each read of one.
+The proof of \paperlink[10]{census/census.pdf}{Lemma~2 of the article} in the main article applies these
+bounds to the flight from the last surviving record to the first subtractor.

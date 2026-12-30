@@ -1,0 +1,131 @@
+\section{Productions and work tape for the compact loader}\label{app:loader-impl}
+Fix the machine and initial state of \paperlink[15]{census/census.pdf}{Theorem~J}. Its left
+counter has value $l$. The binary right tape $\rho$ has value $r_*$.
+\paperlink[14]{census/census.pdf}{Section~5 of the article} gives the digit schedule and
+the resulting Rule~54 word. Here are the individual deletion-two sweeps.
+
+\runin{Making room in the alphabet.}Let $\pi$ be the original
+deletion-two productions on $0,\ldots,150$. Each listed $j$ shares
+its production with $f(j)$. Fix all unlisted codes and reuse the
+seventeen freed codes as follows. Typewriter letters denote these
+codes only within the loader.
+\begin{center}\small
+\begin{tabular}{@{}crrl@{\qquad\qquad}crrl@{}}
+\toprule
+Name & $j$ & $f(j)$ & $\pi'(j)$ & Name & $j$ & $f(j)$ & $\pi'(j)$\\
+\midrule
+$\mathtt H$ &18& 8&$\mathtt{VV}$  & $\mathtt B$ &58&48&$\mathtt{AZ}$\\
+$\mathtt J$ &19& 9&$\mathtt{01}$  & $\mathtt D$ &59&49&$\mathtt{CZ}$\\
+$\mathtt V$ &20&10&$\mathtt{HJ}$  & $\mathtt P$ &60&50&$\mathtt{IF}$\\
+$\mathtt U$ &39&29&$\mathtt{WW}$  & $\mathtt I$ &69&26&$\mathtt{PZ}$\\
+$\mathtt L$ &40&30&$\mathtt{22}$  & $\mathtt F$ &70&27&$\mathtt{PZRE}$\\
+$\mathtt W$ &46& 9&$\mathtt{UL}$  & $\mathtt R$ &78&68&$\mathtt{TT}$\\
+$\mathtt A$ &47&10&$\mathtt{BD}$  & $\mathtt E$ &79&26&$\mathtt{33}$\\
+$\mathtt C$ &56&49&$\mathtt{DBZ}$ & $\mathtt T$ &80&27&$\mathtt{RERE}$\\
+$\mathtt Z$ &57&50&$\varepsilon$  &             &  &  &\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+On retained letters put $\pi'(j)=f(\pi(j))$ letterwise.
+Idempotence gives $\pi'(f(j))=f(\pi(j))$ for every $j$, so each
+deletion and production commutes with folding. Since only 98 maps
+to 98, folding preserves the halt signal. The retained codes
+$\mathtt{0},\mathtt{1},\mathtt{2},\mathtt{3}$ denote the guard, head
+and two counters in state zero. In particular $\mathtt{0}$ produces
+$\mathtt{00}$.
+
+\runin{Two sweeps per digit.}Let $\sigma(0)=\mathtt{AZ}$,
+$\sigma(1)=\mathtt{CZ}$. Each pair of sweeps starts with
+\[
+  \mathtt{HJ}\,(\mathtt{UL})^l\,\mathtt{00}\,\sigma(x)\,
+  \mathtt{PZ}\,(\mathtt{RE})^r\,\sigma(y).
+\]
+Initially $r=0$. A sweep deletes all letters present at its start.
+For odd length the last pair also discards the first output letter,
+which exists since every first deletion here emits a nonempty word.
+The first sweep gives
+\[
+  \mathtt{VV}\,(\mathtt{WW})^l\,\mathtt{00}\,\tau(x)\,
+  \mathtt{IF}\,(\mathtt{TT})^r\,\tau(y),
+  \qquad \tau(0)=\mathtt{BD},\quad \tau(1)=\mathtt{DBZ},
+\]
+extending $\tau$ by concatenation. In sweep two the parity before a
+stream block is the XOR of all preceding bits across both streams.
+At even parity the two blocks emit $\mathtt{AZ}$ and $\mathtt{CZ}$
+respectively, since $\mathtt Z$ emits nothing. Odd parity exchanges
+them. Thus the joint stream becomes the inclusive prefix XOR of $xy$.
+
+Let $e$ end the new first stream and $h'$ the second. At
+$\mathtt{IF}$ select $\mathtt I$ for $e=0$, $\mathtt F$ for $e=1$,
+giving $\mathtt{PZ}$ followed by $e$ copies of $\mathtt{RE}$.
+Each $\mathtt{TT}$ gives two copies at either parity, so $r$ becomes
+$2r+e$. If $h'=0$ the starting form returns. Otherwise the odd
+intermediate length costs the leading $\mathtt H$.
+
+Now $\mathtt J$ leads the next sweep and emits $\mathtt{01}$.
+The second letter in each remaining pair is active. All stream pairs
+and $\mathtt{PZ}$ select $\mathtt Z$. Odd length discards the first
+$\mathtt 0$, leaving
+\[
+               \mathtt 1\,(\mathtt{22})^l\,\mathtt{00}\,
+                     (\mathtt{33})^r .
+\]
+At $r=r_*$ this is the folded interpreter input. We call the first
+handover of this word to the interpreter \emph{release}. Only loader letters
+and the guard have been active, so even the release sweep cannot
+select 98. That sweep alone processes $r_*$ pairs $\mathtt{RE}$,
+requiring at least $2^{28m+155}$ deletions even for an immediate
+source halt. Each deletion reads two 198-bit frames, besides any
+padding (\paperlink[7]{census/census.pdf}{Lemma~1 of the article}). Thus at least $396r_*$ queue reads
+precede a halt signal.
+
+The output length itself obstructs a faster handover. Starting with
+$L_0$ letters, any deletion-two system appending at most four per
+step has at most $L_0+2t$ letters after $t$ deletions. Release requires
+$3+2l+2r_*$ letters. Thus for $L_0=O(n+1)$ even a different loader
+for this representation requires $\Omega(r_*)$ deletions. This bound
+depends on handing over the counter in unary.
+
+
+The article computes each output bit by indexing fixed substitutions,
+reversals and concatenations. The following implementation uses one
+semi-infinite work tape with a fixed number of binary tracks.
+
+\runin{Compiling to one work tape.}Cap arithmetic at $B$.
+Concatenation adds length bounds, substitution multiplies by at
+most the longest block length and rounding sends $d$ to at most
+$2d+1$. Thus some constant $c$ bounds lengths, indices and partial
+sums for all three words and their joint encoding by $c(n+1)$.
+Every positive $B\ge c(n+1)$ suffices. Use $B=(c+1)(n+1)$ even on
+empty input. The printer never stores $r_*$.
+
+To evaluate into register $j$, keep arguments below $j$ and temporaries
+above. Evaluate binary operands successively into $j,j+1$. A sum or
+parity loop keeps a descending index and accumulator at $j,j+1$ and
+reuses registers from $j+2$ for its body. Induction preserves lower
+registers and gives the result in $j$. A fixed expression tree thus
+needs a fixed register count. Branches and loop returns use finite
+control.
+
+Each work symbol stores one binary digit per register, least
+significant at the origin. A separate blank marks unallocated
+columns. Scan the input for $n$ and use a fixed number of additions
+for $B$. Each input request advances to the indexed bit or endmarker
+and rewinds. Sweeps copy, take bitwise AND, add or subtract with
+carry or borrow in finite control. Final borrow tests strict
+inequality. Compare before subtracting, cap sums after addition and
+build literals by capped doubling and adding a bit. Each routine
+returns both heads to their starting positions, so induction over
+commands preserves the output order.
+
+Even during doubling and literal construction temporaries are at most
+$2B+1$. For $z>0$ put $\lambda(z)=1+\lfloor\log_2 z\rfloor$. Then
+\[
+       2B+1<2^{\lambda(2(c+1)+1)+\lambda(n+1)} .
+\]
+Only a carry into the first blank needs a new high column.
+Thus $\lambda(2(c+1)+1)+\lambda(n+1)$ columns and one further blank
+suffice throughout, including initialisation on empty input.
+The machine needs no advance space allocation. This bounds only
+the encoder.

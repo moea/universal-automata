@@ -3,26 +3,24 @@ In 766 a single bit changes a whole column. Its fixed-exterior case
 remains open. The following list includes both totalistic rules
 1953 and 2142.
 
-\begin{corollary}[finite changes and unrestricted occurrence]
-For 82 classes (152 rules) in Theorem~\ref{thm:anywhere}, the encoder
-can output a finite list of changes to a fixed piecewise-periodic
-plane per rule, retaining the same unrestricted test.
-\end{corollary}
-\begin{proof}
+\begin{proof}[Fixed exteriors in Theorem~\ref{thm:planar-logspace}]
 Fix a reference input. On the left of the Rule~54 row the program
 cycle fixes the tail and its phase. On the right the queue length
 changes where the receivers begin, but their absolute slot positions
 in~\cite{rule54} stay fixed. Thus only finitely many source sites
 change. In the 26 circuits only finitely many caps change.
 The seam between blocks and caps spans the whole width of the plane.
-In 594, for example, it runs between rows 559 and 560. No vertical
-period is possible since it would repeat a live circuit cell
+In 594 it runs between rows 559 and 560. Changing source bit $i$
+changes only the cap cell $(10-400i,575)$, so all differences from
+the fixed reference lie on row 575. No vertical period is possible
+since it would repeat a live circuit cell
 arbitrarily far into the blank half-plane below the caps.
 
 For the thirteen intrinsic classes, repeat the blank block in both
 directions. The interpreter tape changes only finitely many blocks
 of this doubly periodic tiling. This covers $26+13=39$ classes.
 
+\phantomsection\label{ex:2142}
 \runin{Cutting a column.}For the other 43 classes keep one vertical
 period of the input between copies of the zero-source code. In 2142
 each source bit determines a five-cell column depending also on
@@ -60,72 +58,10 @@ across it, with the same colour in both evolutions. Induction gives
 the uncut evolution on each side. Cut colours may vary with column
 and time provided they are independent of the source.
 
-\runin{The 33 one-step cuts.}Table~\ref{tab:cuts} writes $a$ for the
-current bit and $A=1-a$. Thus 2142 uses \code{AA010} at even $x$
-and \code{aa101} at odd $x$. Only 3266 also uses the neighbours $l,r$.
-Its second row $p=(1-a)\land(l\lor r)$ predicts births. For instance
-\code{100} gives \code{01110}.
-
-Both 3274 and 821 initially encode zero by \code{011100}. At odd
-times 3274 retains this code and 821 complements it to \code{100011}.
-Thus rows 4 and 5 in 821 alternate between \code{00} and \code{11}
-independently of the bit. In 2588 the checkerboard of
-Section~\ref{sec:staggered} carries data in every row, precluding a
-cut. The height-four code confines data to rows 0 and 1. Rows 2 and
-3 alternate between \code{10} and \code{01} throughout.
-\begin{center}
-\begin{minipage}{\linewidth}\centering\small
-\captionsetup{hypcap=false}
-\captionof{table}{Cuts for one-step codes. Read each word down from row zero.
-The underlined digits straddle the cut after row $c$. A single word
-applies in every column. Two words give even and odd columns in that
-order. In the four-word case repeat the list from column zero.
-A dash repeats the even-time prescription with the current bits.
-Here $a$ is the current source bit, $A$ its complement and $p$ the
-birth indicator defined above.}
-\label{tab:cuts}
-\newcommand{\cutword}[3]{\code{#1\underline{#2}#3}}
-\begin{tabular}{@{}lccrr@{}}
-\toprule
-Rules & Even times & Odd times & $h$ & $c$ \\\midrule
-2288, 2290, 2296, 2298 & \cutword{a1a}{00}{} & --- & 5&3\\
-2544, 2546, 2552, 2554 & \cutword{a1a}{00}{} & --- & 5&3\\
-3274 & \cutword{aA11}{00}{} & --- & 6&4\\
-821 & \cutword{aA11}{00}{} & \cutword{Aa00}{11}{} & 6&4\\
-3266 & \cutword{ap}{11}{0} & --- & 5&2\\\midrule
-2289, 2291, 2545, 2547 & \cutword{a1a}{01}{0} & --- & 6&3\\
-372, 373, 2420 & \cutword{1A}{00}{} \cutword{a0}{11}{} & \cutword{A1}{00}{} \cutword{0a}{11}{} & 4&2\\
-1674, 1675, 3722 & \cutword{1A}{00}{} \cutword{a0}{11}{} & \cutword{a0}{11}{} \cutword{1A}{00}{} & 4&2\\
-1249, 1251, 1505 & \cutword{0A}{10}{} \cutword{a1}{10}{} & \cutword{a1}{10}{} \cutword{0A}{10}{} & 4&2\\
-2588, 2590, 2844 & \cutword{0A}{10}{} \cutword{a1}{10}{} & \cutword{A0}{01}{} \cutword{1a}{01}{} & 4&2\\
-2297, 2299, 2553, 2555 & $P\,P\,Q\,Q$ & $Q\,Q\,P\,P$ & 7&2\\
-2142 & \cutword{AA}{01}{0} \cutword{aa}{10}{1} & --- & 5&2\\
-1953 & \cutword{AA}{01}{0} \cutword{aa}{10}{1} & \cutword{aa}{10}{1} \cutword{AA}{01}{0} & 5&2\\
-\bottomrule
-\end{tabular}
-\smallskip
-
-$P=\cutword{a1}{11}{010}$, \qquad $Q=\cutword{a0}{10}{111}$.
-\end{minipage}
-\end{center}
-
-\runin{The ten codes with two columns per bit.}Here bit $x$ occupies
-columns $2x$ and $2x+1$, and two ticks give one generation.
-Use the following cuts in the pairs of Section~\ref{sec:54}.
-\begin{center}\small
-\begin{tabular}{@{}llrr@{}}
-\toprule
-Rules & Column pair & $h$ & $c$\\\midrule
-604, 606, 860, 862 & Table~\ref{tab:codes54} & 6&1\\
-628, 630, 884, 886 & Table~\ref{tab:codes54} & 6&4\\
-1489, 1491 & Table~\ref{tab:spacer} & 10&4\\
-\bottomrule
-\end{tabular}
-\end{center}
-In both columns the boundary rows must agree even at the intermediate
-tick. The \repofile{data/search/band_cuts.py}{finite check} tests both
-phases, every horizontal residue and all eight triples (all 32 five-bit
-windows for 3266). Lean verifies all 43 cuts.
+\paperlink[16]{census/supplement.pdf}{Supplementary Appendix~E} specifies $h,c$ for the 33 one-step and ten two-step
+codes. The boundary test includes the intermediate tick in a two-step
+code. It checks every column residue and all eight triples, or all 32
+five-bit windows when the columns depend on both neighbours.
 
 \runin{Readout.}Each sample in Section~\ref{sec:anywhere} follows its
 own uncut plane, even for translates wholly outside the band.
@@ -146,7 +82,8 @@ infinitely along an unbounded axis. Thus it suffices to enumerate the
 bounded rectangles and print the sites where the tiles differ. This
 algorithm needs no bound on the disagreement as input.
 
-The $39+33+10=82$ classes include twelve self-exchanges,
-all in Table~\ref{tab:cuts}. Each contributes just one rule,
-giving $2\cdot82-12=152$ numbered rules.
+Among the $33+10$ direct classes with cuts, twelve are self-exchanges,
+all in \paperlink[16]{census/supplement.pdf}{Supplementary Table~8}. The other direct classes with cuts and the
+$26+13$ circuit and intrinsic classes each contribute two rules to the
+bitmap column of the family table.
 \end{proof}

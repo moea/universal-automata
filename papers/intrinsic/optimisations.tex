@@ -9,13 +9,16 @@ a 37-state cross automaton that simulates it in three steps with one
 cell per symbol. The final transition depends on the target rule.
 We also give two fixed intrinsically universal cross automata with
 six and four states. Each simulates every binary cross rule with
-side 1,300 and time 4,200. A projection reduces the test for a new
-host from 128 local runs to 64 or 40.
+side 1,300 and time 4,200. For a new host, 64 local runs certify
+the projected street automaton. A 40-run test establishes universality
+by retaining the cubic storage signal on one checkerboard parity.
+We also classify two gap signals and prove the restriction on
+components of still wires.
 \end{abstract}
 \maketitle
 
 \runin{Conventions.}This supplement accompanies
-\paperlink{intrinsic/intrinsic.pdf}{\emph{Optimal Costs of Intrinsic Simulation and Thirteen Universal Classes of Two-State Isotropic Automata}}~\cite{companionIntrinsic}.
+\paperlink{intrinsic/intrinsic.pdf}{\emph{Optimal Costs of Exact Square-Block Simulation and Thirteen Universal Classes of Two-State Isotropic Automata}}~\cite{companionIntrinsic}.
 We use \paperlink[4]{intrinsic/intrinsic.pdf}{Definition~1} of the main article.
 Each target symbol has a distinct square block of side $w$.
 Replacing symbols by blocks defines $E$. For host $F$ and target $f$,
@@ -24,17 +27,19 @@ with $w,g>0$. A host is intrinsically universal if it simulates every
 planar cellular automaton with a finite alphabet and finite neighbourhood.
 The cross consists of a site and its four nearest neighbours.
 
-\hyperref[app:records]{Appendix~A} changes how a cross collects distant
-symbols. \hyperref[app:small]{Appendix~B} changes how a site stores
-signals. The two constructions are independent. We continue the
-proposition numbering of the main article. Numbered sections,
-definitions and lemmas refer to that article.
+\hyperref[app:records]{Appendix~A} changes how a cross collects
+distant symbols. \hyperref[app:small]{Appendix~B} gives the cubic
+lookup and uses its stored bits to certify smaller tile sets.
+\hyperref[sec:4]{Appendix~C} classifies signals on still wires.
+Propositions, lemmas and definitions continue the article's numbering.
 
 \setcounter{proposition}{2}
+\setcounter{lemma}{3}
+\setcounter{definition}{3}
 \appendix
 \section{Sharing registers for large neighbourhoods}\label{app:records}
 For a binary rule reading two sites at distance three, the path reduction
-of \paperlink[17]{intrinsic/intrinsic.pdf}{Section~5.4} takes
+of \paperlink[13]{intrinsic/intrinsic.pdf}{Section~5.4} takes
 $2+2\cdot2^2=10$ states and three steps. For dense neighbourhoods
 we can share storage between paths.
 
@@ -49,8 +54,17 @@ gives $|D_i|=1+2i(i+1)$.
 For the full radius-three diamond let $D_1$ consist of the four unit arms and $D_2$ of the four doubled arms and the two horizontal unit arms. A cross of these six-symbol records covers the diamond. This construction takes $q+q^4+q^6$ states, giving 82 for a binary target, compared with 8,226 for whole balls. We can save further states by storing sums and sharing states between phases.
 
 \begin{proposition}[radius three]\label{prop:42}
-Every $q$-state automaton with offsets of Manhattan norm at most three has a simulation with side one and time three on a cross automaton with $q^5+(q-1)q^2+1$ states for $q\ge2$, and $q$ states otherwise. For a binary target this gives 37 states.
+For each $q$-state target with offsets of Manhattan norm at most
+three, there is a cross automaton that simulates it with side one
+and time three. Its alphabet has $q^5+(q-1)q^2+1$ states for
+$q\ge2$, and $q$ states otherwise. A binary target needs at most 37.
 \end{proposition}
+The third update evaluates the chosen target rule. For comparison,
+Section~\ref{sec:disjoint} proves a lower bound of 42 states in the
+binary case when the first two updates are translation invariant, all
+three phase alphabets are disjoint full products of bits and the final
+cross must recover the entire radius-three diamond. The construction
+below shares states between phases.
 \begin{proof}
 For $q\le1$ the identity rule suffices. Otherwise identify the alphabet with $\mathbb Z/q\mathbb Z$. Denote the original symbols by their displacements from the site under consideration. Thus $O$ is the centre, $W$ is one step west and $WNN$ one west and two north. The three successive records are
 \[
@@ -97,7 +111,7 @@ If all five states on the cross are five-tuples, perform step three. Otherwise r
 It remains to check that a cross of first-step records cannot pass the five-tuple test. If it did, all five west fields would be zero. At the west neighbour the east field would then be zero, since it equals the west field at the east neighbour. Its third field would also vanish, being the sum of the west fields at the north and south neighbours. This gives the zero triple, which we kept separate. Thus the updates are unambiguous on every encoded orbit. Complete the rule arbitrarily on unused crosses.
 \end{proof}
 
-\subsection{Lower bounds for disjoint alphabets}
+\subsection{Lower bounds for disjoint alphabets}\label{sec:disjoint}
 Suppose the first two updates are translation invariant, the
 alphabets for symbols and both records are disjoint full products,
 and the final cross determines the whole diamond. Let $q\ge2$.
@@ -153,8 +167,7 @@ three triples. The bound leaves open records with five to seven
 first-step values and methods tailored to the target function.
 We make no optimality claim for 37 states.
 
-\section{Smaller implementations of the streets}\label{app:small}
-\subsection{One bit per tile}\label{sec:small}
+\section{The cubic lookup and smaller tile sets}\label{app:small}
 
 Recall the street automaton $U$
 (\paperlink[7]{intrinsic/intrinsic.pdf}{Definition~2}).
@@ -166,13 +179,9 @@ input. Listing the main output first, a pass sends $(0,b)$ and a gate sends
 $(g,g)$ with $g=a\land\neg b$. A cell of $U$ groups a $2\times2$
 square of tiles and so has $8^4$ possible states.
 
-The \paperlink[9]{intrinsic/intrinsic.pdf}{cubic layout} for a $q$-state
-cross rule, $q\ge1$, has side $L=2h$ in operations, with
-$h=2+8q+4q^3$. Each operation occupies $13\times13$ tiles and takes
-21 steps. At reset the only live operation outputs in each block
-are those of the storage fork for its symbol. The layout takes $2L$ operation
-ticks per round, hence $42L$ steps of $U$ on blocks of side $13L/2$
-in cells.
+\input{cubic}
+
+\subsection{One bit per tile}\label{sec:small}
 
 After one step of $U$ a pass shows $(0,s)$ and a gate $(s,s)$ in main, other order. Keep just the kind and $s$. This gives a street automaton $V$ with $4^4=256$ states per cell. Write $I$ for restoring the missing bit and $P$ for discarding it. Then $PI=1$, $IPU=U$ and $V=PUI$, so $IV=UI$.
 
@@ -180,7 +189,7 @@ After one step of $U$ a pass shows $(0,s)$ and a gate $(s,s)$ in main, other ord
 $V$ is intrinsically universal. The costs of the cubic layout still apply.
 \end{corollary}
 \begin{proof}
-By the path reduction of \paperlink[17]{intrinsic/intrinsic.pdf}{Section~5.4}
+By the path reduction of \paperlink[13]{intrinsic/intrinsic.pdf}{Section~5.4}
 it suffices to simulate cross rules. Every cubic two-wave start
 has a predecessor at the operation level. Feed $11$ to the active
 storage forks and $00$ elsewhere. The prescribed predecessor
@@ -205,7 +214,7 @@ by one, forcing the three signal sets to contain one another
 cyclically, contrary to injectivity.
 
 \needspace{6\baselineskip}
-\runin{A smaller test.}As in \paperlink[18]{intrinsic/intrinsic.pdf}{Section~6.1},
+\runin{A smaller test.}As in \paperlink[14]{intrinsic/intrinsic.pdf}{Section~6.1},
 use a square of side $W>0$ per tile and a delay $G>0$. At each step
 adjacent squares must agree on the two lines straddling their common
 edge. At reset each square must show its exact new picture. For $V$
@@ -216,6 +225,8 @@ ensure injectivity. The seams may vary with time here and in the
 the same rule entries free as the 128.
 
 \input{targets}
+
+\input{wires}
 
 \section*{Verification}
 Run \code{lake build Audit} in \code{lean/} with Lean~4.37.1.
@@ -229,6 +240,25 @@ arguments with a separate Python enumeration in Appendix~\ref{app:records}.
 states. \code{Four.lean} and \code{Six.lean} prove
 Proposition~\ref{prop:targets}, including \code{numbered\_checker}
 for the six-state simulation of the 64-state rule.
+
+\runin{Replay of one gate in 3506.}\phantomsection\label{app:gate-replay}For the seam example in \paperlink[14]{intrinsic/intrinsic.pdf}{Section~6.1 of the article}, take $W=69$ and the even--even gate with old
+outputs $00$ and inputs $(a,b)=(1,0)$ from west and north. With the
+frame, each row has $W+2=71$ cells. Local $(x,y)$ occupies bit
+$71(y+1)+x+1$, counting from bit zero. The left seam at time $t$ is
+\code{V0} XOR the $t$th entry of \code{V1}, counting from zero and
+taking missing entries as zero. At step~2 this clears bit
+$71\cdot26=1846$ at $(-1,25)$. The other three seams stay at rest.
+Use \code{V0} for odd--even shifted left by 69 bits on the right,
+\code{U0} for even--even at the top and \code{U0} for even--odd
+shifted left by $69\cdot71$ bits at the bottom.
+
+Start with the gate picture \code{rest} and the frame at time zero.
+Apply 3506 to the interior and supply only the outer frame at each
+step. Check both lines of every seam at times $0$ through $87$.
+After 87 steps the outputs must be $11$. Masking off the frame
+must therefore give \code{rest} XOR \code{hm} XOR \code{vm}. The
+horizontal mask flips bits 3119 and 3191 and the vertical mask flips
+4729 and 4801. Every other interior bit must match \code{rest}.
 
 \input{../shared/acknowledgment}
 Work with Codex during revision led to the extended checks in

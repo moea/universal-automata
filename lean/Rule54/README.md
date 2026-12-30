@@ -10,7 +10,7 @@ The text uses [Wolfram numbers](../../papers/README.md#reading-a-rule-number) fo
 
 In **82 classes (152 rules)** a second logspace transducer prints a [bitmap of flips](ChangePrinter.lean) against one fixed tiled plane per rule. Its rectangle has height bounded by a constant and area $O(n+1)$. Lean checks both output formats and their agreement with the tested plane. The deduction of logspace completeness is a written argument. See the [proof guide](Logspace.md#literal-rectangles-for-arbitrary-binary-inputs) and [reproduction commands](Logspace.md#checking-theorem-l).
 
-The [host index](../../papers/census/supplement.pdf#page=7) gives the chosen code, cut and probe positions for a named representative. [ObserverCounts.lean](ObserverCounts.lean) counts classes and rule numbers at six sparse-test budgets. `Planar.pair_exact` ties each entry to the length of the actual test on the common start, including for the exchanged rule. These are upper bounds on the number of sites needed.
+The [host index](../../papers/census/supplement.pdf#page=9) gives the chosen code, cut and probe positions for a named representative. [ObserverCounts.lean](ObserverCounts.lean) counts classes and rule numbers at six sparse-test budgets. `Planar.pair_exact` ties each entry to the length of the actual test on the common start, including for the exchanged rule. These are upper bounds on the number of sites needed.
 
 **335 exchange classes and 650 numbered rules work without Cook.** The thirteen intrinsic classes from [Theorem A](../TheoremA.lean) can simulate Rule 54 on every row. One pixel distinguishes the two encoded values. Another 296 classes support direct encodings. Of these, 263 use one tick per generation and 33 use two. [Direct54](Direct54.lean) packages each encoding with its phase update, local decoder and the detector using that same starting map in `CA.Weak.Staggered.certified`. Theorem G supplies separate Rule 54 circuits in all 26 classes of [Theorem D](../TheoremD.lean). These families are disjoint up to exchange, giving 13 + 296 + 26 = 335 classes. Twenty classes are their own exchanges, so there are 2 × 335 − 20 = 650 numbered rules. [Counts.lean](Counts.lean) checks their list. A strip for Rule 110 adds one more class with Cook’s compiler theorem, giving **336 of 2,080 exchange classes and 652 of 4,096 numbered rules**.
 
@@ -29,14 +29,16 @@ The [host index](../../papers/census/supplement.pdf#page=7) gives the chosen cod
 | Rule 54 in the stripe for 131 and 1775 | 1 | 335 |
 | Rule 110 strip with Cook’s compiler | 1 | 336 |
 
-**Rule 110 status.** The [circuit supplement](../../papers/census/supplement.pdf) gives the proof and [readout table](../../papers/census/supplement.pdf#page=3) for Theorem D. See [the separate index](../../papers/proofs.md#circuit-supplement) for the Lean declarations. All 26 classes of Theorem G also have explicit Rule 110 circuits. In rule 1283 an [injective block code](Direct110.lean) runs Rule 110 in parallel on independent nine-row bands. Both this code and the two-column Rule 54 codes use the [same local check](PairTile.lean). The [strip](Shield.lean) simulates every row for all time even with an arbitrary exterior. [ShieldTransfer.lean](ShieldTransfer.lean) uses Cook to obtain a halting reduction for that strip. None of the 336 classes overlaps the [15 candidates with single-use parts](../../data/README.md#candidates-for-computational-universality), even after exchanging live and dead.
+Earlier Lean comments cite Appendix D for the binary input format, now in Appendix B of the census. The unrestricted bound formerly called Theorem K is in §8.
+
+**Rule 110 status.** The [census supplement](../../papers/census/supplement.pdf) gives the proof and [readout table](../../papers/census/supplement.pdf#page=3) for Theorem D. See [the separate index](../../papers/proofs.md#census-supplement) for the Lean declarations. All 26 classes of Theorem G also have explicit Rule 110 circuits. In rule 1283 an [injective block code](Direct110.lean) runs Rule 110 in parallel on independent nine-row bands. Both this code and the two-column Rule 54 codes use the [same local check](PairTile.lean). The [strip](Shield.lean) simulates every row for all time even with an arbitrary exterior. [ShieldTransfer.lean](ShieldTransfer.lean) uses Cook to obtain a halting reduction for that strip. None of the 336 classes overlaps the [15 candidates with single-use parts](../../data/README.md#candidates-for-computational-universality), even after exchanging live and dead.
 
 The finite-box argument excludes strong universality for at least **804 classes (1,576 rules)**, including **49 classes (90 rules)** in the unconditional list. [Counts](Counts.lean) handles 784 classes in which one exceptional neighbour cannot affect a cell in the uniform exterior after the first step. [Diamond](Diamond.lean) adds twenty alternating classes where each dark diagonal half-plane is restored every two steps. None of these twenty is in the unconditional list or the band list. [Box](Box.lean) gives a sharper square bound for nine of them when the starting radius exceeds one. The [separate finite-start proof](../Strong/README.md) establishes strong universality in 595 and 603 and their exchanges. Both classes already occur in the intrinsic list.
 
 ### Decidability without confinement
 
 For [1172, 2923, 2726 and 1369](AffineRules.lean) a change at the origin reaches
-`(t,0)` at every tick. [Lemma 5](../../papers/census/census.pdf#page=37) uses
+`(t,0)` at every tick. [Lemma 5](../../papers/census/census.pdf#page=30) uses
 binary sections instead of a fixed box. [TiledSections](TiledSections.lean)
 stores one period of each tail along both axes. The [automaton](AffineAutomaton.lean)
 reads the same coordinate and time digits for every prescribed site.
@@ -48,15 +50,19 @@ In [AffineDecision](AffineDecision.lean), `CA.Affine.rectangles_iff` verifies
 `checkRectangles` for any valid tiled description, finite pattern and grid.
 `CA.Affine.decisions` combines the four rules with confinement in `checkFinite`,
 covering **807 classes (1,580 rules)** on finite changes to either uniform plane.
-The three added classes are disjoint from the 335. Only `CA.Affine.not_weak`
-needs source undecidability and effective composition with the encoder.
-Run `check.py --occurrence` for these proofs and the executable examples.
+[WalkRules](WalkRules.lean) identifies the exact distance and parity conditions
+for the two disjunctions and their colour exchanges. [WalkDecision](WalkDecision.lean)
+checks eight classes (twelve rules) on tiled starts, including the constants,
+identity and negation, and **809 classes (1,584 rules)** on finite changes to
+either uniform plane. Excluding weak universality for the eight tiled classes
+assumes source undecidability and effective composition with the encoder.
+Run `check.py --occurrence` for the proofs and executable examples.
 
 ### Finite changes to a fixed plane
 
 For **82 classes (152 rules)** the same reduction allows every position and time, uses at most 12 specified cells and changes only finitely many sites of a fixed plane per host. [SparseCount](SparseCount.lean) proves `CA.Weak.sparse_finite_bound` by choosing a reference input and using its output as the common exterior. The [43 single-band codes](SparseCatalogue.lean), [26 circuits](CircuitStamp.lean) and [13 intrinsic hosts](FourCells.lean) account for the full list.
 
-The [worked example with rule 2142](../../papers/census/census.pdf#page=30) shows how to choose two adjacent rows that do not depend on the input. The [column table](../../papers/census/census.pdf#page=31) underlines these rows. [BandTables](BandTables.lean) and [BandOrbit](BandOrbit.lean) check 32 of the cuts, including the intermediate tick for paired codes. [SparseBandView](SparseBandView.lean) and [SparseBand](SparseBand.lean) include the other eleven and transfer the periodic evolutions to both sides of each cut. The source row fills one vertical period with the zero source encoded above and below it. The [combined replay](../../data/search/band_cuts.py) tests the splices independently. The earlier [grid transfer](BandTransfer.lean) for the 32 additions remains available in the default build.
+The [worked example with rule 2142](../../papers/census/census.pdf#page=26) shows how to choose two adjacent rows that do not depend on the input. The [column table](../../papers/census/supplement.pdf#page=16) underlines these rows. [BandTables](BandTables.lean) and [BandOrbit](BandOrbit.lean) check 32 of the cuts, including the intermediate tick for paired codes. [SparseBandView](SparseBandView.lean) and [SparseBand](SparseBand.lean) include the other eleven and transfer the periodic evolutions to both sides of each cut. The source row fills one vertical period with the zero source encoded above and below it. The [combined replay](../../data/search/band_cuts.py) tests the splices independently. The earlier [grid transfer](BandTransfer.lean) for the 32 additions remains available in the default build.
 
 Of the 82 classes, [42 satisfy confinement](BandCount.lean), so they cannot use a uniform background. Two classes admit both the origin test of Theorem H′ and [four-site occurrence anywhere](../Computability/Marker.lean) on uniform backgrounds. This leaves 38 classes (68 rules) open here for both questions.
 

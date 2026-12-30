@@ -126,6 +126,21 @@ The [checker](check.py) uses the [same pinned archive and digest](../Rule54/chec
 - Use `--keep DIR` with a new directory to keep generated sources and object files. A fresh build also keeps the prerequisites there.
 - Use `--reuse BASE` with a trusted fresh build retained by this checker or by `lean/Rule54/check.py`. This checks the upstream source pin and trusts the existing prerequisite object files. It regenerates the selected layouts and checks every local dependency of the selected results. With this option, `--keep DIR` stores the new host-specific outputs separately from BASE.
 
+### Verify both layouts and the occurrence tests
+
+To reproduce the article and [finite-start supplement](../../papers/finite-start/supplement.pdf) together, start at the repository root. Set `MATHLIB` to the absolute path of the [prepared Mathlib checkout](../Computability/README.md#run-the-checks). The serial route replay supplies the numerical clearance bounds for the four-site test.
+
+```sh
+cd lean
+BUILD_DIR="$(mktemp -d)"
+python3 -B Strong/check.py --serial --keep "$BUILD_DIR/one"
+python3 -B Strong/route_example.py --serial "$BUILD_DIR/one"
+python3 -B Strong/check.py --keep "$BUILD_DIR/nine"
+python3 -B Strong/library.py --nine "$BUILD_DIR/nine" --serial "$BUILD_DIR/one" --keep "$BUILD_DIR/lib"
+python3 -B Computability/check.py --mathlib "$MATHLIB" --strong "$BUILD_DIR/lib"
+python3 -B Rule54/check.py
+```
+
 ### Identifying a build
 
 The [source map](../../papers/finite-start/builds.md) lists the selected module for each indexed result in the four environments. [HitTimes](Common/HitTimes.lean) shares the first-hit, even-time and colour-exchange arguments between both layouts.
@@ -298,7 +313,7 @@ These smaller checks can isolate routing errors. Use `check.py --serial` for the
 
 ## Resource bounds
 
-[Finite-Start Computation](../../papers/finite-start/finite-start.pdf) distinguishes the memory left after loading, the rate during one word and the space occupied at tick zero. Both checker commands run [OptimalAudit](Common/OptimalAudit.lean). Each host audit also checks the concrete loader positions for its memory design.
+[Finite-Start Computation](../../papers/finite-start/finite-start.pdf) bounds field spacing and the radius of the initial picture. Appendix D of the [supplement](../../papers/finite-start/supplement.pdf) gives the finite-memory and write-rate bounds and the full residue calculation. Both checker commands run [OptimalAudit](Common/OptimalAudit.lean). Each host audit also checks the concrete loader positions for its memory design.
 
 | Result | Checked claims and scope |
 |---|---|
