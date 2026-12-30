@@ -1,7 +1,7 @@
 import {expect,test} from 'bun:test'
 import {simulate, lattice, example, physical, key, position, READ, COMMAND, evolve} from './model'
 
-test('§8.1 single-diagonal rightward move and the changed last bit',()=>{
+test('§4.3 single-diagonal rightward move and the changed last bit',()=>{
   const t=simulate(example,1)
   expect(t.sources[593]).toEqual([561,585])
   expect(t.echo[593]).toBe(0)

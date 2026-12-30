@@ -1,0 +1,100 @@
+# Computability of cellular automaton observations
+
+The [finite-start theorem](Reductions.lean) proves completeness for the
+computably enumerable sets under computable many-one reductions. It covers
+rules 453 and 461, their exchanges 1739 and 1227, and both schedules.
+Its inputs are **arbitrary finite lists** of signed coordinate pairs.
+In particular the theorem has no promise that an input encodes a machine.
+The [serialized encoder](Strong.lean) is primitive recursive in the whole
+bit string, including a variable transition table.
+
+```lean
+import Computability.Strong
+open CA CA.Gate CA.Strong CA.Effective
+
+example : CEComplete (fun s : List (ℤ × ℤ) =>
+    ∃ t : ℕ, iter (Rule.ofNat 453).ca.step t (draw s) 0 0 = true) := rule453_complete
+
+example : CEComplete (fun s : Sites => ∃ t, run 1227 (2*t) (neg (draw s)) 0 0 = false) :=
+  (complete_for .r461).2.2.1
+
+example : Primrec (binarySites .serial .r453) := binarySites_prim .serial .r453
+```
+
+## Run the checks
+
+Use Python 3.10 or later, Git and elan from the repository root. The
+supplement uses [Mathlib 37df177a](https://github.com/leanprover-community/mathlib4/tree/37df177aaa770670452312393d4e84aaad56e7b6)
+with unchanged tracked files. The physical proofs have no Mathlib dependency.
+
+```sh
+elan toolchain install leanprover/lean4:v4.23.0
+D="$(mktemp -d)"
+MATHLIB="$D/mathlib"
+git clone --depth 1 --branch v4.23.0 https://github.com/leanprover-community/mathlib4 "$MATHLIB"
+(
+  cd "$MATHLIB" && lake exe cache get Mathlib/Computability/Halting.lean \
+    Mathlib/Computability/Reduce.lean Mathlib/Data/Finite/Prod.lean \
+    Mathlib/Computability/TMToPartrec.lean
+)
+```
+
+If the cache is unavailable, run `lake build Mathlib.Computability.Halting Mathlib.Computability.Reduce Mathlib.Data.Finite.Prod Mathlib.Computability.TMToPartrec` in that checkout.
+
+For all results use the [combined Strong library](../Strong/README.md#one-import-for-both-layouts).
+Skip the expensive `library.py` command if you have retained that library.
+Both output directories must be new when building into them.
+
+```sh
+LIB="$PWD/lean/Strong/.lake/build/lib/lean"
+EFFECTIVE="$PWD/lean/Computability/.lake/build/lib/lean"
+python3 -B lean/Strong/library.py --keep "$LIB"
+python3 -B lean/Computability/check.py --mathlib "$MATHLIB" --strong "$LIB" --keep "$EFFECTIVE"
+```
+
+The final command prints the `LEAN_PATH` to export with
+`ELAN_TOOLCHAIN=leanprover/lean4:v4.23.0` for a client. The 19 [basic](Audit.lean)
+and 13 [combined](Strong.lean) audit entries allow only `propext`,
+`Classical.choice` and `Quot.sound`. The checks trust the compiled dependencies.
+For membership and the abstract completeness of K alone, run
+`python3 -B lean/Computability/check.py --mathlib "$MATHLIB"` without building Strong.
+
+## How the proofs fit together
+
+All public names below are in `CA.Effective`.
+
+1. [Cone](Cone.lean), [Occurrence](Occurrence.lean) and [FiniteStart](FiniteStart.lean)
+   evaluate backward cones by primitive recursion and enumerate witnesses,
+   including tick zero. The empty list distinguishes the two schedules on a
+   blinking background. Their equivalence is specific to encoded starts.
+2. [Complete](Complete.lean) proves `K_complete` for the indices of partial
+   recursive functions defined at zero. [Machine](Machine.lean) translates a
+   recognizer through Mathlib's stack, single-tape and binary Post machines.
+   [Post](Post.lean) numbers the reachable states and implements a stationary
+   write by moving right and back. [Source](Source.lean) gives one fixed
+   binary machine and a primitive recursive input word for K.
+3. [Compiler](Compiler.lean) and [Packets](Packets.lean) turn that word into
+   the two U15 tape numbers and the exact physical list. The fixed circuit
+   is a constant. In [Reductions](Reductions.lean), `site_reduction` gives one
+   primitive recursive map per layout and host, with both schedules, colour
+   exchanges and the first-hit guarantee. `complete_for` uses the one-diagonal
+   construction. Neither theorem assumes a source or an encoder.
+4. For arbitrary serialized machines, [Serialization](Serialization.lean)
+   handles the length fields. [Raw](Raw.lean) and [Language](Language.lean)
+   enumerate tables and finite accepting runs, proving membership for the
+   exact [binary language](../Rule54/InstanceBinary.lean).
+   [Bounded](Bounded.lean) and [Parse](Parse.lean) recover a description by
+   bounded search and prove agreement with the executable parser, including
+   the nonhalting fallback. [Entries](Entries.lean), [Program](Program.lean)
+   and [Queue](Queue.lean) handle both U15 tape numbers for variable tables.
+   [Strong](Strong.lean) proves `haltingCode_complete`, `binarySites_prim`
+   and `serialized_reduction`. These concern the actual ordered lists,
+   including their order and multiplicities.
+
+Primitive recursiveness gives no logarithmic space bound. The search used
+for the parser proof can be much more expensive than the implementation.
+Paper I gives the space analysis separately. The [periodic background
+theorem](Periodic.lean) proves membership for finite patterns on finite
+changes to a fixed periodic plane. General piecewise-periodic starts,
+affine grids and the effectiveness of the confinement decision algorithm
+remain outside this supplement.

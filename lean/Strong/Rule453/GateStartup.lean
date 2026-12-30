@@ -9,7 +9,7 @@ def initial (i : Index) : Sites :=
       (forkRest453 ++ pose (-16,-16) .eye H)
   else pose (cell i).p .eye (gate (cell i).kind).rest
 
-def static : Scene := cover ((List.finRange 1292).map (fun i => draw (initial i)))
+def static : Scene := cover ((List.finRange stationCount).map (fun i => draw (initial i)))
 
 theorem per_gate (a : Run) (i : Index) : front (part a i) 0 = draw (initial i) := by
   unfold initial
@@ -32,12 +32,7 @@ theorem startup (a : Run) : front (bank a) 0 = static := by
   rw [lit]
   exact (standard.pixels a 0 x y).trans (exists_congr (fun i => by rw [per_gate]))
 
-private def trial : Run where
-  e := Nat.rec (fun _ => false) (fun _ p => Board.feedback p)
-  start := fun _ _ _ => rfl
-  tick := fun _ _ _ _ => rfl
-
-theorem boundary (x y : Int) (h : 2^160 < Gate.dist x y) : static x y = false := by
+theorem boundary (trial : Run) (x y : Int) (h : 2^160 < Gate.dist x y) : static x y = false := by
   cases e : static x y with
   | false => rfl
   | true =>
@@ -45,6 +40,8 @@ theorem boundary (x y : Int) (h : 2^160 < Gate.dist x y) : static x y = false :=
     rw [←per_gate trial i,scene] at g
     have u := ((cell i).station trial.s).bound _ _ _ g
     have v := Guard.center trial i
+    have hi := i.isLt
+    unfold stationCount at hi
     simp only [Close,Guard.column,Guard.pitchX,dist] at h u v
     omega
 

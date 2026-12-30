@@ -15,8 +15,8 @@ def precedes (a b : Contact) : Bool :=
   if a.jack.p.1=b.jack.p.1 then decide (a.jack.p.2 ≤ b.jack.p.2)
   else decide (a.jack.p.1 ≤ b.jack.p.1)
 
-def gateSends := (List.finRange 1292).flatMap (fun i => (Row.cell i).outputs)
-def gateReceives := (List.finRange 1292).flatMap (fun i => (Row.cell i).inputs)
+def gateSends := (List.finRange Row.stationCount).flatMap (fun i => (Row.cell i).outputs)
+def gateReceives := (List.finRange Row.stationCount).flatMap (fun i => (Row.cell i).inputs)
 
 def loaderId (j : Fin 10) := [48,62,50,51,52,53,63,64,65,66][j.val]?.getD 0
 def load (j : Fin 10) : Contact :=

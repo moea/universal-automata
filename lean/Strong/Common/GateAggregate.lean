@@ -66,7 +66,7 @@ structure Enumeration where
   distinct : indices.Pairwise (· ≠ ·)
   complete : ∀ i, i ∈ indices
 
-def standard : Enumeration := ⟨List.finRange 1292,no_dup _,contains _⟩
+def standard : Enumeration := ⟨List.finRange stationCount,no_dup _,contains _⟩
 
 namespace Enumeration
 variable (u : Enumeration)
@@ -116,7 +116,7 @@ theorem clearance (a : Run) (p : Part hostRule) (h : ∀ i, Apart (part a i) p) 
   exact h i t x y hi
 
 theorem observer (a : Run) :
-    (∃ t, front (u.bank a) t 0 0 = true) ↔ ∃ q, Board.out_halt (a.e q) = true := by
+    (∃ t, front (u.bank a) t 0 0 = true) ↔ ∃ q, a.halt q = true := by
   refine Iff.trans ?_ (detect a)
   constructor
   · rintro ⟨t,h⟩
@@ -137,7 +137,7 @@ theorem closed (a : Run) (external : List (Part hostRule))
     (privateSite : ∀ p ∈ external, ∀ t, front p t 0 0 = false) :
     Bounded (layer (u.bank a :: external) 0) ∧
     ((∃ t, run hostRule (2*t) (layer (u.bank a :: external) 0) 0 0 = true) ↔
-      ∃ q, Board.out_halt (a.e q) = true) := by
+      ∃ q, a.halt q = true) := by
   have hw := List.pairwise_cons.mpr
     (And.intro (fun p hp => u.clearance a p (guard p hp)) disjoint)
   have settled := compose (r:=hostRule) (by decide) _ wires hw

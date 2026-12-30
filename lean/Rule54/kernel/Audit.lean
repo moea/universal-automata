@@ -51,6 +51,7 @@ import Lean.Util.CollectAxioms
 #check CA.Weak.Alarm.periodic
 #check Detector.Unrestricted.literal_occurrence
 #check CA.Weak.FourCells.four
+#check CA.Weak.FourCells.four_aligned
 #check CA.Weak.Unrestricted110.unrestricted
 #check Detector.Loader.print_compact
 #check Detector.InputSize.no_small_printer
@@ -127,7 +128,8 @@ run_cmd do
     ``CA.Weak.CircuitOccurrence.PackedMasks.aligned, ``CA.Weak.CircuitOccurrence.Wire.verified,
     ``CA.Weak.CircuitOccurrence.Wire.model, ``CA.Weak.CircuitOccurrence.wire,
     ``CA.Weak.CircuitOccurrence.Stripe81.unrestricted, ``CA.Weak.CircuitOccurrence.Stripe81.exchanged,
-    ``CA.Weak.FourCells.four, ``CA.Weak.CircuitOccurrence.stripe, ``CA.Weak.CircuitOccurrence.Recognises.exchange,
+    ``CA.Weak.FourCells.four, ``CA.Weak.FourCells.four_aligned,
+    ``CA.Weak.CircuitOccurrence.stripe, ``CA.Weak.CircuitOccurrence.Recognises.exchange,
     ``Detector.nine_weak, ``Detector.exchanged, ``Detector.Periodic.additional,
     ``Detector.Pairs.additional, ``Detector.Pairs.total, ``Detector.Pairs.numbered,
     ``CA.Weak.queue_agrees, ``Detector.Counts.fixed_counts,

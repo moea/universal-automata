@@ -6,12 +6,11 @@ Rule~54 forever from every starting row with readout~\eqref{eq:read}.
 All are weakly computationally universal.
 \end{lettered}
 
-Use~\eqref{eq:read} with $a_k=R^k(a)$, $C=C_a$ and Table~\ref{tab:tower54}.
-The caps occupy rows $H$ through $2H-1$ above a dead half-plane.
-Here $s=-1$ in every still-wire circuit and $s=0$ in 81, where
-we use the three additions of Figure~\ref{fig:stripe81}.
-For example, in 452 read cell~0 at $(10,559)$ at step~16 and
-at $(-390,-1)$ at step~1,394.
+Take $a_k=R^k(a)$ and $C=C_a$ in~\eqref{eq:read}. Caps occupy rows
+$H$ through $2H-1$ above a dead half-plane. On still wires $s=-1$.
+In 81 use $s=0$ and the three additions of Figure~\ref{fig:stripe81}.
+In 452, for example, read cell~0 at $(10,559)$ at step~16 and
+$(-390,-1)$ at step~1,394.
 
 \begin{table}[tbp]
 \caption{The 26 Rule~54 circuits. Read at offset $p$ at step $d$ and every $G$ steps thereafter, with colour $v$ for zero. The framed block returns to its state at $L$ after two steps, or six in rule~81. A dagger marks the eight still-wire layouts with XOR gates.}\label{tab:tower54}
@@ -39,14 +38,16 @@ rule & \multicolumn{2}{c}{block} & $G$ & $d$ & $p$ & $v$ & $L$ \\
 \end{tabular}
 \end{table}
 
-\runin{The two still-wire circuits.}Use the wire order of
-Section~\ref{sec:9} with $A$ equal to XOR. Write $X=r\oplus m$
-and $Q=m\oplus\ell$. The required operation is
+\runin{Two still-wire circuits.}Use XOR for $A$ in
+Section~\ref{sec:9}. Put $X=r\oplus m$ and $Q=m\oplus\ell$.
+We need
 \[
  (r,m,Q)\longmapsto(r,X,b),\qquad b=m\oplus(r\lor\ell).
 \]
 
-In eight rules a single junction can compute XOR when the two possible pulses are timed to coincide. Split $r$ and $m$ and apply XOR to the inner pair to obtain $(r,X,m,Q)$. Split until there are three copies of $X$ and two of $m$. Combining adjacent wires recovers the two neighbours and gives the result in three stages.
+Eight rules have an XOR junction for coincident pulses. Split $r,m$
+and XOR the inner pair for $(r,X,m,Q)$. Duplicate wires and combine
+adjacent ones as follows.
 \[
  (r,X,X,X,m,m,Q)\longmapsto(r,X,X,r,\ell)
  \longmapsto(r,X,X,\ell\land\neg r)\longmapsto(r,X,b).
@@ -57,46 +58,61 @@ Indeed $X\oplus m=r$ and $m\oplus Q=\ell$. The last XOR gives
  =m\oplus\bigl(r\oplus(\ell\land\neg r)\bigr)
  =m\oplus(r\lor\ell).
 \]
-Only the inner pair in the middle expression is disjoint. The two inputs to
-the last gate are both one for $r=0$, $m=\ell=1$. The circuit uses five splits, four XORs and a veto.
+Only $r$ and $\ell\land\neg r$ are disjoint. Both final inputs are
+one for $r=0$, $m=\ell=1$. This uses five splits, four XORs and a veto.
 
-The other seventeen layouts use \repofile{data/circuit54.py}{nine splits, seven vetoes and two disjoint merges}. We set
+The other seventeen use \repofile{data/circuit54.py}{nine splits,
+seven vetoes and two disjoint merges}. Put
 \[
  P=r\land\neg m,\qquad T=r\land\neg P,\qquad U=P\lor m,\qquad X=U\land\neg T.
 \]
-Here $T=r\land m$ and $U=r\lor m$. The merge is safe because $P$ excludes $m$. To avoid crossing wires we recompute intermediate bits beyond the fork that sends $X$ to the left. Recover $T=U\land\neg X$ and $P=U\land\neg m$. The remaining wires give
+Then $T=r\land m$, $U=r\lor m$ since $P$ excludes $m$.
+Beyond the fork sending $X$ left, recompute $T=U\land\neg X$
+and $P=U\land\neg m$ to avoid crossings. Finish with
 \[
  Y=Q\land\neg P,\qquad Z=P\lor Y,\qquad b=Z\land\neg T.
 \]
-The second merge is safe too, and $Z=P\lor Q$. If $m=0$ the answer is $r\lor\ell$. If $m=1$ it is $\neg r\land\neg\ell$. These are the two cases of Rule~54.
+Again the merge is disjoint, with $Z=P\lor Q$. Thus $b=r\lor\ell$
+for $m=0$ and $b=\neg r\land\neg\ell$ for $m=1$, as required.
 
-We adapted bends and junctions from the Rule~110 layouts of
-Appendix~\ref{app:circuits}. The veto must receive the blocking
-pulse first, and a disjoint merge must have the same output timing
-from either input. Simulating all eight triples on a three-block
-cylinder supplies candidate seam histories.
+Bends and junctions come from the Rule~110 layouts in
+Appendix~\ref{app:circuits}. A veto needs the blocking pulse first.
+Both merge inputs must give the same output timing. Testing all
+eight triples on a three-block cylinder suggests seam histories.
 
 \begin{proof}[Proof of Theorem~\ref{thm:tower54}]
-The alternating construction in Section~\ref{sec:9} proves~\eqref{eq:read} for rule~81. For the remaining 25 rules we apply the assembly argument to the Rule~54 truth table. Four histories $V_{rm}$ and two $D_r$ prescribe the edges of block $j$ at local time $u$ as follows.
+The alternating construction proves~\eqref{eq:read} for 81.
+For the other 25 rules prescribe four histories $V_{rm}$ and two
+$D_r$ on the edges of block $j$ at local time $u$.
 \[
 \begin{array}{cccc}
 \text{left}&\text{right}&\text{bottom}&\text{top}\\
  V_{rm}(u)& V_{m\ell}(u)&D_r(u)&D_b(\max(0,u-G)).
 \end{array}
 \]
-Here $b=m\oplus(r\lor\ell)$. The cap for $r$ has top edge $D_r(u)$, a dead bottom edge and a common side history independent of the bits.
+The cap for $r$ has top edge $D_r(u)$, dead bottom and common side
+history. For each triple and cap Lean steps the block using exterior
+seam lines and checks the interior lines. Unused blocks stay still
+in their initial surroundings. At $d$ the bottom cell at offset $p$
+reads $v\oplus r$.
 
-For all eight triples Lean uses the exterior line of each seam to step the block under the actual rule and checks the interior line against the history. It checks the caps in the same way. The unused block stays still with its initial surroundings held fixed. At time $d$ the cell at offset $p$ on its bottom row has value $v\oplus r$.
+Seams are constant from $L$. Lean checks through $L+1$ and verifies
+return of the entire picture at $L+2$ to its state at $L$. In 452
+on $(r,m,\ell)=(0,1,0)$ the seams settle by 1,397 yet three interior
+sites differ between 1,397 and 1,399. We use $L=1{,}480$.
 
-Seams are constant from $L$ onwards. Lean checks them through $L+1$ and verifies that the entire picture returns at $L+2$ to its state at $L$. These two steps can repeat forever. In rule~452 with $(r,m,\ell)=(0,1,0)$ the seams have settled by step~1,397, yet the interiors at steps~1,397 and~1,399 differ at three sites. We use $L=1{,}480$.
+Set $c_0(j)=a(-j)$ and $c_{k+1}(j)=c_k(j+1)\oplus(c_k(j)\lor c_k(j+2))$.
+Use $c_k$ in row $k$ at $u_k=\max(0,t-Gk)$, caps at $t$.
+Horizontal neighbours agree on $V$, successive rows on $D$ since
+$u_{k+1}=\max(0,u_k-G)$. Caps agree with row zero and the lower
+half-plane stays dead. This gives the evolution of $C_a$.
+Induction gives $c_k(j)=R^k(a)(-k-j)$, proving~\eqref{eq:read} at
+$j=-k-i$ and local time $d$.
 
-Now set $c_0(j)=a(-j)$ and $c_{k+1}(j)=c_k(j+1)\oplus(c_k(j)\lor c_k(j+2))$. Use $c_k$ in block row $k$ at local time $u_k=\max(0,t-Gk)$, with the caps at time $t$. Neighbours use the same $V$ on their common edge. Successive rows agree on $D$ because $u_{k+1}=\max(0,u_k-G)$, and the caps agree with row zero. The dead region below stays dead. Thus every cell follows $F$ at every step, giving the evolution of $C_a$. Induction gives $c_k(j)=R^k(a)(-k-j)$. Reading $j=-k-i$ at local time $d$ proves~\eqref{eq:read}.
-
-For all 26 rules apply Lemma~\ref{lem:readout} with $q=1$ and the circuit parameters. The three-cell test asks for colour $v$ at all three points
+Apply Lemma~\ref{lem:readout} to all 26 rules with $q=1$.
+The three zeros of Theorem~\ref{thm:E} require colour $v$ at
 \[
   \bigl(p+W(4st-x_j-\delta),\, H-1-4Ht,\, d+4Gt\bigr),
   \qquad \delta\in\{0, 644\,346, 684\,330\}.
 \]
-By~\eqref{eq:read} these tests recover the three zeros of
-Theorem~\ref{thm:E}.
 \end{proof}

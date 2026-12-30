@@ -1,5 +1,6 @@
 import Universal
 import TheoremA
+import Universal.Drift
 import TheoremD
 import Lean.Elab.Command
 import Lean.Util.CollectAxioms
@@ -29,7 +30,8 @@ run_cmd do
     ``CA.SmallStreet.Six.numbered_checker,
     ``CA.SmallStreet.Storage.binary, ``CA.wave_kinds, ``CA.nine_examples,
     ``CA.WaveExample.lookup3312, ``CA.WaveExample.example_layout, ``CA.WaveExample.example_timing,
-    ``CA.WaveExample.example_update, ``CA.RadiusThree.binary, ``CA.R252Tiles.binary_cross,
+    ``CA.WaveExample.example_update, ``CA.WaveExample.west_projection, ``CA.drift_separates,
+    ``CA.RadiusThree.binary, ``CA.R252Tiles.binary_cross,
     ``CA.planar_vn_exact, ``CA.Route.size, ``CA.R252Tiles.universal3087, ``CA.R453.universal1739, ``CA.R461.universal1227,
     ``CA.printed_costs, ``CA.hostCosts_distinct, ``CA.rows_valid, ``CA.planar_exact,
     ``CA.Widths.thin, ``CA.Widths.all_widths, ``CA.Widths.signal_rules,

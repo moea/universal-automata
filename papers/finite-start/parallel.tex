@@ -1,0 +1,127 @@
+\section{A parallel design with nine diagonals}\label{app:parallel}
+
+The same interpreter and terminal give Theorem~\ref{thm:anytick} with a different timing tradeoff. Two banks alternate between reading and writing. Each bank carries one pair on four lines in parallel. A ninth line holds only the clock. The resulting spacing of three slots per pair is outside the single-line hypotheses of Proposition~\ref{prop:stride}.
+
+\begin{center}\small
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Memory & Registers & Vetoes & Forks & Panel devices & Links & Crossings & Delays\\
+\midrule
+One line   & 27 & 314 & 315 & 657 & 974 & 2 & 1948\\
+Nine lines & 46 & 619 & 626 & 1292 & 1936 & 161 & 3872\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Both panel counts include one terminal and all distribution forks. The veto column counts only combinational gates. Each link uses two packed delays.
+
+\subsection{A schedule for two banks}
+
+On each line of a bank, one slot carries the corresponding field of a pair. Use the fields in the order valid, last, left and right. The valid field distinguishes the actual pair $(0,0)$ from empty space. The last field singles out the final pair even if further echoes arrive. Denote the two banks by 1 and 2.
+
+Choose $T_0$ to be the least power of four \emph{strictly greater} than $6b+48$. Set
+\begin{equation}\label{eq:schedule}
+ T_n=2^nT_0,\qquad c_n=T_n\bmod 3,\qquad
+ w(n,i)=T_n+6(n+1)+3i .
+\end{equation}
+Number words and pairs from zero. Write pair $i$ of word $n$ to bank $c_n$ at slot $w(n,i)$. The banks alternate since doubling exchanges residues 1 and 2. Bank $c$ is written only in slots congruent to $c$ modulo three and probed at every positive slot congruent to $2c$. At the clock signal $2T_n$ begin looking for word $n$ in bank $c_n$, sampling every third slot.
+
+The slack in this schedule is expressed by the inequality
+\begin{equation}\label{eq:room}
+ 2\bigl(6(n+2)+3(b+2n+4)\bigr)=6b+48+24n<T_n.
+\end{equation}
+The choice of $T_0$ gives the base case. The left side increases by 24 at each move while the right side doubles. In particular all writes up to and including word $n$ occur strictly before $3T_n/2$.
+
+\begin{lemma}[recovery]\label{lem:recover}
+Suppose the words have been written according to~\eqref{eq:schedule} through word $n$ and only the other bank receives new writes in the ensuing sweep. Write $T=T_n$. At the sampled slots from $2T$ through $5T/2$, the four echo bits of bank $c_n$ are exactly the fields written at $q-T$ in word $n$, with zeros where that word has no pair. Every pair is recovered in this interval.
+\end{lemma}
+\begin{proof}
+By~\eqref{eq:strong-echo} only earlier writes at delays equal to powers of two can contribute to slot $q$. A delay of at most $T/2$ requires a write at or after $3T/2$, too late. A delay of $2T$ requires a write in residue zero since $q\equiv2T\pmod3$. A delay of $4T$ or more reaches before startup. The only remaining power of two is $T$. Since $q-T\ge T$, no word earlier than $n$ contributes. Finally $2T\le w(n,i)+T<2T+T/2$ by~\eqref{eq:room}, and the residue is the required one. This proves both the recovery claim and the absence of a false valid flag before the first pair.
+\end{proof}
+
+Lookahead takes three slots, and the output delay takes another three. Therefore output pair $i$ reaches the opposite bank at
+\[
+ w(n,i)+T+6=w(n+1,i).
+\]
+Extend $i$ beyond the input word for the two extra pairs. The last flag lets us emit them without further reads, and~\eqref{eq:room} covers both writes and the delay before the next clock signal. Old marks may persist indefinitely.
+
+\needspace{17\baselineskip}
+\runin{The move of Section~\ref{sec:rightmove}.}Take the same word $(0,1),(1,1)$ and right move writing one. With $b=2$ and $n=0$ the threshold is 60, so $T_0=64$. Writes at 70 and 73 echo at 134 and 137.
+
+\begin{center}\small
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+Slot & 128 & 131 & 134 & 137 & 140 & 143 & 146 & 149 \\\midrule
+Read bank 1 & empty & empty & $(0,1)$ & $(1,1)$ & & & & \\
+Write bank 2 & & & & & $(1,1)$ & $(0,0)$ & $(1,0)$ & $(0,0)$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+The clock edge at 128 tests the instruction, consuming the first empty opportunity. The controller listens at 131, latches the scan at 134 and sees the last flag at 137. Its first command then reaches bank~2 at 140. Both zero pairs are valid and the fourth pair carries the last flag. Columns are $3Q$ memory steps ($6Q$ ticks) apart.
+
+\subsection{Feedback and startup}
+
+The controller needs no growing counter for $T_n$ or $w(n,i)$. It uses clock echoes, phase modulo three and the two flags.
+
+Of ten loader lanes, six carry the enable pulse, scanned bit and four state bits with the first pair. The other four carry valid, last, left and right for pair $i$ at $T_0+3i$. Five registers and a flight delay each field six slots to $w(0,i)$ in bank~1. Later words use two registers and a flight for a three-slot delay.
+
+The controller ignores clock echoes through the enable slot $T_0$. At $2T_n$, if running, it looks up the instruction for its state and scan. A missing instruction pulses halt and sets a permanent stop latch. Otherwise it saves the next state, selects the opposite destination bank and initializes the sweep of Section~\ref{sec:tape} with the direction and written bit.
+
+Only the selected slots modulo three advance the sweep. Skip empty samples, latch the new scan at the first valid pair and use each subsequent pair as lookahead. Only the pending left bit for a right move, or right bit for a left move, need be retained with the carry. After the last flag, even on the first pair, ignore further data samples until the next instruction. Use the next three selected slots to finish the pending pair with zero lookahead, emit the carry paired with zero and emit a zero pair with the last flag.
+
+The circuit has 46 feedback registers. Of these, 28 serve the four fields of the delayed outputs, seven per field. The others implement the phase, the enable and stop latches, the control state and scan, the bank selection and the sweep logic. Veto gates compute $b\land\neg a$, forks copy bits and a circulating particle supplies a recurring one. Lean checks the Boolean equations against the interpreter table and transducer, including the case of a missing instruction.
+
+\begin{lemma}\label{lem:control}
+The scheduled memory histories, the replies to the prescribed probes and the controller outputs agree on every port. A halt pulse occurs in some slot if and only if the source instance halts.
+\end{lemma}
+\begin{proof}
+Prescribe writes for the initial frame and each frame reached by a defined move. Use Lemma~\ref{lem:echo} to supply the replies. We prove that the controller produces precisely these writes.
+
+At each boundary $2T_n$ the preceding delays have drained, all earlier writes agree with the prescription and, if running, the registers hold the state and scan of frame $n$ with its word in bank $c_n$. Startup establishes this for $n=0$ and excludes any earlier halt. Each interval $[2T_n,2T_{n+1})$ contains just one clock pulse, at its left endpoint.
+
+For a defined move, Lemma~\ref{lem:recover} gives the first valid pair at $w(n,0)+T_n=2T_n+6(n+1)$. Of the $2(n+1)$ empty opportunities the instruction consumes one, leaving $2n+1$ empty listens starting at $2T_n+3$. The sweep and register delays now give the prescribed next state, scan, bank, fields and write times. Later samples are ignored and~\eqref{eq:room} restores the invariant at the next boundary.
+
+A missing instruction instead raises the sole halt pulse. The stopped controller issues no further writes or halt pulses even as clock and probes continue. The compiler equivalence gives the claim for $(M,z)$. The wiring identities match the nine probe and reply streams, eight data writes and ten loader lanes to the circuit signals.
+\end{proof}
+
+\subsection{Installation and first hit}\label{app:panel}
+
+Use the checks of Lemma~\ref{lem:certificate} with memory lines at $j=40kS$ for $1\le k\le9$, clock first. The 161 crossings split the 1936 links into 2097 spans. For each host \code{Zones.safe} checks 22 batches. The theorem \repofile{lean/Strong/Common/AnyTick.lean}{\code{AnyTick.physical}} uses the alignment and controller equations of Lemma~\ref{lem:control} to establish the reference orbit. Run \code{python3 -B lean/Strong/check.py} to check both hosts.
+
+\runin{Why an empty slot sends a particle.}At slot 131 of the parallel sweep, bank~1 has no valid pair yet. Measure memory steps from the slot boundary. Link 755 delivers the previous slot's validity request at $-128$. The probe arrives at $-2$, passes by~\eqref{eq:pass} since the echo is zero and reaches the reply position at $+5$. Link 734 takes over at $+128$.
+
+Use the scales $S=2^{132}$ and $P=Q/65536=2^{160}$ of Appendix~\ref{app:paths}. The reply crosses the validity and clock lines at $j=80S,40S$ on track $c=47S$, with anchor $i=c+\tfrac12$. The crossing times and nominal gate entry are
+\[
+ C_1=20592P+55S-9992,\qquad C_0=20592P+95S-9992,\qquad D=31879P .
+\]
+Both corrections to $20592P$ lie between zero and $P/10$, since $P/S=2^{28}$. The first crossing window is $[20480P,28672P]$, leaving more than 128 steps at either end. Also $32|c|<Q$. Cut 128 steps before and after each crossing centre to obtain three spans. The two packed delays meet the same deadlines with four turns in 453 and five in 461.
+
+The reply carries signal 54 to the inhibitory input of gate \code{v359}. Its positive input is one, so it inverts the signal. The returning particle at 131 means empty. At 134 the requested probe is absorbed and the gate reports valid. Without a request, silence would give no such information.
+
+\runin{Placement.}Keep the translated reference points $a_r$ of Section~\ref{sec:list}. The ten outlets are
+\[
+ p_j=a_r+S\bigl(6j-10\,490,\,6j+9\,370\bigr),\qquad 0\le j<10.
+\]
+Before translation the terminal reference point is $(960S+1,1160S)$ and the outlet is $(u_j+v+1,u_j-v)$ with $u_j=(500+6j)S$ and $v=-10\,030 S$, giving this difference. For each one in lane $j$ at pair $0\le i<b$, trace the flight back $d_i=16+(T_0+3i)Q$ steps and append the seven sites
+\begin{equation}\label{eq:parallel}
+ p_j+(-d_i,d_i)+YH.
+\end{equation}
+The header occupies only pair zero. The four word fields use every pair.
+
+\runin{The reference list.}The fixed sites lie in $[-2^{160},2^{160}]^2$. The full start satisfies
+\[
+ |x|+|y|\le R,\qquad R=2^{160}+2(T_0+3b)Q .
+\]
+The same radius-42 clearance holds at the reference veto. Apply the terminal replacement of Section~\ref{sec:beacon}. The nominal entry offset here is $33096\cdot2^{160}$ memory steps. After $n$ completed U15 moves a missing instruction gives the first pulse in slot $2T_n$, hence a first hit at physical tick
+\[
+  2(16+2T_nQ+33096\cdot 2^{160})+10 .
+\]
+
+
+The loader accepts any interpreter header, but the compiler initializes state and scan to zero. Lanes 1 through 5 are therefore empty. Emit lane 0 at pair zero, lane 6 at all $b$ indices, lane 7 at the last pair and lanes 8 and 9 wherever the respective stack bit is one. Lean proves equality with the general list in this order. Only $2b$ bit tests are needed. Writing $\nu$ for population count, the number of variable packets is
+\[
+ b+2+\nu(\ell)+\nu(\rho)\le 3b+2.
+\]
+Each packet contributes seven distinct sites. Its $x+y$ differs by one from the outlet sum, with lane spacing $12S$. Within a lane, increasing $i$ shifts $x-y$ by $-6Q$, while offsets in $YH$ range from 1 to 7. All packets lie outside the fixed square by~\eqref{eq:parallel}. Lean verifies absence of repetitions and exactly $7(b+2+\nu(\ell)+\nu(\rho))$ variable sites. The terminal replaces 21 sites in 453 and seven in 461, changing the total by $-8$ and $+6$ respectively.
+
+In the one-state example of Section~\ref{sec:count}, the parallel enable is at slot $65\,536$ and the first difference is on lane 9 at pair 86. The logarithmic space proof of Section~\ref{sec:logspace} applies by enumerating the five populated lanes. Their packets vary on at most ten diagonals. Since $T_0\le4(6b+48)$ and the enable packet starts at least $T_0Q$ sites to the left of its outlet, the radius bounds of Section~\ref{sec:radius} apply here too.

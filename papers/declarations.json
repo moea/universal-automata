@@ -1,0 +1,2494 @@
+{
+  "Combined": {
+    "declarations": [
+      {
+        "module": "Variant.CombinedRules",
+        "name": "Detector.Combined.emission",
+        "type": "Rule54Lean.Weighted.emit Detector.Combined.rules (Rule54Lean.Weighted.phaseLetter 98) =\n  [Rule54Lean.Weighted.Token.real 4, Rule54Lean.Weighted.Token.pad 1]"
+      },
+      {
+        "module": "Variant.CombinedRules",
+        "name": "Detector.Combined.first_signal",
+        "type": "∀ (q : Detector.Queue),\n  (∃ j, Detector.signal (Rule54Lean.Weighted.run Detector.Combined.rules j q)) ↔\n    ∃ j, Detector.signal (Rule54Lean.Weighted.run Detector.Loader.rules j q)"
+      },
+      {
+        "module": "CombinedAudit",
+        "name": "Detector.Combined.offsets",
+        "type": "Detector.Program.bank.offset 396 = 56932869 ∧ Detector.Program.bank.offset 98 = 20864914"
+      },
+      {
+        "module": "CombinedAudit",
+        "name": "Detector.Combined.tape_both",
+        "type": "∀ {n : Nat} (M : Rule54Lean.Tag.Machine (Fin n)) (i : Fin n),\n  ∃ f,\n    Detector.TM.TuringLogspace f ∧\n      ∃ l r,\n        l ≠ [] ∧\n          r ≠ [] ∧\n            ∀ (w : List Bool),\n              f w = Detector.Loader.packet (Detector.Unrestricted.encoded M (i, Detector.Loader.inputTape w)).spatial ∧\n                have words := Detector.Loader.unpack (f w);\n                have row := (CA.Weak.Words.restore words).read;\n                have halt :=\n                  ∃ k, Rule54Lean.Tag.StopsIn (Rule54Lean.U15Universal.sourceStep M) k (i, Detector.Loader.inputTape w);\n                words.fst = l ∧\n                  words.snd.snd = r ∧\n                    words.snd.fst.length ≤\n                        67108864 *\n                          (76032 * w.tail.length +\n                              (396 * Rule54Lean.SourceMachine.bits (Detector.Loader.machineLeft M) + 760320 * n +\n                                123552) +\n                            1) ∧\n                      (halt ↔\n                          ∃ t Y,\n                            ∀ (j : Fin 137539656746), Rule54.steps t row (Y + ↑↑j) = Detector.ShortLiteral.target j) ∧\n                        (halt ↔\n                          ∃ t X,\n                            ∀ (p : Int × Bool),\n                              p ∈ Detector.Unrestricted.Short.probes → Rule54.steps t row (X + p.fst) = p.snd)"
+      },
+      {
+        "module": "LoaderPrinter",
+        "name": "Detector.Loader.middle_linear",
+        "type": "∀ {n : Nat} (M : Rule54Lean.Tag.Machine (Fin n)) (z : Fin n × Rule54Lean.SourceMachine.Tape),\n  (Detector.Unrestricted.encoded M z).m ≤\n    67108864 *\n      (76032 * (z.snd.left.length + z.snd.right.length) +\n          (396 * Rule54Lean.SourceMachine.bits (Detector.Loader.machineLeft M) + 760320 * n + 123552) +\n        1)"
+      },
+      {
+        "module": "Variant.CommonWord",
+        "name": "Detector.Unrestricted.literal_occurrence",
+        "type": "∀ {n : Nat} (M : Rule54Lean.Tag.Machine (Fin n)) (z : Fin n × Rule54Lean.SourceMachine.Tape),\n  (∃ k, Rule54Lean.Tag.StopsIn (Rule54Lean.U15Universal.sourceStep M) k z) ↔\n    ∃ t Y,\n      ∀ (j : Fin 137539656746),\n        Rule54.steps t (Detector.Unrestricted.encoded M z).read (Y + ↑↑j) = Detector.ShortLiteral.target j"
+      },
+      {
+        "module": "Variant.CommonWord",
+        "name": "Detector.Unrestricted.padded_literal",
+        "type": "∀ (i : Int),\n  Detector.ShortLiteral.first - 1 ≤ i →\n    i ≤ Detector.ShortLiteral.last + 1 → Detector.Unrestricted.word i = Detector.ShortLiteral.bit i"
+      }
+    ],
+    "root": "Audit",
+    "toolchain": "leanprover/lean4:v4.23.0"
+  },
+  "Early": {
+    "declarations": [
+      {
+        "module": "Variant.ShortDetector",
+        "name": "Detector.Unrestricted.Short.eight",
+        "type": "∀ {n : Nat} (M : Rule54Lean.Tag.Machine (Fin n)) (z : Fin n × Rule54Lean.SourceMachine.Tape),\n  (∃ k, Rule54Lean.Tag.StopsIn (Rule54Lean.U15Universal.sourceStep M) k z) ↔\n    ∃ t X,\n      ∀ (p : Int × Bool),\n        p ∈ Detector.Unrestricted.Short.probes →\n          Rule54.steps t (Rule54Lean.Stations.bit 0 (Rule54Lean.UniversalCheckpoint.initialTape M z)) (X + p.fst) =\n            p.snd"
+      },
+      {
+        "module": "Variant.Unrestricted",
+        "name": "Detector.Unrestricted.contiguous",
+        "type": "∀ {n : Nat} (M : Rule54Lean.Tag.Machine (Fin n)) (z : Fin n × Rule54Lean.SourceMachine.Tape),\n  (∃ k, Rule54Lean.Tag.StopsIn (Rule54Lean.U15Universal.sourceStep M) k z) ↔\n    ∃ t Y,\n      ∀ (i : Fin Detector.Unrestricted.length),\n        Rule54.steps t (Rule54Lean.Stations.bit 0 (Rule54Lean.UniversalCheckpoint.initialTape M z)) (Y + ↑↑i) =\n          Detector.Unrestricted.target i"
+      },
+      {
+        "module": "Variant.CommonWord",
+        "name": "Detector.Unrestricted.literal_occurrence",
+        "type": "∀ {n : Nat} (M : Rule54Lean.Tag.Machine (Fin n)) (z : Fin n × Rule54Lean.SourceMachine.Tape),\n  (∃ k, Rule54Lean.Tag.StopsIn (Rule54Lean.U15Universal.sourceStep M) k z) ↔\n    ∃ t Y,\n      ∀ (j : Fin 137539656746),\n        Rule54.steps t (Detector.Unrestricted.encoded M z).read (Y + ↑↑j) = Detector.ShortLiteral.target j"
+      }
+    ],
+    "root": "Audit",
+    "toolchain": "leanprover/lean4:v4.23.0"
+  },
+  "Joint": {
+    "declarations": [
+      {
+        "module": "BandTables",
+        "name": "CA.Band.all_cases",
+        "type": "∀ (c : CA.Band.Code), c ∈ CA.Band.casesList → CA.Band.good c"
+      },
+      {
+        "module": "BandTransfer",
+        "name": "CA.Band.extra",
+        "type": "∀ (n : Nat),\n  n ∈ List.flatMap CA.Band.Code.hosts CA.Band.casesList →\n    ∃ c hc,\n      n ∈ c.hosts ∧\n        (∀ (z : CA.Weak.Instance),\n            z.halts ↔ (CA.Band.observer c (CA.Band.all_cases c hc)).onGrid (CA.Rule.ofNat n) (CA.Band.start c z)) ∧\n          (∀ (z : CA.Weak.Instance),\n              z.halts ↔\n                (CA.Band.observer c (CA.Band.all_cases c hc)).flip.onGrid (CA.Rule.ofNat n).exch\n                  (CA.neg (CA.Band.start c z))) ∧\n            ∀ (z v : CA.Weak.Instance),\n              ∃ B,\n                ∀ (x y : Int),\n                  x < -B ∨ B < x ∨ y < -B ∨ B < y →\n                    CA.Band.start c z x y = CA.Band.start c v x y ∧\n                      CA.neg (CA.Band.start c z) x y = CA.neg (CA.Band.start c v) x y"
+      },
+      {
+        "module": "Band",
+        "name": "CA.Band.step",
+        "type": "∀ (lo hi : Int) (r : CA.Rule) (a b : CA.Config Bool),\n  CA.Band.matchRows lo hi a b → r.ca.step (CA.Band.splice lo hi a b) = CA.Band.splice lo hi (r.ca.step a) (r.ca.step b)"
+      },
+      {
+        "module": "FiniteOrbit",
+        "name": "CA.FiniteOrbit.cell_eq",
+        "type": "∀ (r : CA.Rule) (c : CA.Config Bool) (t : Nat), CA.FiniteOrbit.cell r c t = CA.iter r.ca.step t c"
+      },
+      {
+        "module": "GridDecision",
+        "name": "CA.FiniteOrbit.checkFrame_iff",
+        "type": "∀ {R : Nat} {b : Bool} {c : CA.Config Bool},\n  CA.FiniteOrbit.Enclosed R b c →\n    ∀ (g : CA.GridCarry.Grid) (h : CA.FiniteOrbit.Pattern) (t p : Nat),\n      CA.FiniteOrbit.checkFrame R g h c t p = true ↔\n        ∃ k x y, g.atPoint x y (t + k * p) ∧ ∀ (a : Int × Int × Bool), a ∈ h → c (x + a.fst) (y + a.snd.fst) = a.snd.snd"
+      },
+      {
+        "module": "GridDecision",
+        "name": "CA.FiniteOrbit.checkOrbit_iff",
+        "type": "∀ {r : CA.Rule} {R : Nat} {b : Bool} {s : CA.FiniteOrbit.Sites},\n  CA.FiniteOrbit.Confined r R b s →\n    ∀ (g : CA.GridCarry.Grid) (h : CA.FiniteOrbit.Pattern),\n      CA.FiniteOrbit.checkOrbit r R b s g h = true ↔ CA.FiniteOrbit.Occurs r (CA.FiniteOrbit.start b s) g h"
+      },
+      {
+        "module": "FiniteOrbit",
+        "name": "CA.FiniteOrbit.cone",
+        "type": "∀ (r : CA.Rule) (t : Nat) (c d : CA.Config Bool) (x y : Int),\n  (∀ (i j : Int), (i - x).natAbs + (j - y).natAbs ≤ t → c i j = d i j) →\n    CA.FiniteOrbit.cell r c t x y = CA.FiniteOrbit.cell r d t x y"
+      },
+      {
+        "module": "FiniteOrbit",
+        "name": "CA.FiniteOrbit.cycle_spec",
+        "type": "∀ {r : CA.Rule} {R : Nat} {b : Bool} {s : CA.FiniteOrbit.Sites},\n  CA.FiniteOrbit.Confined r R b s →\n    have ij := CA.FiniteOrbit.cycle r R b s;\n    ij.fst < ij.snd ∧\n      CA.iter r.ca.step ij.fst (CA.FiniteOrbit.start b s) = CA.iter r.ca.step ij.snd (CA.FiniteOrbit.start b s)"
+      },
+      {
+        "module": "FiniteOrbit",
+        "name": "CA.FiniteOrbit.recurrence",
+        "type": "∀ {α : Type} {step : α → α} {a : α} {i j : Nat},\n  CA.iter step i a = CA.iter step j a →\n    i < j → ∀ (t k : Nat), CA.iter step (t + k * CA.FiniteOrbit.period i j t) a = CA.iter step t a"
+      },
+      {
+        "module": "FiniteOrbit",
+        "name": "CA.FiniteOrbit.representative",
+        "type": "∀ {i j : Nat}, i < j → ∀ (u : Nat), ∃ t, t < j ∧ ∃ k, u = t + k * CA.FiniteOrbit.period i j t"
+      },
+      {
+        "module": "FiniteOrbit",
+        "name": "CA.FiniteOrbit.scan_iff",
+        "type": "∀ (r : CA.Rule) (b : Bool) (s : CA.FiniteOrbit.Sites) (stride N : Nat),\n  CA.FiniteOrbit.scan r b s stride N = true ↔\n    ∃ t, t < N ∧ CA.iter r.ca.step (stride * t) (CA.FiniteOrbit.start b s) 0 0 = !b"
+      },
+      {
+        "module": "FiniteOrbit",
+        "name": "CA.FiniteOrbit.semidecide",
+        "type": "∀ (r : CA.Rule) (b : Bool) (s : CA.FiniteOrbit.Sites) (stride : Nat),\n  (∃ N, CA.FiniteOrbit.scan r b s stride N = true) ↔\n    ∃ t, CA.iter r.ca.step (stride * t) (CA.FiniteOrbit.start b s) 0 0 = !b"
+      },
+      {
+        "module": "GridCarry",
+        "name": "CA.GridCarry.Grid.meets_iff",
+        "type": "∀ (g : CA.GridCarry.Grid) (x y dx dy : Int) (t p : Nat),\n  g.meets x y dx dy t p = true ↔ ∃ i j k, g.atPoint (x + ↑i * dx) (y + ↑j * dy) (t + k * p)"
+      },
+      {
+        "module": "GridCarry",
+        "name": "CA.GridCarry.solve_iff",
+        "type": "∀ (vs : List CA.GridCarry.V) (q : CA.GridCarry.V), CA.GridCarry.solve vs q = true ↔ CA.GridCarry.Span vs q"
+      },
+      {
+        "module": "IntrinsicAlarm",
+        "name": "CA.Weak.Alarm.SquareAt",
+        "type": "{β α : Type} →\n  α → (CA.Weak.Instance → Int → α) → CA.Automaton β → Nat → Int → Nat → (α → Int → Int → β) → CA.Config β → Prop"
+      },
+      {
+        "module": "UnrestrictedIntrinsic",
+        "name": "CA.Weak.Alarm.catalogue",
+        "type": "∀ {n : Nat},\n  n ∈ CA.allIntrinsic →\n    CA.Weak.Alarm.Recognises CA.Weak.AlarmMachine.blank CA.Weak.AlarmMachine.start (CA.Rule.ofNat n) ∧\n      CA.Weak.Alarm.Recognises CA.Weak.AlarmMachine.blank CA.Weak.AlarmMachine.start (CA.Rule.ofNat n).exch"
+      },
+      {
+        "module": "UnrestrictedIntrinsic",
+        "name": "CA.Weak.Alarm.periodic",
+        "type": "∀ {β : Type} {F : CA.Automaton β},\n  CA.IntrinsicallyUniversal F →\n    CA.Weak.Alarm.SquareRecognises CA.Weak.AlarmMachine.blank CA.Weak.AlarmMachine.start F (CA.Route.radius F.nbhd)"
+      },
+      {
+        "module": "UnrestrictedIntrinsic",
+        "name": "CA.Weak.Alarm.periodic_at",
+        "type": "∀ {β : Type} {F : CA.Automaton β} {w : Int} {g R : Nat}\n  {φ : CA.Weak.Alarm.Target.Cell CA.Weak.AlarmMachine.Cell → Int → Int → β},\n  0 < w →\n    0 < g →\n      CA.BlockInjective w φ →\n        (∀ (a : CA.Config (CA.Weak.Alarm.Target.Cell CA.Weak.AlarmMachine.Cell)),\n            CA.iter F.step g (CA.enc w φ a) =\n              CA.enc w φ\n                ((CA.Weak.Alarm.Target.machine CA.Weak.AlarmMachine.update CA.Weak.AlarmMachine.trigger).step a)) →\n          CA.Weak.Alarm.Bounds F R →\n            CA.Weak.Alarm.SquareAt CA.Weak.AlarmMachine.blank CA.Weak.AlarmMachine.start F R w g\n              (fun v => φ (Sum.inl v)) (CA.enc w φ (CA.Weak.Alarm.Target.light false))"
+      },
+      {
+        "module": "UnrestrictedIntrinsic",
+        "name": "CA.Weak.Alarm.periodic_of_bound",
+        "type": "∀ {β : Type} {F : CA.Automaton β},\n  CA.IntrinsicallyUniversal F →\n    ∀ {R : Nat},\n      CA.Weak.Alarm.Bounds F R →\n        CA.Weak.Alarm.SquareRecognises CA.Weak.AlarmMachine.blank CA.Weak.AlarmMachine.start F R"
+      },
+      {
+        "module": "IntrinsicAlarm",
+        "name": "CA.Weak.Alarm.transferSquareAt",
+        "type": "∀ {β : Type} {w : Int} {g R : Nat} {F : CA.Automaton β} {α : Type} {f : α → α → α → α} {blank : α} {trigger : α → Bool}\n  {start : CA.Weak.Instance → Int → α},\n  f blank blank blank = blank →\n    trigger blank = false →\n      (∀ (z : CA.Weak.Instance), ∃ n, ∀ (x : Int), x < -↑n ∨ ↑n < x → start z x = blank) →\n        (∀ (z : CA.Weak.Instance), z.halts ↔ ∃ t x, trigger (CA.iter (CA.Weak.Alarm.row f) t (start z) x) = true) →\n          (∀ (z : CA.Weak.Instance) (t : Nat) (x : Int),\n              trigger (CA.iter (CA.Weak.Alarm.row f) t (start z) x) = true →\n                ∀ (k : Nat) (y : Int), trigger (CA.iter (CA.Weak.Alarm.row f) (t + k + 1) (start z) y) = false) →\n            ∀ {φ : CA.Weak.Alarm.Target.Cell α → Int → Int → β},\n              0 < w →\n                0 < g →\n                  CA.BlockInjective w φ →\n                    (∀ (a : CA.Config (CA.Weak.Alarm.Target.Cell α)),\n                        CA.iter F.step g (CA.enc w φ a) =\n                          CA.enc w φ ((CA.Weak.Alarm.Target.machine f trigger).step a)) →\n                      CA.Weak.Alarm.Bounds F R →\n                        CA.Weak.Alarm.SquareAt blank start F R w g (fun v => φ (Sum.inl v))\n                          (CA.enc w φ (CA.Weak.Alarm.Target.light false))"
+      },
+      {
+        "module": "AlarmGrid",
+        "name": "CA.Weak.FourCells.both",
+        "type": "∀ {r : CA.Rule}, CA.IntrinsicallyUniversal r.ca → CA.Weak.FourCells.Both r"
+      },
+      {
+        "module": "FourCells",
+        "name": "CA.Weak.FourCells.four",
+        "type": "∀ {β : Type} {F : CA.Automaton β}, CA.IntrinsicallyUniversal F → CA.Weak.FourCells.DetectsFour F"
+      },
+      {
+        "module": "FourCells",
+        "name": "CA.Weak.FourCells.four_aligned",
+        "type": "∀ {β : Type} {F : CA.Automaton β} {R : Nat},\n  CA.IntrinsicallyUniversal F →\n    CA.Weak.FourCells.VerticalBound F R →\n      ∃ w D i j g ψ a b,\n        0 < w ∧\n          0 < D ∧\n            0 < g ∧\n              a ≠ b ∧\n                (w ∣ D ∧ CA.Weak.FourCells.height w R g ≤ D ∧ D ≤ CA.Weak.FourCells.height w R g + w - 1) ∧\n                  CA.Weak.Alarm.Periodic w (CA.enc w ψ fun x x => CA.Weak.AlarmMachine.blank) ∧\n                    (∀ (z : CA.Weak.Instance),\n                        CA.Weak.Alarm.Outside\n                          (CA.enc w ψ (CA.Weak.Alarm.seed CA.Weak.AlarmMachine.blank (CA.Weak.AlarmMachine.start z)))\n                          (CA.enc w ψ fun x x => CA.Weak.AlarmMachine.blank)) ∧\n                      ∀ (z : CA.Weak.Instance),\n                        have c :=\n                          CA.enc w ψ (CA.Weak.Alarm.seed CA.Weak.AlarmMachine.blank (CA.Weak.AlarmMachine.start z));\n                        (z.halts ↔ CA.Weak.FourCells.Aligned F w i j g a b c) ∧\n                          (z.halts ↔\n                            ∃ t X Y,\n                              ∀ (p : Int × Int × β),\n                                p ∈ CA.Weak.FourCells.stamps D a b →\n                                  CA.iter F.step t c (X + p.fst) (Y + p.snd.fst) = p.snd.snd)"
+      },
+      {
+        "module": "AlarmGrid",
+        "name": "CA.Weak.FourCells.input_exterior",
+        "type": "∀ {β : Type} {w : Int},\n  0 < w →\n    ∀ (ψ : CA.Weak.AlarmMachine.Cell → Int → Int → β) {n : Nat} (M : Rule54Lean.Tag.Machine (Fin n)) (i : Fin n),\n      ∃ C,\n        ∀ (v : List Bool) (x y : Int),\n          x < -↑C * (↑v.length + 1) ∨ ↑C * (↑v.length + 1) < x ∨ y < -↑C ∨ ↑C < y →\n            CA.enc w ψ\n                (CA.Weak.Alarm.seed CA.Weak.AlarmMachine.blank\n                  (CA.Weak.AlarmMachine.start\n                    { n := n, machine := M, state := i, tape := Detector.Loader.inputTape v }))\n                x y =\n              CA.enc w ψ\n                (CA.Weak.Alarm.seed CA.Weak.AlarmMachine.blank\n                  (CA.Weak.AlarmMachine.start\n                    { n := n, machine := M, state := i, tape := Detector.Loader.inputTape [] }))\n                x y"
+      },
+      {
+        "module": "AlarmPrinter",
+        "name": "CA.Weak.FourCells.printed",
+        "type": "∀ {n : Nat} (M : Rule54Lean.Tag.Machine (Fin n)) (i : Fin n),\n  ∃ f,\n    Detector.TM.TuringLogspace f ∧\n      (∃ B, ∀ (v : List Bool), (f v).length ≤ B * (v.length + 1)) ∧\n        ∀ (v : List Bool),\n          CA.Weak.FourCells.decode (f v) =\n            CA.Weak.AlarmMachine.start { n := n, machine := M, state := i, tape := Detector.Loader.inputTape v }"
+      },
+      {
+        "module": "InstanceBinary",
+        "name": "CA.Weak.InstanceBinary.decode_iff",
+        "type": "∀ {xs : CA.Weak.InstanceBinary.Bits} {z : CA.Weak.Instance},\n  CA.Weak.InstanceBinary.decode xs = some z ↔ CA.Weak.InstanceBinary.encode z = xs"
+      },
+      {
+        "module": "InstancePrinter",
+        "name": "CA.Weak.InstanceBinary.printed",
+        "type": "∀ {n : Nat} (M : Rule54Lean.Tag.Machine (Fin n)) (i : Fin n),\n  ∃ f,\n    Detector.TM.TuringLogspace f ∧\n      ∀ (w : CA.Weak.InstanceBinary.Bits),\n        List.length (f w) ≤ List.length (CA.Weak.InstanceBinary.header M i) + 6 * List.length w + 5 ∧\n          CA.Weak.InstanceBinary.decode (f w) = some (CA.Weak.InstanceBinary.source M i w) ∧\n            (CA.Weak.InstanceBinary.haltingCode (f w) ↔\n              ∃ t,\n                Rule54Lean.Tag.StopsIn (Rule54Lean.U15Universal.sourceStep M) t\n                  (i, Detector.Loader.inputTape (Detector.Loader.field w)))"
+      },
+      {
+        "module": "InstanceBinary",
+        "name": "CA.Weak.InstanceBinary.read_halts",
+        "type": "∀ (bits : CA.Weak.InstanceBinary.Bits),\n  (CA.Weak.InstanceBinary.read bits).halts ↔ CA.Weak.InstanceBinary.haltingCode bits"
+      },
+      {
+        "module": "SparseCatalogue",
+        "name": "CA.Weak.Occurrence.Sparse.allPeriodic",
+        "type": "∀ {n : Nat},\n  n ∈ CA.Weak.extra →\n    ∃ w, CA.Weak.Occurrence.Sparse.Repeats w ∧ CA.Weak.Occurrence.Sparse.Reads (CA.Rule.ofNat n) w.paint"
+      },
+      {
+        "module": "SparseBand",
+        "name": "CA.Weak.Occurrence.Sparse.band_models",
+        "type": "∀ {c : CA.Band.Code} {n : Nat},\n  CA.Band.good c →\n    n ∈ c.hosts →\n      CA.Weak.Occurrence.Sparse.Models (CA.Weak.Occurrence.bandView c n) (some ↑c.cut) (CA.Rule.ofNat n)\n        (CA.Band.band c)"
+      },
+      {
+        "module": "SparseCatalogue",
+        "name": "CA.Weak.Occurrence.Sparse.catalogueExact",
+        "type": "∀ {n : Nat},\n  n ∈ CA.Weak.extra →\n    ∃ w k,\n      (n, k) ∈ CA.Weak.Occurrence.Sparse.sizes ∧\n        CA.Weak.Occurrence.Sparse.ReadsAt (CA.Rule.ofNat n) w.paint k ∧\n          (n ∈ Detector.Counts.bandStarts ↔ w.interval ≠ none)"
+      },
+      {
+        "module": "SparseCatalogue",
+        "name": "CA.Weak.Occurrence.Sparse.histogram",
+        "type": "CA.Weak.Occurrence.Sparse.sizes.length = 296 ∧\n  (List.map Prod.fst CA.Weak.Occurrence.Sparse.sizes).Nodup ∧\n    (∀ (z : Nat × Nat), z ∈ CA.Weak.Occurrence.Sparse.sizes → z.fst ∈ CA.Weak.extra ∧ 8 ≤ z.snd ∧ z.snd ≤ 11) ∧\n      List.map (fun k => (List.filter (fun z => z.snd == k) CA.Weak.Occurrence.Sparse.sizes).length)\n          [8, 9, 10, 11, 12] =\n        [243, 20, 28, 5, 0]"
+      },
+      {
+        "module": "SparseBand",
+        "name": "CA.Weak.Occurrence.Sparse.seam_models",
+        "type": "∀ {z : Nat × CA.Weak.Staggered.Code × Nat},\n  z ∈ CA.Weak.Occurrence.Sparse.seams →\n    CA.Weak.Occurrence.Sparse.Models (CA.Weak.Occurrence.single z.snd.fst) (some ↑z.snd.snd) (CA.Rule.ofNat z.fst)\n      (CA.Weak.Occurrence.Sparse.splice (↑z.snd.snd) z.snd.fst.h (CA.Weak.Staggered.paint z.snd.fst))"
+      },
+      {
+        "module": "SparseBand",
+        "name": "CA.Weak.Occurrence.Sparse.splice_models",
+        "type": "∀ {v : CA.Weak.Occurrence.View} {r : CA.Rule} {E : Bool → Rule54.Row → CA.Config Bool} (cut : Int),\n  v.Models r E →\n    (∀ (p : Bool) (a : Rule54.Row) (u : Nat),\n        u < v.g →\n          CA.Band.matchRows (cut + 1 - ↑v.h) cut (CA.iter r.ca.step u (E p a))\n            (CA.iter r.ca.step u (E p fun x => false))) →\n      CA.Weak.Occurrence.Sparse.Models v (some cut) r (CA.Weak.Occurrence.Sparse.splice cut v.h E)"
+      },
+      {
+        "module": "SparseOccurrence",
+        "name": "CA.Weak.Occurrence.Sparse.transfer",
+        "type": "∀ {v : CA.Weak.Occurrence.View} {cut : Option Int} {r : CA.Rule} {E : Bool → Rule54.Row → CA.Config Bool}\n  {ps : List CA.Weak.Occurrence.Sparse.Probe},\n  CA.Weak.Occurrence.Sparse.Models v cut r E →\n    CA.Weak.Occurrence.Sparse.valid v cut ps → CA.Weak.Occurrence.Sparse.Reads r (E false)"
+      },
+      {
+        "module": "UnrestrictedDirect",
+        "name": "CA.Weak.Occurrence.unrestricted",
+        "type": "∀ {n : Nat},\n  n ∈ CA.Weak.extra →\n    CA.Weak.Occurrence.Recognises (CA.Rule.ofNat n) ∧ CA.Weak.Occurrence.Recognises (CA.Rule.ofNat n).exch"
+      },
+      {
+        "module": "PlanarRows",
+        "name": "CA.Weak.PlanarRows.circuits",
+        "type": "∀ {n : Nat},\n  n ∈ CA.rulesD →\n    CA.Weak.PlanarRows.Both (CA.Rule.ofNat n) 12 True ∧ CA.Weak.PlanarRows.Both (CA.Rule.ofNat n).exch 12 True"
+      },
+      {
+        "module": "PlanarRows",
+        "name": "CA.Weak.PlanarRows.direct",
+        "type": "∀ {n : Nat},\n  n ∈ CA.Weak.extra →\n    CA.Weak.PlanarRows.Both (CA.Rule.ofNat n) 11 (n ∈ Detector.Counts.bandStarts) ∧\n      CA.Weak.PlanarRows.Both (CA.Rule.ofNat n).exch 11 (n ∈ Detector.Counts.bandStarts)"
+      },
+      {
+        "module": "PlanarRows",
+        "name": "CA.Weak.PlanarRows.exteriorCounts",
+        "type": "have bands := List.filter Detector.Counts.bandStarts.contains CA.Weak.extra;\nbands.length = 43 ∧\n  (CA.Weak.withExchanges bands).length = 74 ∧ CA.rulesD.length = 26 ∧ (CA.Weak.withExchanges CA.rulesD).length = 52"
+      },
+      {
+        "module": "AlarmRectangles",
+        "name": "CA.Weak.Rectangles.Strip.represents",
+        "type": "∀ (w : Nat) (ψ : CA.Weak.AlarmMachine.Cell → Int → Int → Bool),\n  0 < w →\n    ∀ (t : Rule54Lean.SourceMachine.Tape),\n      CA.Weak.Rectangles.Represents (CA.Weak.Rectangles.Strip.rectangles w ψ t)\n        (CA.enc (↑w) ψ (CA.Weak.Alarm.seed CA.Weak.AlarmMachine.blank (CA.Weak.AlarmMachine.row 0 0 t)))"
+      },
+      {
+        "module": "AlarmRectanglePrinter",
+        "name": "CA.Weak.Rectangles.intrinsic",
+        "type": "∀ {r : CA.Rule},\n  CA.IntrinsicallyUniversal r.ca →\n    ∃ w D a b t background,\n      0 < w ∧\n        0 < D ∧\n          a ≠ b ∧\n            t.Three ∧\n              CA.Weak.Alarm.Periodic w background ∧\n                ∀ {n : Nat} (M : Rule54Lean.Tag.Machine (Fin n)) (i : Fin n),\n                  ∃ f B,\n                    Detector.TM.TuringLogspace f ∧\n                      ∀ (v : CA.Weak.InstanceBinary.Bits),\n                        List.length (f v) ≤ B * (List.length v + 1) ∧\n                          ∃ rs c,\n                            rs.length = 5 ∧\n                              f v = CA.Weak.Rectangles.serialize rs ∧\n                                CA.Weak.Rectangles.Represents rs c ∧\n                                  CA.Weak.Alarm.Outside c background ∧\n                                    have z := { n := n, machine := M, state := i, tape := Detector.Loader.inputTape v };\n                                    (z.halts ↔ t.onGrid r c) ∧\n                                      (z.halts ↔\n                                        ∃ k x y,\n                                          ∀ (p : Int × Int × Bool),\n                                            p ∈ CA.Weak.FourCells.stamps D a b →\n                                              CA.iter r.ca.step k c (x + p.fst) (y + p.snd.fst) = p.snd.snd)"
+      },
+      {
+        "module": "Direct54",
+        "name": "CA.Weak.Staggered.certified",
+        "type": "∀ {n : Nat},\n  n ∈ CA.Weak.extra → CA.Weak.Staggered.Certified (CA.Rule.ofNat n) ∧ CA.Weak.Staggered.Certified (CA.Rule.ofNat n).exch"
+      },
+      {
+        "module": "Direct54",
+        "name": "CA.Weak.Staggered.full_read",
+        "type": "∀ {n : Nat},\n  n ∈ CA.Weak.extra → CA.Weak.Staggered.FullRead (CA.Rule.ofNat n) ∧ CA.Weak.Staggered.FullRead (CA.Rule.ofNat n).exch"
+      },
+      {
+        "module": "QueueTransfer",
+        "name": "CA.Weak.ThreeGrid",
+        "type": "CA.Rule → Prop"
+      },
+      {
+        "module": "Unrestricted110",
+        "name": "CA.Weak.Unrestricted110.aligned_word",
+        "type": "∀ {n : Nat},\n  0 < n →\n    ∀ (b : Fin n → Bool) (a : CA.Direct110.Row) (t : Nat) (X Y : Int),\n      (∀ (p : Int × Int × Bool),\n          p ∈ CA.Weak.Unrestricted110.tiles b →\n            CA.iter (CA.Rule.ofNat 1121).ca.step t (CA.Weak.Unrestricted110.stamp.paint a) (X + p.fst) (Y + p.snd.fst) =\n              p.snd.snd) ↔\n        t % 2 = 0 ∧ X % 2 = 0 ∧ Y % 9 = 0 ∧ ∀ (i : Fin n), CA.iter CA.rule110 (t / 2) a (X / 2 + ↑↑i) = b i"
+      },
+      {
+        "module": "Unrestricted110",
+        "name": "CA.Weak.Unrestricted110.aligned_word_exchange",
+        "type": "∀ {n : Nat},\n  0 < n →\n    ∀ (b : Fin n → Bool) (a : CA.Direct110.Row) (t : Nat) (X Y : Int),\n      (∀ (p : Int × Int × Bool),\n          p ∈ List.map (fun p => (p.fst, p.snd.fst, !p.snd.snd)) (CA.Weak.Unrestricted110.tiles b) →\n            CA.iter (CA.Rule.ofNat 1949).ca.step t (CA.Weak.Unrestricted110.stamp.flip.paint a) (X + p.fst)\n                (Y + p.snd.fst) =\n              p.snd.snd) ↔\n        t % 2 = 0 ∧ X % 2 = 0 ∧ Y % 9 = 0 ∧ ∀ (i : Fin n), CA.iter CA.rule110 (t / 2) a (X / 2 + ↑↑i) = b i"
+      },
+      {
+        "module": "Unrestricted110",
+        "name": "CA.Weak.Unrestricted110.detects_word",
+        "type": "∀ {n : Nat},\n  0 < n →\n    ∀ (b : Fin n → Bool) (a : CA.Direct110.Row),\n      CA.Weak.Unrestricted110.occursWord b a ↔\n        ∃ t X Y,\n          ∀ (p : Int × Int × Bool),\n            p ∈ CA.Weak.Unrestricted110.tiles b →\n              CA.iter (CA.Rule.ofNat 1121).ca.step t (CA.Weak.Unrestricted110.stamp.paint a) (X + p.fst)\n                  (Y + p.snd.fst) =\n                p.snd.snd"
+      },
+      {
+        "module": "Unrestricted110",
+        "name": "CA.Weak.Unrestricted110.detects_word_exchange",
+        "type": "∀ {n : Nat},\n  0 < n →\n    ∀ (b : Fin n → Bool) (a : CA.Direct110.Row),\n      CA.Weak.Unrestricted110.occursWord b a ↔\n        ∃ t X Y,\n          ∀ (p : Int × Int × Bool),\n            p ∈ List.map (fun p => (p.fst, p.snd.fst, !p.snd.snd)) (CA.Weak.Unrestricted110.tiles b) →\n              CA.iter (CA.Rule.ofNat 1949).ca.step t (CA.Weak.Unrestricted110.stamp.flip.paint a) (X + p.fst)\n                  (Y + p.snd.fst) =\n                p.snd.snd"
+      },
+      {
+        "module": "Unrestricted110",
+        "name": "CA.Weak.Unrestricted110.tile_sites",
+        "type": "∀ {n : Nat} (b : Fin n → Bool) (x y : Int),\n  (∃ c, (x, y, c) ∈ CA.Weak.Unrestricted110.tiles b) ↔ 0 ≤ x ∧ x < 2 * ↑n ∧ 0 ≤ y ∧ y < 9"
+      },
+      {
+        "module": "Unrestricted110",
+        "name": "CA.Weak.Unrestricted110.unrestricted",
+        "type": "CA.Weak.Cook →\n  CA.Weak.Unrestricted110.supports (CA.Rule.ofNat 1121) ∧ CA.Weak.Unrestricted110.supports (CA.Rule.ofNat 1949)"
+      },
+      {
+        "module": "LowerBound",
+        "name": "CA.Weak.all_towers54",
+        "type": "∀ (n : Nat), n ∈ CA.rulesD → CA.Weak.Universal (CA.Rule.ofNat n)"
+      },
+      {
+        "module": "LowerBound",
+        "name": "CA.Weak.census_bound",
+        "type": "CA.Weak.Bound (CA.Weak.extra ++ CA.rulesD) 322 624"
+      },
+      {
+        "module": "CookTransfer",
+        "name": "CA.Weak.circuit",
+        "type": "∀ {r : CA.Rule} {W H G d : Nat} {s : Int} {p : Nat} {v : Bool},\n  CA.Weak.Cook → d < G → CA.RunsRule110With r W H G d s p v → CA.Weak.Universal r"
+      },
+      {
+        "module": "LowerBound",
+        "name": "CA.Weak.circuits",
+        "type": "∀ (n : Nat), n ∈ CA.rulesD → ∃ W H G d s p v, d < G ∧ CA.RunsRule54With (CA.Rule.ofNat n) W H G d s p v"
+      },
+      {
+        "module": "UniversalCount",
+        "name": "CA.Weak.lower_bound",
+        "type": "CA.Weak.Cook → CA.Weak.Bound CA.Weak.augmented 336 652"
+      },
+      {
+        "module": "QueueTransfer",
+        "name": "CA.Weak.probe_hit",
+        "type": "∀ (m : Int) (g : Nat) (hg : 0 < g) (y : Int) (b d : Bool) (r : CA.Rule) (c : CA.Config Bool),\n  (CA.Weak.probes m g hg y b d).hit r c ↔\n    ∃ t j,\n      have row := fun x => CA.iter r.ca.step (g * t) c (m * x) y;\n      row (CA.Weak.point j) = b ∧ row (CA.Weak.point j + 644346) = d ∧ row (CA.Weak.point j + 684330) = d"
+      },
+      {
+        "module": "LowerBound",
+        "name": "CA.Weak.rule54_bound",
+        "type": "CA.Weak.Bound CA.Weak.extra 296 572"
+      },
+      {
+        "module": "UniversalCount",
+        "name": "CA.Weak.separation",
+        "type": "∀ (n : Nat),\n  n ∈ [3200, 3264, 3712, 3776] →\n    (CA.Weak.Universal (CA.Rule.ofNat n) ∧ ¬CA.IntrinsicallyUniversal (CA.Rule.ofNat n).ca) ∧\n      CA.Weak.Universal (CA.Rule.ofNat n).exch ∧ ¬CA.IntrinsicallyUniversal (CA.Rule.ofNat n).exch.ca"
+      },
+      {
+        "module": "SparseCount",
+        "name": "CA.Weak.sparse_bound",
+        "type": "CA.Weak.BoundFor (CA.Weak.PatternWithin 12 fun x => True) CA.Weak.allRules 335 650"
+      },
+      {
+        "module": "SparseCount",
+        "name": "CA.Weak.sparse_direct_bound",
+        "type": "CA.Weak.BoundFor (CA.Weak.PatternWithin 11 fun x => True) CA.Weak.extra 296 572"
+      },
+      {
+        "module": "SparseCount",
+        "name": "CA.Weak.sparse_finite_bound",
+        "type": "CA.Weak.BoundFor (CA.Weak.PatternWithin 12 CA.Weak.Plan.fixedExterior) Detector.Counts.bandStarts 82 152"
+      },
+      {
+        "module": "ShieldTransfer",
+        "name": "CA.Weak.strip110_read",
+        "type": "∀ (row : Int → Bool) (t : Nat) (i : Int),\n  CA.iter (CA.Rule.ofNat 1121).ca.step (2 * t) (CA.Weak.strip110.paint row) (2 * i) 10 = !CA.iter CA.rule110 t row i"
+      },
+      {
+        "module": "LowerBound",
+        "name": "CA.Weak.three_grid_bound",
+        "type": "CA.Weak.BoundFor CA.Weak.ThreeGrid CA.Weak.allRules 335 650"
+      },
+      {
+        "module": "LowerBound",
+        "name": "CA.Weak.three_grid_rules",
+        "type": "∀ (n : Nat), n ∈ CA.Weak.allRules → CA.Weak.ThreeGrid (CA.Rule.ofNat n)"
+      },
+      {
+        "module": "LowerBound",
+        "name": "CA.Weak.unconditional_bound",
+        "type": "CA.Weak.Bound CA.Weak.allRules 335 650"
+      },
+      {
+        "module": "UnrestrictedCount",
+        "name": "CA.Weak.unrestricted_bound",
+        "type": "CA.Weak.BoundFor CA.Weak.PatternReduction CA.Weak.allRules 335 650"
+      },
+      {
+        "module": "UnrestrictedCensus",
+        "name": "CA.Weak.unrestricted_census",
+        "type": "have xs := CA.Weak.extra ++ CA.rulesD;\nxs.length = 322 ∧\n  (List.map CA.Strip54.representative xs).Nodup ∧\n    (CA.Weak.withExchanges xs).length = 624 ∧\n      (CA.Weak.withExchanges xs).Nodup ∧\n        ∀ (n : Nat), n ∈ CA.Weak.withExchanges xs → n < 4096 ∧ CA.Weak.Observes (CA.Rule.ofNat n) 456"
+      },
+      {
+        "module": "UnrestrictedCount",
+        "name": "CA.Weak.unrestricted_lower_bound",
+        "type": "CA.Weak.Cook → CA.Weak.BoundFor CA.Weak.PatternReduction CA.Weak.augmented 336 652"
+      },
+      {
+        "module": "Orbit",
+        "name": "Detector.Bank.Geometry",
+        "type": "Detector.Bank → List Bool → Prop"
+      },
+      {
+        "module": "Orbit",
+        "name": "Detector.Bank.View",
+        "type": "Detector.Bank → List Bool → Rule54.BRow → Prop"
+      },
+      {
+        "module": "Orbit",
+        "name": "Detector.Bank.detect",
+        "type": "∀ (b : Detector.Bank) (gap : Detector.Gap) {u : List Bool},\n  b.Geometry u → ((∃ i, Detector.signal (Detector.Bank.pop u i)) ↔ ∃ t j, Detector.test gap (b.orbit u t) (b.slot j))"
+      },
+      {
+        "module": "GridDecision",
+        "name": "Detector.Counts.Diamond.checkGrid_iff",
+        "type": "∀ {n : Nat},\n  Detector.Counts.Diamond.extended n = true →\n    ∀ (b : Bool) (g : CA.GridCarry.Grid) (h : CA.FiniteOrbit.Pattern) (s : CA.FiniteOrbit.Sites),\n      Detector.Counts.Diamond.checkGrid n b g h s = true ↔\n        CA.FiniteOrbit.Occurs (CA.Rule.ofNat n) (CA.FiniteOrbit.start b s) g h"
+      },
+      {
+        "module": "Diamond",
+        "name": "Detector.Counts.Diamond.confined",
+        "type": "∀ {n : Nat} {R : Int} {c : CA.Config Bool},\n  n ∈ Detector.Counts.Diamond.extras →\n    ∀ {b : Bool},\n      Detector.Counts.Diamond.within R b c →\n        ∀ (t : Nat),\n          Detector.Counts.Diamond.within (R + 1) (CA.iter (Detector.Counts.bg n) t b)\n            (CA.iter (CA.Rule.ofNat n).ca.step t c)"
+      },
+      {
+        "module": "Diamond",
+        "name": "Detector.Counts.Diamond.covered",
+        "type": "∀ {n : Nat} {R : Int} {c : CA.Config Bool},\n  Detector.Counts.Diamond.extended n = true →\n    0 ≤ R →\n      ∀ {b : Bool},\n        Detector.Counts.inBox R b c →\n          ∀ (t : Nat),\n            Detector.Counts.inBox (2 * R + 1) (CA.iter (Detector.Counts.bg n) t b)\n              (CA.iter (CA.Rule.ofNat n).ca.step t c)"
+      },
+      {
+        "module": "GridDecision",
+        "name": "Detector.Counts.Diamond.decisions",
+        "type": "(List.filter Detector.Counts.Diamond.extended CA.Weak.classes).length = 804 ∧\n  (List.filter Detector.Counts.Diamond.extended CA.Weak.catalogue).length = 1576 ∧\n    ∀ (n : Nat),\n      n ∈ List.filter Detector.Counts.Diamond.extended CA.Weak.catalogue →\n        ∀ (b : Bool) (g : CA.GridCarry.Grid) (h : CA.FiniteOrbit.Pattern) (s : CA.FiniteOrbit.Sites),\n          Detector.Counts.Diamond.checkGrid n b g h s = true ↔\n            CA.FiniteOrbit.Occurs (CA.Rule.ofNat n) (CA.FiniteOrbit.start b s) g h"
+      },
+      {
+        "module": "GridDecision",
+        "name": "Detector.Counts.Diamond.not_strong",
+        "type": "∀ {n : Nat},\n  Detector.Counts.Diamond.extended n = true →\n    ∀ (encoder : (CA.Weak.Instance → CA.FiniteOrbit.Sites) → Prop) (effective : (CA.Weak.Instance → Bool) → Prop),\n      (¬∃ d, effective d ∧ ∀ (z : CA.Weak.Instance), d z = true ↔ z.halts) →\n        (∀ (E : CA.Weak.Instance → CA.FiniteOrbit.Sites),\n            encoder E →\n              ∀ (b : Bool) (g : CA.GridCarry.Grid) (h : CA.FiniteOrbit.Pattern),\n                effective fun z => Detector.Counts.Diamond.checkGrid n b g h (E z)) →\n          ¬Detector.Counts.Diamond.Strong encoder n"
+      },
+      {
+        "module": "GridDecision",
+        "name": "Detector.Counts.Diamond.occurrenceDecidable",
+        "type": "{n : Nat} →\n  Detector.Counts.Diamond.extended n = true →\n    (b : Bool) →\n      (g : CA.GridCarry.Grid) →\n        (h : CA.FiniteOrbit.Pattern) →\n          (s : CA.FiniteOrbit.Sites) →\n            Decidable (CA.FiniteOrbit.Occurs (CA.Rule.ofNat n) (CA.FiniteOrbit.start b s) g h)"
+      },
+      {
+        "module": "GridDecision",
+        "name": "Detector.Counts.Diamond.source_decider",
+        "type": "∀ {n : Nat},\n  Detector.Counts.Diamond.extended n = true →\n    ∀ (b : Bool) (g : CA.GridCarry.Grid) (h : CA.FiniteOrbit.Pattern) (E : CA.Weak.Instance → CA.FiniteOrbit.Sites),\n      (∀ (z : CA.Weak.Instance), z.halts ↔ CA.FiniteOrbit.Occurs (CA.Rule.ofNat n) (CA.FiniteOrbit.start b (E z)) g h) →\n        ∀ (z : CA.Weak.Instance), Detector.Counts.Diamond.checkGrid n b g h (E z) = true ↔ z.halts"
+      },
+      {
+        "module": "Diamond",
+        "name": "Detector.Counts.Diamond.total",
+        "type": "List.filter Detector.Counts.Diamond.criterion CA.Weak.catalogue = Detector.Counts.Diamond.reps ∧\n  (∀ (k : Nat), k ∈ Detector.Counts.TwoStep.additions → k ∈ Detector.Counts.Diamond.reps) ∧\n    Detector.Counts.Diamond.extras.length = 40 ∧\n      Detector.Counts.Diamond.extras.Nodup ∧\n        (∀ (n : Nat),\n            n ∈ Detector.Counts.Diamond.extras →\n              n < 4096 ∧ Detector.Counts.bounded n = false ∧ CA.Weak.exchange n ∈ Detector.Counts.Diamond.extras) ∧\n          (List.filter Detector.Counts.Diamond.extended CA.Weak.catalogue).length = 1576 ∧\n            (List.filter Detector.Counts.Diamond.extended CA.Weak.classes).length = 804 ∧\n              (List.filter Detector.Counts.Diamond.extras.contains CA.Weak.allRules).length = 0 ∧\n                (List.filter Detector.Counts.Diamond.extras.contains Detector.Counts.bandStarts).length = 0 ∧\n                  (List.filter Detector.Counts.Diamond.extended CA.Weak.allRules).length = 49 ∧\n                    (List.filter Detector.Counts.Diamond.extended (CA.Weak.withExchanges CA.Weak.allRules)).length =\n                        90 ∧\n                      (List.filter Detector.Counts.Diamond.extended Detector.Counts.bandStarts).length = 42"
+      },
+      {
+        "module": "Box",
+        "name": "Detector.Counts.TwoStep.more",
+        "type": "∀ {n : Nat},\n  n ∈ Detector.Counts.TwoStep.extras →\n    ∀ {R : Int} {b : Bool} {c : CA.Config Bool},\n      Detector.Counts.inBox R b c →\n        ∀ (t : Nat), ∃ a, Detector.Counts.inBox (R + 2) a (CA.iter (CA.Rule.ofNat n).ca.step t c)"
+      },
+      {
+        "module": "BandCount",
+        "name": "Detector.Counts.band_count",
+        "type": "Detector.Counts.additions.length = 32 ∧\n  (CA.Weak.withExchanges Detector.Counts.additions).length = 54 ∧\n    (∀ (n : Nat), n ∈ Detector.Counts.additions → n ∈ CA.Weak.extra) ∧\n      Detector.Counts.bandStarts.length = 82 ∧\n        (CA.Weak.withExchanges Detector.Counts.bandStarts).length = 152 ∧\n          (List.map CA.Strip54.representative Detector.Counts.bandStarts).Nodup ∧\n            (CA.Weak.withExchanges Detector.Counts.bandStarts).Nodup ∧\n              (∀ (n : Nat), n ∈ Detector.Counts.bandStarts → n ∈ CA.Weak.allRules) ∧\n                (List.filter Detector.Counts.bounded Detector.Counts.bandStarts).length = 42 ∧\n                  List.filter (fun n => !Detector.Counts.bounded n && (n == 453 || n == 461))\n                        Detector.Counts.bandStarts =\n                      [453, 461] ∧\n                    (List.filter (fun n => !Detector.Counts.bounded n && n != 453 && n != 461)\n                            Detector.Counts.bandStarts).length =\n                        38 ∧\n                      (List.filter Detector.Counts.bounded (CA.Weak.withExchanges Detector.Counts.bandStarts)).length =\n                          80 ∧\n                        (List.filter (fun n => !Detector.Counts.bounded n)\n                                (CA.Weak.withExchanges Detector.Counts.bandStarts)).length =\n                            72 ∧\n                          (List.filter\n                                (fun n => !Detector.Counts.bounded n && n != 453 && n != 461 && n != 1739 && n != 1227)\n                                (CA.Weak.withExchanges Detector.Counts.bandStarts)).length =\n                            68"
+      },
+      {
+        "module": "Counts",
+        "name": "Detector.Counts.confined",
+        "type": "∀ {n : Nat},\n  Detector.Counts.bounded n = true →\n    ∀ {R : Int} {b : Bool} {c : CA.Config Bool},\n      Detector.Counts.inBox R b c →\n        ∀ (t : Nat),\n          Detector.Counts.inBox (R + 1) (CA.iter (Detector.Counts.bg n) t b) (CA.iter (CA.Rule.ofNat n).ca.step t c)"
+      },
+      {
+        "module": "RouteAudit",
+        "name": "Detector.CrossingDuring",
+        "type": "List Bool → Nat → Nat → Nat → Prop"
+      },
+      {
+        "module": "EarlyMarker",
+        "name": "Detector.EarlyMarker.phase_test",
+        "type": "∀ {p : Nat},\n  p < 396 →\n    ∃ w,\n      (Rule54Lean.Stations.stations 8 1242 (Detector.EarlyMarker.bitsAt p))[2049]? = some w ∧\n        (BitVec.getLsbD (w[2]?.getD 13) 3 = false ↔ p = 98)"
+      },
+      {
+        "module": "Logspace",
+        "name": "Detector.InputSize.middle_lower",
+        "type": "∀ {n : Nat} (M : Rule54Lean.Tag.Machine (Fin n)) (i : Fin n) (t : Rule54Lean.SourceMachine.Tape) {x y p q : Int},\n  Rule54.LeftPeriodic (Rule54Lean.Layout.bit Detector.Program.bank.cycle (Detector.input M (i, t))) x p →\n    Rule54.RightPeriodic (Rule54Lean.Layout.bit Detector.Program.bank.cycle (Detector.input M (i, t))) y q →\n      2 ^ (28 * (t.left.length + t.right.length) + 155) ≤ (y - x - 1).toNat"
+      },
+      {
+        "module": "TuringLower",
+        "name": "Detector.InputSize.not_turing_logspace",
+        "type": "∀ {n : Nat} (M : Rule54Lean.Tag.Machine (Fin n)) (i : Fin n) (f : List Bool → List Bool),\n  (∀ (w : List Bool),\n      ∃ x y p q,\n        Rule54.LeftPeriodic\n            (Rule54Lean.Layout.bit Detector.Program.bank.cycle (Detector.input M (i, Detector.Loader.inputTape w))) x\n            p ∧\n          Rule54.RightPeriodic\n              (Rule54Lean.Layout.bit Detector.Program.bank.cycle (Detector.input M (i, Detector.Loader.inputTape w))) y\n              q ∧\n            (y - x - 1).toNat ≤ (f w).length) →\n    ¬Detector.TM.TuringLogspace f"
+      },
+      {
+        "module": "TuringLogspace",
+        "name": "Detector.Loader.Printable.to_turing",
+        "type": "∀ {f : List Bool → List Bool}, Detector.Loader.Printable f → Detector.TM.TuringLogspace f"
+      },
+      {
+        "module": "LogspaceCompile",
+        "name": "Detector.Loader.printable_compact",
+        "type": "∀ {n : Nat} (M : Rule54Lean.Tag.Machine (Fin n)) (i : Fin n),\n  Detector.Loader.PrintsThree Detector.Loader.Printable fun w => CA.Weak.queueWords (Detector.Loader.inputSeed M i w)"
+      },
+      {
+        "module": "TuringLogspace",
+        "name": "Detector.Loader.tape_compact",
+        "type": "∀ {n : Nat} (M : Rule54Lean.Tag.Machine (Fin n)) (i : Fin n),\n  Detector.Loader.TapeThree fun w => CA.Weak.queueWords (Detector.Loader.inputSeed M i w)"
+      },
+      {
+        "module": "Offsets",
+        "name": "Detector.Program.offsets",
+        "type": "Detector.Program.bank.offset 396 = 56897671 ∧ Detector.Program.bank.offset 98 = 20829431"
+      },
+      {
+        "module": "ShortDetector",
+        "name": "Detector.Unrestricted.Short.eight",
+        "type": "∀ {n : Nat} (M : Rule54Lean.Tag.Machine (Fin n)) (z : Fin n × Rule54Lean.SourceMachine.Tape),\n  (∃ k, Rule54Lean.Tag.StopsIn (Rule54Lean.U15Universal.sourceStep M) k z) ↔\n    ∃ t X,\n      ∀ (p : Int × Bool),\n        p ∈ Detector.Unrestricted.Short.probes →\n          Rule54.steps t (Rule54Lean.Stations.bit 0 (Rule54Lean.UniversalCheckpoint.initialTape M z)) (X + p.fst) =\n            p.snd"
+      },
+      {
+        "module": "ShortDetector",
+        "name": "Detector.Unrestricted.Short.size",
+        "type": "Detector.Unrestricted.Short.probes.length = 8 ∧\n  (List.map Prod.fst Detector.Unrestricted.Short.probes).Nodup ∧\n    ∀ (p : Int × Bool),\n      p ∈ Detector.Unrestricted.Short.probes → Detector.Unrestricted.lo ≤ p.fst ∧ p.fst ≤ Detector.Unrestricted.hi"
+      },
+      {
+        "module": "ShortDetector",
+        "name": "Detector.Unrestricted.Short.supported",
+        "type": "∀ (p : Int × Bool), p ∈ Detector.Unrestricted.Short.probes → Detector.Unrestricted.word p.fst = p.snd"
+      },
+      {
+        "module": "Unrestricted",
+        "name": "Detector.Unrestricted.contiguous",
+        "type": "∀ {n : Nat} (M : Rule54Lean.Tag.Machine (Fin n)) (z : Fin n × Rule54Lean.SourceMachine.Tape),\n  (∃ k, Rule54Lean.Tag.StopsIn (Rule54Lean.U15Universal.sourceStep M) k z) ↔\n    ∃ t Y,\n      ∀ (i : Fin Detector.Unrestricted.length),\n        Rule54.steps t (Rule54Lean.Stations.bit 0 (Rule54Lean.UniversalCheckpoint.initialTape M z)) (Y + ↑↑i) =\n          Detector.Unrestricted.target i"
+      },
+      {
+        "module": "CommonWord",
+        "name": "Detector.Unrestricted.literal_occurrence",
+        "type": "∀ {n : Nat} (M : Rule54Lean.Tag.Machine (Fin n)) (z : Fin n × Rule54Lean.SourceMachine.Tape),\n  (∃ k, Rule54Lean.Tag.StopsIn (Rule54Lean.U15Universal.sourceStep M) k z) ↔\n    ∃ t Y,\n      ∀ (j : Fin 7114177158185),\n        Rule54.steps t (Detector.Unrestricted.encoded M z).read (Y + ↑↑j) = Detector.Literal.target j"
+      },
+      {
+        "module": "CommonWord",
+        "name": "Detector.Unrestricted.padded_literal",
+        "type": "∀ (i : Int),\n  Detector.Literal.first - 1 ≤ i → i ≤ Detector.Literal.last + 1 → Detector.Unrestricted.word i = Detector.Literal.bit i"
+      },
+      {
+        "module": "Unrestricted",
+        "name": "Detector.Unrestricted.sparse",
+        "type": "∀ {n : Nat} (M : Rule54Lean.Tag.Machine (Fin n)) (z : Fin n × Rule54Lean.SourceMachine.Tape),\n  (∃ k, Rule54Lean.Tag.StopsIn (Rule54Lean.U15Universal.sourceStep M) k z) ↔\n    ∃ t X,\n      Detector.Unrestricted.Match\n        (Rule54.steps t (Rule54Lean.Stations.bit 0 (Rule54Lean.UniversalCheckpoint.initialTape M z))) X"
+      },
+      {
+        "module": "FreeWord",
+        "name": "Detector.Unrestricted.support",
+        "type": "Detector.Unrestricted.offsets.length = 19 ∧\n  Detector.Unrestricted.offsets.Nodup ∧\n    ∀ (i : Int), i ∈ Detector.Unrestricted.offsets → Detector.Unrestricted.lo ≤ i ∧ i ≤ Detector.Unrestricted.hi"
+      },
+      {
+        "module": "UnrestrictedWords",
+        "name": "Detector.Unrestricted.three_words",
+        "type": "∀ {n : Nat} (M : Rule54Lean.Tag.Machine (Fin n)) (z : Fin n × Rule54Lean.SourceMachine.Tape),\n  (∃ k, Rule54Lean.Tag.StopsIn (Rule54Lean.U15Universal.sourceStep M) k z) ↔\n    ∃ t Y,\n      ∀ (i : Fin Detector.Unrestricted.length),\n        Rule54.steps t (Detector.Unrestricted.encoded M z).read (Y + ↑↑i) = Detector.Unrestricted.target i"
+      },
+      {
+        "module": "Unrestricted",
+        "name": "Detector.Unrestricted.width",
+        "type": "Detector.Unrestricted.hi - Detector.Unrestricted.lo + 1 = ↑Detector.Unrestricted.length"
+      },
+      {
+        "module": "RouteAudit",
+        "name": "Detector.audit_route",
+        "type": "∀ {u : List Bool} {n t : Nat} {flag : Bool} {s v : Rule54Lean.Encounters.Sites} {e : Rule54Lean.Encounters.Located}\n  {es : List Rule54Lean.Encounters.Located} {w : Rule54Lean.Manifest.Word},\n  Rule54Lean.Grid.Parked s →\n    Rule54Lean.Route.Ready e →\n      s e.slot = e.new →\n        (∀ (f : Rule54Lean.Encounters.Located), f ∈ es → Rule54Lean.Route.Ready f) →\n          Rule54Lean.Encounters.Claims.All Rule54Lean.Manifest.Fixture.Valid es →\n            Rule54Lean.Encounters.Chain (Rule54Lean.Encounters.outgoing e) es w →\n              Rule54Lean.Encounters.GridChain s es v →\n                Rule54Lean.Route.ClearPath s e es →\n                  Detector.Audit u n s e.slot es flag →\n                    Detector.Program.bank.orbit u t = Rule54Lean.Route.departure s e →\n                      Detector.Covered u t (Rule54Lean.Route.elapsed e es) ∧\n                        (flag = true → Detector.CrossingDuring u n t (t + Rule54Lean.Route.elapsed e es)) ∧\n                          Rule54Lean.Grid.Parked v"
+      },
+      {
+        "module": "ReadPhase",
+        "name": "Detector.classify",
+        "type": "∀ {u : List Bool} {n : Nat} {s t : Rule54Lean.Encounters.Strip} {es : List Rule54Lean.Encounters.Located},\n  s.valid →\n    s.left = -↑(Rule54Lean.Encounters.price 0 n) →\n      Detector.Bank.pop u n = (Rule54Lean.Encounters.clock 0 n, Rule54Lean.Encounters.letters s) →\n        Detector.ReadFront u n s.left s.right →\n          Rule54Lean.Encounters.visit (Rule54Lean.Encounters.clock 0 n) s = some (t, es) →\n            ∃ x,\n              (Detector.Bank.pop u n).snd.head? = some x ∧\n                Detector.Audit u n (Rule54Lean.Checkpoint.stripSites s) (Rule54Lean.Route.boundary s).slot es x"
+      },
+      {
+        "module": "Transit",
+        "name": "Detector.coast_all",
+        "type": "∀ {X : Nat → Rule54.BRow},\n  Detector.History X →\n    ∀ {t : Nat} {s : Rule54Lean.Encounters.Sites},\n      Rule54Lean.Grid.Parked s →\n        ∀ (i j : Int) (p r : Rule54Lean.WriterGrid.Port) (o v : Nat) (before outDir inDir after : Bool),\n          Rule54Lean.WriterGrid.Flight p o before outDir →\n            Rule54Lean.WriterGrid.Flight r v inDir after →\n              p.room →\n                r.room →\n                  o ≤ 5 →\n                    v ≤ 5 →\n                      s i = Rule54Lean.WriterGrid.ParkedPart.stored o p.parked →\n                        s j = Rule54Lean.WriterGrid.pad v r.before →\n                          p.exitWave = r.enter →\n                            Rule54Lean.WriterGrid.forward inDir i j →\n                              (∀ (k : Int), min i j < k → k < max i j → s k = []) →\n                                X t =\n                                    Rule54Lean.Track.overlay\n                                      (Rule54Lean.Track.solo (Detector.origin i + ↑o + p.exitAt) p.exitWave)\n                                      (Rule54Lean.Grid.row s) →\n                                  Detector.Travel X s i j r.enter t (Rule54Lean.WriterGrid.flightTime inDir i j p r o v)"
+      },
+      {
+        "module": "Amplitudes",
+        "name": "Detector.first_debit",
+        "type": "∀ {s : Rule54Lean.Encounters.Strip} {b : Bool} {w : List Bool} {out : Rule54Lean.Encounters.Strip}\n  {es : List Rule54Lean.Encounters.Located},\n  Rule54Lean.Native.wordWeight w + 10 = 1233 →\n    Rule54Lean.Encounters.execute s 8 1242 (Rule54Lean.Native.plusFlag 1242 8 b) w = some (out, es) →\n      ∃ tail,\n        es =\n            Rule54Lean.Encounters.locate s.left\n                (Rule54Lean.Manifest.subtractFixture 3 (Rule54Lean.Native.plusFlag 1242 8 b)) ::\n              tail ∧\n          Detector.Small tail"
+      },
+      {
+        "module": "Complete",
+        "name": "Detector.full_geometry",
+        "type": "∀ {n : Nat} (M : Rule54Lean.Tag.Machine (Fin n)) (z : Fin n × Rule54Lean.SourceMachine.Tape),\n  Detector.Program.bank.Geometry (Detector.input M z)"
+      },
+      {
+        "module": "Physical",
+        "name": "Detector.geometry",
+        "type": "Rule54Lean.Manifest.TransportValid →\n  Rule54Lean.Manifest.WritersValid →\n    ∀ (x : Rule54Lean.SourceMachine.State) (tape : Rule54Lean.SourceMachine.Tape),\n      Detector.Program.bank.Geometry (Rule54Lean.Stations.seed x tape)"
+      },
+      {
+        "module": "Halting",
+        "name": "Detector.halting_iff",
+        "type": "∀ {n : Nat} (M : Rule54Lean.Tag.Machine (Fin n)) (z : Fin n × Rule54Lean.SourceMachine.Tape),\n  (∃ k, Rule54Lean.Tag.StopsIn (Rule54Lean.U15Universal.sourceStep M) k z) ↔\n    ∃ j, Detector.signal (Rule54Lean.Weighted.run Rule54Lean.SourceMachine.codedRules j (0, Detector.input M z))"
+      },
+      {
+        "module": "Physical",
+        "name": "Detector.indexed_crossing",
+        "type": "Rule54Lean.Manifest.TransportValid →\n  Rule54Lean.Manifest.WritersValid →\n    ∀ (x : Rule54Lean.SourceMachine.State) (tape : Rule54Lean.SourceMachine.Tape) (n : Nat),\n      have u := Rule54Lean.Stations.seed x tape;\n      Detector.AtRead u n ∧ Detector.AtRead u (n + 1) ∧ Detector.TimedRead u n"
+      },
+      {
+        "module": "Physical",
+        "name": "Detector.prefix_all",
+        "type": "Rule54Lean.Manifest.TransportValid →\n  Rule54Lean.Manifest.WritersValid →\n    ∀ (x : Rule54Lean.SourceMachine.State) (tape : Rule54Lean.SourceMachine.Tape) (n : Nat),\n      Detector.Prefix (Rule54Lean.Stations.seed x tape) n"
+      },
+      {
+        "module": "Complete",
+        "name": "Detector.rule54_fixed_grid",
+        "type": "∀ {n : Nat} (M : Rule54Lean.Tag.Machine (Fin n)) (z : Fin n × Rule54Lean.SourceMachine.Tape),\n  (∃ k, Rule54Lean.Tag.StopsIn (Rule54Lean.U15Universal.sourceStep M) k z) ↔\n    ∃ t j,\n      Detector.three (Rule54.steps (4 * t) (Rule54Lean.Stations.bit 0 (Rule54Lean.UniversalCheckpoint.initialTape M z)))\n        (4 * Detector.origin (Detector.Program.bank.slot j) + 3)"
+      },
+      {
+        "module": "Complete",
+        "name": "Detector.rule54_grid_range",
+        "type": "∀ (gap : Detector.Gap) {n : Nat} (M : Rule54Lean.Tag.Machine (Fin n)) (z : Fin n × Rule54Lean.SourceMachine.Tape),\n  (∃ k, Rule54Lean.Tag.StopsIn (Rule54Lean.U15Universal.sourceStep M) k z) ↔\n    ∃ t j,\n      Detector.threeAt gap\n        (Rule54.steps (4 * t) (Rule54Lean.Stations.bit 0 (Rule54Lean.UniversalCheckpoint.initialTape M z)))\n        (4 * Detector.origin (Detector.Program.bank.slot j) + 3)"
+      }
+    ],
+    "root": "Audit",
+    "toolchain": "leanprover/lean4:v4.23.0"
+  },
+  "Library": {
+    "declarations": [
+      {
+        "module": "Strong",
+        "name": "CA.Strong.binary",
+        "type": "∀ (layout : CA.Strong.Layout) (host : CA.Strong.Host) (bits : CA.Weak.InstanceBinary.Bits),\n  CA.Strong.Reduction host.number host.exchange (CA.Strong.binarySites layout host bits)\n    (CA.Weak.InstanceBinary.haltingCode bits)"
+      },
+      {
+        "module": "Strong",
+        "name": "CA.Strong.correct",
+        "type": "∀ {N : Nat} (layout : CA.Strong.Layout) (host : CA.Strong.Host) (M : Rule54Lean.Tag.Machine (Fin N))\n  (z : Fin N × Rule54Lean.SourceMachine.Tape),\n  CA.Strong.Reduction host.number host.exchange (CA.Strong.sites layout host M z)\n    (∃ k, Rule54Lean.Tag.StopsIn (Rule54Lean.U15Universal.sourceStep M) k z)"
+      }
+    ],
+    "root": "Strong",
+    "toolchain": "leanprover/lean4:v4.23.0"
+  },
+  "Loader": {
+    "declarations": [
+      {
+        "module": "LoaderPrinter",
+        "name": "Detector.Loader.middle_linear",
+        "type": "∀ {n : Nat} (M : Rule54Lean.Tag.Machine (Fin n)) (z : Fin n × Rule54Lean.SourceMachine.Tape),\n  (Detector.Unrestricted.encoded M z).m ≤\n    67108864 *\n      (76032 * (z.snd.left.length + z.snd.right.length) +\n          (396 * Rule54Lean.SourceMachine.bits (Detector.Loader.machineLeft M) + 760320 * n + 123552) +\n        1)"
+      },
+      {
+        "module": "LoaderAudit",
+        "name": "Detector.Loader.tape_both",
+        "type": "∀ {n : Nat} (M : Rule54Lean.Tag.Machine (Fin n)) (i : Fin n),\n  ∃ f,\n    Detector.TM.TuringLogspace f ∧\n      ∃ l r,\n        l ≠ [] ∧\n          r ≠ [] ∧\n            ∀ (w : List Bool),\n              f w = Detector.Loader.packet (Detector.Unrestricted.encoded M (i, Detector.Loader.inputTape w)).spatial ∧\n                have words := Detector.Loader.unpack (f w);\n                have row := (CA.Weak.Words.restore words).read;\n                have halt :=\n                  ∃ k, Rule54Lean.Tag.StopsIn (Rule54Lean.U15Universal.sourceStep M) k (i, Detector.Loader.inputTape w);\n                words.fst = l ∧\n                  words.snd.snd = r ∧\n                    words.snd.fst.length ≤\n                        67108864 *\n                          (76032 * w.tail.length +\n                              (396 * Rule54Lean.SourceMachine.bits (Detector.Loader.machineLeft M) + 760320 * n +\n                                123552) +\n                            1) ∧\n                      (halt ↔\n                          ∃ t Y, ∀ (j : Fin 7114177158185), Rule54.steps t row (Y + ↑↑j) = Detector.Literal.target j) ∧\n                        (halt ↔\n                          ∃ t X,\n                            ∀ (p : Int × Bool),\n                              p ∈ Detector.Unrestricted.Short.probes → Rule54.steps t row (X + p.fst) = p.snd)"
+      },
+      {
+        "module": "LoaderAudit",
+        "name": "Detector.Loader.tape_eight",
+        "type": "∀ {n : Nat} (M : Rule54Lean.Tag.Machine (Fin n)) (i : Fin n),\n  ∃ f,\n    Detector.TM.TuringLogspace f ∧\n      ∀ (w : List Bool),\n        (∃ k, Rule54Lean.Tag.StopsIn (Rule54Lean.U15Universal.sourceStep M) k (i, Detector.Loader.inputTape w)) ↔\n          ∃ t X,\n            ∀ (p : Int × Bool),\n              p ∈ Detector.Unrestricted.Short.probes →\n                Rule54.steps t (CA.Weak.Words.restore (Detector.Loader.unpack (f w))).read (X + p.fst) = p.snd"
+      },
+      {
+        "module": "LoaderAudit",
+        "name": "Detector.Loader.tape_serialized",
+        "type": "∀ {n : Nat} (M : Rule54Lean.Tag.Machine (Fin n)) (i : Fin n),\n  ∃ f,\n    Detector.TM.TuringLogspace f ∧\n      ∀ (w : List Bool),\n        (∃ k, Rule54Lean.Tag.StopsIn (Rule54Lean.U15Universal.sourceStep M) k (i, Detector.Loader.inputTape w)) ↔\n          ∃ t Y,\n            ∀ (j : Fin 7114177158185),\n              Rule54.steps t (CA.Weak.Words.restore (Detector.Loader.unpack (f w))).read (Y + ↑↑j) =\n                Detector.Literal.target j"
+      },
+      {
+        "module": "LoaderPrinter",
+        "name": "Detector.Loader.tape_words",
+        "type": "∀ {n : Nat} (M : Rule54Lean.Tag.Machine (Fin n)) (i : Fin n),\n  Detector.Loader.TapeThree fun w => Detector.Unrestricted.encoded M (i, Detector.Loader.inputTape w)"
+      },
+      {
+        "module": "Variant.CommonWord",
+        "name": "Detector.Unrestricted.literal_occurrence",
+        "type": "∀ {n : Nat} (M : Rule54Lean.Tag.Machine (Fin n)) (z : Fin n × Rule54Lean.SourceMachine.Tape),\n  (∃ k, Rule54Lean.Tag.StopsIn (Rule54Lean.U15Universal.sourceStep M) k z) ↔\n    ∃ t Y,\n      ∀ (j : Fin 7114177158185),\n        Rule54.steps t (Detector.Unrestricted.encoded M z).read (Y + ↑↑j) = Detector.Literal.target j"
+      },
+      {
+        "module": "Variant.CommonWord",
+        "name": "Detector.Unrestricted.padded_literal",
+        "type": "∀ (i : Int),\n  Detector.Literal.first - 1 ≤ i → i ≤ Detector.Literal.last + 1 → Detector.Unrestricted.word i = Detector.Literal.bit i"
+      }
+    ],
+    "root": "Audit",
+    "toolchain": "leanprover/lean4:v4.23.0"
+  },
+  "Main": {
+    "declarations": [
+      {
+        "module": "Universal.BlinkTiles",
+        "name": "CA.BlinkTiles.runs_U",
+        "type": "∀ (T : CA.TileSet) (F : CA.BlinkTiles.Film) (r : CA.Rule),\n  0 < T.W →\n    0 < T.G →\n      (∀ (k : CA.Planar) (ox oy h v a b : Bool), CA.BlinkTiles.run T F r k ox oy h v a b = true) →\n        (T.Distinguishes fun x x_1 t => t) → CA.Runs r.ca.step (CA.Street CA.Planar.out).step (2 * ↑T.W) T.G"
+      },
+      {
+        "module": "Universal.Clock",
+        "name": "CA.Clock.Compiled.binary_budget",
+        "type": "∀ {B : CA.Automaton (Fin 2)} {n : Int} {h : Nat} (C : CA.Clock.Compiled B n h),\n  n ≤ 560 → h + 1 ≤ 17 → ∃ W T, W ≤ 23296000 ∧ T ≤ 5117952000 ∧ CA.Runs (CA.Street CA.Planar.out).step B.step W T"
+      },
+      {
+        "module": "Universal.Clock.Bound",
+        "name": "CA.Clock.Compiled.bound",
+        "type": "∀ {n : Int} {S : Type} {B : CA.Automaton S} {h : Nat} (C : CA.Clock.Compiled B n h),\n  CA.Runs (CA.Street CA.Planar.out).step B.step (41600 * n) (537600 * n.toNat * (h + 1))"
+      },
+      {
+        "module": "Universal.Independence",
+        "name": "CA.Independence.count",
+        "type": "(List.map\n      (fun i =>\n        (List.filter (fun j => decide (CA.Independence.Ideal (CA.Rule.ofNat (64 * i + j)))) (List.range 64)).length)\n      (List.range 64)).sum =\n  896"
+      },
+      {
+        "module": "Universal.Independence",
+        "name": "CA.Independence.independent",
+        "type": "∀ {r : CA.Rule} {c d d' : CA.Config Bool},\n  CA.Independence.Ideal r →\n    r.ca.step c = c →\n      (∀ (a b : Int), d a b = true → CA.Solid c a b) →\n        (∀ (a b : Int), d' a b = true → CA.Solid c a b) →\n          ∀ (x y : Int),\n            (∀ (a b : Int), CA.Piece c x y a b → d a b = d' a b) →\n              ∀ (n : Nat) (a b : Int), CA.Piece c x y a b → CA.iter r.ca.step n d a b = CA.iter r.ca.step n d' a b"
+      },
+      {
+        "module": "Universal.Independence",
+        "name": "CA.Independence.low_bits",
+        "type": "∀ (n : Fin 32), CA.Independence.Ideal (CA.Rule.ofNat ↑n) ↔ ↑n ∈ [0, 16, 20, 24, 28, 30, 31]"
+      },
+      {
+        "module": "Universal.Independence",
+        "name": "CA.Independence.simple",
+        "type": "∀ {r : CA.Rule}, r.born 0 = false → r.born 1 = false → r.born 4 = true → CA.Independence.Ideal r"
+      },
+      {
+        "module": "Theorem252",
+        "name": "CA.R252Tiles.binary_cross",
+        "type": "∀ (f : Fin 2 → Fin 2 → Fin 2 → Fin 2 → Fin 2 → Fin 2), CA.Runs (CA.Rule.ofNat 252).ca.step (CA.VN f).step 832000 7812000"
+      },
+      {
+        "module": "Universal.Radius37",
+        "name": "CA.Radius37.binary",
+        "type": "∀ (B : CA.Automaton (Fin 2)),\n  (∀ (p : Int × Int), p ∈ B.nbhd → p.fst.natAbs + p.snd.natAbs ≤ 3) → ∃ f, CA.Runs (CA.VN f).step B.step 1 3"
+      },
+      {
+        "module": "Universal.Radius37",
+        "name": "CA.Radius37.bound",
+        "type": "∀ {q : Nat} (B : CA.Automaton (Fin q)),\n  (∀ (p : Int × Int), p ∈ B.nbhd → p.fst.natAbs + p.snd.natAbs ≤ 3) →\n    have S := Fin (CA.Radius37.stateCount q);\n    ∃ f, CA.Runs (CA.VN f).step B.step 1 3"
+      },
+      {
+        "module": "Universal.Radius42",
+        "name": "CA.Radius42.binary",
+        "type": "∀ (B : CA.Automaton (Fin 2)),\n  (∀ (p : Int × Int), p ∈ B.nbhd → p.fst.natAbs + p.snd.natAbs ≤ 3) → ∃ f, CA.Runs (CA.VN f).step B.step 1 3"
+      },
+      {
+        "module": "Universal.Radius42",
+        "name": "CA.Radius42.bound",
+        "type": "∀ {q : Nat} (B : CA.Automaton (Fin q)),\n  (∀ (p : Int × Int), p ∈ B.nbhd → p.fst.natAbs + p.snd.natAbs ≤ 3) →\n    have S := Fin (q + q ^ 3 + q ^ 5);\n    ∃ f, CA.Runs (CA.VN f).step B.step 1 3"
+      },
+      {
+        "module": "Universal.RadiusThree",
+        "name": "CA.RadiusThree.binary",
+        "type": "∀ (A : CA.Automaton (Fin 2)),\n  (∀ (p : Int × Int), p ∈ A.nbhd → p.fst.natAbs + p.snd.natAbs ≤ 3) → ∃ f, CA.Runs (CA.VN f).step A.step 1 3"
+      },
+      {
+        "module": "Universal.Radius",
+        "name": "CA.Route.size",
+        "type": "∀ {S : Type} (B : CA.Automaton S) (k : Nat) (a : CA.Coded S),\n  (CA.Route.alphabet B k a).m = a.m + k * a.m ^ B.nbhd.length"
+      },
+      {
+        "module": "Universal.Checker",
+        "name": "CA.SmallStreet.Checker.rule64",
+        "type": "Fin 64 → Fin 64 → Fin 64 → Fin 64 → Fin 64 → Fin 64"
+      },
+      {
+        "module": "Universal.Checker",
+        "name": "CA.SmallStreet.Checker.sixBits",
+        "type": "CA.Coded (CA.SmallStreet.Checker.Layer false)"
+      },
+      {
+        "module": "Universal.Checker",
+        "name": "CA.SmallStreet.Checker.universal_64_states",
+        "type": "CA.IntrinsicallyUniversal (CA.VN CA.SmallStreet.Checker.rule64)"
+      },
+      {
+        "module": "Universal.Four",
+        "name": "CA.SmallStreet.Four.fixed",
+        "type": "∀ (o w e u d : Fin 4), CA.SmallStreet.Four.pass (CA.SmallStreet.Four.rule o w e u d) = CA.SmallStreet.Four.pass o"
+      },
+      {
+        "module": "Universal.Four",
+        "name": "CA.SmallStreet.Four.universal_four",
+        "type": "CA.IntrinsicallyUniversal (CA.VN CA.SmallStreet.Four.rule)"
+      },
+      {
+        "module": "Universal.Six",
+        "name": "CA.SmallStreet.Six.checker",
+        "type": "CA.Runs (CA.VN CA.SmallStreet.Six.rule).step (CA.VN (CA.SmallStreet.Checker.layerRule false)).step 2 2"
+      },
+      {
+        "module": "Universal.Six",
+        "name": "CA.SmallStreet.Six.fixed",
+        "type": "∀ (o w e u d : Fin 6), CA.SmallStreet.Six.pass (CA.SmallStreet.Six.rule o w e u d) = CA.SmallStreet.Six.pass o"
+      },
+      {
+        "module": "Universal.Six",
+        "name": "CA.SmallStreet.Six.numbered_checker",
+        "type": "CA.Runs (CA.VN CA.SmallStreet.Six.rule).step (CA.VN CA.SmallStreet.Checker.rule64).step 2 2"
+      },
+      {
+        "module": "Universal.Six",
+        "name": "CA.SmallStreet.Six.universal_six",
+        "type": "CA.IntrinsicallyUniversal (CA.VN CA.SmallStreet.Six.rule)"
+      },
+      {
+        "module": "Universal.Four",
+        "name": "CA.SmallStreet.Storage.binary",
+        "type": "∀ (g : Fin 2 → Fin 2 → Fin 2 → Fin 2 → Fin 2 → Fin 2),\n  CA.Runs (CA.VN CA.SmallStreet.Four.rule).step (CA.VN g).step 1300 4200 ∧\n    CA.Runs (CA.VN CA.SmallStreet.Six.rule).step (CA.VN g).step 1300 4200"
+      },
+      {
+        "module": "Universal.Checker",
+        "name": "CA.SmallStreet.Storage.two_pictures",
+        "type": "∀ {T : CA.TileSet} {r : CA.Rule} {F : CA.BlinkTiles.Film},\n  0 < T.W →\n    0 < T.G → CA.SmallStreet.Checker.Checks40 T r F → CA.SmallStreet.Storage.seesGate T → CA.IntrinsicallyUniversal r.ca"
+      },
+      {
+        "module": "Universal.SmallStreet",
+        "name": "CA.SmallStreet.noSingleKind",
+        "type": "∀ (k : CA.Planar) (w : Int) (g : Nat) (f : Fin 3 → Int → Int → CA.SmallStreet.Cell),\n  CA.BlockInjective w f →\n    (∀ (c : CA.Config (Fin 3)), CA.SmallStreet.uniform k (CA.enc w f c)) →\n      (∀ (c : CA.Config (Fin 3)),\n          CA.iter CA.SmallStreet.small.step g (CA.enc w f c) = CA.enc w f (CA.SmallStreet.cycle.step c)) →\n        False"
+      },
+      {
+        "module": "Universal.Single",
+        "name": "CA.SmallStreet.noSingleKindU",
+        "type": "∀ (k : CA.Planar) (w : Int) (g : Nat),\n  0 < g →\n    ∀ (f : Fin 3 → CA.Config (CA.Quad CA.Planar)),\n      CA.BlockInjective w f →\n        (∀ (c : CA.Config (Fin 3)) (x y : Int) (i j : Bool), (CA.enc w f c x y i j).kind = k) →\n          (∀ (c : CA.Config (Fin 3)),\n              CA.iter CA.SmallStreet.U.step g (CA.enc w f c) = CA.enc w f (CA.SmallStreet.cycle.step c)) →\n            False"
+      },
+      {
+        "module": "Universal.SmallStreet",
+        "name": "CA.SmallStreet.small_universal",
+        "type": "CA.IntrinsicallyUniversal CA.SmallStreet.small"
+      },
+      {
+        "module": "Universal.SmallStreet",
+        "name": "CA.SmallStreet.universal_64_runs",
+        "type": "∀ (T : CA.TileSet) {F : CA.BlinkTiles.Film} (r : CA.Rule),\n  0 < T.W →\n    0 < T.G →\n      CA.SmallStreet.Checks T r F →\n        (CA.BlockInjective (2 * ↑T.W) fun s => T.quadPicture (CA.SmallStreet.expand s)) → CA.IntrinsicallyUniversal r.ca"
+      },
+      {
+        "module": "Universal.Stripe81.Two",
+        "name": "CA.Stripe.Two.exchanged",
+        "type": "CA.RunsRule54With (CA.Rule.ofNat 1887) 64 128 516 4 0 19 true"
+      },
+      {
+        "module": "Universal.Stripe81.Two",
+        "name": "CA.Stripe.Two.readout",
+        "type": "∀ (a : Int → Bool) (k : Nat) (i : Int),\n  CA.iter (CA.Rule.ofNat 81).ca.step (516 * k + 4) (fun x y => CA.Stripe.Two.picture (a (-(x / 64))) (x % 64) y)\n      (64 * -i + 19) (127 - 128 * ↑k) =\n    CA.iter CA.rule54 k a i"
+      },
+      {
+        "module": "Universal.Stripe81.Two",
+        "name": "CA.Stripe.Two.runs",
+        "type": "CA.RunsRule54With (CA.Rule.ofNat 81) 64 128 516 4 0 19 false"
+      },
+      {
+        "module": "Universal.Tiles",
+        "name": "CA.TileSet.runs_U",
+        "type": "∀ (T : CA.TileSet) (r : CA.Rule),\n  0 < T.W →\n    0 < T.G →\n      (∀ (k : CA.Planar) (ox oy h v a b : Bool), T.run r k ox oy h v a b = true) →\n        (∀ (ox oy : Bool) (i : Nat), i < 3 → (T.mark ox oy i).fst < T.W ∧ (T.mark ox oy i).snd < T.W) →\n          (∀ (k : CA.Planar) (ox oy h v : Bool), T.scans k ox oy h v = true) →\n            CA.Runs r.ca.step (CA.Street CA.Planar.out).step (2 * ↑T.W) T.G"
+      },
+      {
+        "module": "Universal.WaveKinds",
+        "name": "CA.WaveExample.example_layout",
+        "type": "(_private.Universal.WaveKinds.0.CA.WaveExample.patch 2 74).kind = CA.Full.forkB ∧\n  (_private.Universal.WaveKinds.0.CA.WaveExample.patch 10 74).kind = CA.Full.cross ∧\n    (_private.Universal.WaveKinds.0.CA.WaveExample.patch 18 74).kind = CA.Full.cross ∧\n      (_private.Universal.WaveKinds.0.CA.WaveExample.patch 35 74).kind = CA.Full.turnA ∧\n        (_private.Universal.WaveKinds.0.CA.WaveExample.patch 57 63).kind = CA.Full.forkB ∧\n          (_private.Universal.WaveKinds.0.CA.WaveExample.patch 51 63).kind = CA.Full.cross ∧\n            (_private.Universal.WaveKinds.0.CA.WaveExample.patch 35 63).kind = CA.Full.cross ∧\n              (_private.Universal.WaveKinds.0.CA.WaveExample.patch 31 63).kind = CA.Full.vetoA ∧\n                (_private.Universal.WaveKinds.0.CA.WaveExample.patch 5 63).kind = CA.Full.joinB ∧\n                  (_private.Universal.WaveKinds.0.CA.WaveExample.patch 35 61).kind = CA.Full.vetoA ∧\n                    (_private.Universal.WaveKinds.0.CA.WaveExample.patch 18 82).kind = CA.Full.vetoA ∧\n                      (_private.Universal.WaveKinds.0.CA.WaveExample.patch 5 54).kind = CA.Full.forkA ∧\n                        (_private.Universal.WaveKinds.0.CA.WaveExample.patch 5 54).h = true ∧\n                          (_private.Universal.WaveKinds.0.CA.WaveExample.patch 5 54).v = true"
+      },
+      {
+        "module": "Universal.WaveKinds",
+        "name": "CA.WaveExample.example_timing",
+        "type": "CA.vb (_private.Universal.WaveKinds.0.CA.WaveExample.test 3312 0) (CA.StCol.cT 1) 74 150 ∧\n  CA.hb (_private.Universal.WaveKinds.0.CA.WaveExample.test 3312 0) (CA.StRow.tabB 3) 35 161 ∧\n    CA.hb (_private.Universal.WaveKinds.0.CA.WaveExample.test 3312 0) (CA.StRow.tabB 2) 36 162 ∧\n      ¬CA.hb (_private.Universal.WaveKinds.0.CA.WaveExample.test 3312 0) (CA.StRow.tabB 2) 35 163 ∧\n        CA.hb (_private.Universal.WaveKinds.0.CA.WaveExample.test 3312 0) (CA.StRow.tabA 5) 17 140 ∧\n          ¬CA.hb (_private.Universal.WaveKinds.0.CA.WaveExample.test 3312 0) (CA.StRow.tabA 5) 18 141 ∧\n            CA.vb (_private.Universal.WaveKinds.0.CA.WaveExample.test 3312 0) (CA.StCol.cOut 1) 54 200 ∧\n              CA.hb (_private.Universal.WaveKinds.0.CA.WaveExample.test 3312 0) (CA.StRow.st 1) 5 200"
+      },
+      {
+        "module": "Universal.WaveKinds",
+        "name": "CA.WaveExample.example_update",
+        "type": "(_private.Universal.WaveKinds.0.CA.WaveExample.test 3312 0).rhoA = 1 ∧\n  (_private.Universal.WaveKinds.0.CA.WaveExample.test 3312 0).rhoB = 3 ∧\n    (_private.Universal.WaveKinds.0.CA.WaveExample.test 3312 0).z' = 1 ∧\n      (_private.Universal.WaveKinds.0.CA.WaveExample.test 3312 1).rhoA = 3 ∧\n        (_private.Universal.WaveKinds.0.CA.WaveExample.test 3312 1).rhoB = 2 ∧\n          (_private.Universal.WaveKinds.0.CA.WaveExample.test 3312 1).z' = 0 ∧\n            (_private.Universal.WaveKinds.0.CA.WaveExample.test 3824 1).z' = 1"
+      },
+      {
+        "module": "Universal.WaveKinds",
+        "name": "CA.WaveExample.lookup3312",
+        "type": "have X := CA.Full.cross;\nhave D := CA.Full.vetoA;\nList.map\n    (fun j =>\n      List.map (fun r => (_private.Universal.WaveKinds.0.CA.WaveExample.patch (37 - 2 * ↑r) (57 + 2 * ↑j)).kind)\n        (List.range 8))\n    (List.range 8) =\n  [[X, D, X, D, X, D, X, X], [D, X, D, X, D, X, D, D], [X, D, X, X, X, X, D, D], [D, X, D, D, D, D, X, X],\n    [X, D, X, X, X, X, D, D], [D, X, D, D, D, D, X, X], [X, X, D, D, D, D, D, D], [D, D, X, X, X, X, X, X]]"
+      },
+      {
+        "module": "Universal.WaveKinds",
+        "name": "CA.WaveExample.west_projection",
+        "type": "have f := fun x w x_1 x_2 x_3 => w;\nhave c := fun x y => if y = 0 ∧ (x = 0 ∨ x = 1) then 1 else 0;\nhave a := CA.envAt (of_decide_eq_true (id (Eq.refl true))) f c 0 0;\nhave p := CA.patT (of_decide_eq_true (id (Eq.refl true))) f 1;\na.rhoA = 1 ∧\n  a.rhoB = 2 ∧\n    (CA.VN f).step c 0 0 = 0 ∧\n      (p 35 61).kind = CA.Full.cross ∧\n        (p 35 63).kind = CA.Full.vetoA ∧ CA.hb a (CA.StRow.st 0) 7 200 ∧ CA.vb a (CA.StCol.cOut 0) 52 200"
+      },
+      {
+        "module": "Universal.Widths",
+        "name": "CA.Widths.all_widths",
+        "type": "∀ (w : Int), 3 ≤ w → ∀ (r : CA.Rule), CA.Widths.Two w r ↔ CA.CarriesTwoPhase r"
+      },
+      {
+        "module": "Universal.Widths",
+        "name": "CA.Widths.signal_rules",
+        "type": "∀ (n : Nat),\n  n < 4096 →\n    ((∃ w, 2 ≤ w ∧ (CA.CarriesWide w (CA.Rule.ofNat n) ∨ CA.Widths.Two w (CA.Rule.ofNat n))) ↔\n      n ∈\n        [3248, 3252, 3256, 3260, 3312, 3316, 3320, 3324, 3760, 3764, 3768, 3772, 3824, 3828, 3832, 3836, 3728, 3732,\n          3736, 3740, 3792, 3796, 3800, 3804])"
+      },
+      {
+        "module": "Universal.Widths",
+        "name": "CA.Widths.thin",
+        "type": "∀ (r : CA.Rule), ¬CA.CarriesWide 2 r ∧ ¬CA.Widths.Two 2 r"
+      },
+      {
+        "module": "TheoremA",
+        "name": "CA.banks_binary_exact",
+        "type": "∀ (f : Fin 2 → Fin 2 → Fin 2 → Fin 2 → Fin 2 → Fin 2), CA.Runs (CA.Rule.ofNat 3824).ca.step (CA.VN f).step 89700 365400"
+      },
+      {
+        "module": "Universal.Signals",
+        "name": "CA.banks_signal_rules",
+        "type": "∀ (n : Nat), n < 4096 → (CA.CarriesBanks (CA.Rule.ofNat n) ↔ n ∈ [3760, 3764, 3768, 3772, 3824, 3828, 3832, 3836])"
+      },
+      {
+        "module": "Universal.CrossingBlocks",
+        "name": "CA.blocks13_exact",
+        "type": "CA.Runs (CA.Street CA.Planar.out).step (CA.Street CA.Full.out).step 13 21"
+      },
+      {
+        "module": "Universal.Drift",
+        "name": "CA.drift_separates",
+        "type": "∃ F,\n  (∀ (n : Nat) (B : CA.Automaton (Fin n)),\n      ∃ w g φ,\n        0 < w ∧\n          0 < g ∧\n            CA.BlockInjective w φ ∧\n              ∀ (c : CA.Config (Fin n)) (x y : Int),\n                CA.iter F.step g (CA.enc w φ c) (x + 2 * ↑g) y = CA.enc w φ (B.step c) x y) ∧\n    ¬CA.IntrinsicallyUniversal F"
+      },
+      {
+        "module": "Universal.Freezing",
+        "name": "CA.freezing_no_shifted_switching",
+        "type": "∀ (n : Nat),\n  n ∈ [3200, 3264, 3712, 3776] →\n    ¬CA.SimulatesShifted (CA.Rule.ofNat n).ca CA.switching ∧ ¬CA.SimulatesShifted (CA.Rule.ofNat n).exch.ca CA.switching"
+      },
+      {
+        "module": "Universal.Freezing",
+        "name": "CA.freezing_not_intrinsically_universal",
+        "type": "∀ (n : Nat),\n  n ∈ [3200, 3264, 3712, 3776] →\n    ¬CA.IntrinsicallyUniversal (CA.Rule.ofNat n).ca ∧ ¬CA.IntrinsicallyUniversal (CA.Rule.ofNat n).exch.ca"
+      },
+      {
+        "module": "TheoremA",
+        "name": "CA.hostCosts_distinct",
+        "type": "List.map CA.HostCost.rule CA.hostCosts = CA.allIntrinsic ∧\n  (List.flatMap (fun d => [d.rule, d.exchange]) CA.hostCosts).Nodup"
+      },
+      {
+        "module": "Universal.WaveKinds",
+        "name": "CA.nine_examples",
+        "type": "_private.Universal.WaveKinds.0.CA.atXY 10 2 = CA.Full.cross ∧\n  _private.Universal.WaveKinds.0.CA.atXY 14 52 = CA.Full.forkA ∧\n    _private.Universal.WaveKinds.0.CA.atXY 57 52 = CA.Full.forkB ∧\n      _private.Universal.WaveKinds.0.CA.atXY 7 57 = CA.Full.joinB ∧\n        _private.Universal.WaveKinds.0.CA.atXY 2 88 = CA.Full.onlyA ∧\n          _private.Universal.WaveKinds.0.CA.atXY 37 56 = CA.Full.onlyB ∧\n            _private.Universal.WaveKinds.0.CA.atXY 37 72 = CA.Full.turnA ∧\n              _private.Universal.WaveKinds.0.CA.atXY 8 2 = CA.Full.turnB ∧\n                _private.Universal.WaveKinds.0.CA.atXY 37 59 = CA.Full.vetoA"
+      },
+      {
+        "module": "Universal.Crossing",
+        "name": "CA.planar_binary_exact",
+        "type": "∀ (f : Fin 2 → Fin 2 → Fin 2 → Fin 2 → Fin 2 → Fin 2), CA.Runs (CA.Street CA.Planar.out).step (CA.VN f).step 650 4200"
+      },
+      {
+        "module": "Universal.Crossing",
+        "name": "CA.planar_exact",
+        "type": "∀ {n : Nat},\n  0 < n →\n    ∀ (B : CA.Automaton (Fin n)),\n      have r := CA.Route.radius B.nbhd;\n      have Q := n + (r - 1) * n ^ B.nbhd.length;\n      CA.Runs (CA.Street CA.Planar.out).step B.step (13 * ↑(CA.half Q)) (21 * CA.period Q * r)"
+      },
+      {
+        "module": "Universal.Crossing",
+        "name": "CA.planar_universal",
+        "type": "CA.IntrinsicallyUniversal (CA.Street CA.Planar.out)"
+      },
+      {
+        "module": "Universal.Crossing",
+        "name": "CA.planar_vn_exact",
+        "type": "∀ {n : Nat},\n  0 < n →\n    ∀ (f : Fin n → Fin n → Fin n → Fin n → Fin n → Fin n),\n      CA.Runs (CA.Street CA.Planar.out).step (CA.VN f).step (13 * ↑(CA.half n)) (21 * CA.period n)"
+      },
+      {
+        "module": "TheoremA",
+        "name": "CA.printed_costs",
+        "type": "∀ (r e : Nat) (w : Int) (g : Nat),\n  { rule := r, exchange := e, width := w, ticks := g } ∈ CA.hostCosts →\n    ∀ {n : Nat},\n      0 < n →\n        ∀ (B : CA.Automaton (Fin n)),\n          have t := CA.Route.radius B.nbhd;\n          have Q := n + (t - 1) * n ^ B.nbhd.length;\n          have L := CA.waveSide Q;\n          have simulates := fun u => CA.Runs (CA.Rule.ofNat u).ca.step B.step (13 * w * ↑L) (42 * g * t * L);\n          simulates r ∧ simulates e"
+      },
+      {
+        "module": "TheoremA",
+        "name": "CA.rows_valid",
+        "type": "∀ (d : CA.HostCost),\n  d ∈ CA.hostCosts →\n    (CA.Rule.ofNat d.rule).exch = CA.Rule.ofNat d.exchange ∧\n      CA.Runs (CA.Rule.ofNat d.rule).ca.step (CA.Street CA.Planar.out).step (2 * d.width) d.ticks"
+      },
+      {
+        "module": "TheoremA",
+        "name": "CA.shared_tiles",
+        "type": "CA.T3832.tiles = CA.T3824.tiles ∧\n  CA.T3760.tiles = CA.T3824.tiles ∧ CA.T3768.tiles = CA.T3824.tiles ∧ CA.T3320.tiles = CA.T3312.tiles"
+      },
+      {
+        "module": "Universal.Plane",
+        "name": "CA.street_vn_exact",
+        "type": "∀ {n : Nat},\n  0 < n →\n    ∀ (f : Fin n → Fin n → Fin n → Fin n → Fin n → Fin n),\n      CA.Runs (CA.Street CA.Full.out).step (CA.VN f).step (↑(CA.half n)) (CA.period n)"
+      },
+      {
+        "module": "TheoremA",
+        "name": "CA.table_A",
+        "type": "have exchanged := List.map (fun n => (CA.Rule.ofNat n).exch.number) CA.allIntrinsic;\nhave numbered := CA.allIntrinsic ++ exchanged;\nexchanged = [3087, 1739, 1227, 3852, 3340, 3940, 3428, 3876, 3364, 3908, 3396, 3844, 3332] ∧\n  CA.allIntrinsic.length = 13 ∧ numbered.length = 26 ∧ numbered.Nodup"
+      },
+      {
+        "module": "TheoremD",
+        "name": "CA.table_D",
+        "type": "∀ (e : CA.Line),\n  e ∈ CA.tableD →\n    (CA.Rule.ofNat e.rule).exch.number = e.exchange ∧\n      CA.RunsRule110With (CA.Rule.ofNat e.rule) e.W e.H e.G e.d e.s e.p e.v ∧\n        CA.RunsRule110With (CA.Rule.ofNat e.rule).exch e.W e.H e.G e.d e.s e.p !e.v"
+      },
+      {
+        "module": "TheoremA",
+        "name": "CA.theorem_A",
+        "type": "∀ (r : Nat),\n  r ∈ CA.allIntrinsic →\n    CA.IntrinsicallyUniversal (CA.Rule.ofNat r).ca ∧ CA.IntrinsicallyUniversal (CA.Rule.ofNat r).exch.ca"
+      },
+      {
+        "module": "TheoremA",
+        "name": "CA.theorem_A_numbered",
+        "type": "∀ (n : Nat),\n  n ∈ List.flatMap (fun d => [d.rule, d.exchange]) CA.hostCosts → CA.IntrinsicallyUniversal (CA.Rule.ofNat n).ca"
+      },
+      {
+        "module": "TheoremA",
+        "name": "CA.theorem_A_wires",
+        "type": "∀ (r : Nat),\n  r ∈ CA.rulesA → CA.IntrinsicallyUniversal (CA.Rule.ofNat r).ca ∧ CA.IntrinsicallyUniversal (CA.Rule.ofNat r).exch.ca"
+      },
+      {
+        "module": "Universal.Signals",
+        "name": "CA.theorem_B",
+        "type": "∀ (n : Nat),\n  (CA.CarriesBanks (CA.Rule.ofNat n) ∨\n      CA.CarriesTwoPhase (CA.Rule.ofNat n) ∨ ∃ w, 4 ≤ w ∧ CA.CarriesWide w (CA.Rule.ofNat n)) →\n    (CA.Rule.ofNat n).born 2 = true →\n      ∀ (c : CA.Config Bool),\n        (CA.Rule.ofNat n).ca.step c = c →\n          ∀ (x y : Int),\n            CA.Solid c x y →\n              CA.Solid c (x + 1) y →\n                CA.Solid c x (y + 1) →\n                  CA.Solid c (x + 1) (y + 1) →\n                    (∀ (a b : Int), CA.Piece c x y a b → ∀ (i : Int), CA.Piece c x y i b) ∨\n                      ∀ (a b : Int), CA.Piece c x y a b → ∀ (j : Int), CA.Piece c x y a j"
+      },
+      {
+        "module": "Universal.Signals",
+        "name": "CA.theorem_B_independent",
+        "type": "∀ {r : CA.Rule},\n  (CA.CarriesBanks r ∨ CA.CarriesTwoPhase r ∨ ∃ w, 4 ≤ w ∧ CA.CarriesWide w r) →\n    r.born 2 = true →\n      ∀ {c d d' : CA.Config Bool},\n        r.ca.step c = c →\n          (∀ (a b : Int), d a b = true → CA.Solid c a b) →\n            (∀ (a b : Int), d' a b = true → CA.Solid c a b) →\n              ∀ (x y : Int),\n                (∀ (a b : Int), CA.Piece c x y a b → d a b = d' a b) →\n                  ∀ (n : Nat) (a b : Int), CA.Piece c x y a b → CA.iter r.ca.step n d a b = CA.iter r.ca.step n d' a b"
+      },
+      {
+        "module": "TheoremD",
+        "name": "CA.theorem_D",
+        "type": "∀ (n : Nat), n ∈ CA.rulesD → CA.RunsRule110 (CA.Rule.ofNat n) ∧ CA.RunsRule110 (CA.Rule.ofNat n).exch"
+      },
+      {
+        "module": "Universal.Signals",
+        "name": "CA.two_phase_rules",
+        "type": "∀ (n : Nat), n < 4096 → (CA.CarriesTwoPhase (CA.Rule.ofNat n) ↔ n ∈ [3728, 3732, 3736, 3740, 3792, 3796, 3800, 3804])"
+      },
+      {
+        "module": "Universal.Plane",
+        "name": "CA.waveRealizes",
+        "type": "∀ {n : Nat} (hn : 0 < n) (f : Fin n → Fin n → Fin n → Fin n → Fin n → Fin n),\n  0 < ↑(CA.half n) ∧\n    0 < CA.period n ∧\n      CA.BlockInjective (↑(CA.half n)) (CA.waveCode hn f) ∧\n        ∀ (c : CA.Config (Fin n)),\n          CA.iter (CA.Street CA.Full.out).step (CA.period n) (CA.enc (↑(CA.half n)) (CA.waveCode hn f) c) =\n            CA.enc (↑(CA.half n)) (CA.waveCode hn f) ((CA.VN f).step c)"
+      },
+      {
+        "module": "Universal.WaveKinds",
+        "name": "CA.wave_kinds",
+        "type": "∀ {n : Nat} (hn : 0 < n) (f : Fin n → Fin n → Fin n → Fin n → Fin n → Fin n) (z : Fin n) (x y : Int),\n  (CA.patT hn f z x y).kind ≠ CA.Full.andA ∧\n    (CA.patT hn f z x y).kind ≠ CA.Full.andB ∧\n      (CA.patT hn f z x y).kind ≠ CA.Full.joinA ∧ (CA.patT hn f z x y).kind ≠ CA.Full.vetoB"
+      },
+      {
+        "module": "Universal.Signals",
+        "name": "CA.wide_signal_rules",
+        "type": "∀ (w : Int),\n  4 ≤ w →\n    ∀ (n : Nat),\n      n < 4096 →\n        (CA.CarriesWide w (CA.Rule.ofNat n) ↔\n          n ∈ [3248, 3252, 3256, 3260, 3312, 3316, 3320, 3324, 3760, 3764, 3768, 3772, 3824, 3828, 3832, 3836])"
+      }
+    ],
+    "root": "Audit",
+    "toolchain": "leanprover/lean4:v4.37.1"
+  },
+  "Mathlib": {
+    "declarations": [
+      {
+        "module": "Computability.Strong",
+        "name": "CA.Effective.binarySites_prim",
+        "type": "∀ (l : CA.Strong.Layout) (h : CA.Strong.Host), Primrec (CA.Strong.binarySites l h)"
+      },
+      {
+        "module": "Computability.Reductions",
+        "name": "CA.Effective.complete_for",
+        "type": "∀ (h : CA.Strong.Host),\n  (CA.Effective.CEComplete fun s => ∃ t, CA.Gate.run h.number (2 * t) (CA.Gate.draw s) 0 0 = true) ∧\n    (CA.Effective.CEComplete fun s => ∃ t, CA.Gate.run h.number t (CA.Gate.draw s) 0 0 = true) ∧\n      (CA.Effective.CEComplete fun s => ∃ t, CA.Gate.run h.exchange (2 * t) (CA.neg (CA.Gate.draw s)) 0 0 = false) ∧\n        CA.Effective.CEComplete fun s => ∃ t, CA.Gate.run h.exchange t (CA.neg (CA.Gate.draw s)) 0 0 = false"
+      },
+      {
+        "module": "Computability.Source",
+        "name": "CA.Effective.fixed_machine",
+        "type": "∃ n M q w,\n  Primrec w ∧\n    ∀ (i : ℕ),\n      CA.Effective.K i ↔\n        ∃ k, Rule54Lean.Tag.StopsIn (Rule54Lean.U15Universal.sourceStep M) k (q, CA.Effective.inputTape (w i))"
+      },
+      {
+        "module": "Computability.Strong",
+        "name": "CA.Effective.haltingCode_complete",
+        "type": "CA.Effective.CEComplete CA.Weak.InstanceBinary.haltingCode"
+      },
+      {
+        "module": "Computability.Source",
+        "name": "CA.Effective.haltingCode_hard",
+        "type": "CA.Effective.K ≤₀ CA.Weak.InstanceBinary.haltingCode"
+      },
+      {
+        "module": "Computability.Periodic",
+        "name": "CA.Effective.periodic_re",
+        "type": "∀ {S : Type} [inst : Primcodable S] [Finite S] (A : CA.Automaton S) (base : CA.Config S) (w : ℤ),\n  0 < w →\n    (∀ (x y i j : ℤ), x % w = i % w → y % w = j % w → base x y = base i j) →\n      ∀ (h : List (ℤ × ℤ × S)),\n        REPred fun s => ∃ t x y, ∀ a ∈ h, CA.iter A.step t (CA.Effective.patch base s) (x + a.1) (y + a.2.1) = a.2.2"
+      },
+      {
+        "module": "Computability.Reductions",
+        "name": "CA.Effective.rule453_complete",
+        "type": "CA.Effective.CEComplete fun s => ∃ t, CA.iter (CA.Rule.ofNat 453).ca.step t (CA.Gate.draw s) 0 0 = true"
+      },
+      {
+        "module": "Computability.Reductions",
+        "name": "CA.Effective.rule461_complete",
+        "type": "CA.Effective.CEComplete fun s => ∃ t, CA.iter (CA.Rule.ofNat 461).ca.step t (CA.Gate.draw s) 0 0 = true"
+      },
+      {
+        "module": "Computability.Strong",
+        "name": "CA.Effective.serialized_reduction",
+        "type": "∀ (l : CA.Strong.Layout) (h : CA.Strong.Host),\n  Computable (CA.Strong.binarySites l h) ∧\n    ∀ (xs : CA.Weak.InstanceBinary.Bits),\n      CA.Strong.Reduction h.number h.exchange (CA.Strong.binarySites l h xs) (CA.Weak.InstanceBinary.haltingCode xs)"
+      },
+      {
+        "module": "Computability.Reductions",
+        "name": "CA.Effective.site_reduction",
+        "type": "∀ (l : CA.Strong.Layout) (h : CA.Strong.Host),\n  ∃ f, Primrec f ∧ ∀ (i : ℕ), CA.Strong.Reduction h.number h.exchange (f i) (CA.Effective.K i)"
+      }
+    ],
+    "root": "Computability.Strong",
+    "toolchain": "leanprover/lean4:v4.23.0"
+  },
+  "Planar": {
+    "declarations": [
+      {
+        "module": "PlanarLogspace",
+        "name": "CA.Weak.Planar.bound",
+        "type": "CA.Weak.BoundFor (CA.Weak.Planar.Both False) CA.Weak.allRules 335 650"
+      },
+      {
+        "module": "PlanarLogspace",
+        "name": "CA.Weak.Planar.finite_bound",
+        "type": "CA.Weak.BoundFor (CA.Weak.Planar.Both True) Detector.Counts.bandStarts 82 152"
+      },
+      {
+        "module": "PlanarLogspace",
+        "name": "CA.Weak.Planar.pair",
+        "type": "∀ {n : Nat},\n  n ∈ CA.Weak.allRules →\n    CA.Weak.Planar.Both (n ∈ Detector.Counts.bandStarts) (CA.Rule.ofNat n) ∧\n      CA.Weak.Planar.Both (n ∈ Detector.Counts.bandStarts) (CA.Rule.ofNat n).exch"
+      },
+      {
+        "module": "LoaderAlignment",
+        "name": "Compact.Alignment.printed",
+        "type": "∀ {n : Nat} (M : Rule54Lean.Tag.Machine (Fin n)) (i : Fin n),\n  ∃ f,\n    Detector.TM.TuringLogspace f ∧\n      ∃ B,\n        ∀ (v : List Bool),\n          have a := (CA.Weak.Words.restore (Detector.Loader.unpack (f v))).read;\n          have b := (CA.Weak.Words.restore (Detector.Loader.unpack (f []))).read;\n          (f v).length ≤ B * (v.length + 1) ∧\n            CA.Weak.PlanarSource.Correct a\n                (∃ k,\n                  Rule54Lean.Tag.StopsIn (Rule54Lean.U15Universal.sourceStep M) k\n                    (i, Compact.Detector.Loader.inputTape v)) ∧\n              ∀ (x : Int), x ≤ 3 ∨ ↑B * (↑v.length + 1) ≤ x → a x = b x"
+      },
+      {
+        "module": "LoaderGrid",
+        "name": "Compact.Detector.Program.offsets",
+        "type": "Compact.Detector.Program.bank.offset 396 = 56933154 ∧ Compact.Detector.Program.bank.offset 98 = 20864914"
+      }
+    ],
+    "root": "PlanarAudit",
+    "toolchain": "leanprover/lean4:v4.23.0"
+  },
+  "nine-453": {
+    "declarations": [
+      {
+        "module": "AnyTick",
+        "name": "CA.AnyTick.cell",
+        "type": "{N : Nat} → Rule54Lean.Tag.Machine (Fin N) → Fin N × Rule54Lean.SourceMachine.Tape → CA.Gate.Scene"
+      },
+      {
+        "module": "AnyTick",
+        "name": "CA.AnyTick.cell_correct",
+        "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (z : Fin N × Rule54Lean.SourceMachine.Tape),\n  CA.AnyTick.cell M z = CA.Gate.draw (CA.AnyTick.sites M z)"
+      },
+      {
+        "module": "DistinctPackets",
+        "name": "CA.AnyTick.extra_sites",
+        "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (z : Fin N × Rule54Lean.SourceMachine.Tape),\n  List.length (CA.AnyTick.sites M z) = ((CA.Strong.sites M z).length - if 453 = 453 then 21 else 7) + 13"
+      },
+      {
+        "module": "FirstHit",
+        "name": "CA.AnyTick.first_even",
+        "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (z : Fin N × Rule54Lean.SourceMachine.Tape),\n  (∃ k, Rule54Lean.Tag.StopsIn (Rule54Lean.U15Universal.sourceStep M) k z) ↔\n    ∃ t,\n      CA.Gate.run 453 (2 * t) (CA.Gate.draw (CA.AnyTick.sites M z)) 0 0 = true ∧\n        ∀ (j : Nat), j < 2 * t → CA.Gate.run 453 j (CA.Gate.draw (CA.AnyTick.sites M z)) 0 0 = false"
+      },
+      {
+        "module": "RunBeacon",
+        "name": "CA.AnyTick.first_hit",
+        "type": "∀ (a : CA.Gate.Node.Row.Run) (d : CA.Echo.Port.Cross.Layout.Traffic) (w : Fin 10 → CA.Loader.Train),\n  CA.AnyTick.follows a d w →\n    ∀ (q : Nat),\n      (CA.AnyTick.station a).a q = true →\n        CA.AnyTick.before (CA.AnyTick.station a) (CA.AnyTick.atSlot (CA.AnyTick.station a) q) →\n          have t := 2 * CA.AnyTick.atSlot (CA.AnyTick.station a) q + 10;\n          CA.Gate.run 453 t (CA.AnyTick.start a d w) CA.AnyTick.aim.fst CA.AnyTick.aim.snd = true ∧\n            ∀ (k : Nat),\n              k < t → CA.Gate.run 453 k (CA.AnyTick.start a d w) CA.AnyTick.aim.fst CA.AnyTick.aim.snd = false"
+      },
+      {
+        "module": "FirstHit",
+        "name": "CA.AnyTick.first_time",
+        "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (z : Fin N × Rule54Lean.SourceMachine.Tape) (n : Nat),\n  Rule54Lean.Tag.StopsIn (Rule54Lean.Tag.tmStep Rule54Lean.SourceMachine.u15) n\n      (Rule54Lean.U15Universal.compile M 0 z) →\n    have g := CA.Gate.draw (CA.AnyTick.sites M z);\n    CA.Gate.run 453 (CA.AnyTick.tick M z n) g 0 0 = true ∧\n      ∀ (k : Nat), k < CA.AnyTick.tick M z n → CA.Gate.run 453 k g 0 0 = false"
+      },
+      {
+        "module": "FirstHit",
+        "name": "CA.AnyTick.first_time_dual",
+        "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (z : Fin N × Rule54Lean.SourceMachine.Tape) (n : Nat),\n  Rule54Lean.Tag.StopsIn (Rule54Lean.Tag.tmStep Rule54Lean.SourceMachine.u15) n\n      (Rule54Lean.U15Universal.compile M 0 z) →\n    have g := CA.neg (CA.Gate.draw (CA.AnyTick.sites M z));\n    CA.Gate.run 1739 (CA.AnyTick.tick M z n) g 0 0 = false ∧\n      ∀ (k : Nat), k < CA.AnyTick.tick M z n → CA.Gate.run 1739 k g 0 0 = true"
+      },
+      {
+        "module": "Beacon",
+        "name": "CA.AnyTick.impact_trace",
+        "type": "∀ (k : Nat), k ≤ 10 → CA.Gate.run 453 k CA.AnyTick.impact CA.AnyTick.aim.fst CA.AnyTick.aim.snd = decide (k = 10)"
+      },
+      {
+        "module": "AnyTick",
+        "name": "CA.AnyTick.new_encoder",
+        "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (z : Fin N × Rule54Lean.SourceMachine.Tape),\n  have p := CA.Gate.Node.System.program M z;\n  CA.Gate.draw (CA.AnyTick.sites M z) =\n    CA.Gate.shift (-CA.AnyTick.aim.fst) (-CA.AnyTick.aim.snd) (CA.AnyTick.start p.run p.traffic p.train)"
+      },
+      {
+        "module": "AnyTick",
+        "name": "CA.AnyTick.physical",
+        "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (z : Fin N × Rule54Lean.SourceMachine.Tape),\n  have p := CA.Gate.Node.System.program M z;\n  CA.AnyTick.follows p.run p.traffic p.train"
+      },
+      {
+        "module": "AnyTick",
+        "name": "CA.AnyTick.sites",
+        "type": "{N : Nat} → Rule54Lean.Tag.Machine (Fin N) → Fin N × Rule54Lean.SourceMachine.Tape → CA.Gate.Sites"
+      },
+      {
+        "module": "Interior",
+        "name": "CA.AnyTick.terminal_only",
+        "type": "∀ (a : CA.Gate.Node.Row.Run) (d : CA.Echo.Port.Cross.Layout.Traffic) (w : Fin 10 → CA.Loader.Train) (t : Nat)\n  (x y : Int),\n  CA.AnyTick.near x y → CA.Fabric.layer (CA.Gate.Node.System.fabric a d w) t x y = (CA.AnyTick.station a).startAt t x y"
+      },
+      {
+        "module": "Reduction",
+        "name": "CA.Board.Program.consistent",
+        "type": "∀ (a : CA.Echo.Port.Setup) {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (z : Fin N × Rule54Lean.SourceMachine.Tape),\n  have p := CA.Board.Program.prepare a M z;\n  ∀ (c : Nat) (j : CA.Board.Lane),\n    c = 1 ∨ c = 2 →\n      p.issued c j = CA.Echo.Port.writes p.m 6 p.x.row.length c (Stream15.track (CA.Board.project j) p.rows)"
+      },
+      {
+        "module": "Reduction",
+        "name": "CA.Board.Program.fires_at",
+        "type": "∀ (P : CA.Board.Program),\n  P.Size →\n    P.rows = CA.Board.written P.x →\n      ∀ (q : Nat),\n        CA.Board.out_halt (CA.Board.E P q) = true ↔ ∃ n, Rule54Lean.Tag.StopsIn Stream15.advance n P.x ∧ q = P.checkAt n"
+      },
+      {
+        "module": "Launch",
+        "name": "CA.Board.stops_iff",
+        "type": "∀ (x : Stream15.Frame) (n : Nat),\n  Rule54Lean.Tag.StopsIn Stream15.advance n x ↔\n    CA.Board.running x n = true ∧ Stream15.advance (Stream15.frame x n) = none"
+      },
+      {
+        "module": "PairEcho",
+        "name": "CA.Diagonal.Pair.Echo.probe",
+        "type": "∀ (k : Nat),\n  2 ≤ k →\n    ∀ (L : List Nat) (h : Nat),\n      0 < h →\n        ∀ (x : Int),\n          1 - ↑(2 ^ k) < x →\n            x < ↑(2 ^ k) →\n              CA.Diagonal.Pair.Echo.field k L (h * 2 ^ k - 1) x x = CA.Diagonal.Pair.Echo.echo L h ∧\n                CA.Diagonal.Pair.Echo.field k L (h * 2 ^ k - 2) x x =\n                  (CA.Diagonal.Pair.Echo.echo L h && decide (x % 4 = 2 ∨ x % 4 = 3))"
+      },
+      {
+        "module": "PairEcho",
+        "name": "CA.Diagonal.Pair.Echo.tap_spec",
+        "type": "∀ (h m : Nat), CA.Diagonal.Pair.Echo.tap h m = true ↔ m < h ∧ CA.Diagonal.Pair.Power (h - m)"
+      },
+      {
+        "module": "Pair",
+        "name": "CA.Diagonal.Pair.advance",
+        "type": "∀ (n : Nat),\n  n ∈ [453, 461] →\n    ∀ (t : Nat) (w : CA.Diagonal.Pair.Row),\n      CA.Diagonal.Pair.Alt t w →\n        CA.iter (CA.Rule.ofNat n).ca.step 2 (CA.Diagonal.Pair.paint w) =\n          CA.Diagonal.Pair.paint (CA.Diagonal.Pair.rule90 w)"
+      },
+      {
+        "module": "Pair",
+        "name": "CA.Diagonal.Pair.alternate",
+        "type": "∀ (t : Nat) (w : CA.Diagonal.Pair.Row),\n  CA.Diagonal.Pair.Alt t w → CA.Diagonal.Pair.Alt (t + 1) (CA.Diagonal.Pair.rule90 w)"
+      },
+      {
+        "module": "Bank",
+        "name": "CA.Echo.Bank.read",
+        "type": "∀ {m L s n j : Nat} {writes : List Nat},\n  2 * (2 * L + 3 * (s + 4)) + 1 ≤ 2 ^ m →\n    L % 3 = 0 →\n      CA.Echo.Bank.History m L s n (j + CA.Echo.start m n) writes →\n        CA.Echo.start m n ≤ j →\n          2 * j ≤ 3 * CA.Echo.start m n →\n            j % 3 = CA.Echo.start m n % 3 →\n              (CA.Diagonal.Pair.Echo.echo writes (j + CA.Echo.start m n) = true ↔ j ∈ writes)"
+      },
+      {
+        "module": "Epoch",
+        "name": "CA.Echo.Port.read_shift",
+        "type": "∀ (r : Nat),\n  r ∈ [453, 461] →\n    ∀ (k : Nat),\n      2 ≤ k →\n        ∀ (ws : List Nat) (q : Nat),\n          0 < q →\n            ∀ (s : Int),\n              s % 4 = 0 →\n                1 - ↑(2 ^ k) < s - 16 →\n                  s + 16 < ↑(2 ^ k) →\n                    have p := CA.Echo.slice k ws (q * 2 ^ k - 2) 0;\n                    CA.Echo.run r 14 (CA.Echo.mix p (CA.Echo.Port.readCut s true)) =\n                      CA.Echo.mix (CA.Echo.run r 14 p) (CA.Echo.Port.send s !CA.Diagonal.Pair.Echo.echo ws q)"
+      },
+      {
+        "module": "Epoch",
+        "name": "CA.Echo.Port.transactionGap",
+        "type": "∀ (r : Nat),\n  r ∈ [453, 461] →\n    ∀ (k : Nat),\n      2 ≤ k →\n        32 ≤ 2 ^ k →\n          ∀ (W A : CA.Echo.Port.Stream),\n            CA.Echo.Port.AllowedGap W A →\n              ∀ (q : Nat),\n                0 < q →\n                  ∀ (s : Int),\n                    s % 4 = 0 →\n                      1 - ↑(2 ^ k) < s - 16 →\n                        s + 16 < ↑(2 ^ k) →\n                          CA.Echo.Port.flight r s (W q) (A q) (CA.Echo.Port.before k W q) =\n                            CA.Echo.mix (CA.Echo.Port.after k W q) (CA.Echo.Port.send s (CA.Echo.Port.reply W A q))"
+      },
+      {
+        "module": "Slots",
+        "name": "CA.Echo.recover",
+        "type": "∀ {m L s : Nat},\n  2 * (2 * L + 3 * (s + 4)) + 1 ≤ 2 ^ m →\n    L % 3 = 0 →\n      ∀ {k n i j : Nat},\n        i < s + 2 * k →\n          k ≤ n →\n            CA.Echo.start m k % 3 = CA.Echo.start m n % 3 →\n              CA.Echo.start m n ≤ j →\n                2 * j ≤ 3 * CA.Echo.start m n →\n                  j % 3 = CA.Echo.start m n % 3 →\n                    (CA.Diagonal.Pair.Power (j + CA.Echo.start m n - CA.Echo.slot m L k i) ↔\n                      k = n ∧ CA.Echo.slot m L k i = j)"
+      },
+      {
+        "module": "ZoneProof",
+        "name": "CA.Fabric.Path.Zones.safe",
+        "type": "∀ (s : CA.Fabric.Path.Span),\n  s ∈ CA.Fabric.Path.Table.rows →\n    CA.Fabric.Path.Zones.check CA.Fabric.Path.Zones.owner CA.Fabric.Path.Zones.atlas s = true"
+      },
+      {
+        "module": "Fabric",
+        "name": "CA.Fabric.compose",
+        "type": "∀ {r : Nat},\n  r ∈ [453, 461] →\n    ∀ (w : List (CA.Fabric.Part r)) (pins : CA.Fabric.Pins w),\n      List.Pairwise CA.Fabric.Apart w →\n        CA.Gate.Assembly.Bounded (CA.Fabric.layer w 0) ∧\n          (∀ (t : Nat), CA.Gate.run r (2 * t) (CA.Fabric.layer w 0) = CA.Fabric.layer w t) ∧\n            ((∃ t, CA.Gate.run r (2 * t) (CA.Fabric.layer w 0) 0 0 = true) ↔\n              ∃ t p, p ∈ w ∧ CA.Fabric.front p t 0 0 = true)"
+      },
+      {
+        "module": "Fabric",
+        "name": "CA.Fabric.protect",
+        "type": "∀ {r : Nat} {p q : CA.Fabric.Part r} {a b : CA.Fabric.Zone} {origin : Int},\n  CA.Fabric.Inside p a origin → CA.Fabric.Inside q b origin → CA.Fabric.Clear a b → CA.Fabric.Apart p q"
+      },
+      {
+        "module": "GateAggregate",
+        "name": "CA.Fabric.together",
+        "type": "(w : List (CA.Fabric.Part 453)) → List.Pairwise CA.Fabric.Apart w → CA.Fabric.Part 453"
+      },
+      {
+        "module": "Flight",
+        "name": "CA.Gate.Flight.unique",
+        "type": "∀ (n : Nat),\n  n < 4096 →\n    (CA.Gate.run n 2 (CA.Gate.draw CA.Gate.H) = CA.Gate.draw (CA.Gate.pose (1, 1) CA.Gate.Frame.eye CA.Gate.H) ↔\n      n ∈ [453, 461])"
+      },
+      {
+        "module": "StationLayout",
+        "name": "CA.Gate.Node.Row.Run.laws",
+        "type": "∀ (a : CA.Gate.Node.Row.Run), CA.Gate.Node.Row.spec.Laws a.s"
+      },
+      {
+        "module": "StationSpec",
+        "name": "CA.Gate.Node.Row.StationSpec.model_law",
+        "type": "∀ (p : CA.Gate.Node.Row.StationSpec) {s : CA.Gate.Node.Streams}, p.Laws s → ∀ (i d f : Nat), (p.model i d f).equation s"
+      },
+      {
+        "module": "GatePanel",
+        "name": "CA.Gate.Node.Row.table_valid",
+        "type": "∀ (i : CA.Gate.Node.Row.Index), CA.Gate.Node.Row.legal i = true"
+      },
+      {
+        "module": "GateReality",
+        "name": "CA.Gate.Node.System.autonomous",
+        "type": "∀ (a : CA.Gate.Node.Row.Run) (d : CA.Echo.Port.Cross.Layout.Traffic) (w : Fin 10 → CA.Loader.Train),\n  CA.Fabric.Path.Alignment a.s d w →\n    d.W 0 = CA.Echo.Port.clockWrite →\n      CA.Gate.Node.System.Matches a.s → CA.Gate.Node.System.independent a.s → CA.Gate.Node.System.Autonomous a d w"
+      },
+      {
+        "module": "GateSystem",
+        "name": "CA.Gate.Node.System.execute",
+        "type": "∀ (w : List (CA.Fabric.Part 453)),\n  List.Pairwise CA.Fabric.Apart w →\n    (∀ (t : Nat), CA.Fabric.signals w CA.Fabric.Part.emit t = CA.Fabric.signals w CA.Fabric.Part.receive t) →\n      CA.Gate.Assembly.Bounded (CA.Fabric.layer w 0) ∧\n        ∀ (t : Nat), CA.Gate.run 453 (2 * t) (CA.Fabric.layer w 0) = CA.Fabric.layer w t"
+      },
+      {
+        "module": "GateReality",
+        "name": "CA.Gate.Node.System.full",
+        "type": "∀ (a : CA.Gate.Node.Row.Run) (d : CA.Echo.Port.Cross.Layout.Traffic) (w : Fin 10 → CA.Loader.Train),\n  CA.Gate.Node.System.independent a.s → List.Pairwise CA.Fabric.Apart (CA.Gate.Node.System.fabric a d w)"
+      },
+      {
+        "module": "GateRealize",
+        "name": "CA.Gate.Node.System.matching",
+        "type": "∀ (s : CA.Gate.Node.Streams), CA.Gate.Node.System.Matches s"
+      },
+      {
+        "module": "SeedList",
+        "name": "CA.Loader.Smaller.packet_count",
+        "type": "∀ {n : Nat} (M : Rule54Lean.Tag.Machine (Fin n)) (z : Fin n × Rule54Lean.SourceMachine.Tape),\n  have w := CA.Loader.compiled M z;\n  List.length (CA.Gate.Node.System.packets w) =\n      7 * (w.width + 2 + CA.Loader.Smaller.ones w.width w.left + CA.Loader.Smaller.ones w.width w.right) ∧\n    List.length (CA.Gate.Node.System.packets w) ≤ 7 * (3 * w.width + 2)"
+      },
+      {
+        "module": "MemoryLower",
+        "name": "CA.MemoryLower.Controller.decide_hit",
+        "type": "∀ (c : CA.MemoryLower.Controller) (s : c.Seed), c.check s = true ↔ ∃ t, c.output s t = true"
+      },
+      {
+        "module": "MemoryLower",
+        "name": "CA.MemoryLower.Controller.periodic",
+        "type": "∀ (c : CA.MemoryLower.Controller) (s : c.Seed),\n  ∃ a p, 0 < p ∧ a + p ≤ s.snd.length + c.states ∧ ∀ (t : Nat), t ≥ a → c.output s (t + p) = c.output s t"
+      },
+      {
+        "module": "MemoryLower",
+        "name": "CA.MemoryLower.nine_clock",
+        "type": "∀ (c : CA.MemoryLower.Controller) (s : c.Seed) (z : CA.Echo.Port.Setup),\n  c.output s ≠ CA.Echo.Port.sense z CA.Echo.Port.clockWrite CA.Echo.Port.clockRead"
+      },
+      {
+        "module": "MemoryLower",
+        "name": "CA.MemoryLower.nine_full",
+        "type": "∀ (m n : Nat) (x : Stream15.Frame),\n  CA.Board.running x n = true →\n    have c := CA.Echo.start m n % 3;\n    have W := CA.Echo.Port.writes m 6 x.row.length c (Stream15.track Stream15.valid (CA.Board.written x));\n    CA.Echo.Port.AllowedGap W (CA.Echo.Port.listens c) ∧\n      CA.MemoryLower.count W (CA.Echo.slot m 6 n 0) (3 * (x.row.length + 2 * n)) = x.row.length + 2 * n"
+      },
+      {
+        "module": "MemoryLower",
+        "name": "CA.MemoryLower.no_finite_reduction",
+        "type": "∀ (c : CA.MemoryLower.Controller) (encode : Nat → Nat → c.Seed) (halts : Nat → Nat → Prop),\n  (∃ p, ∀ (x : Nat), halts p x ↔ c.check (encode x x) = false) →\n    ¬∀ (p x : Nat), halts p x ↔ ∃ t, c.output (encode p x) t = true"
+      },
+      {
+        "module": "MemoryLower",
+        "name": "CA.MemoryLower.single_clock",
+        "type": "∀ (c : CA.MemoryLower.Controller) (s : c.Seed) (r m : Nat) (x : Stream15.Frame),\n  max 114 (36 * x.row.length + 49) + 1 ≤ 2 ^ m →\n    m % 2 = 0 → r ∈ [453, 461] → c.output s ≠ fun q => (CA.SerialLine.cmd r m x q).isSome"
+      },
+      {
+        "module": "MemoryLower",
+        "name": "CA.MemoryLower.write_bound",
+        "type": "∀ {W A : CA.Echo.Port.Stream}, CA.Echo.Port.AllowedGap W A → ∀ (a n : Nat), CA.MemoryLower.count W a n ≤ (n + 2) / 3"
+      },
+      {
+        "module": "OnePort",
+        "name": "CA.OnePort.port_read",
+        "type": "∀ {m b : Nat},\n  max 114 (36 * b + 49) + 1 ≤ 2 ^ m →\n    m % 2 = 0 →\n      ∀ (r : Nat),\n        r ∈ [453, 461] →\n          ∀ {W A : CA.Echo.Port.Stream},\n            CA.OnePort.Scheduled m b W →\n              (∀ (q : Nat), A q = true → q % 6 = 4 ∨ q % 6 = 5) →\n                ∀ {q n : Nat},\n                  CA.OnePort.sample (CA.Echo.start m n) q →\n                    A q = true → CA.Echo.Port.result r 176 0 W A q = !W (q - CA.Echo.start m n)"
+      },
+      {
+        "module": "RadiusLower",
+        "name": "CA.RadiusLower.bounds",
+        "type": "∀ {N : Nat} {U : Rule54Lean.Tag.Machine (Fin N)} {q : Fin N} {E : Rule54Lean.SourceMachine.Tape → CA.Gate.Sites}\n  {test : CA.Gate.Scene → Prop},\n  CA.RadiusLower.Hosts U q E →\n    CA.RadiusLower.Correct U q E test →\n      ∃ c,\n        ∀ (n r : Nat),\n          (∀ (t : Rule54Lean.SourceMachine.Tape),\n              CA.RadiusLower.size t = c + 2 * n → CA.RadiusLower.Halts U q t → CA.RadiusLower.Fits (E t) r) →\n            n ≤ 1 + 2 * r * (r + 1) ∧ ∀ (lines : List Int), CA.RadiusLower.OnLines E lines → n ≤ lines.length * (r + 1)"
+      },
+      {
+        "module": "RadiusLower",
+        "name": "CA.RadiusLower.budget",
+        "type": "∀ {N : Nat} {U : Rule54Lean.Tag.Machine (Fin N)} {q : Fin N} {E : Rule54Lean.SourceMachine.Tape → CA.Gate.Sites}\n  {test : CA.Gate.Scene → Prop},\n  CA.RadiusLower.Hosts U q E →\n    CA.RadiusLower.Correct U q E test →\n      ∃ c,\n        ∀ (L r : Nat),\n          (∀ (t : Rule54Lean.SourceMachine.Tape), CA.RadiusLower.size t ≤ L → CA.RadiusLower.Fits (E t) r) →\n            L ≤ c + 2 * (1 + 2 * r * (r + 1)) ∧\n              ∀ (lines : List Int), CA.RadiusLower.OnLines E lines → L ≤ c + 2 * (lines.length * (r + 1))"
+      },
+      {
+        "module": "RadiusLower",
+        "name": "CA.RadiusLower.capacity",
+        "type": "∀ {n : Nat} (pictures : Nat → CA.Gate.Scene),\n  (∀ (i : Nat), i < 2 ^ n → ∀ (j : Nat), j < i → pictures i ≠ pictures j) →\n    ∀ (points : CA.Gate.Sites),\n      (∀ (i : Nat),\n          i < 2 ^ n → ∀ (j : Nat), j < i → ∀ (x y : Int), ¬(x, y) ∈ points → pictures i x y = pictures j x y) →\n        n ≤ List.length points"
+      },
+      {
+        "module": "RadiusLower",
+        "name": "CA.RadiusLower.first_spec",
+        "type": "∀ (E : Rule54Lean.SourceMachine.Tape → CA.Gate.Sites) (d n i : Nat),\n  CA.RadiusLower.Search.eval E CA.RadiusLower.first (d, n, i) = true ↔\n    ∀ (j : Nat), j < i → CA.Gate.draw (E (CA.RadiusLower.code d d n i)) ≠ CA.Gate.draw (E (CA.RadiusLower.code d d n j))"
+      },
+      {
+        "module": "WidthLower",
+        "name": "CA.RadiusLower.frame_size",
+        "type": "∀ (N : Nat) (b : Bool),\n  (Rule54Lean.U15Print.tokens\n        (Rule54Lean.U15BiTag.frame Rule54Lean.U15Universal.alphabet (Rule54Lean.U15Universal.controls N)\n          (Sum.inl (Rule54Lean.Clockwise.C.data (Rule54Lean.Clockwise.Atom.bit b))))).length =\n    if b = true then 48 else 28"
+      },
+      {
+        "module": "InputWidth",
+        "name": "CA.RadiusLower.input_width",
+        "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (i : Fin N) (t : Rule54Lean.SourceMachine.Tape),\n  (Stream15.input M (i, t)).row.length ≤ CA.RadiusLower.bound M (CA.RadiusLower.size t)"
+      },
+      {
+        "module": "WidthLower",
+        "name": "CA.RadiusLower.queue_size",
+        "type": "∀ {N : Nat} (i : Fin N) (t : Rule54Lean.SourceMachine.Tape),\n  (Rule54Lean.U15Print.tokens\n        (Rule54Lean.U15BiTag.frames Rule54Lean.U15Universal.alphabet (Rule54Lean.U15Universal.controls N)\n          (Rule54Lean.Clockwise.nwEncoding i t))).length =\n    CA.RadiusLower.queueBits i t"
+      },
+      {
+        "module": "RadiusLower",
+        "name": "CA.RadiusLower.same_spec",
+        "type": "∀ (a b : CA.Gate.Sites), CA.RadiusLower.same a b = true ↔ CA.Gate.draw a = CA.Gate.draw b"
+      },
+      {
+        "module": "RadiusLower",
+        "name": "CA.RadiusLower.separate",
+        "type": "∀ {N : Nat} {U : Rule54Lean.Tag.Machine (Fin N)} {q : Fin N} {E : Rule54Lean.SourceMachine.Tape → CA.Gate.Sites}\n  {test : CA.Gate.Scene → Prop},\n  CA.RadiusLower.Hosts U q E →\n    CA.RadiusLower.Correct U q E test →\n      ∃ p,\n        ∀ (n i : Nat),\n          i < 2 ^ n →\n            CA.RadiusLower.Halts U q (CA.RadiusLower.code p p n i) ∧\n              ∀ (j : Nat),\n                j < i → CA.Gate.draw (E (CA.RadiusLower.code p p n i)) ≠ CA.Gate.draw (E (CA.RadiusLower.code p p n j))"
+      },
+      {
+        "module": "InputWidth",
+        "name": "CA.RadiusLower.width_exact",
+        "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (q : Fin N) (t : Rule54Lean.SourceMachine.Tape),\n  (Stream15.input M (q, t)).row.length = max (2 * CA.RadiusLower.programLength M + 5) (CA.RadiusLower.queueBits q t)"
+      },
+      {
+        "module": "WidthLower",
+        "name": "CA.RadiusLower.width_lower",
+        "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (q : Fin N) (t : Rule54Lean.SourceMachine.Tape),\n  28 * CA.RadiusLower.size t ≤ (Stream15.input M (q, t)).row.length"
+      },
+      {
+        "module": "FieldCount",
+        "name": "CA.SerialLine.FieldCount.actual",
+        "type": "∀ (xs : List Stream15.Letter) (i : Nat),\n  [Stream15.Serial.bit xs (3 * i), Stream15.Serial.bit xs (3 * i + 1), Stream15.Serial.bit xs (3 * i + 2)] =\n    CA.SerialLine.FieldCount.triple xs[i]?"
+      },
+      {
+        "module": "FieldCount",
+        "name": "CA.SerialLine.FieldCount.attained",
+        "type": "CA.SerialLine.FieldCount.Code 3 CA.SerialLine.FieldCount.triple"
+      },
+      {
+        "module": "FieldCount",
+        "name": "CA.SerialLine.FieldCount.minimum",
+        "type": "∀ {w : Nat} {f : Stream15.NoLast.Token → List Bool}, CA.SerialLine.FieldCount.Code w f → 3 ≤ w"
+      },
+      {
+        "module": "FieldCount",
+        "name": "CA.SerialLine.FieldCount.pair_bound",
+        "type": "∀ {w d : Nat} {f : Stream15.NoLast.Token → List Bool} {u width : Nat → Nat} {clock : Nat → Prop},\n  CA.SerialLine.FieldCount.Code w f →\n    CA.SerialLine.Stride.Shared d u width clock → CA.SerialLine.Stride.FixedLag u → 36 ≤ w * d"
+      },
+      {
+        "module": "FieldCount",
+        "name": "CA.SerialLine.FieldCount.pair_bound_overlap",
+        "type": "∀ {w d : Nat} {f : Stream15.NoLast.Token → List Bool} {u width : Nat → Nat} {clock : Nat → Prop},\n  CA.SerialLine.FieldCount.Code w f →\n    CA.SerialLine.Stride.Shared d u width clock → CA.SerialLine.Stride.Overlap d u width → 36 ≤ w * d"
+      },
+      {
+        "module": "SerialHandover",
+        "name": "CA.SerialLine.Handover.reply_bit",
+        "type": "∀ (r : Nat),\n  r ∈ [453, 461] →\n    ∀ {m : Nat} {x : Stream15.Frame},\n      max 114 (36 * x.row.length + 49) + 1 ≤ 2 ^ m →\n        m % 2 = 0 →\n          0 < x.row.length →\n            ∀ (n : Nat),\n              CA.SerialLine.Handover.pixel\n                  (CA.SerialLine.Handover.encounter r (CA.SerialLine.Handover.trajectory r m x n)) =\n                CA.Echo.Port.sensor 0 (CA.SerialLine.encounter r (CA.SerialLine.trajectory r m x n))"
+      },
+      {
+        "module": "SerialHandover",
+        "name": "CA.SerialLine.Handover.slot",
+        "type": "∀ (r : Nat),\n  r ∈ [453, 461] →\n    ∀ {m : Nat} {x : Stream15.Frame},\n      max 114 (36 * x.row.length + 49) + 1 ≤ 2 ^ m →\n        m % 2 = 0 →\n          0 < x.row.length →\n            ∀ (n : Nat),\n              CA.SerialLine.Handover.encounter r (CA.SerialLine.Handover.expected r m x n) =\n                CA.Gate.Assembly.join (CA.Echo.Port.Lead.spent 176 (CA.SerialLine.writes m x) (n + 1) 128)\n                  (CA.Echo.Port.Lead.beam 10000 128\n                    (CA.Echo.Port.sensor 0 (CA.SerialLine.encounter r (CA.SerialLine.trajectory r m x n))))"
+      },
+      {
+        "module": "SerialHandover",
+        "name": "CA.SerialLine.Handover.universal",
+        "type": "∀ (r : Nat),\n  r ∈ [453, 461] →\n    ∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (z : Fin N × Rule54Lean.SourceMachine.Tape),\n      have x := Stream15.input M z;\n      (∃ k, Rule54Lean.Tag.StopsIn (Rule54Lean.U15Universal.sourceStep M) k z) ↔\n        ∃ n,\n          CA.SerialLine.Handover.alarm r\n              (CA.SerialLine.Handover.trajectory r (CA.SerialLine.exponent x.row.length) x n) =\n            true"
+      },
+      {
+        "module": "SerialStride",
+        "name": "CA.SerialLine.Stride.minimum",
+        "type": "∀ {d : Nat} {base width : Nat → Nat} {test : Nat → Prop},\n  CA.SerialLine.Stride.Shared d base width test → CA.SerialLine.Stride.FixedLag base → 12 ≤ d"
+      },
+      {
+        "module": "SerialStride",
+        "name": "CA.SerialLine.Stride.minimum_overlap",
+        "type": "∀ {d : Nat} {base width : Nat → Nat} {test : Nat → Prop},\n  CA.SerialLine.Stride.Shared d base width test → CA.SerialLine.Stride.Overlap d base width → 12 ≤ d"
+      },
+      {
+        "module": "SerialStride",
+        "name": "CA.SerialLine.Stride.optimal",
+        "type": "∀ (b : Nat),\n  CA.SerialLine.Stride.Shared 12 (CA.SerialLine.first (CA.SerialLine.exponent b)) (fun n => 3 * (b + 2 * n))\n      CA.Together.clockPhase ∧\n    CA.SerialLine.Stride.FixedLag (CA.SerialLine.first (CA.SerialLine.exponent b)) ∧\n      (∀ (n i j : Nat),\n          CA.Together.atSlot (CA.OnePort.Three.field (CA.SerialLine.exponent b) n (i + 1) j) =\n            CA.Together.atSlot (CA.OnePort.Three.field (CA.SerialLine.exponent b) n i j) + 36) ∧\n        ∀ (d : Nat) (u f : Nat → Nat) (c : Nat → Prop),\n          CA.SerialLine.Stride.Shared d u f c → CA.SerialLine.Stride.FixedLag u → 12 ≤ d ∧ 36 ≤ 3 * d"
+      },
+      {
+        "module": "SerialStride",
+        "name": "CA.SerialLine.Stride.overlap_attained",
+        "type": "∀ (m b : Nat), CA.SerialLine.Stride.Overlap 12 (CA.SerialLine.first m) fun n => 3 * (b + 2 * n)"
+      },
+      {
+        "module": "SerialStride",
+        "name": "CA.SerialLine.Stride.rigid",
+        "type": "∀ {d : Nat} {base width : Nat → Nat} {test : Nat → Prop},\n  CA.SerialLine.Stride.Shared d base width test →\n    d < 12 → (d = 6 ∨ d = 10) ∧ ∃ N, ∀ (n : Nat), N ≤ n → base n % d + 1 = d"
+      },
+      {
+        "module": "SerialMachine",
+        "name": "CA.SerialLine.consistent",
+        "type": "∀ {m : Nat} {x : Stream15.Frame},\n  max 114 (36 * x.row.length + 49) + 1 ≤ 2 ^ m →\n    m % 2 = 0 →\n      ∀ (r : Nat),\n        r ∈ [453, 461] →\n          0 < x.row.length → ∀ (n : Nat), CA.SerialLine.trajectory r m x n = CA.SerialLine.expected r m x n"
+      },
+      {
+        "module": "SerialTiming",
+        "name": "CA.SerialLine.scan",
+        "type": "∀ {m : Nat} {x : Stream15.Frame},\n  max 114 (36 * x.row.length + 49) + 1 ≤ 2 ^ m →\n    m % 2 = 0 →\n      ∀ (r : Nat),\n        r ∈ [453, 461] →\n          ∀ (n : Nat),\n            CA.Board.running x n = true →\n              have u := CA.SerialLine.samples r m x n;\n              (∀ (i : Nat), i < CA.SerialLine.gap n → u i = false) ∧\n                (∀ (i : Nat),\n                    i < 3 * (Stream15.frame x n).row.length →\n                      u (CA.SerialLine.gap n + i) = Stream15.Serial.bit (Stream15.frame x n).row i) ∧\n                  u (CA.SerialLine.gap n + 3 * (Stream15.frame x n).row.length) = false"
+      },
+      {
+        "module": "SerialMachine",
+        "name": "CA.SerialLine.universal",
+        "type": "∀ (r : Nat),\n  r ∈ [453, 461] →\n    ∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (z : Fin N × Rule54Lean.SourceMachine.Tape),\n      have x := Stream15.input M z;\n      (∃ k, Rule54Lean.Tag.StopsIn (Rule54Lean.U15Universal.sourceStep M) k z) ↔\n        ∃ n, CA.SerialLine.alarm r (CA.SerialLine.trajectory r (CA.SerialLine.exponent x.row.length) x n) = true"
+      },
+      {
+        "module": "OneState",
+        "name": "CA.Strong.Example.operation_lengths",
+        "type": "List.map\n      (fun a =>\n        (Rule54Lean.U15BiTag.rotOp Rule54Lean.U15Universal.alphabet (Rule54Lean.U15Universal.controls 1) a).length)\n      Rule54Lean.U15Universal.alphabet =\n    [4, 14, 24, 34] ∧\n  List.map\n      (fun e =>\n        (List.map\n            (fun a =>\n              (Rule54Lean.U15BiTag.pairOp Rule54Lean.U15Universal.alphabet (Rule54Lean.U15Universal.controls 1)\n                  (Rule54Lean.Clockwise.program CA.Strong.Example.search) e a).length)\n            Rule54Lean.U15Universal.alphabet).sum)\n      (Rule54Lean.U15Universal.controls 1) =\n    [326, 601, 496, 781, 686, 756]"
+      },
+      {
+        "module": "OneState",
+        "name": "CA.Strong.Example.queue_lengths",
+        "type": "List.map\n    (fun b =>\n      List.map\n        (fun s =>\n          (Rule54Lean.U15BiTag.frame Rule54Lean.U15Universal.alphabet (Rule54Lean.U15Universal.controls 1) s).length)\n        (Rule54Lean.Clockwise.nwEncoding (CA.Strong.Example.initial b).fst (CA.Strong.Example.initial b).snd))\n    [true, false] =\n  [[80, 5, 35], [40, 5, 35]]"
+      },
+      {
+        "module": "StrongPair",
+        "name": "CA.Strong.anyTick1739",
+        "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (z : Fin N × Rule54Lean.SourceMachine.Tape),\n  (∃ k, Rule54Lean.Tag.StopsIn (Rule54Lean.U15Universal.sourceStep M) k z) ↔\n    ∃ t, CA.iter (CA.Rule.ofNat 1739).ca.step t (CA.neg (CA.Gate.draw (CA.AnyTick.sites M z))) 0 0 = false"
+      },
+      {
+        "module": "StrongPair",
+        "name": "CA.Strong.anyTick453",
+        "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (z : Fin N × Rule54Lean.SourceMachine.Tape),\n  (∃ k, Rule54Lean.Tag.StopsIn (Rule54Lean.U15Universal.sourceStep M) k z) ↔\n    ∃ t, CA.iter (CA.Rule.ofNat 453).ca.step t (CA.Gate.draw (CA.AnyTick.sites M z)) 0 0 = true"
+      },
+      {
+        "module": "NineSpace",
+        "name": "CA.Strong.any_space",
+        "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (q : Fin N),\n  CA.RadiusLower.Linear (fun t => CA.AnyTick.sites M (q, t)) 10"
+      },
+      {
+        "module": "SeedList",
+        "name": "CA.Strong.cell_correct",
+        "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (z : Fin N × Rule54Lean.SourceMachine.Tape),\n  CA.Strong.cell M z = CA.Gate.Node.System.encode M z"
+      },
+      {
+        "module": "DistinctPackets",
+        "name": "CA.Strong.live_count",
+        "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (z : Fin N × Rule54Lean.SourceMachine.Tape),\n  have w := CA.Gate.Node.System.word M z;\n  have count := 7 * (w.width + 2 + CA.Loader.Smaller.ones w.width w.left + CA.Loader.Smaller.ones w.width w.right);\n  (CA.Strong.sites M z).Nodup ∧\n    (CA.Strong.sites M z).length = List.length CA.Gate.Node.System.fixedSites + count ∧\n      List.Nodup (CA.AnyTick.sites M z) ∧\n        List.length (CA.AnyTick.sites M z) = List.length (CA.AnyTick.changed CA.Gate.Node.System.fixedSites) + count"
+      },
+      {
+        "module": "NineSpace",
+        "name": "CA.Strong.required",
+        "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (q : Fin N) (t : Rule54Lean.SourceMachine.Tape) (r : Nat),\n  CA.RadiusLower.Fits (CA.Strong.sites M (q, t)) r ∨ CA.RadiusLower.Fits (CA.AnyTick.sites M (q, t)) r →\n    28 * CA.RadiusLower.size t * 2 ^ 176 ≤ r"
+      },
+      {
+        "module": "StrongPair",
+        "name": "CA.Strong.rule1739",
+        "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (z : Fin N × Rule54Lean.SourceMachine.Tape),\n  (∃ k, Rule54Lean.Tag.StopsIn (Rule54Lean.U15Universal.sourceStep M) k z) ↔\n    ∃ t, CA.iter (CA.Rule.ofNat 1739).ca.step (2 * t) (CA.neg (CA.Gate.draw (CA.AnyTick.sites M z))) 0 0 = false"
+      },
+      {
+        "module": "StrongPair",
+        "name": "CA.Strong.rule453",
+        "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (z : Fin N × Rule54Lean.SourceMachine.Tape),\n  (∃ k, Rule54Lean.Tag.StopsIn (Rule54Lean.U15Universal.sourceStep M) k z) ↔\n    ∃ t, CA.iter (CA.Rule.ofNat 453).ca.step (2 * t) (CA.Gate.draw (CA.AnyTick.sites M z)) 0 0 = true"
+      },
+      {
+        "module": "SeedList",
+        "name": "CA.Strong.sites_eq",
+        "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (z : Fin N × Rule54Lean.SourceMachine.Tape),\n  CA.Strong.sites M z = CA.Gate.Node.System.sparseSites (CA.Gate.Node.System.word M z)"
+      },
+      {
+        "module": "NineSpace",
+        "name": "CA.Strong.space",
+        "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (q : Fin N),\n  CA.RadiusLower.Linear (fun t => CA.Strong.sites M (q, t)) 10"
+      },
+      {
+        "module": "Together",
+        "name": "CA.Together.clock",
+        "type": "∀ {m b : Nat},\n  max 114 (36 * b + 49) + 1 ≤ 2 ^ m →\n    m % 2 = 0 →\n      ∀ {W : CA.Echo.Port.Stream},\n        CA.OnePort.Three.Scheduled3 m b W →\n          ∀ (r : Nat),\n            r ∈ [453, 461] →\n              ∀ {q : Nat},\n                CA.Together.clockPhase q →\n                  (CA.Echo.Port.result r 176 0 (CA.Together.stored W) CA.Together.query q = false ↔\n                    CA.Diagonal.Pair.Power q)"
+      },
+      {
+        "module": "Together",
+        "name": "CA.Together.data",
+        "type": "∀ {m b : Nat},\n  max 114 (36 * b + 49) + 1 ≤ 2 ^ m →\n    m % 2 = 0 →\n      ∀ {W : CA.Echo.Port.Stream},\n        CA.OnePort.Three.Scheduled3 m b W →\n          ∀ (r : Nat),\n            r ∈ [453, 461] →\n              ∀ (n i j : Nat),\n                i < b + 2 * n →\n                  j < 3 →\n                    CA.Echo.Port.result r 176 0 (CA.Together.stored W) CA.Together.query\n                        (CA.Together.atSlot (CA.OnePort.Three.probe m n i j)) =\n                      !W (CA.OnePort.Three.field m n i j)"
+      },
+      {
+        "module": "HEntrance",
+        "name": "CA.Wire.guarded_ok",
+        "type": "∀ (D : Int),\n  511 + 316 * ↑CA.Trunk.count ≤ D →\n    D ≤ 2 * ↑CA.Trunk.period → CA.Wire.Strip (CA.Wire.guarded D) (2 * ↑CA.Trunk.count) (-64) (-64) CA.Wire.span D"
+      },
+      {
+        "module": "NoLast",
+        "name": "Stream15.NoLast.extended",
+        "type": "∀ (d : Rule54Lean.Tag.Dir) (w : Bool) (xs : List Stream15.Letter),\n  xs ≠ [] →\n    ∀ (g : Nat) (a b : Stream15.NoLast.Token) (ys : List Stream15.NoLast.Token),\n      have all := List.replicate g none ++ Stream15.NoLast.packet xs ++ [none, a, b] ++ ys;\n      Stream15.NoLast.play d (Stream15.NoLast.Mode.wait w) all =\n          (Stream15.NoLast.Mode.done,\n            List.replicate g none ++ none :: Stream15.NoLast.packet (Stream15.sweep d w xs) ++\n              List.replicate ys.length none) ∧\n        Stream15.NoLast.latch d all = Stream15.take d (xs.headD Stream15.zero)"
+      },
+      {
+        "module": "SerialSlots",
+        "name": "Stream15.Serial.block",
+        "type": "∀ (a : Nat → Stream15.Serial.Board) (cmd : Nat → Option Bool) (data : Nat → Bool),\n  (∀ (t : Nat), a (t + 1) = Stream15.Serial.tickSlot (a t) (cmd t) (data t)) →\n    ∀ (c h : Nat) (short : Bool),\n      cmd c = some short →\n        (∀ (k : Nat), 0 < k → k < h → cmd (c + k) = none) →\n          have s := Stream15.Serial.boot (Stream15.Serial.readout (a c).core);\n          have u := fun i => data (c + Stream15.Serial.offset short + 12 * i);\n          (∀ (k : Nat),\n              0 < k →\n                k ≤ h → (a (c + k)).core = Stream15.Serial.drive s u ((k + 11 - Stream15.Serial.offset short) / 12)) ∧\n            ∀ (k : Nat),\n              k < h →\n                Stream15.Serial.pulse (a (c + k)) (cmd (c + k)) =\n                  Stream15.Serial.delayed s u (Stream15.Serial.offset short) k"
+      },
+      {
+        "module": "SerialClock",
+        "name": "Stream15.Serial.timer",
+        "type": "∀ (e : Nat) (v : Nat → Bool) (q : Nat),\n  have t := Stream15.Serial.driver (fun k => decide (k = e)) q;\n  t.query = CA.Together.query q ∧ t.commandOut (v q) = Stream15.Serial.command e v q"
+      }
+    ],
+    "root": "AuditStrong",
+    "toolchain": "leanprover/lean4:v4.23.0"
+  },
+  "nine-461": {
+    "declarations": [
+      {
+        "module": "DistinctPackets",
+        "name": "CA.AnyTick.extra_sites",
+        "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (z : Fin N × Rule54Lean.SourceMachine.Tape),\n  List.length (CA.AnyTick.sites M z) = ((CA.Strong.sites M z).length - if 461 = 453 then 21 else 7) + 13"
+      },
+      {
+        "module": "FirstHit",
+        "name": "CA.AnyTick.first_even",
+        "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (z : Fin N × Rule54Lean.SourceMachine.Tape),\n  (∃ k, Rule54Lean.Tag.StopsIn (Rule54Lean.U15Universal.sourceStep M) k z) ↔\n    ∃ t,\n      CA.Gate.run 461 (2 * t) (CA.Gate.draw (CA.AnyTick.sites M z)) 0 0 = true ∧\n        ∀ (j : Nat), j < 2 * t → CA.Gate.run 461 j (CA.Gate.draw (CA.AnyTick.sites M z)) 0 0 = false"
+      },
+      {
+        "module": "FirstHit",
+        "name": "CA.AnyTick.first_time",
+        "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (z : Fin N × Rule54Lean.SourceMachine.Tape) (n : Nat),\n  Rule54Lean.Tag.StopsIn (Rule54Lean.Tag.tmStep Rule54Lean.SourceMachine.u15) n\n      (Rule54Lean.U15Universal.compile M 0 z) →\n    have g := CA.Gate.draw (CA.AnyTick.sites M z);\n    CA.Gate.run 461 (CA.AnyTick.tick M z n) g 0 0 = true ∧\n      ∀ (k : Nat), k < CA.AnyTick.tick M z n → CA.Gate.run 461 k g 0 0 = false"
+      },
+      {
+        "module": "FirstHit",
+        "name": "CA.AnyTick.first_time_dual",
+        "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (z : Fin N × Rule54Lean.SourceMachine.Tape) (n : Nat),\n  Rule54Lean.Tag.StopsIn (Rule54Lean.Tag.tmStep Rule54Lean.SourceMachine.u15) n\n      (Rule54Lean.U15Universal.compile M 0 z) →\n    have g := CA.neg (CA.Gate.draw (CA.AnyTick.sites M z));\n    CA.Gate.run 1227 (CA.AnyTick.tick M z n) g 0 0 = false ∧\n      ∀ (k : Nat), k < CA.AnyTick.tick M z n → CA.Gate.run 1227 k g 0 0 = true"
+      },
+      {
+        "module": "AnyTick",
+        "name": "CA.AnyTick.physical",
+        "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (z : Fin N × Rule54Lean.SourceMachine.Tape),\n  have p := CA.Gate.Node.System.program M z;\n  CA.AnyTick.follows p.run p.traffic p.train"
+      },
+      {
+        "module": "ZoneProof",
+        "name": "CA.Fabric.Path.Zones.safe",
+        "type": "∀ (s : CA.Fabric.Path.Span),\n  s ∈ CA.Fabric.Path.Table.rows →\n    CA.Fabric.Path.Zones.check CA.Fabric.Path.Zones.owner CA.Fabric.Path.Zones.atlas s = true"
+      },
+      {
+        "module": "StationLayout",
+        "name": "CA.Gate.Node.Row.Run.laws",
+        "type": "∀ (a : CA.Gate.Node.Row.Run), CA.Gate.Node.Row.spec.Laws a.s"
+      },
+      {
+        "module": "StationSpec",
+        "name": "CA.Gate.Node.Row.StationSpec.model_law",
+        "type": "∀ (p : CA.Gate.Node.Row.StationSpec) {s : CA.Gate.Node.Streams}, p.Laws s → ∀ (i d f : Nat), (p.model i d f).equation s"
+      },
+      {
+        "module": "GatePanel",
+        "name": "CA.Gate.Node.Row.table_valid",
+        "type": "∀ (i : CA.Gate.Node.Row.Index), CA.Gate.Node.Row.legal i = true"
+      },
+      {
+        "module": "MemoryLower",
+        "name": "CA.MemoryLower.Controller.decide_hit",
+        "type": "∀ (c : CA.MemoryLower.Controller) (s : c.Seed), c.check s = true ↔ ∃ t, c.output s t = true"
+      },
+      {
+        "module": "MemoryLower",
+        "name": "CA.MemoryLower.Controller.periodic",
+        "type": "∀ (c : CA.MemoryLower.Controller) (s : c.Seed),\n  ∃ a p, 0 < p ∧ a + p ≤ s.snd.length + c.states ∧ ∀ (t : Nat), t ≥ a → c.output s (t + p) = c.output s t"
+      },
+      {
+        "module": "MemoryLower",
+        "name": "CA.MemoryLower.nine_clock",
+        "type": "∀ (c : CA.MemoryLower.Controller) (s : c.Seed) (z : CA.Echo.Port.Setup),\n  c.output s ≠ CA.Echo.Port.sense z CA.Echo.Port.clockWrite CA.Echo.Port.clockRead"
+      },
+      {
+        "module": "MemoryLower",
+        "name": "CA.MemoryLower.nine_full",
+        "type": "∀ (m n : Nat) (x : Stream15.Frame),\n  CA.Board.running x n = true →\n    have c := CA.Echo.start m n % 3;\n    have W := CA.Echo.Port.writes m 6 x.row.length c (Stream15.track Stream15.valid (CA.Board.written x));\n    CA.Echo.Port.AllowedGap W (CA.Echo.Port.listens c) ∧\n      CA.MemoryLower.count W (CA.Echo.slot m 6 n 0) (3 * (x.row.length + 2 * n)) = x.row.length + 2 * n"
+      },
+      {
+        "module": "MemoryLower",
+        "name": "CA.MemoryLower.no_finite_reduction",
+        "type": "∀ (c : CA.MemoryLower.Controller) (encode : Nat → Nat → c.Seed) (halts : Nat → Nat → Prop),\n  (∃ p, ∀ (x : Nat), halts p x ↔ c.check (encode x x) = false) →\n    ¬∀ (p x : Nat), halts p x ↔ ∃ t, c.output (encode p x) t = true"
+      },
+      {
+        "module": "MemoryLower",
+        "name": "CA.MemoryLower.single_clock",
+        "type": "∀ (c : CA.MemoryLower.Controller) (s : c.Seed) (r m : Nat) (x : Stream15.Frame),\n  max 114 (36 * x.row.length + 49) + 1 ≤ 2 ^ m →\n    m % 2 = 0 → r ∈ [453, 461] → c.output s ≠ fun q => (CA.SerialLine.cmd r m x q).isSome"
+      },
+      {
+        "module": "MemoryLower",
+        "name": "CA.MemoryLower.write_bound",
+        "type": "∀ {W A : CA.Echo.Port.Stream}, CA.Echo.Port.AllowedGap W A → ∀ (a n : Nat), CA.MemoryLower.count W a n ≤ (n + 2) / 3"
+      },
+      {
+        "module": "RadiusLower",
+        "name": "CA.RadiusLower.bounds",
+        "type": "∀ {N : Nat} {U : Rule54Lean.Tag.Machine (Fin N)} {q : Fin N} {E : Rule54Lean.SourceMachine.Tape → CA.Gate.Sites}\n  {test : CA.Gate.Scene → Prop},\n  CA.RadiusLower.Hosts U q E →\n    CA.RadiusLower.Correct U q E test →\n      ∃ c,\n        ∀ (n r : Nat),\n          (∀ (t : Rule54Lean.SourceMachine.Tape),\n              CA.RadiusLower.size t = c + 2 * n → CA.RadiusLower.Halts U q t → CA.RadiusLower.Fits (E t) r) →\n            n ≤ 1 + 2 * r * (r + 1) ∧ ∀ (lines : List Int), CA.RadiusLower.OnLines E lines → n ≤ lines.length * (r + 1)"
+      },
+      {
+        "module": "RadiusLower",
+        "name": "CA.RadiusLower.budget",
+        "type": "∀ {N : Nat} {U : Rule54Lean.Tag.Machine (Fin N)} {q : Fin N} {E : Rule54Lean.SourceMachine.Tape → CA.Gate.Sites}\n  {test : CA.Gate.Scene → Prop},\n  CA.RadiusLower.Hosts U q E →\n    CA.RadiusLower.Correct U q E test →\n      ∃ c,\n        ∀ (L r : Nat),\n          (∀ (t : Rule54Lean.SourceMachine.Tape), CA.RadiusLower.size t ≤ L → CA.RadiusLower.Fits (E t) r) →\n            L ≤ c + 2 * (1 + 2 * r * (r + 1)) ∧\n              ∀ (lines : List Int), CA.RadiusLower.OnLines E lines → L ≤ c + 2 * (lines.length * (r + 1))"
+      },
+      {
+        "module": "RadiusLower",
+        "name": "CA.RadiusLower.capacity",
+        "type": "∀ {n : Nat} (pictures : Nat → CA.Gate.Scene),\n  (∀ (i : Nat), i < 2 ^ n → ∀ (j : Nat), j < i → pictures i ≠ pictures j) →\n    ∀ (points : CA.Gate.Sites),\n      (∀ (i : Nat),\n          i < 2 ^ n → ∀ (j : Nat), j < i → ∀ (x y : Int), ¬(x, y) ∈ points → pictures i x y = pictures j x y) →\n        n ≤ List.length points"
+      },
+      {
+        "module": "RadiusLower",
+        "name": "CA.RadiusLower.first_spec",
+        "type": "∀ (E : Rule54Lean.SourceMachine.Tape → CA.Gate.Sites) (d n i : Nat),\n  CA.RadiusLower.Search.eval E CA.RadiusLower.first (d, n, i) = true ↔\n    ∀ (j : Nat), j < i → CA.Gate.draw (E (CA.RadiusLower.code d d n i)) ≠ CA.Gate.draw (E (CA.RadiusLower.code d d n j))"
+      },
+      {
+        "module": "WidthLower",
+        "name": "CA.RadiusLower.frame_size",
+        "type": "∀ (N : Nat) (b : Bool),\n  (Rule54Lean.U15Print.tokens\n        (Rule54Lean.U15BiTag.frame Rule54Lean.U15Universal.alphabet (Rule54Lean.U15Universal.controls N)\n          (Sum.inl (Rule54Lean.Clockwise.C.data (Rule54Lean.Clockwise.Atom.bit b))))).length =\n    if b = true then 48 else 28"
+      },
+      {
+        "module": "InputWidth",
+        "name": "CA.RadiusLower.input_width",
+        "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (i : Fin N) (t : Rule54Lean.SourceMachine.Tape),\n  (Stream15.input M (i, t)).row.length ≤ CA.RadiusLower.bound M (CA.RadiusLower.size t)"
+      },
+      {
+        "module": "WidthLower",
+        "name": "CA.RadiusLower.queue_size",
+        "type": "∀ {N : Nat} (i : Fin N) (t : Rule54Lean.SourceMachine.Tape),\n  (Rule54Lean.U15Print.tokens\n        (Rule54Lean.U15BiTag.frames Rule54Lean.U15Universal.alphabet (Rule54Lean.U15Universal.controls N)\n          (Rule54Lean.Clockwise.nwEncoding i t))).length =\n    CA.RadiusLower.queueBits i t"
+      },
+      {
+        "module": "RadiusLower",
+        "name": "CA.RadiusLower.same_spec",
+        "type": "∀ (a b : CA.Gate.Sites), CA.RadiusLower.same a b = true ↔ CA.Gate.draw a = CA.Gate.draw b"
+      },
+      {
+        "module": "RadiusLower",
+        "name": "CA.RadiusLower.separate",
+        "type": "∀ {N : Nat} {U : Rule54Lean.Tag.Machine (Fin N)} {q : Fin N} {E : Rule54Lean.SourceMachine.Tape → CA.Gate.Sites}\n  {test : CA.Gate.Scene → Prop},\n  CA.RadiusLower.Hosts U q E →\n    CA.RadiusLower.Correct U q E test →\n      ∃ p,\n        ∀ (n i : Nat),\n          i < 2 ^ n →\n            CA.RadiusLower.Halts U q (CA.RadiusLower.code p p n i) ∧\n              ∀ (j : Nat),\n                j < i → CA.Gate.draw (E (CA.RadiusLower.code p p n i)) ≠ CA.Gate.draw (E (CA.RadiusLower.code p p n j))"
+      },
+      {
+        "module": "InputWidth",
+        "name": "CA.RadiusLower.width_exact",
+        "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (q : Fin N) (t : Rule54Lean.SourceMachine.Tape),\n  (Stream15.input M (q, t)).row.length = max (2 * CA.RadiusLower.programLength M + 5) (CA.RadiusLower.queueBits q t)"
+      },
+      {
+        "module": "WidthLower",
+        "name": "CA.RadiusLower.width_lower",
+        "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (q : Fin N) (t : Rule54Lean.SourceMachine.Tape),\n  28 * CA.RadiusLower.size t ≤ (Stream15.input M (q, t)).row.length"
+      },
+      {
+        "module": "FieldCount",
+        "name": "CA.SerialLine.FieldCount.actual",
+        "type": "∀ (xs : List Stream15.Letter) (i : Nat),\n  [Stream15.Serial.bit xs (3 * i), Stream15.Serial.bit xs (3 * i + 1), Stream15.Serial.bit xs (3 * i + 2)] =\n    CA.SerialLine.FieldCount.triple xs[i]?"
+      },
+      {
+        "module": "FieldCount",
+        "name": "CA.SerialLine.FieldCount.attained",
+        "type": "CA.SerialLine.FieldCount.Code 3 CA.SerialLine.FieldCount.triple"
+      },
+      {
+        "module": "FieldCount",
+        "name": "CA.SerialLine.FieldCount.minimum",
+        "type": "∀ {w : Nat} {f : Stream15.NoLast.Token → List Bool}, CA.SerialLine.FieldCount.Code w f → 3 ≤ w"
+      },
+      {
+        "module": "FieldCount",
+        "name": "CA.SerialLine.FieldCount.pair_bound",
+        "type": "∀ {w d : Nat} {f : Stream15.NoLast.Token → List Bool} {u width : Nat → Nat} {clock : Nat → Prop},\n  CA.SerialLine.FieldCount.Code w f →\n    CA.SerialLine.Stride.Shared d u width clock → CA.SerialLine.Stride.FixedLag u → 36 ≤ w * d"
+      },
+      {
+        "module": "FieldCount",
+        "name": "CA.SerialLine.FieldCount.pair_bound_overlap",
+        "type": "∀ {w d : Nat} {f : Stream15.NoLast.Token → List Bool} {u width : Nat → Nat} {clock : Nat → Prop},\n  CA.SerialLine.FieldCount.Code w f →\n    CA.SerialLine.Stride.Shared d u width clock → CA.SerialLine.Stride.Overlap d u width → 36 ≤ w * d"
+      },
+      {
+        "module": "SerialHandover",
+        "name": "CA.SerialLine.Handover.universal",
+        "type": "∀ (r : Nat),\n  r ∈ [453, 461] →\n    ∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (z : Fin N × Rule54Lean.SourceMachine.Tape),\n      have x := Stream15.input M z;\n      (∃ k, Rule54Lean.Tag.StopsIn (Rule54Lean.U15Universal.sourceStep M) k z) ↔\n        ∃ n,\n          CA.SerialLine.Handover.alarm r\n              (CA.SerialLine.Handover.trajectory r (CA.SerialLine.exponent x.row.length) x n) =\n            true"
+      },
+      {
+        "module": "SerialStride",
+        "name": "CA.SerialLine.Stride.minimum",
+        "type": "∀ {d : Nat} {base width : Nat → Nat} {test : Nat → Prop},\n  CA.SerialLine.Stride.Shared d base width test → CA.SerialLine.Stride.FixedLag base → 12 ≤ d"
+      },
+      {
+        "module": "SerialStride",
+        "name": "CA.SerialLine.Stride.minimum_overlap",
+        "type": "∀ {d : Nat} {base width : Nat → Nat} {test : Nat → Prop},\n  CA.SerialLine.Stride.Shared d base width test → CA.SerialLine.Stride.Overlap d base width → 12 ≤ d"
+      },
+      {
+        "module": "SerialStride",
+        "name": "CA.SerialLine.Stride.optimal",
+        "type": "∀ (b : Nat),\n  CA.SerialLine.Stride.Shared 12 (CA.SerialLine.first (CA.SerialLine.exponent b)) (fun n => 3 * (b + 2 * n))\n      CA.Together.clockPhase ∧\n    CA.SerialLine.Stride.FixedLag (CA.SerialLine.first (CA.SerialLine.exponent b)) ∧\n      (∀ (n i j : Nat),\n          CA.Together.atSlot (CA.OnePort.Three.field (CA.SerialLine.exponent b) n (i + 1) j) =\n            CA.Together.atSlot (CA.OnePort.Three.field (CA.SerialLine.exponent b) n i j) + 36) ∧\n        ∀ (d : Nat) (u f : Nat → Nat) (c : Nat → Prop),\n          CA.SerialLine.Stride.Shared d u f c → CA.SerialLine.Stride.FixedLag u → 12 ≤ d ∧ 36 ≤ 3 * d"
+      },
+      {
+        "module": "SerialStride",
+        "name": "CA.SerialLine.Stride.overlap_attained",
+        "type": "∀ (m b : Nat), CA.SerialLine.Stride.Overlap 12 (CA.SerialLine.first m) fun n => 3 * (b + 2 * n)"
+      },
+      {
+        "module": "SerialStride",
+        "name": "CA.SerialLine.Stride.rigid",
+        "type": "∀ {d : Nat} {base width : Nat → Nat} {test : Nat → Prop},\n  CA.SerialLine.Stride.Shared d base width test →\n    d < 12 → (d = 6 ∨ d = 10) ∧ ∃ N, ∀ (n : Nat), N ≤ n → base n % d + 1 = d"
+      },
+      {
+        "module": "StrongPair",
+        "name": "CA.Strong.anyTick1227",
+        "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (z : Fin N × Rule54Lean.SourceMachine.Tape),\n  (∃ k, Rule54Lean.Tag.StopsIn (Rule54Lean.U15Universal.sourceStep M) k z) ↔\n    ∃ t, CA.iter (CA.Rule.ofNat 1227).ca.step t (CA.neg (CA.Gate.draw (CA.AnyTick.sites M z))) 0 0 = false"
+      },
+      {
+        "module": "StrongPair",
+        "name": "CA.Strong.anyTick461",
+        "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (z : Fin N × Rule54Lean.SourceMachine.Tape),\n  (∃ k, Rule54Lean.Tag.StopsIn (Rule54Lean.U15Universal.sourceStep M) k z) ↔\n    ∃ t, CA.iter (CA.Rule.ofNat 461).ca.step t (CA.Gate.draw (CA.AnyTick.sites M z)) 0 0 = true"
+      },
+      {
+        "module": "NineSpace",
+        "name": "CA.Strong.any_space",
+        "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (q : Fin N),\n  CA.RadiusLower.Linear (fun t => CA.AnyTick.sites M (q, t)) 10"
+      },
+      {
+        "module": "NineSpace",
+        "name": "CA.Strong.required",
+        "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (q : Fin N) (t : Rule54Lean.SourceMachine.Tape) (r : Nat),\n  CA.RadiusLower.Fits (CA.Strong.sites M (q, t)) r ∨ CA.RadiusLower.Fits (CA.AnyTick.sites M (q, t)) r →\n    28 * CA.RadiusLower.size t * 2 ^ 176 ≤ r"
+      },
+      {
+        "module": "StrongPair",
+        "name": "CA.Strong.rule1227",
+        "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (z : Fin N × Rule54Lean.SourceMachine.Tape),\n  (∃ k, Rule54Lean.Tag.StopsIn (Rule54Lean.U15Universal.sourceStep M) k z) ↔\n    ∃ t, CA.iter (CA.Rule.ofNat 1227).ca.step (2 * t) (CA.neg (CA.Gate.draw (CA.AnyTick.sites M z))) 0 0 = false"
+      },
+      {
+        "module": "StrongPair",
+        "name": "CA.Strong.rule461",
+        "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (z : Fin N × Rule54Lean.SourceMachine.Tape),\n  (∃ k, Rule54Lean.Tag.StopsIn (Rule54Lean.U15Universal.sourceStep M) k z) ↔\n    ∃ t, CA.iter (CA.Rule.ofNat 461).ca.step (2 * t) (CA.Gate.draw (CA.AnyTick.sites M z)) 0 0 = true"
+      },
+      {
+        "module": "NineSpace",
+        "name": "CA.Strong.space",
+        "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (q : Fin N),\n  CA.RadiusLower.Linear (fun t => CA.Strong.sites M (q, t)) 10"
+      }
+    ],
+    "root": "AuditStrong",
+    "toolchain": "leanprover/lean4:v4.23.0"
+  },
+  "serial-453": {
+    "declarations": [
+      {
+        "module": "StationLayout",
+        "name": "CA.Gate.Node.Row.Run.laws",
+        "type": "∀ (a : CA.Gate.Node.Row.Run), CA.Gate.Node.Row.spec.Laws a.s"
+      },
+      {
+        "module": "StationSpec",
+        "name": "CA.Gate.Node.Row.StationSpec.model_law",
+        "type": "∀ (p : CA.Gate.Node.Row.StationSpec) {s : CA.Gate.Node.Streams}, p.Laws s → ∀ (i d f : Nat), (p.model i d f).equation s"
+      },
+      {
+        "module": "GatePanel",
+        "name": "CA.Gate.Node.Row.table_valid",
+        "type": "∀ (i : CA.Gate.Node.Row.Index), CA.Gate.Node.Row.legal i = true"
+      },
+      {
+        "module": "MemoryLower",
+        "name": "CA.MemoryLower.Controller.decide_hit",
+        "type": "∀ (c : CA.MemoryLower.Controller) (s : c.Seed), c.check s = true ↔ ∃ t, c.output s t = true"
+      },
+      {
+        "module": "MemoryLower",
+        "name": "CA.MemoryLower.Controller.periodic",
+        "type": "∀ (c : CA.MemoryLower.Controller) (s : c.Seed),\n  ∃ a p, 0 < p ∧ a + p ≤ s.snd.length + c.states ∧ ∀ (t : Nat), t ≥ a → c.output s (t + p) = c.output s t"
+      },
+      {
+        "module": "MemoryLower",
+        "name": "CA.MemoryLower.nine_clock",
+        "type": "∀ (c : CA.MemoryLower.Controller) (s : c.Seed) (z : CA.Echo.Port.Setup),\n  c.output s ≠ CA.Echo.Port.sense z CA.Echo.Port.clockWrite CA.Echo.Port.clockRead"
+      },
+      {
+        "module": "MemoryLower",
+        "name": "CA.MemoryLower.nine_full",
+        "type": "∀ (m n : Nat) (x : Stream15.Frame),\n  CA.Board.running x n = true →\n    have c := CA.Echo.start m n % 3;\n    have W := CA.Echo.Port.writes m 6 x.row.length c (Stream15.track Stream15.valid (CA.Board.written x));\n    CA.Echo.Port.AllowedGap W (CA.Echo.Port.listens c) ∧\n      CA.MemoryLower.count W (CA.Echo.slot m 6 n 0) (3 * (x.row.length + 2 * n)) = x.row.length + 2 * n"
+      },
+      {
+        "module": "MemoryLower",
+        "name": "CA.MemoryLower.no_finite_reduction",
+        "type": "∀ (c : CA.MemoryLower.Controller) (encode : Nat → Nat → c.Seed) (halts : Nat → Nat → Prop),\n  (∃ p, ∀ (x : Nat), halts p x ↔ c.check (encode x x) = false) →\n    ¬∀ (p x : Nat), halts p x ↔ ∃ t, c.output (encode p x) t = true"
+      },
+      {
+        "module": "MemoryLower",
+        "name": "CA.MemoryLower.single_clock",
+        "type": "∀ (c : CA.MemoryLower.Controller) (s : c.Seed) (r m : Nat) (x : Stream15.Frame),\n  max 114 (36 * x.row.length + 49) + 1 ≤ 2 ^ m →\n    m % 2 = 0 → r ∈ [453, 461] → c.output s ≠ fun q => (CA.SerialLine.cmd r m x q).isSome"
+      },
+      {
+        "module": "MemoryLower",
+        "name": "CA.MemoryLower.write_bound",
+        "type": "∀ {W A : CA.Echo.Port.Stream}, CA.Echo.Port.AllowedGap W A → ∀ (a n : Nat), CA.MemoryLower.count W a n ≤ (n + 2) / 3"
+      },
+      {
+        "module": "RadiusLower",
+        "name": "CA.RadiusLower.bounds",
+        "type": "∀ {N : Nat} {U : Rule54Lean.Tag.Machine (Fin N)} {q : Fin N} {E : Rule54Lean.SourceMachine.Tape → CA.Gate.Sites}\n  {test : CA.Gate.Scene → Prop},\n  CA.RadiusLower.Hosts U q E →\n    CA.RadiusLower.Correct U q E test →\n      ∃ c,\n        ∀ (n r : Nat),\n          (∀ (t : Rule54Lean.SourceMachine.Tape),\n              CA.RadiusLower.size t = c + 2 * n → CA.RadiusLower.Halts U q t → CA.RadiusLower.Fits (E t) r) →\n            n ≤ 1 + 2 * r * (r + 1) ∧ ∀ (lines : List Int), CA.RadiusLower.OnLines E lines → n ≤ lines.length * (r + 1)"
+      },
+      {
+        "module": "RadiusLower",
+        "name": "CA.RadiusLower.budget",
+        "type": "∀ {N : Nat} {U : Rule54Lean.Tag.Machine (Fin N)} {q : Fin N} {E : Rule54Lean.SourceMachine.Tape → CA.Gate.Sites}\n  {test : CA.Gate.Scene → Prop},\n  CA.RadiusLower.Hosts U q E →\n    CA.RadiusLower.Correct U q E test →\n      ∃ c,\n        ∀ (L r : Nat),\n          (∀ (t : Rule54Lean.SourceMachine.Tape), CA.RadiusLower.size t ≤ L → CA.RadiusLower.Fits (E t) r) →\n            L ≤ c + 2 * (1 + 2 * r * (r + 1)) ∧\n              ∀ (lines : List Int), CA.RadiusLower.OnLines E lines → L ≤ c + 2 * (lines.length * (r + 1))"
+      },
+      {
+        "module": "RadiusLower",
+        "name": "CA.RadiusLower.capacity",
+        "type": "∀ {n : Nat} (pictures : Nat → CA.Gate.Scene),\n  (∀ (i : Nat), i < 2 ^ n → ∀ (j : Nat), j < i → pictures i ≠ pictures j) →\n    ∀ (points : CA.Gate.Sites),\n      (∀ (i : Nat),\n          i < 2 ^ n → ∀ (j : Nat), j < i → ∀ (x y : Int), ¬(x, y) ∈ points → pictures i x y = pictures j x y) →\n        n ≤ List.length points"
+      },
+      {
+        "module": "RadiusLower",
+        "name": "CA.RadiusLower.first_spec",
+        "type": "∀ (E : Rule54Lean.SourceMachine.Tape → CA.Gate.Sites) (d n i : Nat),\n  CA.RadiusLower.Search.eval E CA.RadiusLower.first (d, n, i) = true ↔\n    ∀ (j : Nat), j < i → CA.Gate.draw (E (CA.RadiusLower.code d d n i)) ≠ CA.Gate.draw (E (CA.RadiusLower.code d d n j))"
+      },
+      {
+        "module": "WidthLower",
+        "name": "CA.RadiusLower.frame_size",
+        "type": "∀ (N : Nat) (b : Bool),\n  (Rule54Lean.U15Print.tokens\n        (Rule54Lean.U15BiTag.frame Rule54Lean.U15Universal.alphabet (Rule54Lean.U15Universal.controls N)\n          (Sum.inl (Rule54Lean.Clockwise.C.data (Rule54Lean.Clockwise.Atom.bit b))))).length =\n    if b = true then 48 else 28"
+      },
+      {
+        "module": "InputWidth",
+        "name": "CA.RadiusLower.input_width",
+        "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (i : Fin N) (t : Rule54Lean.SourceMachine.Tape),\n  (Stream15.input M (i, t)).row.length ≤ CA.RadiusLower.bound M (CA.RadiusLower.size t)"
+      },
+      {
+        "module": "WidthLower",
+        "name": "CA.RadiusLower.queue_size",
+        "type": "∀ {N : Nat} (i : Fin N) (t : Rule54Lean.SourceMachine.Tape),\n  (Rule54Lean.U15Print.tokens\n        (Rule54Lean.U15BiTag.frames Rule54Lean.U15Universal.alphabet (Rule54Lean.U15Universal.controls N)\n          (Rule54Lean.Clockwise.nwEncoding i t))).length =\n    CA.RadiusLower.queueBits i t"
+      },
+      {
+        "module": "RadiusLower",
+        "name": "CA.RadiusLower.same_spec",
+        "type": "∀ (a b : CA.Gate.Sites), CA.RadiusLower.same a b = true ↔ CA.Gate.draw a = CA.Gate.draw b"
+      },
+      {
+        "module": "RadiusLower",
+        "name": "CA.RadiusLower.separate",
+        "type": "∀ {N : Nat} {U : Rule54Lean.Tag.Machine (Fin N)} {q : Fin N} {E : Rule54Lean.SourceMachine.Tape → CA.Gate.Sites}\n  {test : CA.Gate.Scene → Prop},\n  CA.RadiusLower.Hosts U q E →\n    CA.RadiusLower.Correct U q E test →\n      ∃ p,\n        ∀ (n i : Nat),\n          i < 2 ^ n →\n            CA.RadiusLower.Halts U q (CA.RadiusLower.code p p n i) ∧\n              ∀ (j : Nat),\n                j < i → CA.Gate.draw (E (CA.RadiusLower.code p p n i)) ≠ CA.Gate.draw (E (CA.RadiusLower.code p p n j))"
+      },
+      {
+        "module": "InputWidth",
+        "name": "CA.RadiusLower.width_exact",
+        "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (q : Fin N) (t : Rule54Lean.SourceMachine.Tape),\n  (Stream15.input M (q, t)).row.length = max (2 * CA.RadiusLower.programLength M + 5) (CA.RadiusLower.queueBits q t)"
+      },
+      {
+        "module": "WidthLower",
+        "name": "CA.RadiusLower.width_lower",
+        "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (q : Fin N) (t : Rule54Lean.SourceMachine.Tape),\n  28 * CA.RadiusLower.size t ≤ (Stream15.input M (q, t)).row.length"
+      },
+      {
+        "module": "FieldCount",
+        "name": "CA.SerialLine.FieldCount.actual",
+        "type": "∀ (xs : List Stream15.Letter) (i : Nat),\n  [Stream15.Serial.bit xs (3 * i), Stream15.Serial.bit xs (3 * i + 1), Stream15.Serial.bit xs (3 * i + 2)] =\n    CA.SerialLine.FieldCount.triple xs[i]?"
+      },
+      {
+        "module": "FieldCount",
+        "name": "CA.SerialLine.FieldCount.attained",
+        "type": "CA.SerialLine.FieldCount.Code 3 CA.SerialLine.FieldCount.triple"
+      },
+      {
+        "module": "FieldCount",
+        "name": "CA.SerialLine.FieldCount.minimum",
+        "type": "∀ {w : Nat} {f : Stream15.NoLast.Token → List Bool}, CA.SerialLine.FieldCount.Code w f → 3 ≤ w"
+      },
+      {
+        "module": "FieldCount",
+        "name": "CA.SerialLine.FieldCount.pair_bound",
+        "type": "∀ {w d : Nat} {f : Stream15.NoLast.Token → List Bool} {u width : Nat → Nat} {clock : Nat → Prop},\n  CA.SerialLine.FieldCount.Code w f →\n    CA.SerialLine.Stride.Shared d u width clock → CA.SerialLine.Stride.FixedLag u → 36 ≤ w * d"
+      },
+      {
+        "module": "FieldCount",
+        "name": "CA.SerialLine.FieldCount.pair_bound_overlap",
+        "type": "∀ {w d : Nat} {f : Stream15.NoLast.Token → List Bool} {u width : Nat → Nat} {clock : Nat → Prop},\n  CA.SerialLine.FieldCount.Code w f →\n    CA.SerialLine.Stride.Shared d u width clock → CA.SerialLine.Stride.Overlap d u width → 36 ≤ w * d"
+      },
+      {
+        "module": "Logic",
+        "name": "CA.SerialLine.Logic.outputs",
+        "type": "∀ (r m : Nat) (x : Stream15.Frame),\n  max 114 (36 * x.row.length + 49) + 1 ≤ 2 ^ m →\n    m % 2 = 0 →\n      r ∈ [453, 461] →\n        0 < x.row.length →\n          x.state = 0 →\n            x.bit = false →\n              ∀ (q : Nat),\n                CA.SerialLine.Logic.wires r m x 29 q = decide (q = CA.SerialLine.enable m) ∧\n                  CA.SerialLine.Logic.wires r m x 30 q = CA.SerialLine.inputWrites m x (q + 1) ∧\n                    CA.SerialLine.Logic.wires r m x 31 q =\n                        CA.Echo.Port.reply (CA.SerialLine.writes m x) CA.Together.query q ∧\n                      CA.SerialLine.Logic.wires r m x 42 q = CA.Together.query (q + 1) ∧\n                        CA.SerialLine.Logic.wires r m x 85 q = CA.SerialLine.signal r m x q ∧\n                          CA.SerialLine.Logic.wires r m x 345 q = CA.SerialLine.writes m x (q + 1)"
+      },
+      {
+        "module": "Logic",
+        "name": "CA.SerialLine.Logic.register_count",
+        "type": "∃ install,\n  (∀ (b : CA.SerialLine.Logic.Bus), (install fun j => CA.SerialLine.Logic.pin b (↑j + 2)) = b.r) ∧\n    ∀ (w : Fin 27 → Bool) (f l v : Bool) (j : Fin 27),\n      CA.SerialLine.Logic.pin { r := install w, first := f, load := l, reply := v } (↑j + 2) = w j"
+      },
+      {
+        "module": "SerialObserve",
+        "name": "CA.SerialLine.Planar.anySites",
+        "type": "{N : Nat} → Rule54Lean.Tag.Machine (Fin N) → Fin N × Rule54Lean.SourceMachine.Tape → CA.Gate.Sites"
+      },
+      {
+        "module": "SerialObserve",
+        "name": "CA.SerialLine.Planar.any_correct",
+        "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (z : Fin N × Rule54Lean.SourceMachine.Tape),\n  CA.Gate.draw (CA.SerialLine.Planar.anySites M z) = CA.SerialLine.Planar.anyCell M z"
+      },
+      {
+        "module": "SerialCount",
+        "name": "CA.SerialLine.Planar.any_radius_bound",
+        "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (z : Fin N × Rule54Lean.SourceMachine.Tape) (x y : Int),\n  2 ^ 160 + 32 * max 114 (36 * (Stream15.input M z).row.length + 49) * 2 ^ 176 + 204 < CA.Gate.dist x y →\n    CA.Gate.draw (CA.SerialLine.Planar.anySites M z) x y = false"
+      },
+      {
+        "module": "SerialSpace",
+        "name": "CA.SerialLine.Planar.any_space",
+        "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (q : Fin N),\n  CA.RadiusLower.Linear (fun t => CA.SerialLine.Planar.anySites M (q, t)) 4"
+      },
+      {
+        "module": "SerialFinal",
+        "name": "CA.SerialLine.Planar.any_tick",
+        "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (z : Fin N × Rule54Lean.SourceMachine.Tape),\n  (∃ n, Rule54Lean.Tag.StopsIn (Rule54Lean.U15Universal.sourceStep M) n z) ↔\n    ∃ t, CA.Gate.run 453 t (CA.Gate.draw (CA.SerialLine.Planar.anySites M z)) 0 0 = true"
+      },
+      {
+        "module": "SerialFinal",
+        "name": "CA.SerialLine.Planar.any_tick_dual",
+        "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (z : Fin N × Rule54Lean.SourceMachine.Tape),\n  (∃ n, Rule54Lean.Tag.StopsIn (Rule54Lean.U15Universal.sourceStep M) n z) ↔\n    ∃ t, CA.Gate.run 1739 t (CA.neg (CA.Gate.draw (CA.SerialLine.Planar.anySites M z))) 0 0 = false"
+      },
+      {
+        "module": "SerialFinal",
+        "name": "CA.SerialLine.Planar.autonomous",
+        "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (z : Fin N × Rule54Lean.SourceMachine.Tape),\n  CA.Gate.Node.System.Autonomous (CA.SerialLine.Planar.row M z) (CA.SerialLine.Planar.memory M z)\n    (CA.SerialLine.Planar.word M z).train"
+      },
+      {
+        "module": "SerialObserve",
+        "name": "CA.SerialLine.Planar.cellAtAnyTick",
+        "type": "{N : Nat} → Rule54Lean.Tag.Machine (Fin N) → Fin N × Rule54Lean.SourceMachine.Tape → CA.Gate.Scene"
+      },
+      {
+        "module": "SerialObserve",
+        "name": "CA.SerialLine.Planar.cellAtAnyTick_correct",
+        "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (z : Fin N × Rule54Lean.SourceMachine.Tape),\n  CA.SerialLine.Planar.cellAtAnyTick M z = CA.Gate.draw (CA.SerialLine.Planar.anySites M z)"
+      },
+      {
+        "module": "SerialCount",
+        "name": "CA.SerialLine.Planar.count",
+        "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (z : Fin N × Rule54Lean.SourceMachine.Tape),\n  have xs := (Stream15.input M z).row;\n  have cells := 7 * (1 + xs.length + List.countP Prod.fst xs + List.countP Prod.snd xs);\n  List.Nodup (CA.SerialLine.Planar.sites M z) ∧\n    List.length (CA.SerialLine.Planar.sites M z) = List.length CA.SerialLine.Planar.fixedSites + cells ∧\n      List.Nodup (CA.SerialLine.Planar.anySites M z) ∧\n        List.length (CA.SerialLine.Planar.anySites M z) =\n          (List.length CA.SerialLine.Planar.fixedSites + cells - if 453 = 453 then 21 else 7) + 13"
+      },
+      {
+        "module": "SerialObserve",
+        "name": "CA.SerialLine.Planar.draw_sites",
+        "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (z : Fin N × Rule54Lean.SourceMachine.Tape),\n  CA.Gate.draw (CA.SerialLine.Planar.sites M z) = CA.SerialLine.Planar.plane M z"
+      },
+      {
+        "module": "SerialFinal",
+        "name": "CA.SerialLine.Planar.even",
+        "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (z : Fin N × Rule54Lean.SourceMachine.Tape),\n  (∃ k, Rule54Lean.Tag.StopsIn (Rule54Lean.U15Universal.sourceStep M) k z) ↔\n    ∃ t, CA.Gate.run 453 (2 * t) (CA.Gate.draw (CA.SerialLine.Planar.anySites M z)) 0 0 = true"
+      },
+      {
+        "module": "SerialFinal",
+        "name": "CA.SerialLine.Planar.even_dual",
+        "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (z : Fin N × Rule54Lean.SourceMachine.Tape),\n  (∃ k, Rule54Lean.Tag.StopsIn (Rule54Lean.U15Universal.sourceStep M) k z) ↔\n    ∃ t, CA.Gate.run 1739 (2 * t) (CA.neg (CA.Gate.draw (CA.SerialLine.Planar.anySites M z))) 0 0 = false"
+      },
+      {
+        "module": "SerialFinal",
+        "name": "CA.SerialLine.Planar.first_even",
+        "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (z : Fin N × Rule54Lean.SourceMachine.Tape),\n  (∃ k, Rule54Lean.Tag.StopsIn (Rule54Lean.U15Universal.sourceStep M) k z) ↔\n    ∃ t,\n      CA.Gate.run 453 (2 * t) (CA.Gate.draw (CA.SerialLine.Planar.anySites M z)) 0 0 = true ∧\n        ∀ (j : Nat), j < 2 * t → CA.Gate.run 453 j (CA.Gate.draw (CA.SerialLine.Planar.anySites M z)) 0 0 = false"
+      },
+      {
+        "module": "SerialFinal",
+        "name": "CA.SerialLine.Planar.first_time",
+        "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (z : Fin N × Rule54Lean.SourceMachine.Tape) (n : Nat),\n  Rule54Lean.Tag.StopsIn (Rule54Lean.Tag.tmStep Rule54Lean.SourceMachine.u15) n\n      (Rule54Lean.U15Universal.compile M 0 z) →\n    have g := CA.Gate.draw (CA.SerialLine.Planar.anySites M z);\n    CA.Gate.run 453 (CA.SerialLine.Planar.time M z n) g 0 0 = true ∧\n      ∀ (k : Nat), k < CA.SerialLine.Planar.time M z n → CA.Gate.run 453 k g 0 0 = false"
+      },
+      {
+        "module": "SerialFinal",
+        "name": "CA.SerialLine.Planar.first_time_dual",
+        "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (z : Fin N × Rule54Lean.SourceMachine.Tape) (n : Nat),\n  Rule54Lean.Tag.StopsIn (Rule54Lean.Tag.tmStep Rule54Lean.SourceMachine.u15) n\n      (Rule54Lean.U15Universal.compile M 0 z) →\n    have g := CA.neg (CA.Gate.draw (CA.SerialLine.Planar.anySites M z));\n    CA.Gate.run 1739 (CA.SerialLine.Planar.time M z n) g 0 0 = false ∧\n      ∀ (k : Nat), k < CA.SerialLine.Planar.time M z n → CA.Gate.run 1739 k g 0 0 = true"
+      },
+      {
+        "module": "SerialHardware",
+        "name": "CA.SerialLine.Planar.hardware",
+        "type": "have devices :=\n  List.map (fun i => CA.SerialLine.Planar.role (CA.Gate.Node.Row.cell i)) (List.finRange CA.Gate.Node.Row.stationCount);\nhave cuts := List.map (fun x => x.bus) (CA.Echo.Port.Cross.Layout.routes 0);\ndevices.length = 657 ∧\n  List.count CA.SerialLine.Planar.Role.logic devices = 314 ∧\n    List.count CA.SerialLine.Planar.Role.register devices = 27 ∧\n      List.count CA.SerialLine.Planar.Role.terminal devices = 1 ∧\n        List.count CA.SerialLine.Planar.Role.fork devices = 315 ∧\n          cuts = [190, 973] ∧\n            CA.Fabric.Path.Table.rows.length = 976 ∧\n              List.map (fun x => x.bus) CA.Fabric.Path.Table.rows =\n                List.flatMap (fun i => if cuts.contains i = true then [i, i] else [i]) (List.range 974)"
+      },
+      {
+        "module": "SerialFinal",
+        "name": "CA.SerialLine.Planar.pins",
+        "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (z : Fin N × Rule54Lean.SourceMachine.Tape),\n  CA.SerialLine.Planar.PinsOK M z"
+      },
+      {
+        "module": "SerialCount",
+        "name": "CA.SerialLine.Planar.radius_bound",
+        "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (z : Fin N × Rule54Lean.SourceMachine.Tape),\n  CA.SerialLoader.radius (CA.SerialLine.Planar.word M z) ≤\n    2 ^ 160 + 32 * max 114 (36 * (Stream15.input M z).row.length + 49) * 2 ^ 176"
+      },
+      {
+        "module": "SerialSpace",
+        "name": "CA.SerialLine.Planar.required",
+        "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (q : Fin N) (t : Rule54Lean.SourceMachine.Tape) (r : Nat),\n  CA.RadiusLower.Fits (CA.SerialLine.Planar.sites M (q, t)) r ∨\n      CA.RadiusLower.Fits (CA.SerialLine.Planar.anySites M (q, t)) r →\n    28 * CA.RadiusLower.size t * 2 ^ 176 ≤ r"
+      },
+      {
+        "module": "SerialSpace",
+        "name": "CA.SerialLine.Planar.space",
+        "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (q : Fin N),\n  CA.RadiusLower.Linear (fun t => CA.SerialLine.Planar.sites M (q, t)) 4"
+      },
+      {
+        "module": "SerialStart",
+        "name": "CA.SerialLine.Planar.starts",
+        "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (z : Fin N × Rule54Lean.SourceMachine.Tape),\n  CA.Gate.Node.System.seed (CA.SerialLine.Planar.row M z) (CA.SerialLine.Planar.memory M z)\n      (CA.SerialLine.Planar.word M z).train =\n    CA.SerialLine.Planar.plane M z"
+      },
+      {
+        "module": "SerialCount",
+        "name": "CA.SerialLine.Planar.startup_bound",
+        "type": "∀ (b : Nat),\n  max 114 (36 * b + 49) + 1 ≤ 2 ^ CA.SerialLine.exponent b ∧ 2 ^ CA.SerialLine.exponent b ≤ 4 * max 114 (36 * b + 49)"
+      },
+      {
+        "module": "SerialStride",
+        "name": "CA.SerialLine.Stride.minimum",
+        "type": "∀ {d : Nat} {base width : Nat → Nat} {test : Nat → Prop},\n  CA.SerialLine.Stride.Shared d base width test → CA.SerialLine.Stride.FixedLag base → 12 ≤ d"
+      },
+      {
+        "module": "SerialStride",
+        "name": "CA.SerialLine.Stride.minimum_overlap",
+        "type": "∀ {d : Nat} {base width : Nat → Nat} {test : Nat → Prop},\n  CA.SerialLine.Stride.Shared d base width test → CA.SerialLine.Stride.Overlap d base width → 12 ≤ d"
+      },
+      {
+        "module": "SerialStride",
+        "name": "CA.SerialLine.Stride.optimal",
+        "type": "∀ (b : Nat),\n  CA.SerialLine.Stride.Shared 12 (CA.SerialLine.first (CA.SerialLine.exponent b)) (fun n => 3 * (b + 2 * n))\n      CA.Together.clockPhase ∧\n    CA.SerialLine.Stride.FixedLag (CA.SerialLine.first (CA.SerialLine.exponent b)) ∧\n      (∀ (n i j : Nat),\n          CA.Together.atSlot (CA.OnePort.Three.field (CA.SerialLine.exponent b) n (i + 1) j) =\n            CA.Together.atSlot (CA.OnePort.Three.field (CA.SerialLine.exponent b) n i j) + 36) ∧\n        ∀ (d : Nat) (u f : Nat → Nat) (c : Nat → Prop),\n          CA.SerialLine.Stride.Shared d u f c → CA.SerialLine.Stride.FixedLag u → 12 ≤ d ∧ 36 ≤ 3 * d"
+      },
+      {
+        "module": "SerialStride",
+        "name": "CA.SerialLine.Stride.overlap_attained",
+        "type": "∀ (m b : Nat), CA.SerialLine.Stride.Overlap 12 (CA.SerialLine.first m) fun n => 3 * (b + 2 * n)"
+      },
+      {
+        "module": "SerialStride",
+        "name": "CA.SerialLine.Stride.rigid",
+        "type": "∀ {d : Nat} {base width : Nat → Nat} {test : Nat → Prop},\n  CA.SerialLine.Stride.Shared d base width test →\n    d < 12 → (d = 6 ∨ d = 10) ∧ ∃ N, ∀ (n : Nat), N ≤ n → base n % d + 1 = d"
+      },
+      {
+        "module": "SerialTiming",
+        "name": "CA.SerialLine.aligned",
+        "type": "∀ {m : Nat} {x : Stream15.Frame},\n  max 114 (36 * x.row.length + 49) + 1 ≤ 2 ^ m →\n    m % 2 = 0 → ∀ (n : Nat), CA.SerialLine.offset (CA.SerialLine.edge m n) + 12 * CA.SerialLine.gap n = 7 + 42 * (n + 1)"
+      },
+      {
+        "module": "SerialPair",
+        "name": "CA.SerialLine.anyTick1739",
+        "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (z : Fin N × Rule54Lean.SourceMachine.Tape),\n  (∃ k, Rule54Lean.Tag.StopsIn (Rule54Lean.U15Universal.sourceStep M) k z) ↔\n    ∃ t, CA.iter (CA.Rule.ofNat 1739).ca.step t (CA.neg (CA.Gate.draw (CA.SerialLine.Planar.anySites M z))) 0 0 = false"
+      },
+      {
+        "module": "SerialPair",
+        "name": "CA.SerialLine.anyTick453",
+        "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (z : Fin N × Rule54Lean.SourceMachine.Tape),\n  (∃ k, Rule54Lean.Tag.StopsIn (Rule54Lean.U15Universal.sourceStep M) k z) ↔\n    ∃ t, CA.iter (CA.Rule.ofNat 453).ca.step t (CA.Gate.draw (CA.SerialLine.Planar.anySites M z)) 0 0 = true"
+      },
+      {
+        "module": "SerialFeedback",
+        "name": "CA.SerialLine.feedback",
+        "type": "∀ {m : Nat} {x : Stream15.Frame},\n  max 114 (36 * x.row.length + 49) + 1 ≤ 2 ^ m →\n    m % 2 = 0 →\n      ∀ (r : Nat),\n        r ∈ [453, 461] →\n          0 < x.row.length →\n            ∀ (q : Nat), CA.SerialLine.edge m 0 ≤ q → CA.SerialLine.output r m x q = CA.SerialLine.writes m x q"
+      },
+      {
+        "module": "SerialTiming",
+        "name": "CA.SerialLine.least",
+        "type": "∀ {b : Nat},\n  0 < b →\n    CA.SerialLine.exponent b % 2 = 0 ∧\n      36 * b + 49 < 2 ^ CA.SerialLine.exponent b ∧\n        ∀ (k : Nat), k % 2 = 0 → 36 * b + 49 < 2 ^ k → CA.SerialLine.exponent b ≤ k"
+      },
+      {
+        "module": "SerialTiming",
+        "name": "CA.SerialLine.next_write",
+        "type": "∀ {m : Nat} {x : Stream15.Frame},\n  max 114 (36 * x.row.length + 49) + 1 ≤ 2 ^ m →\n    m % 2 = 0 →\n      ∀ (n : Nat),\n        CA.SerialLine.first m (n + 1) =\n          CA.SerialLine.edge m n + CA.SerialLine.offset (CA.SerialLine.edge m n) + 6 + 12 * (CA.SerialLine.gap n + 3)"
+      },
+      {
+        "module": "SerialPair",
+        "name": "CA.SerialLine.rule1739",
+        "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (z : Fin N × Rule54Lean.SourceMachine.Tape),\n  (∃ k, Rule54Lean.Tag.StopsIn (Rule54Lean.U15Universal.sourceStep M) k z) ↔\n    ∃ t,\n      CA.iter (CA.Rule.ofNat 1739).ca.step (2 * t) (CA.neg (CA.Gate.draw (CA.SerialLine.Planar.anySites M z))) 0 0 =\n        false"
+      },
+      {
+        "module": "SerialPair",
+        "name": "CA.SerialLine.rule453",
+        "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (z : Fin N × Rule54Lean.SourceMachine.Tape),\n  (∃ k, Rule54Lean.Tag.StopsIn (Rule54Lean.U15Universal.sourceStep M) k z) ↔\n    ∃ t, CA.iter (CA.Rule.ofNat 453).ca.step (2 * t) (CA.Gate.draw (CA.SerialLine.Planar.anySites M z)) 0 0 = true"
+      },
+      {
+        "module": "Together",
+        "name": "CA.Together.timing",
+        "type": "∀ {m : Nat} (n i j : Nat),\n  CA.Together.atSlot (CA.OnePort.Three.field m n (i + 1) j) = CA.Together.atSlot (CA.OnePort.Three.field m n i j) + 36 ∧\n    CA.Together.atSlot (CA.OnePort.Three.field m (n + 1) i j) = CA.Together.atSlot (CA.OnePort.Three.probe m n i j) + 42"
+      },
+      {
+        "module": "SerialCompact",
+        "name": "Stream15.Serial.compact",
+        "type": "∀ (r : Stream15.Serial.Reg) (e : Nat) (v : Nat → Bool) (a : Nat → Stream15.Serial.Board),\n  a 0 = Stream15.Serial.ready r →\n    (∀ (k : Nat), a (k + 1) = Stream15.Serial.tickSlot (a k) (Stream15.Serial.command e v k) !v k) →\n      (∀ (k : Nat), Stream15.Serial.pulse (a k) (Stream15.Serial.command e v k) = true → k % 12 = 9 ∨ k % 12 = 11) →\n        ∀ (q : Nat),\n          have d := Stream15.Serial.runDevice r e v q;\n          d.query = CA.Together.query q ∧\n            d.issued = Stream15.Serial.pulse (a q) (Stream15.Serial.command e v q) ∧\n              d.alarm (v q) = Stream15.Serial.alarm (a q) (Stream15.Serial.command e v q)"
+      },
+      {
+        "module": "SerialRegister",
+        "name": "Stream15.Serial.register",
+        "type": "∀ (s : Stream15.Serial.Device) (enable raw : Bool),\n  Stream15.Serial.unpackRegister (Stream15.Serial.pack s) = s ∧\n    Stream15.Serial.update (Stream15.Serial.pack s) enable raw = Stream15.Serial.pack (s.step enable raw)"
+      },
+      {
+        "module": "Serial",
+        "name": "Stream15.Serial.round",
+        "type": "∀ (f y : Stream15.Frame),\n  Stream15.advance f = some y →\n    f.row ≠ [] →\n      ∀ (g : Nat) (u : Nat → Bool),\n        (∀ (i : Nat), i < g → u i = false) →\n          (∀ (i : Nat), i < 3 * f.row.length → u (g + i) = Stream15.Serial.bit f.row i) →\n            u (g + 3 * f.row.length) = false →\n              (∀ (k : Nat),\n                  g + 3 * f.row.length + 9 ≤ k →\n                    Stream15.Serial.drive (Stream15.Serial.init f) u k = Stream15.Serial.Circuit.done y.state y.bit) ∧\n                ∀ (k : Nat),\n                  Stream15.Serial.write (Stream15.Serial.init f) u k =\n                    if k < g + 3 then false else Stream15.Serial.bit y.row (k - (g + 3))"
+      }
+    ],
+    "root": "SerialAudit",
+    "toolchain": "leanprover/lean4:v4.23.0"
+  },
+  "serial-461": {
+    "declarations": [
+      {
+        "module": "StationLayout",
+        "name": "CA.Gate.Node.Row.Run.laws",
+        "type": "∀ (a : CA.Gate.Node.Row.Run), CA.Gate.Node.Row.spec.Laws a.s"
+      },
+      {
+        "module": "StationSpec",
+        "name": "CA.Gate.Node.Row.StationSpec.model_law",
+        "type": "∀ (p : CA.Gate.Node.Row.StationSpec) {s : CA.Gate.Node.Streams}, p.Laws s → ∀ (i d f : Nat), (p.model i d f).equation s"
+      },
+      {
+        "module": "GatePanel",
+        "name": "CA.Gate.Node.Row.table_valid",
+        "type": "∀ (i : CA.Gate.Node.Row.Index), CA.Gate.Node.Row.legal i = true"
+      },
+      {
+        "module": "MemoryLower",
+        "name": "CA.MemoryLower.Controller.decide_hit",
+        "type": "∀ (c : CA.MemoryLower.Controller) (s : c.Seed), c.check s = true ↔ ∃ t, c.output s t = true"
+      },
+      {
+        "module": "MemoryLower",
+        "name": "CA.MemoryLower.Controller.periodic",
+        "type": "∀ (c : CA.MemoryLower.Controller) (s : c.Seed),\n  ∃ a p, 0 < p ∧ a + p ≤ s.snd.length + c.states ∧ ∀ (t : Nat), t ≥ a → c.output s (t + p) = c.output s t"
+      },
+      {
+        "module": "MemoryLower",
+        "name": "CA.MemoryLower.nine_clock",
+        "type": "∀ (c : CA.MemoryLower.Controller) (s : c.Seed) (z : CA.Echo.Port.Setup),\n  c.output s ≠ CA.Echo.Port.sense z CA.Echo.Port.clockWrite CA.Echo.Port.clockRead"
+      },
+      {
+        "module": "MemoryLower",
+        "name": "CA.MemoryLower.nine_full",
+        "type": "∀ (m n : Nat) (x : Stream15.Frame),\n  CA.Board.running x n = true →\n    have c := CA.Echo.start m n % 3;\n    have W := CA.Echo.Port.writes m 6 x.row.length c (Stream15.track Stream15.valid (CA.Board.written x));\n    CA.Echo.Port.AllowedGap W (CA.Echo.Port.listens c) ∧\n      CA.MemoryLower.count W (CA.Echo.slot m 6 n 0) (3 * (x.row.length + 2 * n)) = x.row.length + 2 * n"
+      },
+      {
+        "module": "MemoryLower",
+        "name": "CA.MemoryLower.no_finite_reduction",
+        "type": "∀ (c : CA.MemoryLower.Controller) (encode : Nat → Nat → c.Seed) (halts : Nat → Nat → Prop),\n  (∃ p, ∀ (x : Nat), halts p x ↔ c.check (encode x x) = false) →\n    ¬∀ (p x : Nat), halts p x ↔ ∃ t, c.output (encode p x) t = true"
+      },
+      {
+        "module": "MemoryLower",
+        "name": "CA.MemoryLower.single_clock",
+        "type": "∀ (c : CA.MemoryLower.Controller) (s : c.Seed) (r m : Nat) (x : Stream15.Frame),\n  max 114 (36 * x.row.length + 49) + 1 ≤ 2 ^ m →\n    m % 2 = 0 → r ∈ [453, 461] → c.output s ≠ fun q => (CA.SerialLine.cmd r m x q).isSome"
+      },
+      {
+        "module": "MemoryLower",
+        "name": "CA.MemoryLower.write_bound",
+        "type": "∀ {W A : CA.Echo.Port.Stream}, CA.Echo.Port.AllowedGap W A → ∀ (a n : Nat), CA.MemoryLower.count W a n ≤ (n + 2) / 3"
+      },
+      {
+        "module": "RadiusLower",
+        "name": "CA.RadiusLower.bounds",
+        "type": "∀ {N : Nat} {U : Rule54Lean.Tag.Machine (Fin N)} {q : Fin N} {E : Rule54Lean.SourceMachine.Tape → CA.Gate.Sites}\n  {test : CA.Gate.Scene → Prop},\n  CA.RadiusLower.Hosts U q E →\n    CA.RadiusLower.Correct U q E test →\n      ∃ c,\n        ∀ (n r : Nat),\n          (∀ (t : Rule54Lean.SourceMachine.Tape),\n              CA.RadiusLower.size t = c + 2 * n → CA.RadiusLower.Halts U q t → CA.RadiusLower.Fits (E t) r) →\n            n ≤ 1 + 2 * r * (r + 1) ∧ ∀ (lines : List Int), CA.RadiusLower.OnLines E lines → n ≤ lines.length * (r + 1)"
+      },
+      {
+        "module": "RadiusLower",
+        "name": "CA.RadiusLower.budget",
+        "type": "∀ {N : Nat} {U : Rule54Lean.Tag.Machine (Fin N)} {q : Fin N} {E : Rule54Lean.SourceMachine.Tape → CA.Gate.Sites}\n  {test : CA.Gate.Scene → Prop},\n  CA.RadiusLower.Hosts U q E →\n    CA.RadiusLower.Correct U q E test →\n      ∃ c,\n        ∀ (L r : Nat),\n          (∀ (t : Rule54Lean.SourceMachine.Tape), CA.RadiusLower.size t ≤ L → CA.RadiusLower.Fits (E t) r) →\n            L ≤ c + 2 * (1 + 2 * r * (r + 1)) ∧\n              ∀ (lines : List Int), CA.RadiusLower.OnLines E lines → L ≤ c + 2 * (lines.length * (r + 1))"
+      },
+      {
+        "module": "RadiusLower",
+        "name": "CA.RadiusLower.capacity",
+        "type": "∀ {n : Nat} (pictures : Nat → CA.Gate.Scene),\n  (∀ (i : Nat), i < 2 ^ n → ∀ (j : Nat), j < i → pictures i ≠ pictures j) →\n    ∀ (points : CA.Gate.Sites),\n      (∀ (i : Nat),\n          i < 2 ^ n → ∀ (j : Nat), j < i → ∀ (x y : Int), ¬(x, y) ∈ points → pictures i x y = pictures j x y) →\n        n ≤ List.length points"
+      },
+      {
+        "module": "RadiusLower",
+        "name": "CA.RadiusLower.first_spec",
+        "type": "∀ (E : Rule54Lean.SourceMachine.Tape → CA.Gate.Sites) (d n i : Nat),\n  CA.RadiusLower.Search.eval E CA.RadiusLower.first (d, n, i) = true ↔\n    ∀ (j : Nat), j < i → CA.Gate.draw (E (CA.RadiusLower.code d d n i)) ≠ CA.Gate.draw (E (CA.RadiusLower.code d d n j))"
+      },
+      {
+        "module": "WidthLower",
+        "name": "CA.RadiusLower.frame_size",
+        "type": "∀ (N : Nat) (b : Bool),\n  (Rule54Lean.U15Print.tokens\n        (Rule54Lean.U15BiTag.frame Rule54Lean.U15Universal.alphabet (Rule54Lean.U15Universal.controls N)\n          (Sum.inl (Rule54Lean.Clockwise.C.data (Rule54Lean.Clockwise.Atom.bit b))))).length =\n    if b = true then 48 else 28"
+      },
+      {
+        "module": "InputWidth",
+        "name": "CA.RadiusLower.input_width",
+        "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (i : Fin N) (t : Rule54Lean.SourceMachine.Tape),\n  (Stream15.input M (i, t)).row.length ≤ CA.RadiusLower.bound M (CA.RadiusLower.size t)"
+      },
+      {
+        "module": "WidthLower",
+        "name": "CA.RadiusLower.queue_size",
+        "type": "∀ {N : Nat} (i : Fin N) (t : Rule54Lean.SourceMachine.Tape),\n  (Rule54Lean.U15Print.tokens\n        (Rule54Lean.U15BiTag.frames Rule54Lean.U15Universal.alphabet (Rule54Lean.U15Universal.controls N)\n          (Rule54Lean.Clockwise.nwEncoding i t))).length =\n    CA.RadiusLower.queueBits i t"
+      },
+      {
+        "module": "RadiusLower",
+        "name": "CA.RadiusLower.same_spec",
+        "type": "∀ (a b : CA.Gate.Sites), CA.RadiusLower.same a b = true ↔ CA.Gate.draw a = CA.Gate.draw b"
+      },
+      {
+        "module": "RadiusLower",
+        "name": "CA.RadiusLower.separate",
+        "type": "∀ {N : Nat} {U : Rule54Lean.Tag.Machine (Fin N)} {q : Fin N} {E : Rule54Lean.SourceMachine.Tape → CA.Gate.Sites}\n  {test : CA.Gate.Scene → Prop},\n  CA.RadiusLower.Hosts U q E →\n    CA.RadiusLower.Correct U q E test →\n      ∃ p,\n        ∀ (n i : Nat),\n          i < 2 ^ n →\n            CA.RadiusLower.Halts U q (CA.RadiusLower.code p p n i) ∧\n              ∀ (j : Nat),\n                j < i → CA.Gate.draw (E (CA.RadiusLower.code p p n i)) ≠ CA.Gate.draw (E (CA.RadiusLower.code p p n j))"
+      },
+      {
+        "module": "InputWidth",
+        "name": "CA.RadiusLower.width_exact",
+        "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (q : Fin N) (t : Rule54Lean.SourceMachine.Tape),\n  (Stream15.input M (q, t)).row.length = max (2 * CA.RadiusLower.programLength M + 5) (CA.RadiusLower.queueBits q t)"
+      },
+      {
+        "module": "WidthLower",
+        "name": "CA.RadiusLower.width_lower",
+        "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (q : Fin N) (t : Rule54Lean.SourceMachine.Tape),\n  28 * CA.RadiusLower.size t ≤ (Stream15.input M (q, t)).row.length"
+      },
+      {
+        "module": "FieldCount",
+        "name": "CA.SerialLine.FieldCount.actual",
+        "type": "∀ (xs : List Stream15.Letter) (i : Nat),\n  [Stream15.Serial.bit xs (3 * i), Stream15.Serial.bit xs (3 * i + 1), Stream15.Serial.bit xs (3 * i + 2)] =\n    CA.SerialLine.FieldCount.triple xs[i]?"
+      },
+      {
+        "module": "FieldCount",
+        "name": "CA.SerialLine.FieldCount.attained",
+        "type": "CA.SerialLine.FieldCount.Code 3 CA.SerialLine.FieldCount.triple"
+      },
+      {
+        "module": "FieldCount",
+        "name": "CA.SerialLine.FieldCount.minimum",
+        "type": "∀ {w : Nat} {f : Stream15.NoLast.Token → List Bool}, CA.SerialLine.FieldCount.Code w f → 3 ≤ w"
+      },
+      {
+        "module": "FieldCount",
+        "name": "CA.SerialLine.FieldCount.pair_bound",
+        "type": "∀ {w d : Nat} {f : Stream15.NoLast.Token → List Bool} {u width : Nat → Nat} {clock : Nat → Prop},\n  CA.SerialLine.FieldCount.Code w f →\n    CA.SerialLine.Stride.Shared d u width clock → CA.SerialLine.Stride.FixedLag u → 36 ≤ w * d"
+      },
+      {
+        "module": "FieldCount",
+        "name": "CA.SerialLine.FieldCount.pair_bound_overlap",
+        "type": "∀ {w d : Nat} {f : Stream15.NoLast.Token → List Bool} {u width : Nat → Nat} {clock : Nat → Prop},\n  CA.SerialLine.FieldCount.Code w f →\n    CA.SerialLine.Stride.Shared d u width clock → CA.SerialLine.Stride.Overlap d u width → 36 ≤ w * d"
+      },
+      {
+        "module": "Logic",
+        "name": "CA.SerialLine.Logic.outputs",
+        "type": "∀ (r m : Nat) (x : Stream15.Frame),\n  max 114 (36 * x.row.length + 49) + 1 ≤ 2 ^ m →\n    m % 2 = 0 →\n      r ∈ [453, 461] →\n        0 < x.row.length →\n          x.state = 0 →\n            x.bit = false →\n              ∀ (q : Nat),\n                CA.SerialLine.Logic.wires r m x 29 q = decide (q = CA.SerialLine.enable m) ∧\n                  CA.SerialLine.Logic.wires r m x 30 q = CA.SerialLine.inputWrites m x (q + 1) ∧\n                    CA.SerialLine.Logic.wires r m x 31 q =\n                        CA.Echo.Port.reply (CA.SerialLine.writes m x) CA.Together.query q ∧\n                      CA.SerialLine.Logic.wires r m x 42 q = CA.Together.query (q + 1) ∧\n                        CA.SerialLine.Logic.wires r m x 85 q = CA.SerialLine.signal r m x q ∧\n                          CA.SerialLine.Logic.wires r m x 345 q = CA.SerialLine.writes m x (q + 1)"
+      },
+      {
+        "module": "Logic",
+        "name": "CA.SerialLine.Logic.register_count",
+        "type": "∃ install,\n  (∀ (b : CA.SerialLine.Logic.Bus), (install fun j => CA.SerialLine.Logic.pin b (↑j + 2)) = b.r) ∧\n    ∀ (w : Fin 27 → Bool) (f l v : Bool) (j : Fin 27),\n      CA.SerialLine.Logic.pin { r := install w, first := f, load := l, reply := v } (↑j + 2) = w j"
+      },
+      {
+        "module": "SerialObserve",
+        "name": "CA.SerialLine.Planar.anySites",
+        "type": "{N : Nat} → Rule54Lean.Tag.Machine (Fin N) → Fin N × Rule54Lean.SourceMachine.Tape → CA.Gate.Sites"
+      },
+      {
+        "module": "SerialObserve",
+        "name": "CA.SerialLine.Planar.any_correct",
+        "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (z : Fin N × Rule54Lean.SourceMachine.Tape),\n  CA.Gate.draw (CA.SerialLine.Planar.anySites M z) = CA.SerialLine.Planar.anyCell M z"
+      },
+      {
+        "module": "SerialCount",
+        "name": "CA.SerialLine.Planar.any_radius_bound",
+        "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (z : Fin N × Rule54Lean.SourceMachine.Tape) (x y : Int),\n  2 ^ 160 + 32 * max 114 (36 * (Stream15.input M z).row.length + 49) * 2 ^ 176 + 204 < CA.Gate.dist x y →\n    CA.Gate.draw (CA.SerialLine.Planar.anySites M z) x y = false"
+      },
+      {
+        "module": "SerialSpace",
+        "name": "CA.SerialLine.Planar.any_space",
+        "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (q : Fin N),\n  CA.RadiusLower.Linear (fun t => CA.SerialLine.Planar.anySites M (q, t)) 4"
+      },
+      {
+        "module": "SerialFinal",
+        "name": "CA.SerialLine.Planar.any_tick",
+        "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (z : Fin N × Rule54Lean.SourceMachine.Tape),\n  (∃ n, Rule54Lean.Tag.StopsIn (Rule54Lean.U15Universal.sourceStep M) n z) ↔\n    ∃ t, CA.Gate.run 461 t (CA.Gate.draw (CA.SerialLine.Planar.anySites M z)) 0 0 = true"
+      },
+      {
+        "module": "SerialFinal",
+        "name": "CA.SerialLine.Planar.any_tick_dual",
+        "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (z : Fin N × Rule54Lean.SourceMachine.Tape),\n  (∃ n, Rule54Lean.Tag.StopsIn (Rule54Lean.U15Universal.sourceStep M) n z) ↔\n    ∃ t, CA.Gate.run 1227 t (CA.neg (CA.Gate.draw (CA.SerialLine.Planar.anySites M z))) 0 0 = false"
+      },
+      {
+        "module": "SerialFinal",
+        "name": "CA.SerialLine.Planar.autonomous",
+        "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (z : Fin N × Rule54Lean.SourceMachine.Tape),\n  CA.Gate.Node.System.Autonomous (CA.SerialLine.Planar.row M z) (CA.SerialLine.Planar.memory M z)\n    (CA.SerialLine.Planar.word M z).train"
+      },
+      {
+        "module": "SerialObserve",
+        "name": "CA.SerialLine.Planar.cellAtAnyTick",
+        "type": "{N : Nat} → Rule54Lean.Tag.Machine (Fin N) → Fin N × Rule54Lean.SourceMachine.Tape → CA.Gate.Scene"
+      },
+      {
+        "module": "SerialObserve",
+        "name": "CA.SerialLine.Planar.cellAtAnyTick_correct",
+        "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (z : Fin N × Rule54Lean.SourceMachine.Tape),\n  CA.SerialLine.Planar.cellAtAnyTick M z = CA.Gate.draw (CA.SerialLine.Planar.anySites M z)"
+      },
+      {
+        "module": "SerialCount",
+        "name": "CA.SerialLine.Planar.count",
+        "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (z : Fin N × Rule54Lean.SourceMachine.Tape),\n  have xs := (Stream15.input M z).row;\n  have cells := 7 * (1 + xs.length + List.countP Prod.fst xs + List.countP Prod.snd xs);\n  List.Nodup (CA.SerialLine.Planar.sites M z) ∧\n    List.length (CA.SerialLine.Planar.sites M z) = List.length CA.SerialLine.Planar.fixedSites + cells ∧\n      List.Nodup (CA.SerialLine.Planar.anySites M z) ∧\n        List.length (CA.SerialLine.Planar.anySites M z) =\n          (List.length CA.SerialLine.Planar.fixedSites + cells - if 461 = 453 then 21 else 7) + 13"
+      },
+      {
+        "module": "SerialObserve",
+        "name": "CA.SerialLine.Planar.draw_sites",
+        "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (z : Fin N × Rule54Lean.SourceMachine.Tape),\n  CA.Gate.draw (CA.SerialLine.Planar.sites M z) = CA.SerialLine.Planar.plane M z"
+      },
+      {
+        "module": "SerialFinal",
+        "name": "CA.SerialLine.Planar.even",
+        "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (z : Fin N × Rule54Lean.SourceMachine.Tape),\n  (∃ k, Rule54Lean.Tag.StopsIn (Rule54Lean.U15Universal.sourceStep M) k z) ↔\n    ∃ t, CA.Gate.run 461 (2 * t) (CA.Gate.draw (CA.SerialLine.Planar.anySites M z)) 0 0 = true"
+      },
+      {
+        "module": "SerialFinal",
+        "name": "CA.SerialLine.Planar.even_dual",
+        "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (z : Fin N × Rule54Lean.SourceMachine.Tape),\n  (∃ k, Rule54Lean.Tag.StopsIn (Rule54Lean.U15Universal.sourceStep M) k z) ↔\n    ∃ t, CA.Gate.run 1227 (2 * t) (CA.neg (CA.Gate.draw (CA.SerialLine.Planar.anySites M z))) 0 0 = false"
+      },
+      {
+        "module": "SerialFinal",
+        "name": "CA.SerialLine.Planar.first_even",
+        "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (z : Fin N × Rule54Lean.SourceMachine.Tape),\n  (∃ k, Rule54Lean.Tag.StopsIn (Rule54Lean.U15Universal.sourceStep M) k z) ↔\n    ∃ t,\n      CA.Gate.run 461 (2 * t) (CA.Gate.draw (CA.SerialLine.Planar.anySites M z)) 0 0 = true ∧\n        ∀ (j : Nat), j < 2 * t → CA.Gate.run 461 j (CA.Gate.draw (CA.SerialLine.Planar.anySites M z)) 0 0 = false"
+      },
+      {
+        "module": "SerialFinal",
+        "name": "CA.SerialLine.Planar.first_time",
+        "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (z : Fin N × Rule54Lean.SourceMachine.Tape) (n : Nat),\n  Rule54Lean.Tag.StopsIn (Rule54Lean.Tag.tmStep Rule54Lean.SourceMachine.u15) n\n      (Rule54Lean.U15Universal.compile M 0 z) →\n    have g := CA.Gate.draw (CA.SerialLine.Planar.anySites M z);\n    CA.Gate.run 461 (CA.SerialLine.Planar.time M z n) g 0 0 = true ∧\n      ∀ (k : Nat), k < CA.SerialLine.Planar.time M z n → CA.Gate.run 461 k g 0 0 = false"
+      },
+      {
+        "module": "SerialFinal",
+        "name": "CA.SerialLine.Planar.first_time_dual",
+        "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (z : Fin N × Rule54Lean.SourceMachine.Tape) (n : Nat),\n  Rule54Lean.Tag.StopsIn (Rule54Lean.Tag.tmStep Rule54Lean.SourceMachine.u15) n\n      (Rule54Lean.U15Universal.compile M 0 z) →\n    have g := CA.neg (CA.Gate.draw (CA.SerialLine.Planar.anySites M z));\n    CA.Gate.run 1227 (CA.SerialLine.Planar.time M z n) g 0 0 = false ∧\n      ∀ (k : Nat), k < CA.SerialLine.Planar.time M z n → CA.Gate.run 1227 k g 0 0 = true"
+      },
+      {
+        "module": "SerialHardware",
+        "name": "CA.SerialLine.Planar.hardware",
+        "type": "have devices :=\n  List.map (fun i => CA.SerialLine.Planar.role (CA.Gate.Node.Row.cell i)) (List.finRange CA.Gate.Node.Row.stationCount);\nhave cuts := List.map (fun x => x.bus) (CA.Echo.Port.Cross.Layout.routes 0);\ndevices.length = 657 ∧\n  List.count CA.SerialLine.Planar.Role.logic devices = 314 ∧\n    List.count CA.SerialLine.Planar.Role.register devices = 27 ∧\n      List.count CA.SerialLine.Planar.Role.terminal devices = 1 ∧\n        List.count CA.SerialLine.Planar.Role.fork devices = 315 ∧\n          cuts = [190, 973] ∧\n            CA.Fabric.Path.Table.rows.length = 976 ∧\n              List.map (fun x => x.bus) CA.Fabric.Path.Table.rows =\n                List.flatMap (fun i => if cuts.contains i = true then [i, i] else [i]) (List.range 974)"
+      },
+      {
+        "module": "SerialFinal",
+        "name": "CA.SerialLine.Planar.pins",
+        "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (z : Fin N × Rule54Lean.SourceMachine.Tape),\n  CA.SerialLine.Planar.PinsOK M z"
+      },
+      {
+        "module": "SerialCount",
+        "name": "CA.SerialLine.Planar.radius_bound",
+        "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (z : Fin N × Rule54Lean.SourceMachine.Tape),\n  CA.SerialLoader.radius (CA.SerialLine.Planar.word M z) ≤\n    2 ^ 160 + 32 * max 114 (36 * (Stream15.input M z).row.length + 49) * 2 ^ 176"
+      },
+      {
+        "module": "SerialSpace",
+        "name": "CA.SerialLine.Planar.required",
+        "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (q : Fin N) (t : Rule54Lean.SourceMachine.Tape) (r : Nat),\n  CA.RadiusLower.Fits (CA.SerialLine.Planar.sites M (q, t)) r ∨\n      CA.RadiusLower.Fits (CA.SerialLine.Planar.anySites M (q, t)) r →\n    28 * CA.RadiusLower.size t * 2 ^ 176 ≤ r"
+      },
+      {
+        "module": "SerialSpace",
+        "name": "CA.SerialLine.Planar.space",
+        "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (q : Fin N),\n  CA.RadiusLower.Linear (fun t => CA.SerialLine.Planar.sites M (q, t)) 4"
+      },
+      {
+        "module": "SerialStart",
+        "name": "CA.SerialLine.Planar.starts",
+        "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (z : Fin N × Rule54Lean.SourceMachine.Tape),\n  CA.Gate.Node.System.seed (CA.SerialLine.Planar.row M z) (CA.SerialLine.Planar.memory M z)\n      (CA.SerialLine.Planar.word M z).train =\n    CA.SerialLine.Planar.plane M z"
+      },
+      {
+        "module": "SerialCount",
+        "name": "CA.SerialLine.Planar.startup_bound",
+        "type": "∀ (b : Nat),\n  max 114 (36 * b + 49) + 1 ≤ 2 ^ CA.SerialLine.exponent b ∧ 2 ^ CA.SerialLine.exponent b ≤ 4 * max 114 (36 * b + 49)"
+      },
+      {
+        "module": "SerialStride",
+        "name": "CA.SerialLine.Stride.minimum",
+        "type": "∀ {d : Nat} {base width : Nat → Nat} {test : Nat → Prop},\n  CA.SerialLine.Stride.Shared d base width test → CA.SerialLine.Stride.FixedLag base → 12 ≤ d"
+      },
+      {
+        "module": "SerialStride",
+        "name": "CA.SerialLine.Stride.minimum_overlap",
+        "type": "∀ {d : Nat} {base width : Nat → Nat} {test : Nat → Prop},\n  CA.SerialLine.Stride.Shared d base width test → CA.SerialLine.Stride.Overlap d base width → 12 ≤ d"
+      },
+      {
+        "module": "SerialStride",
+        "name": "CA.SerialLine.Stride.optimal",
+        "type": "∀ (b : Nat),\n  CA.SerialLine.Stride.Shared 12 (CA.SerialLine.first (CA.SerialLine.exponent b)) (fun n => 3 * (b + 2 * n))\n      CA.Together.clockPhase ∧\n    CA.SerialLine.Stride.FixedLag (CA.SerialLine.first (CA.SerialLine.exponent b)) ∧\n      (∀ (n i j : Nat),\n          CA.Together.atSlot (CA.OnePort.Three.field (CA.SerialLine.exponent b) n (i + 1) j) =\n            CA.Together.atSlot (CA.OnePort.Three.field (CA.SerialLine.exponent b) n i j) + 36) ∧\n        ∀ (d : Nat) (u f : Nat → Nat) (c : Nat → Prop),\n          CA.SerialLine.Stride.Shared d u f c → CA.SerialLine.Stride.FixedLag u → 12 ≤ d ∧ 36 ≤ 3 * d"
+      },
+      {
+        "module": "SerialStride",
+        "name": "CA.SerialLine.Stride.overlap_attained",
+        "type": "∀ (m b : Nat), CA.SerialLine.Stride.Overlap 12 (CA.SerialLine.first m) fun n => 3 * (b + 2 * n)"
+      },
+      {
+        "module": "SerialStride",
+        "name": "CA.SerialLine.Stride.rigid",
+        "type": "∀ {d : Nat} {base width : Nat → Nat} {test : Nat → Prop},\n  CA.SerialLine.Stride.Shared d base width test →\n    d < 12 → (d = 6 ∨ d = 10) ∧ ∃ N, ∀ (n : Nat), N ≤ n → base n % d + 1 = d"
+      },
+      {
+        "module": "SerialTiming",
+        "name": "CA.SerialLine.aligned",
+        "type": "∀ {m : Nat} {x : Stream15.Frame},\n  max 114 (36 * x.row.length + 49) + 1 ≤ 2 ^ m →\n    m % 2 = 0 → ∀ (n : Nat), CA.SerialLine.offset (CA.SerialLine.edge m n) + 12 * CA.SerialLine.gap n = 7 + 42 * (n + 1)"
+      },
+      {
+        "module": "SerialPair",
+        "name": "CA.SerialLine.anyTick1227",
+        "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (z : Fin N × Rule54Lean.SourceMachine.Tape),\n  (∃ k, Rule54Lean.Tag.StopsIn (Rule54Lean.U15Universal.sourceStep M) k z) ↔\n    ∃ t, CA.iter (CA.Rule.ofNat 1227).ca.step t (CA.neg (CA.Gate.draw (CA.SerialLine.Planar.anySites M z))) 0 0 = false"
+      },
+      {
+        "module": "SerialPair",
+        "name": "CA.SerialLine.anyTick461",
+        "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (z : Fin N × Rule54Lean.SourceMachine.Tape),\n  (∃ k, Rule54Lean.Tag.StopsIn (Rule54Lean.U15Universal.sourceStep M) k z) ↔\n    ∃ t, CA.iter (CA.Rule.ofNat 461).ca.step t (CA.Gate.draw (CA.SerialLine.Planar.anySites M z)) 0 0 = true"
+      },
+      {
+        "module": "SerialFeedback",
+        "name": "CA.SerialLine.feedback",
+        "type": "∀ {m : Nat} {x : Stream15.Frame},\n  max 114 (36 * x.row.length + 49) + 1 ≤ 2 ^ m →\n    m % 2 = 0 →\n      ∀ (r : Nat),\n        r ∈ [453, 461] →\n          0 < x.row.length →\n            ∀ (q : Nat), CA.SerialLine.edge m 0 ≤ q → CA.SerialLine.output r m x q = CA.SerialLine.writes m x q"
+      },
+      {
+        "module": "SerialTiming",
+        "name": "CA.SerialLine.least",
+        "type": "∀ {b : Nat},\n  0 < b →\n    CA.SerialLine.exponent b % 2 = 0 ∧\n      36 * b + 49 < 2 ^ CA.SerialLine.exponent b ∧\n        ∀ (k : Nat), k % 2 = 0 → 36 * b + 49 < 2 ^ k → CA.SerialLine.exponent b ≤ k"
+      },
+      {
+        "module": "SerialTiming",
+        "name": "CA.SerialLine.next_write",
+        "type": "∀ {m : Nat} {x : Stream15.Frame},\n  max 114 (36 * x.row.length + 49) + 1 ≤ 2 ^ m →\n    m % 2 = 0 →\n      ∀ (n : Nat),\n        CA.SerialLine.first m (n + 1) =\n          CA.SerialLine.edge m n + CA.SerialLine.offset (CA.SerialLine.edge m n) + 6 + 12 * (CA.SerialLine.gap n + 3)"
+      },
+      {
+        "module": "SerialPair",
+        "name": "CA.SerialLine.rule1227",
+        "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (z : Fin N × Rule54Lean.SourceMachine.Tape),\n  (∃ k, Rule54Lean.Tag.StopsIn (Rule54Lean.U15Universal.sourceStep M) k z) ↔\n    ∃ t,\n      CA.iter (CA.Rule.ofNat 1227).ca.step (2 * t) (CA.neg (CA.Gate.draw (CA.SerialLine.Planar.anySites M z))) 0 0 =\n        false"
+      },
+      {
+        "module": "SerialPair",
+        "name": "CA.SerialLine.rule461",
+        "type": "∀ {N : Nat} (M : Rule54Lean.Tag.Machine (Fin N)) (z : Fin N × Rule54Lean.SourceMachine.Tape),\n  (∃ k, Rule54Lean.Tag.StopsIn (Rule54Lean.U15Universal.sourceStep M) k z) ↔\n    ∃ t, CA.iter (CA.Rule.ofNat 461).ca.step (2 * t) (CA.Gate.draw (CA.SerialLine.Planar.anySites M z)) 0 0 = true"
+      },
+      {
+        "module": "Together",
+        "name": "CA.Together.timing",
+        "type": "∀ {m : Nat} (n i j : Nat),\n  CA.Together.atSlot (CA.OnePort.Three.field m n (i + 1) j) = CA.Together.atSlot (CA.OnePort.Three.field m n i j) + 36 ∧\n    CA.Together.atSlot (CA.OnePort.Three.field m (n + 1) i j) = CA.Together.atSlot (CA.OnePort.Three.probe m n i j) + 42"
+      },
+      {
+        "module": "SerialCompact",
+        "name": "Stream15.Serial.compact",
+        "type": "∀ (r : Stream15.Serial.Reg) (e : Nat) (v : Nat → Bool) (a : Nat → Stream15.Serial.Board),\n  a 0 = Stream15.Serial.ready r →\n    (∀ (k : Nat), a (k + 1) = Stream15.Serial.tickSlot (a k) (Stream15.Serial.command e v k) !v k) →\n      (∀ (k : Nat), Stream15.Serial.pulse (a k) (Stream15.Serial.command e v k) = true → k % 12 = 9 ∨ k % 12 = 11) →\n        ∀ (q : Nat),\n          have d := Stream15.Serial.runDevice r e v q;\n          d.query = CA.Together.query q ∧\n            d.issued = Stream15.Serial.pulse (a q) (Stream15.Serial.command e v q) ∧\n              d.alarm (v q) = Stream15.Serial.alarm (a q) (Stream15.Serial.command e v q)"
+      },
+      {
+        "module": "SerialRegister",
+        "name": "Stream15.Serial.register",
+        "type": "∀ (s : Stream15.Serial.Device) (enable raw : Bool),\n  Stream15.Serial.unpackRegister (Stream15.Serial.pack s) = s ∧\n    Stream15.Serial.update (Stream15.Serial.pack s) enable raw = Stream15.Serial.pack (s.step enable raw)"
+      },
+      {
+        "module": "Serial",
+        "name": "Stream15.Serial.round",
+        "type": "∀ (f y : Stream15.Frame),\n  Stream15.advance f = some y →\n    f.row ≠ [] →\n      ∀ (g : Nat) (u : Nat → Bool),\n        (∀ (i : Nat), i < g → u i = false) →\n          (∀ (i : Nat), i < 3 * f.row.length → u (g + i) = Stream15.Serial.bit f.row i) →\n            u (g + 3 * f.row.length) = false →\n              (∀ (k : Nat),\n                  g + 3 * f.row.length + 9 ≤ k →\n                    Stream15.Serial.drive (Stream15.Serial.init f) u k = Stream15.Serial.Circuit.done y.state y.bit) ∧\n                ∀ (k : Nat),\n                  Stream15.Serial.write (Stream15.Serial.init f) u k =\n                    if k < g + 3 then false else Stream15.Serial.bit y.row (k - (g + 3))"
+      }
+    ],
+    "root": "SerialAudit",
+    "toolchain": "leanprover/lean4:v4.23.0"
+  }
+}

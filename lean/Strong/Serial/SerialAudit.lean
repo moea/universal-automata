@@ -19,8 +19,6 @@ run_cmd do
     ``CA.SerialLine.Planar.plane, ``CA.SerialLine.Planar.sites, ``CA.SerialLine.Planar.anySites,
     ``CA.SerialLine.Planar.cell, ``CA.SerialLine.Planar.cellAtAnyTick,
     ``CA.SerialLine.Planar.anyCell, ``CA.SerialLine.Planar.time]
-  for name in CA.SerialLine.pairRoots do
-    IO.println s!"Auditing {name}"
   let names := CA.SerialLine.pairRoots ++ #[``CA.SerialLine.Planar.space, ``CA.SerialLine.Planar.any_space,
     ``CA.SerialLine.Planar.required, ``CA.RadiusLower.patched,
     ``CA.SerialLine.Planar.hardware, ``CA.SerialLine.least, ``CA.Together.timing,
@@ -29,8 +27,10 @@ run_cmd do
     ``CA.SerialLine.Logic.gates, ``CA.SerialLine.Logic.registers, ``CA.SerialLine.Logic.register_count,
     ``CA.SerialLine.Logic.latched, ``CA.SerialLine.Logic.pins, ``CA.SerialLine.Logic.outputs,
     ``CA.SerialLine.alarm_slot, ``CA.SerialLine.alarm_iff, ``CA.SerialLoader.alignment,
+    ``CA.Gate.Node.Row.StationSpec.model_law, ``CA.Gate.Node.Row.table_valid,
+    ``CA.Gate.Node.Row.Run.laws,
     ``CA.Fabric.Path.separated, ``CA.Gate.Node.System.matching,
-    ``CA.SerialLine.Planar.world, ``CA.SerialLine.Planar.autonomous,
+    ``CA.SerialLine.Planar.pins, ``CA.SerialLine.Planar.world, ``CA.SerialLine.Planar.autonomous,
     ``CA.SerialLine.Planar.starts, ``CA.SerialLine.Planar.exterior,
     ``CA.SerialLine.Planar.draw_sites, ``CA.SerialLine.Planar.any_correct,
     ``CA.SerialLine.Planar.cell_correct, ``CA.SerialLine.Planar.cellAtAnyTick_correct,
@@ -43,6 +43,8 @@ run_cmd do
   let env ← getEnv
   for n in data ++ names do
     unless (env.checked.get.find? n).isSome do throwError "Missing declaration {n}"
+  for name in names do
+    IO.println s!"Auditing {name}"
   let (_, constructors) := ((data.forM CollectAxioms.collect).run env).run {}
   for ax in constructors.axioms do
     unless #[``propext, ``Quot.sound].contains ax do

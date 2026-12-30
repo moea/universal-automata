@@ -1,4 +1,4 @@
-// Paper III §11, rule 2254 and the alternating version in 1841.
+// Paper III §8, rule 2254 and the alternating version in 1841.
 // Simulate all three planes independently. Each frame discards a one-cell
 // margin, so no artificial boundary condition can affect the viewport.
 import {mod} from './flight'

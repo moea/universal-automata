@@ -4,7 +4,8 @@ following the clock generator. -/
 namespace CA.Gate.Node.Row
 set_option maxHeartbeats 0
 set_option maxRecDepth 24000
-abbrev Index := Fin 1292
+abbrev stationCount := 1292
+abbrev Index := Fin stationCount
 def entry (i : Index) : Nat × Nat :=
  let j := i.val
  (if j < 646 then (if j < 323 then (if j < 161 then (if j < 80 then (if j < 40 then (if j < 20 then (if j < 10 then (if j < 5 then (if j < 2 then (if j < 1 then (0,0) else (33096,0)) else (if j < 3 then (30722,0) else (if j < 4 then (30724,0) else (30726,0)))) else (if j < 7 then (if j < 6 then (30728,0) else (30730,0)) else (if j < 8 then (30732,0) else (if j < 9 then (30734,0) else (30736,0))))) else
@@ -135,12 +136,4 @@ def entry (i : Index) : Nat × Nat :=
  (if j < 1266 then (if j < 1263 then (if j < 1262 then (33053,468) else (33133,468)) else (if j < 1264 then (32625,469) else (if j < 1265 then (33202,472) else (33235,472)))) else (if j < 1268 then (if j < 1267 then (33238,472) else (33276,472)) else (if j < 1269 then (33300,473) else (if j < 1270 then (33485,477) else (32194,479)))))) else
  (if j < 1281 then (if j < 1276 then (if j < 1273 then (if j < 1272 then (32253,479) else (32256,479)) else (if j < 1274 then (32656,480) else (if j < 1275 then (33370,518) else (32142,526)))) else (if j < 1278 then (if j < 1277 then (32197,526) else (32089,534)) else (if j < 1279 then (32653,542) else (if j < 1280 then (32191,558) else (32247,558))))) else
  (if j < 1286 then (if j < 1283 then (if j < 1282 then (32250,558) else (33519,565)) else (if j < 1284 then (32145,623) else (if j < 1285 then (33281,627) else (32259,628)))) else (if j < 1289 then (if j < 1287 then (33342,629) else (if j < 1288 then (33377,629) else (33414,630))) else (if j < 1290 then (33495,641) else (if j < 1291 then (33564,643) else (33567,654))))))))))))
-def legal (i : Index) : Bool :=
-  let (k,a) := entry i
-  if i.val=0 then k == 0 else
-  decide (30720 < k ∧ k < 38912) && (decide (i.val < 667) || decide (0 < a ∧ a < 686))
-
-theorem table_valid : ∀ i : Index, legal i = true := by
-  decide +kernel
-#print axioms table_valid
 end CA.Gate.Node.Row

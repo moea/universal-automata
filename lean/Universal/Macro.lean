@@ -355,6 +355,43 @@ theorem hb_shift (r : StRow) (x y t : Int) (hr : r.At e.toWaveGeometry y) (h : �
 theorem vb_shift (c : StCol) (x y t : Int) (hc : c.At e.toWaveGeometry x) (t0 : 0 ≤ t) (h : ¬ colSpecial e c y) : vb e c y (t + 1) ↔ vb e c (before x y) t := by
   cases c <;> tiles
 
+/-- At the end of A row r, the row has passed all its tests precisely
+when it can start the northbound pulse in column T r. -/
+private theorem turn_to_T (ok : e.Ok) (r x y t : Int)
+    (hr : (StRow.tabA r).At e.toWaveGeometry y) (hc : (StCol.cT r).At e.toWaveGeometry x) :
+    vb e (.cT r) y (t + 1) ↔ hb e (.tabA r) (before y x) t := by
+  have s := ok.states
+  have fit := ok.rowA r hr.2.1 hr.2.2
+  clear ok
+  tiles
+
+/-- In B, only the active column T rhoA can veto a candidate.
+The test operation itself depends only on the fixed program. -/
+private theorem test_at_T (ok : e.Ok) (q r x y t : Int)
+    (hr : (StRow.tabB q).At e.toWaveGeometry y) (hc : (StCol.cT r).At e.toWaveGeometry x) :
+    hb e (.tabB q) x (t + 1) ↔
+      outH (kindAt e.toWaveProgram (.tabB q) (.cT r))
+        (hb e (.tabB q) (before y x) t) (vb e (.cT r) (before x y) t) := by
+  have s := ok.states
+  have digits := (ok.rowB q hr.2.1 hr.2.2).1
+  clear ok
+  by_cases h : r = e.rhoA
+  · subst r
+    simp only [kindAt]; split <;> tiles
+  · simp only [kindAt]; split <;> tiles
+
+set_option maxHeartbeats 600000 in
+/-- The join at the end of B row q accepts its winning pulse or passes
+one from a winning row farther south on the same output column. -/
+private theorem join_at_Z (ok : e.Ok) (q z x y t : Int) (hz : z = e.F q)
+    (hr : (StRow.tabB q).At e.toWaveGeometry y) (hc : (StCol.cOut z).At e.toWaveGeometry x) :
+    vb e (.cOut z) y (t + 1) ↔
+      hb e (.tabB q) (before y x) t ∨ vb e (.cOut z) (before x y) t := by
+  have s := ok.states
+  have fit := ok.rowB q hr.2.1 hr.2.2
+  clear ok
+  tiles
+
 /-- Away from the endpoints of a leg or a test column, reuse the shift
 lemma. At the remaining intersections check the two outputs locally. -/
 local macro "htile" : tactic => `(tactic|
@@ -385,14 +422,9 @@ theorem h_step (ok : e.Ok) (r : StRow) (c : StCol) (x y t : Int) (hr : r.At e.to
     cases c <;> simp only [kindAt] <;> (try split) <;> htile
   | tabB q =>
     have ho := (ok.rowB q hr.2.1 hr.2.2).1
-    clear ok
     cases c with
-    | cT r =>
-      by_cases h : r = e.rhoA
-      · subst r
-        simp only [kindAt]; split <;> tiles
-      · simp only [kindAt]; split <;> tiles
-    | _ => simp only [kindAt] <;> (try split) <;> htile
+    | cT r => exact test_at_T e ok q r x y t hr hc
+    | _ => clear ok; simp only [kindAt] <;> (try split) <;> htile
   | _ =>
     clear ok
     cases c <;> simp only [kindAt] <;> (try split) <;> htile
@@ -402,16 +434,28 @@ set_option maxHeartbeats 4000000 in
 theorem v_step (ok : e.Ok) (r : StRow) (c : StCol) (x y t : Int) (hr : r.At e.toWaveGeometry y) (hc : c.At e.toWaveGeometry x) (x0 : 0 ≤ x) (x1 : x < e.B) (y0 : 0 ≤ y) (y1 : y < e.B) (t0 : 0 ≤ t) (t1 : t < e.G) :
     vb e c y (t + 1) ↔ outV (kindAt e.toWaveProgram r c) (hb e r (before y x) t) (vb e c (before x y) t) := by
   have s := ok.states
-  have fB := ok.fitsB
   cases r with
   | tabA r =>
-    have ho := ok.rowA r hr.2.1 hr.2.2
-    clear ok
-    cases c <;> simp only [kindAt] <;> (try split) <;> vtile
+    have ho := (ok.rowA r hr.2.1 hr.2.2).1
+    cases c with
+    | cT r' =>
+      simp only [kindAt]; split
+      · subst r'; exact turn_to_T e ok r x y t hr hc
+      · clear ok; vtile
+    | _ => clear ok; simp only [kindAt] <;> (try split) <;> vtile
   | tabB q =>
-    have ho := ok.rowB q hr.2.1 hr.2.2
-    clear ok
-    cases c <;> simp only [kindAt] <;> (try split) <;> vtile
+    have ho := (ok.rowB q hr.2.1 hr.2.2).1
+    cases c with
+    | cOut z =>
+      simp only [kindAt]; split
+      · exact join_at_Z e ok q z x y t (by assumption) hr hc
+      · have winner : q = e.rhoB → e.F q = e.z' := by
+          intro h
+          rw [h]
+          exact ok.fitsB.2.2.2
+        clear ok
+        vtile
+    | _ => clear ok; simp only [kindAt] <;> (try split) <;> vtile
   | _ =>
     clear ok
     cases c <;> simp only [kindAt] <;> (try split) <;> vtile

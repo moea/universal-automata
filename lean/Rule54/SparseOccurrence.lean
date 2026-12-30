@@ -1,3 +1,4 @@
+import PlanarGrid
 import SparseCheck
 import Unrestricted
 import WindowStamp
@@ -25,6 +26,21 @@ theorem word_bit (i : Int) (hi : i ∈ available) : Unrestricted.word i = bit i 
   · exact e.2.1
   · exact e.2.2.1
   · exact e.2.2.2
+
+/-- The eight mandatory sites in the row premise are exactly the
+unrestricted source test used by the circuit transfer. -/
+theorem shortReady {a : Rule54.Row} {P : Prop} (h : PlanarSource.Ready a P) :
+    P ↔ ∃ k z, Short.Hit (Rule54.steps k a) z := by
+  constructor
+  · intro e
+    obtain ⟨t,X,ok⟩ := h.1 e
+    refine ⟨4*t,4*X,Short.hit_iff.mpr (fun q hq => ?_)⟩
+    exact (ok q.1 (List.mem_append_left _ (List.mem_map_of_mem hq))).trans (mask q hq).symm
+  · rintro ⟨k,z,hit⟩
+    apply h.2
+    refine ⟨k,z,fun i hi => ?_⟩
+    obtain ⟨q,hq,rfl⟩ := List.mem_map.mp hi
+    exact (Short.hit_iff.mp hit q hq).trans (mask q hq)
 
 variable {v : View} {cut : Option Int} {r : Rule} {E : Bool → Rule54.Row → Config Bool}
   {ps : List Probe}
@@ -165,25 +181,49 @@ theorem ReadsAt.bounded {f : Rule54.Row → Config Bool} {k : Nat}
   obtain ⟨l,rfl,_,h⟩ := obs
   exact ⟨l,hk,h⟩
 
-theorem transferExact (m : Models v cut r E) (h : valid v cut ps) : ReadsAt r (E false) ps.length := by
-  refine ⟨ps.map (physical v),List.length_map _,h.1.2,fun z => ?_⟩
+/-- The geometric proof uses only the two implications about the row.
+The list and its exact length are independent of both row and source. -/
+def RowReadsAt (r : Rule) (f : Rule54.Row → Config Bool) (k : Nat) : Prop :=
+  ∃ l : List (Int × Int × Bool), l.length = k ∧ (l.map fun p => (p.1,p.2.1)).Nodup ∧
+    ∀ a P, PlanarSource.Ready a P → (P ↔ ∃ (t : Nat) (X Y : Int), ∀ p ∈ l,
+      iter r.ca.step t (f a) (X+p.1) (Y+p.2.1) = p.2.2)
+
+theorem rowTransfer (m : Models v cut r E) (h : valid v cut ps) :
+    RowReadsAt r (E false) ps.length := by
+  refine ⟨ps.map (physical v),List.length_map _,h.1.2,fun a P H => ?_⟩
+  constructor
+  · intro e
+    obtain ⟨t,X,ok⟩ := H.1 e
+    exact forward m h a t X ok
+  · rintro ⟨T,U,Y,hit⟩
+    exact H.2 (backward m h a T U Y hit)
+
+/-- Instantiation for the original queue compiler. -/
+private theorem queueReady (z : Instance) :
+    PlanarSource.Ready (queueWords (input z.machine (z.state,z.tape))).read z.halts := by
   rw [queue_read]
   have geo := full_geometry z.machine (z.state,z.tape)
   have e := halting_iff z.machine (z.state,z.tape)
   constructor
   · intro stops
     obtain ⟨t,X,ok⟩ := complete geo (e.mp stops)
-    apply forward m h _ t X
-    intro i hi
+    refine ⟨t,X,fun i hi => ?_⟩
     obtain ⟨l,u⟩ := extent i hi
     exact (ok i (by omega) (by omega)).trans (word_bit i hi)
-  · rintro ⟨k,U,Y,hit⟩
-    obtain ⟨t,X,ok⟩ := backward m h _ k U Y hit
+  · rintro ⟨t,X,ok⟩
     apply e.mpr
     apply Short.sound geo (t:=t) (X:=X)
     apply Short.hit_iff.mpr
     intro q hq
     exact (ok q.1 (List.mem_map_of_mem hq)).trans (mask q hq).symm
+
+theorem RowReadsAt.queue {f : Rule54.Row → Config Bool} {k : Nat}
+    (h : RowReadsAt r f k) : ReadsAt r f k := by
+  obtain ⟨l,len,dist,obs⟩ := h
+  exact ⟨l,len,dist,fun z => obs _ _ (queueReady z)⟩
+
+theorem transferExact (m : Models v cut r E) (h : valid v cut ps) : ReadsAt r (E false) ps.length :=
+  (rowTransfer m h).queue
 
 /-- One list of at most 11 probes, independent of the input, recognises
 halting at arbitrary integer positions and arbitrary physical times. -/

@@ -1,49 +1,37 @@
 \phantomsection\label{sec:guide}
-\medskip\begin{center}\small
-\begin{tikzpicture}[x=1cm,y=1cm,>=stealth,font=\small,
- b/.style={draw=black!50,rounded corners=2pt,align=center,text width=3.8cm,minimum height=1.03cm},
- path/.style={->,thick,draw=blue!55!black}]
-\node[b,fill=blue!5] (orbit) at (0,0) {All flights and collisions\\Lemma~\ref{lem:geometry}};
-\node[b] (grid) at (4.8,0) {Three bits on a grid\\Theorem~\ref{thm:E}};
-\node[b] (gc) at (9.6,0) {335 grid tests\\Proposition~\ref{prop:unconditional}};
-\node[b,fill=blue!5] (word) at (0,-1.6) {Eight bits or a word\\Theorem~\ref{thm:word}};
-\node[b,fill=blue!5] (any) at (4.8,-1.6) {335 unrestricted tests\\Theorem~\ref{thm:anywhere}};
-\node[b,fill=blue!5] (band) at (9.6,-1.6) {82 fixed exteriors\\Section~\ref{sec:finite}};
-\draw[path] (orbit)--(grid);
-\draw[path] (grid)--(gc);
-\draw[path] (orbit)--(word);
-\draw[path] (word)--(any);
-\draw[path] (any)--(band);
-\end{tikzpicture}
-\end{center}
+\runin{Which starts and which observations?}An occurrence problem
+asks whether a specified pattern ever appears at an allowed position
+and time. The first four rows reduce halting to occurrence with a
+fixed pattern per test and rule. In the last row the pattern and grid
+may both be inputs. The counts are lower bounds. Classes identify
+rules exchanged by swapping colours. A fixed plane in the second
+row is piecewise periodic and may depend on the rule.
 
-\medskip\runin{Reading the proof.}The shaded path starts with the
-flights and the halting signal in Section~\ref{sec:detector}.
-Section~\ref{sec:word} recovers the clock. Sections~\ref{sec:54}--\ref{sec:9}
-build the planar codes and circuits. The unrestricted transfer resumes
-in Section~\ref{sec:direct-guards} and ends with the fixed exteriors
-in Section~\ref{sec:finite}. For the thirteen intrinsic hosts the grid
-test uses independent rows and unrestricted occurrence uses a separate
-alarm. The two encoders can differ.
-
-\medskip\begin{center}\small
-\begin{tabular}{@{}lrrlr@{}}
+\begin{center}\small
+\begin{tabular}{@{}llrr@{}}
 \toprule
-Unrestricted test & Classes & Rules & Specified cells & Fixed exterior\\\midrule
-Direct codes (\ref{thm:F}) &296&572& 8 to 11 &43\\
-Circuits (\ref{thm:tower54}) &26&52& 10 or 12 &26\\
-Intrinsic alarm &13&26& 4 in a line &13\\\midrule
-\textbf{Total} &\textbf{335}&\textbf{650}& &\textbf{82}\\
+Start & Observation & Classes & Rules\\\midrule
+Piecewise periodic & Three sites on a grid or $\le12$ anywhere &335&650\\
+Finite changes to a fixed plane & Same two tests &82&152\\
+Finite changes to a periodic plane & Filled square anywhere &13&26\\
+Finite changes to a uniform plane & Origin at all or even times &2&4\\\midrule
+Finite changes to either uniform plane & Any grid, decidable &804&1,576\\
 \bottomrule
 \end{tabular}
 \end{center}
 
-\medskip For the logspace result go straight from Theorem~\ref{thm:word} to
-Section~\ref{sec:loader}. All counts above are independent of that
-construction and of Cook's compiler. The latter adds one conditional
-class in Section~\ref{sec:strip110}.
+All thirteen intrinsic classes of~\cite[Theorem~A]{companionIntrinsic}
+admit the square test. Eleven fall in the decidable row.
+In the other two, 453 and 461, the same input list per layout
+works for both origin tests~\cite{companionFinite}, yet a live
+cell occurs somewhere by tick one even without a halt. Exchange both
+colours for the partner rules. Appendix~\ref{app:limits} shows why
+42 of the 82 fixed exteriors must be nonuniform.
 
-The theorem letters are shared with the companion articles.
-Theorem~\ref{thm:anywhere} states the census in Section~\ref{sec:2}.
-Appendix~\ref{app:limits} explains why 42 of the 82 fixed exteriors
-must be nonuniform.
+\runin{Reading the proof.}Section~\ref{sec:detector} gives the grid
+test for Rule~54 and Section~\ref{sec:word} recovers the clock.
+Sections~\ref{sec:54}--\ref{sec:9} build the planar simulations.
+Sections~\ref{sec:anywhere}--\ref{sec:finite} remove the grid.
+Section~\ref{sec:loader} prints the row in logspace and
+Section~\ref{sec:planar-logspace} puts both tests on the same plane.
+The companion articles share the theorem letters.

@@ -1,18 +1,18 @@
 \subsection{The cross and its twelve cases}\label{sec:2.2}
 
-The \emph{cross}, or von Neumann neighbourhood, consists of a centre
-and its four edge neighbours.
-An \emph{isotropic} rule is invariant under rotations and reflections.
-Up to symmetry, the live-neighbour count determines the arrangement
-unless it is two. The two can be adjacent (2a) or opposite (2o).
+The \emph{cross} (von Neumann neighbourhood) comprises a centre and
+its four edge neighbours. An \emph{isotropic} rule is invariant
+under rotations and reflections.
 
 \begin{proposition}\label{prop:1}
 There are $2^{12}=4{,}096$ two-state isotropic rules on the cross.
 \end{proposition}
 \begin{proof}
-The six classes $0,1,\mathrm{2a},\mathrm{2o},3,4$ cover
-$1+4+4+2+4+1=16$ arrangements of the neighbours. With either centre
-state we choose six independent output bits~\cite[p.~928]{nks}.
+Up to symmetry the live-neighbour count determines the arrangement
+except for a pair, which can be adjacent (2a) or opposite (2o).
+For each centre state the six cases
+$0,1,\mathrm{2a},\mathrm{2o},3,4$ give six independent output
+bits~\cite[p.~928]{nks}.
 \end{proof}
 
 \subsection{Rule numbering}\label{sec:2.3}
@@ -20,43 +20,37 @@ state we choose six independent output bits~\cite[p.~928]{nks}.
 \begin{figure}[!ht]
 \centering
 \includegraphics[width=\textwidth]{../shared/figures/fig-neighbourhoods.pdf}
-\caption{Inputs and bit weights in reading order. Dark cells are live.
-The outlined cell is the centre.}\label{fig:1}
+\caption{Birth (dead centre, bits 0--5) and survival (live centre,
+bits 6--11). Dark cells are live. The centre is outlined.}\label{fig:1}
 \end{figure}
 
-In Figure~\ref{fig:1} the top row gives birth bits 0--5 (dead centre)
-and the bottom row survival bits 6--11 (live centre). List the cases
-giving a live output after B and /S respectively. Summing their weights
-gives the rule number.\footnote{Compare all $4{,}096$ rules on the same
-$64\times64$ torus at~\visualizationurl{atlas}.}
-For Banks' rule~\cite{banks70} we get
+List the birth cases after B and the survival cases after /S.
+The rule number is the sum of their weights in Figure~\ref{fig:1}.%
+\footnote{Compare all $4{,}096$ rules on a $64\times64$ torus at~\visualizationurl{atlas}.}
+For example, Banks' rule~\cite{banks70} is
 \[
  \textbf{B34/S012o34}\qquad
  16+32+64+128+512+1024+2048=\mathbf{3824}.
 \]
-Thus with two live neighbours the centre survives only if they are
-opposite. Wolfram's order~\cite[p.~928]{nks} gives 3506 for this rule.
-Wuensche and Gómez Soto~\cite{isorule} also use a different order.
+Wolfram's ordering gives 3506~\cite[p.~928]{nks}.
+Wuensche and Gómez Soto~\cite{isorule} also order the cases differently.
 For elementary rules we follow Wolfram~\cite{wolfram83}. The triple
-$\ell,m,r$ selects bit $4\ell+2m+r$, counting from bit zero.
+$(\ell,m,r)$ selects bit $4\ell+2m+r$, counting from zero.
 
 The $2^{10}$ \emph{outer-totalistic} rules treat 2a and 2o alike
-for each centre state. A bare 2 denotes both cases. Golly's final
-V denotes the von Neumann neighbourhood~\cite{golly}. The $2^6$
-\emph{totalistic} rules use only the live count including the
-centre~\cite{packard}.
+(written 2). The $2^6$ \emph{totalistic} rules use only the live
+count including the centre~\cite{packard}. Golly's suffix V denotes
+the cross~\cite{golly}.
 
 \subsection{Exchanging live and dead}\label{sec:2.4}
 
-If $\iota$ complements every cell, the exchange $r^*$ of rule $r$
-has global map $F_{r^*}=\iota F_r\iota$. Swap and negate the two
-outputs in each pair
+For cellwise complementation $\iota$, the exchange $r^*$ satisfies
+$F_{r^*}=\iota F_r\iota$. Swap and negate the outputs in each pair
 \[
  (\mathrm{B0},\mathrm{S4}),\quad(\mathrm{B1},\mathrm{S3}),\quad
  (\mathrm{B2a},\mathrm{S2a}),\quad(\mathrm{B2o},\mathrm{S2o}),\quad
  (\mathrm{B3},\mathrm{S1}),\quad(\mathrm{B4},\mathrm{S0}).
 \]
-For example $3824^*=3844$, or B2a/S2a2o34. Exchange preserves both
-forms of totalism. A fixed rule has one free bit per pair, so there
-are 64 singleton classes and $(4096-64)/2$ pairs, giving $2{,}080$
-classes in all.
+For instance $3824^*=3844$ (B2a/S2a2o34). Exchange preserves both
+forms of totalism. A rule fixed by exchange has one free bit per pair, giving
+$2^6=64$ singletons and $64+(4096-64)/2=2{,}080$ classes in all.

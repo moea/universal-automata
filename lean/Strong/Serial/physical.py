@@ -51,81 +51,23 @@ def table(routes):
         assert not rem
         f = routes.ids[layout.End(owner, "side")] if i >= 343 else 0
         entries.append((d, f))
-    _, static = cut(template("GateTable"), "def legal")
-    static = specialize(static, ("i.val < 667)", "i.val < 343)", 1),
-                        ("a < 686)", "a < 346)", 1))
     return """import Std
 /-! Owner slots and splitter signals for the serial circuit. -/
 namespace CA.Gate.Node.Row
 set_option maxHeartbeats 0
 set_option maxRecDepth 24000
-abbrev Index := Fin 657
+abbrev stationCount := 657
+abbrev Index := Fin stationCount
 def entry (i : Index) : Nat × Nat :=
  let j := i.val
- """ + balanced(entries) + "\n\n" + static
+ """ + balanced(entries) + "\n\n" + "end CA.Gate.Node.Row\n"
 
 
-CONSTRAINTS = """open CA.SerialLine.Logic
-
-/-- Indices 2 to 28 are registers, 29 to 31 are external inputs and
-32 to 345 are veto outputs. A register gets its input one slot late. -/
-def driver (i : Nat) := source ⟨(i-2)%27,Nat.mod_lt _ (by decide)⟩
-def legs (i : Nat) := veto ⟨(i-32)%314,Nat.mod_lt _ (by decide)⟩
-
-structure Run where
-  s : Streams
-  zero : ∀ q, s 0 q = false
-  one : ∀ q, s 1 q = true
-  start : ∀ i, 2 ≤ i → i < 29 → s i 0 = false
-  tick : ∀ q i, 2 ≤ i → i < 29 → s i (q+1) = s (driver i) q
-  gates : ∀ q i, 32 ≤ i → i < 346 → s i q = (s (legs i).2 q && !s (legs i).1 q)
-
-"""
-PANEL = ("List.finRange 1292)", "List.finRange 657)", 1)
-HALT = ("Board.out_halt (a.e q)", "a.s 85 q", 2)
 CLOCK = " (clock : d.W 0 = Echo.Port.clockWrite)"
 
 
-def row(host):
-    _, body = cut(template("GateRow", host), "def model ")
-    # Match complete proof steps. Never trim from a tactic to the next declaration.
-    body = specialize(
-        body,
-        (".line 165,", ".line 85,", 1),
-        ("i < 48 then", "i < 29 then", 1),
-        ("i < 667 then", "i < 343 then", 1),
-        ("Board.driver i", "driver i", 2),
-        ("Board.legs (i+19)", "legs (i+3)", 2),
-        ("i+19⟩", "i+3⟩", 1),
-        ("a.s 165 q)", "a.s 85 q)", 1),
-        ("    change Board.signal (a.e q) i = _\n    rw [Board.input _ i lo (by omega)]\n", "", 1),
-        (",Board.registers _ i lo hi,Run.s]", "]", 1),
-        ("Board.equations _ (i+19)", "a.gates q (i+3)", 1),
-        PANEL, ("no_dup 1292)", "no_dup 657)", 1),
-        ("n.a = a.s 165 :=", "n.a = a.s 85 :=", 1),
-        ("  have halt : ∀ q, Board.out_halt (a.e q) = a.s 165 q := by intro q; rfl\n"
-         "  simp only [halt,scene]", "  simp only [scene]", 1),
-        ("Board.out_halt (a.e q) = true", "a.s 85 q = true", 1))
-    return ("import GateCell\nimport GateTable\nimport LogicTable\n\n"
-            "namespace CA.Gate.Node.Row\nopen Assembly Fabric\n"
-            "set_option maxHeartbeats 2000000\nset_option maxRecDepth 24000\n\n"
-            + CONSTRAINTS + body)
-
-
-def startup(host):
-    pre, rest = cut(template("GateStartup", host), "private def trial")
-    _, boundary = cut(rest, "theorem boundary ")
-    return specialize(pre + boundary, PANEL,
-                      ("theorem boundary ", "theorem boundary (trial : Run) ", 1))
-
-
 def gates(routes, out):
-    host = routes.host
     (out / "GateTable.lean").write_text(table(routes))
-    (out / "GateRow.lean").write_text(row(host))
-    (out / "GateAggregate.lean").write_text(
-        specialize(template("GateAggregate"), ("List.finRange 1292,", "List.finRange 657,", 1), HALT))
-    (out / "GateStartup.lean").write_text(startup(host))
 
 
 def base_contacts():
@@ -142,7 +84,6 @@ def crossId (i : Nat) : Nat :=
 
 """ + tags
     return specialize(src,
-                      ("List.finRange 1292)", "List.finRange 657)", 2),
                       ("Fin 10)", "Fin 2)", 1), ("Fin 9)", "Fin 1)", 4),
                       ("List.finRange 10)", "List.finRange 2)", 1),
                       ("List.finRange 9)", "List.finRange 1)", 2),
@@ -261,7 +202,7 @@ def fixed_parts(rule, out):
         specialize(fast, ("import PhysicalSeed", "import FixedClock", 1)) + "end CA.Gate.Node.System\n")
     panel, _ = cut(template("Literal", rule), "def literal (")
     (out / "Literal.lean").write_text(
-        specialize(panel, PANEL) + "end CA.Gate.Node.System\n")
+        panel + "end CA.Gate.Node.System\n")
 
 
 def observe(out):

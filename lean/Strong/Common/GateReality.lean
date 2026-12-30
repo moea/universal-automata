@@ -92,7 +92,7 @@ theorem sample (a : Row.Run) (d : Traffic) (w : Fin 10 → Loader.Train)
 def Autonomous (a : Row.Run) (d : Traffic) (w : Fin 10 → Loader.Train) : Prop :=
   Bounded (seed a d w) ∧
   (∀ t, run hostRule (2*t) (seed a d w) = layer (fabric a d w) t) ∧
-  ((∃ t, run hostRule (2*t) (seed a d w) 0 0 = true) ↔ ∃ q, Board.out_halt (a.e q) = true)
+  ((∃ t, run hostRule (2*t) (seed a d w) 0 0 = true) ↔ ∃ q, a.halt q = true)
 
 theorem autonomous (a : Row.Run) (d : Traffic) (w : Fin 10 → Loader.Train)
     (h : Alignment a.s d w) (clock : d.W 0 = Echo.Port.clockWrite)

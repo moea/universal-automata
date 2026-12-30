@@ -20,24 +20,22 @@ theorem offsets : Program.bank.offset 396 = 56932869 ∧ Program.bank.offset 98 
   rw [Program.slots_ok, Program.slots_ok]
   decide +kernel
 
-/-- A single transducer prints one packet. Either test on the restored
-row recognizes halting, with independent existential time and position. -/
+/-- Both unrestricted tests use the same logspace transcript, with
+fixed nonempty periods and the same middle bound as for the long marker. -/
 theorem tape_both {n : Nat} (M : Tag.Machine (Fin n)) (i : Fin n) :
-    ∃ f, TM.TuringLogspace f ∧ ∀ w : List Bool,
-      f w = packet (encoded M (i,inputTape w)).spatial ∧
-      let row := (CA.Weak.Words.restore (unpack (f w))).read
+    ∃ f, TM.TuringLogspace f ∧ ∃ l r : List Bool, l ≠ [] ∧ r ≠ [] ∧
+      ∀ w : List Bool, f w = packet (encoded M (i,inputTape w)).spatial ∧
+      let words := unpack (f w)
+      let row := (CA.Weak.Words.restore words).read
       let halt := ∃ k, Tag.StopsIn (U15Universal.sourceStep M) k (i,inputTape w)
+      words.1 = l ∧ words.2.2 = r ∧
+      words.2.1.length ≤ 67108864 * (76032 * w.tail.length +
+        (396 * bits (machineLeft M) + 760320*n + 123552) + 1) ∧
       (halt ↔ ∃ (t : Nat) (Y : Int), ∀ j : Fin 137539656746,
         Rule54.steps t row (Y+j.val) = ShortLiteral.target j) ∧
       (halt ↔ ∃ (t : Nat) (X : Int), ∀ p ∈ Short.probes,
-        Rule54.steps t row (X+p.1) = p.2) := by
-  refine ⟨fun w => packet (encoded M (i,inputTape w)).spatial,
-    (tape_words M i).2.2.2,fun w => ⟨rfl, ?_⟩⟩
-  dsimp only
-  rw [unpack_packet, CA.Weak.Words.restore_spatial]
-  refine ⟨literal_occurrence M (i,inputTape w), ?_⟩
-  rw [read_encoded]
-  exact Short.eight M (i,inputTape w)
+        Rule54.steps t row (X+p.1) = p.2) :=
+  tape_for M i ShortLiteral.target (literal_occurrence M)
 
 end Detector.Combined
 #check Detector.Combined.tape_both

@@ -53,8 +53,6 @@ def generate(rule, out):
     if not numbers or list(map(int, numbers)) != list(range(len(numbers))):
         raise ValueError("Expected table pieces numbered consecutively from zero")
     host = STRONG / f"Rule{rule}"
-    guard = (host / "GateGuard.lean").read_text().replace("1292", "657")
-    (out / "GateGuard.lean").write_text(guard)
     aisle = (host / "GateAisle.lean").read_text()
     aisle = aisle.replace("import PortMove", "import PortMove\nimport SerialLoader")
     for field in ("Index", "row", "anchor", "extent"):
@@ -68,7 +66,6 @@ def generate(rule, out):
     # loader inputs and the ordinary memory write now use the same alignment.
     reality = (COMMON / "GateReality.lean").read_text().replace("Fin 10", "Fin 2")
     reality = reality.replace("Loader.separated", "SerialLoader.separated")
-    reality = reality.replace("Board.out_halt (a.e q)", "a.s 85 q")
     reality = reality.replace(" (clock : d.W 0 = Echo.Port.clockWrite)", "")
     reality = reality.replace("handoff a d w h clock m", "handoff a d w h m")
     (out / "GateReality.lean").write_text(reality)

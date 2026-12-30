@@ -1,4 +1,4 @@
-"""Scalar replay of Lemma 2 on 13 by 13 street squares.
+"""Scalar replay of Paper II, Lemma 1, on 13 by 13 street squares.
 
 Run from the repository root with Python 3.10 or later. Pass a path to
 CrossingData.lean to check another data set. For each operation, this checks
@@ -135,6 +135,6 @@ if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path, nargs="?", default=Path("lean/Universal/CrossingData.lean"))
     parser.add_argument("--generators-only", action="store_true",
-                        help="check only the 13 even-even triples (208 runs) using the symmetry in Lemma 2")
+                        help="check only the 13 even-even triples (208 runs) using quarter-turn symmetry")
     args = parser.parse_args()
     run(args.source, args.generators_only)

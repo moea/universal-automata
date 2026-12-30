@@ -13,7 +13,7 @@ def fixedSites := Pattern.collect (2^160) foundation
 theorem fixed_correct : draw fixedSites = foundation := by
   apply Pattern.exact_pattern
   intro x y far
-  simp only [foundation,panel_eq,Fast.wires_eq,Row.boundary _ _ far,
+  simp only [foundation,panel_eq,Fast.wires_eq,Row.boundary Row.trial _ _ far,
     Start.clock_boundary _ _ far, Start.wires_boundary _ _ far,Bool.or_false]
 
 def shotAt (w : Loader.Word) (j : Loader.Index) (i : Nat) : Sites :=

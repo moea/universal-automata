@@ -1,5 +1,5 @@
 import Universal.Signals
-/-! Supplement to Lemma 1. Coordinates and table entries follow Universal.Signals. -/
+/-! Supplement to the signal classification in Lemma 4. Coordinates and table entries follow Universal.Signals. -/
 namespace CA.Widths
 
 def trail (w i : Int) : Config Bool := fun x y =>
@@ -78,7 +78,7 @@ theorem carries_iff (r : Rule) :
     · exact ⟨4, by decide, Or.inl plain⟩
     · exact ⟨3, by decide, Or.inr phase⟩
 
-/-- **Lemma 1.** Exactly these 24 rules carry one of the two signals
+/-- **Lemma 4.** Exactly these 24 rules carry one of the two signals
 on some wire at least two cells wide. -/
 theorem signal_rules (n : Nat) (hn : n < 4096) :
     (∃ w, 2 ≤ w ∧ (CarriesWide w (Rule.ofNat n) ∨ Two w (Rule.ofNat n))) ↔

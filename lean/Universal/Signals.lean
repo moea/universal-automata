@@ -1,5 +1,5 @@
 /-
-Lemma 1 of Section 4 classifies the rules that carry either signal.
+Lemma 4 of Section 7 classifies the rules that carry either signal.
 The wire is endless and horizontal. The signal moves right with its centre in row 0 and its side at the top.
 Rows 1 and 3 of the table use wire rows -1, 0 and 1. Row 2 uses wire rows -1 through w - 2 for any w ≥ 4.
 -/
@@ -60,7 +60,7 @@ theorem split64 {Q : Nat → Prop} (h : ∀ a, a < 64 → ∀ b, b < 64 → Q (6
   have := h (n / 64) (by omega) (n % 64) (by omega)
   rwa [show 64 * (n / 64) + n % 64 = n by omega] at this
 
-/-- **Lemma 1, row 1.** Exactly eight rules carry Banks' signal on a wire three cells wide. -/
+/-- **Signal classification, row 1.** Exactly eight rules carry Banks' signal on a wire three cells wide. -/
 theorem banks_signal_rules : ∀ n, n < 4096 → (CarriesBanks (Rule.ofNat n) ↔ n ∈ [3760, 3764, 3768, 3772, 3824, 3828, 3832, 3836]) := by
   have h : ∀ n, n < 4096 → (Entries (Rule.ofNat n) true ↔ n ∈ [3760, 3764, 3768, 3772, 3824, 3828, 3832, 3836]) :=
     split64 (by decide +kernel)
@@ -107,14 +107,14 @@ theorem carriesWide_iff (w : Int) (hw : 4 ≤ w) (r : Rule) : CarriesWide w r �
     rcases wideRows w y hw with hy | rfl | rfl | rfl | rfl | hy | rfl | rfl | hy <;> rcases cols x i with hx | rfl | rfl | rfl | rfl | rfl | rfl | hx <;>
       simp (discharger := omega) only [decide_eq_true, decide_eq_false] <;> simp [Rule.next, cls, *]
 
-/-- **Lemma 1, row 2.** On a wire of any width from 4 on, exactly sixteen rules carry Banks' signal: the eight of row 1 and those with 512 less. -/
+/-- **Signal classification, row 2.** On a wire of any width from 4 on, exactly sixteen rules carry Banks' signal: the eight of row 1 and those with 512 less. -/
 theorem wide_signal_rules (w : Int) (hw : 4 ≤ w) : ∀ n, n < 4096 → (CarriesWide w (Rule.ofNat n) ↔
     n ∈ [3248, 3252, 3256, 3260, 3312, 3316, 3320, 3324, 3760, 3764, 3768, 3772, 3824, 3828, 3832, 3836]) := by
   have h : ∀ n, n < 4096 → (WideEntries (Rule.ofNat n) ↔ n ∈ [3248, 3252, 3256, 3260, 3312, 3316, 3320, 3324, 3760, 3764, 3768, 3772, 3824, 3828, 3832, 3836]) :=
     split64 (by decide +kernel)
   intro n hn; rw [carriesWide_iff w hw]; exact h n hn
 
-/-- **Lemma 1, row 3.** Exactly eight rules carry the two-phase signal on a wire three cells wide. -/
+/-- **Signal classification, row 3.** Exactly eight rules carry the two-phase signal on a wire three cells wide. -/
 theorem two_phase_rules : ∀ n, n < 4096 → (CarriesTwoPhase (Rule.ofNat n) ↔ n ∈ [3728, 3732, 3736, 3740, 3792, 3796, 3800, 3804]) := by
   have h : ∀ n, n < 4096 → (Entries (Rule.ofNat n) false ↔ n ∈ [3728, 3732, 3736, 3740, 3792, 3796, 3800, 3804]) :=
     split64 (by decide +kernel)

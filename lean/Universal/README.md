@@ -14,11 +14,13 @@ lake env lean Audit.lean
 
 Start with `Runs` in [Basic.lean](Basic.lean). A single substitution has positive side and time, distinguishes states inside each square and gives the exact next encoding for every configuration. [Composition.lean](Composition.lean) multiplies costs. [Grouping.lean](Grouping.lean) gives the coordinate identities for packing four tiles per cell, including at negative coordinates.
 
+[Drift.lean](Drift.lean) shows why the fixed block positions matter. Move the output of rule 3824 two columns east at each step. The resulting automaton retains every simulation with a moving observer, yet cannot simulate binary identity at fixed positions. See `CA.drift_separates` for the two quantifiers.
+
 | Step in the paper | Where to read the proof |
 | --- | --- |
 | Arbitrary offsets to the cross | [Radius.lean](Radius.lean) bounds the number of steps and states. [Radius37.lean](Radius37.lean) gives the separate three-step, 37-state binary construction in Appendix A. |
-| Cross to two waves | In [Macro.lean](Macro.lean) `hb` and `vb` specify **every** outgoing bit. Compare the `.st` and `.tabB` branches of `hb` and the `.cS` branch of `vb` with the storage row, B row and S column in §6.2. The four `edge_*` lemmas match neighbouring blocks. In [Plane.lean](Plane.lean) `pic_step` proves the update, `pic_zero` and `pic_end` identify both ends of a round. [WaveKinds.lean](WaveKinds.lean) checks the nine operations and the 3312 example. |
-| Operations to the street automaton $U$ | The triples in [CrossingData.lean](CrossingData.lean) encode the kind and two output masks with bit $13y+x$ at $(x,y)$. [CrossingBlocks.lean](CrossingBlocks.lean) uses all 832 runs in Lemma 2. [Crossing.lean](Crossing.lean) proves Theorem C. |
+| Cross to two waves | In [Macro.lean](Macro.lean) `hb` and `vb` specify **every** outgoing bit. Compare `.st` and `.tabB` of `hb` and `.cS` and `.cN` of `vb` with the four examples in §5.2. The four `edge_*` lemmas match neighbouring blocks. In [Plane.lean](Plane.lean) `pic_step` proves the update, `pic_zero` and `pic_end` identify both ends of a round. [WaveKinds.lean](WaveKinds.lean) checks the nine operations, the 3312 example and the projection onto the western neighbour. |
+| Operations to the street automaton $U$ | The triples in [CrossingData.lean](CrossingData.lean) encode the kind and two output masks with bit $13y+x$ at $(x,y)$. [CrossingBlocks.lean](CrossingBlocks.lean) uses all 832 runs in Lemma 1. [Crossing.lean](Crossing.lean) proves Theorem C. |
 | $U$ to physical tiles | [Tiles.lean](Tiles.lean) and [BlinkTiles.lean](BlinkTiles.lean) join the histories on each seam. In addition to the 128 runs, verify that each orientation distinguishes all eight pictures. [The numbered files](Tiles/) cover twelve rules. For 252 start at [Data.lean](../Theorem252/Data.lean) and follow the checked pieces into [Theorem252.lean](../Theorem252.lean). |
 | Thirteen hosts and their exchanges | In [TheoremA.lean](../TheoremA.lean) the witnesses `HostCost.valid252` through `HostCost.valid3832` prove the physical simulation and rule exchange for each row. `rows_valid` combines them. `shared_tiles` checks equality of the complete tables within sets 1 and 6. `theorem_A` covers all thirteen classes. The earlier ten-class result is now named `theorem_A_wires`. `theorem_A_numbered` gives universality and `printed_costs` gives the costs. |
 
@@ -26,7 +28,7 @@ The obstruction in §8 is independent of the simulation. [Signals.lean](Signals.
 
 For Appendix B start at [SmallStreet.lean](SmallStreet.lean) for the one-bit projection and [Checker.lean](Checker.lean) for the storage test. The 64 local runs in `universal_64_runs` test an implementation. The separate theorem `universal_64_states` concerns a numbered alphabet. In [Six.lean](Six.lean), `checker` gives a side-two, two-step simulation on the checkerboard subtype. The inverse law `encode_decode` transports it to the numbered alphabet in `numbered_checker`.
 
-The counting argument in §7 is part of the written proof. The alternative [common clock](Clock/README.md) has a checked cost **given a schedule**. The schedule construction is a written argument.
+The counting argument in §6 is part of the written proof. The alternative [common clock](Clock/README.md) has a checked cost **given a schedule**. The schedule construction is a written argument.
 
 ## Periodic exterior
 

@@ -84,6 +84,11 @@ private theorem checks : Checks guards (masks.view (chart guards)) := by
   · exact fun n hn q p => (coverage (.cap p) n hn).2 q
   · exact fun n hn q => (coverage .blank n hn).2 q
 
+/-- A single chart certifies both arbitrary occurrence and aligned reads. -/
+theorem verifiedChart :
+    ∃ m, Model (chart guards) m (Rule.ofNat 81) plane ∧ Aligned (chart guards) m :=
+  ⟨_,model checks,aligned⟩
+
 theorem occurrence (a : Rule54.Row) :
     (∃ (k : Nat) (z : Int), Detector.Unrestricted.Short.Hit (Rule54.steps k a) z) ↔
       (chart guards).hit (Rule.ofNat 81) (plane a) :=

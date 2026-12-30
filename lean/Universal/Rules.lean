@@ -53,15 +53,22 @@ theorem Rule.iter_exch (r : Rule) (n : Nat) (c : Config Bool) : iter r.exch.ca.s
   | zero => rfl
   | succ n ih => simp only [iter, r.step_exch, ih]
 
-/-- A rule and its exchange simulate the same automata (Section 2.4). -/
-theorem Simulates.exch {T : Type} {r : Rule} {B : Automaton T} (h : Simulates r.ca B) : Simulates r.exch.ca B := by
-  obtain ⟨W, G, φ, hW, hG, inj, sim⟩ := h
-  refine ⟨W, G, fun t i j => !φ t i j, hW, hG, ?_, ?_⟩
+/-- Complementing the encoding preserves the side and time of every simulation. -/
+theorem Runs.exch {S : Type} {r : Rule} {B : Config S → Config S} {w : Int} {g : Nat}
+    (h : Runs r.ca.step B w g) : Runs r.exch.ca.step B w g := by
+  obtain ⟨φ, hw, hg, inj, sim⟩ := h
+  refine ⟨fun t i j => !φ t i j, hw, hg, ?_, ?_⟩
   · intro s t h; apply inj; intro i j a b c d
-    have := h i j a b c d; simpa using this
+    simpa using h i j a b c d
   · intro c
-    have e : ∀ c, enc W (fun t i j => !φ t i j) c = neg (enc W φ c) := fun _ => rfl
-    rw [e, e, r.iter_exch, sim]
+    change iter _ _ (neg (enc w φ c)) = neg (enc w φ (B c))
+    rw [r.iter_exch, sim]
+
+/-- A rule and its exchange simulate the same automata (Section 2.4). -/
+theorem Simulates.exch {T : Type} {r : Rule} {B : Automaton T} (h : Simulates r.ca B) :
+    Simulates r.exch.ca B := by
+  obtain ⟨w, g, run⟩ := h
+  exact ⟨w, g, run.exch⟩
 
 theorem IntrinsicallyUniversal.exch {r : Rule} (h : IntrinsicallyUniversal r.ca) : IntrinsicallyUniversal r.exch.ca :=
   fun n B => (h n B).exch

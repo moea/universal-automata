@@ -1,15 +1,13 @@
 \needspace{8\baselineskip}
 \subsection{One cell per tile}\label{sec:targets}
 
-Here a fixed bit programs the intersection and each tile recovers
-its directions locally.
-
 \begin{proposition}\label{prop:targets}
 There are intrinsically universal cross rules with six and with four states in which a fixed bit at each site selects a pass or a gate. Both simulate every binary cross rule with side 1,300 and time 4,200. The six-state rule also simulates the 64-state checkerboard rule below with side two and time two.
 \end{proposition}
 
 \begin{proof}
-Call the variable coordinate of each state its \emph{tag}.
+Each tile recovers its directions locally. Call the variable coordinate
+of its state the \emph{tag}.
 
 \runin{Where the state is visible.}Use the two-wave layout for a cross rule with $q>0$ states. It has side $13L$ in tiles and duration $42L$, both multiples of four. For each possible state $z$ the storage fork is at $(X,Y)=(4q-1-2z,h+2+2z)$. In the $13\times13$ implementation its north exit is a gate at
 \[
@@ -19,7 +17,18 @@ On the block for state $a$ this gate shows a one exactly when $a=z$. Thus retain
 
 \runin{A checkerboard.}Keep the kinds and retain signals on just one parity of $x+y$, setting the rest to zero. This commutes with a step of $V$ if we switch parity at each step. Both inputs come from the opposite parity and zero inputs give zero outputs. Start with odd parity. Every north exit above has odd $u$ and even $v$, so all the stored bits survive.
 
-Sampling every two steps gives a 64-state cross rule with four kind bits and two signal bits. The two updates use only the central cell and its four neighbours, since the second update of the odd tiles stays within the cell. The checkerboard also reduces the test in Section~\ref{sec:7}. A tile showing a one can receive only two zeros. Thus five cases per oriented kind suffice, or $2\cdot4\cdot5=40$ runs with the same seam and reset conditions. For intrinsic universality a single distinction suffices. The gate pictures for outputs $00$ and $11$ at odd column and even row must differ at some pixel inside the tile. That pixel at the exit for $z=a$ distinguishes the composite blocks. This test proves universality directly, without requiring an encoding of every configuration of $U$.
+Sampling every two steps gives a 64-state cross rule with four kind
+bits and two signal bits. The second update of the odd tiles stays
+within the cell, so the pair of updates needs only the central cell
+and its four neighbours.
+
+In Section~\ref{sec:7} this reduces the test to $2\cdot4\cdot5=40$
+runs with the same seam and reset conditions. Each oriented kind
+needs five cases since a tile displaying one receives only zeroes.
+For intrinsic universality one distinction suffices. At odd column
+and even row the gate pictures for $00$ and $11$ must differ inside
+the tile. Such a pixel at exit $z=a$ distinguishes the composite blocks.
+This proves universality directly without encoding every configuration of $U$.
 
 \runin{Six states.}Write $i,j$ for column and row parity and $d=i\oplus j$. By Definition~\ref{def:5}, $j$ selects the horizontal predecessor and $i$ the vertical one. The main input is horizontal for $d=0$ and vertical for $d=1$. It takes its predecessor's signal. The other input takes its predecessor's signal if that predecessor is a gate, and zero otherwise.
 
@@ -37,11 +46,13 @@ Age & Centre tag & Predecessor age & Successor age & Next tag\\\midrule
 \bottomrule
 \end{tabular}
 \end{center}
- At every storage exit the initial age is zero. Indeed $h=2+8q+4q^3\equiv2\pmod4$. Since $X+Y=\sigma$ and $v$ is even,
+Storage exits start at age zero. Indeed $h=2+8q+4q^3\equiv2\pmod4$,
+$X+Y=\sigma$ and $v$ is even, so
 \[
  u+v+2uv\equiv13\sigma+6\equiv1\pmod4.
 \]
-Thus the tag and the known parity recover each stored bit. The ages repeat across blocks and after a round.
+Thus the tag and parity recover each stored bit. Ages repeat across
+blocks and after a round.
 
 Here is the local rule. Guess $j$ from the centre tag and select the horizontal predecessor $H$. Guess $d$ by complementing the opposite neighbour's tag $c$, then use $i=j\oplus d$ to select the vertical predecessor. If the opposite vertical neighbour also has tag $c$, read a predecessor as signalling when its tag differs from $c$, compute the new signal $s'$ and return $d\oplus s'$. Otherwise complement the south tag if $H$ has tag $j$, and the north tag otherwise.
 

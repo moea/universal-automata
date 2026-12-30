@@ -2,9 +2,9 @@
 \appendix
 \section{A nineteen-site test with a separate clock}\label{app:clock}
 
-The Lean proof of the contiguous test uses the following intermediate
-test. It separates the clock from the train. Keep the notation of
-Section~\ref{sec:word}. Each string starts at the given offset.
+Lean proves the contiguous test using a separate clock.
+Each string starts at the given offset in the notation of
+Section~\ref{sec:word}.
 \begin{center}
 \begin{tabular}{@{}rcl@{}}
 \toprule
@@ -55,32 +55,28 @@ $\mathtt{0100}$ & $1$ & $\mathtt{0}$\\
 \end{tabular}
 \end{center}
 The first and last lines allow either unknown neighbour on the right
-and left respectively. At the selected grouped tick the bits of weight four in
-digits $i$ and $i+9{,}996$ vanish in both cases. Among $q,q+1$ at least
-one digit differs from $\mathtt d$, by the front bits starting at
-$4q+3$. Its distance from $i$ modulo $P$ is at least $g-2$, excluding
-a collision.
+and left respectively. In both cases the selected grouped tick gives
+weight-four bits zero at $i,i+9{,}996$. The front bits at $4q+3$
+force a departure from $\mathtt d$ at $q$ or $q+1$, at distance
+at least $g-2$ from $i$ modulo $P$, excluding collision.
 
-The endpoints differ from background and their separation is
-between $2\cdot4096$ and $P-2\cdot4096$. They cannot both lie near
-slots. At least one lies on the moving word, which is then too far
-from the front to disturb it. Thus $|q-kP|\le4097$ for some slot $k$.
-Since $g=P/2$, both endpoints lie more than 4,096 digits from either
-end of its eastern gap. Only the moving word can change either bit.
-Every eastbound digit has its bit of weight four set. The shorter
-words span at most 9,989 digits, but the endpoints require 9,997.
-Only $B_{1250}$ remains. Its exact length forces its anchor to be
-$i$, hence $L\le k<H$.
+The endpoints differ from background. Their distance lies between
+$2\cdot4096$ and $P-2\cdot4096$, precluding two stationary sites.
+One thus lies on the moving word, too far to disturb the front.
+Hence $|q-kP|\le4097$ for some slot $k$. Since $g=P/2$, both
+endpoints lie over 4,096 digits inside its eastern gap, on the
+moving word. Eastbound digits have weight-four bit one and shorter
+words span at most 9,989 digits. Only $B_{1250}$ spans the required
+9,997. Its anchor must be $i$, so $L\le k<H$.
 
-For the second alignment $\mathtt{100}$ requires an odd digit before
-one beginning in $\mathtt{00}$. In the subtractor and records of
-Lemma~\ref{lem:geometry} the only candidates, $\mathtt3$ and $\mathtt1$,
-follow the even digits $\mathtt c$ and $\mathtt e$. For the first
-alignment $\mathtt{001111}$ requires an even digit, a seven and a
-digit with high bit set. A record's $\mathtt8$ precedes two sevens.
-Only the initial $\mathtt{c7c}$ of the subtractor passes. Thus
-$X=4LP$ at the original tick. The western bit forces phase~98 and
-Lemma~\ref{lem:signal} gives halting.
+In the second alignment $\mathtt{100}$ requires an odd digit before
+one beginning $\mathtt{00}$. In the subtractor and records of
+Lemma~\ref{lem:geometry}, candidates $\mathtt3,\mathtt1$ follow even
+digits $\mathtt c,\mathtt e$. In the first alignment $\mathtt{001111}$
+requires an even digit, a seven and a digit with high bit set.
+A record's $\mathtt8$ precedes two sevens. Only the subtractor's
+initial $\mathtt{c7c}$ passes. Thus $X=4LP$ at the original tick.
+The western bit forces phase~98 and Lemma~\ref{lem:signal} gives halting.
 \end{proof}
 This argument also applies to the compact row. For the shorter word
 on page~\pageref{cor:short-marker} move only the western probe.

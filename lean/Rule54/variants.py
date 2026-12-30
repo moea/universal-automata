@@ -5,6 +5,8 @@ closure of Stations under distinct module names. No cache file is modified.
 The final theorem is about elementary Rule 54, with the original source,
 a different cyclic program, and (for the loader) a different seed.
 Use --keep to inspect the generated sources and changes.patch.
+The planar replay uses a check.py --occurrence build. It imports the
+original census and the compact bank in the same kernel environment.
 """
 import argparse
 from contextlib import nullcontext
@@ -153,11 +155,44 @@ def compare_targets(out, reference):
         print(f"{name} matches {expected} (SHA-256 {digest})")
 
 
+def compact_namespace(module, text):
+    """Isolate only the declarations downstream of the changed bank.
+
+    The two programs share Rule 54, machines, packets and transducers.
+    Reopen the shared namespaces shadowed by a bank-specific extension.
+    """
+    opens = ["_root_.Rule54Lean"]
+    if module == "Rule54Lean.GridStart":
+        opens.append("_root_.Rule54Lean.Grid")
+    if module == "Rule54Lean.FirstRead":
+        text = text.replace("open Rule54Lean.Grid (origin row put)",
+                            "open _root_.Rule54Lean.Grid (origin row put)")
+    if module == "TuringLogspace":
+        opens.append("_root_.Detector.TM")
+    if not module.startswith("Rule54Lean."):
+        hide = {"LogspaceSignal": " hiding prod", "LogspaceCompile": " hiding start"}
+        opens.append("_root_.Detector" + hide.get(module, ""))
+    if module in {"LogspaceSignal", "LogspaceSize", "LogspaceCompile", "TuringLogspace"}:
+        opens.append("_root_.Detector.Loader")
+    if module in {"Reduction", "QueueTransfer", "UnrestrictedWords", "PrintLayout",
+                  "LogspaceCompile", "TuringLogspace"}:
+        opens.append("_root_.CA _root_.CA.Weak")
+    start = list(re.finditer(r"^import \S+.*\n", text, re.M))[-1].end()
+    header = "\nnamespace Compact\n" + "".join(f"open {name}\n" for name in opens)
+    return text[:start] + header + text[start:] + "\nend Compact\n"
+
+
 def replay(cache, out, program):
+    planar = program == "planar"
     loader = program in {"loader", "combined"}
     upstream = cache / "upstream"
     verified_sources(upstream, out)
     paths = (out, cache / "main/.lake/build/lib/lean", cache / "proofs/replay", upstream / ".verify")
+    if planar:
+        proofs = cache / "proofs"
+        if not all((proofs / f"{m}.olean").is_file() for m in ("PlanarRows", "AlarmPrinter")):
+            raise SystemExit("The planar replay needs a retained check.py --occurrence build")
+        paths += (proofs,)
     env = dict(os.environ, ELAN_TOOLCHAIN=(upstream / "lean-toolchain").read_text().strip(),
                LEAN_PATH=os.pathsep.join(map(str, paths)))
 
@@ -166,7 +201,7 @@ def replay(cache, out, program):
 
     @lru_cache(None)
     def build(module):
-        if module in {"LiteralWord", "ShortLiteral"}:
+        if module in {"Instance", "LiteralWord", "ShortLiteral"}:
             if module == "ShortLiteral":
                 build("LiteralWord")
             # Compile the same reference file as the original program.
@@ -182,10 +217,12 @@ def replay(cache, out, program):
         if not src.is_file():
             return module
         original = src.read_text()
-        text = adapt(module, original, program)
+        text = adapt(module, original, "loader" if planar else program)
         rewritten = re.sub(r"^import (\S+)", lambda m: "import " + build(m[1]), text, flags=re.M)
-        if upstream_module and module != "Rule54Lean.Stations" and rewritten == text:
+        if (upstream_module or planar) and module != "Rule54Lean.Stations" and rewritten == text:
             return module
+        if planar:
+            rewritten = compact_namespace(module, rewritten)
         dst = out / "Variant" / (name + ".lean")
         dst.parent.mkdir(exist_ok=True, parents=True)
         dst.write_text(rewritten)
@@ -197,6 +234,19 @@ def replay(cache, out, program):
 
     build("UnrestrictedWords")
     build("ShortDetector")
+    if planar:
+        build("TuringLogspace")
+        (out / "changes.patch").write_text("".join(changes[k] for k in sorted(changes)))
+        for module in ("LoaderGrid", "LoaderAlignment", "PlanarLogspace", "PlanarAudit"):
+            folder = TEMPLATES if module == "PlanarAudit" else HERE
+            selected[module] = folder / f"{module}.lean"
+            result = check(module, folder, out, env)
+        if "Planar axioms:" not in result:
+            raise SystemExit("Missing planar axiom report")
+        write_sources(out, program, selected)
+        print("Verified a common logspace packet for 335 classes (650 rules), "
+              "with linear-area changes in 82 classes (152 rules).")
+        return
     build("CommonWord")
     if loader:
         build("TuringLogspace")
@@ -232,14 +282,14 @@ def replay(cache, out, program):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("program", choices=["early", "loader", "combined"])
+    parser.add_argument("program", choices=["early", "loader", "combined", "planar"])
     parser.add_argument("--reuse", type=Path, required=True)
     parser.add_argument("--keep", type=Path, help="new directory for generated files")
     parser.add_argument("--compare", type=Path, metavar="DIR",
                         help="check target hashes against the original proofs/ directory "
                              "(loader) or the early build directory (combined)")
     args = parser.parse_args()
-    if args.compare and args.program == "early":
+    if args.compare and args.program not in {"loader", "combined"}:
         parser.error("--compare applies only to loader and combined")
     if args.keep:
         args.keep.mkdir()

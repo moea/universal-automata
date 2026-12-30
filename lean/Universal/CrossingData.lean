@@ -1,6 +1,6 @@
 import Universal.Full
 
-/-! The 52 witnesses for Lemma 2, separated from their verification.
+/-! The 52 witnesses for the operations in Lemma 1, separated from their verification.
 Each triple packs the gate mask and the quiet horizontal and vertical
 outputs. Bit 13*y+x corresponds to column x, row y.
 The two veto operations were synthesized with data/synthesize.py.

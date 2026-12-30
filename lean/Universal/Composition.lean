@@ -1,6 +1,6 @@
 import Universal.Basic
 
-/-! Composition multiplies block sides and simulation times (Sections 2 and 7).
+/-! Composition multiplies block sides and simulation times (Sections 2 and 6).
 -/
 namespace CA
 

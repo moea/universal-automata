@@ -67,7 +67,7 @@ function ground(n: number) {
 
 export function plainBoard(n: number) { return ground(n).texture }
 
-// All legal signal routes in the binary instance, in the coordinates of §6.2.
+// All legal signal routes in the binary instance, in the coordinates of §5.2.
 export function waveBoard(w: WaveRun, routes: boolean) {
   const {p, texture} = ground(100)
   function track(x: number, y: number, X: number, Y: number) {

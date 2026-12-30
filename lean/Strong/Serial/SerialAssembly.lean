@@ -34,7 +34,10 @@ theorem reduction (h : PinsOK M z) :
     (∃ n, StopsIn (U15Universal.sourceStep M) n z) ↔
     ∃ t, run hostRule (2*t) (plane M z) 0 0 = true := by
   rw [←starts, (installed M z h).2.2,alarm_iff]
-  exact exists_congr fun q => by rw [(h q).2.2.2.2.1]
+  apply exists_congr
+  intro q
+  change _ ↔ (row M z).s 85 q = true
+  rw [(h q).2.2.2.2.1]
 
 #print axioms world
 #print axioms installed

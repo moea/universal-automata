@@ -13,27 +13,6 @@ example : Short.probes =
 namespace Detector.Loader
 open SourceMachine
 
-private theorem periods_nonempty (a : CA.Weak.Words) :
-    a.spatial.1 ≠ [] ∧ a.spatial.2.2 ≠ [] := by
-  constructor <;> apply List.ne_nil_of_length_pos <;>
-    simp only [CA.Weak.Words.spatial,List.length_reverse,List.length_ofFn,Nat.succ_pos]
-
-private theorem fixed_periods (seed : List Bool → List Bool) (ne : ∀ w, seed w ≠ []) :
-    ∃ l r : List Bool, l ≠ [] ∧ r ≠ [] ∧ ∀ w,
-      (CA.Weak.queueWords (seed w)).spatial.1 = l ∧
-      (CA.Weak.queueWords (seed w)).spatial.2.2 = r := by
-  obtain ⟨l,_,r,_,_,layout⟩ := CA.Weak.PrintLayout.decomposition
-  have periods (w : List Bool) :
-      (CA.Weak.queueWords (seed w)).spatial.1 = l ∧
-      (CA.Weak.queueWords (seed w)).spatial.2.2 = r := by
-    cases he : seed w with
-    | nil => exact False.elim (ne w he)
-    | cons b bs =>
-      exact ⟨congrArg Prod.fst (layout b bs), congrArg (fun x => x.2.2) (layout b bs)⟩
-  have h := periods_nonempty (CA.Weak.queueWords (seed []))
-  rw [(periods []).1,(periods []).2] at h
-  exact ⟨l,r,h.1,h.2,periods⟩
-
 /-- A single tape transducer prints both fixed periods and a linearly
 bounded middle. The two tests use exactly that row, but choose their
 observation times and translations independently. -/
@@ -49,17 +28,8 @@ theorem tape_both {n : Nat} (M : Tag.Machine (Fin n)) (i : Fin n) :
       (halt ↔ ∃ (t : Nat) (Y : Int), ∀ j : Fin 7114177158185,
         Rule54.steps t row (Y+j.val) = Literal.target j) ∧
       (halt ↔ ∃ (t : Nat) (X : Int), ∀ p ∈ Short.probes,
-        Rule54.steps t row (X+p.1) = p.2) := by
-  obtain ⟨l,r,hl,hr,periods⟩ := fixed_periods (inputSeed M i) (seed_nonempty M i)
-  refine ⟨fun w => packet (encoded M (i,inputTape w)).spatial,
-    (tape_words M i).2.2.2,l,r,hl,hr,fun w => ⟨rfl,?_⟩⟩
-  dsimp only
-  rw [unpack_packet, CA.Weak.Words.restore_spatial]
-  refine ⟨(periods w).1,(periods w).2,?_,literal_occurrence M (i,inputTape w),?_⟩
-  · simpa only [CA.Weak.Words.spatial,List.length_ofFn,inputTape,List.length_nil,Nat.zero_add]
-      using middle_linear M (i,inputTape w)
-  · rw [read_encoded]
-    exact Short.eight M (i,inputTape w)
+        Rule54.steps t row (X+p.1) = p.2) :=
+  tape_for M i Literal.target (literal_occurrence M)
 
 /-- The tape machine starts blank. After decoding its exact transcript,
 the unrestricted occurrence test on elementary Rule 54 detects halting. -/

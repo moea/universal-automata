@@ -24,9 +24,7 @@ theorem center (a : Run) (i : Index) :
 
 theorem timing (a : Run) (i : Index) : ((cell i).station a.s).offset = time i := by
   change (cell i).slot * Trunk.pitch = (entry i).1 * Trunk.pitch
-  congr 1
-  unfold cell model
-  split <;> first | rfl | split <;> first | rfl | split <;> first | rfl | split <;> rfl
+  rw [Row.slot]
 
 structure Box where
   l : Int
@@ -64,7 +62,7 @@ def incident (g d : Nat) (c : Code) : Bool :=
 
 def allowed (w : Box) (g : Nat) (c : Code) : Bool :=
   if w.b > 207+352 ∨ w.t < 207-352 then true
-  else if hi : w.leftIndex < 1292 then
+  else if hi : w.leftIndex < stationCount then
     let x := column w.leftIndex
     if w.r+352 < x then true
     else decide (w.r+352 < column (w.leftIndex+1) ∧
@@ -76,7 +74,7 @@ theorem allowed_near (w : Box) (g : Nat) (c : Code) (i : Index)
     (ok : allowed w g c = true) (h : w.near (column i.val) 352) :
     ¬ w.near (column i.val) 96 ∧ incident g (time i) c = true := by
   have lo := first _ _ h
-  have hi : w.leftIndex < 1292 := Nat.lt_of_le_of_lt lo i.isLt
+  have hi : w.leftIndex < stationCount := Nat.lt_of_le_of_lt lo i.isLt
   have y : ¬(w.b > 207+352 ∨ w.t < 207-352) := by unfold Box.near at h; omega
   simp only [allowed,y,ite_false,hi,dite_true] at ok
   split at ok

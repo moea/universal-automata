@@ -13,10 +13,10 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 
 GENERATED = {
-    "Common": """FastSeed GateAggregate GateDrawing GateLoad GateReality GateRealize
+    "Common": """FastSeed GateDrawing GateLoad GateReality GateRealize
         GateSystem GateTable HContactBase HDict HRef HScan HSignals Interior Patch
         PortBanks PortDrawing PortFabric PortFence PortGuard PortMove PortPins RunBeacon""",
-    "Host": "GateAisle GateGuard GateRow GateStartup Literal",
+    "Host": "GateAisle Literal",
     "Serial": "PortLayout SerialLoader SerialPacketCount SerialPackets SerialPorts",
 }
 
@@ -38,7 +38,7 @@ def sources(rule, out):
 
     select(folders["Common"], {})
     select(host, {})
-    select(HERE, {"PortLayout": host})
+    select(HERE, {"PortLayout": host, "StationLayout": folders["Common"]})
     select(out, {n: folders[src] for src, names in GENERATED.items() for n in names.split()})
     return files
 

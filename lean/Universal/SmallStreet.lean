@@ -1,7 +1,7 @@
 import Universal.Crossing
 import Universal.Tiles
 
-/-! The one-signal restriction V of U. Appendix B and Section 7.
+/-! The one-signal restriction V of U. Appendix B and Section 6.
 The two-wave code has a predecessor, so V has the same costs for cross rules.
 The general routing lemma then handles every finite neighbourhood. -/
 namespace CA.SmallStreet

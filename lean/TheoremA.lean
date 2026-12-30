@@ -38,20 +38,10 @@ theorem table_A :
     exchanged = [3087, 1739, 1227, 3852, 3340, 3940, 3428, 3876, 3364, 3908, 3396, 3844, 3332] ∧
     allIntrinsic.length = 13 ∧ numbered.length = 26 ∧ numbered.Nodup := by decide
 
-/-- Section 7, including the grouping factor of two in Banks' rule. -/
+/-- The binary simulation cost in Section 6, including the grouping factor of two in Banks' rule. -/
 theorem banks_binary_exact (f : Fin 2 → Fin 2 → Fin 2 → Fin 2 → Fin 2 → Fin 2) :
     Runs (Rule.ofNat 3824).ca.step (VN f).step 89700 365400 :=
   T3824.runs_U.trans (planar_binary_exact f)
-
-theorem Runs.exch {S : Type} {r : Rule} {B : Config S → Config S} {w : Int} {g : Nat}
-    (h : Runs r.ca.step B w g) : Runs r.exch.ca.step B w g := by
-  obtain ⟨φ, hw, hg, inj, sim⟩ := h
-  refine ⟨fun t i j => !φ t i j, hw, hg, ?_, ?_⟩
-  · intro s t h; apply inj; intro i j a b c d
-    simpa using h i j a b c d
-  · intro c
-    change iter _ _ (neg (enc w φ c)) = neg (enc w φ (B c))
-    rw [r.iter_exch, sim]
 
 /-- A row of the physical cost table, with side and time per primitive tile. -/
 structure HostCost where
@@ -177,7 +167,7 @@ theorem wave_dimensions (q : Nat) :
   simp only [waveSide, half, period, Nat.pow_succ, Nat.pow_zero, Nat.one_mul, Nat.mul_assoc]
   omega
 
-/-- The physical costs printed in Section 7 hold for both numbered members of
+/-- The physical costs printed in Section 6 hold for both numbered members of
 each exchange class, for every nonempty finite alphabet and list of offsets. -/
 theorem printed_costs (r e : Nat) (w : Int) (g : Nat) (h : ⟨r,e,w,g⟩ ∈ hostCosts)
     {n : Nat} (hn : 0 < n) (B : Automaton (Fin n)) :

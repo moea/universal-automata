@@ -1,64 +1,87 @@
 \needspace{9\baselineskip}
 \section{Scope of the verification}\label{sec:10}
 
-\runin{What Lean checks.}The \repofile{papers/proofs.md}{proof index}
-links each result to its Lean~4 declarations~\cite{lean4}.
-For Theorems~\ref{thm:E} and~\ref{thm:word} the proofs cover every
-tick between reads. The eight probes recover the clock jointly,
-while the word and filled rectangles use the separate clock of
-Appendix~\ref{app:clock}. Both tests use the same forward picture.
-Lean checks the lower bound for every presentation of the original
-row and every transition of the new printer through its stopping
-bound. In Theorem~\ref{thm:loader}, \code{Detector.Loader.tape\_both}
-gives one printer for both tests. The shorter marker also works on
-both seeds.
+The accompanying \code{papers/proofs.md} lists Lean~4 declarations
+by build~\cite{lean4}.
 
-For each planar host Lean checks a fixed nonempty list of coloured
-offsets and an input plan defined for every instance. The proofs
-include assembly on arbitrary rows, readout at every generation,
-colour exchange, sizes and counts. For the 82 fixed exteriors they
-also cover both boundaries of each band. For 1121 and 1949 Lean
-transfers every nonempty Rule~110 word. It assumes a terminating
-counter program reading the input and printing a middle and two
-nonempty periods with Cook's equivalence. Finite words and tables
-coded as integers suffice for Cook's procedure~\cite[Section~1]{cook09}.
+\runin{Rule~54.}Lean checks every tick between reads in
+Theorems~\ref{thm:E} and~\ref{thm:word}. The eight probes recover
+the clock jointly. The word and filled rectangles use the same
+forward picture with the separate clock of Appendix~\ref{app:clock}.
+For the 28,314 encounters in Appendix~\ref{app:encounters} the
+kernel checks 56 batches of proofs. Each encounter uses two overlapping
+windows. Each recursive step joins five smaller evolutions. At fixed
+length, base-16 integers give exact boundary-word comparisons.
 
-\runin{What the written proofs add.}We convert the finite tables and
-words to rectangle descriptions and change lists, derive the
-computability classifications and extend Theorem~\ref{thm:loader}
-to finite alphabets. In Appendix~\ref{app:limits} Lean checks
-confinement and grid decidability. In Appendix~\ref{app:circuits} the
-grid reduction via Rule~110 circuits and the point-prediction
-transfer combine separately proved results.
+Lean checks the length lower bound for every presentation of the
+original row and all transitions of the new printer through its
+stopping bound. For each signalling program \code{CommonWord.lean}
+proves the two seeds give the same target, including one padding bit
+at each end. For Theorem~\ref{thm:loader} and its shorter-marker
+variant, \code{Detector.Loader.tape\_both}
+and \code{Detector.Combined.tape\_both} give the same bounds on the
+printer and middle for the two marker choices. Within each choice
+both tests use one transcript.
 
-\runin{Reproducing the checks.}The build joins the intrinsic
+\runin{Planar hosts.}The build combines the intrinsic
 simulations~\cite{companionIntrinsic}, circuits and compiler~\cite{rule54}.
-In two collision checks the kernel compares equal-length boundary
-words as base-16 integers to join five overlapping evolutions.
-It checks the concatenation of 56 batches covering 28,314 cases.
-We replay both programs on both seeds. For each marker
-\code{CommonWord.lean} checks a common target across seeds, including
-one padding bit at either end. The \repofile{data/search/README.md}{search
-programs} extend the supercell model of~\cite{hudcova}. Only the
-witnesses enter the positive proofs.
+For each host Lean checks a fixed nonempty pattern, an input plan for
+every instance, colour exchange, sizes and counts. This includes
+assembly on arbitrary rows, readout at every generation, both edges
+of each band and the decision procedures of Appendix~\ref{app:limits}.
+The \repofile{data/search/README.md}{searches} extend the supercell
+model of~\cite{hudcova}. Only witnesses enter the positive proofs.
+
+For 1121 and 1949 Lean transfers every nonempty Rule~110 word.
+The halting reduction assumes a terminating counter program printing
+a middle and two nonempty periods with Cook's equivalence. Integer
+codes for finite words and tables suffice for his procedure~\cite[Section~1]{cook09}.
+
+\runin{One printed start.}For Theorem~\ref{thm:planar-logspace},
+\code{CA.Weak.Planar.bound} checks both tests on the same plane in
+all 335 classes. For each fixed binary machine and initial state a
+logspace transducer prints three fields of linear total length.
+A fixed table decodes the plane. In the 82 classes
+\code{finite\_bound} confines differences from the empty input to
+constant height and linear width.
+
+\runin{Serialization.}For Appendix~\ref{app:printing}, Lean checks the
+binary instance codec and a logspace writer for fixed machines.
+\code{CA.Weak.Rectangles.intrinsic} also prints five literal rectangles
+for the intrinsic hosts. Lean checks their coverage and colour at every
+site. The fixed interpreter for arbitrary serialized tables, the other
+rectangle printers and the change lists use written proofs.
+The computability classifications and finite-alphabet extension of
+Theorem~\ref{thm:loader} also use written proofs. Appendix~\ref{app:circuits}
+combines separate results for the Rule~110 circuit reduction on a grid
+and for point prediction.
 
 \section{Related work and open questions}
 
-\runin{Compact inputs.}Cocke and Minsky~\cite{cockeminsky} proved
-universality for deletion number two. Woods and Neary~\cite{woodsneary06}
-obtained polynomial simulation time. Cook and Neary~\cite[pp.~20:5--20:8]{cookneary19}
-use $n+O(\log n)$ prescribed bits and as many arbitrary padding bits.
-They mark alternate unmarked pairs, double a counter and use parity
-to detect the last pass. Here even the padding must fit Vukovic's
-collisions~\cite{rule54}. Two prefix XOR streams supply and release
-the counter within the 151 letter codes and 198-bit frames.
-Theorem~\ref{thm:loader} leaves simulation time open. Can one
-achieve the same input bound by changing the seed alone?
+\runin{Compact inputs.}For deletion number two, Cocke and
+Minsky~\cite{cockeminsky} proved universality and Woods and
+Neary~\cite{woodsneary06} obtained polynomial simulation time.
+Cook and Neary~\cite[pp.~20:5--20:8]{cookneary19} use $n+O(\log n)$
+prescribed bits and as many arbitrary padding bits. They mark alternate
+unmarked pairs, double a counter and detect the last pass by parity.
+Here even padding must fit Vukovic's collisions~\cite{rule54}.
+Two prefix XOR streams let us print a linear middle, but
+the release sweep alone takes exponential time. Can another logspace
+encoding keep the middle linear and load in polynomial time?
+Can a change of seed alone give a linear middle?
+
+\runin{Counting universal rules.}Boyer and Theyssier~\cite[Section~5]{boyer}
+obtain density one for intrinsic universality in several symmetric
+one-dimensional families, including outer-totalistic rules with a
+suitable fixed alphabet and growing neighbourhood. Here the alphabet,
+neighbourhood and dimension are fixed. Our 335 classes admit
+halting tests, including four which cannot be intrinsically universal
+(Proposition~\ref{prop:2}).
 
 \runin{From rows to planes.}Rowland~\cite[pp.~175--181]{rowland}
 emulates 65 elementary rules in planar totalistic code~52. Rule~54
-is absent. We vary the host, using constant columns in 64 of 296
-direct codes. We claim no priority for individual codes such as
+is absent. We vary the host. Constant columns suffice in 64 of our
+296 direct codes. We claim no priority for individual codes such as
 990 (totalistic code~14).
 
 Griffeath and Moore~\cite[p.~442]{lwd} proposed infinite circuits
@@ -69,42 +92,42 @@ for every one-dimensional automaton, yet need not give intrinsic
 universality. Our still-wire layouts avoid crossings.
 
 \runin{Freezing rules.}Goles, Ollinger and
-Theyssier~\cite[Proposition~4]{introducing} write successive
-generations in fresh rows of a freezing automaton, adding a waiting
-state. Our four freezing hosts (Proposition~\ref{prop:2}) use two
-states. Goles et al.~\cite[Section~4.3 and Theorem~4.12]{goles}
-call exchanges 4076 and 4044 (their rules 24 and 2) Turing universal
-and prove P-completeness of deciding whether a cell ever changes
-using finite circuits. Here halting reduces to occurrence on one
-infinite orbit. That distinction matters also for cylinder reachability,
-which allows any completion of a finite pattern~\cite[Definition~5
+Theyssier~\cite[Proposition~4]{introducing} write each generation in
+a fresh row, adding a waiting state. Our four freezing hosts
+(Proposition~\ref{prop:2}) use two states. For the exchanges 4076
+and 4044 (their rules 24 and 2), Goles et al.~\cite[Section~4.3
+and Theorem~4.12]{goles} call these rules Turing universal and prove
+P-completeness of deciding whether a cell ever changes using finite
+circuits. Our halting test fixes one infinite orbit. Cylinder
+reachability allows any completion of a finite pattern~\cite[Definition~5
 and Proposition~4]{boundedchange}.
 
-Freezing excludes intrinsic universality even in the wider sense
-of~\cite[Proposition~11]{signed}. To simulate all freezing rules in
-the plane, Becker et al.~\cite{freezing} allow encodings that use
-neighbouring symbols. Encoding independently fails (their Theorem~1),
-as does restricting the simulator to one change per cell on the
-von Neumann neighbourhood.
+Freezing precludes intrinsic universality even in the wider sense
+of~\cite[Proposition~11]{signed}. To simulate all planar freezing
+rules, Becker et al.~\cite{freezing} allow encodings using neighbouring
+symbols. Independent encoding fails (their Theorem~1), as does
+restricting the simulator to one change per cell on the cross.
 
-\runin{Earlier Rule~110 machines.}Cook proved computational
-universality~\cite{cook04}. Ollinger~\cite{ollinger08} asked
-about intrinsic universality. Péter Naszvadi reported Rule~110 in 3824
-(256 steps per generation)~\cite{naszvadi17}, in 81 and its
-exchange~\cite{naszvadi21}, and in 3312 (512 cells wide, using
-Layz Boi's B34/S0134V components~\cite{layz3312})~\cite{naszvadi25}.
-We extend the pattern for 81 to arbitrary rows, verify its timing
-and adapt it to Rule~54 (Figure~\ref{fig:stripe81}). Layz Boi also
-posted single-use circuits with eight neighbours~\cite{layzboi}.
-The other forum patterns remain unchecked here.
+\runin{Rule~110.}Cook proved computational universality~\cite{cook04}.
+Ollinger~\cite{ollinger08} asked about intrinsic universality.
+Péter Naszvadi reported Rule~110 in 3824 (256 steps per
+generation)~\cite{naszvadi17}, in 81 and its exchange~\cite{naszvadi21},
+and in 3312 (512 cells wide, using Layz Boi's B34/S0134V
+components~\cite{layz3312})~\cite{naszvadi25}. We extend the pattern
+for 81 to arbitrary rows, verify its timing and adapt it to Rule~54
+(Figure~\ref{fig:stripe81}). Layz Boi also posted single-use circuits
+with eight neighbours~\cite{layzboi}. The other forum patterns
+remain unchecked here.
 
 \runin{Machine-checked simulations.}Myreen and Carneiro~\cite{golingol}
-verify a simulation of Life in Life in HOL4. Their assembly of an
-infinite circuit accounts for propagation delays. Here prescribed
-histories on both sides of a seam and recurrence of the entire framed
-picture enforce timing even after a block has produced its output.
+verify Life in Life in HOL4, accounting for delays in an infinite
+circuit. Our timing proof uses histories on both sides of a seam
+and recurrence of the entire framed picture.
 
-Spivack's Lean development~\cite{spivack} formalises parts of Cook's construction. At revision \code{cbbc170} its readout theorem assumes a compilation witness and five axioms about the Rule~110 dynamics. Our hypothesis states Cook's compiler theorem directly. We use no results from that library.
+Spivack's Lean formalisation~\cite{spivack} at revision \code{cbbc170}
+assumes a compilation witness and five axioms on Rule~110 dynamics
+for its readout theorem. We assume Cook's compiler theorem directly
+and use no results from that library.
 
 \runin{Prediction.}Montealegre and Ríos-Wilson~\cite{majority} prove
 P-completeness for majority with tie retention (3888) on a torus.
@@ -112,13 +135,14 @@ Our queries use zero exterior. Rule~3888 fails the broader intrinsic
 universality test of~\cite[Theorem~14]{signed}.
 
 \needspace{5\baselineskip}
-\runin{Which rules remain?}Can 1121 dispense with Cook?
+\runin{Open problems.}Can 1121 admit a twelve-site unrestricted
+test without assuming a Rule~110 compiler?
 For fifteen more rules in \repopath{data/README.md} we have tested
 single-use parts but lack complete circuits. Is any of the 22 circuit
 classes left by Proposition~\ref{prop:2}, or any of the four totalistic
 examples, intrinsically universal?
 
-\runin{How many probes suffice?}Can one grid site detect halting?
-Can fewer than eight sites work without the grid on the original row?
-In the plane, can eight sites suffice in all 335 classes, with finite
-changes retained in the 82 classes of Section~\ref{sec:finite}?
+On the original Rule~54 row, can one grid site detect halting?
+Can fewer than eight sites work without the grid? In the plane, can
+eight sites suffice in all 335 classes, retaining finite changes in
+the 82 classes of Section~\ref{sec:finite}?

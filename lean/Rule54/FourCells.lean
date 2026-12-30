@@ -1,11 +1,12 @@
 import AlarmMachine
 import IntrinsicAlarm
 
-/- A four-cell unrestricted observer for any intrinsically universal host.
+/- Aligned and unrestricted observers for any intrinsically universal host.
    The existing interpreter supplies the initial tape.
    Only the initial row is used. At a halt, a single extra state grows
    vertically. Two alarm pixels followed by two blank pixels distinguish
-   the resulting column from any translate of any nonhalting orbit. -/
+   the resulting column from any translate of any nonhalting orbit.
+   At the first alarm the adjacent columns are still blank. -/
 namespace CA.Weak.FourCells
 open Alarm AlarmMachine
 
@@ -24,6 +25,32 @@ def localStep (o w e u _d : Symbol) : Symbol :=
 
 abbrev target := VN localStep
 def initial (a : Int → Cell) : Config Symbol := fun x y => .inl (seed blank a x y)
+
+/- A head moves one square per step. In particular the two neighbours
+   of a triggering cell cannot trigger at the same time. -/
+private theorem off_parity (z : Instance) (n : Nat) (x : Int) (h : (x+n)%2 ≠ 0) :
+    (iter step n (start z) x).2 = none := by
+  induction n generalizing x with
+  | zero => simp [iter, start, AlarmMachine.row, show x ≠ 0 by omega]
+  | succ n ih =>
+    rw [iter_add]
+    simp only [iter, step, update, instruction, ih (x-1) (by omega), ih (x+1) (by omega)]
+    rfl
+
+private theorem first_row (z : Instance) (s : Nat) (x : Int)
+    (hit : trigger (iter step s (start z) x) = true) (d : Int) (lo : -1 ≤ d) (hi : d ≤ 1) :
+    target.step (initial (iter step s (start z))) (x+d) 1 =
+      if d = 0 then fire else empty := by
+  have parity : (x+s)%2 = 0 := by
+    apply Classical.byContradiction
+    intro ne
+    simp [trigger, off_parity z s x ne] at hit
+  by_cases h : d = 0
+  · simp [target, VN_step, localStep, initial, seed, active, h, hit]
+  · have quiet : trigger (iter step s (start z) (x+d)) = false := by
+      simp [trigger, off_parity z s (x+d) (by omega)]
+    simp [target, VN_step, localStep, initial, seed, active, quiet, h]
+    rfl
 
 theorem ordinary (a : Int → Cell) (n : Nat)
     (before : ∀ s, s < n → ∀ x, trigger (iter step s a x) ≠ true) :
@@ -90,9 +117,16 @@ private theorem rounds
     rw [Nat.mul_succ, iter_add, ih, sim, iter_add target.step]
     rfl
 
+/-- Only the vertical component of each neighbourhood offset matters. -/
+def VerticalBound (F : Automaton β) (R : Nat) : Prop :=
+  ∀ p ∈ F.nbhd, p.2.natAbs ≤ R
+
+theorem vertical_radius (F : Automaton β) : VerticalBound F (Route.radius F.nbhd) :=
+  fun p hp => (radius_bound F p hp).2
+
 /-- Between resets the disturbed strip grows by at most R rows per tick
     on either side. Outside it, vertical residues determine every column. -/
-theorem outside (bound : Bounds F R) (hw : 0 < w) (a : Int → Cell)
+theorem outside (bound : VerticalBound F R) (hw : 0 < w) (a : Int → Cell)
     (φ : Symbol → Int → Int → β) (u : Nat) (x y z : Int)
     (hy : y < -↑(R*u) ∨ w + ↑(R*u) ≤ y) (hz : z < -↑(R*u) ∨ w + ↑(R*u) ≤ z)
     (same : y % w = z % w) :
@@ -113,7 +147,7 @@ theorem outside (bound : Bounds F R) (hw : 0 < w) (a : Int → Cell)
     rw [Nat.mul_succ] at hy hz
     apply congrArg F.rule
     funext k
-    have h := (bound _ (List.get_mem F.nbhd k)).2
+    have h := bound _ (List.get_mem F.nbhd k)
     apply ih
     · omega
     · omega
@@ -122,7 +156,12 @@ theorem outside (bound : Bounds F R) (hw : 0 < w) (a : Int → Cell)
 def stamps (D : Int) (a b : β) : List (Int × Int × β) :=
   [(0,0,a),(0,D,a),(0,D+D,b),(0,D+D+D,b)]
 
-theorem exclude (bound : Bounds F R) (hw : 0 < w)
+theorem stamps_distinct {D : Int} (hd : 0 < D) (a b : β) :
+    ((stamps D a b).map fun p => (p.1, p.2.1)).Nodup := by
+  simp [stamps]
+  omega
+
+theorem exclude (bound : VerticalBound F R) (hw : 0 < w)
     (φ : Symbol → Int → Int → β) (c : Int → Cell) (u : Nat)
     {D : Int} (hd : w + 2*↑(R*u) ≤ D) (dvd : w ∣ D)
     {a b : β} (ne : a ≠ b) (X Y : Int)
@@ -145,6 +184,15 @@ theorem exclude (bound : Bounds F R) (hw : 0 < w)
     (by simp only [← Int.add_assoc,rem]) (by simp only [← Int.add_assoc,rem])
   exact ne (h₁.symm.trans ((outside bound hw c φ u X i j hi hj (e₁.trans e₂.symm)).trans h₂))
 
+private theorem read_block (hw : 0 < w) (φ : Symbol → Int → Int → β)
+    {x i j : Int} (hi : 0 ≤ i) (hi' : i < w) (hj : 0 ≤ j) (hj' : j < w)
+    (a : Config Symbol) (k : Int) :
+    enc w φ a (w*x+i) (w*k+j) = φ (a x k) i j := by
+  simp only [enc, Int.mul_add_ediv_left _ _ (show w ≠ 0 by omega),
+    Int.ediv_eq_zero_of_lt hi hi', Int.ediv_eq_zero_of_lt hj hj', Int.add_zero]
+  rw [Int.add_comm (w*x), Int.add_comm (w*k), Int.add_mul_emod_self_left,
+    Int.add_mul_emod_self_left, Int.emod_eq_of_lt hi hi', Int.emod_eq_of_lt hj hj']
+
 theorem positive (hw : 0 < w) (φ : Symbol → Int → Int → β)
     {x i j : Int} (hi : 0 ≤ i) (hi' : i < w) (hj : 0 ≤ j) (hj' : j < w)
     (c : Int → Cell) (hit : trigger (c x) = true) (m : Nat) (hm : 0 < m) :
@@ -152,12 +200,7 @@ theorem positive (hw : 0 < w) (φ : Symbol → Int → Int → β)
     ∀ p ∈ stamps D (φ fire i j) (φ empty i j),
       enc w φ (iter target.step (m+1) (initial c)) (w*x+i+p.1) (w+j+p.2.1) = p.2.2 := by
   let a := iter target.step (m+1) (initial c)
-  have read (k : Int) :
-      enc w φ a (w*x+i) (w*k+j) = φ (a x k) i j := by
-    simp only [enc, Int.mul_add_ediv_left _ _ (show w ≠ 0 by omega),
-      Int.ediv_eq_zero_of_lt hi hi', Int.ediv_eq_zero_of_lt hj hj', Int.add_zero]
-    rw [Int.add_comm (w*x), Int.add_comm (w*k), Int.add_mul_emod_self_left,
-      Int.add_mul_emod_self_left, Int.emod_eq_of_lt hi hi', Int.emod_eq_of_lt hj hj']
+  have read := read_block (x := x) hw φ hi hi' hj hj' a
   obtain ⟨onRay, beyond⟩ := ray c x hit m
   change ∀ y : Int, 0 < y → y ≤ (m:Int)+1 → a x y = fire at onRay
   change ∀ i y : Int, (m:Int)+1 < y → a i y = empty at beyond
@@ -180,8 +223,47 @@ def DetectsFour (F : Automaton β) : Prop :=
     ∀ z, z.halts ↔ ∃ (t : Nat) (X Y : Int), ∀ p ∈ stamps D a b,
       iter F.step t (enc w ψ (seed blank (start z))) (X+p.1) (Y+p.2.1) = p.2.2
 
-theorem four (h : IntrinsicallyUniversal F) : DetectsFour F := by
-  let R := Route.radius F.nbhd
+/-- At simulation times look in simulated row one for a fire
+    pixel flanked by two copies of the corresponding blank pixel. -/
+def Aligned (F : Automaton β) (w i j : Int) (g : Nat) (a b : β) (c : Config β) : Prop :=
+  ∃ (k : Nat) (x : Int), ∀ p : Fin 3,
+    iter F.step (g*k) c (w*(x+((p.val : Int)-1))+i) (w+j) = if p.val = 1 then a else b
+
+/-- Maximum height of the disturbed strip strictly before the next reset. -/
+def height (w : Int) (R g : Nat) : Int := w + 2*↑(R*(g-1))
+
+/-- Round the height up to the first multiple of the block side.
+The interval of possible spacings has exactly one such multiple. -/
+private theorem spacing (hw : 0 < w) (R g : Nat) :
+    ∃ m : Nat, 0 < m ∧ height w R g ≤ w*m ∧ w*m ≤ height w R g + w - 1 := by
+  let z := height w R g + w - 1
+  have h : w ≤ height w R g := by unfold height; omega
+  have rem := Int.emod_nonneg z (show w ≠ 0 by omega)
+  have lt := Int.emod_lt_of_pos z hw
+  have div := Int.emod_add_mul_ediv z w
+  have pos : 0 < z/w := by
+    apply Int.le_ediv_of_mul_le hw (a := 1)
+    rw [Int.one_mul]
+    unfold z
+    omega
+  refine ⟨(z/w).toNat, by omega, ?_⟩
+  rw [Int.toNat_of_nonneg (Int.le_of_lt pos)]
+  unfold z at *
+  omega
+
+/-- Both observers use exactly the same encoded configuration. The
+unrestricted test has span 3D+1 with D the least multiple of w covering
+the disturbed strip. The bound also includes one-tick simulations. -/
+theorem four_aligned (h : IntrinsicallyUniversal F) (bound : VerticalBound F R) :
+    ∃ (w D i j : Int) (g : Nat) (ψ : Cell → Int → Int → β) (a b : β),
+      0 < w ∧ 0 < D ∧ 0 < g ∧ a ≠ b ∧
+      (w ∣ D ∧ height w R g ≤ D ∧ D ≤ height w R g + w - 1) ∧
+      Periodic w (enc w ψ (fun _ _ => blank)) ∧
+      (∀ z, Outside (enc w ψ (seed blank (start z))) (enc w ψ (fun _ _ => blank))) ∧
+      ∀ z, let c := enc w ψ (seed blank (start z))
+           (z.halts ↔ Aligned F w i j g a b c) ∧
+           (z.halts ↔ ∃ (t : Nat) (X Y : Int), ∀ p ∈ stamps D a b,
+             iter F.step t c (X+p.1) (Y+p.2.1) = p.2.2) := by
   obtain ⟨w,g,φ,hw,hg,inj,sim⟩ :=
     Sim.trans (h _ _) (((coded.sum (Coded.fin 1)).runs localStep).sim)
   have diff : ∃ i j : Int, 0 ≤ i ∧ i < w ∧ 0 ≤ j ∧ j < w ∧ φ fire i j ≠ φ empty i j := by
@@ -191,16 +273,11 @@ theorem four (h : IntrinsicallyUniversal F) : DetectsFour F := by
       (fun ne => bad ⟨i,j,l,r,t,b,ne⟩))
     contradiction
   obtain ⟨i,j,hi,hi',hj,hj',ne⟩ := diff
-  let m := 2*(R*g)+1
+  obtain ⟨m,hm,lo,hiD⟩ := spacing hw R g
   let D : Int := w*m
-  have hd : w + 2*↑(R*g) ≤ D := by
-    have := Int.mul_le_mul_of_nonneg_right (show 1 ≤ w by omega)
-      (show 0 ≤ ((2*(R*g) : Nat):Int) by omega)
-    unfold D m
-    rw [Int.natCast_add,Int.mul_add]
-    omega
+  have hd := Int.mul_pos hw (show 0 < (m:Int) by omega)
   let ψ : Cell → Int → Int → β := fun c => φ (.inl c)
-  refine ⟨w,D,ψ,φ fire i j,φ empty i j,hw,by omega,ne,?_,?_,?_⟩
+  refine ⟨w,D,i,j,g,ψ,φ fire i j,φ empty i j,hw,hd,hg,ne,⟨⟨m,rfl⟩,lo,hiD⟩,?_,?_,?_⟩
   · intro x y u v hx hy
     simp only [enc,hx,hy]
   · intro z
@@ -239,30 +316,48 @@ theorem four (h : IntrinsicallyUniversal F) : DetectsFour F := by
   intro z
   let c := start z
   have sample := rounds sim (initial c)
-  constructor
-  · intro halt
-    obtain ⟨s,x,hit⟩ := (stop z).mp halt
+  have read (a : Config Symbol) (x : Int) :
+      enc w φ a (w*x+i) (w+j) = φ (a x 1) i j := by
+    simpa only [Int.mul_one] using read_block (x := x) hw φ hi hi' hj hj' a 1
+  by_cases halt : z.halts
+  · obtain ⟨s,x,hit⟩ := (stop z).mp halt
     have before : ∀ t, t < s → ∀ y, trigger (iter step t c y) ≠ true := by
       intro t lt y h
       have e := once z t y h (s-t-1) x
       rw [show t+(s-t-1)+1=s by omega,hit] at e
       contradiction
-    refine ⟨g*(s+(m+1)),w*x+i,w+j,?_⟩
+    refine ⟨iff_of_true halt ⟨s+1,x,?_⟩, iff_of_true halt ⟨g*(s+(m+1)),w*x+i,w+j,?_⟩⟩
+    · intro p
+      change iter F.step _ (enc w φ (initial c)) _ _ = _
+      rw [sample, iter_add target.step, ordinary c s before, read]
+      have e := first_row z s x hit ((p.val : Int)-1) (by omega) (by omega)
+      simp only [iter, c, e]
+      split <;> split <;> first | rfl | omega
     change ∀ p ∈ stamps D _ _, iter F.step _ (enc w φ (initial c)) _ _ = _
     rw [sample, iter_add target.step, ordinary c s before]
-    exact positive hw φ hi hi' hj hj' _ hit m (by unfold m; omega)
-  · rintro ⟨t,X,Y,observed⟩
-    apply Classical.byContradiction
-    intro nh
+    exact positive hw φ hi hi' hj hj' _ hit m hm
+  · have before (n : Nat) : ∀ s, s < n → ∀ x, trigger (iter step s c x) ≠ true :=
+      fun s _ x e => halt ((stop z).mpr ⟨s,x,e⟩)
+    refine ⟨iff_of_false halt ?_, iff_of_false halt ?_⟩
+    · rintro ⟨k,x,observed⟩
+      have center := observed 1
+      change iter F.step (g*k) (enc w φ (initial c)) (w*(x+(1-1))+i) (w+j) = φ fire i j at center
+      rw [Int.sub_self,Int.add_zero,sample,ordinary c k (before k),read] at center
+      exact ne center.symm
+    rintro ⟨t,X,Y,observed⟩
     let u := t%g
     have hu : u < g := Nat.mod_lt _ hg
     have hdu : w + 2*↑(R*u) ≤ D := by
-      have := Nat.mul_le_mul_left R (Nat.le_of_lt hu)
+      have := Nat.mul_le_mul_left R (show u ≤ g-1 by omega)
+      unfold height at lo
+      unfold D
       omega
-    have before : ∀ s, s < t/g → ∀ x, trigger (iter step s c x) ≠ true :=
-      fun s _ x e => nh ((stop z).mpr ⟨s,x,e⟩)
-    apply exclude (radius_bound F) hw φ (iter step (t/g) c) u hdu ⟨m,rfl⟩ ne X Y
-    rw [← ordinary c (t/g) before, ← sample, ← iter_add, Nat.div_add_mod]
+    apply exclude bound hw φ (iter step (t/g) c) u hdu ⟨m,rfl⟩ ne X Y
+    rw [← ordinary c (t/g) (before _), ← sample, ← iter_add, Nat.div_add_mod]
     exact observed
+
+theorem four (h : IntrinsicallyUniversal F) : DetectsFour F := by
+  obtain ⟨w,D,_,_,_,ψ,a,b,hw,hd,_,ne,_,per,finite,f⟩ := four_aligned h (vertical_radius F)
+  exact ⟨w,D,ψ,a,b,hw,hd,ne,per,finite,fun z => (f z).2⟩
 
 end CA.Weak.FourCells

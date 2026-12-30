@@ -24,21 +24,22 @@ Transit RouteAudit Amplitudes ReadPhase Normaliser ProbeFacts Physical Complete 
 StationLookup FreePhase FreeProgram FreeSamples FreeClock FreeAlign FreeWord Unrestricted
 ShortSamples ShortTables ShortFlights ShortDetector
 Logspace LogspaceLoader LogspaceSchedule LogspaceSignal LogspaceSize LogspacePascal LogspacePhase EarlyRules EarlyMarker
-CatalogueSize Observation Reduction CookTransfer
+CatalogueSize Observation Instance Reduction CookTransfer
 AlarmMachine AlarmTarget IntrinsicAlarm UnrestrictedIntrinsic FourCells
 LogspacePrinter PrintLayout LogspaceRegisters LogspacePrimitives LogspaceExecution LogspaceControl
 LogspaceBits LogspaceCounting LogspaceWriters LogspaceCompile LogspaceLower
 Turing TuringProgram TuringControl TuringTracks TuringCmd TuringExpr TuringSim
 TuringArith TuringInput TuringRound TuringLiterals TuringCompile TuringLogspace TuringLower TuringTests
 LogspaceMachine
-QueueTransfer UnrestrictedWords LiteralWord CommonWord Band BandTables BandOrbit BandTransfer
+QueueTransfer PlanarSource PlanarGrid UnrestrictedWords LiteralWord CommonWord Band BandTables BandOrbit BandTransfer
 Staggered StaggeredPairs StaggeredCodes Direct54 Climb54 TowerTransfer
 DirectOccurrenceCheck DirectOccurrence UnrestrictedDirect
 CircuitOccurrence CircuitMasks CircuitCoverage CircuitWire CircuitStripe CircuitStamp SparsePattern
 Direct110 Unrestricted110 Shield ShieldTransfer""".split()
 OCCURRENCE = """WindowStamp SparseModel SparseCheck SparseBandView SparseBand
 SparseOccurrence SparseTables SparseCatalogue UnrestrictedCensus UnrestrictedCount
-SparseCount""".split()
+SparseCount PlanarRows PlanarPacket AlarmGrid AlarmPrinter InstanceBinary InstancePrinter
+AlarmRectangles AlarmRectanglePrinter""".split()
 FILES = re.compile(
     r"(?:(?:Rule54Lean/)?\w+\.lean|BulkData/\w+\.txt|lake-manifest\.json|"
     r"lakefile\.toml|lean-toolchain|tools/(?:check|verify|native_check)\.py)"
@@ -247,8 +248,15 @@ def audit(out, env, occurrence):
                  "\n    ``CA.Weak.Occurrence.Sparse.splice_models, ``CA.Weak.Occurrence.Sparse.seam_models,"
                  "\n    ``CA.Weak.Occurrence.Sparse.band_models,"
                  "\n    ``CA.Weak.Occurrence.Sparse.allPeriodic, ``CA.Weak.Occurrence.Sparse.histogram, ``CA.Weak.Occurrence.Sparse.catalogueExact,"
-                 "\n    ``CA.Weak.sparse_direct_bound, ``CA.Weak.sparse_bound, ``CA.Weak.sparse_finite_bound,")
-        (out / "Audit.lean").write_text("import SparseCount\n" + source.replace(marker, marker + extra))
+                 "\n    ``CA.Weak.sparse_direct_bound, ``CA.Weak.sparse_bound, ``CA.Weak.sparse_finite_bound,"
+                 "\n    ``CA.Weak.PlanarRows.direct, ``CA.Weak.PlanarRows.circuits, ``CA.Weak.PlanarRows.exteriorCounts,"
+                 "\n    ``CA.Weak.InstanceBinary.decode_iff, ``CA.Weak.InstanceBinary.encode_injective,"
+                 "\n    ``CA.Weak.InstanceBinary.read_encode, ``CA.Weak.InstanceBinary.read_halts,"
+                 "\n    ``CA.Weak.InstanceBinary.printed, ``CA.Weak.InstanceBinary.generates_instance,"
+                 "\n    ``CA.Weak.Rectangles.intrinsic, ``CA.Weak.Rectangles.Strip.represents,"
+                 "\n    ``CA.Weak.FourCells.both, ``CA.Weak.FourCells.printed, ``CA.Weak.FourCells.input_exterior,")
+        imports = "import SparseCount\nimport PlanarRows\nimport AlarmRectanglePrinter\n"
+        (out / "Audit.lean").write_text(imports + source.replace(marker, marker + extra))
         folder = out
     report = check("Audit", folder, out, env)
     if "Combined axioms:" not in report:
@@ -290,6 +298,7 @@ def finish(out, certificate, upstream, main_lib, env, jobs, native=False, occurr
         print("Verified at most 11 cells for the 296 direct classes (572 rules).")
         print("Verified unrestricted occurrence with at most 12 cells in 335 classes (650 rules).")
         print("The same test permits a fixed exterior in 82 classes (152 rules).")
+        print("Run variants.py planar with this build for the common logspace encoder.")
         print("Assuming Cook, a 28 by 9 rectangle adds the 336th class (652 rules).")
     print("Verified the intrinsic alarm and the Cook-conditional 28 by 9 pattern.")
     print("Verified both printer bounds on a single work tape. Run variants.py loader for the alternate physical orbit.")

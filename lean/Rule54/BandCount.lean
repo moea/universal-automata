@@ -19,7 +19,11 @@ theorem band_count :
     (bandStarts.map Strip54.representative).Nodup ∧ (withExchanges bandStarts).Nodup ∧
     (∀ n ∈ bandStarts, n ∈ allRules) ∧ (bandStarts.filter bounded).length = 42 ∧
     (bandStarts.filter fun n => !bounded n && (n == 453 || n == 461)) = [453, 461] ∧
-    (bandStarts.filter fun n => !bounded n && n != 453 && n != 461).length = 38 := by
+    (bandStarts.filter fun n => !bounded n && n != 453 && n != 461).length = 38 ∧
+    ((withExchanges bandStarts).filter bounded).length = 80 ∧
+    ((withExchanges bandStarts).filter fun n => !bounded n).length = 72 ∧
+    ((withExchanges bandStarts).filter fun n => !bounded n &&
+      n != 453 && n != 461 && n != 1739 && n != 1227).length = 68 := by
   decide +kernel
 
 end Detector.Counts

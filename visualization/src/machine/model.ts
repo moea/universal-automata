@@ -1,4 +1,4 @@
-/** The clock, loader and one-line transducer at the interface of §8.1.
+/** The clock, loader and one-line transducer at the interface of §4.3.
  * Port of lean/Strong/serial_example.py. Index zero of the five tape bits is
  * position -2. Both sides have explicit width two, including any blank cells.
  * Slots 0–1280 contain the first command and its entire output burst.

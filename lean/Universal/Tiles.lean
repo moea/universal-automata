@@ -22,7 +22,8 @@ structure TileSet where
   /-- the two rows at the upper seam -/
   U0 : Bool → Bool → Nat
   U1 : Bool → Bool → List Nat
-  /-- three cells from which the tile can be read off: cells 0 and 1 give the complements of h and v, and name tells how to read the kind from cell 2 -/
+  /-- Cells 0 and 1 encode h and v, cell 2 the kind. Wire tiles complement
+  the signal bits and use `name`. Particle tiles read all three bits directly. -/
   mark : Bool → Bool → Nat → Nat × Nat
   name : Bool → Bool → Bool → Planar
 

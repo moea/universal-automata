@@ -179,7 +179,7 @@ def check_serial_examples(rule, report):
 
 
 def check_examples(rule, report):
-    """Compare the printed evaluations to the figures in section 7."""
+    """Compare the parallel example with the published values in Appendix B."""
     expected = MANIFEST["one_state"]
     samples = [tuple(expected["sample"])] * len(expected["inputs"])
     details = [tuple(row) for row in expected["detail"]]

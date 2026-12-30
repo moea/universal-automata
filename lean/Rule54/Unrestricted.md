@@ -1,6 +1,6 @@
 # Halting by unrestricted pattern occurrence
 
-This guide covers Theorems I, J and K of [Paper III](../../papers/census/census.pdf).
+This guide covers Theorems I–L of [Paper III](../../papers/census/census.pdf).
 The question is whether a single finite pattern can recognise halting when
 the observer is allowed **every nonnegative elementary time and every
 integer translation**. In the plane both coordinates are unrestricted.
@@ -21,8 +21,9 @@ printer in Theorem J is fixed per machine and initial state.
 | Shorter program marker | Eight or 19 bits spanning 137,539,656,746 cells | [Early program](EarlyRules.lean) and [separate replay](variants.py) |
 | Compact input loader | Logarithmic workspace per fixed machine and initial control, with the same eight probes as the original row | [`Loader.tape_both`](variants/LoaderAudit.lean) and [proof guide](Logspace.md) |
 
-The planar count uses the original Rule 54 starts on the direct and circuit
-hosts. The [combined construction](variants/CombinedAudit.lean) gives
+Theorem K uses the original Rule 54 starts on direct and circuit hosts.
+[Theorem L](PlanarLogspace.lean) uses the compact loader with the original
+marker on those hosts. The [combined construction](variants/CombinedAudit.lean) gives
 one logspace printer whose output works for both the 137,539,656,746-bit
 word and the eight probes with the shorter span.
 
@@ -86,7 +87,10 @@ detector and this agreement use one and the same encoder.
 one alarm symbol south after halting. Choose a pixel where the alarm
 block and the blank block have different colours $a,b$. With block
 width $w$, time $g$ and vertical radius bound $R$, sample $a,a,b,b$
-down one column at spacing $w(2Rg+1)$. On nonhalting runs at most one
+down one column. Set $B=w+2R(g-1)$, the maximum disturbed height
+allowed by locality before the next reset. [`four_aligned`](FourCells.lean)
+takes $D=w\lceil B/w\rceil$ as spacing, so the four cells span
+at most $3(B+w-1)+1$ rows. On nonhalting runs at most one
 sample can see the disturbed strip at any tick. The remaining samples
 include both colours but agree by periodicity. On halting runs the
 growing alarm supplies the first two samples while the next two are
@@ -95,8 +99,8 @@ still blank.
 The filled-square proof is independent.
 [`AlarmMachine.simulation`](AlarmMachine.lean) runs the verified 15-state
 interpreter on one row. A cell holds a tape bit and either no head or
-one of the 15 controls. A missing instruction triggers exactly once,
-including at time zero, and removes the head. The [target](AlarmTarget.lean)
+one of the 15 controls. A missing instruction triggers exactly once and
+removes the head. For an initially stopped interpreter this happens at time zero. The [target](AlarmTarget.lean)
 adds two alarm colours. The alarm grows by a layer on each tick, flipping
 colour everywhere in its diamond.
 
@@ -109,7 +113,7 @@ discarding the margins, each residue pair modulo $w$ occurs in two
 rows $w$ apart. At least one lies outside the tape strip. On a nonhalting
 run, periodicity would therefore make the evolved alarm plane a translate
 of the blank plane, contradicting the alternation of the alarm. This proves
-the halting reduction of [Paper II, Proposition 2](../../papers/intrinsic/intrinsic.pdf#page=20)
+the halting reduction of [Paper II, Proposition 2](../../papers/intrinsic/intrinsic.pdf#page=19)
 for any intrinsically universal host. The usual computability argument
 for completeness remains external.
 
@@ -252,6 +256,15 @@ Only the western probe changes in each test. The physical replay is essential
 because the modified program is present in the initial row, even before
 the first signal.
 
+## Common input for the two tests
+
+[Theorem L](PlanarLogspace.lean) strengthens the two separate counts.
+[PlanarRows](PlanarRows.lean) fixes a stamp and both tests before the
+source row is chosen. The [compact loader](LoaderAlignment.lean) supplies
+the aligned row for all direct and circuit classes. In the thirteen
+intrinsic classes the [alarm](AlarmGrid.lean) supplies both tests.
+See the [packet format and scope](Logspace.md#one-packet-for-both-planar-tests).
+
 ## Reproduction
 
 From the repository root, set `BUILD` to a kernel build retained with
@@ -263,6 +276,7 @@ gigabytes.
 
 ```sh
 python3 -B lean/Rule54/check.py --reuse "$BUILD" --occurrence --jobs 2
+python3 -B lean/Rule54/variants.py planar --reuse "$BUILD"
 python3 -B lean/Rule54/variants.py early --reuse "$BUILD"
 python3 -B lean/Rule54/variants.py loader --reuse "$BUILD"
 python3 -B lean/Rule54/variants.py combined --reuse "$BUILD"
@@ -279,7 +293,8 @@ The driver checks the expected number of substitutions at each site. The
 chosen table and seed, and re-elaborates the dependency closure of
 `Stations`. It omits downstream results about reading a continuing
 interpreter trace which are unnecessary for halting. The unchanged
-collision certificates come from the trusted cache. The variant
+collision certificates come from the trusted cache. The [Planar audit](variants/PlanarAudit.lean) checks both counts with the
+compact loader and census in one environment. The other variant
 [audit](variants/Audit.lean) collects dependencies of the physical
 geometry and observer theorems. [EarlyAudit](variants/EarlyAudit.lean)
 and [LoaderAudit](variants/LoaderAudit.lean) check the exact starting rows.

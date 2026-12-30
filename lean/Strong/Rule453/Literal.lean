@@ -16,7 +16,7 @@ def parts (i : Row.Index) : Sites :=
       (forkRest453 ++ pose (-16,-16) .eye H)
   else pose (Row.cell i).p .eye (restCells (Row.cell i).kind)
 
-def panel : Scene := cover ((List.finRange 1292).map (fun i => draw (parts i)))
+def panel : Scene := cover ((List.finRange Row.stationCount).map (fun i => draw (parts i)))
 
 theorem panel_eq : panel=Row.static := by
   have h : parts=Row.initial := by

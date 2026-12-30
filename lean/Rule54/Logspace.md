@@ -180,6 +180,12 @@ the guard. Even in the last deletion of an odd sweep only the second
 letter comes from the fresh output. No active letter during loading
 can be 98.
 
+Printing and loading have different costs. With $m$ input bits to the
+right of the head, the final release sweep consumes $R$ pairs $\texttt{RE}$,
+where $R \ge 2^{28m+155}$. Each pair accounts for 396 binary queue
+reads before counting any padding. This lower bound applies even if
+the source machine halts immediately.
+
 ### Choosing the streams in logspace
 
 Let $N$ be the least power of two at least the length of the interpreter's
@@ -286,7 +292,9 @@ four for phase 98 and three for each other phase.
 
 [`Combined.tape_both`](variants/CombinedAudit.lean) fixes a single
 transducer, then quantifies over its inputs. Its output is the exact
-packet of the three spatial words. On the restored row, halting is
+packet of the three spatial words. The [shared printer proof](variants/LoaderPrinter.lean)
+gives both marker choices fixed nonempty periods and the same linear
+upper bound on the middle. On the restored row, halting is
 equivalent both to a match of the [short literal word](ShortLiteral.lean)
 and to a match of the eight probes. Each match can occur at any time
 and position. The [shared comparison proof](CommonWord.lean) includes
@@ -408,6 +416,40 @@ reachable configurations. The joint audit retains the corresponding
 upper and lower bounds and the comparison with the tape machine.
 Neither tape bound nor the compact physical replay depends on this model.
 
+### One packet for both planar tests
+
+[Theorem L](PlanarLogspace.lean) fixes a finite decoding table and both
+observers for each host. For every binary source machine and initial
+state, one logspace transducer prints a self-delimiting three-field packet
+of linear total length. Both tests read the same decoded plane. Their
+times and positions can differ.
+
+- The 296 direct and 26 circuit classes use the long marker. The
+  [compact grid](LoaderGrid.lean) has new bank offsets. The
+  [alignment proof](LoaderAlignment.lean) gives the three grid samples,
+  the eight unrestricted probes and four extra bits at the intended
+  alignment. [PlanarRows](PlanarRows.lean) applies the catalogue to this row.
+- The thirteen intrinsic classes use the [interpreter tape](AlarmPrinter.lean)
+  and one alarm block table. At the first trigger the two neighbouring
+  columns have no head, giving [three distinct grid sites](AlarmGrid.lean).
+- In 82 classes the start agrees with the empty-input start outside a
+  rectangle of constant height and linear width. The proof uses absolute
+  phase on both tails, including for reflected circuits.
+
+The [planar replay](variants.py) recompiles the compact bank and its
+dependents under `Compact`. The original and compact proofs share elementary
+Rule 54, the machine model, transducer semantics and packet format.
+[PlanarAudit](variants/PlanarAudit.lean) checks both counts together.
+[Appendix D](../../papers/census/census-printing.tex) uses the shared
+[binary codec](InstanceBinary.lean). The decoder accepts exactly the
+encoded instances. [InstancePrinter](InstancePrinter.lean) writes that format
+in logspace for any fixed machine and starting state on self-delimited input.
+For the 13 intrinsic classes, [AlarmRectanglePrinter](AlarmRectanglePrinter.lean)
+prints five literal rectangles. [AlarmRectangles](AlarmRectangles.lean) checks
+that each site has exactly one covering tile of the right colour. The fixed
+interpreter for variable machine descriptions, the other 322 rectangle printers
+and the conversion to lists of changes remain written arguments.
+
 ### Reproduction
 
 Run the following from the repository root, with a trusted retained
@@ -423,6 +465,8 @@ python3 -B lean/Rule54/logspace.py
 The first command checks both space bounds and runs
 [270 small tape executions](TuringTests.lean) against the writer semantics.
 The next two check the compact program with each marker.
+For the planar theorem, add `--occurrence` to the first command and run
+`python3 -B lean/Rule54/variants.py planar --reuse "$BUILD"`.
 The Python program tests literal pair deletion, checks the stream
 calculation on longer vectors by linearity and reconstructs the modified
 station program. See [Unrestricted.md](Unrestricted.md) for the two

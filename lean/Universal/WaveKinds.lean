@@ -1,7 +1,7 @@
 import Universal.Plane
 import Universal.Rules
 
-/-! The operations needed by the two-wave layout and the worked example in Section 6.2. -/
+/-! The operations needed by the two-wave layout and the worked examples in Section 5.2. -/
 namespace CA
 open WaveGeometry
 
@@ -62,7 +62,7 @@ theorem lookup3312 :
      [D,D,X,X,X,X,X,X]] := by
   decide +kernel
 
-/-- The example of Section 6.2, including the port orders. -/
+/-- The rule 3312 example, including the port orders. -/
 theorem example_layout :
     (patch 2 74).kind = .forkB ∧ (patch 10 74).kind = .cross ∧
     (patch 18 74).kind = .cross ∧ (patch 35 74).kind = .turnA ∧
@@ -90,9 +90,23 @@ theorem example_timing :
   simp only [hb, vb]
   decide +kernel
 
+/-- The west projection distinguishes the two orders of the horizontal
+neighbours. On the original input the T column now admits row 2. -/
+theorem west_projection :
+    let f : Fin 2 → Fin 2 → Fin 2 → Fin 2 → Fin 2 → Fin 2 := fun _ w _ _ _ => w
+    let c : Config (Fin 2) := fun x y => if y = 0 ∧ (x = 0 ∨ x = 1) then 1 else 0
+    let a := envAt (by decide) f c 0 0
+    let p := patT (by decide) f 1
+    a.rhoA = 1 ∧ a.rhoB = 2 ∧ (VN f).step c 0 0 = 0 ∧
+    (p 35 61).kind = .cross ∧ (p 35 63).kind = .vetoA ∧
+    hb a (.st 0) 7 200 ∧ vb a (.cOut 0) 52 200 := by
+  dsimp only [hb, vb]
+  decide +kernel
+
 #print axioms example_layout
 #print axioms example_update
 #print axioms example_timing
+#print axioms west_projection
 
 end WaveExample
 end CA

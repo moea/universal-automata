@@ -1,7 +1,7 @@
 \section{Finite changes to a fixed plane}\label{sec:finite}
-Changing one bit of the row in the code for 990 changes an entire
-column. Can a fixed exterior suffice? We obtain this for 82 classes,
-including the totalistic rules 1841 and 2254. The case of 990 remains open.
+In 990 a single bit changes a whole column. Its fixed-exterior case
+remains open. The following list includes both totalistic rules
+1841 and 2254.
 
 \begin{corollary}[finite changes and unrestricted occurrence]
 For 82 classes (152 rules) in Theorem~\ref{thm:anywhere}, the encoder
@@ -9,23 +9,19 @@ can output a finite list of changes to a fixed piecewise-periodic
 plane per rule, retaining the same unrestricted test.
 \end{corollary}
 \begin{proof}
-Fix a reference input. The left tail of the Rule~54 row is a fixed word repeated with a fixed phase, since the program cycle is the same for every input. On the right, the seed determines where agreement with a second fixed word begins. In the initial layout of~\cite{rule54} the receiver stations repeat at the same absolute slot positions once the queue has ended. Thus only finitely many source sites change.
+Fix a reference input. On the left of the Rule~54 row the program
+cycle fixes the tail and its phase. On the right the queue length
+changes where the receivers begin, but their absolute slot positions
+in~\cite{rule54} stay fixed. Thus only finitely many source sites
+change. This affects finitely many caps in the 26 circuits. Above
+them the layout is fixed and below them blank. For the thirteen
+intrinsic classes the interpreter tape differs from blank on a finite
+interval. This covers $26+13=39$ classes.
 
-For the thirteen intrinsic classes the initial tape of the
-four-cell construction differs from blank on a finite interval.
-For the 26 single-use circuits only finitely many end caps change.
-Everything above the caps is independent of the input and everything
-below them starts blank. This deals with $13+26=39$ classes.
-
-\Needspace{13\baselineskip}
-\runin{How to cut a column.}For each of the other 43 classes we have
-a code that repeats vertically. We want to keep just one copy of the
-input and fill the rest of the plane with the code for an all-zero
-source. Where can we cut without changing the evolution?
-
-Consider rule~2254. Each bit of the Rule~54 row determines a column
-of five cells, repeated both up and down. The choice also depends on
-whether the column number is even or odd. Read down from row zero.
+\runin{Cutting a column.}For the other 43 classes keep one vertical
+period of the input between copies of the zero-source code. In 2254
+each source bit determines a five-cell column depending also on
+column parity. Read down from row zero.
 \begin{center}\small
 \setlength{\tabcolsep}{10pt}
 \begin{tabular}{@{}rcccc@{}}
@@ -40,51 +36,38 @@ Row & Bit 0 & Bit 1 & Bit 0 & Bit 1 \\\midrule
 4 & 0&0&1&1\\\bottomrule
 \end{tabular}
 \end{center}
-For example, changing a zero to a one in an even column changes
-\code{11010} to \code{00010}. Only rows 0 and 1 change. In an even column the
-pair at rows 2 and 3 is always \code{01}, in an odd column always
-\code{10}. This remains true after every step, whatever the new
-source bits. So we can cut between rows 2 and 3 and again one period
-higher, between rows $-3$ and $-2$. Keep the five rows $-2$ through 2.
-For rule~1841 the two column types trade places on odd steps.
-The same cuts work because both sides change phase together.
+Changing zero to one in an even column replaces \code{11010} by
+\code{00010}. Only rows 0 and 1 change. At every step rows 2 and 3
+give \code{01} in even columns and \code{10} in odd ones. Cut between
+them and one period higher, keeping rows $-2$ through 2. In 1841
+the column types exchange at odd steps. Both sides change phase
+together, preserving the cuts.
 
-\runin{Why the cut works.}In general let $h$ be the vertical period
-and cut just below row $c$. Use the code of the compiled row on
+\runin{Why the cut works.}For vertical period $h$ and cut after
+row $c$ use the compiled code on
 \[
                          c+1-h\le y\le c
 \]
-and the code of the all-zero row elsewhere. The band contains row
-zero. Compare the evolutions of the two uncut planes. Suppose that at
-every physical tick they agree on rows $c$ and $c+1$. By periodicity
-they also agree on rows $c-h$ and $c+1-h$. A cell next to either cut
-reads just one neighbour across it, and that neighbour has the same
-colour in both planes. Every cell therefore updates exactly as it
-would in its own uncut plane. Induction proves that the two solutions
-fit together for all time. The colours along a cut may vary with
-column and time. Only independence from the source is needed.
+and the zero-source code elsewhere. This band includes row zero.
+Suppose the two uncut evolutions agree at every tick on rows $c,c+1$,
+hence also on $c-h,c+1-h$. Each cell by a cut reads only one neighbour
+across it, with the same colour in both evolutions. Induction gives
+the uncut evolution on each side. Cut colours may vary with column
+and time provided they are independent of the source.
 
-\runin{The 33 codes with one column per bit.}In Table~\ref{tab:cuts}
-write $a$ for the current source bit and $A=1-a$. The two columns
-for rule~2254 above thus become \code{AA010} at even $x$ and
-\code{aa101} at odd $x$. In rule~3156 alone, the second row
-also uses the bits $l,r$ immediately to the left and right. Its value
-$p=(1-a)\land(l\lor r)$ is one exactly when a zero is about to become
-a one. For instance, the triple \code{100} gives the column
-\code{01110}.
+\runin{The 33 one-step cuts.}Table~\ref{tab:cuts} writes $a$ for the
+current bit and $A=1-a$. Thus 2254 uses \code{AA010} at even $x$
+and \code{aa101} at odd $x$. Only 3156 also uses the neighbours $l,r$.
+Its second row $p=(1-a)\land(l\lor r)$ predicts births. For instance
+\code{100} gives \code{01110}.
 
-Rules 3164 and 931 start with the same columns. A zero, for
-example, gives \code{011100}. At odd times 3164 still uses this
-word for a zero, whereas 931 uses its complement \code{100011}.
-Thus rows 4 and 5 in rule~931 alternate between \code{00} and
-\code{11} without ever revealing the bit.
-
-For rule~2442 the checkerboard in Section~\ref{sec:staggered} carries
-source bits in every row, so no two adjacent rows can serve as a
-boundary. The height-four code in Table~\ref{tab:cuts} instead puts
-the data in rows 0 and 1. Rows 2 and 3 read \code{10} at even times
-and \code{01} at odd times in every column.
-
+Both 3164 and 931 initially encode zero by \code{011100}. At odd
+times 3164 retains this code and 931 complements it to \code{100011}.
+Thus rows 4 and 5 in 931 alternate between \code{00} and \code{11}
+independently of the bit. In 2442 the checkerboard of
+Section~\ref{sec:staggered} carries data in every row, precluding a
+cut. The height-four code confines data to rows 0 and 1. Rows 2 and
+3 alternate between \code{10} and \code{01} throughout.
 \begin{center}
 \begin{minipage}{\linewidth}\centering\small
 \captionsetup{hypcap=false}
@@ -134,27 +117,21 @@ Rules & Column pair & $h$ & $c$\\\midrule
 \bottomrule
 \end{tabular}
 \end{center}
-In each of the two columns the boundary rows must agree between
-the two planes even at the intermediate tick, when the picture need not encode a source row.
-The \repofile{data/search/band_cuts.py}{finite check} tests both
-phases, every horizontal residue and all eight source triples, or
-all 32 five-bit windows for 3156. Lean checks the cuts in all 43
-classes.
+In both columns the boundary rows must agree even at the intermediate
+tick. The \repofile{data/search/band_cuts.py}{finite check} tests both
+phases, every horizontal residue and all eight triples (all 32 five-bit
+windows for 3156). Lean verifies all 43 cuts.
 
-\runin{Reading the result.}The cut argument justifies reading each
-sample in Section~\ref{sec:anywhere} from the uncut plane on its side
-of the boundary. The test there includes patterns wholly outside the
-band. The observer need not know the band's location.
+\runin{Readout.}Each sample in Section~\ref{sec:anywhere} follows its
+own uncut plane, even for translates wholly outside the band.
+The grid test also works. For $w=1$ or 2 columns per bit, each
+source position $x$ of Theorem~\ref{thm:E} is odd. At time $4wt$,
+$(wx,0)$ gives the source bit at $4t$ up to a fixed inversion.
 
-The original grid test also works. Let $w$ be the number of columns
-per bit, one or two. Each of the three source positions $x$ in
-Theorem~\ref{thm:E} is odd. At time $4wt$ the cell $(wx,0)$ gives the
-corresponding source bit at $4t$, up to one fixed inversion for the code.
-
-Use a fixed compiled instance in the reference band, since a zero
-row generally has different tails. By the common-tail argument the
-two starts agree outside a finite rectangle. Lean checks finite
-disagreement for all three families and their exchanges.
+Use a fixed compiled instance in the reference band since a zero
+row generally has different tails. The common tails confine
+disagreement to a finite rectangle. Lean checks this for the three
+families and their exchanges.
 
 \runin{Printing the changes.}Overlay the rectangular descriptions of
 the start and the reference plane. On each intersection the two tiles

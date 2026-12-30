@@ -54,19 +54,30 @@ private def probes (c : CircuitOccurrence.Chart) : List (Int × Int × Bool) :=
     ((c.px:Int) - c.W*p.1,((c.H-1:Nat):Int),c.v ^^ p.2)) ++
   (c.guards.map fun g => ((g.1:Int),(g.2.1:Int)-c.H,g.2.2))
 
-theorem circuit_list {s : Stamp} {c : CircuitOccurrence.Chart}
-    (h : ∀ z : Instance, z.halts ↔ c.hit r (Occurrence.start s z))
-    (bound : c.guards.length ≤ 4) :
-    ∃ l : List (Int × Int × Bool), l.length ≤ 12 ∧
-      ∀ z : Instance, z.halts ↔ ∃ (t : Nat) (X Y : Int), ∀ p ∈ l,
-        iter r.ca.step t (Occurrence.start s z) (X+p.1) (Y+p.2.1) = p.2.2 := by
-  refine ⟨probes c,?_,fun z => (h z).trans ?_⟩
+/-- A chart is a nonempty list of at most twelve coloured offsets,
+with no restriction on the starting plane. -/
+theorem chart_list {c : CircuitOccurrence.Chart} (bound : c.guards.length ≤ 4) :
+    ∃ l : List (Int × Int × Bool), 0 < l.length ∧ l.length ≤ 12 ∧
+      ∀ u, c.hit r u ↔ ∃ (t : Nat) (X Y : Int), ∀ p ∈ l,
+        iter r.ca.step t u (X+p.1) (Y+p.2.1) = p.2.2 := by
+  refine ⟨probes c,?_,?_,fun u => ?_⟩
+  · rw [probes,List.length_append,List.length_map,Short.size.1]
+    omega
   · rw [probes,List.length_append,List.length_map,List.length_map,Short.size.1]
     omega
   · have cancel (v a b : Bool) : (v ^^ a) = b ↔ a = (v ^^ b) := by
       cases v <;> cases a <;> cases b <;> decide
     simp only [CircuitOccurrence.Chart.hit,probes,List.forall_mem_append,
       List.forall_mem_map,Short.hit_iff,Int.zero_add,cancel,Int.add_sub_assoc]
+
+theorem circuit_list {s : Stamp} {c : CircuitOccurrence.Chart}
+    (h : ∀ z : Instance, z.halts ↔ c.hit r (Occurrence.start s z))
+    (bound : c.guards.length ≤ 4) :
+    ∃ l : List (Int × Int × Bool), l.length ≤ 12 ∧
+      ∀ z : Instance, z.halts ↔ ∃ (t : Nat) (X Y : Int), ∀ p ∈ l,
+        iter r.ca.step t (Occurrence.start s z) (X+p.1) (Y+p.2.1) = p.2.2 := by
+  obtain ⟨l,_,len,e⟩ := chart_list (r:=r) bound
+  exact ⟨l,len,fun z => (h z).trans (e _)⟩
 
 theorem circuit {s : Stamp} {c : CircuitOccurrence.Chart}
     (h : ∀ z : Instance, z.halts ↔ c.hit r (Occurrence.start s z))

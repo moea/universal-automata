@@ -1,20 +1,34 @@
+\needspace{10\baselineskip}
 \section{Three probes for elementary Rule~54}\label{sec:detector}
 
 \begin{lettered}{E}[fixed-grid halting]\label{thm:E}
-For a binary Turing machine and a finite input let $a$ be the starting row of~\cite{rule54} with the origin specified below. The machine halts if and only if, for some $j\in\mathbb Z$ and $t\in\mathbb N$ including zero, the three cells
+Let $a$ be the starting row of~\cite{rule54} for a binary Turing
+machine and finite input, with the origin specified below. The machine
+halts exactly when, for some $j\in\mathbb Z$ and $t\in\mathbb N$
+including zero, the three cells
 \[
     x_j,\qquad x_j+644{,}346,\qquad x_j+684{,}330
 \]
-are all dead in $R^{4t}(a)$. Here $x_j=4P(-D-jC)+3$, with the same constants $P,C,D$ for every machine and input, given below.
+are dead in $R^{4t}(a)$. Here $x_j=4P(-D-jC)+3$ with $P,C,D$
+independent of the input and machine.
 \end{lettered}
 
-\runin{The precise origin.}Use the initial row of the compiler in~\cite{rule54}
-with gap parameter zero, without further padding or translation. Digit $x$ occupies elementary cells $4x$ through $4x+3$,
-most significant bit first. Slots begin every $P=2^{24}$ digits.
-Slot zero contains the first program station. For a queue of length $N$,
-the head lies at slot $N$, the tail at slot~1 and the first receiver at
-$N+1$. The initial trigger travels east from halfway between the head
-and receiver. A destructive read then proceeds west.
+\runin{Origin and units.}Use gap parameter zero in~\cite{rule54},
+without extra padding or translation. Expand hexadecimal digits
+most significant bit first. Space and time use the following scales.
+\begin{center}\small
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+Elementary cells & Digit & Slot & Grouped tick & Queue phase\\\midrule
+$4x,\ldots,4x+3$ & $x$ & $\lfloor x/P\rfloor$ &
+$t$ at step $4t$ & $i\bmod396$ after $i$ reads\\
+\bottomrule
+\end{tabular}
+\end{center}
+Slot $k$ starts at digit $kP$, $P=2^{24}$. A read takes a variable
+number of grouped ticks. The trigger travels
+east from halfway between the queue head and first receiver. A
+destructive read then proceeds west.
 \[
  \underbrace{\cdots\quad -1\quad 0}_{\text{program}}
  \quad\longleftarrow\quad
@@ -24,34 +38,27 @@ and receiver. A destructive read then proceeds west.
 \]
 
 Boccara et al.~\cite{boccara} and Mart\'{\i}nez et al.~\cite{martinez}
-analyse particles and their collisions. Redeker~\cite{redeker}
-classifies pairwise interactions on a periodic background. Here we
-must also exclude false matches \emph{during} collisions involving
-long trains. We do this by bounding the entire region a collision
-can disturb.
-
-Vukovic's queue~\cite{rule54} lies between two banks of stationary
-patterns called stations. A read removes the head bit, appends the
-current phase word if that bit was one and advances the program
-by one phase. We first recognise a read of one at phase~98, then
-prove that this event means halting.
+analyse particles and collisions. Redeker~\cite{redeker} classifies
+pairwise interactions on a periodic background. Hanson and
+Crutchfield~\cite[Sections~3--5]{hanson} use finite-state filters to
+synchronise with the background and recognise defects and particles.
+Our fixed probes must exclude false hits throughout every compiled
+orbit, including collisions of long trains.
 
 \subsection{The queue and the stations}
-Number the phases from 0 to 395, cyclically. Write $x$ for the bit
-removed from the head of the queue and $b$ for a bit of the current
-phase word, also called its \emph{appendant}. The stations process
-\emph{every} $b$ on both branches. The high branch ($x=1$) keeps the
-new records, the low branch ($x=0$) erases them. We need just two
-properties of each phase word for the geometry. It ends in one and
-has weight 1,233 for bit weights $w_0=1$, $w_1=10$. We verify both
-in Lemma~\ref{lem:signal}.
+Each read of Vukovic's queue~\cite{rule54} removes the head bit $x$
+and advances the program one phase modulo 396. The two banks of
+stationary patterns, or stations, process every bit $b$ of the current
+phase word (\emph{appendant}). The high branch ($x=1$) appends these
+records, the low branch ($x=0$) erases them. The geometry requires that
+each word end in one and weigh 1,233 for $w_0=1$, $w_1=10$.
+Lemma~\ref{lem:signal} proves both properties and identifies a read of
+one at phase~98 with halting.
 
-\runin{Where to look.}Group four elementary steps into a
-\emph{grouped tick}. In units of digits and grouped ticks, Rule~54 has
-radius one and the background consists of copies of $\mathtt d=1101$.
-We count time in grouped ticks through the end of this section. Slot
-$k$ begins at digit $kP$. Let $O(p)$ count the stations used in the
-first $p$ phases of one program cycle. Put
+\runin{Where to look.}Count time in \emph{grouped ticks} of four
+elementary steps throughout this section. On this scale Rule~54 has
+radius one digit and background $\mathtt d=1101$. Let $O(p)$ count
+the stations used in the first $p$ phases of a cycle. Put
 \[
   C=O(396)=56{,}897{,}671,\qquad D=O(98)=20{,}829{,}431.
 \]
@@ -74,11 +81,10 @@ its word is $0^{99}1\,0^{273}1^{23}0^{151}1^{47}$. The first bit costs
 $\lfloor1241/3\rfloor+2=415$ stations and leaves $d'=9$, $u'=1226$.
 The whole word costs 165,819 stations.
 
-\emph{The station words.} For reconstructing the target in
-Section~\ref{sec:word} we give the hexadecimal digits of each station
-in~\cite{rule54}, written eastwards from its slot origin. Put
-$T_r=\mathtt{f8}\,\mathtt{7}^{\,r}\,\mathtt{e1}$ and use $s=h+d$
-with $d$ taken \emph{before} adding $w_b$. The subtractors of charges
+\emph{Station words.} To reconstruct the target in
+Section~\ref{sec:word}, write each station of~\cite{rule54} eastwards
+from its slot origin. Put $T_r=\mathtt{f8}\,\mathtt{7}^{\,r}\,\mathtt{e1}$
+and $s=h+d$ \emph{before} adding $w_b$ to $d$. Subtractors of charges
 three, four and five are respectively
 \[
   \mathtt{c7c3f77777ef},\qquad \mathtt{c71f870eee1},\qquad
@@ -101,7 +107,8 @@ $\mathtt{c38771df}\,\mathtt7^{\,2\cdot1241-9}$. Write the trigger
 $\mathtt{c45c45ddc45c45}$ at digit $NP+P/2$ and fill unused digits
 with $\mathtt d$.
 
-On either outcome of a read, the front of the left bank retreats by the number of stations in the current phase. It starts at slot zero. Thus just before read $i$, counting from zero, its slot is
+On either branch the left front retreats by the phase's station
+count. Starting at slot zero, it therefore reaches read $i$ at slot
 \[
  L=-O(i\bmod396)-\lfloor i/396\rfloor C.
 \]
@@ -143,49 +150,29 @@ every integer from $(L+1)P-200{,}000$ down to $LP+161{,}087$.
 \end{lemma}
 
 \begin{proof}
-The induction follows one read from checkpoint $t_i$ to $t_{i+1}$.
-The upper path below gives its endpoints~\cite{rule54}. The lower
-path accounts for every intervening tick, including times when a
-collision destroys the recognisable shape of a packet.
+Refine the checkpoint argument of~\cite{rule54} by following one
+read from $t_i$ to $t_{i+1}$, bounding every packet and the region
+disturbed by every collision. Appendix~\ref{app:encounters}
+gives the local equalities, their parameter ranges and the clearances
+needed to join them on the infinite row.
 
-\begin{center}
-\begin{tikzpicture}[x=1cm,y=1cm,>=stealth,font=\small,
- b/.style={draw=black!50,rounded corners=2pt,align=center,text width=3.75cm,minimum height=1cm},
- path/.style={->,draw=blue!55!black,thick}]
-\node[b] (start) at (0,0) {Checkpoint $t_i$\\Queue and bank fronts};
-\node[b] (route) at (4.85,0) {Verified route\\Encounters and gaps};
-\node[b] (end) at (9.7,0) {Checkpoint $t_{i+1}$\\Updated queue};
-\node[b,fill=blue!5] (size) at (0,-1.65) {Read bit and phase\\Bound packet lengths};
-\node[b,fill=blue!5] (audit) at (4.85,-1.65) {Each flight or collision\\Bound disturbed sites};
-\node[b,fill=blue!5] (cross) at (9.7,-1.65) {Coverage on $[t_i,t_{i+1})$\\Crossing for a one};
-\draw[path] (start)--(route);
-\draw[path] (route)--(end);
-\draw[path] (start)--(size);
-\draw[path] (route)--(audit);
-\draw[path] (size)--(audit);
-\draw[path] (audit)--(cross);
-\end{tikzpicture}
-\end{center}
+\emph{Route of one read.} Three padding tokens supply at least
+three ones. Deleting zero preserves their number, and deleting one
+appends a word ending in one. Thus old records survive each head
+removal to normalise signals in both directions.
 
-\emph{Route of one read.} The seed contains three padding tokens contributing
-at least three ones. Deleting a zero preserves the number of ones,
-and deleting a one appends a word ending in one. Thus the head always
-exists, and even after removing it we have old records to normalise
-the signals in both directions.
-
-Table~\ref{tab:route} traces the encounters. An arrow gives the
-direction of the next flight. Write $E_n$ for the eastward encoding
-of $B_n$, $Y$ for the read command, $R_n=\mathtt{11d}\,1^{4n-2}$
-for the raw result and $U_n=1^{4n}$ for the passive return.
-In the table put
+Table~\ref{tab:route} uses hexadecimal digits. The read command is
+$Y=\mathtt{11ddd11d}\,1^{4\cdot1241-6}$, the raw result
+$R_n=\mathtt{11d}\,1^{4n-2}$ and the passive return $U_n=1^{4n}$.
+For the eastward encoding $E_n$ of $B_n$, mark digits equal to one
+by bits $z_i$, zero outside the word. Encode each successive pair,
+including both boundary pairs, by $\mathtt d\oplus8z_{i-1}\oplus z_i$.
+Put
 \[
  r=1242+8x,\qquad n=\beta_b+xd,\qquad m=h+(1-x)(d+w_b).
 \]
-Repeated digits here are hexadecimal.
-The first three rows cover startup and the journey from the queue
-to the program. The writer then acts once for each $b$, from
-east to west. The candidate is the site of a possible new record.
-Only the slot named in a row of the table can change in that encounter.
+After the first three rows the writer acts once per $b$, east to west.
+Only the named slot can change in each encounter.
 
 \begin{table}[htbp]
 \centering\small
@@ -224,107 +211,93 @@ $\rightarrow E_2$ to active receiver\\
 \end{tabular}
 \end{table}
 
-After subtracting $u-\beta_b$ the train indeed has amplitude $n$.
-For a nonfinal bit, the passive return normalises to amplitude
-$1241-m=u'+xd'$. On the final bit $b=1$, $d=1231$ and $h=2$.
-Hence the high branch sends $E_2$ straight to an active receiver.
-The low branch sends $E_{1243}$ through overflow first. Either route
-ends with a fresh command $Y$.
+Subtracting $u-\beta_b$ leaves amplitude $n$. Before the final bit
+the passive return normalises to $1241-m=u'+xd'$. At the final
+$b=1$, $d=1231$ and $h=2$. The high branch sends $E_2$ straight to
+an active receiver, the low branch $E_{1243}$ through overflow first.
+Both give a new command $Y$.
 
-\emph{Which flights can be long?} Eastbound words, including the initial trigger, use only $\mathtt d,\mathtt c,5,4$. Westbound commands, raw reads and uniform returns have at most 5,001 digits. A short candidate reply has one digit or a seven-digit prefix followed by a train of amplitude at most 1,231, hence at most 9,852 digits.
+\emph{Packet bounds.} Westbound commands, raw reads and uniform returns
+have at most 5,001 digits. A short candidate reply has one digit or
+a seven-digit prefix and a train of amplitude at most 1,231, hence
+at most 9,852 digits. The first survivor normalises the read to
+amplitude $1{,}242$ on zero or $1{,}250$ on one. Further survivors
+preserve it. Initially $u=1242$, so both $\beta_b$ require a first
+charge of three. Later passive returns have amplitude at most
+$1{,}241-6$ and candidates at most $4+1{,}231$. Thus $B_{1250}$
+requires a read of one before its first subtraction. The next smaller
+train has length 9,989.
 
-Passing the next surviving record normalises the read to amplitude $1{,}242$ on zero and $1{,}250$ on one. Further surviving records preserve it. Every phase starts by subtracting at least three. Later passive returns have amplitude at most $1{,}241-6$, candidates at most $4+1{,}231$, and overflow sends a word east. Thus $B_{1250}$ can occur only between a read of the bit 1 and its first subtraction. The next smaller train has length 9,989.
+Eastbound words use only $\mathtt d,\mathtt c,5,4$. Encoding adds one
+digit. Return amplitudes are $h$ and $h+d+w_b$. Before the last bit
+$h=6$ and $d+w_b\le1{,}231$ since the last one still costs ten.
+At the last bit $h=2$, $d=1{,}231$, $w_b=10$. Including the trigger
+and overflow (amplitudes 2 and $1{,}243$), canonical words have at most
+$8\cdot1{,}243-2=9{,}942$ digits. For $s=h+d$, the high reply, two turned
+words and two erased words have respective lengths $4h$, $4s-2+5$,
+$4s-2+11$, $4s+41$, $4s+8$ before encoding. All fit the bound afterwards.
 
-We will also need the length of a returning signal, including the
-replies that occur only between a writer and a record. Encoding an
-eastbound word adds one digit. The ordinary return amplitudes are $h$
-and $h+d+w_b$. Before the final bit, $h=6$ and $d+w_b\le1{,}231$,
-since the final one still costs ten. At the final bit $h=2$,
-$d=1{,}231$ and $w_b=10$. The initial and overflow signals have
-amplitudes 2 and $1{,}243$. Hence a canonical eastbound word has
-length at most $8\cdot1{,}243-2=9{,}942$. To check the intermediate
-replies directly, put $s=h+d$. Before eastward encoding, the high
-reply has length $4h$, the two turned words have lengths $4s-2+5$
-and $4s-2+11$, and the two erased words have lengths $4s+41$ and
-$4s+8$. These too fit the bound after encoding.
+Induction over the appendant using $d'=d+w_b$ preserves the writer
+and return bounds (\code{Amplitudes.lean}). Thus every flight after
+the first subtraction satisfies (ii) or (iii). Before it, $Y$ removes
+the head, leaving an empty slot, and each pass preserves the record
+and displacement. All stations at $j\le L$ remain intact and each
+$L<j<H$ is empty or holds a record (\code{ReadPhase.lean}), giving
+also the longer prefix for Section~\ref{sec:word}.
 
-These estimates justify an induction on the bits of the appendant
-(\code{Amplitudes.lean}). At its first bit $u=1242$, so either value
-of $\beta_b$ requires an initial charge of three. From that subtraction
-on, every flight satisfies (ii) or (iii). At each subsequent bit the
-new $d$ is the old $d$ plus the weight just processed, so the bounds
-used for the writer and the passive return persist.
+\emph{From encounters to ticks.} Induct along the route, tracking
+each stationary word and the departing packet's anchor. Check that
+packet and destination word match the next encounter. The order in
+Table~\ref{tab:route} leaves intervening slots empty. Erased candidates
+and consumed terminals leave gaps, while a retained candidate joins
+the queue for the next return.
 
-\emph{What remains intact?} Until the first subtraction, the only
-encounters after launching $Y$ are at the head and the surviving
-records. Removing the head leaves an empty slot. Each pass preserves
-the entire record, including its displacement. Thus we retain the
-program at \emph{every} $j\le L$ and an empty slot or a record at each
-$L<j<H$ (\code{ReadPhase.lean}). This gives the stated headers and
-also the longer prefix needed in Section~\ref{sec:word}.
-
-\emph{From encounters to ticks.} Induct along the finite list of
-encounters, keeping the stationary word at each slot and the departing
-packet at its prescribed anchor. Check that the packet is the one
-required at the next encounter, that the destination still contains
-the specified old word and that all strictly intervening slots are
-empty. The order in Table~\ref{tab:route} ensures the last condition.
-In particular an erased candidate and a consumed terminal leave gaps,
-and a retained candidate joins the queue for the next return.
-
-For a flight of $f$ ticks the departure and entrance clearances place
-the swept interval, including its radius-one neighbourhoods, in the
-gap between stationary patterns. Thus at each update a neighbourhood
-sees at most one of the packet and the stationary material against
-the background. Free motion translates the packet by one digit per
-tick over the same stationary row (\code{Transit.lean}). This proves
-the flight description throughout $[0,f)$. For $B_{1250}$ both
-the departure and entrance anchors are in $[LP,HP)$ and the motion
-is westward, so the bound holds throughout.
+During a flight of $f$ ticks the departure and entrance clearances
+keep the swept neighbourhoods in the gap. No radius-one neighbourhood
+sees both packet and stationary material. Free motion translates the
+packet one digit per tick over the same row (\code{Transit.lean}),
+giving the flight description on $[0,f)$. Both anchors of $B_{1250}$
+lie in $[LP,HP)$, hence so does every intermediate anchor.
 
 At arrival the packet is within 40,010 digits of the destination
-origin. All other departures from $\mathtt d$ are within 4,096 of
-a slot origin. Subtractions take 32 or 64 ticks and transport
-encounters 65,536. A writer encounter takes the least power of two
-at least $4(16s+64)$, with $s=h+d\le1243$, hence at most 131,072.
-A collision of duration $c$ therefore gives (i) on $[f,f+c)$. At $f+c$ the verified encounter replaces
-just the destination word, with the outgoing packet in position to
-restart the induction. The bound in (i) applies even when the moving
-word has lost its shape completely.
+origin. All other departures from $\mathtt d$ lie within 4,096 of a
+slot origin. Subtractions take 32 or 64 ticks and transport encounters
+65,536. A writer takes the least power of two at least $4(16s+64)$
+with $s=h+d\le1243$, hence at most 131,072. This gives (i) throughout
+a collision $[f,f+c)$ even if the packet loses its shape. At $f+c$
+the verified encounter replaces only the destination word and supplies
+the next departing packet.
 
-\emph{Forcing the crossing.} In the same induction keep a flag,
-initially set exactly when $x=1$. Flights of types (ii) and (iii)
-pass the flag on. A full train crossing to another record keeps it
-set. Reaching $L$ with $B_{1250}$ clears it, and all later flights in
-the list have smaller packets. The empty list requires a cleared
-flag, so a read of one must supply that last flight
-(\code{RouteAudit.lean}). Let $s\ge L+1$ be the slot of the westernmost
-surviving record, with word $T$ and displacement $\epsilon=0$ or 5.
-The departure anchor is
-$a=sP+\epsilon+|T|+3-65{,}536\ge (L+1)P-200{,}000$.
-No occupied slot intervenes before the charge-three subtractor.
-Its entrance anchor is $LP+14$.
+\emph{Forcing the crossing.} Set a flag initially exactly when $x=1$.
+Flights (ii), (iii) and full trains passing records preserve it. Only
+$B_{1250}$ reaching $L$ clears it. Later packets are shorter.
+The empty list requires a cleared flag, forcing this last flight
+(\code{RouteAudit.lean}). At the westernmost surviving record $T$,
+in slot $s\ge L+1$ with
+displacement $\epsilon=0$ or 5, the westward pass starts $|T|+2$
+digits past the record origin. After 65,536 ticks the record survives
+and the outgoing anchor lies one digit east of its free-motion position, at
+\[
+ a=sP+\epsilon+|T|+3-65{,}536\ge (L+1)P-200{,}000.
+\]
+No occupied slot intervenes before the charge-three subtractor, with
+entrance anchor $LP+14$. Keeping both fronts from $t_i$, the route gives
+$t_i\le t\le t+m\le t_{i+1}$ for departure time $t$ and duration $m$,
+with anchor $a-d$ at $t+d$ for $0\le d\le m$. Even the coarser bound
+$a-m\le LP+40{,}005$ places each required anchor $z$ before arrival,
+at $t+(a-z)<t_{i+1}$.
 
-The proof keeps the two fronts from the checkpoint at $t_i$, the
-departure time $t$ and the flight duration $m$. It gives
-$t_i\le t\le t+m\le t_{i+1}$ and anchor $a-d$ at tick $t+d$
-for $0\le d\le m$. Even the coarser certified bound
-$a-m\le LP+40{,}005$ places each required anchor $z$ strictly before
-arrival, at $t+(a-z)<t_{i+1}$.
-
-\emph{Time coverage.} Startup moves $E_2$ east 8,388,593 digits, then
-uses 65,536 ticks at the first receiver. This gives (ii) and (i)
-up to the first command at $t_0=8{,}454{,}129$. Induct on the number
-$i$ of completed reads. At time $t_i$ the actual row equals the
-prescribed checkpoint, every tick in $[0,t_i)$ has been classified
-and every earlier read of one has its crossing. The route just proved
-extends the last two assertions, and the checkpoint identity
-of~\cite{rule54} supplies the first at $t_{i+1}$. The duration is
-finite and positive, since even the head encounter alone takes
-65,536 ticks. Thus $t_{i}\ge i$, so taking $i=t+1$ covers an arbitrary
-tick $t$. In \repofile{lean/Rule54/Physical.lean}{\code{Physical.lean}}, \code{indexed\_crossing} retains
-both checkpoints for each read. The detector uses only the consequence
-that a crossing exists at the required program phase.
+\emph{Time coverage.} Startup moves $E_2$ east 8,388,593 digits and
+uses 65,536 ticks at the first receiver, giving (ii) and (i) up to
+$t_0=8{,}454{,}129$. Induct on $i$. At $t_i$ the actual row equals the
+checkpoint, all earlier ticks are classified and each earlier read of
+one has its crossing. The route extends the latter assertions and
+the checkpoint identity of~\cite{rule54} gives the first at $t_{i+1}$.
+Each read is finite and the head encounter alone takes 65,536 ticks,
+so $t_i\ge i$ and $i=t+1$ covers any tick $t$.
+In \repofile{lean/Rule54/Physical.lean}{\code{Physical.lean}},
+\code{indexed\_crossing} keeps both checkpoints. The detector needs
+only existence of the crossing at the required phase.
 \end{proof}
 
 \subsection{Recognising the read}
@@ -346,12 +319,27 @@ $kP+g+9{,}996$ & weight four & Find its end \\
 \end{lemma}
 
 \begin{proof}
-In elementary cells these are the last cell of the first digit and the second cell of each of the other two. Relative to $x_j=4kP+3$ the offsets are $0$, $4g-2$ and $4g+39{,}982$. At $g=161{,}087$ the largest offset is 684,330 cells. A midpoint choice $g=P/2$ would give 33,594,414. We use the lower endpoint of the proved interval, with no claim of optimality.
+The probes read the last cell of the first digit and second cell of
+each other digit. Relative to $x_j=4kP+3$ their offsets are $0$,
+$4g-2$ and $4g+39{,}982$. Choosing $g=161{,}087$ gives last offset 684,330, compared with
+33,594,414 at $g=P/2$. We claim no optimality.
 
-Apply Lemma~\ref{lem:geometry}.
-In a collision the disturbance can reach at most $40{,}010+131{,}072=171{,}082$ digits from a slot origin. The second train probe is at least $161{,}087+9{,}996=171{,}083$ digits from this origin and at least $200{,}000-9{,}996$ from the next. Radius-one propagation therefore leaves the second train probe at $\mathtt d=1101$, whose second bit is one. In flight both probes are more than 4,096 digits from any slot origin, even allowing for the second probe's extra 9,996 digits. For a hit, both must therefore see the moving word. Every eastbound digit has second bit one. Only $B_{1250}$ is long enough among the westbound words. Its exact length of 9,997 forces its anchor to be $kP+g$. Both ends are $1=0001$, with second bit zero.
+By Lemma~\ref{lem:geometry}, radius-one propagation bounds collision
+disturbance by $40{,}010+131{,}072=171{,}082$ digits from slot origins.
+The last probe is at least $161{,}087+9{,}996=171{,}083$ digits from
+this origin and $200{,}000-9{,}996$ from the next. It therefore sees
+$\mathtt d=1101$ with second bit one. In flight both train probes
+are more than 4,096 digits from any slot, so both zeros must come
+from the moving word. Every eastbound digit has second bit one.
+Only $B_{1250}$ is long enough westbound. Its 9,997 digits force
+anchor $kP+g$, with both ends $1=0001$.
 
-Now $LP\le kP+g<HP$ gives $L\le k<H$. The station probe reads the units bit at $kP$. At the forced alignment the train starts strictly to its right. Only $k=L$ gives a zero, since $\mathtt c=1100$ ends in zero and both $\mathtt f=1111$ and $\mathtt d=1101$ end in one. The cursor progression identifies phase 98, and the maximal amplitude identifies a one. Conversely, whenever a one is read at that phase the final flight crosses $LP+g$. All three bits are then zero.
+Now $LP\le kP+g<HP$ gives $L\le k<H$. The train lies east of the
+station probe at $kP$. Only $k=L$ gives zero there, since
+$\mathtt c=1100$ ends in zero and $\mathtt f=1111$, $\mathtt d=1101$
+in one. The cursor progression forces phase~98 and the amplitude a
+read of one. Conversely the final flight on such a read crosses $LP+g$,
+giving three zeros.
 \end{proof}
 
 \input{census-flight}
@@ -363,29 +351,31 @@ a one at phase~98 if and only if the source machine halts.
 \end{lemma}
 
 \begin{proof}
-Vukovic's compiler first encodes the given machine and input on the tape
-of a fixed 15-state, two-symbol interpreter. The interpreter halts exactly
-when the source does~\cite{rule54}.
-The unique undefined instruction in Neary and Woods~\cite[Table~16]{nearywoods} is at $u_{10}$ on $b$.\footnote{Table~16 on p.~121 leaves the entry for
-$b$ blank. The worked account on p.~123 says $c$. We use the table,
-with $b$ encoded as 1, as in the verified interpreter.} Numbering from zero gives state~9 scanning a one. A tag system simulates the interpreter by deleting two letters and appending a word determined by the first. Both scans in state~9 produce a coloured head $H_1$. Its code in the compiler's alphabet is $5+10\cdot 9+0+3\cdot 1=98$. The issue is which letter of a deleted pair it occupies.
+Vukovic's compiler preserves halting on a fixed 15-state two-symbol
+interpreter~\cite{rule54}. Its only undefined instruction is at
+$u_{10}$ on $b$~\cite[Table~16]{nearywoods}.\footnote{Table~16 on
+p.~121 leaves the entry for $b$ blank. The worked account on p.~123
+says $c$. We use the table, with $b$ encoded as 1, as in the verified
+interpreter.} This is state~9 scanning one in zero-based numbering.
+A tag system deletes two letters, appending the production of the
+first. Both scans in state~9 produce the coloured head $H_1$ of code
+$5+10\cdot 9+0+3\cdot 1=98$. Its position within a pair matters.
 
-For example, take both tape counters zero and the extra letter, if any, on the left. Write $H$ for the uncoloured head, $G$ for a guard and $A$ for the extra letter. The head appends $H_1H_0$ and a guard appends $GG$. Brackets enclose the next deletion.
+For zero tape counters and any extra letter $A$ on the left, the
+uncoloured head $H$ appends $H_1H_0$ and guard $G$ appends $GG$.
+Brackets mark the next deletion.
 \[
 \begin{array}{rlll}
 \text{scan 0:}& [HG]G &\longrightarrow [GH_1]H_0 &\longrightarrow H_0GG,\\
 \text{scan 1:}& [HA]GG &\longrightarrow [GG]H_1H_0 &\longrightarrow [H_1H_0]GG.
 \end{array}
 \]
-In the first line the marker is discarded. In the second it is selected.
-To see why this holds for every tape, consider the complete set of productions.
+Thus scan zero discards the marker and scan one selects it.
 
-\emph{The productions.} Here are the codes needed to reproduce the
-program. Write $[j]$ for a single letter of code $j$, with powers
-denoting repetition. The guard produces $[0]^2$. In interpreter
-state $i$ put $a=1+10i$. The head, left counter, right counter and
-shift have codes $a$ through $a+3$, respectively. For the production
-map $\pi$ we have
+\emph{Productions.} Write $[j]$ for one letter of code $j$, with
+powers denoting repetition. The guard produces $[0]^2$. In state $i$
+put $a=1+10i$. The head, left counter, right counter and shift have
+codes $a$ through $a+3$ respectively and production map
 \[
  \pi(a+k)=[a+7+k][a+4+k]\quad(0\le k<3),\qquad
  \pi(a+3)=[a+2]^2.
@@ -405,22 +395,21 @@ Undefined & $[99]$ & $\varepsilon$ & $\varepsilon$\\
 \end{tabular}
 \end{center}
 
-\emph{Two sweeps.} The initial tag word for an interpreter step consists
-of the head, left counter, two guards and right counter in that order.
-Each counter supplies as many pairs of its letter as its numerical
-value, reading its half of the tape with the nearest bit least significant. Either counter
-may also carry the single extra letter for a scanned one. The first sweep
-selects only uncoloured letters. Its parity is independent of which side
-carried the extra letter. On a scan of zero the last deletion takes the
-first newly emitted head with it. On a scan of one both emitted heads
-survive. Thus the first coloured head that remains has the scanned bit.
-For a defined instruction this head differs from the marker. The remaining
-coloured word also avoids the marker, including the possible second head
-$H_0$. A left move writing one can require an extra deletion, which selects
-a shift letter. The second sweep with this correction restores the encoding
-of the successor configuration, possibly with the extra letter on the other
-side. For the undefined instruction the first sweep leaves the marker at
-the head of a pair.
+\emph{Two sweeps.} Each interpreter step starts with head, left
+counter, two guards and right counter. Each counter supplies one
+pair per unit of its tape half, nearest bit least significant.
+Either counter may carry one extra letter for a scanned one.
+The first sweep selects only uncoloured letters. Whichever side
+carries the extra letter, scanning one preserves both emitted heads.
+On zero the last deletion consumes the first new head. Thus the
+first surviving coloured head carries the scanned bit.
+
+For a defined instruction the coloured word avoids the marker,
+including any second head $H_0$. The second sweep restores the
+successor encoding, possibly switching the extra letter's side.
+A left move writing one may require an extra deletion selecting a
+shift. For an undefined instruction the first sweep leaves the
+marker at the head of a pair.
 
 \emph{From pairs to bits.} Each letter is represented by a single one
 at its code in a word of length $151+47=198$. The selected and discarded
@@ -466,4 +455,4 @@ right. The fourth digit is $3$ at the front, $7$ in an undisplaced
 record, and $\mathtt d$ for an empty slot or a record displaced by
 five digits. Only the front passes. Thus all three elementary coordinates
 can be $1\bmod4$, with offsets $0,644{,}336,684{,}320$.
-The planar grid tests retain the original origin and offsets.
+The planar transfers use the station bit at $4kP+3$.

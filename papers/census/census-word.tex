@@ -1,41 +1,35 @@
 \needspace{10\baselineskip}
 \section{One word anywhere in Rule~54}\label{sec:word}
 
-Why keep a grid at all? In the gaps between stations the initial
-background repeats $\mathtt{1101}$. After a single elementary step
-it repeats $\mathtt{0010}$ away from the edges. Both nonzero offsets
-in Theorem~\ref{thm:E} are $2\bmod 4$. Starting at residue one
-therefore gives three dead cells in every sufficiently long gap,
-even for a machine that runs forever. Every initial program bank
-has such gaps, since the pitch is $4P$ elementary cells.
+Remove the grid from Theorem~\ref{thm:E} and every machine passes
+after one step. Inside a station gap the initial background
+$\mathtt{1101}$ becomes $\mathtt{0010}$. Both nonzero offsets are
+$2\bmod4$, so a start at residue one gives three dead cells. The
+pitch $4P$ ensures room in every initial program bank.
 
-The grid in Theorem~\ref{thm:E} tells us when a grouped tick begins,
-where the front station stands and which slots can start phase~98.
-We can recover all three pieces of information from eight cells.
-The two ends of the train constrain the clock. The station fixes
-the remaining ambiguity. A single bit far to the west then tells
-us whether this is phase~98.
-
-Keep the original row $a$ of Theorem~\ref{thm:E}.
-The pitch is $P=2^{24}$ digits. Look for the train halfway across
-a gap, at $g=P/2$ digits
-from the station. In elementary cells the distance to its first
-digit is $4g=2P$ and the distance from its first digit to its last
-is $J=4\cdot9{,}996$. Put $K=106{,}009$.
-
-Write $S_8$ for the eight offsets below. Add the same integer $X$ to
-every offset and read all eight bits at the same time. Within each row
-the bits are given in the order of the offsets.
-\begin{center}\small
-\begin{tabular}{@{}lrl@{}}
-\toprule
-Role & Offsets in elementary cells & Bits\\\midrule
-Program & $-4KP+9$ & $\mathtt{0}$\\
-Station & $0,\ 12,\ 43$ & $\mathtt{100}$\\
-Leading end & $2P-4,\ 2P$ & $\mathtt{10}$\\
-Trailing end & $2P+J-7,\ 2P+J+1$ & $\mathtt{10}$\\
-\bottomrule
-\end{tabular}
+Instead recover the tick from the train ends and station, and phase~98
+from the program. On the same row $a$ look halfway across the gap,
+at $g=P/2$ digits for $P=2^{24}$. In elementary cells the train begins
+at $4g=2P$ and its last digit starts $J=4\cdot9{,}996$ cells later.
+Put $K=106{,}009$. The diagram gives the eight offsets $S_8$ in elementary
+cells. Each circle contains the required bit. Breaks compress the
+three large gaps, and distances within groups are schematic.
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+  \foreach \x/\labeltext in {.6/Program,4.05/Station,8.1/Leading end,12.65/Trailing end}
+    \node at (\x,.99) {\labeltext};
+  \draw[black!60] (-.15,0) -- (14.12,0);
+  \foreach \x in {1.82,6.15,10.13} {
+    \fill[white] (\x-.14,-.17) rectangle (\x+.14,.17);
+    \draw (\x-.14,-.13)--(\x-.05,.13) (\x+.04,-.13)--(\x+.13,.13);
+  }
+  \foreach \x/\off/\bit in {.6/-4KP+9/0,3/0/1,4.05/12/0,5.1/43/0,
+      7.25/2P-4/1,8.95/2P/0,11.45/2P+J-7/1,13.85/2P+J+1/0} {
+    \node at (\x,.49) {$\off$};
+    \node[draw=blue!50!black,circle,fill=blue!5,minimum size=.44cm,
+      inner sep=0pt] at (\x,0) {$\bit$};
+  }
+\end{tikzpicture}
 \end{center}
 
 \begin{lettered}{I}[unrestricted occurrence on the original row]\label{thm:word}
@@ -43,7 +37,7 @@ There is a fixed binary word $W$ on $[\ell,h]\cap\mathbb Z$, where
 \[
  \ell=-4KP+9,\qquad h=2P+J+1,\qquad h-\ell+1=7{,}114{,}177{,}158{,}185,
 \]
-whose restriction to $S_8$ is the table above. For every binary
+whose restriction to $S_8$ is shown above. For every binary
 machine and input the following are equivalent.
 \begin{enumerate}
 \item The machine halts.
@@ -58,37 +52,30 @@ $4\mid X$ and with one further prescribed bit at each end.
 \end{lettered}
 
 \begin{proof}
-\runin{The word displayed on halting.}Place the first station of
-phase~98 at digit zero. Lay out its batch of stations westwards, one
-every $P$ digits, with each station word written eastwards as usual.
-Fill the gaps with $\mathtt d$ and place $B_{1250}$ starting at
-digit $g$. Expand each digit into four bits, most significant first,
-and restrict to $[\ell,h]$. This defines $W$ by indexing a finite
-picture. Use the same picture to prescribe the bits at $\ell-1$
-and $h+1$. The batch has 165,819 stations, so it supplies even the
-westernmost bit. The eastern end lies strictly before digit $P$.
+\runin{The word displayed on halting.}Place the phase~98 batch
+westwards from digit zero at pitch $P$, each station written eastwards.
+Fill gaps with $\mathtt d$ and place $B_{1250}$ at digit $g$.
+Expand digits most significant bit first and restrict to $[\ell,h]$
+for $W$. The same picture fixes $\ell-1$ and $h+1$ since the batch
+has 165,819 stations and the eastern end precedes digit $P$.
 
-If the machine halts, the queue reads a one at phase~98 by
-Lemma~\ref{lem:signal}. By Lemma~\ref{lem:geometry} the final westward flight crosses
-digit $LP+g$ with the unused program intact, where $L$ is the front
-slot. The picture therefore occurs with $X=4LP$ at a grouped tick,
-including the two extra cells. Encodings that inspect neighbours
-will use these cells in Theorem~\ref{thm:anywhere}.
+On halting the queue reads one at phase~98 (Lemma~\ref{lem:signal}).
+The final westward flight crosses $LP+g$ with unused program intact
+(Lemma~\ref{lem:geometry}). Hence the picture occurs at $X=4LP$ on a
+grouped tick, including both extra bits for the neighbour-dependent
+codes in Theorem~\ref{thm:anywhere}.
 
-The first subtractor is $\mathtt{c7c3f77777ef}$. Offsets $0,12,43$
-read the high bits of $\mathtt c$ and $\mathtt 3$ and the low bit of
-$\mathtt e$, giving $\mathtt{100}$. We will also use
-$W_3W_4W_5W_6=\mathtt{0011}$. The leading probes read the high bits
-of the last background digit $\mathtt d$ and the first train digit
-$\mathtt 1$. The trailing probes read the bits of weight four in $\mathtt d$
-and the final $\mathtt 1$ in the last copy of $\mathtt{11d11}$.
+In $\mathtt{c7c3f77777ef}$ offsets $0,12,43$ give the high bits of
+$\mathtt c,\mathtt3$ and low bit of $\mathtt e$, hence $\mathtt{100}$.
+Also $W_3W_4W_5W_6=\mathtt{0011}$. The leading probes read the high
+bits of the last background $\mathtt d$ and first train digit
+$\mathtt1$. The trailing probes read the bits of weight four in
+$\mathtt d$ and the final $\mathtt1$ of the last $\mathtt{11d11}$.
 Both pairs give $\mathtt{10}$.
 
-\runin{Reading the program.}At the start of a phase $p$, number the
-unused stations from zero in encounter order, towards the west.
-The station of index $K$ is at slot $L-K$. Its tenth bit, counting
-from one, is the bit of weight four in its third digit. The station recurrence
-in Section~\ref{sec:detector} gives the following exhaustive table.
+\runin{Reading the program.}In phase $p$ station $K$ counting west
+from zero occupies slot $L-K$. Its tenth bit (weight four in digit
+three) follows from the recurrence in Section~\ref{sec:detector}.
 \begin{center}\small
 \begin{tabular}{@{}rlll@{}}
 \toprule
@@ -100,77 +87,64 @@ All other phases & Subtractor of charge three & $\mathtt{c7c}$ & 1\\
 \bottomrule
 \end{tabular}
 \end{center}
-For each $0\le p<396$ start a counter at $K$. Subtract the station
-cost of each successive program bit until the next cost exceeds the
-remainder. Use that remainder to index the subtractors, candidate
-and terminal of this bit. At a phase boundary keep the counter and
-reset the amplitudes. Two batches suffice even across the wrap from
-395 to 0. Thus $W_\ell=0$, completing the check of all eight entries.
+For each $0\le p<396$ subtract successive station costs from $K$
+until the next cost exceeds the remainder. Use the remainder to index
+that bit's subtractors, candidate and terminal. At phase boundaries
+retain the counter and reset amplitudes. Two batches suffice even
+from 395 to 0. Thus $W_\ell=0$, verifying the last probe.
 
-\runin{Finding the train.}A match of $W$ includes all eight probes.
-For the converse suppose only that the probes match at
-$t=4u+s$, $0\le s<4$. At the station, offsets 0 and 12 require
-opposite bits at equal residues modulo four. The same holds for the
-two probes at each end of the train. Pure background preserves period
-four. Thus for each pair at positions $i<j$ some digit $v$ at time
-$4u$ differs from $\mathtt d$ and satisfies $i-6\le4v\le j+3$.
-The backward cones extend by at most three cells, and a digit can
-start three cells to the left of a cell in the cone.
+\runin{Finding the train.}Conversely suppose the eight bits match
+at $t=4u+s$, $0\le s<4$. Offsets 0 and 12 require opposite bits at
+equal residues modulo four, as do the probes at each end.
+Background keeps period four. Thus each pair at positions $i<j$
+requires some digit $v$ differing from $\mathtt d$ at $4u$ with
+$i-6\le4v\le j+3$. Cones extend three cells and digits can start
+three cells before a cone cell.
 
-Call the three departures $f,l,r$ in order from west to east.
-The distance $l-f$ is within seven digits of half a pitch. During a
-collision every departure is within $171{,}082$ digits of a slot
-origin by Lemma~\ref{lem:geometry}, so this separation rules
-out a collision. In flight the two ends give
+Call these departures $f,l,r$ from west to east. The distance $l-f$
+is within seven digits of half a pitch, excluding a collision since
+then all departures lie within $171{,}082$ digits of slot origins
+(Lemma~\ref{lem:geometry}). In flight
 \[
                   J-16\le4(r-l)\le J+14 .
 \]
-This exceeds the diameter in cells of a stationary neighbourhood of
-radius $4{,}096$ digits and is too small to reach another such
-neighbourhood. Hence at least one of $l,r$ lies on the moving word.
-Even the longest word has only $9{,}997$ digits and cannot also
-reach $f$. Thus $f$ lies near a slot $k$, with
-$|X-4kP|\le16{,}400$. Both $l,r$ lie in the quiet gap to its east
-and must belong to the moving word. Their separation exceeds the
-diameter of any word of at most $9{,}989$ digits. By Lemma~\ref{lem:geometry} only
-$B_{1250}$ remains, so the queue has read a one.
+This separation exceeds the diameter of a stationary neighbourhood
+of radius 4,096 digits but cannot bridge two such neighbourhoods.
+Hence $l$ or $r$ lies on the moving word. At most 9,997 digits long,
+it cannot also reach $f$. Thus $f$ lies near a slot $k$ with
+$|X-4kP|\le16{,}400$. Both $l,r$ lie in the quiet gap east of $k$,
+on the moving word. Their separation excludes words of at most
+9,989 digits. Only $B_{1250}$ remains, signalling a read of one.
 
-\runin{Recovering the clock.}Let $a'$ be the train's anchor in digits
-and put $z=X+2P-4a'$ in cells. The first and last digits start at
-$4a'$ and $4a'+J$. The cone bounds give
+\runin{Recovering the clock.}For train anchor $a'$ in digits put
+$z=X+2P-4a'$ in cells. The first and last digits start at $4a'$ and
+$4a'+J$. The cone bounds give
 \[
  4a'\le4l\le X+2P+3,\qquad X+2P+J-13\le4r\le4a'+J,
 \]
-so $-3\le z\le13$. The first and last copies of $\mathtt{11d11}$
-start $39{,}968$ cells apart. For this range of $z$ each end sees
-only its own copy and the surrounding background. We can therefore
-check both ends on one isolated copy. Evolve it for $s$ steps and
-read positions $z-4,z,z+9,z+17$ relative to its start. Of the
-68 pairs $(s,z)$ only
+so $-3\le z\le13$. The end copies of $\mathtt{11d11}$ start
+39,968 cells apart. Throughout this range each end sees only its
+own copy and background. Evolve one isolated copy for $s$ steps,
+reading $z-4,z,z+9,z+17$ relative to its start. Of 68 pairs $(s,z)$
+only
 \[
               (0,0),\quad(1,7),\quad(2,-2),\quad(3,5)
 \]
 give $\mathtt{1010}$. In every case $X+s\equiv0\pmod4$.
 
-\runin{Locating the front.}The bounds on $X-4kP$ and $z$ place the
-anchor strictly between $kP$ and $(k+1)P$. Lemma~\ref{lem:geometry} puts it in
-$[LP,HP)$, where $L,H$ are the front slots of the two banks. Hence
-$L\le k<H$. At $L$ the charge-three subtractor is intact. Each
-intervening slot is empty or contains a record
-$\mathtt{f8}\,\mathtt{7}^{\,b}\,\mathtt{e1}$ with $b=2$ or $18$
-and zero or five leading $\mathtt d$ digits.
+\runin{Locating the front.}The bounds on $X-4kP$ and $z$ put the
+anchor in $(kP,(k+1)P)$, hence $L\le k<H$ by Lemma~\ref{lem:geometry}.
+Slot $k$ holds the charge-three subtractor at $L$, an empty word
+or a record $T_2,T_{18}$ with zero or five leading $\mathtt d$ digits.
 
-Let $U$ be the word at $k$, counting any leading $\mathtt d$ digits
-in its length $|U|$. Put $x=X-4kP$. At least one station
-probe's cone meets $U$, so $-46\le x\le4|U|+3$. Since
-$x+s\equiv0\pmod4$, it suffices to try $x=4j-s$ for
-$-12\le j\le |U|+1$. For each of the six possibilities, evolve $U$
-on background for $s$ steps and read at $x,x+12,x+43$.
-Only the charge-three subtractor at
-$(s,x)=(0,0)$ gives $\mathtt{100}$. Thus $k=L$ and $X=4LP$ at a
-grouped tick. The western probe now reads the tenth bit at slot
-$L-K$. The program table forces phase~98. Reading a one in this
-phase means the machine halts by Lemma~\ref{lem:signal}.
+Let $U$ be this word including any leading digits and put $x=X-4kP$.
+A station probe's cone meets $U$, so $-46\le x\le4|U|+3$.
+As $x+s\equiv0\pmod4$, try $x=4j-s$ for $-12\le j\le |U|+1$.
+Evolve each of the six words on background for $s$ steps, reading
+$x,x+12,x+43$. Only the subtractor at $(s,x)=(0,0)$ gives
+$\mathtt{100}$. Thus $k=L$ and $X=4LP$ at a grouped tick.
+The western probe reads the tenth bit at $L-K$, forcing phase~98 by
+the table. Lemma~\ref{lem:signal} gives halting.
 \end{proof}
 
 \runin{Why look so far west?}The first $106{,}008$ stations of

@@ -82,7 +82,7 @@ theorem load_boundary (w : Loader.Word) (x y : Int)
 theorem outside (w : Loader.Word) (x y : Int) (far : radius w < dist x y) :
     physical w x y = false := by
   have strict : 2^160 < dist x y := by unfold radius at far; omega
-  simp only [physical,join,Row.boundary _ _ strict,load_boundary _ _ _ far,
+  simp only [physical,join,Row.boundary Row.trial _ _ strict,load_boundary _ _ _ far,
     Start.clock_boundary _ _ strict,Start.wires_boundary _ _ strict,Bool.or_false]
 
 #print axioms physical
