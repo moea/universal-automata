@@ -176,7 +176,7 @@ python3 -B lean/Rule54/printed.py --joint "$BUILD" --mathlib "$MATHLIB" --keep "
 
 The [shared preamble](shared/article-preamble.tex) pins links between the
 articles, their supplements and the proof sources to [revision
-23bd638](https://github.com/moea/universal-automata/tree/23bd638faca6fe9d5a2b8e15b981a94eee7a4e5e).
+9d08fb2](https://github.com/moea/universal-automata/tree/9d08fb28d763b2e3a10ef4567dc66ff8e562de4b).
 Both title-page footnotes link directly to the corresponding supplement PDF.
 The [snapshot manifest](manifest.json) identifies the sources for this
 draft, including changes since that revision.
