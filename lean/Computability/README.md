@@ -29,6 +29,24 @@ pattern **1001** at offsets `0, L, 2L, 3L` gives a complete problem for
 Only these four sites are prescribed. The same threshold works in all
 eight cases.
 
+## Paper III and the fixed interpreter
+
+[`CA.Effective.fixed_interpreter`](Interpreter.lean) gives one finite
+binary machine and start state for the entire [halting language](Language.lean).
+It halts exactly on valid descriptions of halting instances. On input
+`xs`, the printer emits `pre ++ xs.flatMap block`. Two fixed blocks encode
+a marked separator and a leading one. One block per input bit follows in
+the original order. All blocks have the same positive width. Malformed
+inputs use the same encoding and make the interpreter run forever.
+
+In [TheoremL.lean](TheoremL.lean), `CA.Weak.Literal.OnTapes.uniform`
+composes this encoding with the [planar printer](../Rule54/PlanarPrinter.lean).
+The resulting `CA.Weak.Literal.theorem_L` fixes one logspace printer per
+host across 335 classes. It prints at most five tiled rectangles in linear
+output length. The grid, sparse pattern and filled square test the same
+plane. In 82 classes a second printer gives a bitmap of changes to a fixed
+reference plane.
+
 ## Run the checks
 
 Use Python 3.10 or later, Git and elan from the repository root. The
@@ -49,7 +67,7 @@ git clone --depth 1 --branch v4.23.0 https://github.com/leanprover-community/mat
 
 If the cache is unavailable, run `lake build Mathlib.Computability.Halting Mathlib.Computability.Reduce Mathlib.Data.Finite.Prod Mathlib.Computability.TMToPartrec` in that checkout.
 
-For all results use the [combined Strong library](../Strong/README.md#one-import-for-both-layouts).
+For the finite-start results use the [combined Strong library](../Strong/README.md#one-import-for-both-layouts).
 Skip the expensive `library.py` command if you have retained that library.
 Both output directories must be new when building into them.
 
@@ -67,6 +85,17 @@ and 13 [combined](Strong.lean) audit entries and the eight
 `Classical.choice` and `Quot.sound`. The checks trust the compiled dependencies.
 For membership and the abstract completeness of K alone, run
 `python3 -B lean/Computability/check.py --mathlib "$MATHLIB"` without building Strong.
+
+For Theorem L use [printed.py](../Rule54/printed.py) with the same Mathlib
+checkout and a retained Rule 54 build. If `$JOINT` already contains both
+the occurrence and planar proofs, run only the last command.
+
+```sh
+JOINT="$D/joint"
+python3 -B lean/Rule54/check.py --occurrence --keep "$JOINT"
+python3 -B lean/Rule54/variants.py planar --reuse "$JOINT" --keep "$JOINT/planar"
+python3 -B lean/Rule54/printed.py --joint "$JOINT" --mathlib "$MATHLIB"
+```
 
 ## How the proofs fit together
 
@@ -110,6 +139,6 @@ Primitive recursiveness gives no logarithmic space bound. The search used
 for the parser proof can be much more expensive than the implementation.
 Paper I gives the space analysis separately. The [periodic background
 theorem](Periodic.lean) proves membership for finite patterns on finite
-changes to a fixed periodic plane. General piecewise-periodic starts,
-affine grids and the effectiveness of the confinement decision algorithm
-remain outside this supplement.
+changes to a fixed periodic plane. General membership proofs for
+piecewise-periodic starts and affine grids, and the effectiveness of the
+confinement decision algorithm, remain outside this supplement.

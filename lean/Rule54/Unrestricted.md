@@ -22,7 +22,7 @@ printer in Theorem J is fixed per machine and initial state.
 | Compact input loader | Logarithmic workspace per fixed machine and initial control, with the same eight probes as the original row | [`Loader.tape_both`](variants/LoaderAudit.lean) and [proof guide](Logspace.md) |
 
 Theorem K uses the original Rule 54 starts on direct and circuit hosts.
-[Theorem L](PlanarLogspace.lean) uses the compact loader with the original
+[Theorem L](../Computability/TheoremL.lean) uses the compact loader with the original
 marker on those hosts. The [combined construction](variants/CombinedAudit.lean) gives
 one logspace printer whose output works for both the 137,539,656,746-bit
 word and the eight probes with the shorter span.
@@ -45,6 +45,13 @@ It imports neither program. It expands the literal real token 99 and
 one padding token, places the resulting stations westwards and overlays
 the train halfway across the gap. Its bit function indexes the result
 without constructing a list of 7,114,177,158,185 bits.
+
+[`BankModel.Choice`](BankModel.lean) pairs a seed with a marker.
+Each combination has a common phase-98 emission for that marker and
+preserves the existence of a signal for that seed. In each physical
+replay [`bank_implementation`](CommonWord.lean) proves that the
+actual phases, station batches, seed, row, queue, probes and interval
+realise the choice. The derivation of the target word is shared.
 
 In the first two builds [`batch_literal`](CommonWord.lean) identifies the actual
 phase-98 batch with these 165,819 stations. For any position in the
@@ -96,7 +103,13 @@ include both colours but agree by periodicity. On halting runs the
 growing alarm supplies the first two samples while the next two are
 still blank.
 
-The filled-square proof is independent.
+[`alarm_witness`](FourCells.lean) collects the geometry, encoding and
+observers for this construction. On the aligned grid the centre alone
+suffices. The two flanks give the same test format as the other hosts.
+The unrestricted four sites and the filled square of side $3D+1$ share
+that start and require no alignment.
+
+A separate filled-square construction uses a different alarm.
 [`AlarmMachine.simulation`](AlarmMachine.lean) runs the verified 15-state
 interpreter on one row. A cell holds a tape bit and either no head or
 one of the 15 controls. A missing instruction triggers exactly once and
@@ -113,7 +126,7 @@ discarding the margins, each residue pair modulo $w$ occurs in two
 rows $w$ apart. At least one lies outside the tape strip. On a nonhalting
 run, periodicity would therefore make the evolved alarm plane a translate
 of the blank plane, contradicting the alternation of the alarm. This proves
-the halting reduction of [Paper II, Proposition 2](../../papers/intrinsic/intrinsic.pdf#page=19)
+the halting reduction of [Paper II, Proposition 2](../../papers/intrinsic/intrinsic.pdf#page=22)
 for any intrinsically universal host. The usual computability argument
 for completeness remains external.
 
@@ -258,14 +271,17 @@ the first signal.
 
 ## Common input for the planar tests
 
-[Theorem L](PlanarLogspace.lean) strengthens the two separate counts.
+[Theorem L](../Computability/TheoremL.lean) strengthens the two separate counts.
 [PlanarRows](PlanarRows.lean) fixes a stamp and both tests before the
 source row is chosen. The [compact loader](LoaderAlignment.lean) supplies
 the aligned row for all direct and circuit classes. In the thirteen
 intrinsic classes the [alarm](AlarmGrid.lean) supplies both tests.
 The corollary gives a [fixed square](SquareTest.lean) on the same
 start. Its occurrence is unrestricted in both time and position.
-See the [packet format and scope](Logspace.md#one-packet-for-the-planar-tests).
+The [packet theorem](PlanarLogspace.lean) allows a separate printer per
+machine and state. The [final printer](Logspace.md#literal-rectangles-for-arbitrary-binary-inputs)
+accepts the table as part of its input. For 82 classes the checked
+alternative output is a bitmap against a single reference per rule.
 
 ## Reproduction
 
@@ -286,6 +302,9 @@ python3 -B lean/Rule54/observer.py
 python3 -B lean/Rule54/logspace.py
 python3 -B data/check_circuit_occurrence.py
 ```
+
+For the literal output of Theorem L, [retain the planar build and
+check the printers with Mathlib](Logspace.md#checking-theorem-l).
 
 Each variant builds its own modules under `Variant/` in a fresh directory.
 Use `--keep NEW_DIRECTORY` to inspect the generated Lean sources and
@@ -313,7 +332,8 @@ the directory supplied to `--keep`. Use the
 [paired replay commands](../../papers/README.md#build) to check the
 target hashes with `--compare`. The loader must match the original
 `LiteralWord`. The combined build must match both `ShortLiteral` and its
-dependency `LiteralWord` in the early build. Within each pair, the two versions of
-`CommonWord` differ in the import of `UnrestrictedWords`, which selects
-the compiler. The Lean equalities above establish the comparison of
-the words.
+dependency `LiteralWord` in the early build. In `CommonWord` the replay selects a
+profile and redirects imports. The supporting physical proofs still use
+counted source substitutions. [`same_observers`](variants/PlanarAudit.lean)
+checks both long-marker banks together, comparing the eight probes and
+every bit of the padded word.

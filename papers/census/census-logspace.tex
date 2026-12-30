@@ -1,24 +1,43 @@
+\needspace{19\baselineskip}
 \section{One logspace encoder for three planar tests}\label{sec:planar-logspace}
 
 \begin{lettered}{L}[logspace input for the plane]\label{thm:planar-logspace}
-For each of the 650 rules in the 335 classes of
-Proposition~\ref{prop:unconditional}, a logspace transducer maps
-each $n$-bit string to at most five tiled rectangles as in
-Definition~\ref{def:2}, using $O(n+1)$ output bits.
-On the same start two fixed patterns each detect exactly the strings
-encoding halting instances. The first specifies three distinct
-horizontal sites on a fixed grid. The second specifies at most twelve
-sites and allows every translate at every time.
-In the 82 classes (152 rules) of Section~\ref{sec:finite}
-the transducer can also print the changes to a fixed plane per rule.
-They lie in a rectangle of area $O(n+1)$.
+Each of the 650 rules in the 335 classes of
+Proposition~\ref{prop:unconditional} admits a logspace transducer
+and two fixed tests. On every $n$-bit string $x$ the transducer
+prints at most five tiled rectangles of Definition~\ref{def:2}
+in $O(n+1)$ bits. Call the resulting plane $c_x$. Then
+\[
+ \text{grid hit on }c_x
+ \ \iff\ x\text{ encodes a halting instance}\
+ \iff\ \text{unrestricted hit on }c_x .
+\]
+The grid test specifies three distinct horizontal sites. The
+unrestricted test specifies at most twelve distinct sites and allows every
+translate at every time. Both fail on malformed strings
+(Appendix~\ref{app:printing}).
+
+In the 82 classes (152 rules) of Section~\ref{sec:finite}, there is also
+one reference plane per rule given by at most five tiled rectangles.
+A second logspace transducer prints a bitmap of changes from this
+reference to $c_x$, of constant height and area $O(n+1)$.
 \end{lettered}
 
+\runin{What Lean checks.}The declaration
+\code{CA.Weak.Literal.theorem\_L} proves this statement together
+with the \hyperref[cor:filled-square]{filled-square corollary} below.
+For each catalogue entry \code{literal\_pair\_exact} also checks
+that the specified number of sparse sites counts distinct coordinates
+in both colour conventions. The three tests share one start. In
+\code{CA.Weak.Planar.filled\_bound} the decoder precedes the
+source machine and state, but the packet printer can depend on both.
+For Theorem~\ref{thm:planar-logspace} we print the bounds, dimensions
+and every tile bit, then specialise the source to one interpreter.
+Even the reference plane is fixed before the input table is known.
+
 \begin{proof}
-The fixed binary interpreter of Appendix~\ref{app:printing} reads
-an $n$-bit string and a terminator in $b(n+1)$ bits. It halts exactly
-on encodings of halting instances. Thus the unary cost of its program
-in Theorem~\ref{thm:loader} is constant.
+First fix a machine $M$ and state $i$ as in
+Theorem~\ref{thm:loader}, leaving the tape variable.
 
 \runin{The compact row.}Use Theorem~\ref{thm:loader} with the original
 marker $\ell$. Write $a_t=R^t(a)$ for the printed row and its orbit,
@@ -72,14 +91,21 @@ $a\ne b$. Test for $b,a,b$ in that order at
 \]
 Without a halt simulated row one stays blank, so the middle test
 fails. At the first trigger the only head is in column $x$. One round
-later row one has an alarm at $x$ between two blanks. Complement
-starts and prescriptions for all exchanges.
+later row one has an alarm at $x$ between two blanks. Thus the
+middle site alone suffices on this grid. We keep the triple for a
+common statement across all hosts. Complement starts and prescriptions
+for exchanges.
 
-A fixed table expands either the three printed words or the interpreter
-tape into the starting plane. Both descriptions have linear length
-and admit indexed access in logspace. Appendix~\ref{app:printing}
-gives the five-rectangle bound and the change printer for the
-$43+26+13$ classes with fixed exteriors.
+\runin{From tapes to strings.}Appendix~\ref{app:printing} turns
+these layouts into literal rectangle printers and, for the
+$43+26+13$ fixed exteriors, bitmap printers. This gives
+\code{CA.Weak.Literal.pair} for each rule and its exchange.
+Now choose $M,i$ to recognise precisely the encodings of halting instances.
+Its tape begins with two fixed blocks followed by a block for each
+input bit, $b(n+2)$ bits in all. The unary cost of the program in
+Theorem~\ref{thm:loader} is constant. Substituting this tape in the
+printers preserves both bounds, giving
+\code{CA.Weak.Literal.literal\_pair}. Only the simulated machine runs the search.
 \end{proof}
 
 \begin{corollary}[filled square]\phantomsection\label{cor:filled-square}
@@ -129,10 +155,13 @@ classes. The same holds for the word and eight probes of
 Theorem~\ref{thm:word} on ultimately periodic Rule~54 rows.
 \end{corollary}
 \begin{proof}
-For any computably enumerable language fix a machine halting exactly on
-members. Its table and terminated input give a linear-length instance
-printable in logspace (Appendix~\ref{app:printing}). Compose by
-rescanning for each bit. On the line apply Theorem~\ref{thm:loader}
+For a computably enumerable language choose a machine that, started
+on the first symbol of $0x_1\cdots 0x_n1$, halts exactly when
+$x$ belongs to the language. The final one distinguishes the end
+from the start of another pair. Its fixed table and this tape give
+a linear-length instance printable in logspace
+(Appendix~\ref{app:printing}). Compose by rescanning for each bit.
+On the line apply Theorem~\ref{thm:loader}
 to the same fixed interpreter. Conversely check syntax and partition
 by splitting at all bounds, then enumerate finite cones as in
 Section~\ref{sec:2.5}.

@@ -11,69 +11,123 @@ States start at zero. Append the initial state plus one, the scanned
 bit and both lists of Section~\ref{sec:2.5}, left first, prefixing
 each list by its length plus one.
 
-A fixed interpreter reads up to a terminator, checks state ranges
-and exact exhaustion and loops on malformed strings. It simulates
-valid tables until a missing instruction, using two stacks that
-return zero when empty. By the finite-alphabet corollary of
-Theorem~\ref{thm:loader}, distinct $b$-bit blocks for zero, one,
-terminator and blank suffice. The $n$ bits and terminator occupy
-$b(n+1)$ bits, preserving trailing zeros. Only the input varies,
-so the left tape value $l$ of Section~\ref{sec:loader} is fixed.
+\runin{One interpreter.}Let $H$ be the set of exact encodings of
+halting instances. Enumerate pairs of instances and step budgets.
+Accept a string $x$ on finding a pair whose instance serialises to
+$x$ and halts within the budget. The comparison includes both list
+lengths and every bit. A malformed string therefore runs forever,
+as does a valid description of a nonhalting computation.
+
+The checked compiler retains every bit in order. Give the search
+procedure the positive integer with binary
+expansion $\mathtt1x$. Removing the leading one and reversing the
+remaining low-bit-first digit list recovers $x$. Mathlib's compilation of
+partial recursive functions to stack machines puts the digits on the
+initial stack low bit first. The translation to a single tape reverses
+this stack. The initial tape now holds a marked separator, the leading
+one and the bits of $x$ in order. Encode the tape alphabet in blocks
+of $b>0$ bits, with the zero block reserved for blank. The final
+translation to a binary machine preserves halting. Thus
+\code{CA.Effective.fixed\_interpreter} gives a single table and
+initial state recognising $H$ on
+\[
+                   e(x)=u\,B(x_1)\cdots B(x_n),
+       \qquad |u|=2b,\quad |B(0)|=|B(1)|=b .
+\]
+Even $e(\varepsilon)$ contains the two initial blocks. Trailing
+zeros survive because the digit zero is a different letter from
+blank. The encoder prints $e(x)$ by substitution, without computing
+the integer or conducting the search.
 
 \runin{Rectangles.}Print the number of rectangles, then for each
-its four bounds on half-open intervals, two positive tile dimensions
-and the tile in row order. Tag an unbounded endpoint by $10$, a
-nonnegative one by $00$ and a negative one by $01$. Use the integer
-code above for the count, dimensions and finite magnitudes plus one.
-Index tiles by absolute coordinate residues.
-Choose representatives inside each rectangle, taking one period
-next to a finite cut on a half-line and starting at zero on a whole line.
+the lower and upper $x$ bounds, then the lower and upper $y$ bounds,
+the tile width and height and the tile in row order. Both intervals
+are half open. Tag an unbounded endpoint by $10$, a nonnegative one
+by $00$ and a negative one by $01$. Use the integer code above for
+the count and positive dimensions, and follow each finite tag by
+the code for the magnitude plus one. At $(x,y)$ read the tile of
+width $a$ and height $b$ in column $x\bmod a$, row $y\bmod b$.
+Indices start at zero even when the cuts are negative.
 
-\runin{Cuts and phases.}For the queue of length $u'$ in
+\runin{From three words to pixels.}For the queue of length $u'$ in
 Theorem~\ref{thm:loader} put $T=4P(u'+1)$, $p_-=4PC'$ and $p_+=4P$.
 Read site $x$ from $a_-,v,a_+$ at the respective zero-based indices
 \[
  (x-4)\bmod p_-\quad(x<4),\qquad x-4\quad(4\le x<T),\qquad
  (x-T)\bmod p_+\quad(x\ge T).
 \]
-Since $p_+\mid T$, the phase on the right is fixed. The row agrees
-with a reference row of endpoint $T_0$ outside $[4,\max(T,T_0))$.
+A direct code uses the triple centred at $\lfloor x/g\rfloor$.
+In a circuit the source index is $-\lfloor x/W\rfloor$.
+In either case write $d$ for the block width and $q$ for the
+period of the column types in source sites ($q=1$ in circuits).
+Apart from the triple, the table needs just the column type, the
+offset within a block and a vertical level. The cut in a band
+substitutes a zero triple outside it.
 
-Split the indicated rows at $x_-,x_+$ into three rectangles. The middle
-tile spans $[x_-,x_+)$. Tile height is $H$ except in alarms, where
-it is $w$. There $L_0$ and $\rho$ denote the left list length and
-right list of the 15-state interpreter.
-\begin{center}\small
-\begin{tabular}{@{}llcccc@{}}
-\toprule
-& & \multicolumn{2}{c}{Cuts} & \multicolumn{2}{c}{Side tile widths}\\
-\cmidrule(lr){3-4}\cmidrule(lr){5-6}
-Layout & Rows $y$ & $x_-$ & $x_+$ & Left & Right\\\midrule
-Direct & $\mathbb Z$ or $[c+1-H,c+1)$ & $3g$ & $g(T+1)$ & $gp_-$ & $gp_+$\\
-Circuit & $[H,2H)$ & $W(1-T)$ & $-3W$ & $Wp_+$ & $Wp_-$\\
-Alarm & $[0,w)$ & $-wL_0$ & $w(1+|\rho|)$ & $w$ & $w$\\\bottomrule
-\end{tabular}
-\end{center}
-Direct cuts include one neighbour on each side and $q\mid4$ divides
-both tail periods. For a band use $H=h$ and cut $c$ from
-Section~\ref{sec:finite}, with the $gq\times H$ zero-source tile above
-and below. Circuit caps read $-\lfloor x/W\rfloor$, reversing $[4,T)$
-to block indices $[1-T,-3)$. Use the resting $W\times H$ tile above
-and a constant below. For alarms print the tape including the scanned
-cell in the middle. Repeat the blank block on the other four regions.
+\runin{One choice of cuts for both orientations.}The printer uses
+a common multiple of the two horizontal periods. Put
+\[
+                p=dq p_-p_+,\qquad A=(|v|+5)dp .
+\]
+Split at $-A,A$. Outside $[-A,A)$ the entire triple stays in
+one tail since $T=4+|v|$. A shift by $p$ within either side
+preserves the block offset, column type and all three bits.
+Thus the side tiles have width $p$ and the middle has width $2A$.
 
-\runin{Cost.}Since $T,|\rho|=O(n+1)$, total tile area is linear
-and bounds and dimensions take $O(\log(n+2))$ bits. Count the three
-word lengths once. Each entry uses a fixed table and at most three
-bits obtained by rerunning the printer of Theorem~\ref{thm:loader}.
-For alarms index $\rho$ directly as in Section~\ref{sec:loader}.
-A fixed number of signed counters of magnitude $O(n+1)$ on separate
-tracks suffices for indexing, reflection, residues and input substitution.
-Reuse the work tape between requests.
+For vertically periodic codes use the three rectangles over all
+heights, taking one vertical period in each tile. For a band or a
+circuit, let $t$ be the vertical period of the exterior tables.
+Choose a fixed multiple $h$ of $t$ large enough that $[-h,h)$
+contains the band or the cap strip and the two levels of the tower
+of height $t$ each. Use the three rectangles only in $[-h,h)$,
+printing all $2h$ rows. On either side of this interval one
+$p\times t$ tile covers the whole half-plane. The tables there
+are independent of the input.
 
-\runin{Finite changes.}In the 43 bands and 26 cap strips only the
-middle rectangle with $T$ replaced by $\max(T,T_0)$ can change.
-In the thirteen alarm layouts compare the tape tile with periodic
-blank blocks. Scan these rectangles of constant height and linear
-width to print the bounds and a bitmap of flips in $O(n+1)$ bits,
-or list the changed coordinates in $O((n+1)\log(n+2))$ bits.
+To print the entry with column residue $i$, sample the left and
+right tiles at $i-A-p$ and $i+A$ respectively. Both have residue
+$i$ since $p\mid A$. For the middle tile the representative is
+$i$ if $i<A$ and $i-2A$ otherwise. Use the same convention with
+$h$ for the finite row interval. In the two infinite regions use
+row $j-h-t$ or $j+h$ for residue $j$. This gives the prescribed
+colour at every site, including the negative edges of the cuts.
+
+\runin{Intrinsic hosts.}For block side $w$, split the rows
+$[0,w)$ at $-wL_0$ and $w(1+|\rho|)$ where $L_0$ and $\rho$ are
+the left list length and right list of the 15-state interpreter.
+In the middle tile put the scanned block first, then the right list,
+then the left list in reverse order. This is again absolute residue
+order. The four remaining rectangles repeat the blank block.
+
+\runin{Finite changes.}Before substituting $e$, write $c(z)$ for
+the plane on tape $z$. Fix $c(\varepsilon)$ by printing its at most
+five rectangles once. This reference uses the empty \emph{tape input}
+to the fixed machine, whereas the empty \emph{serialised string}
+gives $c(e(\varepsilon))$. For the 43 bands and 26 circuit strips
+the right tail has fixed phase since $p_+\mid T$, and the left
+period ends at 3. Only triples meeting $[4,\max(T,T_0))$ can
+change, with $T_0$ the endpoint for the reference. In the thirteen
+alarm layouts only the tape row can change. Here even the reference
+$c(\varepsilon)$ can contain interpreter data. It differs from the
+doubly periodic blank tiling in only finitely many cells. In all three cases
+differences lie in $|x|\le C(|z|+1)$, $|y|\le C$ for a constant $C$.
+Put $h=C+1$ and $A=h(|z|+1)$. Print one rectangle record, without
+a count, on $[-A,A)\times[-h,h)$ with the exclusive or of the
+two planes as its tile. Each one flips the corresponding cell.
+Substituting $z=e(x)$ leaves the reference fixed.
+
+\runin{Cost.}All heights, periods and block widths are constant.
+The varying widths are $O(n+1)$, so the total tile area is linear
+and the headers cost $O(\log(n+2))$ bits. To print a tile, enumerate
+residue pairs and query the colour at the representative. Recompute
+the required word bits by index, reusing the same work cells.
+A fixed number of counters bounded by a constant times $n+1$
+suffices for the indices, signs, residues and lengths.
+
+In Lean, \code{Generates.tabulate} turns a length and indexed
+bit computation into a writer. \code{Generates.comp} replaces
+requests for an intermediate word by requests for its length and
+bits. Since that word has linear length, increasing the register
+bound by a constant factor suffices. The compilation of
+Section~\ref{sec:loader} therefore gives a single work tape with
+$O(\log(n+2))$ visited cells for each output convention.

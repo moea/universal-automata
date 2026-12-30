@@ -4,9 +4,9 @@
 
 **Theorems I–K of Paper III.** [The unrestricted observer](Unrestricted.md) allows every position and every elementary time. [Eight bits](ShortDetector.lean) suffice on the original Rule 54 row. The [combined theorem](SparseCount.lean) gives unrestricted tests with at most 11 specified cells in the 296 direct classes and at most 12 across all 335 classes. The [conditional extension](UnrestrictedCount.lean) adds a class under Cook’s hypothesis with a separate rectangle. Check these totals with `--occurrence`. The [logspace analysis](Logspace.md) proves an output obstruction for the original compiler and verifies a compact seed with either marker. For each marker, a single transducer supports the word and its eight probes on the same output. See [Loader](variants/LoaderAudit.lean) and [Combined](variants/CombinedAudit.lean). Both space theorems use the [same Turing transducer model](Turing.lean) with one work tape.
 
-**Theorem L.** [One logspace transducer](PlanarLogspace.lean) supplies the same plane to both tests in all 335 classes. The [planar replay](Logspace.md#one-packet-for-the-planar-tests) checks the compact bank against the original census. It also checks the linear-area bound for 82 classes.
+**Theorem L and the filled-square corollary.** [`CA.Weak.Literal.theorem_L`](../Computability/TheoremL.lean) fixes one logspace transducer per rule in **335 classes (650 rules)**. Its input is any binary string, including a variable machine table. It prints at most five tiled rectangles in $O(n+1)$ bits for an $n$-bit input. On that one plane each of three fixed tests detects exactly the strings encoding halting instances. The tests use three distinct horizontal sites on an affine grid, at most twelve sites anywhere, and a [filled square](SquareTest.lean) anywhere. Their matches may occur at different times and places. Malformed strings give no match.
 
-**A third test on the same starts.** `CA.Weak.Planar.filled_bound` fixes a [filled square](SquareTest.lean) per host before choosing the machine or input. It occurs at some time and translation exactly on halting inputs. The grid and sparse tests use the same decoded plane. `filled_finite_bound` retains the linear-area bound in all 82 fixed-exterior classes. The three constructions use [direct codes and bands](SparseOccurrence.lean), [circuit layers](CircuitSquare.lean) and the [intrinsic alarm column](FourCells.lean). The [planar audit](variants/PlanarAudit.lean) checks both totals.
+In **82 classes (152 rules)** a second logspace transducer prints a [bitmap of flips](ChangePrinter.lean) against one fixed tiled plane per rule. Its rectangle has height bounded by a constant and area $O(n+1)$. Lean checks both output formats and their agreement with the tested plane. The deduction of logspace completeness is a written argument. See the [proof guide](Logspace.md#literal-rectangles-for-arbitrary-binary-inputs) and [reproduction commands](Logspace.md#checking-theorem-l).
 
 [ObserverCounts.lean](ObserverCounts.lean) counts classes and rule numbers at six sparse-test budgets. `Planar.pair_exact` ties each entry to the length of the actual test on the common start, including for the exchanged rule. These are upper bounds on the number of sites needed.
 
@@ -27,7 +27,7 @@
 | Rule 54 in the stripe for 81 and 1887 | 1 | 335 |
 | Rule 110 strip with Cook’s compiler | 1 | 336 |
 
-**Rule 110 status.** All 26 classes of Theorem G also have explicit Rule 110 circuits. In rule 1121 an [injective block code](Direct110.lean) runs Rule 110 in parallel on independent nine-row bands. Both this code and the two-column Rule 54 codes use the [same local check](PairTile.lean). The [strip](Shield.lean) simulates every row for all time even with an arbitrary exterior. [ShieldTransfer.lean](ShieldTransfer.lean) uses Cook to obtain a halting reduction for that strip. None of the 336 classes overlaps the [15 candidates with single-use parts](../../data/README.md#candidates-for-computational-universality), even after exchanging live and dead.
+**Rule 110 status.** The [circuit supplement](../../papers/census/supplement.pdf) gives the proof and [readout table](../../papers/census/supplement.pdf#page=3) for Theorem D. See [the separate index](../../papers/proofs.md#circuit-supplement) for the Lean declarations. All 26 classes of Theorem G also have explicit Rule 110 circuits. In rule 1121 an [injective block code](Direct110.lean) runs Rule 110 in parallel on independent nine-row bands. Both this code and the two-column Rule 54 codes use the [same local check](PairTile.lean). The [strip](Shield.lean) simulates every row for all time even with an arbitrary exterior. [ShieldTransfer.lean](ShieldTransfer.lean) uses Cook to obtain a halting reduction for that strip. None of the 336 classes overlaps the [15 candidates with single-use parts](../../data/README.md#candidates-for-computational-universality), even after exchanging live and dead.
 
 The finite-box argument excludes strong universality for at least **804 classes (1,576 rules)**, including **49 classes (90 rules)** in the unconditional list. [Counts](Counts.lean) handles 784 classes in which one exceptional neighbour cannot affect a cell in the uniform exterior after the first step. [Diamond](Diamond.lean) adds twenty alternating classes where each dark diagonal half-plane is restored every two steps. None of these twenty is in the unconditional list or the band list. [Box](Box.lean) gives a sharper square bound for nine of them when the starting radius exceeds one. The [separate finite-start proof](../Strong/README.md) establishes strong universality in 453 and 461 and their exchanges. Both classes already occur in the intrinsic list.
 
@@ -35,7 +35,7 @@ The finite-box argument excludes strong universality for at least **804 classes 
 
 For **82 classes (152 rules)** the same reduction allows every position and time, uses at most 12 specified cells and changes only finitely many sites of a fixed plane per host. [SparseCount](SparseCount.lean) proves `CA.Weak.sparse_finite_bound` by choosing a reference input and using its output as the common exterior. The [43 single-band codes](SparseCatalogue.lean), [26 circuits](CircuitStamp.lean) and [13 intrinsic hosts](FourCells.lean) account for the full list.
 
-The [worked example with rule 2254](../../papers/census/census.pdf#page=23) shows how to choose two adjacent rows that do not depend on the input. The [column table](../../papers/census/census.pdf#page=24) underlines these rows. [BandTables](BandTables.lean) and [BandOrbit](BandOrbit.lean) check 32 of the cuts, including the intermediate tick for paired codes. [SparseBandView](SparseBandView.lean) and [SparseBand](SparseBand.lean) include the other eleven and transfer the periodic evolutions to both sides of each cut. The source row fills one vertical period with the zero source encoded above and below it. The [combined replay](../../data/search/band_cuts.py) tests the splices independently. The earlier [grid transfer](BandTransfer.lean) for the 32 additions remains available in the default build.
+The [worked example with rule 2254](../../papers/census/census.pdf#page=25) shows how to choose two adjacent rows that do not depend on the input. The [column table](../../papers/census/census.pdf#page=26) underlines these rows. [BandTables](BandTables.lean) and [BandOrbit](BandOrbit.lean) check 32 of the cuts, including the intermediate tick for paired codes. [SparseBandView](SparseBandView.lean) and [SparseBand](SparseBand.lean) include the other eleven and transfer the periodic evolutions to both sides of each cut. The source row fills one vertical period with the zero source encoded above and below it. The [combined replay](../../data/search/band_cuts.py) tests the splices independently. The earlier [grid transfer](BandTransfer.lean) for the 32 additions remains available in the default build.
 
 Of the 82 classes, [42 satisfy confinement](BandCount.lean), so they cannot use a uniform background. Two classes admit both the origin test of Theorem H′ and [four-site occurrence anywhere](../Computability/Marker.lean) on uniform backgrounds. This leaves 38 classes (68 rules) open here for both questions.
 
@@ -44,7 +44,10 @@ The default build checks the 28,314 collision fixtures with [kernel proof terms]
 For the two programs in Theorems I and J, [LiteralWord](LiteralWord.lean)
 defines a single target independently of either program. In each build
 [CommonWord](CommonWord.lean) identifies every bit of the padded interval
-with that definition. The [replay guide](Unrestricted.md#reproduction)
+with that definition. The [bank model](BankModel.lean) lets the seed and
+marker vary independently. [`same_observers`](variants/PlanarAudit.lean)
+compares the original and compact rows' target words and eight probes
+in one environment. The [replay guide](Unrestricted.md#reproduction)
 explains how to compare the source manifests of the two proofs.
 
 ## The combined lower bound
@@ -202,7 +205,7 @@ python3 lean/Rule54/check.py --reuse "$D"
 
 Reuse trusts the retained compiled files. Use only your own successful kernel build. The checker rechecks the pinned upstream digest and the seven replay sources, refreshes the main project through Lake, rebuilds all local detector and counting modules and repeats the joint axiom audit. It does not replay the collisions. Make a new build for changes to replay code or the pin. Native builds cannot supply this cache.
 
-For a separate lemma importing `UniversalCount`, use the same environment in a subshell.
+For a separate lemma importing `UniversalCount`, use the joint environment in a subshell.
 
 ```sh
 (
@@ -211,6 +214,18 @@ For a separate lemma importing `UniversalCount`, use the same environment in a s
   lean -j2 -s 262144 MyLemma.lean
 )
 ```
+
+### Checking Theorem L
+
+Prepare [Mathlib for Lean 4.23.0](../Computability/README.md#run-the-checks) and set `MATHLIB` to its path. With `D` pointing to the default joint build above and both output directories unused, run
+
+```sh
+python3 -B lean/Rule54/check.py --reuse "$D" --occurrence
+python3 -B lean/Rule54/variants.py planar --reuse "$D" --keep "$D/planar"
+python3 -B lean/Rule54/printed.py --joint "$D" --mathlib "$MATHLIB" --keep "$D/printed"
+```
+
+The [planar replay](variants/PlanarAudit.lean) checks the packet for each fixed machine and initial state. The [final driver](printed.py) adds the literal printers and the [fixed interpreter](../Computability/Interpreter.lean) for arbitrary serialized inputs. It prints the `LEAN_PATH` for importing `Computability.TheoremL` with `ELAN_TOOLCHAIN=leanprover/lean4:v4.23.0`. The [full instructions](Logspace.md#checking-theorem-l) include the Mathlib pin, cache requirements and audit scope.
 
 ### Repository footprint
 
@@ -248,6 +263,11 @@ For comparison, `python3 lean/Rule54/check.py --native` selects the original [up
 | [StaggeredPairs](StaggeredPairs.lean) | Two-tick transfer through one data column and one spacer per source bit. |
 | [StaggeredCodes](StaggeredCodes.lean) | The 21 staggered tables and the local validity checks. |
 | [Direct54](Direct54.lean) | Single-step updates for each phase and all-column decoders in the 296 direct classes. |
+| [PlanarLogspace](PlanarLogspace.lean) | Fixed-machine packets and three tests on the same decoded plane. |
+| [PrintedPlane](PrintedPlane.lean) | The literal output formats, costs and observer requirements. |
+| [DistinctObservers](DistinctObservers.lean) | Distinct sparse coordinates, including disjoint circuit guards and data, preserved under exchange. |
+| [PlanarPrinter](PlanarPrinter.lean) | Tiled starts for all three families and change bitmaps in the fixed-exterior cases. |
+| [TheoremL](../Computability/TheoremL.lean) | One transducer per host for arbitrary binary instances, both counts and the final axiom audit. |
 | [Counts](Counts.lean) | Outer-totalistic, totalistic and blinking classes. The rule tables for 252, 3312 and 990 and the comparison with Banks. |
 
 ## Discovery checks

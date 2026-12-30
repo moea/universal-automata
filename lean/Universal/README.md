@@ -10,13 +10,63 @@ lake env lean Audit.lean
 
 [Audit.lean](../Audit.lean) lists the results and checks their axiom dependencies. The last command repeats that check using the built modules. The periodic-exterior reduction has a separate build below.
 
-### A lower bound with unrestricted delay
+## Matching bounds for a labelled cross rule
 
-Suppose a binary host of horizontal radius $R$ simulates every labelled $q$-state cross rule, with $q\ge4$. Then one target forces
-$w^2\ge(q-4)^4\lfloor\log_2 q\rfloor$ and $w\le Rg$ in **every** exact one-step simulation of side $w$ and delay $g$.
-[BlockLower.lean](BlockLower.lean) proves the counting and propagation bounds together. Two rules sharing an encoding must commute, even if their delays differ. [BlockSize.lean](BlockSize.lean) gives the explicit inequality in `CA.BlockLower.hard_target_explicit`. For the hosts of Theorem A take $R=1$.
+[BalancedHosts.lean](../BalancedHosts.lean) contains the combined theorem
+`CA.Balanced.host_vn_optimal`. For each of the 26 numbered binary hosts
+and each $q\ge4$, the worst-case side and delay for exact simulation of
+**one step** of a $q$-state von Neumann rule both have order
+$\Theta(q^{5/2}\sqrt{\log q})$. The proof uses integer inequalities on
+squares. Write $D=q^5\lfloor\log_2 q\rfloor$.
 
-Allowing a fixed output translation $(d_x,d_y)$ per round preserves the area bound and gives $w+|d_x|\le Rg$. The binary part of the target takes the OR of the two horizontal neighbours, so either side can force the output to change. See `CA.BlockLower.hard_target_drift_explicit`.
+* One side $w$ and delay $g$ work for every table at that alphabet size.
+  They satisfy $w^2\le (13\cdot640)^2\,3528D$ and
+  $g^2\le (42\cdot1860)^2\,3528D$. Each table has its own encoding.
+* For each host some table forces $D\le110w^2$ and $w+|d_x|\le g$ in
+  every simulation, even allowing a fixed translation $(d_x,d_y)$ per
+  round. In particular $D\le110g^2$. The witness can depend on the host.
+
+### Lower bound with unrestricted delay
+
+[BlockLower.lean](BlockLower.lean) applies to **any** binary host that
+simulates every such rule. A chain of uniform configurations visits all
+$q$ symbols. If two simulations agree on their side and their blocks for
+0 and 1, the corrected host updates commute and agree along the chain.
+This determines the entire code. A marker distinguishes any two different
+tables in the family by forcing their target updates to fail to commute.
+
+For the hardest table's minimum side $b$, the resulting count is
+$q^{(q-2)^5-q}\le b\,2^{2b^2}$. A change on either horizontal side of a
+uniform zero configuration forces $w+|d_x|\le Rg$ for horizontal radius
+$R$. See `CA.BlockLower.hard_target_drift_sharp` and its zero-drift
+counterpart `hard_target_sharp`. [BlockSize.lean](BlockSize.lean) converts
+the count to the explicit area inequalities. The earlier, weaker bounds
+remain available under their original names.
+
+### Balanced construction
+
+The construction applies for $q\ge2$. It coexists with the cubic layout
+used for the paper's examples and small-alphabet costs.
+
+1. [BalancedCost.lean](BalancedCost.lean) takes $k=\lceil\log_2 q\rceil$,
+   $C=2k+1$, $m=\min(q,\lfloor\sqrt{qC}\rfloor+1)$ and $n=\lceil q/m\rceil$.
+   For $M=\max(q^2m,q^2nC)$ the operation square has half-side
+   $h=2+16q+4M$, side $L=2h$ and delay $2L$.
+2. [BalancedTable.lean](BalancedTable.lean) splits the centre symbol into
+   quotient and remainder modulo $n$. The first table tests the quotient,
+   west and north. The second tests the remainder, east and south and
+   selects output rails. Each bit has two rails. One additional rail
+   starts every candidate decoder row. [BalancedSpec.lean](BalancedSpec.lean)
+   separates the fixed program from the predicted signal paths.
+3. [BalancedMacro.lean](BalancedMacro.lean) verifies both outputs of each
+   operation, the four boundaries and both endpoint frames. Only the
+   correct candidate passes all lit rails and reaches its storage column.
+4. [BalancedPlane.lean](BalancedPlane.lean) defines the executable
+   `CA.Balanced.waveCode`. The theorem `waveRealizes` proves injectivity
+   and exact reset on every infinite configuration. The planar host $U$
+   uses side $13h$ and delay $42L$. For either member of a physical row
+   of width $W$ and time $T$, `host_vn_exact` gives side $13WL$ and
+   delay $42TL$.
 
 ## From a local rule to a physical block
 
@@ -36,7 +86,15 @@ The obstruction in §8 is independent of the simulation. [Signals.lean](Signals.
 
 For Appendix B start at [SmallStreet.lean](SmallStreet.lean) for the one-bit projection and [Checker.lean](Checker.lean) for the storage test. The 64 local runs in `universal_64_runs` test an implementation. The separate theorem `universal_64_states` concerns a numbered alphabet. In [Six.lean](Six.lean), `checker` gives a side-two, two-step simulation on the checkerboard subtype. The inverse law `encode_decode` transports it to the numbered alphabet in `numbered_checker`.
 
-The counting argument in §6 is part of the written proof. The alternative [common clock](Clock/README.md) has a checked cost **given a schedule**. The schedule construction is a written argument.
+The alternative [common clock](Clock/README.md) has a checked cost **given a schedule**. The schedule construction is a written argument.
+
+### How the two seam lines give a tiling
+
+In the [3824 example](../../papers/intrinsic/intrinsic.pdf#page=14), use [`TileSet.pic`](Tiles.lean#L34) for the interior and [`BlinkTiles.seams`](Tiles.lean#L48) for the four ordered pairs of lines. [`Shape.check_sound`](Blocks.lean#L137) gives all seam checks through time $G$ and the masked interior at $G$.
+
+1. [`sharedSeams`](Tiles.lean#L96) identifies the prescribed histories on the two sides of each edge.
+2. In [`assembly_of_runs`](Tiles.lean#L108), [`vert`](Tiles.lean#L130) equates the two columns bit by bit and [`horiz`](Tiles.lean#L139) does the same for rows. One line belongs to the first interior and the other to its neighbour.
+3. [`tiling`](Tiles.lean#L148) uses each equality twice, once in each direction, to supply the missing neighbour of every boundary cell. [`Tiling.whole_eq`](Blocks.lean#L74) then identifies the joined pictures with the global orbit. The initial and final interiors give exact simulation.
 
 ## Periodic exterior
 

@@ -57,6 +57,11 @@ def adapt(module, text, program):
             raise ValueError(f"{module}: missing or repeated {stop!r}")
         text = text[:text.index(stop)] + ending
 
+    if module == "CommonWord":
+        # All three replayed proofs use the same model as the original.
+        # Lean checks the entire bank, marker and seed against this choice.
+        edit("abbrev profile : BankModel.Choice := .original",
+             f"abbrev profile : BankModel.Choice := .{program}")
     if module == "QueueTransfer":
         # The prefix reconstructs the row from three explicit words.
         cut("/-- All compiled rows agree", "end CA.Weak\n")
@@ -115,7 +120,6 @@ def adapt(module, text, program):
              dict(FreeProgram=1, FreeWord=1)),
             ("reference (-106009)", "reference (-2049)", dict(FreeWord=1)),
             ("(-reach+2)/Grid.P = -106009 by", "(-reach+2)/Grid.P = -2049 by", dict(FreeWord=1)),
-            ("-106009 ≤", "-2049 ≤", dict(CommonWord=2)),
             ("reach : Int := 106009 * Layout.P", "reach : Int := 2049 * Layout.P", dict(FreeSamples=1)),
             ("bit9 (Layout.leftWord", "bit8 (Layout.leftWord", dict(FreeProgram=1)),
             ("reach+9", "reach+8", dict(FreeWord=2, FreeSamples=2, ShortSamples=1, ShortDetector=4)),
@@ -123,15 +127,9 @@ def adapt(module, text, program):
             ("(pos _ _).1,show 4*(q-reach+2)+1", "(pos _ _).2.2,show 4*(q-reach+2)", dict(FreeSamples=1)),
             ("reach+8)%4 = 1", "reach+8)%4 = 0", dict(ShortDetector=1)),
             ("length : Nat := 7114177158185\n", "length : Nat := 137539656746\n", dict(Unrestricted=1)),
-            ("Fin 7114177158185,", "Fin 137539656746,", dict(CommonWord=1)),
         ]:
             if module in counts:
                 edit(token, replacement, counts[module])
-        if module == "CommonWord":
-            edit("import LiteralWord", "import ShortLiteral")
-            edit("Literal.", "ShortLiteral.", 20)
-            edit("ShortLiteral.expand", "Literal.expand", 2)
-            edit("ShortLiteral.batch.length = 165819 :=", "ShortLiteral.batch.length = 165534 :=")
     return defer_reports(text)
 
 
@@ -234,6 +232,7 @@ def replay(cache, out, program):
 
     build("UnrestrictedWords")
     build("ShortDetector")
+    build("CommonWord")
     if planar:
         build("TuringLogspace")
         (out / "changes.patch").write_text("".join(changes[k] for k in sorted(changes)))
@@ -247,7 +246,6 @@ def replay(cache, out, program):
         print("Verified a common logspace packet for 335 classes (650 rules), "
               "with linear-area changes in 82 classes (152 rules).")
         return
-    build("CommonWord")
     if loader:
         build("TuringLogspace")
         selected["LoaderPrinter"] = TEMPLATES / "LoaderPrinter.lean"

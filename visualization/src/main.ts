@@ -5,11 +5,11 @@ import {icon,type Icon} from './icons'
 
 const $=<T extends HTMLElement=HTMLElement>(sel:string)=>document.querySelector<T>(sel)!
 const scenes = {
- machine: {paper:'I',name:'Machine',deck:'Finite starts on a single diagonal',accent:'#ffbf77',pdf:'finite-start',page:17,
+ machine: {paper:'I',name:'Machine',deck:'Finite starts on a single diagonal',accent:'#ffbf77',pdf:'finite-start',page:11,
    text:'One diagonal carries both the clock and the tape. Each write returns at delays that are powers of two. Earlier writes can cancel one another, so the controller must choose the moments at which to listen.',
    try:'Follow a write into the memory and look for its echo. Change an input bit and see which samples change. The slot model skips the enormous distances travelled by physical particles.',
    source:'lean/Strong/README.md'},
- intrinsic:{paper:'II',name:'Universe',deck:'Thirteen hosts, one programmable simulation',accent:'#acaaff',pdf:'intrinsic',page:6,
+ intrinsic:{paper:'II',name:'Universe',deck:'Thirteen hosts, one programmable simulation',accent:'#acaaff',pdf:'intrinsic',page:7,
    text:'Each cell of a simulated world becomes a square of smaller machines. Two waves select the new state, then reset the workspace for the next update.',
    try:'Change the five inputs. Inspect an operation, then its underlying physical tile. Each scale has its own clock and boundary conditions. A replay of one tile is a local witness.',
    source:'lean/Universal/README.md'},
@@ -17,11 +17,11 @@ const scenes = {
    text:'Each miniature evolves a different rule from the same seed on a periodic square. A rule has twelve binary choices. The first six decide births and the last six survivals. Adjacent and opposite pairs count separately.',
    try:'Select a rule, then open Transitions to change one bit or exchange the meanings of live and dead. A patterned finite sample cannot establish universality. The catalogue marks what the papers prove.',
    source:'lean/Rule54/aliases.csv'},
- transfer:{paper:'III',name:'296 worlds',deck:'The direct encodings of Rule 54',accent:'#78e1d3',pdf:'census',page:12,
+ transfer:{paper:'III',name:'296 worlds',deck:'The direct encodings of Rule 54',accent:'#78e1d3',pdf:'census',page:13,
    text:'The same elementary Rule 54 row can be written into 296 distinct planar hosts. Some store one bit in a repeated column. Others need two columns and an extra tick to complete the update.',
    try:'Compare the row you recover from a host with the original Rule 54 evolution. In a two-tick code the intermediate picture need not encode a row at all. The other 39 classes in the census use circuits or intrinsic simulations.',
    source:'lean/Rule54/Direct54.lean'},
- detector:{paper:'III',name:'Eight probes',deck:'A halting pattern in Rule 54',accent:'#87e6cb',pdf:'census',page:10,
+ detector:{paper:'III',name:'Eight probes',deck:'A halting pattern in Rule 54',accent:'#87e6cb',pdf:'census',page:11,
    text:'On the rows constructed in Paper III, eight simultaneous observations suffice to recognize halting. These observations can span trillions of cells. The detector compares distant windows with one shared clock.',
    try:'Look for a competing alignment. Compare the bits at the station, the train ends and the program marker. The examples show local evidence. The separation argument for all times is in the paper.',
    source:'lean/Rule54/Unrestricted.md'}

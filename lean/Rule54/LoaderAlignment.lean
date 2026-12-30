@@ -130,7 +130,7 @@ private theorem sizes :
 
 /-- The right period starts at the same absolute phase for every seed.
 Matching period words alone would not establish this. -/
-private theorem tails (u v : List Bool) (x : Int)
+theorem tails (u v : List Bool) (x : Int)
     (outside : x ≤ 3 ∨ (4+(CA.Weak.queueWords u).m ≤ x ∧ 4+(CA.Weak.queueWords v).m ≤ x)) :
     (CA.Weak.queueWords u).read x = (CA.Weak.queueWords v).read x := by
   rw [CA.Weak.queue_read, CA.Weak.queue_read]

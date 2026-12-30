@@ -59,12 +59,19 @@ def environments(joint, nine, serial, main, library, effective, mathlib):
 
     sys.path.insert(0, str(LEAN))
     from Computability import check
+    from Rule54 import printed
     if json.loads((effective / "sources.json").read_text()) != check.manifest(library):
         raise ValueError("Stale Mathlib supplement or different Strong library")
     env = dict(os.environ, ELAN_TOOLCHAIN=toolchain)
     env.pop("LEAN_PATH", None)
     paths = check.mathlib_path(mathlib, env, full=True).split(os.pathsep)
     yield "Mathlib", "Computability.Marker", [effective, library, *paths], toolchain, {"Mathlib", "Marker"}
+
+    printers = joint / "printed"
+    if json.loads((printers / "sources.json").read_text()) != printed.manifest(joint):
+        raise ValueError("Stale Printed supplement or different joint or planar build")
+    paths = printed.lean_path(printers, joint, mathlib, env).split(os.pathsep)
+    yield "Printed", "Computability.TheoremL", paths, toolchain, {"Printed"}
 
     def libs(path):
         return [path / "main/.lake/build/lib/lean", path / "upstream/.verify"]
@@ -92,7 +99,8 @@ def export(joint, nine, serial, main, library, effective, mathlib):
             if audit not in audits:
                 continue
             module = Path(file).name
-            if audit in {"Main", "Mathlib", "Marker"}:
+            # Printed imports both Rule54 basenames and qualified Computability modules.
+            if audit == "Main" or file.startswith("Computability/"):
                 module = file.replace("/", ".")
             elif audit in {"Early", "Loader", "Combined"} and "/variants/" not in file:
                 module = "Variant." + module
@@ -120,7 +128,9 @@ def build_args(parser):
                         help="merged finite-start library containing Strong.olean")
     parser.add_argument("--main", type=lambda x: Path(x).resolve(), default=LEAN / ".lake/build/lib/lean",
                         help="retained Main library containing Audit.olean")
-    for name in ("joint", "nine", "serial"):
+    parser.add_argument("--joint", type=lambda x: Path(x).resolve(), required=True,
+                        help="retained joint build including planar/ and printed/ (see papers/README.md)")
+    for name in ("nine", "serial"):
         parser.add_argument("--" + name, type=lambda x: Path(x).resolve(), required=True,
                             help=f"retained {name} build (see papers/README.md)")
 

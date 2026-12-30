@@ -322,22 +322,40 @@ private theorem spacing (hw : 0 < w) (R g : Nat) :
   unfold z at *
   omega
 
-/-- All three observers use exactly the same encoded configuration. The
-unrestricted test has span 3D+1 with D the least multiple of w covering
-the disturbed strip. The filled square has the same side as this span. The bound also includes one-tick simulations. -/
-theorem four_filled (h : IntrinsicallyUniversal F) (bound : VerticalBound F R) :
-    ∃ (w D i j : Int) (g : Nat) (ψ : Cell → Int → Int → β) (a b : β) (H : Config β),
-      0 < w ∧ 0 < D ∧ 0 < g ∧ a ≠ b ∧
-      (w ∣ D ∧ height w R g ≤ D ∧ D ≤ height w R g + w - 1) ∧
-      Periodic w (enc w ψ (fun _ _ => blank)) ∧
-      (∀ z, Outside (enc w ψ (seed blank (start z))) (enc w ψ (fun _ _ => blank))) ∧
-      ∀ z, let c := enc w ψ (seed blank (start z))
-           (z.halts ↔ Aligned F w i j g a b c) ∧
-           (z.halts ↔ ∃ (t : Nat) (X Y : Int), ∀ p ∈ stamps D a b,
-             iter F.step t c (X+p.1) (Y+p.2.1) = p.2.2) ∧
-           (z.halts ↔ ∃ (t : Nat) (X Y : Int), ∀ a b : Int,
-             0 ≤ a → a < 3*D+1 → 0 ≤ b → b < 3*D+1 →
-             iter F.step t c (X+a) (Y+b) = H a b) := by
+/-- All readings are on one configuration. Only the first two tests use
+the block grid. The single pixel reads the centre of the aligned triple. -/
+structure Readings (F : Automaton β) (w D i j : Int) (g : Nat) (a b : β)
+    (H c : Config β) (z : Instance) : Prop where
+  centre : z.halts ↔ ∃ (k : Nat) (x : Int), iter F.step (g*k) c (w*x+i) (w+j) = a
+  aligned : z.halts ↔ Aligned F w i j g a b c
+  sparse : z.halts ↔ ∃ (t : Nat) (X Y : Int), ∀ p ∈ stamps D a b,
+    iter F.step t c (X+p.1) (Y+p.2.1) = p.2.2
+  square : z.halts ↔ ∃ (t : Nat) (X Y : Int), ∀ u v : Int,
+    0 ≤ u → u < 3*D+1 → 0 ≤ v → v < 3*D+1 → iter F.step t c (X+u) (Y+v) = H u v
+
+/-- A fixed encoder, exterior and observers for every input to the interpreter. -/
+structure AlarmWitness (F : Automaton β) (R : Nat) where
+  side : Int
+  gap : Int
+  i : Int
+  j : Int
+  delay : Nat
+  code : Cell → Int → Int → β
+  alarm : β
+  background : β
+  tile : Config β
+  side_pos : 0 < side
+  gap_pos : 0 < gap
+  delay_pos : 0 < delay
+  distinguishes : alarm ≠ background
+  spacing : side ∣ gap ∧ height side R delay ≤ gap ∧ gap ≤ height side R delay + side - 1
+  periodic : Periodic side (enc side code (fun _ _ => blank))
+  finite : ∀ z, Outside (enc side code (seed blank (start z))) (enc side code (fun _ _ => blank))
+  detects : ∀ z, Readings F side gap i j delay alarm background tile
+    (enc side code (seed blank (start z))) z
+
+theorem alarm_witness (h : IntrinsicallyUniversal F) (bound : VerticalBound F R) :
+    Nonempty (AlarmWitness F R) := by
   obtain ⟨w,g,φ,hw,hg,inj,sim⟩ :=
     Sim.trans (h _ _) (((coded.sum (Coded.fin 1)).runs localStep).sim)
   have diff : ∃ i j : Int, 0 ≤ i ∧ i < w ∧ 0 ≤ j ∧ j < w ∧ φ fire i j ≠ φ empty i j := by
@@ -351,7 +369,8 @@ theorem four_filled (h : IntrinsicallyUniversal F) (bound : VerticalBound F R) :
   let D : Int := w*m
   have hd := Int.mul_pos hw (show 0 < (m:Int) by omega)
   let ψ : Cell → Int → Int → β := fun c => φ (.inl c)
-  refine ⟨w,D,i,j,g,ψ,φ fire i j,φ empty i j,tile w i j φ m,hw,hd,hg,ne,⟨⟨m,rfl⟩,lo,hiD⟩,?_,?_,?_⟩
+  refine ⟨⟨w,D,i,j,g,ψ,φ fire i j,φ empty i j,tile w i j φ m,
+    hw,hd,hg,ne,⟨⟨m,rfl⟩,lo,hiD⟩,?_,?_,?_⟩⟩
   · intro x y u v hx hy
     simp only [enc,hx,hy]
   · intro z
@@ -400,9 +419,15 @@ theorem four_filled (h : IntrinsicallyUniversal F) (bound : VerticalBound F R) :
       have e := once z t y h (s-t-1) x
       rw [show t+(s-t-1)+1=s by omega,hit] at e
       contradiction
-    refine ⟨iff_of_true halt ⟨s+1,x,?_⟩,
+    refine ⟨iff_of_true halt ⟨s+1,x,?_⟩, iff_of_true halt ⟨s+1,x,?_⟩,
       iff_of_true halt ⟨g*(s+(m+1)),w*x+i,w+j,?_⟩,
       iff_of_true halt ⟨g*(s+(m+1)),w*x+i-w,w+j,?_⟩⟩
+    · change iter F.step _ (enc w φ (initial c)) _ _ = _
+      rw [sample, iter_add target.step, ordinary c s before, read]
+      have e := picture z s x hit 0 0 1 (by decide)
+      simp only [iter,c,column,Int.add_zero] at e ⊢
+      rw [e]
+      rfl
     · intro p
       change iter F.step _ (enc w φ (initial c)) _ _ = _
       rw [sample, iter_add target.step, ordinary c s before, read]
@@ -431,12 +456,16 @@ theorem four_filled (h : IntrinsicallyUniversal F) (bound : VerticalBound F R) :
       apply exclude bound hw φ (iter step (t/g) c) u hdu ⟨m,rfl⟩ ne X Y
       rw [← ordinary c (t/g) (before _), ← sample, ← iter_add, Nat.div_add_mod]
       exact observed
-    refine ⟨iff_of_false halt ?_, iff_of_false halt ?_, iff_of_false halt ?_⟩
+    have noCentre (k : Nat) (x : Int) :
+        iter F.step (g*k) (enc w φ (initial c)) (w*x+i) (w+j) ≠ φ fire i j := by
+      rw [sample,ordinary c k (before k),read]
+      exact Ne.symm ne
+    refine ⟨iff_of_false halt ?_, iff_of_false halt ?_, iff_of_false halt ?_, iff_of_false halt ?_⟩
+    · rintro ⟨k,x,hit⟩
+      exact noCentre k x hit
     · rintro ⟨k,x,observed⟩
-      have center := observed 1
-      change iter F.step (g*k) (enc w φ (initial c)) (w*(x+(1-1))+i) (w+j) = φ fire i j at center
-      rw [Int.sub_self,Int.add_zero,sample,ordinary c k (before k),read] at center
-      exact ne center.symm
+      apply noCentre k x
+      simpa using observed 1
     · rintro ⟨t,X,Y,obs⟩
       exact noStamps t X Y obs
     · rintro ⟨t,X,Y,obs⟩
@@ -448,6 +477,27 @@ theorem four_filled (h : IntrinsicallyUniversal F) (bound : VerticalBound F R) :
         rcases hp with rfl|rfl|rfl|rfl <;> dsimp <;> omega
       rw [Int.add_assoc]
       exact (obs _ _ b.1 b.2.1 b.2.2.1 b.2.2.2).trans (tile_stamps hw φ hi hi' hj hj' m hm p hp)
+
+/-- All three observers use exactly the same encoded configuration. The
+unrestricted test has span 3D+1 with D the least multiple of w covering
+the disturbed strip. The filled square has the same side as this span. The bound also includes one-tick simulations. -/
+theorem four_filled (h : IntrinsicallyUniversal F) (bound : VerticalBound F R) :
+    ∃ (w D i j : Int) (g : Nat) (ψ : Cell → Int → Int → β) (a b : β) (H : Config β),
+      0 < w ∧ 0 < D ∧ 0 < g ∧ a ≠ b ∧
+      (w ∣ D ∧ height w R g ≤ D ∧ D ≤ height w R g + w - 1) ∧
+      Periodic w (enc w ψ (fun _ _ => blank)) ∧
+      (∀ z, Outside (enc w ψ (seed blank (start z))) (enc w ψ (fun _ _ => blank))) ∧
+      ∀ z, let c := enc w ψ (seed blank (start z))
+           (z.halts ↔ Aligned F w i j g a b c) ∧
+           (z.halts ↔ ∃ (t : Nat) (X Y : Int), ∀ p ∈ stamps D a b,
+             iter F.step t c (X+p.1) (Y+p.2.1) = p.2.2) ∧
+           (z.halts ↔ ∃ (t : Nat) (X Y : Int), ∀ a b : Int,
+             0 ≤ a → a < 3*D+1 → 0 ≤ b → b < 3*D+1 →
+             iter F.step t c (X+a) (Y+b) = H a b) := by
+  obtain ⟨d⟩ := alarm_witness h bound
+  exact ⟨d.side,d.gap,d.i,d.j,d.delay,d.code,d.alarm,d.background,d.tile,
+    d.side_pos,d.gap_pos,d.delay_pos,d.distinguishes,d.spacing,d.periodic,d.finite,
+    fun z => ⟨(d.detects z).aligned,(d.detects z).sparse,(d.detects z).square⟩⟩
 
 /-- Both observers use exactly the same encoded configuration. The
 unrestricted test has span 3D+1 with D the least multiple of w covering

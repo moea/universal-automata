@@ -6,16 +6,16 @@ The [intrinsic paper](../papers/intrinsic/intrinsic.pdf) uses the tiles below. T
 
 | file | used in the paper for |
 |---|---|
-| [`tiles/252.json`](tiles/252.json) | Intrinsic universality §6.4, Rule 252 on the four-phase background. [Device coordinates and clock routes](search/rule252/layout.py) · [Certificate generator](search/rule252/generate.py) |
-| [`tiles/453.txt`](tiles/453.txt) | Intrinsic universality §6.3, Rule 453 on the alternating plane. [Device coordinates and routes](search/layout453.py) · [Interactive local replay](461.html#453) |
-| [`tiles/461.txt`](tiles/461.txt) | Intrinsic universality §6.3, Rule 461 on the alternating plane. [Interactive local replay](461.html) |
+| [`tiles/252.json`](tiles/252.json) | Intrinsic universality §6.5, Rule 252 on the four-phase background. [Device coordinates and clock routes](search/rule252/layout.py) · [Certificate generator](search/rule252/generate.py) |
+| [`tiles/453.txt`](tiles/453.txt) | Intrinsic universality §6.4, Rule 453 on the alternating plane. [Device coordinates and routes](search/layout453.py) · [Interactive local replay](461.html#453) |
+| [`tiles/461.txt`](tiles/461.txt) | Intrinsic universality §6.4, Rule 461 on the alternating plane. [Interactive local replay](461.html) |
 | [`staggered.csv`](staggered.csv) | Theorem F, 146 alternating column witnesses and 21 paired witnesses |
-| [`tiles/tiles_3824.json`](tiles/tiles_3824.json) | Intrinsic universality §6.2, rules 3824, 3832, 3760 and 3768 |
-| [`tiles/tiles_3792.json`](tiles/tiles_3792.json) | Intrinsic universality §6.2, rule 3792 |
-| [`tiles/tiles_3800.json`](tiles/tiles_3800.json) | Intrinsic universality §6.2, rule 3800 |
-| [`tiles/tiles_3736.json`](tiles/tiles_3736.json) | Intrinsic universality §6.2, rule 3736 |
-| [`tiles/tiles_3728.json`](tiles/tiles_3728.json) | Intrinsic universality §6.2, rule 3728 |
-| [`tiles/tiles_3312.json`](tiles/tiles_3312.json) | Intrinsic universality §6.2, rules 3312 and 3320 |
+| [`tiles/tiles_3824.json`](tiles/tiles_3824.json) | Intrinsic universality §6.3, rules 3824, 3832, 3760 and 3768 |
+| [`tiles/tiles_3792.json`](tiles/tiles_3792.json) | Intrinsic universality §6.3, rule 3792 |
+| [`tiles/tiles_3800.json`](tiles/tiles_3800.json) | Intrinsic universality §6.3, rule 3800 |
+| [`tiles/tiles_3736.json`](tiles/tiles_3736.json) | Intrinsic universality §6.3, rule 3736 |
+| [`tiles/tiles_3728.json`](tiles/tiles_3728.json) | Intrinsic universality §6.3, rule 3728 |
+| [`tiles/tiles_3312.json`](tiles/tiles_3312.json) | Intrinsic universality §6.3, rules 3312 and 3320 |
 | [`rule110.json`](rule110.json) | Theorem D, the original 25 Rule 110 towers |
 | [`towers.json`](../lean/Rule54/Circuits/towers.json) | Theorem G, the Rule 54 blocks and caps for the same 25 hosts |
 | [`stripe81.py`](stripe81.py) | The 26th host in D and G, with separate Rule 110 and Rule 54 stripes |
@@ -24,7 +24,7 @@ The [intrinsic paper](../papers/intrinsic/intrinsic.pdf) uses the tiles below. T
 
 **Timed particles in Rule 252.** Each tile has side 640 and takes 1,860 ticks. One cell of the street automaton consists of four such tiles. In [252.json](tiles/252.json), `tiles` is keyed by column and row parity, so `"10"` means odd column and even row. Each orientation gives both `gate` and `pass` with their output bits set to zero. The two outgoing particles are present even for zero. Changing a bit moves the corresponding particle.
 
-To reconstruct the timing calculation in §6.4, list each path's arrival times for inputs `00, 01, 10, 11`. Subtract the first component to remove common delays. When combining two paths, restore their relative delay and check each pair against the tested station cases. For the folded returns count two ticks per diagonal unit and 24 extra per turn. The [layout](search/rule252/layout.py) lists every turn.
+To reconstruct the timing calculation in §6.5, list each path's arrival times for inputs `00, 01, 10, 11`. Subtract the first component to remove common delays. When combining two paths, restore their relative delay and check each pair against the tested station cases. For the folded returns count two ticks per diagonal unit and 24 extra per turn. The [layout](search/rule252/layout.py) lists every turn.
 
 The phase-zero background has live cells exactly where both coordinates are even. The four entries of `background` give the repeating 2 × 2 squares at successive phases, with bit index `x % 2 + 2*(y % 2)`. The lists in `rest`, `h` and `v` give sites to toggle using the zero-based index `640*y + x`, starting at the top left. The three `mark` pairs give the (x, y) coordinates where the horizontal bit, vertical bit and gate flag can be read. This example recovers the even-even gate with output bits 10.
 
@@ -41,7 +41,7 @@ def live(x, y):
 assert [live(x, y) for x, y in tile["mark"]] == [True, False, True]
 ```
 
-Use `tile["v"]` in the same way for a vertical one. To reproduce the data, run the [generator](search/rule252/generate.py) with Python 3.10 or newer from the repository root. It tests both outputs on all eleven pairs of arrival times in §6.4, checks the stations with absorbers, constructs the clocks, bends and stations, runs the four incoming pairs for each kind in the even-even orientation and derives the other orientations by rotation. It compares all three files byte for byte, including [the seam histories](../lean/Theorem252/Data.lean) and [the 32 intermediate pictures at tick 176](../lean/Theorem252/Cuts.lean).
+Use `tile["v"]` in the same way for a vertical one. To reproduce the data, run the [generator](search/rule252/generate.py) with Python 3.10 or newer from the repository root. It tests both outputs on all eleven pairs of arrival times in §6.5, checks the stations with absorbers, constructs the clocks, bends and stations, runs the four incoming pairs for each kind in the even-even orientation and derives the other orientations by rotation. It compares all three files byte for byte, including [the seam histories](../lean/Theorem252/Data.lean) and [the 32 intermediate pictures at tick 176](../lean/Theorem252/Cuts.lean).
 
 ```sh
 python3 -B data/search/rule252/generate.py --check
@@ -89,6 +89,11 @@ Use each orientation as supplied. Some are independent drawings. For example, in
 
 In 3792 and 3800 the gates agree but the passes differ at 55 cells and use opposite settings of B2o. Both depend on S0 in the turns, splitters and gates. In 3736 there are no isolated cells at rest, but B2o supplies births as a signal passes. A random search for 3728 found two signals that destroy one another in a turn. SAT supplied the second approach.
 
+**Rule 3312 and earlier circuitry.** The [96 × 96 tile pictures](tiles/tiles_3312.json) were found by SAT, as recorded in [the generated certificate](../lean/Universal/Tiles/T3312.lean#L2). The earlier B34/S0134V devices are relevant precedents. The following source notes preserve the attributions visible in the forum index on 30 December 2026.
+
+- [Layz Boi, 11 February 2025, 11:32 pm](https://conwaylife.com/forums/viewtopic.php?t=2597&start=125) lists “ANOT gate rt:27” and wire delays. [Naszvadi’s post of 27 December 2025](https://conwaylife.com/forums/viewtopic.php?t=2597&start=125#p223249) concerns a Rule 110 unit cell.
+- [Naszvadi, 25 January 2026, 12:09 pm](https://conwaylife.com/forums/viewtopic.php?t=3180&start=450) credits Layz Boi with components including splitters and writes “I just constructed a P32n crossover”. These are reports by the designers. The replay below checks the supplied tile masks.
+
 The census gives the Rule 54 column codes directly. See [the proof notes](../lean/Rule54/README.md#pattern-and-grid) for the same codes as text and their reading coordinates.
 
 ## Checking the patterns
@@ -127,6 +132,8 @@ assert (H,V) = saved pair
 ```
 
 Run [`python3 -B data/replay_tiles.py`](replay_tiles.py) from the repository root with Python 3.10 or newer and assertions enabled. The changed bit counts relative to `H0,V0` at steps 0, 1, 20 and 21 are (1, 2), (10, 12), (10, 12) and (1, 2). The script checks every exit and the final picture. It also reads the [physical tile literals](../lean/Universal/Tiles/) and [Rule 252 data](../lean/Theorem252/Data.lean), replays 128 runs per rule, checks seam histories and reset, compares unused rule entries with the 64-run test and prints the changes along the 3824 vertical seam. The seam coordinates are (row including frame, column within seam).
+
+For the [worked 3824 gate](../papers/intrinsic/intrinsic.pdf#page=14), the replay also checks the stride of 71, the change at bit 1846 at step 2, both output masks and the complete interior at step 87. With old outputs 00 and inputs 10, the changed bits relative to the resting gate are 3119, 3191, 4729 and 4801.
 
 Run [the scalar street checker](replay_rotations.py) with `python3 -B data/replay_rotations.py`. It checks all 832 runs for the 52 supplied triples, then repeats with four rotations of each of the 13 even-even triples. A clockwise turn sends `(x,y)` to `(12-y,x)` and column and row parities `(i,j)` to `(j,1-i)`. The two families differ at 33 triples. Lean uses the supplied triples. With `--generators-only` the checker replays just the 208 even-even cases and checks the north exit of the rotated storage fork.
 
@@ -189,6 +196,8 @@ The script also reconstructs the original six-lane Rule 110 cylinder. Pass Naszv
 Each of the 25 entries gives a repeating `block` and the end cap (`foot`) below the lowest block. For a 1 in the starting row, apply the triples (row, column, value) in `signal`, counting from the top left of the lowest block. Coordinates start at zero. Each generation takes `steps` ticks and moves `shift` blocks horizontally. If `probe` is `[r0, r1, c0, c1]`, the readout region covers rows `r0 ≤ r < r1` and columns `c0 ≤ c < c1`.
 
 ### Coordinates for Theorem D
+
+[Table 1 of the circuit supplement](../papers/census/supplement.pdf#page=3) gives the readout parameters for all 26 host classes. The [worked example](../papers/census/supplement.pdf#page=4) follows one block in rule 452.
 
 The JSON block starts 5 rows below the cut used in Lean and the paper, or 10 rows below for rule 3208. To use the readout formula with the JSON origin, leave `x` and the time unchanged and subtract that offset from `y`.
 

@@ -1,82 +1,27 @@
-\needspace{21\baselineskip}
+\needspace{16\baselineskip}
 \appendix
 \section{A nineteen-site test with a separate clock}\label{app:clock}
 
-Lean proves the contiguous test using a separate clock.
+Theorem~\ref{thm:word} uses the train and station to tell time.
+A second test reads three clock bits in an undisturbed gap.
 Each string starts at the given offset in the notation of
 Section~\ref{sec:word}.
-\begin{center}
-\begin{tabular}{@{}rcl@{}}
-\toprule
-First offset & Required bits & Role\\\midrule
-$-4KP+9$           & $\mathtt{0}$      & Phase of the unused program\\
-$3$                & $\mathtt{001111}$ & Front of the left bank\\
-$P$                & $\mathtt{110}$    & Background clock\\
-$4g-3$             & $\mathtt{10100}$  & Leading end of the train\\
-$4(g+9{,}996)-2$   & $\mathtt{0100}$   & Trailing end of the train\\
-\bottomrule
-\end{tabular}
-\end{center}
+\input{clock-probes}
 
 \begin{corollary}
 These nineteen sites are a restriction of $W$ including both endpoints.
 They occur together at some time and translate on the row of
 Theorem~\ref{thm:word} exactly when the machine halts.
 \end{corollary}
-\begin{proof}
-The five strings come from the marker, $\mathtt{c7c}$, $\mathtt d$,
-$\mathtt{d1}$ and $\mathtt{11}$ in the forward picture of
-Theorem~\ref{thm:word}. Suppose they occur at $X$ and $t=4u+s$,
-$0\le s<4$. The background cycles through
-$\mathtt{1101},\mathtt{0010},\mathtt{0111},\mathtt{1000}$.
-Neither the front nor the leading string occurs in any rotation.
-Both therefore require departures from background at $4u$.
+The front and the leading end both differ from every rotation of
+the background. Their backward cones must therefore meet the two
+possible sources of disturbance, the stations and the moving train.
+This leaves the clock on pure background. Its three bits reduce the
+possible time and space residues modulo four to $(0,0)$ and $(2,2)$.
+Advancing the latter case by two ticks forces a front that no station
+can display. At the surviving alignment the train spans 9,997 digits
+and the western bit selects phase~98.
 
-In the backward cone of a window of at most six cells starting at
-$y$, every digit $j$ satisfies $y-6\le4j\le y+8$. Modulo the pitch
-$P$ the front, clock and leading cones are at least $P/4-6$ digits
-apart. By Lemma~\ref{lem:geometry} at most one can meet the slot
-neighbourhoods of radius $171{,}082$ and at most one the moving
-interval of length at most $9{,}997$. The front and leading cones
-use both. The clock sees pure background, so $\mathtt{110}$ forces
-$(s,X\bmod4)=(0,0)$ or $(2,2)$.
-
-In the first case set $4q=X$, $i=q+g$. In the second advance two steps
-and set $4q=X+2$, $i=q+g-1$. The local calculation in the latter case,
-indexing each window from zero, is
-\begin{center}\small
-\begin{tabular}{@{}ccc@{}}
-\toprule
-Window at $t$ & Positions read at $t+2$ & Forced bits\\\midrule
-$\mathtt{001111}$ & $2,3,4$ & $\mathtt{100}$\\
-$\mathtt{10100}$ & $2$ & $\mathtt{0}$\\
-$\mathtt{0100}$ & $1$ & $\mathtt{0}$\\
-\bottomrule
-\end{tabular}
-\end{center}
-The first and last lines allow either unknown neighbour on the right
-and left respectively. In both cases the selected grouped tick gives
-weight-four bits zero at $i,i+9{,}996$. The front bits at $4q+3$
-force a departure from $\mathtt d$ at $q$ or $q+1$, at distance
-at least $g-2$ from $i$ modulo $P$, excluding collision.
-
-The endpoints differ from background. Their distance lies between
-$2\cdot4096$ and $P-2\cdot4096$, precluding two stationary sites.
-One thus lies on the moving word, too far to disturb the front.
-Hence $|q-kP|\le4097$ for some slot $k$. Since $g=P/2$, both
-endpoints lie over 4,096 digits inside its eastern gap, on the
-moving word. Eastbound digits have weight-four bit one and shorter
-words span at most 9,989 digits. Only $B_{1250}$ spans the required
-9,997. Its anchor must be $i$, so $L\le k<H$.
-
-In the second alignment $\mathtt{100}$ requires an odd digit before
-one beginning $\mathtt{00}$. In the subtractor and records of
-Lemma~\ref{lem:geometry}, candidates $\mathtt3,\mathtt1$ follow even
-digits $\mathtt c,\mathtt e$. In the first alignment $\mathtt{001111}$
-requires an even digit, a seven and a digit with high bit set.
-A record's $\mathtt8$ precedes two sevens. Only the subtractor's
-initial $\mathtt{c7c}$ passes. Thus $X=4LP$ at the original tick.
-The western bit forces phase~98 and Lemma~\ref{lem:signal} gives halting.
-\end{proof}
-This argument also applies to the compact row. For the shorter word
-on page~\pageref{cor:short-marker} move only the western probe.
+Appendix~A of the \href{supplement.pdf}{supplement} gives the full
+calculation. It also covers the compact row and the
+\hyperref[cor:short-marker]{shorter marker}.

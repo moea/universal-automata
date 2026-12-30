@@ -7,10 +7,20 @@
 {\sbox0{\small $q$}}
 \title[Finite-Start Computation in Isotropic Cellular Automata]{Finite-Start Computation in Two-State Isotropic Cellular Automata on the Square Grid}
 \input{../shared/byline}
+\date{Draft, 30 December 2026}
 \begin{abstract}
 Given a finite list of live sites on an otherwise dead square grid, will the origin ever be live? For the isotropic two-state rules \textbf{453 and 461}, each reading the centre and its four edge neighbours, this problem is complete for the computably enumerable sets under computable many-one reductions. A 13-site terminal keeps the origin dark through both phases of the alternating background until a simulated machine halts. On finite changes to either uniform plane, searching anywhere at any time for $\mathtt{1001}$ on four equally spaced horizontal sites gives the same completeness result for every sufficiently large odd spacing.
 
-A collision writes a bit on a bare diagonal. Elementary Rule~90 returns it at exponentially increasing intervals. We store the growing tape and its clock on \emph{one diagonal}. We prove a conditional spacing bound for an eventually periodic clock and optimal linear radius for a specified universal source with fixed input diagonals. Confinement excludes finite-start universality for 804 exchange classes (1576 rules), including eleven intrinsically universal classes. Lean~4 verifies completeness, the encoders, first-hit times and confinement checker. We prove the logarithmic space bound in the text.
+A collision writes a bit on a bare diagonal. Elementary Rule~90
+returns it at exponentially increasing intervals. We store the growing
+tape and its clock on \emph{one diagonal}. We bound the field spacing
+for a specified clock and the input radius for a fixed set of input
+diagonals. In 804 exchange classes (1,576 rules), including eleven
+intrinsically universal classes, confinement makes pattern occurrence
+on any fixed affine spacetime grid decidable on finite changes to
+either uniform plane, even with the pattern as input. Lean~4 verifies
+completeness, the encoders, first-hit times and the confinement checker.
+The logarithmic space bound is a written proof.
 \end{abstract}
 \maketitle
 \pdfbookmark[1]{\contentsname}{contents}
@@ -23,7 +33,38 @@ A finite circuit can hold a Turing machine's transition table. Where can it put 
 
 A configuration maps $\mathbb Z^2$ to $\{0,1\}$, dead or live. All sites update together each \emph{tick}. The uniform plane alternates, so a live cell occurs \emph{somewhere} by tick one even without a halt. We watch the origin. With a second terminal, a four-cell pattern first appears anywhere when the origin first lights up (Section~\ref{sec:beacon}).
 
-The choice of a designated cell follows Banks~\cite[p.~200]{banks70}. Codd's binary impossibility result~\cite[Proposition~6]{codd} requires a passive output tape on a quiescent background (Section~\ref{sec:related}).
+\runin{What is finite?}The number of states, the number of local rules
+and the extent of the initial installation are separate choices.
+On the five-site cross, Banks used three states for a finite computer
+and two for an installation with a periodic background~\cite{banksthesis,lindgrennordahl}.
+Sipper's finite binary input uses a spatial assignment of two local
+rules extending to infinity~\cite[Section~2.5, p.~27]{sipper}.
+Here every site follows the same binary rule. Only the finite list of
+initially live sites depends on the machine and its input.
+
+We follow Banks~\cite[p.~200]{banks70} in watching a designated cell.
+Codd's exclusion~\cite[Proposition~6]{codd} requires a passive output
+tape on a quiescent background. Our memory stays active and we ask for
+one bit, whether the machine halts (Section~\ref{sec:related}).
+
+\runin{Which background?}Consider Banks' rule~3824. Given finite
+changes to either uniform plane, we can decide whether a specified
+pattern ever appears anywhere. Given finite changes to a suitable
+fixed periodic tiling, the same search detects halting for a fixed
+square pattern~\cite[Proposition~2]{companionIntrinsic}. A block
+simulation can encode a blank cell by a nonuniform tile
+\cite[before Theorem~4]{ollinger08}.
+
+Ollinger~\cite[Theorem~9]{ollinger08} and Ollinger and
+Richard~\cite[Theorem~11]{fourstates} pose the pattern problem for
+a \emph{finite configuration}. If this means a finite change to a
+quiescent uniform background~\cite[p.~104]{ollingerjac}, intrinsic
+universality does not imply undecidability of this problem in two
+dimensions.
+Section~\ref{sec:limits} gives eleven counterexamples, including 3824.
+Ollinger's talk~\cite[p.~25]{ollingerslides} explicitly allows
+ultimately periodic inputs. The counterexamples do not apply to
+that formulation.
 
 \input{../shared/rule-numbering}
 
@@ -66,7 +107,10 @@ The first hit, if any, is even. The same list works for $r^*$ with colours excha
 
 \runin{Even sampling (H).}\phantomsection\label{cor:even}The first-hit guarantee lets us replace $t$ by $2t$ in the test without changing the encoder.
 
-This implication is specific to the encoded starts. For example, the empty list gives a hit at every odd tick and none at even ticks.
+The host, watched cell and colour are fixed before we read $(M,z)$.
+The encoder prints coordinates only. The agreement between schedules
+is specific to its output. The empty list, for example, gives a hit at
+every odd tick and none at even ticks.
 
 \begin{corollary}[completeness]\phantomsection\label{cor:complete}
 For each of the four fixed rules and either schedule, existence of a hit on an arbitrary finite list is complete for the computably enumerable sets $(\Sigma^0_1)$ under computable many-one reductions.
@@ -348,7 +392,7 @@ For a right move initialize a carry to $v$. On reaching the successor of $x_i$, 
 \subsection{A shared schedule}
 
 \begin{proposition}\label{prop:serial}
-For each of 453 and 461 the interpreter can run with one diagonal, one port, a controller with at most 22 bits of state and a finite initial input stream. Each field is written in the next frame 42 slots after it is read. From a binary machine and input one can compute the initialization so that the controller emits a halt pulse if and only if the machine halts.
+For each of 453 and 461 the interpreter can run with one diagonal, one port, at most 22 bits of abstract controller state and a finite input stream. On every defined move, the write slot of successor field $a$ is 42 slots after the read slot of current field $a$ for all positions common to both words. From a binary machine and input one can compute the initialization so that the controller emits a halt pulse if and only if the machine halts.
 \end{proposition}
 
 \begin{proof}
@@ -361,7 +405,7 @@ For $b>0$ initial pairs choose $T_0$ as the least power of four strictly greater
  u_n(a)=T+21(n+1)+6a,\qquad
  w_n(a)=2u_n(a)+7,\qquad r_n(a)=w_n(a)+2T .
 \]
-Write the clock mark at slot zero. For each frame reached, including a halting frame, write its bits at $w_n(a)$. All other writes are zero. Read at $r_n(a)$. Pairs are 36 slots apart and $w_{n+1}(a)=r_n(a)+42$.
+Prescribe the write history $W$ by putting the clock mark at slot zero and the bits of each frame reached, including a halting frame, at $w_n(a)$. Put zeros elsewhere. The intended read slots are $r_n(a)$. Pairs are 36 slots apart and $w_{n+1}(a)=r_n(a)+42$.
 
 Take the initial state and scan from the compiled frame. Two lanes supply an enable at $2T_0$ and the first word's ones at their write slots. Both are empty from $4T_0$ onwards. Section~\ref{sec:controller} allows one slot for routing by delivering the word a slot early.
 
@@ -384,11 +428,23 @@ Odd  & 2 & 2 & 4 & 11 & 3 & 8 & 7 & $2T$\\
 \bottomrule
 \end{tabular}
 \end{center}
-Before scaling, writes in the same residue differ by a multiple of six. Writes in different residues belong to different words and differ by an odd number greater than one. Neither gap is a power of two. At a read in the indicated window and residue, writes through word $n$ are too old for delays up to $T/2$. Delay $2T$ requires a write in residue zero modulo three. Longer powers reach before startup. Any intervening write of word $n+1$ has gap three modulo six. Only delay $T$ can contribute, giving zeros before the first field and at index $3l$.
+First consider just the unscaled data. Two writes in the same residue differ by a multiple of six. Writes in different residues belong to different words, so their gap is odd and exceeds one by the separation of the write windows. Neither gap is a power of two.
 
-Scaling doubles the gaps, preserving the power-of-two test. Probe the clock in phases 4 and 8. Powers of two have residue 1, 2, 4 or 8 modulo twelve, so the clock mark affects neither data reads nor writes. Gaps from data writes to clock probes have residue 5, 7, 9 or 11. From slot four onwards a clock probe returns no particle precisely at powers of two.
+Take any $s\in[2T,5T/2)$ in the indicated read residue. Word $n+1$ may already be arriving, but the gap from any of its earlier writes to $s$ is $5-2$ or $4-1$ modulo six. Both give three, impossible for a power of two. Later words start at or after $4T$. For words through $n$, test a power-of-two delay $h$ as in~\eqref{eq:strong-echo}.
+\begin{itemize}
+\item If $h\le T/2$, then $s-h\ge3T/2$, after all these writes.
+\item If $h=T$, then $s-h\in[T,3T/2)$, in the write residue of word $n$.
+\item If $h=2T$, then $s-h\equiv0\pmod3$ in both rows of the table. No word writes there. For $h\ge4T$ the source time is negative.
+\end{itemize}
+Thus the only possible contribution is the bit at $s-T$, with zero before the first field and at the first unused validity. Scaling by $u\mapsto2u+7$ doubles all data gaps and preserves the power-of-two test.
 
-\runin{Finding the first bit.}Ignore clock echoes through enable. Each later echo at $C_n$ starts an instruction. Sample at $C_n+d$ and every twelve slots thereafter, counting silence as one. Undoing $u\mapsto2u+7$ puts both starts inside the read window. Waiting one slot after phase 4 would give $2T-3$, outside it. The first validity is at
+\runin{What the port returns.}In every slot request a probe exactly when the phase modulo twelve is 3 or 5 (data) or 4 or 8 (clock). Write $\pi(q)$ for this \repofile{lean/Strong/Common/SerialClock.lean}{request bit}. The phases exclude writes, which occur at 9 and 11 apart from slot zero. Powers of two have residue 1, 2, 4 or 8, so the clock mark affects neither data probes nor data writes. Gaps from data writes to clock probes have residue 5, 7, 9 or 11. The raw return bit is therefore
+\[
+ V(0)=0,\qquad V(q)=\pi(q)\land\neg E(q)\quad(q>0).
+\]
+Silence means one only on a requested probe. From slot four onwards the silent clock probes occur precisely at powers of two.
+
+\runin{Finding the first bit.}Ignore clock echoes through enable. The remaining clock echoes give commands at $C_n=4T_n$. While running, use the command to start a move or report a missing instruction. For a move, sample $\neg V$ at $C_n+d$ and every twelve slots thereafter until the next command. Undoing $u\mapsto2u+7$ puts both starts inside the read window. Waiting one slot after phase 4 would give $2T-3$, outside it. The first validity is at
 \[
  r_n(0)=C_n+d+12g,\qquad g=3(n+1)+\lfloor(n+1)/2\rfloor .
 \]
@@ -405,7 +461,7 @@ All $g$ preceding samples are zero, so the controller waits for a one without st
 \]
 On a valid triple advance the stored bits $(x_{i-1},x_i)$ to $(x_i,x)$ for a right move, or $(y_{i-1},y_i)$ to $(y_i,y)$ for a left move. The first missing validity finishes the pending pair with zero lookahead even if $l=1$. Ignore later replies and append two valid pairs, the remaining carry paired with zero and then two zeros.
 
-Thus each field is computed three sample intervals after its own input. Hold that bit for six slots to put it in a write phase. The lag is $3\cdot12+6=42$ slots, and the bit leaves before the next sample.
+Extend the grid $r_n(a)$ through the two appended pairs. Compute successor field $a$ at $r_n(a+3)$ and deliver it six slots later, in a write phase. This gives the lag $3\cdot12+6=42$ slots from $r_n(a)$.
 By the displayed bound on $T$, the number of sample opportunities in $[C_n,2C_n)$ satisfies
 \[
  \left\lfloor\frac{C_n+11-d}{12}\right\rfloor\ge g+3l+9+1 .
@@ -416,9 +472,9 @@ Allow $g$ initial zeros, three fields of the first input pair and $3(l+2)$ outpu
 \[
  4291\cdot12\cdot2\cdot13\cdot2=2\,677\,584 < 2^{22}.
 \]
-A command clears the holding bit and sets the countdown to $d-1$ for the next slot. Between commands decrement a positive count. At zero take a sample, store the computed bit and reload 11. Release the stored bit only at count six in phase 9 or 11. A mixed-radix encoding and its inverse realize the bound. It counts control state, excluding the line and the finite loader.
+A command clears the holding bit and sets the countdown to $d-1$ for the next slot. Between commands decrement a positive count. At zero take a sample, store the computed bit and reload 11. Release the stored bit only at count six in phase 9 or 11. A \repofile{lean/Strong/Common/SerialRegister.lean}{mixed-radix encoding} and its inverse realize the bound. It counts control state, excluding the line and the finite loader.
 
-\runin{Longer leads.}Displace the probe by $10\,000$ positions as in Section~\ref{sec:port}. Hand over the inputs 128 steps before slot centre and evolve for 512 physical ticks. At $+128$ steps the updated line is accompanied, for a returning probe, by $(10\,126,9877)+YH$ relative to the write site. The \repofile{lean/Strong/Common/PortLeads.lean}{checker} places the write site at $(20,20)$, so it reads the detector at $(10\,126,9876)+(20,20)=(10\,146,9896)$. The gap checks and free flight give the same reply as at zero displacement. Remove any packet and evolve freely for $Q-256$ steps. Initially the clock pair alone runs for 288 ticks from step $-16$ to the first output cut. Induction over cuts preserves the controller states and halting test.
+\runin{Longer leads.}Displace the probe by $10\,000$ positions as in Section~\ref{sec:port}. Hand over the inputs 128 steps before the slot boundary and evolve for 512 physical ticks. At $+128$ steps the updated line is accompanied, for a returning probe, by $(10\,126,9877)+YH$ relative to the write site. The \repofile{lean/Strong/Common/PortLeads.lean}{gap and flight checks} give the same reply as at zero displacement. Remove any packet and evolve freely for $Q-256$ steps. Initially the clock pair alone runs for 288 ticks from step $-16$ to the first output cut. Induction over cuts preserves the controller states and halting test.
 \end{proof}
 
 \needspace{18\baselineskip}
@@ -454,15 +510,30 @@ A circuit with 27 registers and two finite input lanes realizes the schedule of 
 \end{proposition}
 
 \begin{proof}
-\runin{Circuit.}Use a direct register encoding. All registers start at zero, matching the initial U15 state and scan. Six implement phase $p\in\{0,\ldots,11\}$, with register $0\le i<6$ set exactly when $i<p\le i+6$. Shift towards higher indices, feeding the complement of the last bit into the first. One bit records enable.
+\runin{Registers.}All 27 registers start at zero. Six implement phase $p\in\{0,\ldots,11\}$, with register $0\le i<6$ set exactly when $i<p\le i+6$. Shift towards higher indices, feeding the complement of the last bit into the first. One bit records whether enable has already arrived. Thus in slot $q$ the phase is $q\bmod12$ and the enable bit is set just when $q>2T_0$.
 
-Seventeen registers hold the sweep data. Four encode the U15 state, three the scan, direction and stop flag, four the stage flags, four a partial triple and two the carried bits. Two more registers select the sample phase and suppress the first slot after a command. A phase-4 command thus skips phase 5 once and samples 13 slots later. A phase-8 command samples seven slots later at phase 3. The last register holds the computed bit.
+Seventeen registers hold the \repofile{lean/Strong/Serial/LogicState.lean}{sweep data}. Four encode the U15 state, three the scan, direction and stop flag, four the stages (seek, run, flush and pad), four a partial triple and two the carry and saved bit. Of the remaining three registers, one selects the sample phase, one skips a slot and one holds the output bit.
 
-Compare only fields used in the current stage. For instance, after validity the payload latch holds a stale value. The next sample uses the incoming left bit directly and latches it for the right-field update. The gate equations implement all 30 state and scan cases and preserve agreement through each triple and both extra pairs after missing validity. At the next command the delay is empty and the sweep has finished with the new state and scan or stopped. Stopping disables all later commands.
+\runin{At a command.}Feed the circuit the raw replies $V(q)$ of the prescribed history. We prove the following invariant just before processing $C_n$. The sweep is idle and the holding bit is zero. Either the state and scan are those of frame $n$, whose word has already been written, or the stop flag is set. The register part of this invariant is \repofile{lean/Strong/Serial/LogicBoundary.lean}{\code{Ready}}. Initially the compiled state and scan are both zero. Before $C_0$ the timer requests probes but issues no command, so the sweep stays idle while the loader writes the first word.
 
-\runin{Advance notice.}At slot $q$ take the reply and enable for $q$ and loader bit for $q+1$. Emit halt for $q$ and probe and write requests for $q+1$. Slot zero has only the fixed clock pair and a zero reply. Store the bit sampled at $s$, read it at $s+5$ (phase 8 or 10 for samples at 3 or 5 respectively) and deliver it at $s+6$ (phase 9 or 11). Thus the 42-slot lag includes routing. Induction between commands gives every probe and write of Proposition~\ref{prop:serial}, including intervening zeros. A first missing instruction after $n$ moves gives the sole halt pulse at $4T_n$.
+At $C_n$ the timer detects a silent clock probe. If stopped, do nothing. Otherwise consult the instruction table, checked for all 30 state and scan combinations by \repofile{lean/Strong/Serial/LogicDecode.lean}{\code{rom\_ok}}. A missing instruction sets the stop flag permanently and emits a single pulse. Probes and clock commands continue, but no later command can start a sweep or emit a pulse.
 
-The five boundary signals in \repofile{lean/Strong/Serial/SerialPorts.lean}{\code{SerialLoader.alignment}} are enable in slot $q$, initial data for $q+1$, the raw reply in slot $q$ and the probe and write requests for $q+1$. Their signal numbers are respectively 29, 30, 31, 42 and 345. The reply is the complement of the echo on a requested probe. The controller ignores the reply in unused slots.
+A defined instruction loads the next state, direction and initial carry and starts seeking validity. Select phase 5 after a phase-4 command or phase 3 after a phase-8 command. Skip the slot immediately following the command. This skips phase 5 once in the first case and is harmless in the second, giving the delays 13 and 7.
+
+\runin{Between commands.}At each selected sample the sweep consumes $\neg V(q)$. After $j$ samples its active registers agree with the abstract sweep after $j$ inputs. The holding bit is zero for $j=0$ and otherwise equals the most recent output. Both statements persist between samples.
+
+For the induction step compare only data needed in the current stage. Two flags indicate whether the left or right field is due. The first sample of a triple records validity in a third latch. The fourth latch may still contain the previous left bit. The left sample uses the fresh bit and saves it there for the right sample. At the end of the first valid triple the controller takes the new scan from one side and saves the other side for the next carry. During the run it emits the preceding pair by the table of Section~\ref{sec:serial}, replacing the carry by the saved bit at the right sample. Missing validity keeps both payload bits out of the output and leads through flush and pad back to idle. These cases give the one-sample step \repofile{lean/Strong/Serial/LogicCore.lean}{\code{consume}}.
+
+For each successor field computed at $s$, read the held bit once at $s+5$ (phase 8 or 10 for samples at 3 or 5 respectively). The port receives it at $s+6$ (phase 9 or 11). Thus the 42-slot lag includes routing. The sample bound in Proposition~\ref{prop:serial} leaves room for one more sample returning the holding bit to zero. All successor fields have reached the port by $2C_n=C_{n+1}$, and the new state and scan are ready. This closes the induction, including slots with no write, as in \repofile{lean/Strong/Serial/LogicDelay.lean}{\code{interval}} and \repofile{lean/Strong/Serial/LogicBoundary.lean}{\code{span}}.
+
+\runin{Signals at the boundary.}Let $I$ contain the slot-zero mark and the writes of the first word. Write $h$ for the halt pulse. At slot $q$ combine the loader bit $I(q+1)$ and the outgoing held bit by disjunction. The six signal identities of \repofile{lean/Strong/Serial/Logic.lean}{\code{Logic.outputs}} are
+\[
+\begin{array}{c|cccccc}
+\text{Signal} &29&30&31&42&85&345\\ \hline
+\text{Value in slot }q &\mathbf{1}_{q=2T_0}&I(q+1)&V(q)&\pi(q+1)&h(q)&W(q+1).
+\end{array}
+\]
+The five identities for the loader, reply and requests give \repofile{lean/Strong/Serial/SerialPorts.lean}{\code{SerialLoader.alignment}}. Signal 85 feeds the terminal by \repofile{lean/Strong/Serial/SerialObserve.lean}{\code{alarm\_wire}}.
 \end{proof}
 
 \section{Assembly on the plane}\label{sec:assembly}
@@ -494,9 +565,9 @@ No radius-two past can meet two different starting sets. If it meets one, the tw
 
 A \emph{contact} specifies the position and orientation of $H$, a time and a Boolean signal number. Its \emph{packet history} places $H$ there at each scheduled step with signal one and is otherwise empty. A \emph{link} joins contacts. Cutting out memory crossings divides the link into \emph{spans}, each made of \emph{legs} (flights, turns or delays). The link number, called a bus number in Lean, identifies the path independently of its signal.
 
-A station with offset $d$ has nominal entry at step $16+qQ+d$ in slot $q$. It takes inputs 128 steps earlier and releases outputs 128 steps later. A memory crossing likewise owns its packet for 256 steps centred on the crossing time. In the reference circuit a veto absorbs the halt signal, giving a trajectory for all time.
+A station with offset $d$ has nominal entry at step $16+qQ+d$ in slot $q$. It takes inputs 128 steps earlier and releases outputs 128 steps later. At station zero the first nominal entry is at step 16, so the fixed startup picture already includes the approaching clock particle. A memory crossing likewise owns its packet for 256 steps centred on the crossing time. In the reference circuit a veto absorbs the halt signal, giving a trajectory for all time.
 
-The certificate checks each handover locally and separates unrelated traffic in space or time. Pad each leg's bounding rectangle in $(x+y,x-y)$ by two on every side. Disjoint padded boxes imply lattice distance greater than four, since the maximum absolute coordinate difference in this frame is the taxicab distance. Only straight flights may share space across links, each confined to a phase window owned by its link. Appendix~\ref{app:routing} gives the construction and numerical tests.
+The certificate checks each handover locally and separates unrelated traffic in space or time. Pad each leg's bounding rectangle in $(x+y,x-y)$ by two on every side. Disjoint padded boxes imply lattice distance greater than four, since the maximum absolute coordinate difference in this frame is the taxicab distance. Only straight flights may share space across links, each confined to a phase window owned by its link. The layout uses spatial scale $S=2^{132}$ and phase spacing $P=Q/65536=2^{160}$. Appendix~\ref{app:routing} gives the construction and numerical tests.
 
 \begin{lemma}[routing certificate]\label{lem:certificate}
 Fix the device library with its two-tick equations and intermediate bounds. Suppose the controller connections, contact and span tables, rectangle tree and phase assignments pass the following checks.
@@ -523,10 +594,14 @@ For distinct links the tree gives every leg outside shared space a containing pa
 \end{proof}
 
 \begin{installation}[physical installation]
-For each of 453 and 461 the circuit of Proposition~\ref{prop:autonomous} passes the checks of Lemma~\ref{lem:certificate}. For every input, the reference circuit has the prescribed orbit at all even ticks. Only the alarm receiver can light the reference site.
+For each of 453 and 461 the circuit of Proposition~\ref{prop:autonomous} passes the checks of Lemma~\ref{lem:certificate}. For every input the reference start $D_0$ is finite and only the two loader lanes depend on the input. Taking the reference site as origin, the prescribed sets $D_s$ satisfy
+\[
+ F_r^{2s}([D_0])=[D_s]\quad(s\ge0),\qquad
+ (\exists s,\ (0,0)\in D_s)\ \Longleftrightarrow\ (\exists q,\ h(q)=1).
+\]
 \end{installation}
 \begin{proof}
-The generated tables supply the witnesses. Lean checks every station and span as in Table~\ref{tab:installation}. For each host \code{Zones.safe} combines eleven batches covering the 976 spans.
+The \repofile{lean/Strong/Serial/build.py}{serial build} generates a station table, a span table and a tree of rectangles for each host. Table~\ref{tab:installation} identifies the Lean checks and links generated modules to their generators. In particular the serial versions of \code{GateRealize} and \code{GateReality} use two loader lanes and allow data on the clock line. Their common templates assume a dedicated clock line.
 
 \begin{table}[ht]
 \caption{Checks for the single-diagonal installation in each host.}\label{tab:installation}
@@ -535,15 +610,17 @@ The generated tables supply the witnesses. Lean checks every station and span as
 \toprule
 Obligation & Witness or check \\
 \midrule
-Local transitions & \repofile{lean/Strong/Common/GateLogic.lean}{\code{GateLogic}} supplies resting sets and gate identities. \code{GatePanel} checks slots and applies the signal equations of \code{StationSpec}. \\
-Paths and contacts & \repofile{lean/Strong/Common/HRoute.lean}{\code{HRoute}} constructs adjusted paths. \repofile{lean/Strong/Common/HCompiler.lean}{\code{HCompiler}} verifies durations, endpoints and internal handovers. \repofile{lean/Strong/Common/GateRealize.lean}{\code{GateRealize}} matches the external contacts. \\
-Separation & \code{HScan} checks nonadjacent legs. \code{Zones} checks distinct links. \repofile{lean/Strong/Common/GateReality.lean}{\code{GateReality}} combines these checks with clearance from stations, lanes and memory. \\
-Feedback & In \repofile{lean/Strong/Serial/SerialFinal.lean}{\code{SerialFinal}}, \code{pins} verifies the circuit outputs and \code{autonomous} derives the reference orbit. \\
+Size and stations & \repofile{lean/Strong/Serial/SerialHardware.lean}{\code{hardware}} counts the 657 stations and 976 spans and identifies the two cut links. \repofile{lean/Strong/Common/GatePanel.lean}{\code{GatePanel}} checks slots and applies \repofile{lean/Strong/Common/StationSpec.lean}{\code{StationSpec}} with the serial \repofile{lean/Strong/Serial/StationLayout.lean}{layout}. \\
+Paths and contacts & For the generated \repofile{lean/Strong/serial_routes.py}{\code{HTable}}, \repofile{lean/Strong/Common/HCompiler.lean}{\code{HCompiler}} checks leg parameters, endpoints and internal handovers. Generated \repofile{lean/Strong/Serial/physical.py}{\code{HRef} and \code{GateRealize}} match the external contacts. \\
+Separation & Generated \repofile{lean/Strong/serial_routes_check.py}{\code{SameBus} and \code{RouteAudit}} check paths within and between links. Generated \repofile{lean/Strong/Serial/geometry.py}{\code{GateReality}} combines these checks with clearance from stations, lanes and memory. \\
+Feedback & In \repofile{lean/Strong/Serial/SerialFinal.lean}{\code{SerialFinal}}, \code{pins} supplies all six signal identities and \code{autonomous} gives the orbit and reference observation. \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-The separation theorem \code{System.full} and contact agreement give \code{System.autonomous} by \repofile{lean/Strong/Common/Fabric.lean}{composition} (Lemma~\ref{lem:assembly}). The same clearance checks exclude all other parts from the reference site. Run \code{python3 -B lean/Strong/check.py -{}-serial} for both hosts. The accompanying \proofindex{} identifies the declarations.
+First fix the prescribed histories. The same-link scan and \code{Zones.safe} (eleven batches covering the 976 spans) give \code{separated} for arbitrary signals. With the five identities for loader and port, \repofile{lean/Strong/Serial/SerialAssembly.lean}{\code{installed}} obtains matching packets and separation of all the parts. Now \repofile{lean/Strong/Common/Fabric.lean}{\code{Fabric.compose}} gives finite support and the orbit. Clearance excludes every part except the receiver from the reference site. Its input is signal 85, giving the observation by the terminal calculation below.
+
+Finally, the histories used to prove the orbit are unnecessary for preparing its first picture. By \repofile{lean/Strong/Serial/SerialStart.lean}{\code{initialized}}, at step zero the panel is at rest apart from the fixed startup pulse, the memory has just the incoming clock pair, and the paths contain only fixed hardware. The sole variable part is the finite loader. Section~\ref{sec:list} lists this start and then changes the receiver to protect the odd ticks. Run \code{python3 -B lean/Strong/check.py -{}-serial} for both hosts. The accompanying \proofindex{} identifies the declarations.
 \end{proof}
 
 \subsection{Following a probe}\label{sec:probe}
@@ -576,13 +653,7 @@ At slot $1037=C_0+13$ of Section~\ref{sec:rightmove}, the controller is waiting 
 \caption{A sampled zero returns a particle. The lower path begins at the final handover in the upper path. The shaded crossing lasts 256 memory steps centred at $C$. Spacing is schematic.}\label{fig:route}
 \end{figure}
 
-Use the scales $S=2^{132}$ and $P=Q/65536=2^{160}$ of Appendix~\ref{app:paths}. The reply crosses the diagonal at $j=40S$ on track $c=27S$. Its crossing time and nominal entry at the receiving fork are
-\[
- C=20528P+35S-9992,\qquad D=30776P.
-\]
-The two spans of link 190 occupy the intervals from $128$ to $C-128$ and from $C+128$ to $D-128$. Since $P/S=2^{28}$, the crossing lies more than 128 steps inside the window $[20480P,28672P]$. From the fork, links 192 and 194 carry the raw reply through a second fork to the inhibitory input of veto \code{v187}. Its positive input is one, so it reports a zero. At slot $1073=C_0+49$ the first validity is one and the probe is absorbed. Only a requested probe makes this silence meaningful.
-
-The only other crossing is on write arm 973, at $c=-27S$ and time $45552P+50475S\pm7$ (minus in 453, plus in 461). This lies inside the second window $[45056P,53248P]$ with the same margin. Both tracks satisfy $32|c|<Q$. The script \repofile{lean/Strong/route_example.py}{\code{route\_example.py}} with \code{-{}-serial} checks both crossings and an overlap between flights on links 0 and 1, separated by phases 45072 and 30721.
+Let $C$ be the crossing time and $D$ the nominal entry time at the receiving fork. The two spans of link 190 run from $128$ to $C-128$ and from $C+128$ to $D-128$. The crossing uses a gap in the diagonal proved in Appendix~\ref{app:clearance}. From the fork, links 192 and 194 carry the raw reply through a second fork to the inhibitory input of veto \code{v187}. Its positive input is one, so it reports a zero. At slot $1073=C_0+49$ the first validity is one and the probe is absorbed. Only a requested probe makes this silence meaningful.
 
 \subsection{A reference trajectory for the terminal}
 
@@ -596,7 +667,7 @@ For the reference list $P_r^0(M,z)$ put $a_{453}=(106,-101)$ and $a_{461}=(108,1
 \]
 Before translation the terminal reference point is $(960S+1,1160S)$ and the outlets are $(u_j+v+1,u_j-v)$ with $u_j=(500+6j)S$ and $v=-5220S$, giving this difference.
 
-The fixed panel, startup signals, clock input and initial route pictures lie in $[-2^{160},2^{160}]^2$. In particular the clock starts with $(-16,17)+YH$ and $(17,-16)+XH$ relative to the write site $(40S,-40S)$ before translation. They collide to give the mark at step 16. Enumerate the fixed live sites in the square once per host.
+The fixed panel, startup signals, clock input and initial route pictures lie in the diamond $|x|+|y|\le2^{160}$. In layout coordinates, before translation, the write site is $(40S,-40S)$ on the line $x-y=80S$. Relative to this site the clock starts with $(-16,17)+YH$ and $(17,-16)+XH$. They collide to give the mark at step 16. Enumerate the fixed live sites in the enclosing square once per host.
 
 To deliver a one in lane $j$ at slot $q$, trace a flight backwards and append the seven sites
 \begin{equation}\label{eq:loader}
@@ -672,9 +743,10 @@ If no pulse comes, the induction continues forever. The one-step past of $p$ at 
   2(16+4T_nQ+31916\cdot 2^{160})+10
   =\tau+2^{m+n+179},\qquad T_0=2^m,\quad \tau=42+63832\cdot2^{160}.
 \]
-Sampling the origin only at ticks $2^k$ remains $\Sigma^0_1$-complete
-since we can first evolve each seed for $\tau$ ticks (even, so the
-exterior returns) and enumerate $k$ for membership.
+Sampling the origin only at ticks $2^k$ remains $\Sigma^0_1$-complete.
+First evolve the seed for the fixed even number $\tau$ of ticks and list
+the exceptions to the restored exterior. This moves any first hit to a
+power of two. Enumerating $k$ gives membership.
 
 \begin{corollary}[unrestricted occurrence]\phantomsection\label{cor:anywhere}
 For every sufficiently large odd $L$, occurrence of $\mathtt{1001}$ at horizontal offsets $0,L,2L,3L$, anywhere at any tick, is $\Sigma^0_1$-complete on finite changes to either uniform plane in 453 and 461.
@@ -682,17 +754,32 @@ The gaps are unconstrained. Use $\mathtt{0110}$ in 1739 and 1227.
 \end{corollary}
 
 \begin{proof}
-Follow $P_r(M,z)$ through the first origin hit, or forever without one.
-Exceptions to the alternating background satisfy $\min(|x+y|,|x-y|)\le B$ for a fixed $B\ge20$.
-At each tick those with $|y|>B$ share one checkerboard colour.
-Indeed, at even ticks only the memory diagonal and loader flights escape a fixed box.
-Before translation the diagonal has $x=y$. Each outlet and each offset in $YH$ has odd coordinate sum, so the loader sites also have even sum.
-The terminal change stays local through entry and spreads at most ten cells further.
-At odd ticks every dead site neighbours a previously live site since $\mathrm{B0}=\mathrm{S0}=1$.
-Enlarge $B$ by one.
+One constant $B\ge20$ works for both hosts, all machines and inputs,
+and every tick through the first origin hit of $P_r(M,z)$, or forever
+if there is no hit. Every exception to the alternating background lies in
+the strips $\min(|x+y|,|x-y|)\le B$. At each such tick all exceptions
+with $|y|>B$ share one checkerboard colour.
 
-Take $L>10B$. Add a copy of $W$ displaced from the installed terminal by $(3L,0)+u$, with $u=(-2,-6)$ in 453 and $(6,-2)$ in 461.
-Its idle exceptions stay within eleven cells of $(3L,0)$ in each coordinate, so separation from the strips preserves this orbit.
+Indeed, at even ticks the panel, routes and crossings stay in a fixed
+box. The terminal replacement affects only $M_0$ through nominal entry
+and spreads at most ten more cells before the hit. Outside a fixed box
+only the memory line and the incoming loader flights remain. In layout
+coordinates the line $j=40S$ has $x-y=80S$, hence even $x+y$.
+Each loader outlet and each offset of $YH$ has odd coordinate sum.
+The flight preserves $x+y$, so all loader sites have even sum and
+lie on four fixed diagonals. Translation shifts both parities
+together. At an odd tick every dead site has a live neighbour at the
+preceding tick, since $\mathrm{B0}=\mathrm{S0}=1$. This reverses the
+remote parity and costs one extra cell in the bound. Take $B$ large
+enough to include that cell.
+
+Fix any odd $L>10B$. Add a copy of $W$ displaced from the installed
+terminal by $(3L,0)+u$, with $u=(-2,-6)$ in 453 and $(6,-2)$ in 461.
+Its idle exceptions stay within eleven cells of $(3L,0)$ in each
+coordinate. At every even tick this box lies more than four cells
+from the strips. Thus no two-tick past can meet both sets of
+exceptions. The two parts evolve independently through the first
+hit, or forever if there is none.
 
 In a match, the endpoints at even ticks or the middle pair at odd ticks are exceptions an odd distance apart. Hence $|y|\le B$. All exceptions there lie in the shaded intervals.
 \begin{center}
@@ -710,9 +797,21 @@ In a match, the endpoints at even ticks or the middle pair at odd ticks are exce
   \node[circle,draw=black,fill=white,inner sep=1.7pt] at (\x,0) {$0$};
 \end{tikzpicture}
 \end{center}
-Two exceptions on the row are at most $4B$ or at least $3L-4B$ apart. This rules out distance $L$, excluding odd ticks and forcing both middle zeros for live endpoints.
+Two exceptions on the row are at most $4B$ or at least $3L-4B$ apart.
+This rules out distance $L$, excluding odd ticks and forcing both
+middle zeros for live endpoints. At distance $3L$ the left endpoint
+must come from the computer and the right from the copy.
 
-Thus an even-tick match is exactly an overlap after shifting the copy left by $3L$. Both shifted phases lie in $M_0$ within radius 32 and miss the idle terminal. Repeating the collision calculation there gives the first overlap ten ticks after entry, at $(0,-4)$ or $(4,0)$ relative to $p$, respectively. The first match coincides with the first origin hit. Advancing one tick switches the initial background without losing a match. Exchange colours for the partners. Enumerate translates and times for membership.
+Thus an even-tick match is exactly an overlap after shifting the copy
+left by $3L$. In terminal coordinates both shifted even phases lie in
+$M_0$ within radius 32 and miss the idle terminal. The ten-tick past of
+any such site fits in the cleared diamond of radius 42. Checking the six
+even frames from entry through tick ten gives the first overlap at
+tick ten, at $(0,-4)$ or $(4,0)$ relative to $p$, respectively.
+The first match therefore coincides with the first origin hit. Since
+there is no match at tick zero, advancing the start one tick switches
+the initial background while preserving the answer. Exchange colours
+for the partners. Enumerate translates and times for membership.
 \end{proof}
 
 \subsection{How large is finite?}\label{sec:count}
@@ -730,14 +829,22 @@ Verified \repofile{lean/Strong/README.md}{point queries} use the wiring table an
 Richard~\cite[Definition~1.1]{richard} requires a logspace input map for each machine, with word occurrence on a line with ultimately periodic tails as the halt test. We can bound the space for the list map here even when the machine is part of the input.
 
 \begin{corollary}
-With an explicit indexed table of $N$ states, binary state indices and explicit side lists of total length $L$, the encoder in Theorem~\ref{thm:anytick} admits a deterministic implementation using $O(\log(N+L+2))$ work space. The output is a list of pairs of signed binary coordinates.
+With an explicit table of two entries per state, $N$ states indexed
+in binary and explicit side lists of total length $L$, the encoder in
+Theorem~\ref{thm:anytick} uses $O(\log(N+L+2))$ work space on a
+deterministic transducer. Its output is a list of pairs of signed
+binary coordinates.
 \end{corollary}
 \begin{proof}
-Use a two-way read-only input and a write-only output. The compiler~\cite{rule54} has four data symbols (mark, zero, one, separator) and six controls per state. For zero-based indices $i,j$, the \href{https://github.com/SpectralOP/rule54/blob/2be37e794e10230edf76c3546af7b595976b7c4c/lean/Rule54Lean/U15BiTag.lean#L9}{codes} for data, control and halt are respectively
+Use a two-way read-only input and a write-only output. The fixed
+prefix alone uses a scan of $(2^{161}+1)^2$ positions in the literal
+enumeration. A point query in Section~\ref{sec:count} skips this scan.
+
+\runin{Compiling the two stacks.}The compiler~\cite{rule54} has four data symbols (mark, zero, one, separator) and six controls per state. For zero-based indices $i,j$, the \href{https://github.com/SpectralOP/rule54/blob/2be37e794e10230edf76c3546af7b595976b7c4c/lean/Rule54Lean/U15BiTag.lean#L9}{codes} for data, control and halt are respectively
 \[
  0^{10i+3}11,\qquad 0^{40(j+1)},\qquad 0^{40(6N+1)+3}11.
 \]
-List the four rotations first, each using one data code. The $24N$ pairs, in control-major order, use one or two data codes followed by a control or halt code. In both cases drop the first zero. For state $s$ take $j=6s+k$, where $k$ is the position in its \href{https://github.com/SpectralOP/rule54/blob/2be37e794e10230edf76c3546af7b595976b7c4c/lean/Rule54Lean/U15Universal.lean#L9}{six-entry row}. Only a \href{https://github.com/SpectralOP/rule54/blob/2be37e794e10230edf76c3546af7b595976b7c4c/lean/Rule54Lean/Clockwise.lean#L15}{seek on a mark} requires rescanning the source table. Total operation length is $A=O(N^2)$. The initial queue (control, mark, right tape, separator, reversed left tape) takes $O(N+L)$ bits before tokenization, which at most doubles its length.
+List the four rotations first, each using one data code. The $24N$ pairs, in control-major order, use one or two data codes followed by a control or halt code. In both cases drop the first zero. For state $s$ take $j=6s+k$, where $k$ is the position in its \href{https://github.com/SpectralOP/rule54/blob/2be37e794e10230edf76c3546af7b595976b7c4c/lean/Rule54Lean/U15Universal.lean#L9}{six-entry row}. Only a \href{https://github.com/SpectralOP/rule54/blob/2be37e794e10230edf76c3546af7b595976b7c4c/lean/Rule54Lean/Clockwise.lean#L15}{seek on a mark} requires rescanning the source table. Total operation length is $A=O(N^2)$. The initial queue (control, mark, right tape, separator, reversed left tape) takes $O(N+L)$ bits before tokenization.
 
 The \href{https://github.com/SpectralOP/rule54/blob/2be37e794e10230edf76c3546af7b595976b7c4c/lean/Rule54Lean/U15Layout.lean#L36}{program} lists blocks in \emph{reverse} operation order. For an operation $v$ with $m$ ones its block is
 \[
@@ -746,16 +853,47 @@ The \href{https://github.com/SpectralOP/rule54/blob/2be37e794e10230edf76c3546af7
 \]
 Indeed the \href{https://github.com/SpectralOP/rule54/blob/2be37e794e10230edf76c3546af7b595976b7c4c/lean/Rule54Lean/U15Print.lean#L91}{body} appends the code of the first bit after the body of the remaining bits. Count $m\le6$ by scanning the symbol codes, then read the operation backwards using their run lengths. Each block has $|v|+1$ zeros and ten ones. Appending $111$ gives $A+11\cdot4(6N+1)+3$ program bits.
 
-For program $u$ the left list, nearest bit first, is the reversal of $1100\,\tau(u)\,1$, where $\tau(a)=0a$. The right list replaces each queue zero by $01$ and each one by $1$. Count the length of a stream before addressing it in reverse. To answer a bit query, rescan to the requested index, returning zero beyond the end. A separate scan locating the last one gives the bit length of each stack integer. The nesting depth is fixed and all counters have polynomial range. In particular $b=O(N^2+L)$. Neither stack integer need be stored.
+For program $u$ the left list, nearest bit first, is the reversal of
+$1100\,\tau(u)\,1$, where $\tau(a)=0a$ for each bit $a$. The right
+list replaces each queue zero by $01$ and each one by $1$. Thus the
+left length is $2|u|+5$ and tokenization at most doubles the queue
+length. Both lists end in one. Their maximum length is $b=O(N^2+L)$.
+Count each stream before addressing it in reverse. To obtain a bit,
+rescan to the requested index, returning zero beyond the end.
+Only a fixed number of scans need be nested, from a stack bit to
+a program block or queue symbol, then to a symbol code and the
+source table or tape. Each level keeps a constant number of counters
+of polynomial range. Neither stack integer need be stored.
 
-The fixed hardware contributes a constant prefix for each host. For the variable part, print the enable packet and enumerate the triples in field order. Since $T_0\le4(36b+49)$, the coordinates in~\eqref{eq:loader} use $O(1+\log(b+1))$ bits for a fixed host. Shifts, signs and additions fit the stated space bound. Print the 13 translated terminal sites first. The two fixed translations and membership test for $M_0$ can then be applied to each output pair separately.
+\runin{Printing the list.}Print the 13 sites of $W-p$ first. For each
+subsequent reference site $v$, discard it if $v-a_r\in M_0$ and
+otherwise print $v-a_r-p$. Generate the fixed sites with two counters
+running from $-2^{160}$ to $2^{160}$, first by $x$ and within each
+column by $y$. At each point test the union of the initial panel,
+clock and wire pictures by the fixed
+\repofile{lean/Strong/Serial/SerialStart.lean}{point predicate}.
+These counters and tests cost constant space for each host.
+
+Find $T_0$ by successive multiplication by four. Generate the enable
+packet, then visit pairs $i=0,\ldots,b-1$ in order. Query bit $i$ of
+each stack and print a packet for each one in $1\ell_i\rho_i$.
+Since $T_0\le4(36b+49)$ and every
+loader slot is below $4T_0$, the shifts and additions in~\eqref{eq:loader}
+use $O(1+\log(b+1))$ bits, including the fixed shift by $176$ for $Q$.
+The translations and sign tests fit the same bound.
 \end{proof}
 
 \runin{Parallel alternative.}With a separate clock and two banks of four data diagonals, Appendix~\ref{app:parallel} reduces pair spacing from 36 slots to three for 635 extra panel devices. Both designs double the sweep interval and have linear radius for a fixed machine.
 
 \section{A confinement criterion}\label{sec:limits}
 
-Eppstein~\cite[Section~4]{eppstein} relates escape from finite boxes to eventual periodicity in Life-like rules, setting aside birth on zero neighbours. By tracking differences from the evolving uniform background we include that case and allow more general observations.
+For 804 exchange classes a finite disturbance of either uniform colour
+stays in a computable box. This gives a decision procedure for pattern
+occurrence even when the input specifies both the finite pattern and
+an affine spacetime grid. Eppstein~\cite[Section~4]{eppstein} relates
+escape from finite boxes to eventual periodicity in Life-like rules,
+setting aside birth on zero neighbours. Tracking differences from the
+evolving uniform background includes that case.
 
 \needspace{9\baselineskip}
 \begin{definition}\label{def:strong}
@@ -777,7 +915,10 @@ Let $\beta(0)=\mathrm{B0}$ and $\beta(1)=\mathrm{S4}$ be the update of a uniform
  \qquad
  1\in\operatorname{im}\beta\ \Longrightarrow\ \mathrm{S3}=\mathrm{S4}.
 \]
-Then occurrence of any fixed pattern on any fixed grid of Definition~\ref{def:strong} is decidable from finite changes to either uniform colour. In particular the rule cannot be strongly computationally universal.
+Given either uniform starting colour, a finite list of changes, a finite
+pattern and a grid as in Definition~\ref{def:strong}, one can decide
+whether the pattern occurs on the grid. In particular the rule cannot
+be strongly computationally universal in that sense.
 \end{proposition}
 \begin{proof}
 Enlarge a square centred at the origin enclosing the disturbance by one cell on each side. It contains all differences after one tick. Thereafter the background belongs to $\operatorname{im}\beta$. Each exterior site has the background colour and at most one neighbour inside, so the stated equalities keep the exterior uniform forever.
@@ -795,7 +936,7 @@ where a singleton has stride zero and a ray has stride $1$ or $-1$. Equating thi
 Guess the low bit of each coefficient and let $d$ be the sum of the selected columns. If $q-d$ is even in every coordinate, continue with $(q-d)/2$. Accept at zero. Each transition removes one binary digit and reversing the transitions reconstructs a solution. All residuals stay in the cube of radius $\max(\|q_{\rm initial}\|_\infty,\max_d\|d\|_\infty)$. A shortest accepting path never repeats a residual, so finite search suffices. Composing this decision procedure with a total computable encoder as in Definition~\ref{def:strong} would decide halting.
 \end{proof}
 
-For each constant $\beta$ the test fixes one further entry, leaving $2^9$ rules. For the identity and the swap it fixes two, leaving $2^8$ each. In a self-exchanged rule, B0 already determines S4, and the additional restriction determines B1 from B0, hence also S3. This leaves $2^5$ self-exchanges among the $1536$ qualifying rules. The criterion thus excludes $(1536+32)/2=784$ exchange classes. The invariant and counts are checked in Lean.
+For each constant $\beta$ the test fixes one further entry, leaving $2^9$ rules. For the identity and the swap it fixes two, leaving $2^8$ each. In a self-exchanged rule, B0 already determines S4, and the additional restriction determines B1 from B0, hence also S3. This leaves $2^5$ self-exchanges among the $1536$ qualifying rules. The criterion thus covers $(1536+32)/2=784$ exchange classes. Lean checks the invariant and counts.
 
 \begin{proposition}[diagonal confinement]\label{prop:diamond}
 Suppose $\mathrm{B0}=1$ and
@@ -803,7 +944,7 @@ Suppose $\mathrm{B0}=1$ and
  \mathrm{B1}=\mathrm{B2a}=\mathrm{B3}=\mathrm{S2a}=\mathrm{S3}=\mathrm{S4}=0,
  \qquad \mathrm{B4}=0\ \text{or}\ \mathrm{S0}=\mathrm{S1}=0 .
 \]
-For every integer $R\ge 0$ and either starting colour, differences from the uniform orbit initially in $|x|+|y|\le R$ stay in $|x|+|y|\le R+1$ forever. Together with Proposition~\ref{prop:confined} and colour exchange this excludes strong computational universality for at least \textbf{804 exchange classes} (1576 rules).
+For every integer $R\ge 0$ and either starting colour, differences from the uniform orbit initially in $|x|+|y|\le R$ stay in $|x|+|y|\le R+1$ forever. Together with Proposition~\ref{prop:confined} and colour exchange this gives decidability of grid occurrence for at least \textbf{804 exchange classes} (1576 rules).
 \end{proposition}
 
 \begin{proof}
@@ -816,14 +957,28 @@ There are four choices for B2o and S2o together and five for B4, S0 and S1. All 
 
 For $1,9,33,41,65,73,513,545,577$ and their exchanges, an axis-parallel check also gives a square bound of $R+2$. For the listed representatives a dark exterior half-plane $x>0$ is dark again after two ticks. At the first exterior column just four sites of the two-tick past can be on the other side. All sixteen assignments give zero. Farther out the centre is live after one tick with at least three live neighbours, so it dies. Starting with a live exterior costs at most one more layer.
 
-\runin{Which finite inputs?}The checker also accepts the pattern as input. Ollinger~\cite[Theorem~9]{ollinger08} and Ollinger and Richard~\cite[Theorem~11]{fourstates} formulate the pattern problem for a \emph{finite configuration}. A block substitution can turn a finite change to a uniform, even quiescent, plane into one on a \emph{nonuniform periodic} plane. Both have finite descriptions. Ollinger's talk~\cite[slide on the pattern problem]{ollingerslides} explicitly allows ultimately periodic inputs. See also the observation before Theorem~4 of~\cite{ollinger08} and the comparison in~\cite{companionIntrinsic}.
+\runin{The role of the exterior.}Return to Banks' rule~3824
+(Section~\ref{sec:intro}). Both uniform planes are fixed, B1 is off
+and S3 is on. Proposition~\ref{prop:confined} therefore decides
+unrestricted occurrence on finite changes to either plane.
+For the periodic tiling, Proposition~2 of~\cite{companionIntrinsic}
+gives $\Sigma^0_1$-completeness for a fixed square pattern under
+the same unrestricted search.
 
-Theorem~A of~\cite{companionIntrinsic} gives intrinsic simulations of every planar target in thirteen classes, recovering the updated square-block encoding after a fixed number of ticks. Eleven representatives satisfy Proposition~\ref{prop:confined},
+The thirteen classes of~\cite[Theorem~A]{companionIntrinsic}
+simulate every planar target by exact square-block replacement.
+Eleven representatives satisfy Proposition~\ref{prop:confined},
 \[
  252,\quad 3312,\quad 3320,\quad
  3728+8a+32b+64c\quad (a,b,c\in\{0,1\}).
 \]
-For the last ten, $\beta$ is the identity, B1 is off and S3 is on. For 252, $\beta$ is constant zero and B1 is off. Thus each has a quiescent zero. If \emph{finite configuration} means a finite change to a quiescent blank, all eleven are counterexamples to the implication from intrinsic universality to undecidability of pattern occurrence. This conclusion concerns that reading alone. On finite changes to a suitable fixed doubly periodic plane, each of these rules has an undecidable occurrence problem for a fixed pattern of four collinear sites~\cite[Theorems K and L]{companionCensus}. The exterior for each of these eleven must therefore be nonuniform.
+For the last ten, $\beta$ is the identity, B1 is off and S3 is on.
+For 252, $\beta$ is constant zero and B1 is off. Thus each has a
+quiescent zero. The comparison for 3824 holds for all eleven. A
+separate construction on a fixed doubly periodic exterior for each
+rule gives completeness for four equally spaced vertical probes
+reading $a,a,b,b$ with $a\ne b$~\cite[Section~7.4]{companionCensus}. Each such exterior
+must therefore be nonuniform.
 
 This settles unrestricted occurrence on either uniform exterior for all thirteen classes. Eleven have decidable occurrence even for variable patterns. In the other two, represented by 453 and 461, the four-site corollary of Section~\ref{sec:beacon} gives $\Sigma^0_1$-completeness for a fixed pattern.
 
@@ -868,28 +1023,57 @@ assumes the source can run bounded searches calling the encoder.
 imports and rechecks each installation's private declarations under
 distinct names with the Lean~4.23.0 kernel. The \proofindex{} links the
 source map for all four installations and the separate finite-cone and grid audit.
+In \code{papers/finite-start/builds.md}, follow the columns headed
+\emph{One} for Sections~\ref{sec:controller}--\ref{sec:list}.
+A generated entry denotes the module in that host's retained build.
+Its \code{sources.json} records the inputs and their hashes.
+The columns headed \emph{Nine} describe Appendix~\ref{app:parallel}.
 
 \section{Storage, timing and radius bounds}\label{sec:bounds}
 
 \subsection{Storage and write rate}
 
 \begin{proposition}\label{prop:storage}
-Fix a finite-state controller with a finite input alphabet. A seed specifies its initial state and a finite stream, followed forever by a blank symbol. At each slot the state and current symbol determine the next state and a Boolean output. No total computable map to such seeds reduces halting to an output pulse. Adding one unbounded memory diagonal suffices.
+For a fixed deterministic finite-state controller, a seed gives an initial
+state and a finite word over a fixed finite alphabet followed by blanks.
+No total computable map to such seeds reduces halting to an output pulse.
+One unbounded memory diagonal suffices.
 \end{proposition}
 \begin{proof}
-Include bounded delays, wires, registers and observation phase in the $s$ possible states. After a stream of length $m$, two states among those at times $m,\ldots,m+s$ agree and have identical futures. Testing slots $0,\ldots,m+s-1$ therefore decides pulse occurrence. Composing with the encoder would decide halting. A program on $x$ could then halt just when this test rejects program $x$ on $x$, a contradiction at its own index.
-
-Even the clock traces preclude finite state without any computability assumption. Arbitrarily late pulses at $t$ precede silence through $2t-1$, contradicting an eventual period $p$ at $t+p$ when $t>p$. Proposition~\ref{prop:autonomous} supplies the matching one-store construction.
-
+Count all bounded delays, wires, registers and phases in the $s$ states.
+After a word of length $m$, some state repeats among slots $m,\ldots,m+s$
+with identical future input. Testing the first $m+s$ slots therefore
+decides pulse occurrence, which would decide halting. Finite control
+alone cannot even generate the clock of Section~\ref{sec:serial}. Its pulses
+at arbitrarily late $t$ precede silence through $2t-1$, contradicting
+any eventual period $p<t$ at $t+p$. These pulses continue after the
+stop latch suppresses new instructions. Proposition~\ref{prop:autonomous}
+gives the construction with one memory line.
 \end{proof}
 
-\runin{Burst rate.}Call a history admissible if no two writes of one on the same line differ by a power of two (Section~\ref{sec:port}). Since gaps one and two are forbidden, grouping $h$ slots into triples and a possible remainder gives at most $\lceil h/3\rceil$ such writes. This bound is sharp. Writing once every third slot avoids all power-of-two gaps, as on the validity line of Appendix~\ref{app:parallel}. The long-run density is zero since $n$ sweeps write $O(n^2)$ fields in time of order $2^n$ for fixed input.
+\runin{Burst rate.}Call a write history admissible if no two writes
+of one on the same line differ by a power of two
+(Section~\ref{sec:port}). Gaps one and two are forbidden, so any $h$
+consecutive slots contain at most $\lceil h/3\rceil$ writes of one.
+Writing at all multiples of three is admissible and has density $1/3$.
+The validity line of the bank being written in Appendix~\ref{app:parallel}
+attains this rate within a word. In both simulations the writes have
+long-run density zero. For fixed input, through sweep $n$ there are
+$O(n^2)$ field positions and the elapsed time grows as $2^n$.
+A halt leaves only finitely many writes.
 
 \subsection{Why twelve slots per field?}\label{sec:stride}
 
 A separate clock permits the preceding three-slot spacing. To quantify the cost of sharing we require arbitrary field values, even though interpreter words obey additional constraints.
 
-Let word $n$ offer $f_n$ successive slots $B_n+di$, $0\le i<f_n$, defined even after stopping. Fix $d>0$ and let both $B_n$ and $f_n$ tend to infinity. Since adjacent fields can both be one, admissibility excludes powers of two for $d$. Clock tests form an eventually periodic set containing every sufficiently large power of two. At each test the echo must agree with that of the mark at zero alone, even with any one potential data write. The test period may differ from $d$.
+Let word $n$ offer $f_n$ field positions at slots $B_n+di$,
+$0\le i<f_n$, defined even after stopping. Fix $d>0$ and let both
+$B_n$ and $f_n$ tend to infinity. Since adjacent fields can both be one,
+admissibility excludes powers of two for $d$. Clock tests form an
+eventually periodic set containing every sufficiently large power of
+two. At each test the echo must agree with that of the mark at zero
+alone, even with any one potential data write. The test period may
+differ from $d$.
 
 \begin{proposition}\label{prop:stride}
 Under these conditions $d\ge12$ if either of the following holds.
@@ -930,7 +1114,13 @@ For both remaining spacings, six and ten, all sufficiently late fields lie in re
 
 In the second case choose a power of two $\delta<2d$ congruent to $T$ modulo $d$. For six the representatives are $1,2,4$, and for ten they are $1,2,4,8,16$. Since $z\equiv B_n\pmod d$, the echo at $z+\delta$ lands on a read sample inside the stated interval. This contradicts the second condition.
 
-For the actual schedule take $B_n=w_n(0)$, $f_n=3(b+2n)$ and $d=12$. The clock tests phases 4 and 8. Section~\ref{sec:serial} gives the clock separation and the first recurrence with $2^{k+n}=2T_n$ and $D=42$. For the second condition take $T=2T_n$ and $z=B_{n+1}$. For large $n$ there is room for the required overlap. Every positive gap from $z$ to a read of word $n$ is divisible by three, so none gives an echo.
+For the actual schedule take $B_n=w_n(0)$, $f_n=3(b+2n)$ and $d=12$.
+The clock tests phases 4 and 8 modulo twelve. Section~\ref{sec:serial}
+gives clock separation and the first recurrence with $2^{k+n}=2T_n$
+and $D=42$. For the second condition take $T=2T_n$ and
+$z=B_{n+1}=B_n+T+42$. For large $n$ we have $42+24\le12f_n$.
+Every positive gap $12i-42$ from $z$ to a read of word $n$ is
+divisible by three, so none gives an echo.
 
 Five symbols require at least three bits. Our code uses $1xy$ for $(x,y)$ and $000$ for the silent suffix. Only the first zero validity is trusted. Thus pairs are $3\cdot12=36$ slots apart.
 \end{proof}
@@ -943,10 +1133,22 @@ Fix a binary source machine $U$ with a fixed initial control, interpreting numbe
 \[
  \langle p,d,n,i\rangle=1^p0\,1^d0\,1^n0\,[i]_n\,1 ,
 \]
-it runs program $p$ on $(d,n,i)$. Here $0\le i<2^n$, $[i]_n$ gives its $n$ bits least significant first, and the last one preserves trailing zeros. This choice keeps the payload linear in $n$ for fixed $p,d$. Universality alone permits arbitrary padding.
+it runs program $p$ on $(d,n,i)$. Here $0\le i<2^n$, $[i]_n$ gives
+its $n$ bits least significant first, and the last one preserves
+trailing zeros. The lower bounds use this input convention. For
+fixed $p,d$ all $2^n$ payloads fit on tapes of length $p+d+2n+4$,
+whereas universality alone permits arbitrary padding.
 
 \begin{proposition}\label{prop:radius}
-For this fixed $U$, let $E$ be any total computable encoder of tapes into finite changes of one uniform plane. Let any fixed predicate of the resulting picture agree on every input with halting of $U$. Write $R(L)$ for the greatest taxicab radius about the origin of the changes over tapes with combined side-list length at most $L$. Then $R(L)=\Omega(\sqrt L)$. If only a fixed finite set of diagonals $x+y=a$ can vary, $R(L)=\Omega(L)$. The single-diagonal construction attains this latter order for either observation schedule.
+For this fixed $U$, let $E$ be any total computable encoder of tapes
+into finite changes of one uniform plane. Let a fixed predicate of the
+resulting picture agree on every input with halting of $U$. Write
+$R(L)$ for the greatest taxicab radius about the origin of the changes
+over tapes with combined side-list length at most $L$. Then
+$R(L)=\Omega(\sqrt L)$. If all initial pictures agree outside a fixed
+finite set of input diagonals $x+y=a$, then $R(L)=\Omega(L)$.
+The construction with one memory diagonal uses at most four input
+diagonals and attains this latter order for either observation schedule.
 \end{proposition}
 \begin{proof}
 The predicate may inspect an entire orbit and need not be decidable. Adapt the first-occurrence argument of Bienvenu, Desfontaines and Shen~\cite[Lemma~2.14]{bienvenu} by a bounded search at each length.
@@ -971,7 +1173,7 @@ The first term counts the left stack. In the tokenized queue the initial control
 Every packet on lane $j$ has just two possible values of $x+y$, one on either side of the outlet sum. Thus only four input diagonals can vary, even after the fixed terminal replacement and translation. Since $T_0\le4(36b+49)$, Section~\ref{sec:list} gives linear radius. There is a direct lower bound for each input as well. The enable packet due at slot $2T_0$ starts to the left of its outlet by at least $T_0Q$ sites. The outlet has negative first coordinate even after translation, and the terminal change misses this packet. Thus the radius is at least $T_0Q\ge28LQ$.
 \end{proof}
 
-Thus four diagonals can carry the initial packets even when just one diagonal stores the growing tape and clock. Whether a two-dimensional loader could attain the square-root bound remains open.
+Whether a two-dimensional loader could attain the square-root bound remains open.
 
 \section{Earlier constructions and open problems}\label{sec:related}
 
@@ -983,9 +1185,19 @@ Goles, Maldonado, Montealegre and Ollinger~\cite[Section~2]{goles} ask whether a
 
 Rendell~\cite[Chapters~8--9]{rendell} constructs new cells at the ends of growing stacks in Conway's Game of Life, using eight surrounding neighbours. Our diagonal needs only four neighbours and no constructor, at the cost of exponential spacing between sweeps.
 
-Sipper~\cite{sipper95} starts a finite pattern on the binary cross. Two semi-infinite columns follow Banks' rule and most other cells a different rule. His argument against unbounded memory with one rule~\cite[Sections~2.4--2.5, especially p.~27]{sipper} invokes Codd's tape conditions. Here one rule suffices with active memory and a single output bit.
+Sipper's register columns~\cite{sipper95} follow Banks' rule.
+Almost all other sites use the background rule. His discussion of
+memory with a single local rule~\cite[Sections~2.4--2.5]{sipper}
+appeals to Codd's tape conditions. In our construction a bit can
+spread indefinitely after its last use.
 
-Baburin et al.~\cite[full version, Appendix~A, before Definition~30]{baburin} describe Codd's exclusion in terms of $q$-finite starts. All but finitely many sites here start in state $q$, a condition allowing unstable backgrounds and arbitrary output conventions. Their synchronous definition permits finite changes to a fixed ultimately periodic plane, tests for a pattern anywhere and requires output decoding.
+In the terminology of Baburin et al.~\cite[Appendix~A]{baburin}, a
+$q$-finite start agrees with one state $q$ outside a finite set.
+This condition alone allows the exterior to evolve. Their
+Definition~30, following Durand and Róka~\cite{durandroka}, permits a
+fixed ultimately periodic background and requires decoding the function
+value at the first occurrence of a pattern. Theorem~\ref{thm:anytick}
+uses the occurrence itself to detect halting.
 
 Myreen and Carneiro~\cite{golingol} verify a circuit simulation of Life within Life in HOL4. Here Lean verifies the halting equivalence for arbitrary finite binary machines and tapes. Our selective \repofile{papers/finite-start/strong-literature.md}{search} found no earlier construction combining a homogeneous isotropic binary cross rule, a finite disturbance of a uniform plane and a fixed single-site halting test. Can a rule with a quiescent exterior do the same?
 
@@ -1007,7 +1219,7 @@ Memory steps & 514 & 520 & 696 & 702\\
 \end{tabular}
 \end{center}
 
-Reserve phase $\theta=kP$ for shared space. Use the first window of Appendix~\ref{app:clearance} for incoming memory traffic and the second for outgoing traffic. Between them order combinational gates and links by dependency starting just after $15Q/32$. For feedback take the destination time in the next slot. Given endpoint times $t_0,t_1$ before cutting leads at handovers and travel time $L$ before delay, insert
+Reserve phase $\theta=kP$ for shared space. Use the first window of Appendix~\ref{app:clearance} for replies from memory to the panel and the second for writes to memory. Between them order combinational gates and links by dependency starting just after $15Q/32$. For feedback take the destination time in the next slot. Given endpoint times $t_0,t_1$ before cutting leads at handovers and travel time $L$ before delay, insert
 \[
  D_1=\theta-t_0,\qquad D_2=t_1-\theta-L
 \]
@@ -1021,7 +1233,7 @@ Give the first $v$ blocks excursion $u+1$ and the rest $u$, adding exactly $D$. 
 
 \runin{Spans.}Follow a nonempty list from the source contact. A flight advances by $R(n,n)$ in $0<n<Q$ steps, a turn by the table and a delay by $R(S',S')$ in $S'+D$ steps. Check each leg's parameters and padded box. Require adjacent legs to take at most $Q$ steps in total. Compare final position, frame, time and signal with the destination. Check both contact lists for missing or extra connections.
 
-The endpoint bounds of \repofile{lean/Strong/Common/HClips.lean}{\code{Clipped.handoff}} apply via \repofile{lean/Strong/Common/HCompiler.lean}{\code{Built.meet}}. The \repofile{lean/Strong/Common/HScan.lean}{scan} compares nonconsecutive boxes and spans of one link, including those separated by a memory crossing.
+The endpoint bounds of \repofile{lean/Strong/Common/HClips.lean}{\code{Clipped.handoff}} apply via \repofile{lean/Strong/Common/HCompiler.lean}{\code{Built.meet}}. The \repofile{lean/Strong/Common/HScan.lean}{scan} compares nonconsecutive boxes and spans of one link, including those separated by a memory crossing. Generated \repofile{lean/Strong/serial_routes_check.py}{\code{SameBus}} runs this scan on the serial table.
 
 \runin{Distinct links.}For each box $B$ of link $i$ padded as in Section~\ref{sec:certificate}, use the following tests.
 \begin{enumerate}
@@ -1050,6 +1262,12 @@ Apply Section~\ref{sec:diagonal} to the fresh mark with powers $Q/4$ and $Q/2$, 
 
 At a crossing $(c,h)$ on $j=h$ the packet occupies columns $i=c,c+1$. Require $|c|\le Q/32$, a centre at least 128 steps inside the window and crossing labels $c$ on this line at least four apart, giving separation of at least six in $x+y$. A line site within four edges of a packet would satisfy $c-2\le i\le c+3$. The anchor moves one unit in $j$ per step and the packet extends at most $11/2$ in $j$. Such an encounter would fall within eight steps of the centre, with this whole range of $i$ inside the gap.
 
+\runin{The two crossings.}On link 190 in Figure~\ref{fig:route} the reply crosses on track $c=27S$. Its crossing time and nominal entry at the receiving fork, measured from the slot boundary, are
+\[
+ C=20528P+35S-9992,\qquad D=30776P.
+\]
+On write arm 973 the track is $c=-27S$ and the crossing time is $45552P+50475S\pm7$ (minus in 453, plus in 461). Since $P/S=2^{28}$, the respective centres are more than 128 steps inside $[20480P,28672P]$ and $[45056P,53248P]$. Both satisfy $32|c|<Q$. The script \repofile{lean/Strong/route_example.py}{\code{route\_example.py}} with \code{-{}-serial} checks both crossings and an overlap between flights on links 0 and 1, separated by phases 45072 and 30721.
+
 \runin{Clearance.}Put $X=x+y$, $Y=x-y$. For a flight enlarge the box of its endpoint anchors by 11 on all sides. For turns and packed delays use radius $2^{106}$ about the starting anchor. These coarser boxes cover every intermediate picture.
 
 \emph{Memory.} Work before translation. Around each line at $Y=2h$ reserve $|Y-2h|\le268$ for the line, port and through traffic. A box missing $|Y-2h|\le272$ is safe. Otherwise require a flight whose box misses $|Y-2h|\le4$. The flight must avoid all accesses and crossings. Measure phase from 128 steps before slot zero. A flight of duration $n$ starting at absolute step $g$ occupies $[u,u+n)$ where $u=(g+112)\bmod Q$. Require $256\le u$ and $u+n\le Q$. For each crossing centred at offset $d$ from the slot boundary exclude $[d,d+256)$ in these phase coordinates. Only the diagonal itself can then be live in the strip during the flight.
@@ -1069,7 +1287,7 @@ Rule & Offset in $(X,Y)$ & Active & Idle & Active test & Idle test\\
 \end{center}
 If a box meets the active test square, it must miss the idle test square. Require a flight with $n+256\le Q$ ending at the station's input cut or starting at its output cut, modulo $Q$. Throughout this flight the station is idle.
 
-Stations have pitch $120S$ in $X$. Loader lanes occupy intervals of width two spaced $12S$ apart in $X$. The loader, panel and lines lie in strips more than four apart in $Y$. See \repofile{lean/Strong/Common/PortGuard.lean}{\code{PortGuard}} for memory and, in rule 453, \repofile{lean/Strong/Rule453/GateAisle.lean}{\code{GateAisle}} for loaders and \repofile{lean/Strong/Rule453/GateGuard.lean}{\code{GateGuard}} for the panel.
+Stations have pitch $120S$ in $X$. Loader lanes occupy intervals of width two spaced $12S$ apart in $X$. The loader, panel and memory line lie in strips more than four apart in $Y$. The \repofile{lean/Strong/Serial/geometry.py}{serial geometry generator} specializes \code{PortGuard} for one line and \code{GateAisle} for the two loader lanes. The panel checks use \code{GateGuard} for \repofile{lean/Strong/Rule453/GateGuard.lean}{453} and \repofile{lean/Strong/Rule461/GateGuard.lean}{461}.
 
 \input{parallel}
 

@@ -248,6 +248,16 @@ def RowsSquareAt (v : Rule54.Row) (r : Rule) (k : Nat) : Prop :=
     GridRead r s.paint ∧ SquareReads v r s.paint ∧
     ∀ a, (∃ k z, Short.Hit (Rule54.steps k a) z) ↔ c.hit r (s.paint a)
 
+/-- Retain the facts needed to count distinct physical coordinates.
+The guards are in the row of blocks above the eight data probes. -/
+def RowsSquareDistinct (v : Rule54.Row) (r : Rule) (k : Nat) : Prop :=
+  ∃ (s : Stamp) (c : Chart), 0 < c.W ∧
+    (c.guards.map fun g => (g.1,g.2.1)).Nodup ∧
+    (∀ g ∈ c.guards, g.1 < c.W ∧ g.2.1 < c.H) ∧
+    c.guards.length ≤ 4 ∧ Short.probes.length + c.guards.length = k ∧
+    Common s ∧ PlanarRows.Exterior s.paint ∧ GridRead r s.paint ∧ SquareReads v r s.paint ∧
+    ∀ a, (∃ k z, Short.Hit (Rule54.steps k a) z) ↔ c.hit r (s.paint a)
+
 private theorem brickSquare {W H k : Nat} (hw : 0 < W) (hh : 0 < H)
     (rest : Config Bool) (seed : Bool → Config Bool)
     {r : Rule} {c : Chart} {m : Masks}
@@ -255,11 +265,12 @@ private theorem brickSquare {W H k : Nat} (hw : 0 < W) (hh : 0 < H)
     (showTiles : Displays c r (brick W H rest seed))
     (bounds : c.guards.length ≤ 4 ∧ Short.probes.length + c.guards.length = k ∧
       c.d < c.G ∧ 2*(c.H:Int) ≤ side c ∧ c.px < c.W ∧
+      (c.guards.map fun g => (g.1,g.2.1)).Nodup ∧
       ∀ g ∈ c.guards, g.1 < c.W ∧ g.2.1 < c.H)
-    {v : Rule54.Row} (hv : PlanarSource.Valid v) : RowsSquareAt v r k := by
+    {v : Rule54.Row} (hv : PlanarSource.Valid v) : RowsSquareDistinct v r k := by
   obtain ⟨s,e⟩ := painted hw hh rest seed
-  obtain ⟨len,count,early,large,px,guards⟩ := bounds
-  refine ⟨s,c,len,count,common_brick hw hh e,brick_exterior hh e,?_⟩
+  obtain ⟨len,count,early,large,px,distinct,guards⟩ := bounds
+  refine ⟨s,c,model.width,distinct,guards,len,count,common_brick hw hh e,brick_exterior hh e,?_⟩
   rw [funext e]
   exact ⟨circuitGrid model (by omega),reads model ok showTiles large px guards v hv,
     transfer model ok⟩
@@ -270,8 +281,9 @@ private theorem wireSquare {T : Tower} {r : Rule} {c : Chart} {m : Masks} {k : N
     (shape : c = Wire.chart T c.guards)
     (checks : T.later = [0,1] ∧ T.K = [0,1,2] ∧ c.guards.length ≤ 4 ∧
       Short.probes.length + c.guards.length = k ∧ c.d < c.G ∧
-      2*(c.H:Int) ≤ side c ∧ c.px < c.W ∧ ∀ g ∈ c.guards, g.1 < c.W ∧ g.2.1 < c.H) :
-    RowsSquareAt v r k := by
+      2*(c.H:Int) ≤ side c ∧ c.px < c.W ∧ (c.guards.map fun g => (g.1,g.2.1)).Nodup ∧
+      ∀ g ∈ c.guards, g.1 < c.W ∧ g.2.1 < c.H) :
+    RowsSquareDistinct v r k := by
   obtain ⟨hw,hh⟩ := T.b.ok_pos valid.shape
   refine brickSquare hw hh (T.b.cell T.rest) (fun b => T.b.cell (T.cap b))
     model ok ?_ checks.2.2 hv
@@ -280,14 +292,14 @@ private theorem wireSquare {T : Tower} {r : Rule} {c : Chart} {m : Masks} {k : N
   exact Wire.displays valid checks.1 checks.2.1 early
 
 private theorem stripeSquare {v : Rule54.Row} (hv : PlanarSource.Valid v) :
-    RowsSquareAt v (Rule.ofNat 81) (probeBudget 81) := by
+    RowsSquareDistinct v (Rule.ofNat 81) (probeBudget 81) := by
   obtain ⟨m,model,ok⟩ := Stripe81.verifiedChart
   exact brickSquare (W:=64) (H:=128) (by decide) (by decide)
     (CA.Stripe.valid .r54).rest (CA.Stripe.valid .r54).seed
     model ok Stripe81.displays (by decide) hv
 
 private def certifiedSquares {v : Rule54.Row} (hv : PlanarSource.Valid v) :
-    List {n : Nat // RowsSquareAt v (Rule.ofNat n) (probeBudget n)} :=
+    List {n : Nat // RowsSquareDistinct v (Rule.ofNat n) (probeBudget n)} :=
   [⟨81,stripeSquare hv⟩,
    ⟨452,wireSquare hv Host452.valid Host452.model Host452.aligned rfl (by decide)⟩,
    ⟨1476,wireSquare hv Host1476.valid Host1476.model Host1476.aligned rfl (by decide)⟩,
@@ -317,11 +329,16 @@ private def certifiedSquares {v : Rule54.Row} (hv : PlanarSource.Valid v) :
 
 /-- All 26 circuit classes admit a square on exactly the same input
 as the grid and sparse tests. The caps are the only variable layer. -/
-theorem catalogueRowsSquareAt (v : Rule54.Row) (hv : PlanarSource.Valid v)
-    {n : Nat} (hn : n ∈ rulesD) : RowsSquareAt v (Rule.ofNat n) (probeBudget n) := by
+theorem catalogueRowsSquareDistinct (v : Rule54.Row) (hv : PlanarSource.Valid v)
+    {n : Nat} (hn : n ∈ rulesD) : RowsSquareDistinct v (Rule.ofNat n) (probeBudget n) := by
   have index : (certifiedSquares hv).map Subtype.val = rulesD := rfl
   rw [← index,List.mem_map] at hn
   obtain ⟨w,_,rfl⟩ := hn
   exact w.property
+
+theorem catalogueRowsSquareAt (v : Rule54.Row) (hv : PlanarSource.Valid v)
+    {n : Nat} (hn : n ∈ rulesD) : RowsSquareAt v (Rule.ofNat n) (probeBudget n) := by
+  obtain ⟨s,c,_,_,_,rest⟩ := catalogueRowsSquareDistinct v hv hn
+  exact ⟨s,c,rest⟩
 
 end CA.Weak.CircuitOccurrence

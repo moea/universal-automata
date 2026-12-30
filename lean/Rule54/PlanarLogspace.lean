@@ -77,7 +77,7 @@ private theorem horizontal (w : WindowStamp) (a b : Rule54.Row) (m x y : Int)
   | none => exact e
   | some p => simp only [Band.splice,e]
 
-private theorem changes (w : WindowStamp) (out : PlanarRows.Exterior w.paint)
+theorem changes (w : WindowStamp) (out : PlanarRows.Exterior w.paint)
     (a : List Bool → Rule54.Row) (B : Nat)
     (same : ∀ v x, x ≤ 3 ∨ (B:Int)*(v.length+1) ≤ x → a v x = a [] x) :
     LinearChanges (fun v => w.paint (a v)) := by

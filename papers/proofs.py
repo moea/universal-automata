@@ -7,12 +7,19 @@ import re
 
 ROOT = Path(__file__).resolve().parent
 LEAN = ROOT.parent / "lean"
+DOCUMENTS = {
+    "finite-start": ("Paper I", "finite-start/finite-start"),
+    "intrinsic": ("Paper II", "intrinsic/intrinsic"),
+    "census": ("Paper III", "census/census"),
+    "supplement": ("Circuit supplement", "census/supplement"),
+}
 AUDITS = {
     "Main": "Audit.lean",
     "Joint": "Rule54/kernel/Audit.lean",
     # These scripts extend the joint and variant audit lists at build time.
     "Occurrence": "Rule54/check.py",
     "Planar": "Rule54/variants/PlanarAudit.lean",
+    "Printed": "Computability/TheoremL.lean",
     "Loader": "Rule54/variants.py",
     "Early": "Rule54/variants.py",
     "Combined": "Rule54/variants.py",
@@ -218,6 +225,16 @@ RESULTS = {
         ("sec:2.5", "Main", "Universal/Drift", "CA.drift_separates"),
         ("lem:wave", "Main", "Universal/Plane", "CA.waveRealizes"),
         ("lem:wave", "Main", "Universal/Plane", "CA.street_vn_exact"),
+        ("thm:optimal", "Main", "BalancedHosts", "CA.Balanced.host_vn_optimal"),
+        ("thm:optimal", "Main", "BalancedHosts", "CA.Balanced.host_vn_exact"),
+        ("thm:optimal", "Main", "BalancedHosts", "CA.Balanced.host_vn_bounds"),
+        ("lem:balanced", "Main", "Universal/BalancedCost", "CA.Balanced.side_bound"),
+        ("lem:balanced", "Main", "Universal/BalancedCost", "CA.Balanced.cost_bound"),
+        ("lem:balanced", "Main", "Universal/BalancedTable", "CA.Balanced.envOf_ok"),
+        ("tab:balanced", "Main", "Universal/BalancedMacro", "CA.Balanced.h_step"),
+        ("tab:balanced", "Main", "Universal/BalancedMacro", "CA.Balanced.v_step"),
+        ("lem:balanced", "Main", "Universal/BalancedPlane", "CA.Balanced.street_vn_exact"),
+        ("lem:balanced", "Main", "Universal/BalancedPlane", "CA.Balanced.planar_vn_exact"),
         ("thm:A", "Main", "TheoremA", "CA.theorem_A_numbered"),
         ("thm:A", "Main", "TheoremA", "CA.table_A"),
         ("thm:A", "Main", "TheoremA", "CA.hostCosts_distinct"),
@@ -278,9 +295,13 @@ RESULTS = {
         ("prop:targets", "Main", "Universal/Four", "CA.SmallStreet.Storage.binary"),
         ("lem:5", "Main", "Universal/Tiles", "CA.TileSet.runs_U"),
         ("lem:5", "Main", "Universal/BlinkTiles", "CA.BlinkTiles.runs_U"),
-        ("eq:block-lower", "Main", "Universal/BlockLower", "CA.BlockLower.hard_target"),
-        ("eq:block-lower", "Main", "Universal/BlockSize", "CA.BlockLower.hard_target_explicit"),
-        ("eq:block-lower", "Main", "Universal/BlockSize", "CA.BlockLower.hard_target_drift_explicit"),
+        ("eq:block-lower", "Main", "Universal/BlockLower", "CA.BlockLower.hard_target_sharp"),
+        ("eq:block-lower", "Main", "Universal/BlockLower", "CA.BlockLower.hard_target_drift_sharp"),
+        ("eq:block-lower", "Main", "Universal/BlockSize", "CA.BlockLower.count_bits"),
+        ("eq:block-lower", "Main", "Universal/BlockSize", "CA.BlockLower.area_bound_sharp"),
+        ("eq:block-lower", "Main", "Universal/BlockSize", "CA.BlockLower.quintic_area_bound"),
+        ("eq:block-lower", "Main", "Universal/BlockSize", "CA.BlockLower.hard_target_sharp_explicit"),
+        ("eq:block-lower", "Main", "Universal/BlockSize", "CA.BlockLower.hard_target_drift_sharp_explicit"),
         ("sec:10", "Main", "Universal/Clock/Bound", "CA.Clock.Compiled.bound"),
         ("sec:10", "Main", "Universal/Clock", "CA.Clock.Compiled.binary_budget"),
     ],
@@ -315,6 +336,19 @@ RESULTS = {
         ("thm:word", "Joint", "Rule54/Unrestricted", "Detector.Unrestricted.contiguous"),
         ("thm:word", "Joint", "Rule54/Unrestricted", "Detector.Unrestricted.width"),
         ("thm:word", "Joint", "Rule54/UnrestrictedWords", "Detector.Unrestricted.three_words"),
+        ("thm:loader", "Joint", "Rule54/BankModel", "Detector.BankModel.phase98"),
+        ("thm:loader", "Joint", "Rule54/BankModel", "Detector.BankModel.first_signal"),
+        ("thm:loader", "Joint", "Rule54/BankModel", "Detector.BankModel.long_target"),
+        ("cor:short-marker", "Joint", "Rule54/BankModel", "Detector.BankModel.short_target"),
+        ("thm:word", "Joint", "Rule54/CommonWord", "Detector.Unrestricted.bank_implementation"),
+        ("thm:word", "Joint", "Rule54/CommonWord", "Detector.Unrestricted.bank_signal"),
+        ("thm:loader", "Loader", "Rule54/CommonWord", "Detector.Unrestricted.bank_implementation"),
+        ("thm:loader", "Loader", "Rule54/CommonWord", "Detector.Unrestricted.bank_signal"),
+        ("cor:short-marker", "Early", "Rule54/CommonWord", "Detector.Unrestricted.bank_implementation"),
+        ("cor:short-marker", "Early", "Rule54/CommonWord", "Detector.Unrestricted.bank_signal"),
+        ("cor:short-marker", "Combined", "Rule54/CommonWord", "Detector.Unrestricted.bank_implementation"),
+        ("cor:short-marker", "Combined", "Rule54/CommonWord", "Detector.Unrestricted.bank_signal"),
+        ("thm:loader", "Planar", "Rule54/variants/PlanarAudit", "Detector.BankModel.same_observers"),
         ("thm:word", "Joint", "Rule54/CommonWord", "Detector.Unrestricted.padded_literal"),
         ("thm:word", "Joint", "Rule54/CommonWord", "Detector.Unrestricted.literal_occurrence"),
         ("cor:short-marker", "Joint", "Rule54/EarlyMarker", "Detector.EarlyMarker.phase_test"),
@@ -343,15 +377,10 @@ RESULTS = {
         ("thm:F", "Joint", "Rule54/Direct54", "CA.Weak.Staggered.certified"),
         ("thm:F", "Joint", "Rule54/Direct54", "CA.Weak.Staggered.full_read"),
         ("thm:F", "Joint", "Rule54/LowerBound", "CA.Weak.rule54_bound"),
-        ("thm:D", "Main", "TheoremD", "CA.table_D"),
         ("thm:D", "Main", "TheoremD", "CA.theorem_D"),
-        ("prop:two81", "Main", "Universal/Stripe81/Two", "CA.Stripe.Two.readout"),
-        ("prop:two81", "Main", "Universal/Stripe81/Two", "CA.Stripe.Two.runs"),
-        ("prop:two81", "Main", "Universal/Stripe81/Two", "CA.Stripe.Two.exchanged"),
         ("thm:tower54", "Joint", "Rule54/LowerBound", "CA.Weak.circuits"),
         ("thm:tower54", "Joint", "Rule54/LowerBound", "CA.Weak.all_towers54"),
         ("prop:unconditional", "Joint", "Rule54/LowerBound", "CA.Weak.census_bound"),
-        ("sec:cook", "Joint", "Rule54/CookTransfer", "CA.Weak.circuit"),
         ("prop:unconditional", "Joint", "Rule54/QueueTransfer", "CA.Weak.ThreeGrid"),
         ("prop:unconditional", "Joint", "Rule54/LowerBound", "CA.Weak.three_grid_rules"),
         ("prop:unconditional", "Joint", "Rule54/LowerBound", "CA.Weak.three_grid_bound"),
@@ -359,16 +388,35 @@ RESULTS = {
         ("prop:2", "Main", "Universal/Freezing", "CA.freezing_no_shifted_switching"),
         ("prop:2", "Main", "Universal/Freezing", "CA.freezing_not_intrinsically_universal"),
         ("prop:2", "Joint", "Rule54/UniversalCount", "CA.Weak.separation"),
-        ("prop:strip110", "Joint", "Rule54/ShieldTransfer", "CA.Weak.strip110_read"),
-        ("sec:strip110", "Joint", "Rule54/UniversalCount", "CA.Weak.lower_bound"),
+        ("sec:strip110", "Joint", "Rule54/Direct110", "CA.Direct110.orbit"),
+        ("sec:strip110", "Joint", "Rule54/Direct110", "CA.Direct110.sample"),
+        ("sec:strip110", "Joint", "Rule54/Direct110", "CA.Direct110.exchange_orbit"),
         ("thm:anywhere", "Joint", "Rule54/FourCells", "CA.Weak.FourCells.four"),
-        ("sec:alarm", "Joint", "Rule54/FourCells", "CA.Weak.FourCells.four_aligned"),
+        ("prop:four", "Joint", "Rule54/FourCells", "CA.Weak.FourCells.alarm_witness"),
+        ("prop:four", "Joint", "Rule54/FourCells", "CA.Weak.FourCells.four_aligned"),
         ("sec:direct-guards", "Occurrence", "Rule54/SparseOccurrence", "CA.Weak.Occurrence.Sparse.transfer"),
         ("sec:direct-guards", "Occurrence", "Rule54/SparseCatalogue", "CA.Weak.Occurrence.Sparse.allPeriodic"),
         ("sec:direct-guards", "Occurrence", "Rule54/SparseCatalogue", "CA.Weak.Occurrence.Sparse.catalogueExact"),
         ("sec:direct-guards", "Occurrence", "Rule54/SparseCatalogue", "CA.Weak.Occurrence.Sparse.histogram"),
         ("sec:direct-guards", "Occurrence", "Rule54/SparseCount", "CA.Weak.sparse_direct_bound"),
         ("thm:anywhere", "Occurrence", "Rule54/SparseCount", "CA.Weak.sparse_bound"),
+        ("thm:planar-logspace", "Printed", "Computability/TheoremL", "CA.Weak.Literal.theorem_L"),
+        ("thm:planar-logspace", "Printed", "Computability/TheoremL", "CA.Weak.Literal.literal_bound"),
+        ("thm:planar-logspace", "Printed", "Computability/TheoremL", "CA.Weak.Literal.literal_finite_bound"),
+        ("thm:planar-logspace", "Printed", "Computability/TheoremL", "CA.Weak.Literal.literal_pair"),
+        ("thm:planar-logspace", "Printed", "Computability/TheoremL", "CA.Weak.Literal.literal_pair_exact"),
+        ("thm:planar-logspace", "Printed", "Rule54/DistinctObservers", "CA.Weak.Literal.chart_distinct"),
+        ("thm:planar-logspace", "Printed", "Computability/TheoremL", "CA.Weak.Literal.OnTapes.uniform"),
+        ("thm:planar-logspace", "Printed", "Rule54/PlanarPrinter", "CA.Weak.Literal.pair"),
+        ("thm:planar-logspace", "Printed", "Rule54/PlanarPrinter", "CA.Weak.Literal.serialized"),
+        ("thm:planar-logspace", "Printed", "Rule54/PlanarPrinter", "CA.Weak.Literal.intrinsic"),
+        ("app:printing", "Printed", "Computability/Interpreter", "CA.Effective.fixed_interpreter"),
+        ("app:printing", "Printed", "Rule54/LogspaceAccess", "Detector.Loader.Generates.comp"),
+        ("app:printing", "Printed", "Rule54/LogspaceAccess", "Detector.Loader.Generates.tabulate"),
+        ("app:printing", "Printed", "Rule54/WindowRectangles", "CA.Weak.Rectangles.Window.layout"),
+        ("app:printing", "Printed", "Rule54/WindowRectangles", "CA.Weak.Rectangles.Window.represents"),
+        ("app:printing", "Printed", "Rule54/WindowPrinter", "CA.Weak.Rectangles.Window.generates"),
+        ("app:printing", "Printed", "Rule54/ChangePrinter", "CA.Weak.Literal.changePrinter"),
         ("thm:planar-logspace", "Planar", "Rule54/PlanarLogspace", "CA.Weak.Planar.bound"),
         ("thm:planar-logspace", "Planar", "Rule54/PlanarLogspace", "CA.Weak.Planar.finite_bound"),
         ("thm:planar-logspace", "Planar", "Rule54/PlanarLogspace", "CA.Weak.Planar.pair"),
@@ -395,7 +443,7 @@ RESULTS = {
         ("thm:anywhere", "Joint", "Rule54/Unrestricted110", "CA.Weak.Unrestricted110.aligned_word_exchange"),
         ("thm:anywhere", "Joint", "Rule54/Unrestricted110", "CA.Weak.Unrestricted110.detects_word"),
         ("thm:anywhere", "Joint", "Rule54/Unrestricted110", "CA.Weak.Unrestricted110.detects_word_exchange"),
-        ("thm:anywhere", "Joint", "Rule54/Unrestricted110", "CA.Weak.Unrestricted110.unrestricted"),
+        ("sec:cook", "Joint", "Rule54/Unrestricted110", "CA.Weak.Unrestricted110.unrestricted"),
         ("thm:anywhere", "Occurrence", "Rule54/UnrestrictedCensus", "CA.Weak.unrestricted_census"),
         ("thm:anywhere", "Occurrence", "Rule54/UnrestrictedCount", "CA.Weak.unrestricted_bound"),
         ("thm:anywhere", "Occurrence", "Rule54/UnrestrictedCount", "CA.Weak.unrestricted_lower_bound"),
@@ -408,6 +456,23 @@ RESULTS = {
         ("sec:finite", "Joint", "Rule54/BandCount", "Detector.Counts.band_count"),
         ("app:limits", "Joint", "Rule54/Diamond", "Detector.Counts.Diamond.covered"),
         ("app:limits", "Joint", "Rule54/Diamond", "Detector.Counts.Diamond.total"),
+    ],
+    "supplement": [
+        ("prop:two81", "Main", "Universal/Stripe81/Two", "CA.Stripe.Two.readout"),
+        ("prop:two81", "Main", "Universal/Stripe81/Two", "CA.Stripe.Two.runs"),
+        ("prop:two81", "Main", "Universal/Stripe81/Two", "CA.Stripe.Two.exchanged"),
+        ("thm:D", "Main", "TheoremD", "CA.theorem_D"),
+        ("tab:110", "Main", "TheoremD", "CA.table_D"),
+        ("tab:110", "Main", "TheoremD", "CA.tableD_rules"),
+        ("tab:110", "Main", "TheoremD", "CA.tableD_delay"),
+        ("prop:strip110", "Joint", "Rule54/Shield", "CA.Direct110.Shield.orbit"),
+        ("prop:strip110", "Joint", "Rule54/Shield", "CA.Direct110.Shield.sample"),
+        ("prop:strip110", "Joint", "Rule54/ShieldTransfer", "CA.Weak.strip110_read"),
+        ("sec:cook", "Joint", "Rule54/ShieldTransfer", "CA.Weak.strip110_universal"),
+        ("sec:cook", "Joint", "Rule54/UniversalCount", "CA.Weak.lower_bound"),
+        ("sec:cook", "Joint", "Rule54/CookTransfer", "CA.Weak.circuit"),
+        ("app:separate", "Joint", "Rule54/FreeWord", "Detector.Unrestricted.support"),
+        ("app:separate", "Joint", "Rule54/Unrestricted", "Detector.Unrestricted.sparse"),
     ],
 }
 KINDS = {"app": "Appendix", "thm": "Theorem", "lem": "Lemma", "prop": "Proposition", "sec": "Section",
@@ -454,6 +519,36 @@ def check_direct_histogram():
     if (cells("Specified cells") != [k for k, _ in expected] or
             cells("Direct classes") != [count for _, count in expected]):
         raise ValueError("The printed direct witness counts differ from Sparse.histogram")
+
+
+def check_rule110_table():
+    """Compare the two columns and caption delays with all certified readout parameters."""
+    paper = (ROOT / "census/supplement.tex").read_text()
+    before, after = paper.split(r"\label{tab:110}", 1)
+    caption = before.rsplit(r"\caption", 1)[1]
+    delays = re.search(r"(\d+) in rule (\d+), (\d+) in rule (\d+) and (\d+) elsewhere",
+                       " ".join(caption.replace("~", " ").split()))
+    if not delays:
+        raise ValueError("Cannot read the Rule 110 delays from the table caption")
+    d1, r1, d2, r2, default = map(int, delays.groups())
+    exceptions = {r1: d1, r2: d2}
+    table = after.split(r"\midrule", 1)[1].split(r"\bottomrule", 1)[0]
+    printed = []
+    for row in table.strip().removesuffix(r"\\").split(r"\\"):
+        cells = [cell.strip().strip("$") for cell in row.split("&")]
+        if len(cells) != 14:
+            raise ValueError(f"Malformed Rule 110 table row {row}")
+        for col in (0, 7):
+            rule, exchange = map(int, cells[col].split("/"))
+            w, h, g, s, p, v = map(int, cells[col + 1:col + 7])
+            printed.append((rule, exchange, w, h, g, exceptions.get(rule, default), s, p, v))
+
+    lean = (LEAN / "TheoremD.lean").read_text()
+    rows = lean.split("def certifiedD", 1)[1].split("def tableD", 1)[0]
+    certified = [(*map(int, params.split(",")), int(bit == "true"))
+                 for params, bit in re.findall(r"⟨⟨([0-9,\s-]+),\s*(true|false)⟩", rows)]
+    if len(certified) != 26 or sorted(printed) != sorted(certified):
+        raise ValueError("The Rule 110 layout parameters differ from CA.certifiedD")
 
 
 def check_intrinsic_tables():
@@ -544,6 +639,9 @@ or `anyTick461`. The first hit is even, so `rule453` and `rule461` use
 the same list `Planar.anySites`. Appendix B gives the parallel benchmark
 with `CA.AnyTick.sites`. The [source map](finite-start/builds.md) identifies the
 modules in each of the [four builds](../lean/Strong/README.md#reproduce).
+For Lemma 3 the Common files for `GateSystem`, `GateRealize` and
+`GateReality` describe the nine-diagonal layout. The One columns
+link to the generators for the two-lane serial loader.
 Colour exchange complements both start and observation. The paper
 deduces sampling at powers of two from the exact time formula.
 
@@ -557,8 +655,10 @@ rule 3824 separates stationary simulation from simulation with drift. The altern
 [common clock](../lean/Universal/Clock/README.md#routing) requires positive
 size, a periodic program with local wires and single-use ports, an injective
 code, legal register initialization and a schedule for every configuration.
-The [simulation lower bound](../lean/Universal/BlockSize.lean) applies
-to side and time for one target without any delay cap, even with drift.
+[Theorem A′](../lean/BalancedHosts.lean) combines the [balanced layout](../lean/Universal/BalancedPlane.lean)
+with the [two-block count](../lean/Universal/BlockLower.lean). For each of the
+26 hosts the worst-case side and time both have order $q^{5/2}\\sqrt{\\log q}$.
+One target forces both lower bounds with unrestricted delay, even with drift.
 The [record bounds](../data/binary_radius.py) concern disjoint binary records.
 The 37-state construction shares states across phases.
 
@@ -573,7 +673,10 @@ See Paper I for uniform exteriors.""",
 **Joint** and **Loader** check the [long word](../lean/Rule54/LiteralWord.lean).
 **Early** and **Combined** change the signalling production and check the
 [short word](../lean/Rule54/ShortLiteral.lean). Both comparisons include one
-padding cell at each end. Loader and Combined use the compact input encoding.
+padding cell at each end. All four builds implement the same
+[bank model](../lean/Rule54/BankModel.lean). The planar audit also
+checks equality of the [long-marker observers](../lean/Rule54/variants/PlanarAudit.lean)
+directly. Loader and Combined use the compact input encoding.
 Their `tape_both` theorems give one packet for both tests with fixed periods
 and a linear middle. The release sweep still takes exponential time.
 [Appendix E](census/census-encounters.tex) works through the collision checks.
@@ -584,20 +687,30 @@ The 25 wire certificates, stripe and intrinsic alarm bring the total to
 335 with at most twelve cells, including 82 with a fixed exterior.
 Only the extra class raising the count to 336 assumes Cook's compiler.
 
-**Planar** checks the compact loader and the original census together.
-For every fixed source machine and initial state, one logspace transducer
-prints a linear-size packet. A fixed finite table decodes one plane for
-the grid, sparse and filled-square tests. For 82 classes, the same plane differs from the empty-input
-plane only in a strip of constant height and linear width.
-[Appendix D](census/census-printing.tex) gives the binary codec and the
-conversion to literal tiles. **Occurrence** checks the codec, the source
-writer and the five-rectangle printer for intrinsic hosts. The fixed
-interpreter, the other rectangle printers and the change lists use written proofs.
+**Planar** checks the packet and fixed decoder for each source machine
+and initial state. **Printed** checks the full statement of Theorem L
+and its filled-square corollary. One printer per host takes arbitrary
+binary strings, including malformed ones. The fixed interpreter and
+the literal tile printers of [Appendix D](census/census-printing.tex)
+give all three tests on one plane. For 82 classes a second printer
+outputs a bitmap of changes to a fixed reference. The exact count for
+each sparse test uses [distinct coordinates](../lean/Rule54/DistinctObservers.lean)
+and applies to both colour choices. The audit includes
+both the single-work-tape space bound and linear output length.
 
 The paper gives the finite-alphabet framing for Theorem J, the computability
 arguments and the general affine readout lemma. The entries for that lemma
-check grid range and transfer to a planar probe. Point prediction states
-its source reduction hypothesis.""",
+check grid range and transfer to a planar probe. The paper proves
+P-completeness of point prediction for the thirteen intrinsic classes.
+For the other 27 classes the complexity conclusion depends on the
+reduction used for Rule 110. See the [circuit supplement](#circuit-supplement)
+for the proof of Theorem D.""",
+    "supplement": """**Main** checks the two-addition Rule 54 circuit for rule 81
+and the Rule 110 simulations in Theorem D. This index compares the
+table and its caption with the [26 certified layouts](../lean/TheoremD.lean).
+**Joint** checks the protected strip in rule 1121 and the nineteen-site
+Rule 54 test in Appendix A. Cook’s compiler
+hypothesis enters the halting tests on the strip and the circuits.""",
 }
 
 
@@ -614,7 +727,7 @@ def check_references(paper, aux):
 
 
 def labels_for(paper):
-    aux = (ROOT / paper / f"{paper}.aux").read_text()
+    aux = (ROOT / DOCUMENTS[paper][1]).with_suffix(".aux").read_text()
     check_references(paper, aux)
     return {m[1]: (m[2], m[3]) for m in re.finditer(
         r"\\newlabel\{([^}]+)\}\{\{([^}]*)\}\{(\d+)\}", aux)}
@@ -677,7 +790,15 @@ def strong_sources(nine, serial):
     yield ("Generated from the four retained [build manifests](../../lean/Strong/README.md#identifying-a-build). "
            "The [proof index](../proofs.md#paper-i) gives declaration names and audits. "
            "A dash means the build does not import that module. A generated file is in "
-           "the retained Rule453 or Rule461 directory. Each host also covers its colour exchange.\n")
+           "the retained Rule453 or Rule461 directory. Its link goes to the generator. "
+           "Each host also covers its colour exchange.\n")
+    generators = {
+        "GateSystem": "physical.py",
+        "GateRealize": "physical.py",
+        "GateReality": "geometry.py",
+        "Interior": "geometry.py",
+        "RunBeacon": "geometry.py",
+    }
     yield "| Result | Module | One · 453 | One · 461 | Nine · 453 | Nine · 461 |"
     yield "|---|---|---|---|---|---|"
     for name, keys in sorted(uses.items(), key=lambda row: (min(
@@ -691,8 +812,11 @@ def strong_sources(nine, serial):
                 continue
             path = Path(sources[name]["path"])
             group = str(path.parent)
-            cells.append("generated" if group == "generated" else
-                         f"[{group if group != '.' else 'Strong'}](../../lean/Strong/{path})")
+            if group == "generated":
+                script = generators[name]
+                cells.append(f"generated by [{script}](../../lean/Strong/Serial/{script})")
+            else:
+                cells.append(f"[{group if group != '.' else 'Strong'}](../../lean/Strong/{path})")
         yield f"| {results} | `{name}` | " + " | ".join(cells) + " |"
     yield ""
 
@@ -700,20 +824,25 @@ def strong_sources(nine, serial):
 def generate():
     check_intrinsic_tables()
     check_direct_histogram()
+    check_rule110_table()
     yield "# From each paper to Lean\n"
     yield ("[I · Finite starts](#paper-i) · [II · Intrinsic universality](#paper-ii) · "
-           "[III · Census](#paper-iii) · [Build instructions](README.md#build)\n")
+           "[III · Census](#paper-iii) · [Circuit supplement](#circuit-supplement) · "
+           "[Build instructions](README.md#build)\n")
     yield ("Generated by [proofs.py](proofs.py) with the page and result numbers "
-           "from the three PDFs’ LaTeX builds. Each entry points to a declaration "
+           "from the LaTeX builds of the papers and supplement. Each entry points to a declaration "
            "and the build that audits it. The [declaration export](declarations.json) "
            "gives the defining modules and types read from each Lean environment. "
            "The [manifest](manifest.json) identifies the sources and toolchains.\n")
-    for number, (paper, rows) in zip(("I", "II", "III"), RESULTS.items()):
-        doc = f"{paper}/{paper}"
+    for paper, rows in RESULTS.items():
+        heading, doc = DOCUMENTS[paper]
         labels = labels_for(paper)
-        yield f"## Paper {number}\n"
-        yield f"[Open {paper}.pdf]({doc}.pdf)\n"
+        yield f"## {heading}\n"
+        yield f"[Open {paper}.pdf]({doc}.pdf) · [TeX source]({doc}.tex)\n"
         yield GUIDES[paper] + "\n"
+        if paper == "supplement":
+            number, page = labels["fig:14"]
+            yield f"[Figure {number}]({doc}.pdf#page={page}) shows the circuit and its layout for rule 3744.\n"
         yield "| Result | Page | Declaration | Audit |"
         yield "|---|---:|---|---|"
         # A common source can be checked by several independent builds.

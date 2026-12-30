@@ -11,6 +11,7 @@ set_option maxHeartbeats 0
 set_option maxRecDepth 300000
 run_cmd do
   let names := #[
+    ``Detector.Unrestricted.bank_implementation, ``Detector.Unrestricted.bank_signal,
     ``Detector.full_geometry, ``Detector.Unrestricted.width, ``Detector.Unrestricted.support,
     ``Detector.Unrestricted.sparse, ``Detector.Unrestricted.contiguous,
     ``Detector.Unrestricted.Short.size, ``Detector.Unrestricted.Short.eight,

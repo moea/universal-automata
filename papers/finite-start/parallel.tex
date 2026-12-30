@@ -1,19 +1,38 @@
 \section{A parallel design with nine diagonals}\label{app:parallel}
 
-The same interpreter and terminal give Theorem~\ref{thm:anytick} with a different timing tradeoff. Two banks alternate between reading and writing. Each bank carries one pair on four lines in parallel. A ninth line holds only the clock. The resulting spacing of three slots per pair is outside the single-line hypotheses of Proposition~\ref{prop:stride}.
+The same interpreter and terminal give Theorem~\ref{thm:anytick} with
+two banks alternating between reading and writing. Each bank carries
+one pair on four lines in parallel. A ninth line holds only the clock.
+The resulting spacing of three slots per pair lies outside the
+single-line hypotheses of Proposition~\ref{prop:stride}.
+
+The table compares the two installations. In each column $T_0$ is the
+least power of four strictly above the threshold shown. The first
+command arrives at slot $C_0$ and the second at $2C_0$, so $C_0$ is
+also the first interval between commands.
 
 \begin{center}\small
-\begin{tabular}{@{}lrrrrrrr@{}}
+\begin{tabular}{@{}lrr@{\qquad}lrr@{}}
 \toprule
-Memory & Registers & Vetoes & Forks & Panel devices & Links & Crossings & Delays\\
+Hardware & One line & Nine lines & Timing (slots) & One line & Nine lines\\
 \midrule
-One line   & 27 & 314 & 315 & 657 & 974 & 2 & 1948\\
-Nine lines & 46 & 619 & 626 & 1292 & 1936 & 161 & 3872\\
+Registers     & 27   & 46   & Pair spacing   & 36 & 3\\
+Vetoes        & 314  & 619  & Threshold      & $36b+49$ & $6b+48$\\
+Forks         & 315  & 626  & Enable slot    & $2T_0$ & $T_0$\\
+Panel devices & 657  & 1292 & First interval & $4T_0$ & $2T_0$\\
+Links         & 974  & 1936 & \multicolumn{3}{c@{}}{For the example $b=8071$}\\
+Crossings     & 2    & 161  & $T_0$          & $1\,048\,576$ & $65\,536$\\
+Delays        & 1948 & 3872 & $C_0$          & $4\,194\,304$ & $131\,072$\\
 \bottomrule
 \end{tabular}
 \end{center}
 
-Both panel counts include one terminal and all distribution forks. The veto column counts only combinational gates. Each link uses two packed delays.
+Both panel counts include one terminal and all distribution forks.
+The veto count includes only combinational gates. Each link uses two
+packed delays. In the example of Section~\ref{sec:count}, rounding the
+thresholds $290\,605$ and $48\,474$ gives a factor of 16 between the
+initial periods. The first command intervals therefore differ by a
+factor of 32, although the pair spacings differ by a factor of 12.
 
 \subsection{A schedule for two banks}
 
@@ -24,7 +43,15 @@ Choose $T_0$ to be the least power of four \emph{strictly greater} than $6b+48$.
  T_n=2^nT_0,\qquad c_n=T_n\bmod 3,\qquad
  w(n,i)=T_n+6(n+1)+3i .
 \end{equation}
-Number words and pairs from zero. Write pair $i$ of word $n$ to bank $c_n$ at slot $w(n,i)$. The banks alternate since doubling exchanges residues 1 and 2. Bank $c$ is written only in slots congruent to $c$ modulo three and probed at every positive slot congruent to $2c$. At the clock signal $2T_n$ begin looking for word $n$ in bank $c_n$, sampling every third slot.
+Number words and pairs from zero. Write pair $i$ of word $n$ to bank
+$c_n$ at slot $w(n,i)$. The banks alternate since doubling exchanges
+residues 1 and 2. Write to bank $c$ only in slots congruent to $c$
+modulo three. Probe all four lines of bank $c$ at every positive slot
+congruent to $2c$ and probe the clock at every positive slot. These
+requests continue even when the controller ignores the replies.
+The clock signal at $2T_n$ tests the instruction. For a defined move
+begin listening for word $n$ in bank $c_n$ three slots later and
+sample every third slot.
 
 The slack in this schedule is expressed by the inequality
 \begin{equation}\label{eq:room}
@@ -57,7 +84,7 @@ Write bank 2 & & & & & $(1,1)$ & $(0,0)$ & $(1,0)$ & $(0,0)$ \\
 \bottomrule
 \end{tabular}
 \end{center}
-The clock edge at 128 tests the instruction, consuming the first empty opportunity. The controller listens at 131, latches the scan at 134 and sees the last flag at 137. Its first command then reaches bank~2 at 140. Both zero pairs are valid and the fourth pair carries the last flag. Columns are $3Q$ memory steps ($6Q$ ticks) apart.
+The clock edge at 128 tests the instruction, consuming the first empty opportunity. The controller listens at 131, latches the scan at 134 and sees the last flag at 137. Its first output pair reaches bank~2 at 140. Both zero pairs are valid and the fourth pair carries the last flag. Columns are $3Q$ memory steps ($6Q$ ticks) apart.
 
 \subsection{Feedback and startup}
 

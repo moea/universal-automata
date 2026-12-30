@@ -1,15 +1,17 @@
 TEXBIN := $(firstword $(wildcard $(HOME)/texlive/*/bin/*))
-ARTICLES := finite-start intrinsic census
+DOCUMENTS := finite-start/finite-start intrinsic/intrinsic census/census census/supplement
+TARGETS := $(notdir $(DOCUMENTS))
 
-.PHONY: all $(ARTICLES) index clean
-all: $(ARTICLES)
+.PHONY: all $(TARGETS) index clean
+all: $(TARGETS)
+census: supplement
 
 # latexmk tracks each article's own inputs, including files under shared/.
-$(ARTICLES):
-	cd $@ && PATH="$$PATH:$(TEXBIN)" latexmk -pdf -interaction=nonstopmode -halt-on-error $@.tex
+$(TARGETS):
+	cd $(dir $(filter %/$@,$(DOCUMENTS))) && PATH="$$PATH:$(TEXBIN)" latexmk -pdf -interaction=nonstopmode -halt-on-error $@.tex
 
 index: all
 	python3 -B proofs.py
 
 clean:
-	rm -f $(foreach name,$(ARTICLES),$(addprefix $(name)/$(name).,aux log out toc fls fdb_latexmk synctex.gz))
+	rm -f $(foreach doc,$(DOCUMENTS),$(addprefix $(doc).,aux log out toc fls fdb_latexmk synctex.gz))

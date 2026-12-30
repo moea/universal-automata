@@ -156,6 +156,11 @@ def replay(file):
                               if delta >> (j*stride+i) & 1]
                 print(t, changes[t])
         assert changes == {2: [(26, 0)], 3: [(26, 1), (27, 0)], 4: [(27, 1)]}
+        # Paper II, §6.1. Bit numbers include the one-cell frame.
+        assert (size, stride, ticks) == (69, 71, 87)
+        assert history[2] ^ tab['V0', (0, 0)] == 1 << 1846
+        assert tab['hm', (0, 0)] == (1 << 3119) | (1 << 3191)
+        assert tab['vm', (0, 0)] == (1 << 4729) | (1 << 4801)
 
     # Particle tiles rotate around a lattice site. Wire tiles rotate around the centre.
     last = size if rule in PARTICLE_RULES else size - 1
@@ -224,6 +229,11 @@ def replay(file):
             g = main & (1-other)
             outputs = (g, g) if k else (0, other)
             assert old == picture(*(outputs if i == j else outputs[::-1]))
+            if rule == 3824 and (i, j, k, h, v, a, b) == (0, 0, 1, 0, 0, 1, 0):
+                delta = old ^ rest(0, 0, 1)
+                flips = [bit for bit in range(delta.bit_length()) if delta >> bit & 1]
+                assert flips == [3119, 3191, 4729, 4801]
+                print(f"3824 even-even gate 00 with inputs 10 at step {ticks}, changed bits {flips}")
     assert count == 64
     assert all(len(patterns) == 8 for patterns in pictures.values())
 

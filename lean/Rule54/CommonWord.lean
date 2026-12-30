@@ -1,10 +1,14 @@
 import UnrestrictedWords
-import LiteralWord
+import ShortDetector
+import BankModel
 
-/-! The reference word depends only on the phase-98 production and
-the marker location. Check it with either choice of input encoding. -/
+/-! The target follows from a bank contract. Changing the seed or marker
+only changes the choice below. The station comparison is uniform in the
+phase, the batch and the tape. -/
 namespace Detector.Unrestricted
 open Rule54 Rule54Lean Manifest Program
+
+abbrev profile : BankModel.Choice := .original
 
 private theorem expansion (bs : List Bool) (d l : Nat) :
     Stations.stations d l bs = Literal.expand d l bs := by
@@ -14,26 +18,51 @@ private theorem expansion (bs : List Bool) (d l : Nat) :
     rw [Stations.stations, Literal.expand, ih]
     rfl
 
-theorem batch_literal : bank.batch 98 = Literal.batch := by
-  have e : Stations.phaseWord 98 = Literal.emission := rfl
-  change Stations.stations 8 1242 (Stations.phaseWord 98) = _
-  rw [e, expansion]
-  rfl
+/-- Match the compiled bank, including the actual decoder and probes,
+against the selected seed and marker. -/
+theorem bank_implementation :
+    BankModel.Implements profile Stations.phaseWord bank.batch Stations.seed
+      Stations.bit Bank.pop Short.probes lo hi length where
+  phases _ := rfl
+  batches _ := expansion _ _ _
+  inputs _ _ := rfl
+  starts _ _ := rfl
+  deletions _ _ := rfl
+  test _ hp := FreePhase.phase_test hp
+  samples := by decide
+  left := by decide
+  right := by decide
+  width := by decide
+
+theorem bank_signal (q : List Bool) :
+    (∃ j, signal (Bank.pop q j)) ↔
+      ∃ j, signal (Weighted.run profile.seed.rules j (0,q)) :=
+  bank_implementation.reaches q
+
+theorem batch_literal : bank.batch 98 = profile.marker.batch :=
+  bank_implementation.batch98
 
 set_option maxRecDepth 10000 in
-theorem batch_length : Literal.batch.length = 165819 := by
+private theorem batch_count (m : BankModel.Marker) :
+    count 8 1242 m.emission = m.size := by
+  cases m <;> decide +kernel
+
+theorem batch_length : profile.marker.batch.length = profile.marker.size := by
   rw [← batch_literal]
   change (Stations.stations 8 1242 (Stations.phaseWord 98)).length = _
-  rw [count_ok]
-  decide +kernel
+  rw [count_ok,bank_implementation.phases,BankModel.phase98,batch_count]
 
-private theorem station (k : Int) (left : -106009 ≤ k) (right : k ≤ 0) :
+private theorem station (k : Int) (left : -(profile.marker.slot : Int) ≤ k) (right : k ≤ 0) :
     Layout.leftWord bank.cycle (-bank.offset 98 + k) =
-      Literal.batch[(-k).toNat]?.getD [] := by
+      profile.marker.batch[(-k).toNat]?.getD [] := by
   let j := (-k).toNat
-  have hj : j < Literal.batch.length := by rw [batch_length]; unfold j; omega
+  have hj : j < profile.marker.batch.length := by
+    rw [batch_length]
+    have := profile.marker.fits
+    unfold j
+    omega
   have hp : j < (bank.batch 98).length := by rwa [batch_literal]
-  have h := FreePhase.in_program (p := 98) (j := j) (w := Literal.batch[j]'hj) (by decide)
+  have h := FreePhase.in_program (p := 98) (j := j) (w := profile.marker.batch[j]'hj) (by decide)
     (by rw [List.getElem?_append_left hp, batch_literal, List.getElem?_eq_getElem hj])
   rw [show -bank.offset 98 + k = -bank.offset 98 - (j : Int) by unfold j; omega,
       h, List.getElem?_eq_getElem hj]
@@ -41,31 +70,26 @@ private theorem station (k : Int) (left : -106009 ≤ k) (right : k ≤ 0) :
 
 /-- Even the padding used in the planar transfers agrees. The proof compares
 one arbitrary cell, without traversing the whole string. -/
-theorem padded_literal (i : Int) (l : Literal.first-1 ≤ i) (r : i ≤ Literal.last+1) :
-    word i = Literal.bit i := by
-  have bounds : -106009 ≤ i/4/Grid.P ∧ i/4/Grid.P ≤ 0 := by
-    unfold Literal.first at l
-    unfold Literal.last at r
-    simp only [Grid.P, Layout.P]
-    omega
+theorem padded_literal (i : Int) (l : profile.marker.first-1 ≤ i) (r : i ≤ Literal.last+1) :
+    word i = profile.marker.bit i := by
+  have bounds := profile.marker.bounds i l r
   change (fly (Grid.row (fun k => Layout.leftWord bank.cycle (-bank.offset 98 + k)))
-    gap (B 1250) (i/4)).getLsbD _ = (Literal.digit (i/4)).getLsbD _
-  simp only [fly, Grid.row, Literal.digit, gap, station _ bounds.1 bounds.2]
+    gap (B 1250) (i/4)).getLsbD _ = (profile.marker.digit (i/4)).getLsbD _
+  simp only [fly, Grid.row, BankModel.Marker.digit, gap, station _ bounds.1 bounds.2]
 
-theorem target_literal : target = Literal.target := by
+theorem target_literal : target = profile.marker.target := by
   funext i
-  have hi := i.isLt
-  unfold length at hi
-  exact padded_literal (Literal.first + i.val) (by omega)
-    (by unfold Literal.first Literal.last; omega)
+  have hi : i.val < profile.marker.span := i.isLt
+  have := profile.marker.width
+  exact padded_literal (profile.marker.first + i.val) (by omega) (by omega)
 
 /-- A single statement with the same right-hand word in both builds.
 The starting row is the output of the selected compiler. -/
 theorem literal_occurrence {n : Nat} (M : Tag.Machine (Fin n))
     (z : Fin n × SourceMachine.Tape) :
     (∃ k, Tag.StopsIn (U15Universal.sourceStep M) k z) ↔
-    ∃ (t : Nat) (Y : Int), ∀ j : Fin 7114177158185,
-      Rule54.steps t (encoded M z).read (Y+j.val) = Literal.target j := by
+    ∃ (t : Nat) (Y : Int), ∀ j : Fin profile.marker.span,
+      Rule54.steps t (encoded M z).read (Y+j.val) = profile.marker.target j := by
   rw [← target_literal]
   exact three_words M z
 

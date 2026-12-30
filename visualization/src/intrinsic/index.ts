@@ -371,7 +371,7 @@ export default function mount(ctx: Context): View {
     return `<div data-out="pixel"></div>Blue marks changes from the ${base} background. Compare additions and removals with step 0.<br>Horizontal bit first. The ${high} port is main. ${film.gate?'The main input reaches both exits only if the other input is zero.':'Only the other input continues. The main output is zero.'}`
   }
   function controls() {
-    const paperPage=[9,6,13][level]
+    const paperPage=[10,7,16][level]
     // Keep expanded controls accessible when an input rebuilds this panel.
     const open=Array.from(panel.querySelectorAll('details[open]'),d=>d.id)
     panel.innerHTML=chain()+(level===0 ? neighbourhood() : level===1 ? logical() : physicalPanel())+

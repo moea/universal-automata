@@ -172,10 +172,19 @@ hence within one layer type. The translate residue $a$ must satisfy
  a+(p,H-1)\in D,\qquad
  a+(x,y)\in E_b\quad\text{for each guard of colour $b$ at }(x,y-H).
 \]
-This test even allows different histories and times for every guard.
+Every actual occurrence passes these tests. Choosing the history,
+clock and layer type independently for each guard can only enlarge
+the set of candidates. The
+\repofile{lean/Rule54/CircuitMasks.lean}{mask check} shifts each
+set back by its probe offset and intersects the results.
+
+For 452 the data test leaves 5,089 of $400\cdot560=224{,}000$
+displacements. Requiring a live cell at offset $(200,-512)$ leaves
+51. The live cell at $(234,-506)$ leaves only $(0,0)$.
 Of the $5\,234\,264$ cases across all hosts and time groups, only
 $a=(0,0)$ survives for each host, and none survives at odd times in
-rule~81.
+rule~81. The \repofile{data/check_circuit_occurrence.py}{finite replay}
+checks the histories, readout and displacements together.
 
 \runin{Reading a used circuit.}At alignment both caps are dead at
 $(p,H-1)$ at every remaining clock. Thus the data lie in circuit
@@ -199,20 +208,41 @@ Theorem~\ref{thm:word} proves the converse for ten cells on wires
 and twelve on the stripe.
 
 \subsection{Four collinear cells in the intrinsic hosts}\label{sec:alarm}
-Allowing gaps simplifies the filled alarm square
-of~\cite[Proposition~2]{companionIntrinsic}. Run the 15-state
-interpreter along row zero. A tape bit and either a control state
+Ollinger and Richard~\cite[Theorem~11]{fourstates} prove
+undecidability for a one-dimensional pattern problem with a
+\emph{finite configuration} and a pattern as inputs. Ollinger's
+talk~\cite{ollingerslides} allows an ultimately periodic configuration.
+Here we fix both the pattern and the periodic exterior for each host.
+Allowing gaps in the filled square of~\cite[Proposition~2]{companionIntrinsic}
+reduces the test to four cells, independently of the block size.
+
+\begin{proposition}[four collinear cells]\label{prop:four}
+Let $F$ be intrinsically universal as in Definition~\ref{def:1}.
+Let the nonnegative integer $R$ bound the absolute vertical offsets
+of its neighbourhood.
+There are a doubly periodic plane and a fixed pattern of four cells
+with colours $a,a,b,b$ ($a\ne b$) down one column such that, given
+a finite change to this plane, unrestricted occurrence is
+$\Sigma^0_1$-complete under computable many-one reductions.
+For a simulation of the alarm rule below with side $w$ and delay
+$g$, the spacing $D$ can be taken as
+\[
+   B=w+2R(g-1),\qquad m=\lceil B/w\rceil,\qquad
+   D=wm,\qquad B\le D\le B+w-1.
+\]
+\end{proposition}
+\begin{proof}
+Run the 15-state interpreter~\cite{rule54} along row zero with
+all other rows blank. A tape bit and either a control state
 or no head give 32 ordinary symbols. Add an alarm. A site is active
 if it is an alarm or a head with an undefined instruction. Place an
 alarm wherever the site or its northern neighbour is active.
 Elsewhere use the ordinary horizontal update on ordinary triples
 and blank on other triples. Positive $y$ points south.
 
-Given block side $w$, simulation time $g$ and vertical radius bound
-$R$, round the maximum strip height $B=w+2R(g-1)$ up to a multiple of $w$.
-\[
-   m=\lceil B/w\rceil,\qquad D=wm,\qquad B\le D\le B+w-1.
-\]
+Fix a block simulation of this rule. Repeat the blank block in
+both directions. Compiling the instance onto the interpreter tape
+changes only finitely many blocks in row zero and preserves halting.
 By injectivity some pixel has different
 colours $a,b$ in the alarm and blank blocks. Read $a,a,b,b$ down
 one column at spacing $D$, spanning $3D+1\le3(B+w-1)+1$ cells.
@@ -220,7 +250,8 @@ one column at spacing $D$, spanning $3D+1\le3(B+w-1)+1$ cells.
 \begin{minipage}{.61\linewidth}
 After a first halt at $(x,0)$, $k$ simulated steps set alarms at
 $(x,1)$ through $(x,k)$, leaving lower rows blank. For $k=m+1$
-read the pixel in the block rows shown.
+read the pixel in block rows $1,1+m,1+2m,1+3m$. The first two
+see the alarm and the last two see blank.
 
 \smallskip
 Without a halt only simulated row zero can be nonblank.
@@ -246,9 +277,13 @@ and meets at most one sample even at equality.
 \end{tikzpicture}
 \end{minipage}
 \par\smallskip\noindent
-At least three samples thus agree by $w$-periodicity and $w\mid D$.
-Their common colour $c$ cannot supply both $a$ and $b$.
+The evolving blank tiling retains vertical period $w$. Since $w\mid D$,
+at least three samples have the same colour $c$, ruling out $a,a,b,b$
+at every translate.
+Enumeration of finite backward cones gives membership as in
+Section~\ref{sec:2.5}.
+\end{proof}
 
-The start changes finitely many blank blocks. Complement starts and
-tests for exchanges, completing the list in Section~\ref{sec:3.3} for
-Theorem~\ref{thm:anywhere}. Section~\ref{sec:planar-logspace} gives completeness.
+Complement starts and tests for exchanges, completing the list in
+Section~\ref{sec:3.3} for Theorem~\ref{thm:anywhere}.
+Section~\ref{sec:planar-logspace} gives completeness under logspace reductions.

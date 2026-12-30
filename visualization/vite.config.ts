@@ -1,7 +1,12 @@
 import {defineConfig} from 'vite'
 import {readFileSync} from 'node:fs'
-// Only the three companion documents are served outside this folder.
-const papers = ['finite-start','intrinsic','census'].map(p => 'papers/'+p+'/'+p+'.pdf')
+// Keep the supplement alongside the census so their relative PDF links resolve.
+const papers = [
+  'papers/finite-start/finite-start.pdf',
+  'papers/intrinsic/intrinsic.pdf',
+  'papers/census/census.pdf',
+  'papers/census/supplement.pdf'
+]
 const bundled = ['three','lucide','@fontsource-variable/inter','@fontsource/ibm-plex-mono']
 export default defineConfig({
   base:'./',

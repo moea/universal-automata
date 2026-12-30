@@ -65,7 +65,7 @@ git fetch origin gh-pages
 git worktree add --track -b gh-pages ../pages origin/gh-pages
 ```
 
-To publish an update, commit the source changes on `main` first. Check that `../pages` is the clean publishing worktree. The build replaces its contents, including the copies of all three manuscripts.
+To publish an update, commit the source changes on `main` first. Check that `../pages` is the clean publishing worktree. The build replaces its contents, including the copies of all three manuscripts and the census supplement.
 
 ```sh
 git -C ../pages status -sb

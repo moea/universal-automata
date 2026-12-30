@@ -23,7 +23,7 @@ private theorem exterior_flip {w : WindowStamp} (h : Exterior w.paint) :
 
 private theorem neg_eq (a b : Bool) : (!a) = (!b) ↔ a = b := by cases a <;> cases b <;> decide
 
-private theorem Reads.flip {r : Rule} {w : WindowStamp} {t : Test}
+theorem Reads.flip {r : Rule} {w : WindowStamp} {t : Test}
     {l : List (Int × Int × Bool)} (hit : Reads r w t l) :
     Reads r.exch w.flip t.flip (l.map (fun p => (p.1,p.2.1,!p.2.2))) := by
   intro a P ok

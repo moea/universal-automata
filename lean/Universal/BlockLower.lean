@@ -2,8 +2,8 @@ import Universal.Radius
 
 /-! Lower bounds for exact simulation of one step of a labelled cross rule.
 The same block table can be reused at different delays and translations only
-for commuting targets. Two markers force noncommutation. A binary subrule
-forces propagation in both horizontal directions. -/
+for commuting targets. Two markers force noncommutation. A chain on
+uniform configurations determines every block from the first two. -/
 namespace CA.BlockLower
 
 /-- A labelled table on the closed cross, in centre, west, east, north,
@@ -87,7 +87,7 @@ private theorem pictures_size (b q : Nat) : (pictures b q).m = b * 2^(q*b^2) := 
     Nat.mul_comm (b*b) q]
 
 /-! Neither delay nor drift is stored in the picture. For counting, record the
-side minus one and pad every symbol block to the common upper bound. -/
+side minus one and pad the first two blocks to the common upper bound. -/
 
 variable {q : Nat} {F : Automaton Bool} {f f' : Table q q}
 
@@ -115,30 +115,21 @@ private structure Model (F : Automaton Bool) (f : Table q q) where
   inj : BlockInjective side code
   reset : ∀ c, shift dx dy (iter F.step delay (enc side code c)) = enc side code ((VN f).step c)
 
-private def Model.picture (a : Model F f) {b : Nat} (bound : a.side ≤ b) : Picture b q :=
-  (⟨a.side - 1, by have := a.positive; omega⟩, fun s i j => a.code s i.val j.val)
+/-- The corrected host maps include the respective translations. -/
+private def Model.update (m : Model F f) (c : Config Bool) : Config Bool :=
+  shift m.dx m.dy (iter F.step m.delay c)
 
-private theorem same_code (a : Model F f) (a' : Model F f') {b : Nat}
-    {ha : a.side ≤ b} {ha' : a'.side ≤ b} (e : a.picture ha = a'.picture ha') :
-    enc a.side a.code = enc a'.side a'.code := by
-  have w : a.side = a'.side := by
-    have eq : a.side - 1 = a'.side - 1 := congrArg (fun p => p.1.val) e
-    have := a.positive
-    have := a'.positive
-    omega
-  have pixel (s : Fin q) (i j : Int) (hi : 0 ≤ i) (hi' : i < b) (hj : 0 ≤ j) (hj' : j < b) :
-      a.code s i j = a'.code s i j := by
-    have same := congrArg (fun p : Picture b q =>
-      p.2 s ⟨i.toNat,by omega⟩ ⟨j.toNat,by omega⟩) e
-    simpa only [Model.picture, Int.toNat_of_nonneg hi, Int.toNat_of_nonneg hj] using same
-  have pos : 0 < (a.side : Int) := by have := a.positive; omega
-  funext c x y
-  simp only [enc, ← w]
-  apply pixel
-  · exact Int.emod_nonneg _ (by omega)
-  · have := Int.emod_lt_of_pos x pos; omega
-  · exact Int.emod_nonneg _ (by omega)
-  · have := Int.emod_lt_of_pos y pos; omega
+private theorem update_commute (m : Model F f) (n : Model F f') (c : Config Bool) :
+    n.update (m.update c) = m.update (n.update c) := by
+  unfold Model.update
+  rw [iter_shift, iter_shift, ← iter_add, ← iter_add, Nat.add_comm m.delay]
+  funext x y
+  simp only [shift, Int.add_right_comm x m.dx n.dx, Int.add_right_comm y m.dy n.dy]
+
+private def Model.picture (m : Model F f) (hq : 4 ≤ q) {b : Nat} (bound : m.side ≤ b) :
+    Picture b 2 :=
+  (⟨m.side - 1, by have := m.positive; omega⟩,
+    fun s i j => if i.val < m.side ∧ j.val < m.side then m.code ⟨s.val,by omega⟩ i.val j.val else false)
 
 private theorem decode {S T : Type} {w : Int} {φ : T → Config S}
     (hw : 0 < w) (inj : BlockInjective w φ) : Function.Injective (enc w φ) := by
@@ -151,33 +142,128 @@ private theorem decode {S T : Type} {w : Int} {φ : T → Config S}
     Int.ediv_eq_zero_of_lt hi hi', Int.ediv_eq_zero_of_lt hj hj', Int.zero_add,
     Int.emod_eq_of_lt hi hi', Int.emod_eq_of_lt hj hj'] using pixel
 
-/-- Powers of the host and translations commute. Exact reset and injectivity
-transfer commutation to the targets whenever they use the same block table. -/
-private theorem commute (a : Model F f) (a' : Model F f') {b : Nat}
-    {ha : a.side ≤ b} {ha' : a'.side ≤ b} (e : a.picture ha = a'.picture ha') (c : Config (Fin q)) :
+/-- Exact reset and injectivity transfer commutation to the targets
+whenever their encoding maps agree. -/
+private theorem commute (m : Model F f) (n : Model F f')
+    (e : enc m.side m.code = enc n.side n.code) (c : Config (Fin q)) :
     (VN f').step ((VN f).step c) = (VN f).step ((VN f').step c) := by
-  have other := a'.reset
-  rw [← same_code a a' e] at other
-  apply decode (by have := a.positive; omega) a.inj
-  rw [← other, ← a.reset c, ← a.reset, ← other c, iter_shift, iter_shift,
-    ← iter_add, ← iter_add, Nat.add_comm a.delay]
-  funext x y
-  simp only [shift, Int.add_right_comm x a.dx a'.dx, Int.add_right_comm y a.dy a'.dy]
+  have other : ∀ c, n.update (enc m.side m.code c) = enc m.side m.code ((VN f').step c) := by
+    rw [e]
+    exact n.reset
+  apply decode (by have := m.positive; omega) m.inj
+  have reset : ∀ c, m.update (enc m.side m.code c) = enc m.side m.code ((VN f).step c) := m.reset
+  rw [← other, ← reset c, ← reset, ← other c, update_commute]
 
-/-! On ordinary symbols an entire table is free except for the 32 binary
-crosses. Reserve q−2 as a marker and q−1 as the command to hold the centre. -/
+/-! On ordinary symbols reserve the uniform crosses for a chain visiting
+every symbol. Two more entries transmit a change from either neighbour.
+Symbol q−2 is a marker and q−1 is the command to hold the centre. -/
+
+private def ordinary (hq : 4 ≤ q) (a : Table (q-2) q) (o w e u d : Fin (q-2)) : Fin q :=
+  let z : Fin (q-2) := ⟨0,by omega⟩
+  let i : Fin (q-2) := ⟨1,by omega⟩
+  if w = o ∧ e = o ∧ u = o ∧ d = o then ⟨o.val+1,by omega⟩
+  else if o = z ∧ w = i ∧ e = z ∧ u = z ∧ d = z then ⟨0,by omega⟩
+  else if o = z ∧ w = z ∧ e = i ∧ u = z ∧ d = z then ⟨0,by omega⟩
+  else a o w e u d
 
 private def rule (hq : 4 ≤ q) (a : Table (q-2) q) (o w e u d : Fin q) : Fin q :=
   if w.val = q-2 then ⟨q-1,by omega⟩
   else if z : o.val < q-2 ∧ w.val < q-2 ∧ e.val < q-2 ∧ u.val < q-2 ∧ d.val < q-2 then
-    if o.val < 2 ∧ w.val < 2 ∧ e.val < 2 ∧ u.val < 2 ∧ d.val < 2 then
-      if w.val = 1 then w else e
-    else a ⟨o.val,z.1⟩ ⟨w.val,z.2.1⟩ ⟨e.val,z.2.2.1⟩ ⟨u.val,z.2.2.2.1⟩ ⟨d.val,z.2.2.2.2⟩
+    ordinary hq a ⟨o.val,z.1⟩ ⟨w.val,z.2.1⟩ ⟨e.val,z.2.2.1⟩ ⟨u.val,z.2.2.2.1⟩ ⟨d.val,z.2.2.2.2⟩
   else o
 
-private def binary (hq : 4 ≤ q) (a : Table (q-2) q) : Table 2 q :=
-  let lift := fun i : Fin 2 => (⟨i.val,by omega⟩ : Fin (q-2))
-  fun o w e u d => a (lift o) (lift w) (lift e) (lift u) (lift d)
+private def flat (s : Fin q) : Config (Fin q) := fun _ _ => s
+
+private theorem advance (hq : 4 ≤ q) (a : Table (q-2) q) (i : Nat) (hi : i+1 < q) :
+    (VN (rule hq a)).step (flat ⟨i,by omega⟩) = flat ⟨i+1,hi⟩ := by
+  funext x y
+  rw [VN_step, rule]
+  unfold flat
+  by_cases last : i = q-2
+  · rw [ite_eq_left last]
+    exact Fin.ext (show q-1 = i+1 by omega)
+  · have small : i < q-2 := by omega
+    rw [ite_eq_right last, dite_eq_left ⟨small,small,small,small,small⟩]
+    simp [ordinary]
+
+/-- If the first two uniform encodings coincide, the commuting host
+maps agree on the entire chain, even with unrelated delays and drift. -/
+private theorem same_code (hq : 4 ≤ q) {a a' : Table (q-2) q}
+    (m : Model F (rule hq a)) (n : Model F (rule hq a')) {b : Nat}
+    {hm : m.side ≤ b} {hn : n.side ≤ b} (e : m.picture hq hm = n.picture hq hn) :
+    enc m.side m.code = enc n.side n.code := by
+  have w : m.side = n.side := by
+    have eq : m.side - 1 = n.side - 1 := congrArg (fun p => p.1.val) e
+    have := m.positive
+    have := n.positive
+    omega
+  let X := fun s => enc m.side m.code (flat s)
+  let Y := fun s => enc n.side n.code (flat s)
+  have base (s : Fin q) (hs : s.val < 2) : X s = Y s := by
+    have pos : 0 < (m.side : Int) := by have := m.positive; omega
+    funext x y
+    let i := x % (m.side : Int)
+    let j := y % (m.side : Int)
+    have hi : 0 ≤ i := Int.emod_nonneg _ (by omega)
+    have hj : 0 ≤ j := Int.emod_nonneg _ (by omega)
+    have hi' : i < m.side := Int.emod_lt_of_pos _ pos
+    have hj' : j < m.side := Int.emod_lt_of_pos _ pos
+    have same := congrArg (fun p : Picture b 2 =>
+      p.2 ⟨s.val,hs⟩ ⟨i.toNat,by omega⟩ ⟨j.toNat,by omega⟩) e
+    have inside : i.toNat < m.side ∧ j.toNat < m.side := by omega
+    simp only [X,Y,enc,flat,← w]
+    simpa only [Model.picture, ← w, ite_eq_left inside,
+      Int.toNat_of_nonneg hi, Int.toNat_of_nonneg hj] using same
+  have stepX (i : Nat) (hi : i+1 < q) :
+      m.update (X ⟨i,by omega⟩) = X ⟨i+1,hi⟩ := by
+    unfold Model.update X
+    rw [m.reset, advance hq a i hi]
+  have stepY (i : Nat) (hi : i+1 < q) :
+      n.update (Y ⟨i,by omega⟩) = Y ⟨i+1,hi⟩ := by
+    unfold Model.update Y
+    rw [n.reset, advance hq a' i hi]
+  -- Induct on equality both at the current uniform plane and after one update.
+  have chain (i : Nat) (hi : i < q) :
+      X ⟨i,hi⟩ = Y ⟨i,hi⟩ ∧ m.update (X ⟨i,hi⟩) = n.update (Y ⟨i,hi⟩) := by
+    induction i with
+    | zero =>
+      refine ⟨base _ (by simp),?_⟩
+      rw [stepX 0 (by omega),stepY 0 (by omega)]
+      exact base _ (by simp)
+    | succ i ih =>
+      obtain ⟨same,next⟩ := ih (by omega)
+      rw [← stepX i hi,← stepY i hi]
+      refine ⟨next,?_⟩
+      rw [next, update_commute n m, ← next, same]
+  funext c x y
+  have eq := (chain (c (x / m.side) (y / m.side)).val (Fin.isLt _)).1
+  simpa only [X,Y,enc,flat,← w] using congrFun (congrFun eq x) y
+
+/-- Remember exactly the q overwritten values alongside the picture. -/
+private def reserved (hq : 4 ≤ q) (a : Table (q-2) q) :
+    (Fin (q-2) → Fin q) × Fin q × Fin q :=
+  let z : Fin (q-2) := ⟨0,by omega⟩
+  let i : Fin (q-2) := ⟨1,by omega⟩
+  (fun s => a s s s s s, a z i z z z, a z z i z z)
+
+private theorem recover (hq : 4 ≤ q) {a a' : Table (q-2) q}
+    (agree : reserved hq a = reserved hq a') (same : ordinary hq a = ordinary hq a') : a = a' := by
+  funext o w e u d
+  have read := congrArg (fun t : Table (q-2) q => t o w e u d) same
+  simp only [ordinary] at read
+  split at read
+  · rename_i h
+    obtain ⟨rfl,rfl,rfl,rfl⟩ := h
+    exact congrFun (congrArg Prod.fst agree) _
+  split at read
+  · rename_i h
+    obtain ⟨rfl,rfl,rfl,rfl,rfl⟩ := h
+    exact congrArg (fun p => p.2.1) agree
+  split at read
+  · rename_i h
+    obtain ⟨rfl,rfl,rfl,rfl,rfl⟩ := h
+    exact congrArg (fun p => p.2.2) agree
+  exact read
 
 /-- A marker two places west makes the second step preserve the first
 step's answer at the origin, regardless of the second table. -/
@@ -189,41 +275,43 @@ private theorem hold (hq : 4 ≤ q) (a a' : Table (q-2) q) (c : Config (Fin q))
   rw [VN_step, Int.zero_sub, rule, ite_eq_right (by omega), dite_eq_right (by omega)]
 
 private theorem distinguish (hq : 4 ≤ q) {a a' : Table (q-2) q}
-    (agree : binary hq a = binary hq a')
+    (agree : reserved hq a = reserved hq a')
     (comm : ∀ c, (VN (rule hq a')).step ((VN (rule hq a)).step c) =
       (VN (rule hq a)).step ((VN (rule hq a')).step c)) : a = a' := by
+  apply recover hq agree
   funext o w e u d
-  by_cases bits : o.val < 2 ∧ w.val < 2 ∧ e.val < 2 ∧ u.val < 2 ∧ d.val < 2
-  · exact congrArg (fun t : Table 2 q =>
-      t ⟨o.val,bits.1⟩ ⟨w.val,bits.2.1⟩ ⟨e.val,bits.2.2.1⟩
-        ⟨u.val,bits.2.2.2.1⟩ ⟨d.val,bits.2.2.2.2⟩) agree
   let lift := fun i : Fin (q-2) => (⟨i.val,by omega⟩ : Fin q)
   let c : Config (Fin q) := fun x y =>
     if x = -2 then ⟨q-2,by omega⟩ else if x = -1 then lift w else if x = 1 then lift e
     else if y = -1 then lift u else if y = 1 then lift d else lift o
   have west : (c (-2) 0).val = q-2 := by simp [c]
-  have read (t : Table (q-2) q) : (VN (rule hq t)).step c 0 0 = t o w e u d := by
+  have read (t : Table (q-2) q) : (VN (rule hq t)).step c 0 0 = ordinary hq t o w e u d := by
     rw [VN_step]
     change rule hq t (lift o) (lift w) (lift e) (lift u) (lift d) = _
-    simp only [rule, lift, ite_eq_right (Nat.ne_of_lt w.isLt), ite_eq_right bits]
+    simp only [rule, lift, ite_eq_right (Nat.ne_of_lt w.isLt)]
     rw [dite_eq_left ⟨o.isLt,w.isLt,e.isLt,u.isLt,d.isLt⟩]
   have same := congrFun (congrFun (comm c) 0) 0
   rwa [hold hq a a' c west, hold hq a' a c west, read, read] at same
 
-/-- Remember the 32 overwritten values alongside the picture. The pair
-determines the entire ordinary table, so their factor cancels. -/
+/-- Count just the side and two padded blocks. The q auxiliary symbols
+recover the overwritten table entries, so their factor cancels. -/
 private theorem budget (hq : 4 ≤ q) (b : Nat)
     (models : ∀ a, Model F (rule hq a)) (bound : ∀ a, (models a).side ≤ b) :
-    q^((q-2)^5 - 32) ≤ b * 2^(q*b^2) := by
-  let encode := fun a => ((models a).picture (bound a), binary hq a)
+    q^((q-2)^5 - q) ≤ b * 2^(2*b^2) := by
+  let encode := fun a => ((models a).picture hq (bound a), reserved hq a)
   have one : Function.Injective encode := by
     intro a a' eq
     exact distinguish hq (congrArg Prod.snd eq)
-      (commute (models a) (models a') (ha := bound a) (ha' := bound a') (congrArg Prod.fst eq))
-  have h := count (tables_full (q-2) q) ((pictures b q).prod (tables 2 q)) encode one
-  simp only [Coded.prod, pictures_size, tables_size, show 2^5 = 32 by decide] at h
-  have enough : 32 ≤ (q-2)^5 := Nat.pow_le_pow_left (by omega : 2 ≤ q-2) 5
-  apply Nat.le_of_mul_le_mul_right _ (Nat.pow_pos (n := 32) (by omega : 0 < q))
+      (commute (models a) (models a')
+        (same_code hq _ _ (hm := bound a) (hn := bound a') (congrArg Prod.fst eq)))
+  let aux := ((Coded.fin q).vector (q-2)).prod ((Coded.fin q).prod (Coded.fin q))
+  have h := count (tables_full (q-2) q) ((pictures b 2).prod aux) encode one
+  simp only [aux,Coded.prod,pictures_size,tables_size,Coded.vector_size,Coded.fin,
+    ← Nat.pow_two q,← Nat.pow_add q,show q-2+2 = q by omega] at h
+  have enough : q ≤ (q-2)^5 := by
+    obtain ⟨n,rfl⟩ := Nat.exists_eq_add_of_le hq
+    grind
+  apply Nat.le_of_mul_le_mul_right _ (Nat.pow_pos (n := q) (by omega : 0 < q))
   rwa [Nat.pow_sub_mul_pow q enough]
 
 private theorem smallest {X : Type} (v : X → Nat) (x : X) : ∃ a, ∀ y, v a ≤ v y := by
@@ -265,17 +353,8 @@ private theorem cone {R : Nat} (radius : ∀ p ∈ F.nbhd, p.1.natAbs ≤ R) (g 
     have := radius _ (List.get_mem F.nbhd k)
     apply same <;> rw [Nat.mul_succ] <;> omega
 
-private theorem binary_or (hq : 4 ≤ q) (a : Table (q-2) q) (c : Config (Fin q))
-    (small : ∀ x y, (c x y).val < 2) :
-    (VN (rule hq a)).step c 0 0 = if (c (-1) 0).val = 1 then c (-1) 0 else c 1 0 := by
-  have low (x y : Int) : (c x y).val < q-2 := by have := small x y; omega
-  rw [VN_step, rule, ite_eq_right (Nat.ne_of_lt (low _ _)),
-    dite_eq_left ⟨low _ _,low _ _,low _ _,low _ _,low _ _⟩,
-    ite_eq_left ⟨small _ _,small _ _,small _ _,small _ _,small _ _⟩]
-  rfl
-
-/-- Change the column opposite the drift. Binary OR transmits the change
-from either side, so only one binary subalphabet is needed. If the cone
+/-- Change the column opposite the drift. Either reserved cross
+changes the output at the origin from 1 to 0. If the cone
 is too short, agreement on the first k columns counted from the edge
 opposite the change forces agreement on the next column as well. -/
 private theorem speed (hq : 4 ≤ q) {a : Table (q-2) q} (m : Model F (rule hq a))
@@ -287,12 +366,13 @@ private theorem speed (hq : 4 ≤ q) {a : Table (q-2) q} (m : Model F (rule hq a
   let c : Config (Fin q) := fun _ _ => z
   let col : Int := if 0 ≤ m.dx then -1 else 1
   let d : Config (Fin q) := fun x _ => if x = col then o else z
-  have hc : (VN (rule hq a)).step c 0 0 = z := by
-    rw [binary_or hq a c (by intros; simp [c,z])]
-    rfl
-  have hd : (VN (rule hq a)).step d 0 0 = o := by
-    rw [binary_or hq a d (by intro x y; unfold d; split <;> simp [z,o])]
-    by_cases h : 0 ≤ m.dx <;> simp [d,col,h,z,o]
+  have hc : (VN (rule hq a)).step c 0 0 = o :=
+    congrFun (congrFun (advance hq a 0 (by omega)) 0) 0
+  have hd : (VN (rule hq a)).step d 0 0 = z := by
+    rw [VN_step]
+    by_cases h : 0 ≤ m.dx <;>
+      simp [d,col,h,z,o,rule,ordinary,Fin.ext_iff,show 0 < q-2 by omega,show 1 < q-2 by omega,
+        show 0 ≠ q-2 by omega,show 1 ≠ q-2 by omega]
   have pos : 0 < (m.side : Int) := by have := m.positive; omega
   let rank := fun i : Int => if 0 ≤ m.dx then (m.side : Int)-1-i else i
   have agree (k : Nat) : ∀ i j : Int, 0 ≤ i → i < m.side → rank i < k → 0 ≤ j → j < m.side →
@@ -320,7 +400,7 @@ private theorem speed (hq : 4 ≤ q) {a : Table (q-2) q} (m : Model F (rule hq a
       unfold shift at reset
       rw [reset, reset] at atOutput
       simpa only [enc, Int.ediv_eq_zero_of_lt hi hi', Int.ediv_eq_zero_of_lt hj hj',
-        Int.emod_eq_of_lt hi hi', Int.emod_eq_of_lt hj hj', hc, hd] using atOutput
+        Int.emod_eq_of_lt hi hi', Int.emod_eq_of_lt hj hj', hc, hd] using atOutput.symm
   have same := m.inj z o (fun i j hi hi' => agree m.side i j hi hi' (by unfold rank; split <;> omega))
   exact Nat.zero_ne_one (congrArg Fin.val same)
 
@@ -338,7 +418,7 @@ the bound obeys the same translation convention as the hypothesis. -/
 private theorem hard (F : Automaton Bool) {q : Nat} (hq : 4 ≤ q) (ok : Int → Int → Prop)
     (all : ∀ f : Table q q, ∃ w g dx dy, ok dx dy ∧ RunsDrift F.step (VN f).step w g dx dy) :
     ∃ (f : Table q q) (b t : Nat) (x y : Int), ok x y ∧ RunsDrift F.step (VN f).step b t x y ∧
-      q^((q-2)^5 - 32) ≤ b * 2^(q*b^2) ∧
+      q^((q-2)^5 - q) ≤ b * 2^(2*b^2) ∧
       ∀ (w : Int) (g : Nat) (dx dy : Int), ok dx dy → RunsDrift F.step (VN f).step w g dx dy →
         (b : Int) ≤ w ∧ ∀ R : Nat, (∀ p ∈ F.nbhd, p.1.natAbs ≤ R) → w + ↑dx.natAbs ≤ ↑(R*g) := by
   let Allowed := fun a : Table (q-2) q => {m : Model F (rule hq a) // ok m.dx m.dy}
@@ -361,10 +441,10 @@ private theorem hard (F : Automaton Bool) {q : Nat} (hq : 4 ≤ q) (ok : Int →
 
 /-- A fixed translation of the output per round costs no extra entries in
 the counting argument. Horizontal displacement adds to the required reach. -/
-theorem hard_target_drift (F : Automaton Bool) {q : Nat} (hq : 4 ≤ q)
+theorem hard_target_drift_sharp (F : Automaton Bool) {q : Nat} (hq : 4 ≤ q)
     (all : ∀ f : Table q q, ∃ w g dx dy, RunsDrift F.step (VN f).step w g dx dy) :
     ∃ (f : Table q q) (b t : Nat) (x y : Int), RunsDrift F.step (VN f).step b t x y ∧
-      q^((q-2)^5 - 32) ≤ b * 2^(q*b^2) ∧
+      q^((q-2)^5 - q) ≤ b * 2^(2*b^2) ∧
       ∀ (w : Int) (g : Nat) (dx dy : Int), RunsDrift F.step (VN f).step w g dx dy →
         (b : Int) ≤ w ∧ ∀ R : Nat, (∀ p ∈ F.nbhd, p.1.natAbs ≤ R) → w + ↑dx.natAbs ≤ ↑(R*g) := by
   simpa only [true_and,true_implies] using
@@ -374,10 +454,10 @@ theorem hard_target_drift (F : Automaton Bool) {q : Nat} (hq : 4 ≤ q)
 one such target simultaneously forces a large block side and a long
 simulation time. Its minimum side b is attained. Both bounds apply
 to every simulation of this target, without any cap on the delay. -/
-theorem hard_target (F : Automaton Bool) {q : Nat} (hq : 4 ≤ q)
+theorem hard_target_sharp (F : Automaton Bool) {q : Nat} (hq : 4 ≤ q)
     (all : ∀ f : Table q q, Simulates F (VN f)) :
     ∃ (f : Table q q) (b t : Nat), Runs F.step (VN f).step b t ∧
-      q^((q-2)^5 - 32) ≤ b * 2^(q*b^2) ∧
+      q^((q-2)^5 - q) ≤ b * 2^(2*b^2) ∧
       ∀ (w : Int) (g : Nat), Runs F.step (VN f).step w g →
         (b : Int) ≤ w ∧ ∀ R : Nat, (∀ p ∈ F.nbhd, p.1.natAbs ≤ R) → w ≤ ↑(R*g) := by
   obtain ⟨f,b,t,_,_,⟨rfl,rfl⟩,run,count,lower⟩ := hard F hq (fun x y => x = 0 ∧ y = 0) (by
@@ -388,6 +468,56 @@ theorem hard_target (F : Automaton Bool) {q : Nat} (hq : 4 ≤ q)
   simpa only [Int.natAbs_zero,Int.natCast_zero,Int.add_zero] using
     lower w g 0 0 ⟨rfl,rfl⟩ (runsDrift_zero.mpr sim)
 
+/-! The earlier count charging all q blocks follows by weakening the new
+one. For q > 32 a second copy of the two-block count more than covers the
+q overwritten entries. -/
+
+private theorem all_blocks {q b : Nat} (hq : 4 ≤ q)
+    (h : q^((q-2)^5 - q) ≤ b * 2^(2*b^2)) :
+    q^((q-2)^5 - 32) ≤ b * 2^(q*b^2) := by
+  by_cases small : q ≤ 32
+  · exact Nat.le_trans (Nat.pow_le_pow_right (by omega) (Nat.sub_le_sub_left small _))
+      (Nat.le_trans h (Nat.mul_le_mul_left _ (Nat.pow_le_pow_right (by decide)
+        (Nat.mul_le_mul_right _ (by omega)))))
+  have room : (q-2)^5 - 32 ≤ ((q-2)^5 - q)*2 := by
+    obtain ⟨n,rfl⟩ := Nat.exists_eq_add_of_le hq
+    grind
+  have side : b ≤ 2^(b^2) :=
+    Nat.le_trans (Nat.le_self_pow (by decide : 2 ≠ 0) b) (Nat.le_of_lt Nat.lt_two_pow_self)
+  calc
+    q^((q-2)^5 - 32) ≤ q^(((q-2)^5 - q)*2) := Nat.pow_le_pow_right (by omega) room
+    _ = (q^((q-2)^5 - q))^2 := Nat.pow_mul ..
+    _ ≤ (b * 2^(2*b^2))^2 := Nat.pow_le_pow_left h 2
+    _ = b * (b * 2^(4*b^2)) := by
+      rw [Nat.mul_pow, ← Nat.pow_mul, Nat.pow_two b, Nat.mul_assoc]
+      congr 3
+      omega
+    _ ≤ b * (2^(b^2) * 2^(4*b^2)) := Nat.mul_le_mul_left _ (Nat.mul_le_mul_right _ side)
+    _ ≤ b * 2^(q*b^2) := by
+      rw [← Nat.pow_add, Nat.add_comm, ← Nat.succ_mul]
+      exact Nat.mul_le_mul_left _ (Nat.pow_le_pow_right (by decide)
+        (Nat.mul_le_mul_right _ (by omega)))
+
+theorem hard_target_drift (F : Automaton Bool) {q : Nat} (hq : 4 ≤ q)
+    (all : ∀ f : Table q q, ∃ w g dx dy, RunsDrift F.step (VN f).step w g dx dy) :
+    ∃ (f : Table q q) (b t : Nat) (x y : Int), RunsDrift F.step (VN f).step b t x y ∧
+      q^((q-2)^5 - 32) ≤ b * 2^(q*b^2) ∧
+      ∀ (w : Int) (g : Nat) (dx dy : Int), RunsDrift F.step (VN f).step w g dx dy →
+        (b : Int) ≤ w ∧ ∀ R : Nat, (∀ p ∈ F.nbhd, p.1.natAbs ≤ R) → w + ↑dx.natAbs ≤ ↑(R*g) := by
+  obtain ⟨f,b,t,x,y,run,h,lo⟩ := hard_target_drift_sharp F hq all
+  exact ⟨f,b,t,x,y,run,all_blocks hq h,lo⟩
+
+theorem hard_target (F : Automaton Bool) {q : Nat} (hq : 4 ≤ q)
+    (all : ∀ f : Table q q, Simulates F (VN f)) :
+    ∃ (f : Table q q) (b t : Nat), Runs F.step (VN f).step b t ∧
+      q^((q-2)^5 - 32) ≤ b * 2^(q*b^2) ∧
+      ∀ (w : Int) (g : Nat), Runs F.step (VN f).step w g →
+        (b : Int) ≤ w ∧ ∀ R : Nat, (∀ p ∈ F.nbhd, p.1.natAbs ≤ R) → w ≤ ↑(R*g) := by
+  obtain ⟨f,b,t,run,h,lo⟩ := hard_target_sharp F hq all
+  exact ⟨f,b,t,run,all_blocks hq h,lo⟩
+
+#print axioms hard_target_sharp
+#print axioms hard_target_drift_sharp
 #print axioms hard_target
 #print axioms hard_target_drift
 

@@ -9,8 +9,6 @@ All are weakly computationally universal.
 Take $a_k=R^k(a)$ and $C=C_a$ in~\eqref{eq:read}. Caps occupy rows
 $H$ through $2H-1$ above a dead half-plane. On still wires $s=-1$.
 In 81 use $s=0$ and the three additions of Figure~\ref{fig:stripe81}.
-In 452, for example, read cell~0 at $(10,559)$ at step~16 and
-$(-390,-1)$ at step~1,394.
 
 \begin{table}[tbp]
 \caption{The 26 Rule~54 circuits. Read at offset $p$ at step $d$ and every $G$ steps thereafter, with colour $v$ for zero. The framed block returns to its state at $L$ after two steps, or six in rule~81. A dagger marks the eight still-wire layouts with XOR gates.}\label{tab:tower54}
@@ -75,10 +73,31 @@ and $P=U\land\neg m$ to avoid crossings. Finish with
 Again the merge is disjoint, with $Z=P\lor Q$. Thus $b=r\lor\ell$
 for $m=0$ and $b=\neg r\land\neg\ell$ for $m=1$, as required.
 
-Bends and junctions come from the Rule~110 layouts in
-Appendix~\ref{app:circuits}. A veto needs the blocking pulse first.
-Both merge inputs must give the same output timing. Testing all
-eight triples on a three-block cylinder suggests seam histories.
+Bends and junctions come from the Rule~110 layouts in the
+\href{supplement.pdf}{circuit supplement}. A veto needs the blocking pulse first.
+Both merge inputs must give the same output timing.
+
+\runin{Reconstructing the start.}The 25 still-wire hosts share
+15 layouts in \repopath{lean/Rule54/Circuits/towers.json}. Follow
+each host's \code{layout} key. Read the \code{block} rows first,
+then the \code{foot} rows for the zero cap. A count before
+\code{.} or \code{\#} repeats that many dead or live cells.
+For example, \code{11.\#} places a single live cell at $x=11$.
+Complete each row to width $W$ and the cap to height $H$ with
+dead cells. For a one cap apply the \code{signal} triples
+$(y,x,\text{bit})$ in this combined picture, counting from zero.
+In 452 the sole triple $(575,10,1)$ adds a live cell at $(10,15)$
+within the cap.
+
+The \repofile{lean/Rule54/Circuits/generate.py\#L31-L103}{decoder} uses a
+\repofile{lean/Rule54/Circuits/films.cpp}{cylinder} three blocks
+wide with two block rows above the caps. The eight choices of cap
+bits suggest the seam histories for the row just above them.
+Number the cap bits $r,m,\ell$ from left to right, reversing
+source order. Record the two columns at the left edge of block zero
+and of its cap, and both rows straddling each horizontal edge of the
+block. Varying $\ell$ must leave the left seam unchanged, and varying
+$m,\ell$ must leave the bottom seam unchanged.
 
 \begin{proof}[Proof of Theorem~\ref{thm:tower54}]
 The alternating construction proves~\eqref{eq:read} for 81.
@@ -91,17 +110,39 @@ $D_r$ on the edges of block $j$ at local time $u$.
 \end{array}
 \]
 The cap for $r$ has top edge $D_r(u)$, dead bottom and common side
-history. For each triple and cap Lean steps the block using exterior
-seam lines and checks the interior lines. Unused blocks stay still
-in their initial surroundings. At $d$ the bottom cell at offset $p$
-reads $v\oplus r$.
+history. For each of the eight triples and both caps the
+\repofile{lean/Universal/Climb.lean}{tower checker} evolves the
+rectangle separately. It supplies only the exterior lines and
+checks both lines of each seam through $L+1$. Holding the frame
+at time zero fixes an unused block for one step, hence for any wait.
+At $d$ the bottom cell at offset $p$ reads $v\oplus r$.
+Seams are constant from $L$. The entire framed picture at $L+2$
+must equal its state at $L$, extending all checks by periodicity.
 
-Seams are constant from $L$. Lean checks through $L+1$ and verifies
-return of the entire picture at $L+2$ to its state at $L$. In 452
-on $(r,m,\ell)=(0,1,0)$ the seams settle by 1,397 yet three interior
-sites differ between 1,397 and 1,399. We use $L=1{,}480$.
+\emph{The complete seams for 452.} At rest the two columns $(-1,0)$
+of $V_{rm}$ have live rows $\{431,528\}$ and $\{429,526\}$ respectively.
+If $r=1$ a pulse starts in row 527 at step 62. If $r\ne m$ another
+starts in row 430 at step 569. In each case the pair $00$ becomes
+$01,11,10$ on three successive steps and stays $10$.
+Cap sides are dead. In $D_0$ the live sites are $(9,-1),(11,0)$
+relative to the top left of the lower rectangle. $D_1$ adds $(10,0)$
+from step 15 and $(10,-1)$ at steps 16 and 17 only.
 
-Set $c_0(j)=a(-j)$ and $c_{k+1}(j)=c_k(j+1)\oplus(c_k(j)\lor c_k(j+2))$.
+Take $a(0)=1$ and all other bits zero. In row zero, blocks $-1,0$
+use triples $010,100$ and share $V_{10}$, the right seam of the
+first and left seam of the second. Both pulses cross it. At step 63
+the two blocks independently produce live cells at $(-1,527)$ and
+$(0,527)$. The lower seam of block 0 reads one at $(10,559)$ at
+step 16. Block $-1$ has
+$b=1$, so its top seam reads one at $(-390,-1)$ at step
+$1{,}378+16=1{,}394$, the update of cell zero.
+
+For $010$ the seams settle by step 1,397, yet the interior still
+differs between 1,397 and 1,399 at columns 40 through 42 of local
+row 352. We use $L=1{,}480$. Replay this example from the repository
+root with \code{python3 -B lean/Rule54/Circuits/replay\_452.py}.
+
+\emph{Assembly.} Set $c_0(j)=a(-j)$ and $c_{k+1}(j)=c_k(j+1)\oplus(c_k(j)\lor c_k(j+2))$.
 Use $c_k$ in row $k$ at $u_k=\max(0,t-Gk)$, caps at $t$.
 Horizontal neighbours agree on $V$, successive rows on $D$ since
 $u_{k+1}=\max(0,u_k-G)$. Caps agree with row zero and the lower

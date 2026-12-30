@@ -218,6 +218,23 @@ Run `python3 -B lean/Strong/serial_example.py` to compare five logical echo trac
 - [SerialStart](Serial/SerialStart.lean) identifies the time-zero plane independently of the signal history. [SerialObserve](Serial/SerialObserve.lean) supplies the common list `anySites` and point query `cellAtAnyTick`. The intermediate absorber layout uses `sites` and `cell`. [SerialCount](Serial/SerialCount.lean) proves the distinct site counts and linear radius bounds.
 - [SerialAudit](Serial/SerialAudit.lean) checks the axiom sets. The encoders use at most `propext` and `Quot.sound`. Proofs may also use `Classical.choice`. Both checks reject additional axioms. The [builder](Serial/build.py) generates a separate import tree for each host, including the tables, paths, contact checks and terminal geometry. The build compares the [Boolean graph](Serial/logic.py) with the checked-in Lean sources before kernel checking.
 
+#### The six signals in Paper I, §5
+
+At each command [`Ready`](Serial/LogicBoundary.lean#L18) relates the active registers to the sweep state and clears the holding bit. The [query schedule](Common/Together.lean#L30) probes in phases 3, 4, 5 and 8 even after the stop latch is set. The latch prevents a second alarm or another instruction launch.
+
+Read [`Logic.outputs`](Serial/Logic.lean#L149) and [`PinsOK`](Serial/SerialAssembly.lean#L18) in the same order. Every signal is measured in slot $q$ at its source.
+
+| Signal | Meaning | Slot at the memory port, if applicable |
+|---|---|---|
+| 29 | Enable pulse at $2T_0$ | — |
+| 30 | Initial word from the loader | $q+1$ |
+| 31 | Raw reply, zero when no probe was requested | $q$ |
+| 42 | Probe request | $q+1$ |
+| 85 | Halt pulse to the terminal | — |
+| 345 | Write request including the loader contribution | $q+1$ |
+
+[`pins`](Serial/SerialFinal.lean#L16) supplies all six equations. [`installed`](Serial/SerialAssembly.lean#L27) uses the five loader and port equations to establish the autonomous orbit. [`alarm_wire`](Serial/SerialObserve.lean#L59) uses signal 85 for the observation. [`initialized`](Serial/SerialStart.lean#L28) identifies the physical seed without running the controller. The [source map](../../papers/finite-start/builds.md) links the One columns to the serial generators.
+
 ### How the two controllers use the same station proof
 
 A station index specifies a physical position. A signal index also accounts for the external inputs, which occupy no station. For example, the first combinational veto in the serial panel is station 29, and its output is signal 32.

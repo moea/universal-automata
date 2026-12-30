@@ -7,6 +7,10 @@ Repeat the outer two indefinitely. The fixed word must occur somewhere in
 this row's orbit, at any position and any nonnegative time, exactly on
 halting inputs.
 
+Paper III also treats **complete machine descriptions** as input to
+the planar encoders. [Theorem L](#literal-rectangles-for-arbitrary-binary-inputs)
+fixes a printer per host and covers every bit string.
+
 **Which binary inputs are distinct?** [`inputTape`](LogspaceCompile.lean)
 starts the head on the first bit and uses zero for all unspecified cells.
 The empty word and `0` give the same tape. Trailing zeros can change the
@@ -34,8 +38,8 @@ can match at different times and positions. The separate statements
 The companion theorem [`tape_words`](variants/LoaderPrinter.lean) also gives a transducer for each
 word separately. The [lower bound](TuringLower.lean) uses the same model.
 For the original marker, both proofs use [the same literal target](LiteralWord.lean).
-[The comparison](CommonWord.lean) covers the interior and both padding
-cells, independent of the length of either program period.
+[The comparison](variants/PlanarAudit.lean) covers the probes, the interior and
+both padding cells, independently of the length of either program period.
 
 ## Why changing the cuts cannot rescue the published compiler
 
@@ -401,10 +405,10 @@ to compute each transition.
    work cells, including the first blank. The machine receives no
    space budget or input length. The proof also covers $n=0$.
 
-These results concern binary inputs at fixed source machine and control.
-The constants include the fixed tables of the physical layout. The
-theorem makes no workspace claim about evaluating Lean lists directly
-or about varying the source machine as part of the input.
+The row printer fixes the source machine and initial control. Its
+constants include the fixed tables of the physical layout. The space
+bound applies to the compiled tape machine. Evaluating the Lean list
+definitions directly can use much more space.
 
 ### Separate register-machine results
 
@@ -418,11 +422,11 @@ Neither tape bound nor the compact physical replay depends on this model.
 
 ### One packet for the planar tests
 
-[Theorem L](PlanarLogspace.lean) fixes a finite decoding table and both
-observers for each host. For every binary source machine and initial
-state, one logspace transducer prints a self-delimiting three-field packet
-of linear total length. The grid, sparse and [filled-square](SquareTest.lean)
-tests all read the same decoded plane.
+The intermediate result [`CA.Weak.Planar.filled_bound`](PlanarLogspace.lean)
+fixes a decoder and three observers per host. For each binary source
+machine and initial state, a logspace transducer prints a self-delimiting
+packet of linear total length. The grid, sparse and
+[filled-square](SquareTest.lean) tests all read the same decoded plane.
 Their times and positions can differ.
 
 - The 296 direct and 26 circuit classes use the long marker. The
@@ -434,7 +438,7 @@ Their times and positions can differ.
 - The thirteen intrinsic classes use the [interpreter tape](AlarmPrinter.lean)
   and one alarm block table. At the first trigger the two neighbouring
   columns have no head, giving [three distinct grid sites](AlarmGrid.lean).
-  [The column invariant](FourCells.lean) fixes the whole square above the tape.
+  [The column invariant](FourCells.lean) fixes the whole square south of the tape.
 - In 82 classes the start agrees with the empty-input start outside a
   rectangle of constant height and linear width. The proof uses absolute
   phase on both tails, including for reflected circuits.
@@ -443,15 +447,82 @@ The [planar replay](variants.py) recompiles the compact bank and its
 dependents under `Compact`. The original and compact proofs share elementary
 Rule 54, the machine model, transducer semantics and packet format.
 [PlanarAudit](variants/PlanarAudit.lean) checks both counts together.
-[Appendix D](../../papers/census/census-printing.tex) uses the shared
-[binary codec](InstanceBinary.lean). The decoder accepts exactly the
-encoded instances. [InstancePrinter](InstancePrinter.lean) writes that format
-in logspace for any fixed machine and starting state on self-delimited input.
-For the 13 intrinsic classes, [AlarmRectanglePrinter](AlarmRectanglePrinter.lean)
-prints five literal rectangles. [AlarmRectangles](AlarmRectangles.lean) checks
-that each site has exactly one covering tile of the right colour. The fixed
-interpreter for variable machine descriptions, the other 322 rectangle printers
-and the conversion to lists of changes remain written arguments.
+
+### Literal rectangles for arbitrary binary inputs
+
+[`CA.Weak.Literal.theorem_L`](../Computability/TheoremL.lean) combines
+Theorem L with its filled-square corollary. For each of **650 rules in
+335 exchange classes**, one logspace transducer prints at most five
+tiled rectangles using $O(n+1)$ bits on every $n$-bit input. Each of
+three fixed observations on that start is equivalent to membership in
+[`InstanceBinary.haltingCode`](InstanceBinary.lean).
+
+- Three distinct horizontal sites match on a fixed affine spacetime grid.
+- A nonempty pattern of at most twelve distinct sites matches anywhere.
+- A filled square with every cell prescribed matches anywhere.
+
+[`literal_pair_exact`](../Computability/TheoremL.lean) takes an entry
+$(m,k)$ of [the catalogue](ObserverCounts.lean). For both colour choices
+of rule $m$, the sparse observation of that same start has exactly $k$
+[distinct coordinates](DistinctObservers.lean). These are witness sizes.
+No lower bound on other observers follows.
+
+The unrestricted searches include time zero. A malformed description
+fails all three tests. The printer still halts and produces a valid plane.
+
+**One machine for all descriptions.** The [binary codec](InstanceBinary.lean)
+includes the entire transition table, initial state, scanned bit and two
+length-prefixed tape lists. [Language](../Computability/Language.lean)
+proves that the valid halting strings form a computably enumerable set.
+[`CA.Effective.fixed_interpreter`](../Computability/Interpreter.lean)
+uses Mathlib's machine translations to obtain a single binary machine
+recognizing this set. Its input has two fixed blocks followed by one
+block per bit, all of the same positive width. This distinguishes the
+empty string from `0` and preserves trailing zeros.
+[`OnTapes.uniform`](../Computability/TheoremL.lean) applies the
+[composition proof](PlanarPrinter.lean) to this substitution. The logspace
+bound covers printing the initial configuration. The interpreter runs
+during the simulation.
+
+**What gets printed.** [`Rectangles.serialize`](AlarmRectangles.lean)
+writes the count, then the bounds of two half-open intervals, two
+positive tile dimensions and all tile bits in row order for each rectangle.
+`Represents` requires one covering rectangle of the right colour at
+every site. A tile uses the absolute coordinate residues, including
+at negative coordinates.
+
+- For the 296 direct and 26 circuit classes,
+  [WindowRectangles](WindowRectangles.lean) puts the variable middle
+  between symmetric cuts $-A$ and $A$, with $A$ a multiple of a common
+  horizontal period of the two tails. The central tile prints columns
+  $0,\ldots,A-1$ before $-A,\ldots,-1$. Vertical repetition needs
+  three rectangles. Bands and circuits add the regions above and below.
+  [PixelAccess](PixelAccess.lean) handles the three-bit window and
+  reflection. [WindowPrinter](WindowPrinter.lean) prints all bounds,
+  dimensions and rows.
+- For the thirteen intrinsic classes,
+  [AlarmRectanglePrinter](AlarmRectanglePrinter.lean) prints a central
+  tape tile and four regions tiled by the blank block.
+- For **82 classes (152 rules)**, a second logspace transducer prints
+  the bounds, dimensions and [bitmap of flips](ChangePrinter.lean) for
+  one finite rectangle, without a count. Its height is bounded by a
+  constant and its area is $O(n+1)$. The reference plane comes from
+  the fixed machine on the empty tape word, before input substitution.
+  Flipping the indicated cells gives the start used by all three tests.
+
+[LogspaceAccess](LogspaceAccess.lean) proves indexed access, signed
+arithmetic, tabulation and composition of writers.
+[PrintedPlane](PrintedPlane.lean) states both output contracts and
+derives the tape-space and output-length bounds. These proofs check the
+serialized output and its meaning on the whole plane.
+[Appendix D](../../papers/census/census-printing.tex) gives the encoding
+and cut formulas. The change format uses one bit per cell of the box.
+
+**What remains on paper.** The
+[logspace completeness corollary](../../papers/census/census-logspace.tex)
+includes checking arbitrary tiled descriptions and enumerating
+occurrences. These arguments and the general finite-alphabet extension
+of the elementary row result remain outside the Lean theorem.
 
 ### Reproduction
 
@@ -468,9 +539,46 @@ python3 -B lean/Rule54/logspace.py
 The first command checks both space bounds and runs
 [270 small tape executions](TuringTests.lean) against the writer semantics.
 The next two check the compact program with each marker.
-For the planar theorem, add `--occurrence` to the first command and run
-`python3 -B lean/Rule54/variants.py planar --reuse "$BUILD"`.
 The Python program tests literal pair deletion, checks the stream
 calculation on longer vectors by linearity and reconstructs the modified
 station program. See [Unrestricted.md](Unrestricted.md) for the two
 other programs and the scope of the planar transfers.
+
+### Checking Theorem L
+
+Start at the repository root with the [two Lean toolchains and build
+prerequisites](README.md#reproduce-from-the-repository-root). For a
+fresh build use a new directory for each retained output.
+
+```sh
+WORK="$(mktemp -d)"
+BUILD="$WORK/joint"
+python3 -B lean/Rule54/check.py --occurrence --keep "$BUILD"
+python3 -B lean/Rule54/variants.py planar --reuse "$BUILD" --keep "$BUILD/planar"
+```
+
+If you already have a trusted joint kernel build, set `BUILD` to that
+directory. To add the occurrence proofs, run
+`python3 -B lean/Rule54/check.py --occurrence --reuse "$BUILD"`.
+The planar replay must be retained at `$BUILD/planar`. Skip the steps
+whose outputs are already current.
+
+Prepare the [pinned Mathlib clone](../Computability/README.md#run-the-checks)
+and set `MATHLIB` to its path. Use revision
+`37df177aaa770670452312393d4e84aaad56e7b6` with unchanged tracked
+files and all four cache targets, including `Mathlib/Computability/TMToPartrec.lean`.
+The combined Strong library is unnecessary for this check.
+
+```sh
+python3 -B lean/Rule54/printed.py --joint "$BUILD" --mathlib "$MATHLIB" --keep "$BUILD/printed"
+```
+
+[`printed.py`](printed.py) trusts the retained imports and recompiles
+the printer and computability modules with Lean 4.23.0. The final
+[axiom audit](../Computability/TheoremL.lean) permits only `propext`,
+`Classical.choice` and `Quot.sound`. With `--keep`, choose an unused
+output directory. Its `sources.json` records the toolchain, Mathlib
+revision, source hashes and hashes of the joint and planar manifests.
+For a client importing `Computability.TheoremL`, export the printed
+`LEAN_PATH` and `ELAN_TOOLCHAIN=leanprover/lean4:v4.23.0`.
+Omit `--keep` to run the final check in a temporary directory.

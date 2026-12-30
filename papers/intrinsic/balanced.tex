@@ -1,0 +1,187 @@
+\subsection{Balancing the two tables}\label{sec:balanced}
+
+The array of $T$ tests in Table~\ref{tab:lookup} spends $q$
+intersections on each answer. We can write the answer in binary,
+using two vertical lanes, or \emph{rails}, per bit. This alone
+shortens B but leaves A with $q^3$ rows. To shorten A as well,
+give each table part of the centre symbol.
+
+\begin{lemmavariant}[balanced tables]\label{lem:balanced}
+For $q\ge2$ put
+\[
+\begin{aligned}
+ k&=\lceil\log_2 q\rceil, & C&=2k+1,\\
+ m&=\min\{q,\lfloor\sqrt{qC}\rfloor+1\}, &
+ \ell&=\lceil q/m\rceil,\\
+ M&=\max\{q^2m,q^2\ell C\}, & h&=2+16q+4M.
+\end{aligned}
+\]
+The conclusion of Lemma~\ref{lem:wave} holds with $L=L_{\rm b}(q)=2h$.
+Moreover $L^2\le2352q^5(\lfloor\log_2 q\rfloor+1)$.
+\end{lemmavariant}
+
+\begin{proof}
+Keep the storage forks at $(4q-1-2z,h+2+2z)$ and put
+$\sigma=h+4q+1$ as before. Write the centre state as
+$o=\ell a+b$, with $0\le a<m$ and $0\le b<\ell$. Both tables
+receive a copy of $o$ on one of $q$ lanes. A reads the quotient
+from the first copy and B the remainder from the second.
+
+\runin{What the tables compute.}For $0\le c<C$ let $\rho_c(z)$ be
+the signal on rail $c$ for output $z$. Number bits from zero at
+the least significant end. For $i<k$ and $v\in\{0,1\}$ put
+\[
+  \rho_{2i+v}(z)=[\text{bit $i$ of $z$ equals $v$}],
+  \qquad \rho_{2k}(z)=1 .
+\]
+The extra rail starts the decoder. In the following row indices
+the fastest varying digit comes first. A test vetoes each lane
+it does not allow.
+\begin{itemize}
+\item A has $q^2m$ rows. Row $r=w+q(n+qa)$ copies $W_w$, allows
+$O_i$ when $\lfloor i/\ell\rfloor=a$ and $N_i$ when $i=n$, and turns
+north into $T_r$. Exactly one row survives.
+\item B has $q^2\ell C$ rows. Row $j=e+q(s+q(b+\ell c))$ copies
+$S_s$, tests $E,T,J$ in this order and joins into rail $R_c$.
+Allow $E_i$ when $i=e$ and $J_i$ when $i\bmod\ell=b$.
+At the intersection with $T_r$ put a crossing precisely when
+\[
+ \rho_c\!\left(f\bigl((\ell a+b)\bmod q,w,e,n,s\bigr)\right)=1.
+\]
+Put a veto otherwise. The digits $w,n,a$ come from $r$ and
+$e,s,b,c$ from $j$, so this test is fixed when we lay out the square.
+\end{itemize}
+The reduction modulo $q$ fills unused entries. For the winning
+A row and any B row passing the $J$ test we have $\ell a+b=o<q$.
+For each $c$ just one B row matches the east, south and remainder
+inputs. Its $T$ test passes precisely when $\rho_c(z')=1$ for the
+required output $z'=f(o,w,e,n,s)$.
+
+\runin{Reading the rails.}Each candidate $z$ has a westward decoder
+row. Copy $R_{2k}$, veto on all $R_c$ with $\rho_c(z)=0$ and join
+into $Z_z$. A wrong candidate encounters a lit rail at the highest
+bit where it differs from $z'$. The correct candidate reaches its
+join. All tests preserve the rails for the rows farther north.
+Figure~\ref{fig:decode} shows two rows at $q=32$. For instance
+$o=23$ selects $a=11$ and $b=1$. The two tables then have
+$19\cdot32^2$ and $22\cdot32^2$ rows in place of $32^3$ each.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=.64cm,y=.64cm,>=stealth,font=\small]
+  \foreach \c in {0,...,10}{
+    \draw[black!23,->] (\c,-.65) -- (\c,1.9);
+    \node[above] at (\c,1.92) {\scriptsize $\c$};}
+  \foreach \c in {1,2,5,7,8,10}{
+    \draw[very thick,blue!60!black,->] (\c,-.65) -- (\c,1.9);}
+  \foreach \y/\z in {0/13,1.25/5}{
+    \draw[black!25,->] (10,\y) -- (-1.35,\y);
+    \node[left] at (-1.38,\y) {$Z_{\z}$};
+    \fill[blue!60!black] (10,\y) circle (2.4pt);}
+  \draw[very thick,red!65!black,->] (10,0) -- (-1.35,0);
+  \draw[very thick,red!65!black,->] (10,1.25) -- (7.14,1.25);
+  \foreach \c in {0,3,4,6,9}
+    \draw[fill=white] (\c,0) circle (2.35pt);
+  \foreach \c in {0,3,4,7,9}
+    \draw[fill=white] (\c,1.25) circle (2.35pt);
+  \draw[thick,red!65!black] (7,1.03) -- (7,1.47);
+  \node[right] at (10.32,0) {passes};
+  \node[right] at (10.32,1.25) {stops at $R_7$};
+  \node[left] at (-.36,2.21) {rail};
+\end{tikzpicture}
+\caption{Two decoder rows for $q=32$. Here $m=19$ and $\ell=2$.
+An output of $13=(01101)_2$ lights rails $1,2,5,7,8$ and the
+start rail $10$. Circles mark vetoes. The row for $5=(00101)_2$
+fails at bit three. The spacing is schematic.}
+\label{fig:decode}
+\end{figure}
+
+\runin{Wiring.}Table~\ref{tab:balanced} gives the changes to
+Table~\ref{tab:plan}. Own now forks at $O_z$ and continues east to
+$P_z$. The extra copy descends to Back, travels one step west and
+turns north into $J_z$. The $R$ columns are odd and can share the
+horizontal range of the even $O$ columns. Since $k<q$,
+$x(R_{2k})<x(J_0)$. The $T$ columns run from right to left as $r$
+increases. Reserving room for $M$ rows in each band leaves any
+unused positions as crossings.
+
+\begin{table}[htbp]
+\caption{Balanced layout. Keep $W,Z,O,E,S$, Store and the heights
+of Own from Table~\ref{tab:plan}, using the new $h$ and $L$.
+West and South retain their operations. Each index starts at zero.
+Stop a vertical bit by passing only the horizontal bit.}
+\label{tab:balanced}
+\centering\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Column & $x$ & Column & $x$\\\midrule
+$R_c$ & $4q+1+2c$ & $D_z$ & $10q+2+2z$\\
+$J_z$ & $8q+1+2z$ & $N_z$ & $12q+2+2z$\\
+$P_z$ & $8q+2+2z$ & $T_r$ & $14q+2M+1-2r$\\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\begin{tabular}{@{}lll@{}}
+\toprule
+Row & $y$ & Operations in travel order\\\midrule
+Own $\to$ & $2+2z$ & Turn from $Z_z$, copy to $O_z$, turn into $P_z$.\\
+Clear rails & $h+2q+2$ & Stop all $R$ lanes.\\
+Decode $\gets$ & $h+2q+3+2z$ & Copy from $R_{2k}$, test bits, join into $Z_z$.\\
+Clear B & $h+6q+2$ & Stop all $T,E,J$ lanes.\\
+B $\gets$ & $h+6q+3+2j$ & Copy from $S_s$, test $E,T,J$, join into $R_c$.\\
+A $\to$ & $h+6q+2M+2+2r$ & Copy from $W_w$, test $O,N$, turn into $T_r$.\\
+Clear A & $L-10q$ & Stop all $W,O,N$ lanes.\\
+West $\gets$ & $L-6q-1-2z$ & Turn into $E_z$, copy from $D_z$.\\
+South $\to$ & $L-6q+2z$ & Turn from $D_z$ and into $N_z$.\\
+Back $\gets$ & $L-4q-1-2z$ & Turn from $P_z$ and into $J_z$.\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\runin{Timing and reset.}The A rows and the added local copy travel
+with $t-x-y=L-\sigma$. At the turns from A into $T_r$ and from
+$P_z$ into Back, $x+y=L+4q+1=\sigma+h$. Both turns therefore occur
+at tick $3h$. The forks on $D_z$ at West and on $S_z$ at Store still have
+this coordinate sum in the sending square and occur at tick $h$.
+Thus all four inputs to B, including $J$, agree on
+$t+x+y=2L+\sigma$ in the receiving square.
+
+For each $c$, let $j_c$ be its B row with the actual $e,s,b$, and
+let $y_B(j_c)$ be its height. The vertical output on $R_c$ is one
+exactly when
+\[
+ \rho_c(z')=1,\quad h+2q+2<y\le y_B(j_c),\quad
+ t+x(R_c)+y=2L+\sigma .
+\]
+Indeed the join on that row starts the pulse, the other joins pass
+it and Clear rails stops it. On decoder row $z$, at that same
+time sum, the westward output is one for $x(Z_z)<x\le x(R_{2k})$
+until the first lit veto, excluding that veto.
+
+To check the step induction of Lemma~\ref{lem:wave}, observe that
+a veto with no vertical pulse passes its row unchanged. A join on
+an inactive row likewise passes the vertical pulse. Even though
+several rails are lit, they occupy distinct columns and all their
+tests preserve the vertical input. The new paths stay inside the
+square. Translating the four neighbour paths by one square still
+changes the time sums by $L$.
+
+At Clear A, $x\le14q$ gives $t\le2L+4q-\sigma<2L$.
+At Clear B and Clear rails, $x+y>\sigma$, so all returning test
+pulses stop before $2L$. The $S$ inputs end at Store as before.
+The only surviving decoder pulse reaches its storage fork at
+$t=2L$. Its two outputs distinguish the new state.
+
+\runin{Size.}Let $u=\lfloor\sqrt{qC}\rfloor$. Since $k<q$ and
+$C=2k+1$, we have $u\ge k+1$, hence $m\le u+1\le2u$.
+If $m=q$ then $\ell C=C\le2u$. Otherwise $m=u+1<q$.
+Now $qC<(u+1)^2$ gives $C\le u$ and
+$(\ell-1)C<qC/m<u+1$, hence again $\ell C\le2u$.
+Thus $6q\le q^2\ell C\le M\le2q^2u$. It follows that
+$L=4+32q+8M\le14M$, giving
+\[
+  L^2\le784q^5C\le2352q^5(\lfloor\log_2 q\rfloor+1).
+  \qedhere
+\]
+\end{proof}

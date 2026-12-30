@@ -1,4 +1,4 @@
-"""Bundle the three papers with the exact proof inputs and build manifests."""
+"""Bundle the papers and circuit supplement with proof inputs and build manifests."""
 import argparse
 import hashlib
 import json
@@ -110,7 +110,8 @@ def sources():
     added = subprocess.check_output(
         ["git", "ls-files", "-z", "--others", "--exclude-standard", "--",
          "lean/*.lean", "lean/Strong/library.py", "lean/Computability/README.md",
-         "lean/Computability/check.py", "papers/*.tex", "papers/declarations.py", "papers/declarations.json",
+         "lean/Computability/check.py", "lean/Rule54/printed.py", "lean/Rule54/Circuits/replay_452.py",
+         "papers/*.tex", "papers/census/supplement.pdf", "papers/declarations.py", "papers/declarations.json",
          "papers/release.py"], cwd=PROJECT)
     for name in (names + added).decode().split("\0"):
         if not name or name == "papers/manifest.json" or name.startswith(("papers/integrated/", "papers/dist/")):
@@ -129,6 +130,7 @@ def bundle(joint, nine, serial, main, library, effective, mathlib):
     pin, generated, files = records(joint, nine, serial, library)
     types = declarations.export(joint, nine, serial, main, library, effective, mathlib)
     files["verification/Computability/sources.json"] = (effective / "sources.json").read_bytes()
+    files["verification/Printed/sources.json"] = (joint / "printed/sources.json").read_bytes()
     declarations.write(types)
     files.update(sources())
     preamble = (ROOT / "shared/article-preamble.tex").read_text()

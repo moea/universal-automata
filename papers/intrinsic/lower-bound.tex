@@ -1,0 +1,66 @@
+\runin{Lower bounds for side and time.}Let $F$ be a binary host whose
+horizontal offsets have absolute value at most $R$. Use the square blocks
+of Definition~\ref{def:1} and write $F^gE=\tau_d Ef$, where $\tau_d$
+translates the encoded plane by $d=(d_x,d_y)$ host cells. Either require
+$d=0$ throughout or allow each simulation its own fixed translation per
+round. Suppose $F$ simulates every labelled $q$-state cross rule under
+the chosen convention, with $q\ge4$. Then one target forces
+\begin{equation}\label{eq:block-lower}
+  \bigl((q-2)^5-q\bigr)\lfloor\log_2 q\rfloor
+  \le 2w^2+\lfloor\log_2 w\rfloor \le 3w^2,
+  \qquad w+|d_x|\le Rg
+\end{equation}
+in every such simulation, with no cap on the delay $g$.
+In particular $q^5\lfloor\log_2 q\rfloor\le110w^2$, since
+$(q-2)^5-q\ge(q/2)^5-q^5/256=7q^5/256$.
+
+\runin{A family of incompatible rules.}Use ordinary symbols $0,\ldots,q-3$ and two markers $\#,p$.
+On any cross containing a marker, output $p$ if the west neighbour
+is $\#$ and copy the centre otherwise. Set the $q-2$ uniform ordinary
+crosses so that the uniform planes follow
+\[
+  0\longrightarrow 1\longrightarrow\cdots\longrightarrow q-3
+  \longrightarrow \#\longrightarrow p\longrightarrow p.
+\]
+Output $0$ on the two crosses with a single $1$ immediately east or
+west of the centre and zeros elsewhere. On each of the remaining
+$(q-2)^5-q$ ordinary crosses choose any of the $q$ outputs independently.
+
+No two distinct rules in this family commute. Place an ordinary cross
+on which they differ at the origin and a $\#$ two cells west. Either
+first step puts $p$ immediately west of the origin. The second step
+therefore preserves the first answer at the origin, which depends
+on the order.
+
+\runin{Why two blocks suffice.}Suppose two simulations in the family
+agree on the side and on the blocks for $0$ and $1$. Their maps
+$P=\tau_{-d}F^g$ and $P'=\tau_{-d'}F^{g'}$ commute because $F$ commutes
+with translations. On the common encoding $X$ of the zero plane,
+$PX=P'X$ is the common encoding of the one plane. Thus $P^iX=(P')^iX$
+for every $i$, by induction using
+$P^{i+1}X=P^iP'X=P'P^iX$. The uniform orbit visits every symbol, so
+reading one aligned block at each step gives equality of the entire
+codes. With this common encoding $E$, the targets $f,f'$ satisfy
+$Eff'=PP'E=P'PE=Ef'f$. Injectivity of $E$ gives commutation, hence
+$f=f'$.
+
+Choose a simulation of minimum side for each member of the family,
+and let $b$ be the largest of these minima. Counting pairs of binary
+blocks by side gives
+\[
+  q^{(q-2)^5-q}\le \sum_{j=1}^b 2^{2j^2}\le b\,2^{2b^2}.
+\]
+Use $q\ge 2^{\lfloor\log_2 q\rfloor}$ on the left, take binary
+logarithms and round the right side down. This gives the area bound
+in~\eqref{eq:block-lower} for a target attaining $b$, since every
+simulation of that target has $w\ge b$.
+
+\needspace{7\baselineskip}
+\runin{Propagation.}Suppose $d_x\le0$. Change the column immediately
+east of the origin from $0$ to $1$ on the zero plane. The answer at
+the origin changes from $1$ to $0$. Take a leftmost pixel where the
+two symbol blocks differ, say in column $i$. At reset the two runs
+differ in column $i+d_x$ of the host, yet every initial difference
+lies in column $w+i$ or farther east. In $g$ steps information travels
+at most $Rg$ columns, so $Rg\ge w-d_x$. For $d_x>0$ change the western
+column and use a rightmost differing pixel to get $Rg\ge w+d_x$.

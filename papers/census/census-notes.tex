@@ -6,8 +6,8 @@ by build~\cite{lean4}.
 
 \runin{Rule~54.}Lean checks every tick between reads in
 Theorems~\ref{thm:E} and~\ref{thm:word}. The eight probes recover
-the clock jointly. Appendix~\ref{app:clock} gives a second proof
-for the word using a separate clock.
+the clock jointly. The nineteen-site test of Appendix~\ref{app:clock}
+uses a separate clock. Its proof is in the \href{supplement.pdf}{supplement}.
 For the 28,314 encounters in Appendix~\ref{app:encounters} the
 kernel checks 56 batches of proofs. Each encounter uses two overlapping
 windows. Each recursive step joins five smaller evolutions. At fixed
@@ -15,9 +15,15 @@ length, base-16 integers give exact boundary-word comparisons.
 
 Lean checks the length lower bound for every presentation of the
 original row and all transitions of the new printer through its
-stopping bound. For each signalling program \code{CommonWord.lean}
-proves the two seeds give the same target, including one padding bit
-at each end. For Theorem~\ref{thm:loader} and its shorter-marker
+stopping bound. In \code{BankModel.lean} the seed and signal marker
+vary independently. Lean checks that changing the marker preserves
+the existence of a signal and that its phase~98 output is independent
+of the seed.
+Each of the four physical banks must realise the selected program,
+seed and probes. For the original marker, \code{same\_observers}
+compares the old and new banks in one Lean environment, including
+the eight probes and every bit of the word with one extra bit at each end.
+For Theorem~\ref{thm:loader} and its shorter-marker
 variant, \code{Detector.Loader.tape\_both}
 and \code{Detector.Combined.tape\_both} give the same bounds on the
 printer and middle for the two marker choices. Within each choice
@@ -37,27 +43,30 @@ The halting reduction assumes a terminating counter program printing
 a middle and two nonempty periods with Cook's equivalence. Integer
 codes for finite words and tables suffice for his procedure~\cite[Section~1]{cook09}.
 
-\runin{One printed start.}In all 335 classes
-\code{CA.Weak.Planar.filled\_bound} checks both tests of
-Theorem~\ref{thm:planar-logspace} and the
-\hyperref[cor:filled-square]{filled square} on one plane.
-For each fixed binary machine and initial
-state a logspace transducer prints a linear-length packet. A fixed
-table decodes the plane. The compact row supplies the extra bit
-at $\ell-2$ by \code{displays\_padded}. In the 82 classes
-\code{filled\_finite\_bound} confines differences from the empty
-input to constant height and linear width.
+\runin{From packets to bits.}The \code{Printed} build imports the
+catalogue and the compact loader. In \code{PrintedPlane.lean},
+\code{Tiled} requires valid tiles and exactly one covering rectangle
+of the correct colour at every site. \code{Changes} requires the
+bitmap to reconstruct that same plane by exclusive or.
+\code{Observers} records the tests before any input is chosen.
+\code{Detects} states their three equivalences for a common plane.
+In \code{DistinctObservers.lean}, \code{chart\_distinct} also excludes
+coincidences between circuit guards and data sites.
+\code{WriterCost} bounds output length and work cells on a
+deterministic transducer. In \code{Computability/TheoremL.lean},
+\code{theorem\_L} counts both lists with these guarantees on all
+binary strings. Its audit includes the fixed interpreter, composition
+and both kinds of printer. The filled-square proof uses the extra
+bit at $\ell-2$ supplied by \code{displays\_padded}.
 
-\runin{Serialization.}For Appendix~\ref{app:printing}, Lean checks the
-binary instance codec and a logspace writer for fixed machines.
-\code{CA.Weak.Rectangles.intrinsic} also prints five literal rectangles
-for the intrinsic hosts. Lean checks their coverage and colour at every
-site. The fixed interpreter for arbitrary serialized tables, the other
-rectangle printers and the change lists use written proofs.
-The computability classifications and finite-alphabet extension of
-Theorem~\ref{thm:loader} also use written proofs. Appendix~\ref{app:circuits}
-combines separate results for the Rule~110 circuit reduction on a grid
-and for point prediction.
+The finite-alphabet extension of Theorem~\ref{thm:loader} and the
+deduction of logspace completeness from Theorem~\ref{thm:planar-logspace}
+are written arguments. Lean checks the simulations used in
+Appendix~\ref{app:circuits}. The reductions for point prediction
+in Section~\ref{sec:prediction} are proved on paper. The
+\href{supplement.pdf}{circuit supplement} gives the parameters of
+Theorem~\ref{thm:D}, the two-addition variant in 81, the protected
+strip in 1121 and a second conditional grid test.
 
 \section{Related work and open questions}
 
@@ -134,8 +143,11 @@ and use no results from that library.
 
 \runin{Prediction.}Montealegre and Ríos-Wilson~\cite{majority} prove
 P-completeness for majority with tie retention (3888) on a torus.
-Our queries use zero exterior. Rule~3888 fails the broader intrinsic
-universality test of~\cite[Theorem~14]{signed}.
+Proposition~\ref{prop:prediction} uses a zero exterior and no
+periodic boundary conditions. Even the eleven intrinsic classes in
+which unrestricted occurrence is decidable on finite changes to a
+uniform plane have P-complete point prediction. Rule~3888 fails the
+broader intrinsic universality test of~\cite[Theorem~14]{signed}.
 
 \needspace{5\baselineskip}
 \runin{Open problems.}Can 1121 admit a twelve-site unrestricted

@@ -235,4 +235,13 @@ theorem catalogue {n : Nat} (hn : n ∈ extra) :
   obtain ⟨w,k,mem,h,eq⟩ := catalogueExact hn
   exact ⟨w,h.bounded (histogram.2.2.1 _ mem).2.2,eq.mp⟩
 
+/-- Outside the bands, retain the period of the very stamp which
+carries all three observers. The rectangle writer needs this period. -/
+theorem periodicRowsSquare (v : Rule54.Row) (hv : PlanarSource.Valid v)
+    {n : Nat} (hn : n ∈ extra) (hb : n ∉ Counts.bandStarts) :
+    ∃ w : WindowStamp, ∃ k, (n,k) ∈ sizes ∧ Repeats w ∧ GridRead (Rule.ofNat n) w.paint ∧
+      RowReadsAt (Rule.ofNat n) w.paint k ∧ SquareReads v (Rule.ofNat n) w.paint := by
+  obtain ⟨w,k,mem,period,_,grid,h,square⟩ := full hn
+  exact ⟨w,k,periodicSize mem hb,period,grid,h,square v hv⟩
+
 end CA.Weak.Occurrence.Sparse
