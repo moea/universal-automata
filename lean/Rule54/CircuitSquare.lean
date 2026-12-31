@@ -167,7 +167,7 @@ private theorem contains (model : Model c m r E)
       Rule54.steps] at d
     have bit : v p.1 = p.2 := by
       have mask : ∀ q ∈ Short.probes, PlanarSource.bit q.1 = q.2 := by decide +kernel
-      exact (hv p.1 (List.mem_append_left _ (List.mem_map_of_mem hp))).trans (mask p hp)
+      exact (hv p.1 (List.mem_map_of_mem hp)).trans (mask p hp)
     rw [Int.zero_add,show X+c.px-c.W*p.1=X+(c.W*(-p.1)+c.px) by rw [Int.mul_neg]; omega,
       f _ _ xl xr (by omega) (by omega),d,bit,← Bool.xor_assoc,Bool.xor_self,Bool.false_xor]
   · intro g hg

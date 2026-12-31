@@ -14,7 +14,7 @@ def SquareHit (r : Rule) (c : Config Bool) (N : Int) (H : Config Bool) : Prop :=
 namespace PlanarSource
 open Detector.Unrestricted
 
-def Valid (v : Rule54.Row) : Prop := ∀ i ∈ available, v i = bit i
+def Valid (v : Rule54.Row) : Prop := ∀ i ∈ required, v i = bit i
 
 def Display (v a : Rule54.Row) (P : Prop) : Prop :=
   P → ∃ (t : Nat) (X : Int), ∀ i : Int, lo-2 ≤ i → i ≤ hi+1 →

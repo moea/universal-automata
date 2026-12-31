@@ -492,7 +492,9 @@ three fixed observations on that start is equivalent to membership in
 [`literal_pair_exact`](../Computability/TheoremL.lean) takes an entry
 $(m,k)$ of [the catalogue](ObserverCounts.lean). For both colour choices
 of rule $m$, the sparse observation of that same start has exactly $k$
-[distinct coordinates](DistinctObservers.lean). These are witness sizes.
+[distinct coordinates](DistinctObservers.lean). The corollary
+[`literal_ten`](../Computability/TheoremL.lean) restricts this guarantee
+to 334 classes (648 rules) with $k \le 10$. These are witness sizes.
 No lower bound on other observers follows.
 
 The unrestricted searches include time zero. A malformed description

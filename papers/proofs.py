@@ -1,5 +1,6 @@
 """Extract current result numbers and pages, and check the Lean audit coverage."""
 import argparse
+from collections import Counter
 import csv
 import hashlib
 import json
@@ -425,6 +426,9 @@ RESULTS = {
         ("thm:F", "Joint", "Rule54/Direct54", "CA.Weak.Staggered.certified"),
         ("thm:F", "Joint", "Rule54/Direct54", "CA.Weak.Staggered.full_read"),
         ("thm:F", "Joint", "Rule54/LowerBound", "CA.Weak.rule54_bound"),
+        ("cor:direct-queries", "Occurrence", "Rule54/MixedDirect", "CA.Weak.MixedDirect.mixed_bound"),
+        ("cor:direct-queries", "Occurrence", "Rule54/MixedDirect", "CA.Weak.MixedDirect.all_bound"),
+        ("cor:direct-queries", "Occurrence", "Rule54/MixedDirect", "CA.Weak.MixedDirect.subsets"),
         ("thm:tower54", "Joint", "Rule54/LowerBound", "CA.Weak.circuits"),
         ("thm:tower54", "Joint", "Rule54/LowerBound", "CA.Weak.all_towers54"),
         ("thm:planar-logspace", "Joint", "Rule54/LowerBound", "CA.Weak.census_bound"),
@@ -442,6 +446,10 @@ RESULTS = {
         ("sec:direct-guards", "Occurrence", "Rule54/SparseCatalogue", "CA.Weak.Occurrence.Sparse.allPeriodic"),
         ("sec:direct-guards", "Occurrence", "Rule54/SparseCatalogue", "CA.Weak.Occurrence.Sparse.catalogueExact"),
         ("sec:direct-guards", "Occurrence", "Rule54/SparseCatalogue", "CA.Weak.Occurrence.Sparse.histogram"),
+        ("sec:direct-guards", "Occurrence", "Rule54/ObserverCounts", "CA.Weak.ObserverCounts.shortened"),
+        ("thm:planar-logspace", "Occurrence", "Rule54/ObserverCounts", "CA.Weak.ObserverCounts.cumulative"),
+        ("thm:planar-logspace", "Occurrence", "Rule54/ObserverCounts", "CA.Weak.ObserverCounts.above_ten"),
+        ("thm:planar-logspace", "Occurrence", "Rule54/ObserverCounts", "CA.Weak.ObserverCounts.ten_counts"),
         ("sec:direct-guards", "Occurrence", "Rule54/SparseCount", "CA.Weak.sparse_direct_bound"),
         ("sec:anywhere", "Occurrence", "Rule54/SparseCount", "CA.Weak.sparse_bound"),
         ("thm:planar-logspace", "Printed", "Computability/TheoremL", "CA.Weak.Literal.theorem_L"),
@@ -449,6 +457,7 @@ RESULTS = {
         ("thm:planar-logspace", "Printed", "Computability/TheoremL", "CA.Weak.Literal.literal_finite_bound"),
         ("thm:planar-logspace", "Printed", "Computability/TheoremL", "CA.Weak.Literal.literal_pair"),
         ("thm:planar-logspace", "Printed", "Computability/TheoremL", "CA.Weak.Literal.literal_pair_exact"),
+        ("thm:planar-logspace", "Printed", "Computability/TheoremL", "CA.Weak.Literal.literal_ten"),
         ("thm:planar-logspace", "Printed", "Rule54/DistinctObservers", "CA.Weak.Literal.chart_distinct"),
         ("thm:planar-logspace", "Printed", "Computability/TheoremL", "CA.Weak.Literal.OnTapes.uniform"),
         ("thm:planar-logspace", "Printed", "Rule54/PlanarPrinter", "CA.Weak.Literal.pair"),
@@ -634,14 +643,16 @@ def check_census_directory():
     if len(printed) != 335 or sorted(printed) != sorted(expected):
         raise ValueError("The census directory differs from the catalogue or cut tables")
     index = (ROOT / "census/census-index.tex").read_text()
-    targets = re.findall(r"\\probe(?:nums|targets)\{([\d,\s]+)\}[^&]*&[^&]*&([^&]*)&", index)
-    probes = [(int(n), cut.strip()) for row, cut in targets for n in row.split(",")]
-    if sorted(probes) != sorted(direct.items()):
+    targets = re.findall(r"\\probe(?:nums|targets)\{([\d,\s]+)\}[^&]*&[^&]*&([^&]*)&"
+                         r"(?:[^&]*&){3}\s*(\d+)\\\\", index)
+    probes = [(int(n), cut.strip(), int(k)) for row, cut, k in targets for n in row.split(",")]
+    if sorted((n, cut) for n, cut, _ in probes) != sorted(direct.items()):
         raise ValueError("Direct hosts must each have one probe row with the catalogue cut")
+    check_direct_histogram(index, {n: k for n, _, k in probes})
 
 
-def check_direct_histogram():
-    """Match the printed sizes with all nonzero counts in the kernel theorem."""
+def check_direct_histogram(index, sites):
+    """Check the direct histogram and cumulative totals against the Lean theorems."""
     tex = (ROOT / "census/host-guards.tex").read_text()
     lean = (LEAN / "Rule54/SparseCatalogue.lean").read_text()
     statement = lean.split("theorem histogram", 1)[1].split(":= by", 1)[0]
@@ -651,13 +662,30 @@ def check_direct_histogram():
         raise ValueError("Malformed Sparse.histogram")
     expected = [(k, count) for k, count in zip(sizes, counts) if count]
 
-    def cells(label):
-        row = tex.split(label, 1)[1].split(r"\\", 1)[0]
+    def cells(table, label):
+        row = table.split(label, 1)[1].split(r"\\", 1)[0]
         return [int(value) for value in row.split("&")[1:]]
 
-    if (cells("Specified cells") != [k for k, _ in expected] or
-            cells("Direct classes") != [count for _, count in expected]):
+    if (sorted(Counter(sites.values()).items()) != expected or
+            cells(tex, "Specified cells") != [k for k, _ in expected] or
+            cells(tex, "Direct classes") != [count for _, count in expected]):
         raise ValueError("The printed direct witness counts differ from Sparse.histogram")
+
+    lean = (LEAN / "Rule54/ObserverCounts.lean").read_text()
+    statement = lean.split("theorem shortened", 1)[1].split(":= by", 1)[0]
+    shortened = re.findall(r"\((\d+),\s*(\d+)\)", statement)
+    if not shortened or any(sites.get(wolfram.from_lean(int(n))) != int(k) for n, k in shortened):
+        raise ValueError("The printed probe rows differ from ObserverCounts.shortened")
+
+    table = index.split(r"\runin{Cumulative counts.}", 1)[1]
+    statement = lean.split("theorem cumulative", 1)[1].split(":= by", 1)[0]
+    limits = list(map(int, re.search(r"\[([\d,\s]+)\]", statement)[1].split(",")))
+    totals = [tuple(map(int, row.split(","))) for row in re.findall(r"\(([\d,\s]+)\)", statement)]
+    rows = ["Classes", "Rules", "Bitmap classes", "Bitmap rules"]
+    if (cells(table, "Site limit") != limits or len(limits) != len(totals) or
+            any(len(row) != len(rows) for row in totals) or
+            [cells(table, key) for key in rows] != [list(row) for row in zip(*totals)]):
+        raise ValueError("The printed cumulative counts differ from ObserverCounts.cumulative")
 
 
 def check_rule110_table():
@@ -774,7 +802,7 @@ def check_intrinsic_tables():
 GUIDES = {
     "finite-start": """Use [`import Strong`](../lean/Strong/README.md#one-import-for-both-layouts)
 for both hosts and layouts. `CA.Strong.correct` takes a machine and tape.
-`CA.Strong.binary` uses the binary codec from Appendix B of the
+`CA.Strong.binary` uses the binary codec from §2.4 of the
 [pattern occurrence article](#pattern-occurrence).
 The [Mathlib supplement](../lean/Computability/README.md) proves completeness
 under computable many-one reductions on arbitrary lists for both schedules
@@ -821,8 +849,9 @@ code, legal register initialization and a schedule for every configuration.
 The [per-host bounds](../lean/BalancedHosts.lean) in the verification table combine
 the [balanced layout](../lean/Universal/BalancedPlane.lean) with the
 [two-block count](../lean/Universal/BlockLower.lean) for 26 hosts. The checked
-lower bound permits a separate hard target for each host. The single target
-in Theorem 3 comes from the written proof in Section 3.2.
+lower bound permits a separate hard target for each host. For Theorem 3,
+the written proof in Section 3.2 gives a single hard target for all 4,096
+binary isotropic cross rules for each target alphabet of size at least four.
 The pinned Lean comments use earlier lemma numbers. The operation tiles,
 assembly and signal classification now appear in Lemmas 3, 4 and 5 respectively.
 The [operation proofs](../lean/Universal/WaveKinds.lean) cover the original
@@ -841,10 +870,10 @@ for hard targets on tori are also written arguments.
 See the [intrinsic supplement](#intrinsic-supplement) for smaller alphabets
 and the 64-run and 40-run tile tests.
 
-For Proposition 2, **Joint** checks the periodic-exterior reduction.
+For Proposition 2, **Joint** checks the reduction on a doubly periodic exterior.
 Given the block code, side and time, `periodic_at` supplies the fixed square.
 The [Mathlib supplement](../lean/Computability/Periodic.lean) checks
-computable enumerability for finite changes to a periodic plane.
+computable enumerability for finite changes to a doubly periodic plane.
 The article gives the hardness argument, fixed-corner consequence and
 drift counterexample. Appendix E of the supplement treats drifting rectangles.
 For uniform exteriors, see [finite-start computation](#finite-start-computation).""",
@@ -887,7 +916,9 @@ The [checkpoint induction](../lean/Rule54/Physical.lean) locates a crossing
 between successive reads. In the [planar audit](../lean/Rule54/variants/PlanarAudit.lean),
 `same_observers` compares the two programs on the eight probes and the
 entire padded word. On a halt, `compact_display` locates the word with
-both margins on the new orbit.""",
+both margins on the new orbit. The corollary in §4 gives a written
+proof that every eight-probe hit on a compiled row extends to the padded
+word at the same place and time. Section 5 extends the proof to compact rows.""",
     "rule54-supplement": """[Appendix A](rule54/encounters.tex) gives the collision tables
 and clearances. Appendix B derives the size of the one-state example
 from the [same stack as finite-start](finite-start/supplement.tex)
@@ -896,9 +927,10 @@ the release sweep. The elementary time bound ends when the interpreter's
 leading frame reaches the head of the queue. Appendix C gives the
 shorter marker checked by **Early** and **Combined**.
 The [separate clock proof](#separate-clock-for-rule-54) uses nineteen sites.""",
-    "census": """Theorem 1 transfers any finite two-colour query to 26 circuit layouts
-and their colour exchanges. **Joint** recovers a whole source row from
-a guarded nonconstant readout and derives the eight-site observer.
+    "census": """Theorem 1 transfers any finite query containing both colours to 26
+circuit layouts and their exchanges. **Joint** recovers a whole source
+row from a guarded nonconstant readout. The tests for the eight marked
+source sites use ten probes on the wires and twelve on the stripe.
 **Occurrence** checks [whole block interiors at the read tick](../lean/Rule54/CircuitPictures.lean)
 and applies the general result to the [catalogue](../lean/Rule54/CircuitCatalogue.lean).
 The same input table supports the two or four extra guards, filled
@@ -906,24 +938,43 @@ rectangles for contiguous mixed words and squares when the width covers
 two block rows. See the [circuit calculations](../data/search/unrestricted-circuits.md)
 and the separate [padded display proof](../lean/Rule54/CircuitSquare.lean).
 
-**Joint** checks three distinct grid sites in each of 335 classes.
-**Occurrence** checks the eleven-cell bound in 296 direct classes.
-The 25 wire certificates, stripe and intrinsic alarm bring the total to
-335 with at most twelve cells, including 82 with a suitable fixed exterior.
-The [Rule 110 note](#rule-110-and-prediction) assumes Cook's compiler for
-the additional rectangle class. The simultaneous tests still cover 335 classes.
+For the corollary to Theorem 3, **Occurrence** checks [one probe per site](../lean/Rule54/MixedDirect.lean)
+for every mixed query in 236 direct classes (470 rules). In 88 of them
+(176 rules) monochromatic queries work too. These codes repeat vertically.
+The [bitmap witnesses](../lean/Rule54/SparseCatalogue.lean) use a separate
+choice of layouts, including the paired code for 604.
+
+For Theorem 4, [`direct`](../lean/Rule54/DirectOccurrence.lean#L299)
+asserts the existence of an encoding and pattern satisfying
+[`Transfers`](../lean/Rule54/DirectOccurrence.lean#L29). To inspect the
+[rectangle](../lean/Rule54/DirectOccurrence.lean#L100), follow the proofs
+from [aligned source display to host match](../lean/Rule54/DirectOccurrence.lean#L107)
+and from [arbitrary host match to masked source occurrence](../lean/Rule54/DirectOccurrence.lean#L130).
+
+For Proposition 2, [`alarm_witness`](../lean/Rule54/FourCells.lean#L357) and
+[`four_filled`](../lean/Rule54/FourCells.lean#L484) assume intrinsic universality
+and obtain a block side and delay. The written argument applies whenever
+the host simulates the specified 33-state automaton with the given parameters.
 
 For Theorem 5 the [Rule 54 marked row](#elementary-rule-54) supplies the
-source signal. **Planar** checks the packet and fixed decoder for each
+source signal in the 296 direct and 26 circuit classes. The remaining
+thirteen use the alarm. **Joint** checks three distinct grid sites in all
+335 classes. **Occurrence** checks at most ten sites in every direct class.
+**Planar** checks the packet and fixed decoder for each
 source machine and initial state. **Printed** checks all three tests on
 one plane, including [distinct coordinates](../lean/Rule54/DistinctObservers.lean)
 for both colour choices. One printer per host takes arbitrary binary
-strings, including malformed ones. For 152 rules in 82 classes a second
+strings, including malformed ones. [Ten sites](../lean/Computability/TheoremL.lean)
+suffice in 334 classes (648 rules). Only the witnesses for 131 and 1775
+use twelve. For 152 rules in 82 classes a second
 printer outputs a bitmap of changes to a fixed reference plane.
 The audit covers the single-work-tape space bound and linear output
 length. In 42 of those classes either uniform exterior makes the same
 searches decidable. The entries for the exterior comparison identify
-the ingredients of its written proof.""",
+the ingredients of its written proof.
+
+The [Rule 110 note](#rule-110-and-prediction) assumes Cook's compiler for
+one additional rectangle class. The simultaneous tests still cover 335 classes.""",
     "supplement": """The [host index](census/census-index.tex) leads to the column,
 circuit, guard and cut tables. [Appendix G](census/census-printing.tex)
 gives the literal tile printers.
@@ -972,6 +1023,8 @@ def labels_for(paper):
 
 
 def result_name(label, labels):
+    if label == "cor:direct-queries":
+        return "Corollary (one probe per site)"
     if label == "cor:fixed54":
         return f"Theorem {labels[label][0]} (ingredient)"
     if label == "cor:exterior":
@@ -1078,7 +1131,6 @@ def generate():
     wolfram.check()
     check_intrinsic_tables()
     check_census_directory()
-    check_direct_histogram()
     check_rule110_table()
     yield "# From each paper to Lean\n"
     yield ("[Finite-start computation](#finite-start-computation) · [Finite-start supplement](#finite-start-supplement) · "

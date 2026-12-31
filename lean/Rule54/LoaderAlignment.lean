@@ -11,28 +11,19 @@ the contract, so an arbitrary eight-site reduction would not suffice. -/
 namespace Compact
 open Rule54 _root_.Rule54Lean _root_.Detector _root_.Detector.Loader
 open _root_.CA.Weak (Words)
-open _root_.CA.Weak.PlanarSource (bit required available Correct)
+open _root_.CA.Weak.PlanarSource (bit required Correct)
 open Rule54Lean Detector Detector.Unrestricted Detector.Program
 open SourceMachine U15Universal Detector.Loader
 
 namespace Alignment
 
 private theorem mask : ∀ q ∈ Short.probes, q.2 = bit q.1 := by decide +kernel
-private theorem extent : ∀ i ∈ available, lo ≤ i ∧ i ≤ hi := by decide +kernel
+private theorem extent : ∀ i ∈ required, lo ≤ i ∧ i ≤ hi := by decide +kernel
 
 theorem valid : CA.Weak.PlanarSource.Valid Compact.Detector.Unrestricted.word := by
   intro i h
-  rcases List.mem_append.mp h with hp|hp
-  · obtain ⟨q,hq,rfl⟩ := List.mem_map.mp (show i ∈ Short.probes.map Prod.fst from hp)
-    exact (Short.supported q hq).trans (mask q hq)
-  have e := front_bits
-  simp only [Prod.mk.injEq] at e
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at hp
-  rcases hp with rfl|rfl|rfl|rfl
-  · exact e.1
-  · exact e.2.1
-  · exact e.2.2.1
-  · exact e.2.2.2
+  obtain ⟨q,hq,rfl⟩ := List.mem_map.mp (show i ∈ Short.probes.map Prod.fst from h)
+  exact (Short.supported q hq).trans (mask q hq)
 
 private theorem atSlot (x : BRow) (j : Int) :
     test shortGap x j ↔

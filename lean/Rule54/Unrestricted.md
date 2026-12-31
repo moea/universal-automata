@@ -13,7 +13,7 @@ printer in Theorem 4 is fixed per machine and initial state.
 | Construction | Observation | Lean entry point |
 |---|---|---|
 | Original elementary Rule 54 start | Eight specified bits, 19 specified bits, or one contiguous word of length 7,114,177,158,185 | [`Short.eight`](ShortDetector.lean), [`Unrestricted.sparse` and `contiguous`](Unrestricted.lean) |
-| 296 direct classes, 572 numbered rules | 8–11 cells, including 43 single-band encodings | [`Sparse.catalogueExact`](SparseCatalogue.lean), [`sparse_direct_bound`](SparseCount.lean) |
+| 296 direct classes, 572 numbered rules | 8–10 cells, including 43 single-band encodings | [`Sparse.catalogueExact`](SparseCatalogue.lean), [`sparse_direct_bound`](SparseCount.lean) |
 | 25 wire classes and the stripe for 131 | 10 cells on wires, 12 on the stripe | [`CircuitOccurrence.unrestricted`](UnrestrictedCensus.lean) |
 | 13 intrinsic classes, 26 numbered rules | Four collinear cells, or a fully specified square pattern, with a periodic exterior | [`FourCells.four`](FourCells.lean), [`Alarm.catalogue`](UnrestrictedIntrinsic.lean) |
 | All unconditional families | At most 12 cells in 335 classes (650 rules) | [`CA.Weak.sparse_bound`](SparseCount.lean) |
@@ -105,8 +105,10 @@ include both colours but agree by periodicity. On halting runs the
 growing alarm supplies the first two samples while the next two are
 still blank.
 
-[`alarm_witness`](FourCells.lean) collects the geometry, encoding and
-observers for this construction. On the aligned grid the centre alone
+[`alarm_witness`](FourCells.lean#L357) derives the geometry, encoding and
+observers from intrinsic universality. The proof of Proposition 2 in the
+census paper takes just a simulation of the 33-state alarm automaton
+with specified side and delay. On the aligned grid the centre alone
 suffices. The two flanks give the same test format as the other hosts.
 The unrestricted four sites and the fully specified square of side $3D+1$ share
 that start and require no alignment.
@@ -235,23 +237,36 @@ The [host index](../../papers/census/supplement.pdf#page=3) gives the probe
 rows, inversions and guards used in each direct class. Follow the cut first.
 For example, 2588 uses a height-four band in place of its checkerboard.
 
-[SparseCheck](SparseCheck.lean) tries every relevant clock phase and
-translation of a direct pattern. The eight probes and four extra known
-bits at offsets 3 through 6 restrict the possible source triples.
-A match must admit overlapping triples at offsets 4 and 5. For every
-surviving alignment, one common shift must work for all eight probes.
+For 236 direct classes (470 rules), [MixedDirect](MixedDirect.lean)
+transfers any mixed query on $n$ sites with exactly $n$ probes. Each
+vertical word uses the current bit, its right neighbour or a constant.
+Offset the probes in alternate columns by half a period when the code
+staggers the word. Every translation then reads one common letter.
+A mixed match excludes the constants. In 88 classes (176 rules)
+there are no constants, so monochromatic queries work too. These codes
+repeat vertically, including the checkerboard for 604. The bitmap
+construction for 604 uses a different, paired code.
+
+For the halting test, [SparseCheck](SparseCheck.lean) tries every
+relevant clock phase and translation. For each of the eight offsets
+it lists the source triples consistent with the probes at that offset.
+If all lists are nonempty, one shift must work for all eight.
 Either every compatible triple has the required centre bit or every
-compatible triple has the required right bit. This saves two cells
-in 46 classes. [SparseOccurrence](SparseOccurrence.lean)
-proves this suffices for the full orbit, including cuts through a band.
-[SparseCatalogue](SparseCatalogue.lean) checks 243, 20, 28 and 5
-direct classes using 8, 9, 10 and 11 cells respectively, choosing the
-43 bands wherever available. In 1561, 1817 and 1563 two vertical
-guards suffice to fix the phase up to a common change of origin.
-In 1670 and 3718 one guard suffices when odd and even probes are at
-different heights. The catalogue also proves the eleven-cell bound
-with vertical repetition in all 296 classes. The [full-block proof](DirectOccurrence.lean)
-remains available for rectangles.
+compatible triple has the required right bit. Neighbouring triples
+may vary independently in this test. [SparseOccurrence](SparseOccurrence.lean)
+proves sufficiency for the full orbit, including cuts through a band.
+
+[SparseCatalogue](SparseCatalogue.lean) checks 243, 23 and 30 direct
+classes with eight, nine and ten sites respectively, using the 43
+bands wherever available. On the same starts as before, 231, 1816 and
+3864 can drop the probes at $(4,0)$ and $(5,1)$. Rules 909 and 3186
+can drop the guard at $(\ell,1)$. [ObserverCounts](ObserverCounts.lean)
+counts 334 classes (648 rules) with at most ten sites across all
+families. Only the stripe for 131 and 1775 uses twelve. The
+[full-block proof](DirectOccurrence.lean#L100) for Theorem 4 uses the
+overlap of the triples at offsets 4 and 5. The [forward implication](DirectOccurrence.lean#L107)
+transfers an aligned display. The [reverse implication](DirectOccurrence.lean#L130)
+recovers the masked source bits from a host hit at any time and position.
 
 For circuits any finite query containing both colours works. Each source
 offset is reflected and scaled by the block width. Two or four fixed guards

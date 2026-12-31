@@ -464,6 +464,41 @@
         "type": "∀ (bits : CA.Weak.InstanceBinary.Bits),\n  (CA.Weak.InstanceBinary.read bits).halts ↔ CA.Weak.InstanceBinary.haltingCode bits"
       },
       {
+        "module": "MixedDirect",
+        "name": "CA.Weak.MixedDirect.all_bound",
+        "type": "CA.Weak.BoundFor (CA.Weak.MixedDirect.Transfers true) (CA.Weak.MixedDirect.hosts true) 88 176"
+      },
+      {
+        "module": "MixedDirect",
+        "name": "CA.Weak.MixedDirect.mixed_bound",
+        "type": "CA.Weak.BoundFor (CA.Weak.MixedDirect.Transfers false) (CA.Weak.MixedDirect.hosts false) 236 470"
+      },
+      {
+        "module": "MixedDirect",
+        "name": "CA.Weak.MixedDirect.subsets",
+        "type": "(∀ (n : Nat), n ∈ CA.Weak.MixedDirect.hosts true → n ∈ CA.Weak.MixedDirect.hosts false) ∧\n  ∀ (n : Nat), n ∈ CA.Weak.MixedDirect.hosts false → n ∈ CA.Weak.extra"
+      },
+      {
+        "module": "ObserverCounts",
+        "name": "CA.Weak.ObserverCounts.above_ten",
+        "type": "List.filter (fun z => decide (10 < z.snd)) CA.Weak.ObserverCounts.sizes = [(81, 12)] ∧\n  CA.Weak.withExchanges [81] = [81, 1887]"
+      },
+      {
+        "module": "ObserverCounts",
+        "name": "CA.Weak.ObserverCounts.cumulative",
+        "type": "List.map CA.Weak.ObserverCounts.totals [4, 8, 9, 10, 11, 12] =\n  [(13, 26, 13, 26), (256, 507, 35, 66), (279, 543, 48, 84), (334, 648, 81, 150), (334, 648, 81, 150),\n    (335, 650, 82, 152)]"
+      },
+      {
+        "module": "ObserverCounts",
+        "name": "CA.Weak.ObserverCounts.shortened",
+        "type": "∀ (p : Nat × Nat), p ∈ [(599, 9), (1448, 9), (3496, 9), (315, 10), (3780, 10)] → p ∈ CA.Weak.Occurrence.Sparse.sizes"
+      },
+      {
+        "module": "ObserverCounts",
+        "name": "CA.Weak.ObserverCounts.ten_counts",
+        "type": "(CA.Weak.ObserverCounts.atMost 10).length = 334 ∧\n  (List.map CA.Strip54.representative (CA.Weak.ObserverCounts.atMost 10)).Nodup ∧\n    (CA.Weak.withExchanges (CA.Weak.ObserverCounts.atMost 10)).length = 648 ∧\n      (CA.Weak.withExchanges (CA.Weak.ObserverCounts.atMost 10)).Nodup"
+      },
+      {
         "module": "SparseCatalogue",
         "name": "CA.Weak.Occurrence.Sparse.allPeriodic",
         "type": "∀ {n : Nat},\n  n ∈ CA.Weak.extra →\n    ∃ w, CA.Weak.Occurrence.Sparse.Repeats w ∧ CA.Weak.Occurrence.Sparse.Reads (CA.Rule.ofNat n) w.paint"
@@ -481,7 +516,7 @@
       {
         "module": "SparseCatalogue",
         "name": "CA.Weak.Occurrence.Sparse.histogram",
-        "type": "CA.Weak.Occurrence.Sparse.sizes.length = 296 ∧\n  (List.map Prod.fst CA.Weak.Occurrence.Sparse.sizes).Nodup ∧\n    (∀ (z : Nat × Nat), z ∈ CA.Weak.Occurrence.Sparse.sizes → z.fst ∈ CA.Weak.extra ∧ 8 ≤ z.snd ∧ z.snd ≤ 11) ∧\n      List.map (fun k => (List.filter (fun z => z.snd == k) CA.Weak.Occurrence.Sparse.sizes).length)\n          [8, 9, 10, 11, 12] =\n        [243, 20, 28, 5, 0]"
+        "type": "CA.Weak.Occurrence.Sparse.sizes.length = 296 ∧\n  (List.map Prod.fst CA.Weak.Occurrence.Sparse.sizes).Nodup ∧\n    (∀ (z : Nat × Nat), z ∈ CA.Weak.Occurrence.Sparse.sizes → z.fst ∈ CA.Weak.extra ∧ 8 ≤ z.snd ∧ z.snd ≤ 10) ∧\n      List.map (fun k => (List.filter (fun z => z.snd == k) CA.Weak.Occurrence.Sparse.sizes).length)\n          [8, 9, 10, 11, 12] =\n        [243, 23, 30, 0, 0]"
       },
       {
         "module": "SparseBand",
@@ -521,7 +556,7 @@
       {
         "module": "PlanarRows",
         "name": "CA.Weak.PlanarRows.direct",
-        "type": "∀ {n : Nat},\n  n ∈ CA.Weak.extra →\n    CA.Weak.PlanarRows.Both (CA.Rule.ofNat n) 11 (n ∈ Detector.Counts.bandStarts) ∧\n      CA.Weak.PlanarRows.Both (CA.Rule.ofNat n).exch 11 (n ∈ Detector.Counts.bandStarts)"
+        "type": "∀ {n : Nat},\n  n ∈ CA.Weak.extra →\n    CA.Weak.PlanarRows.Both (CA.Rule.ofNat n) 10 (n ∈ Detector.Counts.bandStarts) ∧\n      CA.Weak.PlanarRows.Both (CA.Rule.ofNat n).exch 10 (n ∈ Detector.Counts.bandStarts)"
       },
       {
         "module": "PlanarRows",
@@ -636,7 +671,7 @@
       {
         "module": "SparseCount",
         "name": "CA.Weak.sparse_direct_bound",
-        "type": "CA.Weak.BoundFor (CA.Weak.PatternWithin 11 fun x => True) CA.Weak.extra 296 572"
+        "type": "CA.Weak.BoundFor (CA.Weak.PatternWithin 10 fun x => True) CA.Weak.extra 296 572"
       },
       {
         "module": "SparseCount",
@@ -1723,6 +1758,11 @@
         "module": "Computability.TheoremL",
         "name": "CA.Weak.Literal.literal_pair_exact",
         "type": "∀ {m k : ℕ},\n  (m, k) ∈ CA.Weak.ObserverCounts.sizes →\n    CA.Weak.Literal.TheoremLAt k (m ∈ Detector.Counts.bandStarts) (CA.Rule.ofNat m) ∧\n      CA.Weak.Literal.TheoremLAt k (m ∈ Detector.Counts.bandStarts) (CA.Rule.ofNat m).exch"
+      },
+      {
+        "module": "Computability.TheoremL",
+        "name": "CA.Weak.Literal.literal_ten",
+        "type": "CA.Weak.BoundFor (fun r => ∃ k ≤ 10, CA.Weak.Literal.TheoremLAt k False r) (CA.Weak.ObserverCounts.atMost 10) 334 648"
       },
       {
         "module": "PlanarPrinter",

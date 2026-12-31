@@ -28,6 +28,8 @@ offset 43 within its search range. Only the chosen probes enter the proof.
 
 \runin{Written arguments.}These include Lemma~\ref{lem:geometry}
 for arbitrary admissible programs and queues, the
+\hyperref[cor:every-match]{corollary on every match} for both
+programs, the
 \hyperref[sec:release-time]{three time bounds through release},
 the finite-alphabet extension of Theorem~\ref{thm:loader}, the
 composition with $e(x)$ in Theorem~\ref{thm:marked-row} and the
@@ -41,11 +43,8 @@ Seck-Tuoh-Mora and Zenil~\cite[Section~2.6]{martinezzenil} reviewed
 the evidence from glider collisions while the question was open.
 Schüle~\cite[Section~2.2]{schuele} considers word occurrence
 with both periods and the target as inputs and lists Rule~54
-as a candidate. Richard~\cite[Definition~1.1]{richard} fixes a
-machine and a contiguous word sought anywhere. A logspace encoder
-prints a middle and two periods that may vary with the input.
-In Theorem~\ref{cor:fixed54} only the middle varies, even as
-the simulated machine changes. Both absolute phases stay fixed.
+as a candidate. In Theorem~\ref{cor:fixed54} only the middle varies,
+even as the simulated machine changes.
 
 For Rule~110 Cook proposed detecting a new glider when a tag
 system stops appending symbols~\cite[p.~11]{cook04}. His later
@@ -63,17 +62,20 @@ specifies the whole configuration. Invasion~\cite[Section~3.2]{invasion}
 concerns growth of the disagreement region after a finite perturbation
 of a periodic row.
 
-\runin{Compact inputs.}For deletion number two, Cocke and
-Minsky~\cite{cockeminsky} proved universality. Woods and
-Neary~\cite{woodsneary06} obtained polynomial simulation time
-and discuss polynomial simulations by cyclic tag systems. Importing
-these would require fitting 396 phases, the prescribed signal phase
-and Vukovic's collisions~\cite{rule54}. Each padded appendant must
-end in one and have weight 1,233. Cook and Neary~\cite[pp.~20:5--20:8]{cookneary19}
+\runin{Compact inputs.}Cook and Neary~\cite[pp.~20:5--20:8]{cookneary19}
 use $n+O(\log n)$ prescribed and as many arbitrary bits. They mark
 alternate pairs, double a counter and detect the last pass by parity.
-Here the second stream detects that pass. Cook~\cite[Section~1.2]{cook09}
-can add states to write the input. Here only the middle varies.
+Here one stream supplies a prescribed digit at each doubling.
+The second, initially its complement, triggers release at the last digit.
+
+\runin{Simulation time.}Cocke and Minsky~\cite{cockeminsky} proved
+universality for deletion number two. Woods and Neary~\cite{woodsneary06}
+obtained polynomial simulation time. Neary and
+Woods~\cite[Theorem~1]{predict110} proved that predicting Rule~110
+at a time given in unary is P-complete. Their polynomial simulation
+uses clockwise Turing machines and cyclic tag systems. Our construction
+with Vukovic's stations~\cite{rule54} uses 396 phases with signal
+phase~98. Each padded appendant must end in one and have weight 1,233.
 
 Can a different representation avoid the exponential delay in
 Section~\ref{sec:loader}? Fix the source machine and seek a fixed tag
@@ -81,6 +83,8 @@ program compatible with the same stations, a logspace printer for a
 linear middle and a fixed decoder for the tape, state and head at each
 step, including step zero. Can it reach step $t$ or signal an earlier
 halt in $\operatorname{poly}(n+t)$ tag deletions on $n$ input bits?
+Even then, a polynomial bound on elementary steps would require
+control of the intervening padding reads (Section~\ref{sec:release-time}).
 Without a time bound, can changing only the original seed suffice?
 
 Can Rule~54 recognise halting by a fixed word on starts with only

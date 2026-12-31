@@ -68,6 +68,10 @@ position counter, still in logarithmic space.
 
 \subsection{The cost of the original row}
 
+In Cook's Rule~110 compiler one can add states to the source machine
+to write its input~\cite[Section~1.2]{cook09}. Here the source table
+stays fixed. Even moving the cuts cannot make the original row short.
+
 \begin{proposition}[printed length]\label{prop:output}
 In every presentation of the starting row of Theorem~\ref{thm:E} on
 this input by two periodic tails and a finite middle, the middle has
@@ -130,8 +134,7 @@ Use the freed codes for the loader
 (\paperlink[5]{rule54/supplement.pdf}{Supplementary Appendix~B}).
 
 \runin{Two sweeps per digit.}The streams $x$ and $y$ each have
-$N$ bits. Write $u'$ for the initial queue length, denoted by $N$
-in Section~\ref{sec:detector}.
+$N$ bits. Write $u'$ for the initial queue length in bits.
 Let $\sigma(0)=\mathtt{AZ}$,
 $\sigma(1)=\mathtt{CZ}$, $\tau(0)=\mathtt{BD}$ and
 $\tau(1)=\mathtt{DBZ}$, extended by concatenation. Each pair of
@@ -161,13 +164,21 @@ $2r+b$. At $h'=0$ the starting form returns with the new data.
 At $h'=1$ the second word has odd length, so its last deletion
 discards the leading $\mathtt Q$ of the output (Lemma~\ref{lem:signal}).
 
-Now $\mathtt J$ leads the release sweep and emits $\mathtt{01}$.
-Each remaining pair contributes its second letter, so the streams
-and $\mathtt{PZ}$ select $\mathtt Z$. Odd length again discards
-the first output letter, leaving the folded interpreter queue
-$\mathtt1(\mathtt{22})^l\mathtt{00}(\mathtt{33})^r$.
-Only loader letters and the guard have been active through release.
-None can select 98.
+The release sweep now selects $\mathtt J$ and the second letter
+of each remaining pair. Their productions give
+\[
+ \mathtt J\,\mathtt L^l\,\mathtt0\,\mathtt Z^N\,\mathtt Z\,
+ \mathtt E^r\,\mathtt Z^N
+ \quad\longmapsto\quad
+ \mathtt{01}(\mathtt{22})^l\mathtt{00}(\mathtt{33})^r ,
+\]
+since $\mathtt J,\mathtt L,\mathtt0,\mathtt E$ emit
+$\mathtt{01},\mathtt{22},\mathtt{00},\mathtt{33}$ respectively
+and $\mathtt Z$ is silent. The old word again has odd length,
+so the last deletion discards the first output letter. This leaves
+the folded interpreter queue $\mathtt1(\mathtt{22})^l\mathtt{00}(\mathtt{33})^r$.
+Only loader letters and the guard have been selected through release,
+so no signal has occurred.
 
 \runin{Scheduling the digits and release.}Take $N$ to be the least
 power of two at least $n_\rho$. Pad $r_*$ on the left to $N$ digits
@@ -230,6 +241,8 @@ both programs emit just letter 99 with identical padding and reset.
 Thus all 165,819 stations agree through the western margin $\ell-2$,
 and the gap and train agree through $h+1$. The proof of
 Theorem~\ref{thm:word} applies with the same padded word and probes.
+In particular the \hyperref[cor:every-match]{corollary on every match}
+holds throughout the compact orbit, including loading.
 
 \runin{What to print.}The initial queue contains $4N+2l+6$ real frames
 and three padding tokens. Its length in bits is
@@ -262,11 +275,8 @@ unary gives
  2^{8105}<|v(\varepsilon)|=
  13{,}765{,}974{,}163{,}452+26{,}575{,}110{,}144\,l<2^{8106}.
 \]
-For the same stack the finite-start construction~\cite[Appendix~C.2]{finitesupp}
-uses 59,066 variable loader sites, excluding its fixed apparatus.
-That counts selected sites in a plane. Here we count every cell of
-the middle on the line. \paperlink[6]{rule54/supplement.pdf}{Supplementary
-Appendix~B.2} gives the arithmetic and sample cells.
+\paperlink[6]{rule54/supplement.pdf}{Supplementary Appendix~B.2}
+gives the arithmetic and sample cells.
 
 \runin{Computing one output bit.}Compute each word's length and any indexed bit.
 Concatenation uses the first length. Reversal and dropping a head just

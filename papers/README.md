@@ -11,7 +11,7 @@ statements Lean prints in each build.
 | [Finite-Start Computation in Two-State Isotropic Cellular Automata on the Square Grid](finite-start/finite-start.pdf) | Will the origin ever be live? Theorem 1 encodes halting for rules 595 and 603 with one memory diagonal. | [TeX](finite-start/finite-start.tex) · [Source map](finite-start/builds.md) · [Literature](finite-start/strong-literature.md) · [Lean](../lean/Strong/README.md) |
 | [Optimal Costs of Exact Square-Block Simulation and Thirteen Universal Classes of Two-State Isotropic Cellular Automata](intrinsic/intrinsic.pdf) | How hard is it to simulate a single update? Theorem 1 gives hard targets common to every universal host. Theorem 2 gives thirteen universal classes. | [TeX](intrinsic/intrinsic.tex) · [Patterns](../data/README.md) · [Lean](../lean/Universal/README.md) · [Clock construction](../lean/Universal/Clock/README.md) |
 | [A Fixed Halting Word and Linear-Size Inputs for Elementary Rule 54](rule54/rule54.pdf) | Can a word signal halting anywhere and at any time? Theorem 1 fixes both periodic tails and the target. Theorem 5 supplies the marked row for the planar paper. | [TeX](rule54/rule54.tex) · [Lean](../lean/Rule54/README.md) · [Loader](../lean/Rule54/Logspace.md) |
-| [Preserving Pattern Occurrence in Planar Cellular Automata](census/census.pdf) | Which simulations preserve a pattern search between simulated steps? Theorem 1 treats arbitrary mixed queries in circuit hosts. [Theorem 5](census/census.pdf#page=13) puts grid, sparse and fully specified square tests on one logspace start in 335 classes. | [TeX](census/census.tex) · [Searches](../data/search/README.md) · [Lean](../lean/Rule54/README.md) · [Occurrence](../lean/Rule54/Unrestricted.md) · [Logspace](../lean/Rule54/Logspace.md) |
+| [Preserving Pattern Occurrence in Planar Cellular Automata](census/census.pdf) | Which simulations preserve a pattern search between simulated steps? Theorem 1 treats arbitrary mixed queries in circuit hosts. [Theorem 5](census/census.pdf#page=14) puts grid, sparse and fully specified square tests on one logspace start in 335 classes. | [TeX](census/census.tex) · [Searches](../data/search/README.md) · [Lean](../lean/Rule54/README.md) · [Occurrence](../lean/Rule54/Unrestricted.md) · [Logspace](../lean/Rule54/Logspace.md) |
 
 ## Supplements
 
@@ -68,8 +68,8 @@ The Rule 54 article proves it. The planar article states it as an input to the c
 - **Intrinsic simulation** — Start with [Theorem 1](intrinsic/intrinsic.pdf#page=4). Section 3.2 uses two symbol blocks to [choose one hard target for all 4,096 rules](intrinsic/intrinsic.pdf#page=6), even with unrestricted delay and drift. The [balanced lookup](intrinsic/intrinsic.pdf#page=7) and its [32-state example](intrinsic/intrinsic.pdf#page=8) show why a guessed centre needs a remainder check. Follow the [two waves](intrinsic/intrinsic.pdf#page=9) through [reset](intrinsic/intrinsic.pdf#page=11). The [seam proof](intrinsic/intrinsic.pdf#page=16) assembles the host tiles. The [compact layout](intrinsic/intrinsic.pdf#page=17) reduces both binary costs by 12% using [eight operations](intrinsic/optimisations.pdf#page=6). The supplement gives the [binary cubic trace](intrinsic/optimisations.pdf#page=5), [wire classification](intrinsic/optimisations.pdf#page=9) and [smaller alphabets](intrinsic/optimisations.pdf).
 - **Elementary Rule 54** — Start with [fixed tails and a fixed word](rule54/rule54.pdf#page=2). See [why phase 98 means halt](rule54/rule54.pdf#page=3) and [why eight probes suffice](rule54/rule54.pdf#page=10). [Appendix A](rule54/supplement.pdf) works through a collision. [Theorem 4](rule54/rule54.pdf#page=12) changes the input without losing the signal. [Theorem 5](rule54/rule54.pdf#page=16) locates the marked row. The supplement gives the [release cost](rule54/implementation.tex) and a [shorter marker](rule54/supplement.pdf#page=8).
   - **One stack, two encodings** — Compare [finite-start Appendix C.2](finite-start/supplement.pdf#page=11) and [Rule 54 Appendix B.2](rule54/supplement.pdf#page=6). On blank input the same one-state machine gives an 8,071-bit left stack. Finite-start has 59,066 variable loader sites, excluding the fixed hardware. The Rule 54 compiler expands the left stack in unary and needs more than $2^{8105}$ cells in the middle alone. The linear bound fixes the machine and varies the input.
-- **Planar occurrence** — Start with [the guards for rule 594](census/supplement.pdf#page=10). See how a single alignment recovers a whole row in [the circuit proof](census/census-anywhere.tex). For direct encodings compare [rule 2142](census/census.pdf#page=11) with [the cut table](census/supplement.pdf#page=9). Then follow [three tests on one plane](census/census.pdf#page=13) and [the effect of changing the exterior](census/census.pdf#page=17) in 42 classes.
-  - **Four sites** — The [column alarm](census/census.pdf#page=12) gives an unrestricted test for every square, zero-drift intrinsically universal host. The aligned test needs only one pixel.
+- **Planar occurrence** — Start with [the guards for rule 594](census/supplement.pdf#page=10). See how a single alignment recovers a whole row in [the circuit proof](census/census-anywhere.tex). For direct encodings, see the [fourteen templates](census/supplement.pdf#page=2) and the [nine-site test for rule 231](census/census.pdf#page=16). Compare [rule 2142](census/census.pdf#page=12) with [the cut table](census/supplement.pdf#page=9). Then follow [three tests on one plane](census/census.pdf#page=14) and [the effect of changing the exterior](census/census.pdf#page=18) in 42 classes.
+  - **Four sites** — The [column alarm](census/census.pdf#page=13) gives an unrestricted test for every square, zero-drift intrinsically universal host. The aligned test needs only one pixel.
   - **Prediction** — [Proposition 3 of the Rule 110 note](census/rule110.pdf#page=7) proves P-completeness directly for all 13 intrinsic classes (26 rules). Section 4 separates the published NC reductions for two freezing classes from the conditional transfer to 27 classes under logspace reductions.
 
 ## Reading a rule number
@@ -105,7 +105,7 @@ uses the [U15 compiler](https://github.com/SpectralOP/rule54/blob/2be37e794e1023
 without passing through the new Rule 54 detector.
 The pattern occurrence article combines 296 direct classes and 26 circuit classes (624 rules) with
 the 13 classes of [intrinsic Theorem 2](intrinsic/intrinsic.pdf#page=14).
-The grid and unrestricted tests in §§6–9 can use different encodings.
+The separate proofs for grid and unrestricted occurrence can use different encodings.
 Census Theorem 5 puts both tests and a fully specified square pattern
 on one plane. Their successful observations may occur at different
 locations and times. Malformed source strings yield valid planes on
@@ -145,7 +145,17 @@ that admit such a test.
 
 | Maximum specified cells | 4 | 8 | 9 | 10 | 11 | 12 |
 |---|---:|---:|---:|---:|---:|---:|
-| Classes covered | 13 | 256 | 276 | 329 | 334 | 335 |
+| Classes covered | 13 | 256 | 279 | 334 | 334 | 335 |
+| Numbered rules | 26 | 507 | 543 | 648 | 648 | 650 |
+
+[Ten sites suffice](../lean/Computability/TheoremL.lean) on the common
+printed start in 334 classes. Only the witnesses for 131 and its exchange
+1775 use twelve. The counts give no lower bounds on individual test sizes.
+
+For arbitrary Rule 54 rows, [one probe per site](../lean/Rule54/MixedDirect.lean)
+transfers every mixed query in 236 direct classes (470 rules). In 88 of them
+(176 rules) it also transfers monochromatic queries. These vertically repeated
+encodings give no additional bitmap witnesses.
 
 The 335 use Rule 54 or intrinsic simulation. For unrestricted rectangle
 occurrence, Cook’s Rule 110 compiler would add 1283 and 1785 (336 classes,
@@ -176,8 +186,11 @@ regenerate [proofs.md](proofs.md). This checks labels, page numbers and
 links to declarations in the audit lists. It checks each bibliography against
 the citations in that article. For intrinsic universality it compares the printed
 Rule 3474 lookup matrix, rule names, tile groups, exchanges and both sets of costs with the
-Lean literals. For pattern occurrence it checks the direct witness counts against
-`Sparse.histogram`. It also compares the 335 entries in the supplement’s directory
+Lean literals. For pattern occurrence it checks the site counts in the direct
+directory and summary against `Sparse.histogram`, the five shorter tests
+against `ObserverCounts.shortened` and all four cumulative rows against
+`ObserverCounts.cumulative`.
+It also compares the 335 entries in the supplement’s directory
 with the catalogue and the cut tables, and matches the 26 Rule 110
 layouts, exchanges, delays and other readout parameters against
 [`CA.certifiedD`](../lean/TheoremD.lean). To run the proof checks themselves

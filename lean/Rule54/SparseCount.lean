@@ -64,7 +64,7 @@ theorem circuit (h : CircuitOccurrence.Recognises r) : PatternWithin 12 Plan.fix
   exact tails z reference
 
 theorem direct {w : WindowStamp} (h : Reads r w.paint) (q : Q (.window w)) :
-    PatternWithin 11 Q r := by
+    PatternWithin 10 Q r := by
   obtain ⟨l,len,f⟩ := h
   have d : Detects r (.window w) l := by
     intro z
@@ -87,14 +87,14 @@ open Detector
 
 private theorem direct_pair {n : Nat} (hn : n ∈ extra) :
     let Q := fun e : Plan => n ∈ Counts.bandStarts → e.fixedExterior
-    PatternWithin 11 Q (Rule.ofNat n) ∧ PatternWithin 11 Q (Rule.ofNat n).exch := by
+    PatternWithin 10 Q (Rule.ofNat n) ∧ PatternWithin 10 Q (Rule.ofNat n).exch := by
   dsimp only
   obtain ⟨w,read,band⟩ := Occurrence.Sparse.catalogue hn
   exact ⟨.direct read (fun m => PatternWithin.band w (band m)),
     .direct read.exchange (fun m => PatternWithin.band w.flip (band m))⟩
 
-/-- The direct family alone needs at most eleven specified sites. -/
-theorem sparse_direct_bound : BoundFor (PatternWithin 11 (fun _ => True)) extra 296 572 := by
+/-- The direct family alone needs at most ten specified sites. -/
+theorem sparse_direct_bound : BoundFor (PatternWithin 10 (fun _ => True)) extra 296 572 := by
   obtain ⟨_,cl,dist,_,len,nodup,_⟩ := rule54_bound
   apply BoundFor.sublist (by intro n hn; simp [allRules,hn]) ⟨cl,dist,len,nodup⟩
   intro n hn

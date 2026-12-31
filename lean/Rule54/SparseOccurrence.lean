@@ -1,6 +1,6 @@
 import SquareTest
 import SparseCheck
-import Unrestricted
+import ShortDetector
 import WindowStamp
 
 /-! Transfer unrestricted pattern occurrence using a checked sparse list.
@@ -10,22 +10,13 @@ open Detector Detector.Unrestricted Strip54 Rule54Lean
 
 private theorem mask : ∀ q ∈ Short.probes, q.2 = bit q.1 := by decide +kernel
 
-private theorem extent : ∀ i ∈ available, lo ≤ i ∧ i ≤ hi := by decide +kernel
+private theorem extent : ∀ i ∈ required, lo ≤ i ∧ i ≤ hi := by decide +kernel
 
 /-- Relate the finite certificate data to the reference word without
 evaluating the interval between the observed positions. -/
-theorem word_bit (i : Int) (hi : i ∈ available) : Unrestricted.word i = bit i := by
-  rcases List.mem_append.mp hi with h|h
-  · obtain ⟨q,hq,rfl⟩ := List.mem_map.mp h
-    exact (Short.supported q hq).trans (mask q hq)
-  have e := front_bits
-  simp only [Prod.mk.injEq] at e
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at h
-  rcases h with rfl|rfl|rfl|rfl
-  · exact e.1
-  · exact e.2.1
-  · exact e.2.2.1
-  · exact e.2.2.2
+theorem word_bit (i : Int) (hi : i ∈ required) : Unrestricted.word i = bit i := by
+  obtain ⟨q,hq,rfl⟩ := List.mem_map.mp (show i ∈ Short.probes.map Prod.fst from hi)
+  exact (Short.supported q hq).trans (mask q hq)
 
 /-- The eight mandatory sites in the row premise are exactly the
 unrestricted source test used by the circuit transfer. -/
@@ -35,7 +26,7 @@ theorem shortReady {a : Rule54.Row} {P : Prop} (h : PlanarSource.Ready a P) :
   · intro e
     obtain ⟨t,X,ok⟩ := h.1 e
     refine ⟨4*t,4*X,Short.hit_iff.mpr (fun q hq => ?_)⟩
-    exact (ok q.1 (List.mem_append_left _ (List.mem_map_of_mem hq))).trans (mask q hq).symm
+    exact (ok q.1 (List.mem_map_of_mem hq)).trans (mask q hq).symm
   · rintro ⟨k,z,hit⟩
     apply h.2
     refine ⟨k,z,fun i hi => ?_⟩
@@ -92,7 +83,7 @@ private theorem aligned (m : Models v cut r E) (X i : Int) :
 
 private theorem forward (m : Models v cut r E) (h : valid v cut ps)
     (a : Rule54.Row) (t : Nat) (X : Int)
-    (e : ∀ i ∈ available, Rule54.steps (4*t) a (4*X+i) = bit i) :
+    (e : ∀ i ∈ required, Rule54.steps (4*t) a (4*X+i) = bit i) :
     ∃ (k : Nat) (U Y : Int), ∀ p ∈ ps.map (physical v),
       iter r.ca.step k (E false a) (U+p.1) (Y+p.2.1) = p.2.2 := by
   refine ⟨v.g*(4*t),v.g*(4*X),0,?_⟩
@@ -108,10 +99,10 @@ private theorem forward (m : Models v cut r E) (h : valid v cut ps)
   rw [read]
   have eq : row (4*X+q.i) = bit q.i := e _ hi
   rw [sameSample m false 0 (aligned m X q.i) rfl Iff.rfl,eq]
-  exact yes _ _ (e _) (e _)
+  exact yes _ _
 
 /-- Every physical occurrence gives a common alignment and a compatible
-triple at every source offset. The overlap at 4 and 5 is forced. -/
+triple at every source offset. -/
 private theorem backward (m : Models v cut r E) (h : valid v cut ps)
     (a : Rule54.Row) (T : Nat) (U Y : Int)
     (hit : ∀ p ∈ ps.map (physical v), iter r.ca.step T (E false a) (U+p.1) (Y+p.2.1) = p.2.2) :
@@ -146,12 +137,7 @@ private theorem backward (m : Models v cut r E) (h : valid v cut ps)
     refine (sameSample m p u ?_ ?_ (levels _ insideq).symm _ _ _ _).trans hitq
     · unfold x; rw [ex,Int.emod_add_emod]
     · rw [Int.add_emod y, Int.add_emod Y, ey]
-  have four := matched 4
-  have five := matched 5
-  rw [show X+4+1 = X+5 by omega] at four
-  rw [show X+5-1 = X+4 by omega] at five
   have checked := h.2.2 p u (List.mem_range.mpr hu) d hd x hx y hy
-    ⟨_,_,⟨_,four⟩,⟨_,five⟩⟩
   rcases checked.resolve_right (fun bad => bad (fun i _ => ⟨_,_,_,matched i⟩)) with middle | right
   · refine ⟨t,X,?_⟩
     intro i hi
@@ -179,7 +165,7 @@ def ReadsAt (r : Rule) (f : Rule54.Row → Config Bool) (k : Nat) : Prop :=
         (X+p.1) (Y+p.2.1) = p.2.2
 
 theorem ReadsAt.bounded {f : Rule54.Row → Config Bool} {k : Nat}
-    (obs : ReadsAt r f k) (hk : k ≤ 11) : Reads r f := by
+    (obs : ReadsAt r f k) (hk : k ≤ 10) : Reads r f := by
   obtain ⟨l,rfl,_,h⟩ := obs
   exact ⟨l,hk,h⟩
 
@@ -265,7 +251,7 @@ theorem squareTransfer (m : Models v cut r E) (h : valid v cut ps)
     simp only [iter,Nat.zero_add] at read
     unfold x
     rw [read,hb _ hi']
-    exact paint _ _ (hb _) (hb _)
+    exact paint _ _
 
 /-- Instantiation for the original queue compiler. -/
 private theorem queueReady (z : Instance) :
@@ -294,7 +280,7 @@ theorem RowReadsAt.queue {f : Rule54.Row → Config Bool} {k : Nat}
 theorem transferExact (m : Models v cut r E) (h : valid v cut ps) : ReadsAt r (E false) ps.length :=
   (rowTransfer m h).queue
 
-/-- One list of at most 11 probes, independent of the input, recognises
+/-- One list of at most 10 probes, independent of the input, recognises
 halting at arbitrary integer positions and arbitrary physical times. -/
 theorem transfer (m : Models v cut r E) (h : valid v cut ps) : Reads r (E false) :=
   (transferExact m h).bounded h.1.1

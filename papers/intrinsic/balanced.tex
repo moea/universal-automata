@@ -49,6 +49,7 @@ receiver. Each incoming bit identifies its value by its lane.
 \begin{tikzpicture}[x=.95cm,y=-.70cm,font=\small,>=stealth,
   send/.style={blue!65!black,thick},ret/.style={red!65!black,thick,dashed},
   test/.style={draw,fill=white,inner sep=1.3pt,font=\scriptsize},
+  tick/.style={font=\scriptsize,inner sep=1.5pt},
   stop/.style={black,line width=1.1pt}]
   \draw[black!38] (0,0) rectangle (13,8.6);
   \fill[blue!6] (.08,4.97) rectangle (12.92,5.69);
@@ -91,16 +92,21 @@ receiver. Each incoming bit identifies its value by its lane.
     \node[test] at (\x,\y) {$\triangle$};
   \node[test] at (8.85,4) {$\blacktriangle$};
   \foreach \x/\y in {4.32/4,2.38/2.72} \node[test] at (\x,\y) {$\lor$};
-  \node[draw,fill=white,inner sep=2pt,font=\scriptsize] at (2.38,2) {store};
+  \node[draw,fill=white,inner sep=2pt,font=\scriptsize] at (2.38,2) {store at $0,4h$};
   \node[right] at (9.12,5.33) {A $\rightarrow$};
   \node[right] at (1.13,4) {$\leftarrow$ B};
   \node[right,font=\scriptsize] at (2.44,1.28) {own};
   \node[below,font=\scriptsize] at (7.75,8.95) {south};
   \node[left,font=\scriptsize] at (11.43,.68) {north};
+  \node[tick] at (2.12,.45) {$h$};
+  \node[tick] at (6.94,6.70) {$h$};
+  \node[tick] at (11.94,1.68) {$h$};
+  \node[tick] at (8.53,5.70) {$3h$};
+  \node[tick] at (6.30,7.90) {$3h$};
 \end{tikzpicture}
-\caption{One lane per bundle. $W,E,N,S$ give the sender's direction
-from the receiving square. On $N,S$
-incoming and outgoing pulses use disjoint segments. Solid paths
+\caption{One lane per bundle. Times run from tick 0 at storage to
+reset at $4h=2L$. The labels $W,E,N,S$ locate the sender relative
+to the receiver. On $N,S$ the two pulses use disjoint segments. Solid paths
 distribute inputs and select an A row, which turns north on $T$.
 On the dashed return B tests the eastern input on $E$, the lookup bit at
 $\blacktriangle$ on $T$ and the remainder on $J$.
@@ -175,25 +181,34 @@ send $(0,H\lor V)$, with the disjunction travelling north.
 \end{table}
 
 \subsection{Storage, waves and block boundaries}\label{sec:waves}
-Put $\Delta_-=t-x-y$ and $\Delta_+=t+x+y$. Moving east or south
-preserves $\Delta_-$ and moving west or north preserves $\Delta_+$.
-The west and north inputs start at $x+y=\sigma-L$ in receiver
-coordinates. At tick $h$ the local pulse turns east at Own on
-$x+y=\sigma-h$. Thus all three inputs to A travel on the same wave.
-On $x+y=\sigma+h$ the winning A row turns north and the centre
-copy on $P$ turns west. Both turns occur at $3h$. The east and south
-neighbours make their return turns at tick $h$ on $x+y=\sigma+L+h$
-in receiver coordinates. The two equations are therefore
-\[
- \text{A, east and south}\quad \Delta_-=L-\sigma,\qquad
- \text{B, west and north}\quad \Delta_+=2L+\sigma .
-\]
-The second wave reaches the storage diagonal $x+y=\sigma$ at $2L$.
+In the receiving square of Figure~\ref{fig:plan}, the pulse from
+the west enters travelling east and then turns south.
 
-\runin{Boundary convention.}The following are all possible nonzero
-transmissions. Each row gives a sender's output at $t$ and the
-site reading it at $t+1$, in their respective local coordinates.
-Write $y_{\rm W}(z)$ for the height of row West $z$.
+\runin{Outward wave (motion east or south).}Each step preserves
+$\Delta_-=t-x-y$. In receiver coordinates, the west and north
+inputs start at $x+y=\sigma-L$. At tick $h$ the centre pulse
+turns east at Own on $x+y=\sigma-h$. Thus all three inputs to A
+travel on $\Delta_-=L-\sigma$.
+
+\runin{Return wave (motion west or north).}Each step preserves
+$\Delta_+=t+x+y$. At $3h$ the winning A row turns north on $T$
+and the centre copy on $P$ turns west, both at $x+y=\sigma+h$.
+The east and south neighbours make their return turns at tick $h$
+on $x+y=\sigma+L+h$ in receiver coordinates. Thus all four inputs
+to B travel on $\Delta_+=2L+\sigma$. This wave reaches the storage
+diagonal $x+y=\sigma$ at $4h=2L$.
+
+\needspace{15\baselineskip}
+\runin{Complete invariant.}At each tick $0\le t\le2L$ the outputs
+in every square are one exactly in the ranges and at the times below.
+Each segment includes its source and excludes its destination
+except at reset, when both outputs at storage are one.
+
+\begin{enumerate}[label=\textup{(\roman*)},ref=\textup{(\roman*)}]
+\item\label{list:boundary}\textbf{Boundary crossings.}
+Each row gives the sender's output at $t$ and the site reading it at
+$t+1$, in their respective local coordinates. Write $y_{\rm W}(z)$
+for the height of row West $z$.
 \begin{center}\small
 \begin{tabular}{@{}lllll@{}}
 \toprule
@@ -211,13 +226,9 @@ at $(x(S_s),L)$ in receiver coordinates at $t$. Its move to
 $(x(S_s),L-1)$ at $t+1$ leaves $\Delta_+$ unchanged.
 Since $L$ is even, the street directions and port order agree.
 
-\runin{Complete invariant.}For each $0\le t\le2L$, in every square,
-the outputs below are one exactly in the stated ranges and at the
-stated times. Every other output is zero. Follow each segment from
-its source (included) to its destination (excluded), except for
-the return to storage, where both outputs are included. We give
-the vertical outputs first, using row names for $y$-coordinates.
-The rows $-1,L$ lie just outside the square.
+\needspace{18\baselineskip}
+\item\label{list:vertical}\textbf{Vertical outputs.}
+Rows denote heights. Rows $-1,L$ lie just outside the square.
 \begin{center}\small
 \begin{tabular}{@{}llll@{}}
 \toprule
@@ -240,11 +251,9 @@ $Z_{z'}\uparrow$ & Decode $z'$ & Store $z'$ (inclusive) & $\Delta_+=2L+\sigma$\\
 \end{tabular}
 \end{center}
 
-For the horizontal outputs on distribution and storage rows the
-intervals below abbreviate column coordinates, so $[Z_o,P_o)$ means
-$x(Z_o)\le x<x(P_o)$. The local and incoming
-ranges on Store are disjoint even when $\omega=o$, as are the two
-on West when $e=o$.
+\item\label{list:horizontal}\textbf{Horizontal distribution and storage.}
+Intervals use column coordinates, so $[Z_o,P_o)$ means
+$x(Z_o)\le x<x(P_o)$.
 \begin{center}\small
 \begin{tabular}{@{}llll@{}}
 \toprule
@@ -261,7 +270,8 @@ Back $o$ & $(J_o,P_o]$ & $\Delta_+=2L+\sigma$ & Local remainder\\
 \end{tabular}
 \end{center}
 
-\runin{Horizontal tests.}A trial must have passed every test up to
+\item\label{list:tests}\textbf{Horizontal tests.}
+A trial must have passed every test up to
 and including the current intersection.
 At height $y_A(r)$ the eastbound output is one exactly when
 \[
@@ -280,22 +290,22 @@ At height $y_B(j)$ the westbound output is one exactly when
  && x\le x(J_o)&\ \Longrightarrow\ \beta_j=\beta .
 \end{aligned}
 \]
-On Decode $z$ the westbound output is one exactly when
+Decode $z$ sends one west exactly when
 $\Delta_+=2L+\sigma$, $x(Z_z)<x\le x(R_{2k})$ and
 \[
   \forall c<C,\quad x\le x(R_c)\ \text{and}\ \rho_c(z')=1
                  \ \Longrightarrow\ \rho_c(z)=1 .
 \]
 In particular the first lit veto, if any, has horizontal output zero.
+\end{enumerate}
 
 \subsection{Why the waves reset}\label{sec:reset}
 \begin{proof}[Proof of Lemma~\ref{lem:balanced}]
 Induct on $t$ simultaneously over the whole plane. At zero the
-only segments that have started are the two from storage. The
-boundary table pairs every possible incoming bit with an outgoing
-one in its neighbour. All other outputs across those edges are
-zero by the segment lists. Thus in passing from $t$ to $t+1$ it
-suffices to check each type of intersection locally.
+only segments that have started are the two from storage.
+List~\ref{list:boundary} pairs each incoming bit with its neighbour's
+outgoing bit. Lists~\ref{list:vertical}--\ref{list:tests} give zero on
+every other boundary exit. It remains to check each intersection locally.
 
 \runin{Crossings, turns and forks.}At a crossing each bit advances
 one site, preserving its wave coordinate. A turn copies the selected
@@ -305,10 +315,14 @@ the indicated starts and ends, including the changes of wave
 coordinate at Own, West, Back, $S$ and $T$ computed in
 Section~\ref{sec:waves}. For instance Own feeds $O_o$ and continues
 to $P_o$. The latter pulse travels south to Back and turns west,
-then north one column later on $J_o$. The incoming pulse on
-Store $\omega$ turns south at $W_\omega$ before reaching $Z_\omega$.
-The analogous turns at $D_o$ and $N_o$ on South take the local
-copy from the downward lane $D_o$ to the downward lane $N_o$.
+then north one column later on $J_o$. The two turns on South move
+the local copy from $D_o$ to $N_o$.
+
+Even when $\omega=o=z$, the incoming pulse on Store turns south
+before reaching the storage fork, since
+$x(W_z)\le2q<2q+1\le x(Z_z)$. Likewise on West, if $e=o=z$ then
+$x(D_z)\le12q<h+1\le x(E_z)$. Thus the incoming and outgoing
+segments on both rows in list~\ref{list:horizontal} are disjoint.
 
 \runin{A zero that matters.}At $(x(S_o),Y_o)$ the horizontal storage
 pulse arrives at $h$, since $x(S_o)-x(Z_o)=h$. The fork copies it
@@ -332,7 +346,7 @@ Thus the row pulse and the active lane are due together. A veto
 sends $(H\land\neg V,V)$, preserving the vertical bit for every
 subsequent test, even if it kills the row. It passes $H$ unchanged
 on an unlit lane. At a lit lane it adds exactly the corresponding
-condition in the horizontal tests. Forks on $W,S,R_{2k}$ initiate
+condition in list~\ref{list:tests}. Forks on $W,S,R_{2k}$ initiate
 the rows, so these checks also cover a trial that never starts.
 Only $r_*$ reaches its turn on $T_{r_*}$.
 

@@ -1,8 +1,9 @@
+import FreeWord
 import SparseCheck
 import SparseBandView
 
-/-! Sparse patterns for the direct codes. The first column of each of the
-eight selected blocks carries one probe. At most three more probes are needed.
+/-! Sparse patterns for the direct codes. At most ten sites
+in the eight selected blocks suffice, even for the staggered codes.
 The lists are witnesses only. The kernel checks their sizes, colours and
 decoding implications, including the discarded phases and alignments. -/
 namespace CA.Weak.Occurrence.Sparse
@@ -32,9 +33,9 @@ private def oneTick (n : Nat) : List Probe :=
   else if n = 642 then basis 3 0 false false
   else if n = 1841 then ⟨lo,0,1,false⟩ :: ⟨lo,0,3,false⟩ :: straight.tail
   else if n ∈ [599,1448] then
-    ⟨lo,0,2,false⟩ :: ⟨lo,0,4,false⟩ :: ⟨4,0,0,true⟩ :: ⟨5,0,1,true⟩ :: (basis 0 0 true false).tail
+    ⟨lo,0,2,false⟩ :: ⟨lo,0,4,false⟩ :: (basis 0 0 true false).tail
   else if n ∈ [315,3780] then
-    [⟨lo,0,1,false⟩,⟨lo,0,4,true⟩,⟨0,0,4,false⟩] ++
+    [⟨lo,0,4,true⟩,⟨0,0,4,false⟩] ++
     required.map fun i => ⟨i,0,0,bit i ^^ decide (i%4 = 1 ∨ i%4 = 2)⟩
   else straight
 

@@ -53,7 +53,8 @@ Wolfram's order~\cite[p.~928]{nks},
 \[
  \mathrm{B0,\ S0,\ B1,\ B2o,\ S1,\ S2o,\ B2a,\ B3,\ B4,\ S2a,\ S3,\ S4}.
 \]
-B and S indicate birth and survival. The neighbour count distinguishes
+B and S denote birth and survival, V the von Neumann neighbourhood.
+The neighbour count distinguishes
 opposite (o) and adjacent (a) pairs. Exchanging colours conjugates
 the rule by bitwise complement. Rule~110 on the line has local map
 $f(\ell,m,r)=(m\lor r)\land\neg(\ell\land m\land r)$ and global map
@@ -69,6 +70,14 @@ fill columns $0,1$ from $64j+2$ to $64j+4$ and set $(2,64j+3)$ to
 $a(-j)$. All other sites start dead. With $(x,y)=(Y+16,131-X)$
 each block is $64\times128$. In figure coordinates read
 $(128k+4,3-64i)$ at time $516k+4$.
+
+\runin{Timing on the cylinder.}Naszvadi~\cite{naszvadi21} reports
+512 steps per generation. In the \repofile{data/stripe81.py}{six-lane
+replay} of \code{100000}, the first even steps with any live lane
+at $Y=64j+3$, $X=128,256,384$ are $512,1028,1544$. From the marker
+to the first arrival takes 512 steps, then each interval is 516.
+At step 1024 both $X=256$ and $X=258$ give \code{000000}.
+Generation two in increasing lane order is \code{111000}.
 
 \begin{figure}[htbp]
 \centering
@@ -91,23 +100,22 @@ Use signed time $u=t-516k$. For $\ell,m,r$ centred at $-j$ in
 generation $k$ the left seam carries $m$ and $r\oplus m$, the
 right $\ell$ and $m\oplus\ell$. The bottom depends only on $m$.
 The top copies the bottom history for the output at $u-516$.
-A seam records the two lines of cells on either side of a block
-edge. Evolve each block with its prescribed exterior lines. If every block
-produces the prescribed interior lines, adjacent blocks supply each
-other's inputs. Induction gives the evolution of the assembled plane.
+Each seam records the two lines straddling a block edge.
+Evolve each block with its prescribed exterior lines. Matching
+interior lines ensure that neighbours supply each other's inputs,
+so induction gives the orbit of the assembled plane.
 
-With two additions a late pulse can mean zero. On the
-\repofile{data/stripe81.py}{eight-lane cylinder} $\mathtt{00010111}$
-both Rule~54 layouts agree at the readout at step 520, yet at 521 the binary history wrongly
-predicts a live cell at $(131,451)$ in lane 7.
+On the \repofile{data/stripe81.py}{eight-lane cylinder} $\mathtt{00010111}$
+both Rule~54 layouts agree at the readout at step 520. With only two
+additions the binary history wrongly predicts a live cell at
+$(131,451)$ in lane 7 at step 521.
 
-Use symbols $0,1,2$ for silence, a prompt pulse and a pulse four ticks
-late. Only 1 decodes to one. In increasing source order allow 2 only
-immediately after 1. Start binary. Apply $m\oplus(\ell\lor r)$ to the
-decoded bits. Emit 1 for a one, 2 on $\mathtt{011},\mathtt{211},\mathtt{200}$
-and 0 otherwise. This preserves legality. Indeed, if a triple
-emits 2, the preceding triple has form $x01$, $121$ or $120$ and
-emits 1. Delay the live port history by four ticks for 2. The first
+Use $0,1,2$ for silence, a prompt pulse and a pulse four ticks
+late. Only 1 decodes to one. Start binary. In source order allow
+2 only immediately after 1. Emit 1 when Rule~54 on the decoded bits
+gives one, 2 on $\mathtt{011},\mathtt{211},\mathtt{200}$ and 0 otherwise.
+This preserves legality since the preceding triples $x01,121,120$
+all emit 1. Delay the live port history by four ticks for 2. The first
 lateral channel carries the middle pulse. The second fires on unequal
 symbols, four ticks late if neither is prompt.
 

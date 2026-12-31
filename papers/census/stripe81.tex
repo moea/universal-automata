@@ -1,21 +1,48 @@
 \subsection{The alternating background of rule~131}
-Péter Naszvadi~\cite{naszvadi21} gave a six-lane cylinder running Rule~110 in B03/S0V. We repeat its component on a half-plane, with one lane for each integer. The same construction runs Rule~54 with three added live cells and a binary interface (Figure~\ref{fig:stripe81}). The input encoding, timing and readout are identical.
+Péter Naszvadi~\cite{naszvadi21} gave a six-lane cylinder running
+Rule~110 in B03/S0V. The suffix V denotes the von Neumann
+neighbourhood~\cite{golly}. We repeat its component on a half-plane,
+with one lane for each integer. Adding three live cells per component
+gives Rule~54 with the same binary input, timing and readout
+(Figure~\ref{fig:stripe81}).
 
 \begin{figure}[htbp]
 \centering
 \input{figures/fig-stripe81}
-\caption{One component of rule~131 in Naszvadi's coordinates~\cite{naszvadi21}. The 78 black sites give Rule~110. The binary Rule~54 layout adds the three circled sites. The \paperlink{census/rule110.pdf}{two-addition variant}~\cite[Proposition~1]{rule110note} omits $(40,32)$ and uses a third pulse symbol. At the start of each lane the dashed cut separates the cap on the left from the repeated blocks on the right. Add the input marker only to the cap. Lane indices increase downwards, source indices upwards.}\label{fig:stripe81}
+\caption{One component of rule~131 in Naszvadi's coordinates~\cite{naszvadi21}. The 78 black sites give Rule~110. The binary Rule~54 layout adds the three circled sites. The \paperlink[2]{census/rule110.pdf}{two-addition variant}~\cite[Proposition~1]{rule110note} omits $(40,32)$ and uses a third pulse symbol. At the start of each lane the dashed cut separates the cap on the left from the repeated blocks on the right. Add the input marker only to the cap. Lane indices increase downwards, source indices upwards.}\label{fig:stripe81}
 \end{figure}
 
-Number sites from zero, with $X$ increasing to the right and $Y$ downwards. For $k\ge0$ and $j\in\mathbb Z$, translate the component by $(128k,64j)$. In lane $j$ fill columns $0,1$ at heights $64j+2,64j+3,64j+4$, and put $a(-j)$ at $(2,64j+3)$. All other unmarked sites start dead. The change of coordinates
+For $k\ge0$ and $j\in\mathbb Z$ translate the component by
+$(128k,64j)$, measuring $X$ rightwards and $Y$ downwards.
+In lane $j$ fill columns $0,1$ from $64j+2$ to $64j+4$, and
+put $a(-j)$ at $(2,64j+3)$. All unmarked sites start dead.
+The change of coordinates
 \[
                  (x,y)=(Y+16,131-X)
 \]
-puts the marker and the first $2\times2$ square in the cap. Block zero spans $4\le X\le131$ and $-16\le Y\le47$. Under~\eqref{eq:read} we sample $(128k+4,3-64i)$ at host step $T=516k+4$ in the original coordinates.
-
-The post reports 512 steps per generation. The initial row in increasing lane order is \code{100000}. The \repofile{data/stripe81.py}{six-lane replay} explains the distinction. At $Y=64j+3$ the first even times with a live site in some lane at $X=128,256,384$ are $512,1028,1544$. The first interval starts at the input marker. Subsequent intervals between corresponding sites are 516 steps. At step 1024 both $X=256$ and $X=258$ read $000000$ in increasing lane order, whereas the second generation is $111000$.
+puts the marker and the first $2\times2$ square in the cap.
+Block zero spans $4\le X\le131$ and $-16\le Y\le47$.
+In figure coordinates~\eqref{eq:read} samples $(128k+4,3-64i)$
+at step $516k+4$. See the \paperlink[2]{census/rule110.pdf}{Rule~110
+note, Section~1.1}, for the timing on the cylinder.
 
 \runin{Checking both stripes.}
-At host step $T$ give block row $k$ the signed clock $u=T-516k$. Write $\ell,m,r$ for the three source bits centred at site $-j$ of generation $k$. The left seam of block $j$ carries $m$ in one direction and $r\oplus m$ in the other, at component columns 20 and 59. The right seam has the same history with the pair $(r,m)$ replaced by $(m,\ell)$. The bottom history depends only on $m$. The top history is the bottom history for the local output bit evaluated at $u-516$. Only the choice of output function and the three sites in Figure~\ref{fig:stripe81} vary between the two checks.
+Give block row $k$ the signed clock $u=T-516k$. Write $\ell,m,r$
+for the source triple centred at $-j$ in generation $k$. The left
+seam of block $j$ carries $m$ and $r\oplus m$ in opposite directions
+at component columns 20 and 59. The right seam replaces $(r,m)$
+by $(m,\ell)$. The bottom history depends only on $m$. The top
+copies the bottom history for the local output bit at $u-516$.
+Only the output function and the three circled sites differ between
+the two checks.
 
-For each layout Lean checks the eight triples, two caps and blank block through step 534, including both lines of every seam. At negative times an unused block alternates between two pictures. Its time-zero picture is independent of the triple. From step 528 the prescribed seams depend only on parity, and the entire framed picture at step 534 equals that at 528. Thus the last six steps repeat indefinitely. These checks cover every local time, including the transition out of the waiting phase. As adjacent blocks agree on their shared seam, the assembled plane obeys rule~131 everywhere. At local time 4 the bottom cell at offset 19 reads $m$. This proves~\eqref{eq:read} with $s=v=0$ for Rule~110 and the same identity for Rule~54. The four orbit theorems include the complemented layouts in rule~1775.
+For each layout Lean checks the eight triples, two caps and blank
+block through step 534, including both lines of every seam. At
+negative times an unused block alternates between two pictures
+leading to a common picture at zero. From step 528 the prescribed
+seams depend only on parity. The whole framed picture repeats at
+534, so the last six steps repeat indefinitely. The seams therefore
+agree at every clock value, including the transition out of the
+waiting phase. At $u=4$ the bottom cell at offset 19 reads $m$.
+This proves~\eqref{eq:read} with $s=v=0$ for both source rules.
+Complementing gives the two simulations in rule~1775.

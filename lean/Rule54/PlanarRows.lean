@@ -92,10 +92,10 @@ theorem circuits_filled (v : Rule54.Row) (hv : PlanarSource.Valid v) {n : Nat} (
   exact (Occurrence.Sparse.shortReady H.sparse).trans ((obs a).trans (e _))
 
 theorem direct {n : Nat} (hn : n ∈ extra) :
-    Both (Rule.ofNat n) 11 (n ∈ Counts.bandStarts) ∧
-    Both (Rule.ofNat n).exch 11 (n ∈ Counts.bandStarts) := by
+    Both (Rule.ofNat n) 10 (n ∈ Counts.bandStarts) ∧
+    Both (Rule.ofNat n).exch 10 (n ∈ Counts.bandStarts) := by
   obtain ⟨k,mem,a,b⟩ := direct_filled Unrestricted.word Occurrence.Sparse.word_bit hn
-  have le : k ≤ 11 := (Occurrence.Sparse.histogram.2.2.1 _ mem).2.2
+  have le : k ≤ 10 := (Occurrence.Sparse.histogram.2.2.1 _ mem).2.2
   exact ⟨a.both le,b.both le⟩
 
 theorem circuits {n : Nat} (hn : n ∈ rulesD) :

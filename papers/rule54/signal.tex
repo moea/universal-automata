@@ -181,14 +181,14 @@ Tag deletion & $396(q+1)$ reads for two real letters and $q$ padding tokens\\
 \end{center}
 Count reads (\code{visit} in Lean) from zero. A station is a fixed
 pattern that reacts with a passing signal. For an initial queue of
-$N$ bits, the trigger starts halfway between the head and the first
+$N_q$ bits, the trigger starts halfway between the head and the first
 receiver. It travels east to launch the first read westwards.
 \[
  \underbrace{\cdots\quad -1\quad 0}_{\text{program}}
  \quad\longleftarrow\quad
- \underbrace{1\quad\cdots\quad N}_{\text{queue, head at right}}
+ \underbrace{1\quad\cdots\quad N_q}_{\text{queue, head at right}}
  \quad\longleftarrow\quad
- \underbrace{N+1\quad N+2\quad\cdots}_{\text{receivers}}
+ \underbrace{N_q+1\quad N_q+2\quad\cdots}_{\text{receivers}}
 \]
 
 On reading a bit $x$, a westbound train approaches the first unused
@@ -220,18 +220,18 @@ $-D-jC$ exactly in phase~98.
 Start each phase word at $(d,u)=(8,1242)$. For each appendant bit
 $b$ the incoming train has amplitude $u$ if the queue bit $x$ is
 zero and $u+d$ if it is one. Use $(w_0,\beta_0)=(1,1)$ and
-$(w_1,\beta_1)=(10,4)$. Consume
+$(w_1,\beta_1)=(10,4)$. Each bit uses
 \[
  \left\lfloor (u-\beta_b)/3\right\rfloor+2
- \quad\text{stations, then set}\quad
- d'=d+w_b,\qquad u'=1241-h-d'.
+  \quad\text{stations. For nonfinal bits set}\quad
+  d'=d+w_b,\qquad u'=1235-d'.
 \]
-Here $h=6$ except at the last bit, where $h=2$. The amount to subtract,
-$u-\beta_b$, is zero or at least three (Lemma~\ref{lem:geometry}).
+The amount $u-\beta_b$ is zero or at least three (Lemma~\ref{lem:geometry}).
 Subtractors take three units each, with any remainder added to the
-last charge. Two further stations hold the
-candidate record and turn the signal back. Sum over all bits of all phase
-words before $p$ to get $S(p)$.
+last charge. Two further stations hold the candidate record and turn
+the signal back. At the final bit $b=1$, $(d,u)=(1231,4)$, so only
+these two stations remain. The next phase starts afresh at $(8,1242)$.
+Sum over the phase words before $p$ to get $S(p)$.
 
 \runin{Following the selected marker.}In the scan-one example,
 $H_1$ is the first letter of a pair. Its one lies at offset 98,
@@ -252,8 +252,8 @@ $\underbrace{0}_{\text{program}}\,
 \runin{Initial row.}The program occupies slots $0,-1,-2,\ldots$
 in encounter order, repeating its cycle. Each batch starts with
 the charge-three subtractor $\mathtt{c7c3f77777ef}$. For queue
-$x_1\ldots x_N$ put $T_{2+16x_j}$ in slot $N+1-j$, where
+$x_1\ldots x_{N_q}$ put $T_{2+16x_j}$ in slot $N_q+1-j$, where
 $T_r=\mathtt{f8}\,\mathtt7^{\,r}\,\mathtt{e1}$. Receivers start
-at slot $N+1$ and the trigger at digit $NP+P/2$. Fill unused digits
+at slot $N_q+1$ and the trigger at digit $N_qP+P/2$. Fill unused digits
 with $\mathtt d$. \paperlink[1]{rule54/supplement.pdf}{Supplementary
 Appendix~A} gives all station words and the trigger.

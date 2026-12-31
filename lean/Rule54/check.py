@@ -36,7 +36,7 @@ Staggered StaggeredPairs StaggeredCodes Direct54 Climb54 TowerTransfer
 DirectOccurrenceCheck DirectOccurrence UnrestrictedDirect
 CircuitOccurrence CircuitMasks CircuitCoverage CircuitWire CircuitStripe CircuitStamp SparsePattern
 Direct110 Unrestricted110 Shield ShieldTransfer""".split()
-OCCURRENCE = """WindowStamp SparseModel SparseCheck SparseBandView SparseBand SquareTest
+OCCURRENCE = """MixedDirect WindowStamp SparseModel SparseCheck SparseBandView SparseBand SquareTest
 SparseOccurrence SparseTables SparseCatalogue UnrestrictedCensus UnrestrictedCount
 SparseCount CircuitPictures CircuitRectangles CircuitCatalogue CircuitSquare
 ObserverCounts PlanarRows PlanarPacket AlarmGrid AlarmPrinter InstanceBinary InstancePrinter
@@ -266,6 +266,7 @@ def audit(out, env, occurrence):
                  "\n    ``CA.Weak.CircuitOccurrence.word_rectangle, ``CA.Weak.CircuitOccurrence.wordReads,"
                  "\n    ``CA.Weak.CircuitOccurrence.WordReads.flip, ``CA.Weak.CircuitOccurrence.PatternTransfer.sparse,"
                  "\n    ``CA.Weak.CircuitOccurrence.PatternTransfer.flip, ``CA.Weak.CircuitOccurrence.cataloguePatterns,"
+                 "\n    ``CA.Weak.MixedDirect.subsets, ``CA.Weak.MixedDirect.mixed_bound, ``CA.Weak.MixedDirect.all_bound,"
                  "\n    ``CA.Weak.Occurrence.Sparse.transfer, ``CA.Weak.Occurrence.Sparse.catalogue,"
                  "\n    ``CA.Weak.Occurrence.Sparse.splice_models, ``CA.Weak.Occurrence.Sparse.seam_models,"
                  "\n    ``CA.Weak.Occurrence.Sparse.band_models,"
@@ -274,13 +275,14 @@ def audit(out, env, occurrence):
                  "\n    ``CA.Weak.PlanarRows.direct, ``CA.Weak.PlanarRows.circuits, ``CA.Weak.PlanarRows.exteriorCounts,"
                  "\n    ``CA.Weak.PlanarRows.direct_filled, ``CA.Weak.PlanarRows.circuits_filled,"
                  "\n    ``CA.Weak.ObserverCounts.cumulative, ``CA.Weak.ObserverCounts.unique,"
+                 "\n    ``CA.Weak.ObserverCounts.shortened, ``CA.Weak.ObserverCounts.above_ten, ``CA.Weak.ObserverCounts.ten_counts,"
                  "\n    ``CA.Weak.FourCells.four_filled,"
                  "\n    ``CA.Weak.InstanceBinary.decode_iff, ``CA.Weak.InstanceBinary.encode_injective,"
                  "\n    ``CA.Weak.InstanceBinary.read_encode, ``CA.Weak.InstanceBinary.read_halts,"
                  "\n    ``CA.Weak.InstanceBinary.printed, ``CA.Weak.InstanceBinary.generates_instance,"
                  "\n    ``CA.Weak.Rectangles.intrinsic, ``CA.Weak.Rectangles.Strip.represents,"
                  "\n    ``CA.Weak.FourCells.both, ``CA.Weak.FourCells.printed, ``CA.Weak.FourCells.input_exterior,")
-        imports = ("import SparseCount\nimport CircuitCatalogue\nimport ObserverCounts\nimport PlanarRows\n"
+        imports = ("import MixedDirect\nimport SparseCount\nimport CircuitCatalogue\nimport ObserverCounts\nimport PlanarRows\n"
                    "import AlarmRectanglePrinter\nimport WalkDecision\n")
         (out / "Audit.lean").write_text(imports + source.replace(marker, marker + extra))
         folder = out
@@ -324,7 +326,9 @@ def finish(out, certificate, upstream, main_lib, env, jobs, native=False, occurr
         print("Verified whole-row recovery and mixed sparse, rectangle and square tests in 26 circuit classes.")
         print("Verified grid decision on tiled rectangles for 26 classes (46 rules).")
         print("Verified grid decision on finite changes to uniform planes for 809 classes (1584 rules).")
-        print("Verified at most 11 cells for the 296 direct classes (572 rules).")
+        print("Verified one probe per site for mixed queries in 236 direct classes (470 rules),")
+        print("including 88 classes (176 rules) covering monochromatic queries too.")
+        print("Verified at most 10 cells for all 296 direct classes and 334 classes (648 rules) overall.")
         print("Verified unrestricted occurrence with at most 12 cells in 335 classes (650 rules).")
         print("The same test permits a fixed exterior in 82 classes (152 rules).")
         print("Run variants.py planar with this build for the common logspace encoder.")

@@ -406,6 +406,33 @@ The disjoint-alphabet bounds and Appendix~E are written proofs.
 Run \repofile{data/binary_radius.py}{\code{python3 data/binary\_radius.py}}
 from the root for the enumeration in Appendix~A.
 
+\needspace{11\baselineskip}
+\runin{The 34-state alarm target.}\phantomsection\label{app:alarm}
+\paperlink[18]{intrinsic/intrinsic.pdf}{Proposition~2} permits any
+machine with a $\Sigma^0_1$-complete halting language. For the
+numerical bound in \paperlink[21]{intrinsic/intrinsic.pdf}{Section~8},
+the Lean proof uses the 15-state interpreter of Neary and
+Woods~\cite[Table~16]{nearywoods}. In the authors' copy, Table~16
+on p.~121 leaves $u_{10}$ on $b$ undefined. The halting description
+on p.~123 says $c$. We follow the table, encoding $b$ by 1.
+
+A source instance $z$ consists of a finite binary Turing machine,
+its initial control state and a finite tape description.
+Let $A_z$ be the row with its compiled tape and a single interpreter
+head in state 0 at the origin. Write $T$ for the row update without
+alarms. The theorem
+\repofile{lean/Rule54/AlarmMachine.lean\#L160}{\code{AlarmMachine.stop}}
+uses \code{U15Universal.universal\_simulation}~\cite{u15compiler}
+to prove
+\[
+ z\text{ halts}\quad\Longleftrightarrow\quad
+ \exists n\ge0,\ i\in\mathbb Z,\quad
+ (T^n A_z)(i)\text{ has a head with no defined instruction}.
+\]
+Until the first such event the tape row follows $T$ and every other
+row stays blank. At that event the next update issues alarm~0 in
+place of the head. Hence the first alarm occurs exactly when $z$ halts.
+
 \input{../shared/acknowledgment}
 Work with Codex during revision led to the extended checks in
 Appendix~\ref{app:records} and the compact layout in

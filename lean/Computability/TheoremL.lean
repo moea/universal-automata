@@ -41,6 +41,22 @@ theorem literal_pair_exact {m k : ℕ} (mem : (m,k) ∈ ObserverCounts.sizes) :
   obtain ⟨j,hj,a,b⟩ := pair_size (ObserverCounts.mem mem).1
   exact ObserverCounts.single hj mem ▸ And.intro a.uniformAt b.uniformAt
 
+/-- At most ten distinct sparse sites on the very plane printed for
+the horizontal grid test and the filled square, including exchanges. -/
+theorem literal_ten :
+    BoundFor (fun r => ∃ k ≤ 10, TheoremLAt k False r) (ObserverCounts.atMost 10) 334 648 := by
+  refine BoundFor.sublist ?_ ObserverCounts.ten_counts ?_
+  · intro m hm
+    obtain ⟨_,_,mem⟩ := ObserverCounts.witness hm
+    exact (ObserverCounts.mem mem).1
+  · intro m hm
+    obtain ⟨k,le,mem⟩ := ObserverCounts.witness hm
+    obtain ⟨a,b⟩ := literal_pair_exact mem
+    have drop {r} (t : TheoremLAt k (m ∈ Detector.Counts.bandStarts) r) : TheoremLAt k False r := by
+      obtain ⟨o,c,len,tiles,_,obs⟩ := t
+      exact ⟨o,c,len,tiles,False.elim,obs⟩
+    exact ⟨⟨k,le,drop a⟩,⟨k,le,drop b⟩⟩
+
 /-- The printer, observer triple, and where applicable the change
 bitmap are simultaneous witnesses for each member of an exchange pair. -/
 theorem literal_pair {m : ℕ} (hm : m ∈ allRules) :
@@ -80,7 +96,7 @@ run_cmd do
     ``Detector.Loader.Generates.comp, ``Detector.Loader.Generates.tabulate,
     ``CA.Weak.Rectangles.Window.layout, ``CA.Weak.Rectangles.Window.represents,
     ``CA.Weak.Rectangles.Window.generates, ``CA.Weak.Literal.changePrinter,
-    ``CA.Weak.Literal.chart_distinct, ``CA.Weak.Literal.literal_pair_exact,
+    ``CA.Weak.Literal.chart_distinct, ``CA.Weak.Literal.literal_pair_exact, ``CA.Weak.Literal.literal_ten,
     ``CA.Weak.Literal.intrinsic, ``CA.Weak.Literal.pair, ``CA.Weak.Literal.serialized,
     ``CA.Weak.Literal.OnTapes.uniform, ``CA.Weak.Literal.literal_pair,
     ``CA.Weak.Literal.literal_bound, ``CA.Weak.Literal.literal_finite_bound,
