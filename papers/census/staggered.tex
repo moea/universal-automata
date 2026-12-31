@@ -6,23 +6,22 @@ colour for zero at the last two probes. The
 \repofile{data/staggered.csv}{periodic codes} give 167 further
 classes, one per \code{host} identifier
 (\paperlink[3]{census/census.pdf}{Section~2.2 of the article}).
+The first 146 use one host step per generation.
 
-\runin{\raisebox{1em}[0pt][0pt]{\hypertarget{layout:checker}{}}A checkerboard and a band.}At time $t$, write the current source bit $m$ at $(x,y)$ when $x+y+t$ is odd. Put zero elsewhere. A site carrying data has four dead neighbours, so B0 and S0 off clear it. A waiting site sees the horizontal bits $l,r$ and two vertical copies of $m$. If $m=0$, B1 and B2o give $l\lor r$. If $m=1$, B2o on and B3 and B4 off give $\neg(l\lor r)$. Thus the next checkerboard carries $m\oplus(l\lor r)$.
+\runin{\raisebox{1em}[0pt][0pt]{\hypertarget{layout:checker}{}}A checkerboard and a band.}In generation $k$, write the current source bit $m$ at $(x,y)$ when $x+y+k$ is odd. Put zero elsewhere. A site carrying data has four dead neighbours, so B0 and S0 off clear it. A waiting site sees the horizontal bits $l,r$ and two vertical copies of $m$. If $m=0$, B1 and B2o give $l\lor r$. If $m=1$, B2o on and B3 and B4 off give $\neg(l\lor r)$. Thus the next checkerboard carries $m\oplus(l\lor r)$.
 
 Replace $y$ by $\lfloor y/2\rfloor$. A data site now has one vertical copy, so B0 and S1 off clear it. A waiting site sees $l,r$ and just one vertical $m$. It needs B1 and B2o on, B0, B2a and B3 off. Each construction fixes six of the twelve entries.
-Exclude vertical copies, then give checkerboards priority over
-doubled rows. This leaves 56 and 42 classes respectively
-(Appendix~\ref{sec:clock}). Use the pair in Table~\ref{tab:codes54}
-for 604, leaving 55 checkerboards here.
+Appendix~\ref{sec:clock} counts their overlaps with each other
+and with vertical copies.
 
-\runin{Three totalistic examples.}In even columns repeat $m0mm$ vertically and in odd columns $mmm0$. Interchange these words after every step. Wherever the new bit is required, the sum on the five-cell cross is $2m+l+r$. It is 1 or 2 exactly when the new bit is one. The sites to clear have sum $3m$. This gives rule~94. Sum 5 never occurs, so rule~2142 works too. It is its own exchange. Complementing its output therefore complements alternate frames and gives rule~1953, with the same pictures at every even time.
+\runin{Three totalistic examples.}In even columns repeat $m0mm$ vertically and in odd columns $mmm0$. Interchange these words after every step. Wherever the new bit is required, the sum on the five-cell cross is $2m+l+r$. It is 1 or 2 exactly when the new bit is one. The sites to clear have sum $3m$. This gives rule~94. Sum 5 never occurs, so rule~2142 works too. It is its own exchange. Complementing its output therefore complements alternate frames and gives rule~1953, with the same pictures at every even step.
 
 \begin{table}[htbp]
 \centering\small
 \caption{Staggered columns. In one physical column write the indicated word from top to bottom, repeated vertically. Here $a$ is the source bit in this column, $b$ its right neighbour and capitals indicate complements. Read the words in order from column zero, repeating horizontally. The first two groups repeat every two columns, using $a$ alone or $a,b$ respectively. The last repeats every four. A dash means no change.}\label{tab:staggered}
 \begin{tabular}{@{}lll@{}}
 \toprule
-Rules & Even times & Odd times \\\midrule
+Rules & Even $k$ & Odd $k$ \\\midrule
 30, 284, 286, 2078, 2332 & \code{a00aaa aaaa00} & \code{aaaa00 a00aaa} \\
 94, 2142 & \code{a0aa aaa0} & \code{aaa0 a0aa} \\
 242, 243 & \code{a1a0 a0a1} & --- \\
@@ -47,30 +46,28 @@ $X=\code{a1Ab0BA0aB1b}$,\quad $Y=\code{A0aB1ba1Ab0B}$.
 
 For the 16 rules $52+2u+128v+256w+2048z$, let $c=\code{a0ab0b}$, indexed
 from zero modulo six. The other word \code{b0ba0a} is $c$ shifted
-by three rows. Thus column $x$ at time $t$ reads
-$c_{y+3(x+t+1)}$ at row $y$, using the source bits at $x,x+1$.
+by three rows. Thus column $x$ in generation $k$ reads
+$c_{y+3(x+k+1)}$ at row $y$, using the source bits at $x,x+1$.
 We use this shift for the unrestricted detector in
 \paperlink[23]{census/census.pdf}{Section~9 of the article}.
 
 For example, in 372 both $x=-1$ and $x=1$ have residue 1.
-Their columns are \code{a011} at even times and \code{0a11} at odd
-times. At $4t$ row zero carries the bit itself at all three probes.
+Their columns are \code{a011} for even $k$ and \code{0a11} for odd $k$.
+At $T=k=4t$ row zero carries the bit itself at all three probes.
 
-Together with the 49 representatives in Table~\ref{tab:staggered},
-the checkerboards and doubled rows give $49+55+42=146$ classes.
-The last 21 use two columns and two ticks per bit and generation,
+The last 21 codes use two columns per bit and two host steps per generation,
 with a spacer between data columns.
 
 \runin{Reading a pair.}Each integer in Table~\ref{tab:spacer} specifies
 one row of a pair. For rule~1489 the first is $27=\code{11011}_2$.
-Number the bits from zero at the right. At $x=1$ and $t=0$ the parity
+Number the bits from zero at the right. At $x=1$ and $k=0$ the parity
 is one, so bit 2 gives the data cell for a zero and bit 3 for a one.
 Bit 4 gives the spacer in either case. Thus at row zero the cells in
 columns 2 and 3 read \code{01} for a zero and \code{11} for a one.
 
 \begin{table}[htbp]
 \centering\small
-\caption{Pairs with a spacer. At source position $x$ and generation $t$ let $m$ be the source bit and $p=(x+t)\bmod2$. For each mask write bit $2p+m$ at $2x$ and bit four at $2x+1$, numbering from zero on the right. Read the masks in order from row zero and repeat vertically. The last column gives the sampling row and the colour of zero there for odd $x$ and even $t$.}\label{tab:spacer}
+\caption{Pairs with a spacer. At source position $x$ and generation $k$ let $m$ be the source bit and $p=(x+k)\bmod2$. For each mask write bit $2p+m$ at $2x$ and bit four at $2x+1$, numbering from zero on the right. Read the masks in order from row zero and repeat vertically. The last column gives the sampling row and the colour of zero there for odd $x$ and even $k$.}\label{tab:spacer}
 \begin{tabular}{@{}llc@{}}
 \toprule
 Rules & Row masks & Sample \\\midrule

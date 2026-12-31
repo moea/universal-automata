@@ -10,7 +10,7 @@ In the [binary compiler](https://github.com/SpectralOP/rule54/blob/2be37e794e102
 
 ## Inputs to the geometric argument
 
-Use [the grouped layout](https://github.com/SpectralOP/rule54/blob/2be37e794e10230edf76c3546af7b595976b7c4c/manuscript/words.tex). One digit is four elementary cells, most significant bit first. One tick is four elementary steps. Let P be 2²⁴ digits. The origin of slot j is jP. Background digits are d = 1101.
+Use [the grouped layout](https://github.com/SpectralOP/rule54/blob/2be37e794e10230edf76c3546af7b595976b7c4c/manuscript/words.tex). One digit is four elementary cells, most significant bit first. Grouped tick t is elementary Rule 54 generation k = 4t. The slot pitch P is 2²⁴ digits. Slot j starts at digit jP, or elementary cell 4jP. Background digits are d = 1101.
 
 Use the following results of the upstream construction.
 
@@ -22,7 +22,7 @@ Use the following results of the upstream construction.
 
 The initial queue is the seeded encoding of the state compiled with zero extra padding. In the notation of [compile_initial](https://github.com/SpectralOP/rule54/blob/2be37e794e10230edf76c3546af7b595976b7c4c/lean/Rule54Lean/UniversalCheckpoint.lean) this is the projected state of the initial tape. The batch and cycle equalities in [ReadPhase.lean](ReadPhase.lean) hold by definition. The theorem `Detector.compiled` proves equality of the initial queues.
 
-Write O(p) for the total length of the first p batches, C = O(396) and D = O(98). Before pop i the front is L = −O(i mod 396) − ⌊i/396⌋ C. Indeed it starts at zero and decreases by the batch length on either branch. Each batch is nonempty. The program phase at the front is therefore 98 exactly when L is a tested slot, namely L = −D − zC for an integer z. The modular arithmetic, including the wrap, is checked in Lean.
+Let S(p) count the stations in the first p batches. Then C = S(396) and D = S(98). Before pop i the front is L = −S(i mod 396) − ⌊i/396⌋ C. Indeed it starts at zero and decreases by the batch length on either branch. Each batch is nonempty. The program phase at the front is therefore 98 exactly when L is a tested slot, namely L = −D − zC for an integer z. The modular arithmetic, including the wrap, is checked in Lean.
 
 ## Covering all grouped times
 

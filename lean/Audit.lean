@@ -1,6 +1,7 @@
 import Universal
 import TheoremA
 import BalancedHosts
+import Universal.CompactHosts
 import Universal.Drift
 import TheoremD
 import Lean.Elab.Command
@@ -14,6 +15,10 @@ run_cmd do
   let roots := #[
     ``CA.thirteen_universal_classes, ``CA.universal_wire_classes, ``CA.shared_tiles, ``CA.waveRealizes, ``CA.street_vn_exact,
     ``CA.intrinsic_numbered_hosts, ``CA.intrinsic_exchange_table, ``CA.banks_binary_exact,
+    ``CA.Compact.h_step, ``CA.Compact.v_step, ``CA.Compact.waveRealizes, ``CA.Compact.street_vn_exact,
+    ``CA.Compact.wave_kinds, ``CA.Compact.eight_examples, ``CA.Compact.planar_vn_exact, ``CA.Compact.planar_binary_exact,
+    ``CA.Compact.dimensions, ``CA.Compact.host_vn_exact, ``CA.Compact.banks_vn_exact,
+    ``CA.Compact.banks_binary_exact, ``CA.Compact.timed_binary_exact,
     ``CA.still_wire_geometry, ``CA.still_wire_independence,
     ``CA.BlockLower.hard_target, ``CA.BlockLower.hard_target_explicit,
     ``CA.BlockLower.hard_target_drift, ``CA.BlockLower.hard_target_drift_explicit,

@@ -11,7 +11,7 @@ Take the block width $W$, height $H$, generation time $G$, delay $d$, read colum
 * Specify $v\oplus h_\delta$ at $(p-W\delta,H-1)$ for each source offset.
 * For every triple $(x,y,b)$ of this host in `GUARDS`, prescribe $b$ at $(x,y-H)$. The coordinates $(x,y)$ are local to the unused block immediately above the origin block. For example, in 594 the two extra live cells have offsets $(200,-512)$ and $(234,-506)$.
 
-If the source occurrence starts at $Z$ in generation $k$, use the host translate $((sk-Z)W,-kH)$ at time $Gk+d$. [Theorem 6](../../papers/census/census.pdf#page=21) gives the read bits. The upper block has local time $d-G<0$ and shows the untouched block. For 131 the clock is even. The check confirms the guard values in that picture.
+If the source occurrence starts at $Z$ in generation $k$, use the host translate $((sk-Z)W,-kH)$ at time $Gk+d$. [Theorem 6](../../papers/census/census.pdf#page=23) gives the read bits. The upper block has local time $d-G<0$ and shows the untouched block. For 131 the clock is even. The check confirms the guard values in that picture.
 
 ## Why a hit determines its own alignment
 

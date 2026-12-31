@@ -21,6 +21,7 @@ import Universal.RadiusThree
 import Universal.Radius42
 import Universal.Radius37
 import Universal.Crossing
+import Universal.Compact
 import Universal.BalancedPlane
 import Universal.Clock
 import Universal.Tiles

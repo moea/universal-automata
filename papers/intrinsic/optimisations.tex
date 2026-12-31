@@ -10,6 +10,8 @@
 For each binary rule of Manhattan radius at most three, we construct
 a 37-state cross automaton that simulates it in three steps with one
 cell per symbol. The final transition depends on the target rule.
+A compact cubic lookup gives side $78{,}936$ and delay $321{,}552$
+in rule 3506 for every binary cross rule.
 We also give two fixed intrinsically universal cross automata with
 six and four states. Each simulates every binary cross rule with
 side 1,300 and time 4,200. For a new host, 64 local runs certify
@@ -189,6 +191,9 @@ square of tiles and so has $8^4$ possible states.
 
 \needspace{13\baselineskip}
 \subsection{One bit per tile}\label{sec:small}
+
+For the rest of Appendix~B we use the original layout of
+Lemma~\ref{lem:wave}, including its storage coordinates.
 
 After one step of $U$ a pass shows $(0,s)$ and a gate $(s,s)$ in main, other order. Keep just the kind and $s$. This gives a street automaton $V$ with $4^4=256$ states per cell. Write $I$ for restoring the missing bit and $P$ for discarding it. Then $PI=1$, $IPU=U$ and $V=PUI$, so $IV=UI$.
 
@@ -384,7 +389,12 @@ Three loop back and one leaves for the circuit.
 Run \code{lake build Audit} in \code{lean/} with Lean~4.37.1.
 The \proofindex{} identifies the checks for Propositions~\ref{prop:42}
 and~\ref{prop:targets}, Lemma~\ref{lem:wave}, the 64- and 40-run
-criteria, and the signal and geometry results. For the masks use
+criteria, and the signal and geometry results. The linked edition
+predates the \hyperref[cor:compact-tables]{compact layout}.
+In the sources accompanying this revision, \code{Universal/Compact.lean}
+checks the eight operations and the simulation in $\mathcal X$ and $U$.
+\code{Universal/CompactHosts.lean} checks the costs for all 26 binary hosts.
+For the masks use
 the \paperlink[18]{intrinsic/intrinsic.pdf}{replays in Section~8 of the article}.
 The disjoint-alphabet bounds and Appendix~E are written proofs.
 Run \repofile{data/binary_radius.py}{\code{python3 data/binary\_radius.py}}
@@ -392,7 +402,8 @@ from the root for the enumeration in Appendix~A.
 
 \input{../shared/acknowledgment}
 Work with Codex during revision led to the extended checks in
-Appendix~\ref{app:records}.
+Appendix~\ref{app:records} and the compact layout in
+Appendix~\ref{app:cubic}.
 
 \input{../shared/article-references}
 \end{document}

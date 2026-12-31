@@ -23,36 +23,32 @@ and tape under the stated scheduling hypotheses.
 Two-State Isotropic Cellular Automata on the Square Grid}~\cite{companionFinite}.
 Slot $q$ starts at memory step $b_q=16+qQ$, with $Q=2^{176}$.
 Offset $d$ gives step $s=b_q+d$ and physical tick $t=2s$.
-The seven-site particle $H$ and its orientations are
-defined in \paperlink[5]{finite-start/finite-start.pdf}{Section~3} of the article. Statements,
-equations, figures and tables numbered S1, S2, \ldots\ are local
-to this supplement.
+\paperlink[5]{finite-start/finite-start.pdf}{Section~3} defines the
+seven-site particle $H$ and its orientations. The prefix S marks
+numbering local to this supplement.
 \tableofcontents
 
 \appendix
 \section{Routing and clearance checks}\label{app:routing}
 
 Both panels use spatial scale $S=2^{132}$ and phase spacing
-$P=Q/65536=2^{160}$. The 657 devices comprise 27 registers, 314
-combinational vetoes, 315 forks and the terminal. We exchange the ports
+$P=Q/65536=2^{160}$. We exchange the ports
 of the 595 veto, which takes the positive input first. Two of the 974
 links cross the memory, giving 976 spans. Each link (bus in Lean) has
 two packed delays.
 
 As in \paperlink[14]{finite-start/finite-start.pdf}{Section~6.3},
-place cuts 128 steps either side of nominal gate entry $e_q=b_q+\delta$
+place cuts 128 steps either side of nominal gate entry $e_q=b_q+\alpha$
 or of a crossing. At station zero $e_0=b_0=16$ and the circulating
 pulse starts in flight.
 
 \subsection{Delays and handovers}\label{app:delays}
 
-A delay has to deliver the particle in the
-right orientation and restore the hardware for the next slot.
-Use local coordinates $\xi=x+y$, $\eta=x-y$ along and across a route.
-Index cuts by position. At cut $u$ the packet is $(u,u)+H$ in
-physical coordinates. A \emph{strip} from $u$ to $v$ with delay $D\ge0$
-delivers either bit in $v-u+D$ memory steps. It leaves just its idle hardware
-at the appropriate phase and the output packet, if present.
+Use $(\xi,\eta)=(x+y,x-y)=(2i,2j)$ along and across the strip.
+At cut $u$ the packet is $(u,u)+H$ in physical coordinates.
+A \emph{strip} from $u$ to $v$ with delay $D\ge0$ delivers either
+bit in $v-u+D$ memory steps. It restores the idle hardware in the
+correct phase and emits a packet at $v$ exactly for a one.
 The idle picture repeats every two memory steps. With transverse
 bound $B$, the support limits at every memory step are
 \[
@@ -219,7 +215,15 @@ $[11/16,13/16]$ & $1+d-Q<i<Q-d$ & $3Q/16$\\
 \end{center}
 Apply \paperlink[6]{finite-start/finite-start.pdf}{Section~3.2} to the fresh mark with powers $Q/4$ and $Q/2$, respectively. For older marks the next power of two is at least $Q-d$ steps away. The second site of a mark accounts for the unequal endpoints.
 
-At a crossing $(c,h)$ on $j=h$ the packet occupies columns $i=c,c+1$. Require $|c|\le Q/32$, a centre at least 128 steps inside the window and crossing labels $c$ on this line at least four apart, giving separation of at least six in $x+y$. A line site within four edges of a packet would satisfy $c-2\le i\le c+3$. The anchor moves one unit in $j$ per step and the packet extends at most $11/2$ in $j$. Such an encounter would fall within eight steps of the centre, with this whole range of $i$ inside the gap.
+At a crossing labelled $(c,h)$ the memory line is $j=h$ and the
+anchor at the centre is $(c+\tfrac12,h+\tfrac12)$. The packet
+occupies columns $i=c,c+1$. Require $|c|\le Q/32$, a centre at
+least 128 steps inside the window and crossing labels $c$ on this
+line at least four apart, giving separation of at least six in $\xi$.
+A line site within four edges of a packet would satisfy $c-2\le i\le c+3$.
+The anchor moves one unit in $j$ per step and the packet extends at
+most $11/2$ in $j$. Such an encounter would fall within eight steps
+of the centre, with this whole range of $i$ inside the gap.
 
 \runin{The two crossings.}On link 190 in \paperlink[14]{finite-start/finite-start.pdf}{Figure~5} the reply crosses on track $c=27S$. Its crossing and nominal entry at the receiving fork have offsets from $b_q$
 \[
@@ -227,17 +231,17 @@ At a crossing $(c,h)$ on $j=h$ the packet occupies columns $i=c,c+1$. Require $|
 \]
 On write arm 973 the track is $c=-27S$ and the crossing time is $45552P+50475S\pm7$ (minus in 595, plus in 603). Since $P/S=2^{28}$, the respective centres are more than 128 steps inside $[20480P,28672P]$ and $[45056P,53248P]$. Both satisfy $32|c|<Q$. The script \repofile{lean/Strong/route_example.py}{\code{route\_example.py}} with \code{-{}-serial} checks both crossings and an overlap between flights on links 0 and 1, separated by phases 45072 and 30721.
 
-\runin{Clearance.}Put $X=x+y$, $Y=x-y$. For a flight enlarge the box of its endpoint anchors by 11 on all sides. For turns and packed delays use radius $2^{106}$ about the starting anchor. These coarser \repofile{lean/Strong/Rule453/GateGuard.lean}{guard boxes} cover every intermediate picture at memory steps. In the reference coordinates of \paperlink[15]{finite-start/finite-start.pdf}{Proposition~6}, the same script finds $\max(|X|,|Y|)<2^{149}$ throughout all $12\,090$ boxes in 595 and $12\,038$ in 603. This gives the route bound for the spacing in \paperlink[16]{finite-start/finite-start.pdf}{Section~7.1}.
+\runin{Clearance.}Measure boxes in $(\xi,\eta)=(x+y,x-y)$. For a flight enlarge the box of its endpoint anchors by 11 on all sides. For turns and packed delays use radius $2^{106}$ about the starting anchor. These coarser \repofile{lean/Strong/Rule453/GateGuard.lean}{guard boxes} cover every intermediate picture at memory steps. In the reference coordinates of \paperlink[15]{finite-start/finite-start.pdf}{Proposition~6}, the same script finds $\max(|\xi|,|\eta|)<2^{149}$ throughout all $12\,090$ boxes in 595 and $12\,038$ in 603. This gives the route bound for the spacing in \paperlink[16]{finite-start/finite-start.pdf}{Section~7.1}.
 
-\emph{Memory.} Work before translation. Around each line at $Y=2h$ reserve $|Y-2h|\le268$ for the line, port and through traffic. A box missing $|Y-2h|\le272$ is safe. Otherwise require a flight whose box misses $|Y-2h|\le4$. To exclude accesses and crossings the checker measures phase from $b_0-128=-112$. A flight of duration $n$ starting at absolute step $g$ occupies $[u,u+n)$ where $u=(g+112)\bmod Q$. Require $256\le u$ and $u+n\le Q$ to avoid the access interval $[0,256)$. Each crossing interval $[C-128,C+128)$ relative to $b_q$ becomes $[C,C+256)$ in phase and must also be missed. Only the diagonal itself can then be live in the strip during the flight.
+\emph{Memory.} Work before translation. Around each line at $\eta=2h$ reserve $|\eta-2h|\le268$ for the line, port and through traffic. A box missing $|\eta-2h|\le272$ is safe. Otherwise require a flight whose box misses $|\eta-2h|\le4$. To exclude accesses and crossings the checker measures phase from $b_0-128=-112$. A flight of duration $n$ starting at absolute step $g$ occupies $[u,u+n)$ where $u=(g+112)\bmod Q$. Require $256\le u$ and $u+n\le Q$ to avoid the access interval $[0,256)$. Each crossing interval $[C-128,C+128)$ relative to $b_q$ becomes $[C,C+256)$ in phase and must also be missed. Only the diagonal itself can then be live in the strip during the flight.
 
-\emph{Loader.} Let $Y_0+1$ be the common $Y$ coordinate of the outlet anchors. A packet still held by the loader satisfies $Y\le Y_0+6$. Require the box to lie in $Y>Y_0+10$. The exception is a flight starting at step 16 with $n+32\le Q$ and $Y\ge Y_0-12$ throughout its box. During such a flight any packet still in the loader is at least 32 steps from delivery and has $Y\le Y_0-32$.
+\emph{Loader.} Let $\eta_0+1$ be the common $\eta$ coordinate of the outlet anchors. A packet still held by the loader satisfies $\eta\le\eta_0+6$. Require the box to lie in $\eta>\eta_0+10$. The exception is a flight starting at step 16 with $n+32\le Q$ and $\eta\ge\eta_0-12$ throughout its box. During such a flight any packet still in the loader is at least 32 steps from delivery and has $\eta\le\eta_0-32$.
 
 \emph{Panel.} Use the translation of \paperlink[15]{finite-start/finite-start.pdf}{Section~7}. Exclude the reference origin from every leg box. Station $k$ is centred within four of $(120(k-1)S,0)$ plus the offset below. Test radii allow at least four for this error and four for separation.
 \begin{center}\small
 \begin{tabular}{@{}lccccc@{}}
 \toprule
-Rule & Offset in $(X,Y)$ & Active & Idle & Active test & Idle test\\
+Rule & Offset in $(\xi,\eta)$ & Active & Idle & Active test & Idle test\\
 \midrule
 595 & $(5,207)$ & 344 & 88 & 352 & 96\\
 603 & $(218,0)$ & 304 & 48 & 320 & 60\\
@@ -246,7 +250,7 @@ Rule & Offset in $(X,Y)$ & Active & Idle & Active test & Idle test\\
 \end{center}
 If a box meets the active test square, it must miss the idle test square. Require a flight with $n+256\le Q$ ending at the station's input cut or starting at its output cut, modulo $Q$. Throughout this flight the station is idle.
 
-Stations have pitch $120S$ in $X$. Loader lanes occupy intervals of width two spaced $12S$ apart in $X$. The loader, panel and memory line lie in strips more than four apart in $Y$. The \repofile{lean/Strong/Serial/geometry.py}{serial geometry generator} specializes \code{PortGuard} for one line and \code{GateAisle} for the two loader lanes. The panel checks use \code{GateGuard} for \repofile{lean/Strong/Rule453/GateGuard.lean}{595} and \repofile{lean/Strong/Rule461/GateGuard.lean}{603}.
+Stations have pitch $120S$ in $\xi$. Loader lanes occupy intervals of width two spaced $12S$ apart in $\xi$. The loader, panel and memory line lie in strips more than four apart in $\eta$. The \repofile{lean/Strong/Serial/geometry.py}{serial geometry generator} specializes \code{PortGuard} for one line and \code{GateAisle} for the two loader lanes. The panel checks use \code{GateGuard} for \repofile{lean/Strong/Rule453/GateGuard.lean}{595} and \repofile{lean/Strong/Rule461/GateGuard.lean}{603}.
 
 \needspace{14\baselineskip}
 \subsection{The installed controller}\label{app:installed}
@@ -297,22 +301,15 @@ Obligation & Witness or check \\
 Size and stations & \repofile{lean/Strong/Serial/SerialHardware.lean}{\code{hardware}} counts the stations and spans and identifies the cut links. \repofile{lean/Strong/Common/GatePanel.lean}{\code{Row.valid}} checks the stations against the serial \repofile{lean/Strong/Serial/StationLayout.lean}{layout}.\\
 Paths and contacts & \repofile{lean/Strong/Common/HCompiler.lean}{\code{Built.meet}} checks joints. In the serial \repofile{lean/Strong/Serial/physical.py}{\code{GateRealize}}, \code{matching} identifies both sets of contacts.\\
 Separation & \repofile{lean/Strong/serial_routes_check.py}{\code{separated}} combines the same-link scan and \code{Zones.safe} for the 976 spans. In the serial \repofile{lean/Strong/Serial/geometry.py}{\code{GateReality}}, \code{full} adds panel, loader and memory.\\
-Feedback and orbit & \repofile{lean/Strong/Serial/SerialFinal.lean}{\code{pins}} supplies the six signals. \repofile{lean/Strong/Serial/SerialAssembly.lean}{\code{installed}} gives the orbit and the reference observation.\\
+Feedback and orbit & \repofile{lean/Strong/Serial/SerialFinal.lean}{\code{pins}} supplies the six signals. \repofile{lean/Strong/Serial/SerialAssembly.lean}{\code{installed}} gives the orbit and \repofile{lean/Strong/Serial/SerialObserve.lean}{\code{alarm\_wire}} identifies the halt bit.\\
 Receiver & \repofile{lean/Strong/Common/Interior.lean}{\code{terminal\_only}} isolates station 1. \repofile{lean/Strong/Common/Patch.lean}{\code{local\_at}} translates to its centre. Both use the \repofile{lean/Strong/Serial/geometry.py}{two-lane specialization}.\\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\runin{Signal numbers.}\phantomsection\label{app:controller-signals}In the notation of
-\paperlink[12]{finite-start/finite-start.pdf}{Section~5}, the six
-identities of \repofile{lean/Strong/Serial/Logic.lean}{\code{Logic.outputs}} are
-\[
-\begin{array}{c|cccccc}
-\text{Signal} &29&30&31&42&85&345\\ \hline
-\text{Value in slot }q &\mathbf{1}_{q=2T_0}&I(q+1)&V(q)&\pi(q+1)&h(q)&\omega(q+1)
-\end{array}
-\]
-Five match the loader and memory to the panel
+\runin{Signal numbers.}\phantomsection\label{app:controller-signals}Of the
+\paperlink[12]{finite-start/finite-start.pdf}{six signals at the end of Section~5},
+signals 29, 30, 31, 42 and 345 match the loader and memory to the panel
 (\repofile{lean/Strong/Serial/SerialPorts.lean}{\code{SerialLoader.alignment}}).
 With the internal contacts this gives the orbit by
 \repofile{lean/Strong/Common/Fabric.lean}{\code{Fabric.compose}} from the start in
@@ -321,13 +318,12 @@ With the internal contacts this gives the orbit by
 \runin{The reference origin.}Before terminal replacement the
 reference origin is live at some even tick if and only if signal~85
 is one in some slot. This point is $-a_r$ in receiver coordinates,
-outside $\Delta$. A pulse
-(\repofile{lean/Strong/Serial/SerialObserve.lean}{\code{alarm\_wire}})
-reaches the veto's input cut at $e-128$. Until entry,
+outside $\Delta$. A pulse reaches the veto's input cut at $e-128$. Until entry,
 \repofile{lean/Strong/Common/GateClocked.lean}{\code{Movie.gate\_before}}
 gives $A_r(k)$ at step $e-k$. At $k=96$ the point $(0,-1)$ of $YH$
 in 595 or $(1,0)$ of $\Sigma H$ in 603 covers $-a_r$, giving a hit at
-tick $2(e-96)$.
+tick $2(e-96)$. The printed start instead watches $p$ in the replacement
+terminal, whose first hit on a pulse is at tick $2e+10$.
 
 For the converse, only station~1 can reach this point at an even
 tick. In the \repofile{lean/Strong/Serial/geometry.py}{two-lane specialization}
@@ -374,10 +370,12 @@ through a second fork to the inhibitory input of veto \code{v187}.
 Its positive input is one, so it reports a zero. At $q+36=4\,194\,353$
 the first validity bit absorbs the probe and the veto reports a one.
 
-\runin{A bit across a slot boundary.}For phase registers $p_0,\ldots,p_5$
-of \paperlink[12]{finite-start/finite-start.pdf}{Section~5}, veto \code{v0}
-computes $\neg p_5$ (signal 32) using the constant one. Link 382 delivers
-it to $p_0$, a veto with inhibitor zero. Its positive port is
+\runin{A bit across a slot boundary.}In the
+\repofile{lean/Strong/Serial/StationLayout.lean}{register equations}
+of \paperlink[12]{finite-start/finite-start.pdf}{Section~5}, signals
+2 through 7 are $p_0,\ldots,p_5$. Veto \code{v0} uses signals 7 and 1
+to compute $s_{32}(q)=\neg p_5(q)$. Link 382 delivers this to register
+2 in slot $q+1$. This register is a veto with inhibitor zero. Its positive port is
 $(-12,-12)+H$ in 595 and $B_V$ of~\paperlink[6]{finite-start/finite-start.pdf}{(1)} in 603,
 in orientations $H$ and $JH$ respectively.
 

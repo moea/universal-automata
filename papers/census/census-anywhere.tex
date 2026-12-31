@@ -16,17 +16,19 @@ This counterexample to the decoding rule need never arise from the compiler.
 Taking height three at even offsets and zero at odd ones cancels
 the stagger of \paperlink[6]{census/supplement.pdf}{Supplementary Section~C.1}.
 All eight probes now select the same position in the column code
-\code{a0ab0b}, at index $Y+3(X+t)$ modulo six in generation $t$.
+\code{a0ab0b}, at index $Y+3(X+k)$ modulo six in generation $k$.
 At alignment they select $a$. At any match they all select $a$ or
 all select $b$, since a constant row cannot supply both colours.
 
 \runin{A common test for all 296 codes.}Use $g=1$ or 2 columns per site
-and $g$ ticks per generation. The code repeats after $q\in\{1,2,4\}$
-source sites and $H$ rows. In 253 classes it fills the plane. In 43
-keep one period between copies of the zero-source code (Section~\ref{sec:finite}).
+and $g$ host steps per generation. The code repeats after
+$q\in\{1,2,4\}$ source sites and $H$ rows. In 253 classes it fills
+the plane. In 43 keep one period between copies of the zero-source
+code ($H$ is the period $h$ of Section~\ref{sec:finite}).
 
-On halting translate by $(4gZ,0)$ at time $4gt$. Since $q\mid4Z$
-and $4t$ is even, the column types and phase are unchanged.
+At the halting display in generation $k=4t$, translate by $(4gZ,0)$
+at host step $T=gk$. Since $q\mid4Z$ and $k$ is even, the column
+types and phase are unchanged.
 The display gives $\eta_i$ on $S_8$ and $\mathtt{0011}$ at offsets
 3 through 6. These twelve \emph{source} positions form
 $A=S_8\cup\{3,4,5,6\}$. The host tests use eight to eleven sites.
@@ -34,12 +36,13 @@ At each chosen site $(gi+j,y)$, with $i\in A$, $0\le j<g$ and $y$
 in the band or one period, all source triples centred at $i$ consistent
 with these bits give the same colour. Thus all samples occur together.
 
-Conversely, suppose the pattern occurs at time $gt+u$ and translate
-$(gX+d,Y)$, with $0\le u,d<g$. For each $i\in A$ let $T_i$ consist
-of the possible source triples at $X+i$ in generation $t$, given just
+Conversely, consider a hit at an arbitrary host step $T$ and
+translate $(gX+d,Y)$. Write $T=gk+u$, with $0\le u,d<g$.
+For each $i\in A$ let $T_i$ consist
+of the possible source triples at $X+i$ in generation $k$, given just
 the samples at offset $i$. The sets depend on the five parameters
 \[
-        t\bmod2,\qquad u,\qquad d,\qquad X\bmod q,\qquad Y .
+        k\bmod2,\qquad u,\qquad d,\qquad X\bmod q,\qquad Y .
 \]
 For $g=1$ the code gives the colours directly. For $g=2$ each pair
 encodes its middle bit alone. Even when $d=j=1$ and $u=1$, the
@@ -50,9 +53,13 @@ Periodicity reduces $Y$ to $[0,H-1]$ for a repeated code.
 For a band, overlaps require $1-H\le Y<H$, and $H\le Y<2H$
 represents all disjoint translates on either side.
 
-An actual hit makes every $T_i$ nonempty and gives triples in
-$T_4,T_5$ agreeing on their two shared bits. For every alignment
-meeting these necessary conditions the finite check proves
+An actual hit makes every $T_i$ nonempty. It also supplies triples in
+$T_4,T_5$ agreeing on the bits at $X+4,X+5$. In rule~231, for
+example, shifting the probes down three rows at an even host step
+leaves every $T_i$ nonempty. Yet the two live probes at offsets
+4 and 5 would read the complement of source bit 5 and the bit
+itself (\paperlink[7]{census/supplement.pdf}{Supplementary Section~D.2}).
+For every alignment passing both checks the finite test proves
 \[
  \exists\delta\in\{0,1\}\quad\forall i\in S_8\quad
  \forall (a_{-1},a_0,a_1)\in T_i,\qquad a_\delta=\eta_i .
@@ -60,11 +67,7 @@ meeting these necessary conditions the finite check proves
 The actual triples therefore give all eight bits at $X+\delta$,
 proving halting.
 
-\paperlink[3]{census/supplement.pdf}{Supplementary Appendix~B} lists the probes for each host.
-\paperlink[7]{census/supplement.pdf}{Supplementary Appendix~D}
-works through a wrong phase, an intermediate tick and a pair of
-inconsistent neighbours.
-
+\paperlink[3]{census/supplement.pdf}{Supplementary Appendix~B} lists the probes.
 All 296 classes also admit vertically periodic witnesses on at most
 eleven sites. A cut may change the probes, as in rule~604.
 
@@ -84,13 +87,13 @@ of \paperlink[8]{census/supplement.pdf}{Supplementary Table~6} one block higher.
 On any source row a match on $S_8$ at position $z$ in generation
 $k$ gives the translate
 \[
-   \bigl(W(sk-z),-Hk\bigr)\qquad\text{at time }Gk+d .
+   \bigl(W(sk-z),-Hk\bigr)\qquad\text{at host step }T=Gk+d .
 \]
 Equation~\eqref{eq:read} supplies the data. The block above has signed
 local time $d-G<0$, so the guards see the idle picture, in its even
 phase for rule~131.
 
-\runin{Why the guards fix the displacement.}All eight data sites
+\runin{How the data and guards fix the displacement.}All eight data sites
 lie in one physical row at one residue modulo $(W,H)$. This residue
 must supply both colours within one layer type. We can forget time
 on still wires. In rule~131 we retain parity since $G=516$ keeps all
@@ -126,10 +129,12 @@ rule~131. The \repofile{data/check_circuit_occurrence.py}{finite replay}
 checks the histories, readout and displacements together.
 
 \Needspace{9\baselineskip}
-\runin{Reading a used circuit.}Both caps stay dead at $(p,H-1)$ at
-every time allowed by the guards. The data thus lie in layer $k\ge0$ at signed
-time $u=t-Gk$. The histories give the bottom cell at offset $p$ for
-input bit $c$.
+\runin{Reading a used circuit.}At the surviving displacement all data
+sites read the same offset $(p,H-1)$ in one layer. At every allowed
+host step $T$ both caps are dead there and the exterior is uniform.
+Since we need both colours, the layer has index $k\ge0$.
+At signed time $u=T-Gk$ the histories give the following values
+for input bit $c$.
 \begin{center}\small
 \begin{tabular}{@{}lcc@{}}
 \toprule
@@ -139,10 +144,12 @@ Other 23 still-wire circuits & $u\ge d$ & $v$\\
 131, even clocks only & $u\ge4$ & $0$\\\bottomrule
 \end{tabular}
 \end{center}
-On wires the picture at $L+2$ repeats that at $L$. In rule~131 step 534
-repeats step 528, preserving parity. Thus the idle pictures and the
-histories through $L+1$ and 533 respectively cover all time. Both
-colours are required, excluding constant readings.
+At every other clock the readout is constant across the layer.
+Both colours are required, so all eight sites report their inputs
+simultaneously. The table covers all time. On wires the picture at
+$L+2$ repeats that at $L$. In rule~131 step 534 repeats step 528,
+preserving parity. Thus the idle pictures and the histories through
+$L+1$ and 533 respectively suffice.
 
 Invert the shift at a surviving translate $(X,Y)$. The layer gives
 $k=-Y/H$. Site $i$ lies in block column $X/W-i$, so after XOR with
@@ -223,17 +230,18 @@ one column at spacing $D$, spanning $3D+1\le3(B+w-1)+1$ cells.
 \par\smallskip\noindent
 \begin{minipage}{.61\linewidth}
 The first halted head at $(x,0)$ sends no instruction and
-alarms create no heads. After $k\ge1$
+alarms create no heads. After $q\ge1$
 further rounds the positive rows are blank except for alarms at
-$(x,1),\ldots,(x,k)$. Indeed alarms spread only southwards,
+$(x,1),\ldots,(x,q)$. Indeed alarms spread only southwards,
 and horizontal triples touching one give blank off its column.
-For $k=m+1$
+For $q=m+1$
 read the pixel in block rows $1,1+m,1+2m,1+3m$. The first two
 see the alarm and the last two see blank.
 
 \smallskip
 Without a halt only simulated row zero can be nonblank.
-At time $tg+u$, $0\le u<g$, exact simulation at $tg$ and locality
+At host step $T=gk+u$, $0\le u<g$, exact simulation of round $k$
+at step $gk$ and locality
 give the evolving blank tiling outside \mbox{$-Ru\le y<w+Ru$}.
 This strip (one placement shaded) has height $w+2Ru\le B\le D$
 and meets at most one sample even at equality.
@@ -265,8 +273,8 @@ Section~\ref{sec:languages}.
 \runin{Grid and square on the same plane.}Let $(i,j)$ be the pixel
 just used. Test for $b,a,b$ at
 \[
-  \bigl(w(\xi+\delta)+i,w+j,gt\bigr),\qquad
-  \delta=-1,0,1,\quad \xi\in\mathbb Z,\quad t\ge0 .
+  \bigl(w(\xi+\delta)+i,w+j,gk\bigr),\qquad
+  \delta=-1,0,1,\quad \xi\in\mathbb Z,\quad k\ge0 .
 \]
 Row one stays blank without a halt. One round after a halt at $\xi$
 it contains a single alarm at $\xi$. Even the middle site suffices

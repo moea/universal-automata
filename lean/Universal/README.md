@@ -28,11 +28,11 @@ squares. Write $D=q^5\lfloor\log_2 q\rfloor$.
   every simulation, even allowing a fixed translation $(d_x,d_y)$ per
   round. In particular $D\le110g^2$. These numerical bounds allow the witness to depend on the host.
 
-For the [balanced tables](../../papers/intrinsic/intrinsic.pdf#page=9),
+For the [balanced tables](../../papers/intrinsic/intrinsic.pdf#page=10),
 [`geometry`](BalancedTable.lean) and [`WaveGeometry`](BalancedMacro.lean)
 use the following notation.
 
-| Lean | [Balanced tables, §5.3](../../papers/intrinsic/intrinsic.pdf#page=9) | Meaning |
+| Lean | [Balanced tables, §5.3](../../papers/intrinsic/intrinsic.pdf#page=10) | Meaning |
 | --- | --- | --- |
 | `n` | $q$ | Alphabet size |
 | `K` | $2k$ | Index of the unconditional rail, with $C=K+1$ rails in all |
@@ -72,6 +72,9 @@ $R$. See `CA.BlockLower.hard_target_drift_sharp` and its zero-drift
 counterpart `hard_target_sharp`. [BlockSize.lean](BlockSize.lean) converts
 the count to the explicit area inequalities. The earlier, weaker bounds
 remain available under their original names.
+The [corollary in §3.2](../../papers/intrinsic/intrinsic.pdf#page=6) gives a
+written counting argument and a finite torus test to compute one hard
+target for all 4,096 binary isotropic cross rules at once.
 
 ### Balanced construction
 
@@ -98,6 +101,18 @@ of the supplement gives smaller blocks for binary targets.
    of width $W$ and time $T$, `host_vn_exact` gives side $13WL$ and
    delay $42TL$.
 
+### Compact cubic construction
+
+For $q\ge2$ the [compact tables](../../papers/intrinsic/optimisations.pdf#page=6)
+use $L=16q+8q^3-8$ operations per side. In [Compact.lean](Compact.lean),
+`CA.Compact.wave_kinds` restricts the layout to eight operations and
+`eight_examples` exhibits all eight in the binary constant-zero layout.
+The two clearing rows share one port order. For binary targets the side
+and delay are 44 and 176 in X, then 572 and 3,696 in U.
+[CompactHosts.lean](CompactHosts.lean) proves the [physical costs](../../papers/intrinsic/intrinsic.pdf#page=16)
+for all 26 hosts, including side 78,936 and delay 321,552 in 3506.
+The worked trace and the smaller-alphabet proofs use the original cubic layout.
+
 ## From a local rule to a physical block
 
 Start with `Runs` in [Basic.lean](Basic.lean). A single substitution has positive side and time, distinguishes states inside each square and gives the exact next encoding for every configuration. [Composition.lean](Composition.lean) multiplies costs. [Grouping.lean](Grouping.lean) gives the coordinate identities for packing four tiles per cell, including at negative coordinates.
@@ -107,7 +122,7 @@ Start with `Runs` in [Basic.lean](Basic.lean). A single substitution has positiv
 | Step in the paper | Where to read the proof |
 | --- | --- |
 | Arbitrary offsets to the cross | [Radius.lean](Radius.lean) bounds the number of steps and states. |
-| Cross to two waves | In [Macro.lean](Macro.lean) `hb` and `vb` specify **every** outgoing bit. Compare `.st` and `.tabB` of `hb` and `.cS` and `.cN` of `vb` with the four segment formulas in [Supplementary Appendix B.1](../../papers/intrinsic/optimisations.pdf#page=4). The four `edge_*` lemmas match neighbouring blocks. In [Plane.lean](Plane.lean) `pic_step` proves the update, `pic_zero` and `pic_end` identify both ends of a round. [WaveKinds.lean](WaveKinds.lean) checks the nine-operation restriction for the cubic and balanced layouts separately (`CA.wave_kinds` and `CA.Balanced.wave_kinds`). It also checks the 3474 example and the projection onto the western neighbour. |
+| Cross to two waves | In [Macro.lean](Macro.lean) `hb` and `vb` specify **every** outgoing bit. Compare `.st` and `.tabB` of `hb` and `.cS` and `.cN` of `vb` with the four segment formulas in [Supplementary Appendix B.1](../../papers/intrinsic/optimisations.pdf#page=4). The four `edge_*` lemmas match neighbouring blocks. In [Plane.lean](Plane.lean) `pic_step` proves the update, `pic_zero` and `pic_end` identify both ends of a round. [WaveKinds.lean](WaveKinds.lean) checks the nine-operation restriction for the original cubic and balanced layouts separately (`CA.wave_kinds` and `CA.Balanced.wave_kinds`). It also checks the 3474 example and the projection onto the western neighbour. |
 | Operations to the street automaton $U$ | The triples in [CrossingData.lean](CrossingData.lean) encode the kind and two output masks with bit $13y+x$ at $(x,y)$. [CrossingBlocks.lean](CrossingBlocks.lean) uses all 832 runs in Lemma 1. [Crossing.lean](Crossing.lean) proves Theorem 4 as `CA.planar_street_universal`. |
 | $U$ to physical tiles | [Tiles.lean](Tiles.lean) and [BlinkTiles.lean](BlinkTiles.lean) join the histories on each seam. In addition to the 128 runs, verify that each orientation distinguishes all eight pictures. [The numbered files](Tiles/) cover twelve rules. For 474 start at [Data.lean](../Theorem252/Data.lean) and follow the checked pieces into [Theorem252.lean](../Theorem252.lean). |
 | Thirteen hosts and their exchanges | In [TheoremA.lean](../TheoremA.lean) the witnesses `HostCost.valid252` through `HostCost.valid3832` prove the physical simulation and rule exchange for each row. `rows_valid` combines them. `shared_tiles` checks equality of the complete tables within sets 1 and 6. `thirteen_universal_classes` covers all thirteen classes. `universal_wire_classes` covers the ten wire constructions. `intrinsic_numbered_hosts` gives universality and `printed_costs` gives the costs. |
@@ -118,7 +133,7 @@ The alternative [common clock](Clock/README.md) has a checked cost **given a sch
 
 ### How the two seam lines give a tiling
 
-In the [3506 example](../../papers/intrinsic/optimisations.pdf#page=10), use [`TileSet.pic`](Tiles.lean#L34) for the interior and [`BlinkTiles.seams`](Tiles.lean#L48) for the four ordered pairs of lines. [`Shape.check_sound`](Blocks.lean#L137) gives all seam checks through time $G$ and the masked interior at $G$.
+In the [3506 example](../../papers/intrinsic/optimisations.pdf#page=11), use [`TileSet.pic`](Tiles.lean#L34) for the interior and [`BlinkTiles.seams`](Tiles.lean#L48) for the four ordered pairs of lines. [`Shape.check_sound`](Blocks.lean#L137) gives all seam checks through time $G$ and the masked interior at $G$.
 
 1. [`sharedSeams`](Tiles.lean#L96) identifies the prescribed histories on the two sides of each edge.
 2. In [`assembly_of_runs`](Tiles.lean#L108), [`vert`](Tiles.lean#L130) equates the two columns bit by bit and [`horiz`](Tiles.lean#L139) does the same for rows. One line belongs to the first interior and the other to its neighbour.

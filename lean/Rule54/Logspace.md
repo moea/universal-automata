@@ -7,8 +7,7 @@ Repeat the outer two indefinitely. The fixed word must occur somewhere in
 this row's orbit, at any position and any nonnegative time, exactly on
 halting inputs.
 
-The [pattern occurrence paper](../../papers/census/census.pdf) also treats **complete machine descriptions** as input to
-the planar encoders. [Theorem 1](#literal-rectangles-for-arbitrary-binary-inputs)
+[Corollary A](../../papers/census/census.pdf#page=2) composes this row printer with a [fixed interpreter](../Computability/Interpreter.lean) for **complete machine descriptions**. The same row supports the full word and its eight-site restriction. [Theorem 1](#literal-rectangles-for-arbitrary-binary-inputs)
 fixes a printer per host and covers every bit string.
 
 **Which binary inputs are distinct?** [`inputTape`](LogspaceCompile.lean)
@@ -43,7 +42,7 @@ with two extra bits on the left and one on the right, independently of
 either program period. Reflected circuits need the second bit on the left.
 On a halt, `compact_display` combines this equality with
 [LoaderAlignment](LoaderAlignment.lean) to locate the entire padded word
-on [the compact row](../../papers/census/census.pdf#page=17).
+on [the compact row](../../papers/census/census.pdf#page=19).
 
 ## Why changing the cuts cannot rescue the published compiler
 
@@ -56,8 +55,8 @@ here are [Vukovic's pinned Lean development](https://github.com/SpectralOP/rule5
    tape, a delimiter and the reversed left tape on the interpreter's right.
    In `U15BiTag.frame` followed by `U15Print.tokens` these cost at least 80,
    8, 28 per data bit and 68 for the delimiter. The last bit is always one.
-   Thus the little-endian right tape counter $R$ is at least $2^{28m+155}$.
-2. `Tag.encoding` writes two letters per unit of $R$ and `Weighted.encode`
+   Thus the little-endian right tape counter $r_*$ is at least $2^{28m+155}$.
+2. `Tag.encoding` writes two letters per unit of $r_*$ and `Weighted.encode`
    writes 198 bits per real letter. Thus the physical start has
    $n\ge396\cdot 2^{28m+155}$ data slots.
 3. Let $P=2^{24}$ and $C=56{,}897{,}671$ be the original slot pitch in digits
@@ -113,7 +112,7 @@ right counter internally, without firing that event on the way.
 For a fixed source machine the interpreter's left tape depends only on
 the machine. Its numerical value $l$ is a constant, however large. The
 scanned interpreter bit is false. The remaining variable is the right
-counter $R$. All letters below refer to the new deletion-two production
+counter $r_*$. All letters below refer to the new deletion-two production
 table, before conversion to a binary queue.
 
 ### Folding duplicate productions
@@ -189,22 +188,33 @@ letter comes from the fresh output. No active letter during loading
 can be 98.
 
 Printing and loading have different costs. With $m$ input bits to the
-right of the head, the release sweep consumes $R$ pairs $\texttt{RE}$,
-where $R \ge 2^{28m+155}$. Even a machine that halts immediately
+right of the head, the release sweep consumes $r_*$ pairs $\texttt{RE}$,
+where $r_* \ge 2^{28m+155}$. Even a machine that halts immediately
 incurs this cost.
 
 For a fixed machine and initial state, the
 [written analysis in §5.2](../../papers/census/census-loader.tex)
-gives $\Theta(R)$ tag deletions through release. Including padding,
-the same sweeps cost $\Theta(N\,93^{2N})$ binary queue reads for padded
-stream length $N$. Each discarded frame in the first sweep produces
+gives $\Theta(r_*)$ tag deletions through release. For two streams of
+$N$ bits each, the initial queue contains $4N+2l+6$ frames of 198 bits
+and three pads of 396 bits. Including padding, the sweeps take
+$R=\Theta(N\,93^{2N})$ binary queue reads. Each discarded frame in the first sweep produces
 a padding token that gives 93 more such tokens on the next sweep.
-The duration of a read in elementary Rule 54 steps varies.
+
+The time for a read is proportional to the current distance between
+the program and receiver fronts. Starting with $u'$ bits in the queue,
+the first $R$ reads take $\Theta(Ru'+R^2)$ elementary Rule 54 steps
+for $R\ge1$.
+For a fixed machine and state the release checkpoint therefore takes
+$\Theta(N^2\,93^{4N})$ elementary steps. At that checkpoint the old
+trailing pads and the first fresh frame of $\texttt{01}$ have been
+consumed. This written estimate concerns loading alone.
+[Physical.lean](Physical.lean) checks the sequence of checkpoints
+and crossings used in the detection proof.
 
 ### Choosing the streams in logspace
 
 Let $N$ be the least power of two at least the length of the interpreter's
-right tape. Pad the binary digits of $R$ with leading zeros to length $N$
+right tape. Pad the binary digits of $r_*$ with leading zeros to length $N$
 and call them $b_1,\dots,b_N$, most significant first. Take
 
 $$
@@ -231,7 +241,7 @@ $\bigoplus_{j\subseteq k}x_{N-j}=b_{N-k}$. Each strict submask occurs
 an even number of times in the double sum. Entry $2N$ is one exactly
 when $k=0$. Thus the counter receives all $N$ bits in order and the
 first trim occurs on the final pair of sweeps. In particular, release
-returns $r=R$ and no earlier release can occur.
+returns $r=r_*$ and no earlier release can occur.
 
 In [LogspaceSchedule.lean](LogspaceSchedule.lean), `Detector.Loader.planned_input`
 verifies the full schedule through release. The proof counts from the

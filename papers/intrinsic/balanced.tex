@@ -23,10 +23,12 @@ $L^2\le2352q^5(\lfloor\log_2 q\rfloor+1)$.
 \end{lemma}
 
 \begin{proof}
-\runin{Selection.}Write $o=\ell a+b$, with $0\le a<m$
-and $0\le b<\ell$. The two copies of the centre state travel on
-lanes $O_o$ and $J_o$. A tests the quotient $a$ on $O$ and B
-the remainder $b$ on $J$.
+\runin{Selection.}Here $a,b$ denote the quotient and remainder in
+$o=\ell a+b$, with $0\le a<m$ and $0\le b<\ell$.
+The two copies of the centre state travel on
+lanes $O_o$ and $J_o$. An A row survives only if its guessed quotient
+agrees with $a$ at $O_o$. A B row must guess the remainder $b$
+correctly to pass $J_o$.
 
 For $0\le c<C$ let $\rho_c(z)$ be
 the signal on rail $c$ for output $z$. Number bits from zero at
@@ -54,41 +56,15 @@ At $T_r$ allow the crossing exactly when $\rho_{c_j}(v_{rj})=1$, where
 Reduction modulo $q$ fills unused entries. For each rail $c$ only
 $j_c=e+q(s+q(b+\ell c))$ matches the east, south and remainder inputs.
 Since $\ell a+b=o<q$, we have $v_{r_*,j_c}=z'=f(o,\omega,e,n,s)$.
-Thus $j_c$ passes $T_{r_*}$ exactly when $\rho_c(z')=1$.
-
-\needspace{16\baselineskip}
-\runin{Why the $J$ test matters.}Take $q=32$, so $m=19$,
-$\ell=2$ and $C=11$. The tables now have $19\cdot32^2$ and
-$22\cdot32^2$ rows. Only 16 of the 19 quotient indices can be active,
-since $\lfloor31/2\rfloor=15$. Consider the rule and input
-\[
- f(o,\omega,e,n,s)=(o+5+\omega+2e+4n+8s)\bmod32,\qquad
- (o,\omega,e,n,s)=(23,1,2,3,4).
-\]
-The rule adds $54\equiv22\pmod{32}$ to the centre, giving $z'=13$.
-Swapping east and west would give $12$. The winning A row is
-$r_*=1+32(3+32\cdot11)=11{,}361$.
-Rail~7 asks whether bit three is one. Its two B rows with
-$(e_j,s_j)=(2,4)$ try both remainders.
-\begin{center}\small
-\begin{tabular}{@{}cccccc@{}}
-\toprule
-Row $j$ & Trial $b_j$ & Trial centre & $v_{r_*,j}$ & $T_{r_*}$ & $J_{23}$\\\midrule
-$14{,}466$ & 0 & 22 & $12=(01100)_2$ & pass & veto\\
-$15{,}490$ & 1 & 23 & $13=(01101)_2$ & pass & pass\\
-\bottomrule
-\end{tabular}
-\end{center}
-Both answers have bit three set. Since $23\bmod2=1$, $J_{23}$ vetoes
-the trial $b_j=0$. Without this check the same wrong guess would light
-rail~0, contradicting the low bit of $13$.
+Thus the pulse on row $j_c$ passes $T_{r_*}$ exactly when
+$\rho_c(z')=1$.
 
 \runin{Reading the rails.}Each candidate $z$ has a westward decoder
 row. Start with $\mathrm{fork}_V$ at $R_{2k}$, veto on all $R_c$ with
 $\rho_c(z)=0$ and join at $Z_z$. A wrong candidate encounters a lit rail at the highest
 bit where it differs from $z'$. The correct candidate reaches its
 join. All tests preserve the rails for the rows farther north.
-Figure~\ref{fig:decode} continues the example.
+Figure~\ref{fig:decode} shows two such rows.
 
 \begin{figure}[tp]
 \centering
@@ -113,10 +89,10 @@ Figure~\ref{fig:decode} continues the example.
   \node[right] at (10.32,1.25) {stops at $R_7$};
   \node[left] at (-.36,2.21) {rail};
 \end{tikzpicture}
-\caption{Two decoder rows for $q=32$. Here $m=19$ and $\ell=2$.
-An output of $13=(01101)_2$ lights rails $1,2,5,7,8$ and the
-start rail $10$. Circles mark vetoes. The row for $5=(00101)_2$
-fails at bit three. The spacing is schematic.}
+\caption{Two decoder rows for $q=32$. Read left from rail 10.
+For bit $i$, rail $2i$ means zero and rail $2i+1$ means one.
+Circles mark vetoes. For output $13=(01101)_2$, the row for
+$5=(00101)_2$ stops at lit rail 7 (bit three). Spacing is schematic.}
 \label{fig:decode}
 \end{figure}
 
@@ -192,26 +168,6 @@ The boundary calculation of Section~\ref{sec:waves} thus puts all
 four inputs to B on the return wave $t+x+y=2L+\sigma$.
 The $P,J$ path, rails and decoder stay inside the square.
 
-\needspace{9\baselineskip}
-\runin{Two trials in parallel.}The two rail-7 trials above start before
-A finishes. Write $Y_4,y_B,y_A$ for the $y$-coordinates of Store~4,
-either trial and the winning A row. Table~\ref{tab:balanced} gives
-$x(S_4)+Y_4=x(T_{r_*})+y_A=\sigma+h$ and $Y_4<y_B<y_A$.
-The trial starts on $S_4$ at $3h-(y_B-Y_4)$, passes $E_2$ and meets
-the pulse on $T_{r_*}$ at $3h+(y_A-y_B)$. Ticks below are relative
-to A's turn at $3h$.
-\begin{center}\small
-\begin{tabular}{@{}crrrrr@{}}
-\toprule
-Trial $b_j$ & Start at $S_4$ & Pass $E_2$ & Pass $T_{r_*}$ & Test $J_{23}$ & Join $R_7$\\\midrule
-0 & $-29{,}117$ & $-29{,}057$ & $+38{,}845$ & $+61{,}325$ & ---\\
-1 & $-31{,}165$ & $-31{,}105$ & $+36{,}797$ & $+59{,}277$ & $+59{,}437$\\
-\bottomrule
-\end{tabular}
-\end{center}
-The $b_j=1$ trial starts $2\cdot32^2=2{,}048$ ticks earlier.
-Only this trial reaches $R_7$.
-
 \needspace{18\baselineskip}
 \runin{Checking the invariant.}Use row names for their $y$-coordinates.
 A downward segment from row $i$ to $j$ has outputs $i\le y<j$
@@ -271,11 +227,6 @@ At height $y_B(j)$ the westbound output is one exactly when
  && x\le x(J_o)&\ \Longrightarrow\ b_j=b .
 \end{aligned}
 \]
-For example, both rail-7 trials satisfy the conditions down to
-$x=304$. At $x=x(J_{23})=303$ the last implication cuts off row
-$14{,}466$. Row $15{,}490$ still has a westbound output at $x=144$,
-one step before its join at $x(R_7)=143$.
-
 A veto on an unlit lane passes the row. All tests preserve the vertical input.
 
 \runin{Decoding and reset.}At the joins all three tests apply, so
@@ -309,3 +260,49 @@ $L=4+32q+8M\le14M$, giving
   \qedhere
 \]
 \end{proof}
+
+\begin{center}
+\fbox{\begin{minipage}{.95\linewidth}\small
+\textbf{Two trials for the same rail.} Take $q=32$, so $m=19$,
+$\ell=2$ and $C=11$. Only 16 quotient indices can be active since
+$\lfloor31/2\rfloor=15$. Consider
+\[
+ f(o,\omega,e,n,s)=(o+5+\omega+2e+4n+8s)\bmod32,\qquad
+ (o,\omega,e,n,s)=(23,1,2,3,4).
+\]
+The answer is $13$ as in Figure~\ref{fig:decode}. Swapping east and
+west would give $12$. The winning A row is
+$r_*=1+32(3+32\cdot11)=11{,}361$. Rail~7 asks whether bit three is one.
+Two B rows with $(e_j,s_j)=(2,4)$ try both remainders.
+\begin{center}
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+Row $j$ & Trial $b_j$ & Trial centre & $v_{r_*,j}$ & $T_{r_*}$ & $J_{23}$\\\midrule
+$14{,}466$ & 0 & 22 & $12=(01100)_2$ & pass & veto\\
+$15{,}490$ & 1 & 23 & $13=(01101)_2$ & pass & pass\\
+\bottomrule
+\end{tabular}
+\end{center}
+Both trial answers have bit three set. At $x(J_{23})=303$ the pulse
+for remainder zero stops because $23\bmod2=1$. Without the remainder
+test the same wrong guess would also light rail~0, contradicting
+the low bit of $13$.
+
+\smallskip
+\textbf{Timing relative to A's turn at tick $3h$.}
+Both trials start before the winning A pulse turns north.
+In the receiving square put $Y_4=y(\mathrm{Store}\ 4)$,
+$y_B=y(\mathrm B_j)$ and $y_A=y(\mathrm A_{r_*})$. Since
+$x(S_4)+Y_4=x(T_{r_*})+y_A=\sigma+h$, a trial starts at relative
+time $Y_4-y_B$ and meets the winning pulse at $y_A-y_B$.
+\begin{center}
+\begin{tabular}{@{}crrrrr@{}}
+\toprule
+$b_j$ & Start at $S_4$ & Pass $E_2$ & Pass $T_{r_*}$ & Test $J_{23}$ & Join $R_7$\\\midrule
+0 & $-29{,}117$ & $-29{,}057$ & $+38{,}845$ & $+61{,}325$ & ---\\
+1 & $-31{,}165$ & $-31{,}105$ & $+36{,}797$ & $+59{,}277$ & $+59{,}437$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{minipage}}
+\end{center}

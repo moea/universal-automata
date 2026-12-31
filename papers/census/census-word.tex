@@ -5,19 +5,19 @@ Without the grid, even an encoded nonhalting machine exhibits the three
 zeros of Theorem~\ref{thm:E} after one step. Inside a station gap the initial background
 $\mathtt{1101}$ becomes $\mathtt{0010}$. Both nonzero offsets are
 $2\bmod4$, so a start at residue one gives three dead cells. The
-pitch $4P$ ensures room in every initial program bank.
+slot width of $4P$ cells leaves room in every initial program bank.
 
 Follow the last westward flight before the first subtraction on a
-halting read (Lemma~\ref{lem:geometry}). With the station at cell
-$X=4LP$, take the picture when the train anchor reaches digit
+halting read (Lemma~\ref{lem:geometry}). Measure cell offsets from
+the station origin $X=4LP$. Take the picture when the train anchor reaches digit
 $LP+\Delta$ for $\Delta=P/2$. Moving one digit per grouped tick, it
 reaches $LP+161{,}087$ another 8,227,521 grouped ticks later.
 Theorem~\ref{thm:E} then reads from $x_j=X+3$.
 
-In the earlier picture the end digits start at offsets $4\Delta=2P$
-and $2P+J$ in cells, where $J=4\cdot9{,}996$. Put $K=106{,}009$.
-The diagram gives the eight offsets $S_8$ in cells and the required
-bits. Distances are schematic.
+In the earlier picture the end digits start at cell offsets $4\Delta=2P$
+and $2P+J$, where $J=4\cdot9{,}996$. Put $K=106{,}009$.
+The word starts at $X+\ell$, where $\ell=-4KP+9$ is the leftmost
+of the eight offsets $S_8$ below. Distances are schematic.
 \begin{center}
 \begin{tikzpicture}[x=1cm,y=1cm,font=\small]
   \foreach \x/\labeltext in {.6/Program,4.05/Station,8.1/Leading end,12.65/Trailing end}
@@ -36,11 +36,24 @@ bits. Distances are schematic.
 \end{tikzpicture}
 \end{center}
 
-At a match with origin $X$ and elementary time $t$ the spacings
-identify the long train. The ends force $X+t\equiv0\pmod4$.
-The station forces $4\mid t$ and locates the program front.
-We look so far west because the first 106,008 unused stations
-agree in phases 92 and 98.
+Suppose all eight bits match at origin $X$ and elementary time $t$.
+The opposite bits at offsets 0 and 12 and the two pairs at the train
+ends require three departures from the periodic background at grouped
+tick $\lfloor t/4\rfloor$. Their spacing excludes collisions and puts
+the two eastern departures on the long train, proving a read of one.
+The four end probes then give $X+t\equiv0\pmod4$. Under this congruence
+the station probes match only at $X=4LP$ with $4\mid t$.
+The distant bit now identifies phase~98. We look so far west because
+the first 106,008 unused stations agree in phases 92 and 98.
+
+\runin{Choosing the probes.}Take opposite bits at equal residues
+modulo four to rule out the periodic background. At the leading
+end, cross from the high bit of $\mathtt d$ to that of $\mathtt1$.
+At the trailing end, pair the second bit of the last $\mathtt1$
+with the only live bit at that residue in the last $\mathtt{11d11}$.
+At the station start with the high bits differing between the
+first and fourth digits. The finite tests below give the remaining
+station offset, 43.
 
 \begin{theoremx}[unrestricted occurrence on the original Rule~54 row]\label{thm:word}
 There is a fixed binary word $\eta$ on $[\ell,h]\cap\mathbb Z$, where
@@ -154,9 +167,9 @@ In every case $X+s\equiv z+s\equiv0\pmod4$.
 \begin{tabular}{@{}lrrrr@{}}
 \toprule
 Steps $s$ & 0 & 1 & 2 & 3\\\midrule
-Offset $z$ & 0 & 7 & $-2$ & 5\\
-Count $\mathtt{10}$ & 14 & 5 & 13 & 6\\
-Count $\mathtt{100}$ & 1 & 0 & 0 & 0\\\bottomrule
+Train $z$ & 0 & 7 & $-2$ & 5\\\midrule
+Station $\mathtt{10}$ & 14 & 5 & 13 & 6\\
+Station $\mathtt{100}$ & 1 & 0 & 0 & 0\\\bottomrule
 \end{tabular}
 \end{minipage}
 \par\smallskip\noindent
@@ -166,10 +179,14 @@ Slot $k$ holds the charge-three subtractor at $L$, an empty word
 or a record $T_2,T_{18}$ with zero or five leading $\mathtt d$ digits.
 For each such word $U$ put $x=X-4kP$. A station probe's
 cone meets $U$, so $-46\le x\le4|U|+3$. Try $x=4j-s$ for
-$-12\le j\le |U|+1$. Evolve all six words on background for
-$s$ steps and read $x,x+12,x+43$. The last two rows count
-pairs $(U,j)$ matching the indicated prefix.
-The sole survivor is the subtractor at $(s,x)=(0,0)$.
+$-12\le j\le |U|+1$. Evolve the six words on background for
+$s$ steps. The station rows count pairs $(U,j)$ matching at
+$x,x+12$ and then also at $x+43$. The first test leaves
+$14+5+13+6=38$ of the 648 triples $(s,U,j)$. To recover the third
+probe, compare these 38 pictures with the aligned subtractor at each
+of its 48 bit offsets. Only offset 43 eliminates all 37 unwanted
+pictures. This uniqueness concerns just the specified first two probes
+and search interval. The survivor has $(s,x)=(0,0)$.
 Thus $k=L$ and $X=4LP$ at a grouped tick.
 The tenth bit at $L-K$ forces phase~98 by the program table.
 Lemma~\ref{lem:signal} gives halting.

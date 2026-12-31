@@ -71,4 +71,5 @@ For two states on the cross, $H=3+1+4+3+5+1=17$. Making five copies of each regi
 | Construction | Side in cells of $U$ | Steps per generation |
 |---|---:|---:|
 | [Common clock](../Clock.lean) | 23,296,000 | 5,117,952,000 |
-| [Two waves](../Crossing.lean) | 650 | 4,200 |
+| [Original cubic layout](../Crossing.lean) | 650 | 4,200 |
+| [Compact cubic layout](../Compact.lean) | 572 | 3,696 |

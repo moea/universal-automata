@@ -50,12 +50,12 @@ The sparse test formerly called K is part (iii) of Theorem 1 and is proved in §
 
 ## Following a proof
 
-- **Finite-start computation** — Follow [one move to the right](finite-start/finite-start.pdf#page=9). The [common sweep](finite-start/finite-start.pdf#page=8) drives both layouts. The [single-diagonal schedule](finite-start/finite-start.pdf#page=10) separates old echoes from new writes. A [reply crossing the memory line](finite-start/finite-start.pdf#page=13) illustrates the clearance argument, and the [one-state example](finite-start/finite-start.pdf#page=18) counts the variable sites alongside a lower bound on the fixed hardware. The [logspace reduction](finite-start/finite-start.pdf#page=18) covers all three origin schedules. The supplement gives the [detailed route trace](finite-start/supplement.pdf#page=6), [device replays](finite-start/supplement.pdf#page=7) and [parallel design](finite-start/supplement.pdf#page=8).
-- **Intrinsic simulation** — Start with [Theorem 1](intrinsic/intrinsic.pdf#page=4). Section 3.2 uses two symbol blocks to [choose one hard target for all 4,096 rules](intrinsic/intrinsic.pdf#page=6), even with unrestricted delay and drift. Follow the [two waves](intrinsic/intrinsic.pdf#page=8) into the [balanced lookup](intrinsic/intrinsic.pdf#page=9). The [32-state example](intrinsic/intrinsic.pdf#page=10) shows why a guessed centre needs a remainder check. The [seam proof](intrinsic/intrinsic.pdf#page=15) assembles the host tiles. The supplement gives the [binary cubic trace](intrinsic/optimisations.pdf#page=5), [wire classification](intrinsic/optimisations.pdf#page=8) and [smaller alphabets](intrinsic/optimisations.pdf).
-- **Pattern occurrence** — Start with the [fixed tails and target in Rule 54](census/census.pdf#page=2) and the [three tests on one plane](census/census.pdf#page=5). See [why phase 98 means halt](census/census.pdf#page=6), then [why an eight-bit match certifies a halt](census/census.pdf#page=12). [Supplementary Appendix G](census/supplement.pdf#page=11) works through a collision.
-  - **Input** — [Theorem 4](census/census.pdf#page=14) and the [compact row](census/census.pdf#page=17) explain how to print a short start without losing the signal. The [shorter marker](census/supplement.pdf#page=15) is optional.
-  - **Planar hosts** — Try [the two guards in rule 594](census/census.pdf#page=5), then check [false alignments](census/census.pdf#page=23) and [inconsistent neighbours](census/supplement.pdf#page=8). For a fixed exterior, try [rule 2142](census/census.pdf#page=22) against the [cut table](census/supplement.pdf#page=9).
-  - **Four sites** — [Proposition 3](census/census.pdf#page=25) gives an unrestricted test for every square, zero-drift intrinsically universal host. The construction needs only one pixel at aligned positions and times.
+- **Finite-start computation** — Follow [one move to the right](finite-start/finite-start.pdf#page=9). The [common sweep](finite-start/finite-start.pdf#page=9) drives both layouts. The [single-diagonal schedule](finite-start/finite-start.pdf#page=10) separates old echoes from new writes. A [reply crossing the memory line](finite-start/finite-start.pdf#page=14) illustrates the clearance argument, and the [one-state example](finite-start/finite-start.pdf#page=19) counts the variable sites alongside a lower bound on the fixed hardware. The [logspace reduction](finite-start/finite-start.pdf#page=19) covers all three origin schedules. The supplement gives the [detailed route trace](finite-start/supplement.pdf#page=6), [device replays](finite-start/supplement.pdf#page=6) and [parallel design](finite-start/supplement.pdf#page=8).
+- **Intrinsic simulation** — Start with [Theorem 1](intrinsic/intrinsic.pdf#page=4). Section 3.2 uses two symbol blocks to [choose one hard target for all 4,096 rules](intrinsic/intrinsic.pdf#page=6), even with unrestricted delay and drift. Follow the [two waves](intrinsic/intrinsic.pdf#page=8) into the [balanced lookup](intrinsic/intrinsic.pdf#page=10). The [32-state example](intrinsic/intrinsic.pdf#page=13) shows why a guessed centre needs a remainder check. The [seam proof](intrinsic/intrinsic.pdf#page=15) assembles the host tiles. The [compact layout](intrinsic/intrinsic.pdf#page=16) reduces both binary costs by 12% using [eight operations](intrinsic/optimisations.pdf#page=6). The supplement gives the [binary cubic trace](intrinsic/optimisations.pdf#page=5), [wire classification](intrinsic/optimisations.pdf#page=9) and [smaller alphabets](intrinsic/optimisations.pdf).
+- **Pattern occurrence** — Start with [Corollary A on fixed tails and a fixed target in Rule 54](census/census.pdf#page=2) and the [three tests on one plane](census/census.pdf#page=5). See [why phase 98 means halt](census/census.pdf#page=7), then [why an eight-bit match certifies a halt](census/census.pdf#page=13). [Supplementary Appendix G](census/supplement.pdf#page=11) works through a collision.
+  - **Input** — [Theorem 4](census/census.pdf#page=15) and the [compact row](census/census.pdf#page=19) explain how to print a short start without losing the signal. The [timing proof](census/census.pdf#page=18) counts elementary steps through the full release sweep. The [shorter marker](census/supplement.pdf#page=15) is optional.
+  - **Planar hosts** — Try [the two guards in rule 594](census/census.pdf#page=5), then check [false alignments](census/census.pdf#page=25) and [inconsistent neighbours](census/supplement.pdf#page=8). See [Corollary B](census/census.pdf#page=5) for the effect of changing the exterior in 42 classes. Try [rule 2142](census/census.pdf#page=24) against the [cut table](census/supplement.pdf#page=9).
+  - **Four sites** — [Proposition 3](census/census.pdf#page=27) gives an unrestricted test for every square, zero-drift intrinsically universal host. The construction needs only one pixel at aligned positions and times.
   - **Prediction** — [Proposition 3 of the Rule 110 note](census/rule110.pdf#page=7) proves P-completeness directly for all 13 intrinsic classes (26 rules). Section 4 separates the published NC reductions for two freezing classes from the conditional transfer to 27 classes under logspace reductions.
 
 ## Reading a rule number
@@ -101,9 +101,9 @@ reject malformed descriptions of starts.
 | Initial plane | Observation | Conclusion |
 |---|---|---|
 | Initially uniform with finite changes | Fixed origin, even ticks or all ticks | For each of 595 and 603 the background alternates. On encoded lists every first hit is even. Complement both the start and test for the exchange. |
-| Either uniform plane with finite changes | [Four horizontal sites anywhere](finite-start/finite-start.pdf#page=17) | Complete for 595 and 603 with **1001**, and for 1087 and 1055 with **0110**, at every sufficiently large odd spacing. |
+| Either uniform plane with finite changes | [Four horizontal sites anywhere](finite-start/finite-start.pdf#page=18) | Complete for 595 and 603 with **1001**, and for 1087 and 1055 with **0110**, at every sufficiently large odd spacing. |
 | Uniform with finite changes | Pattern on an affine grid, including unrestricted search | Decidable in at least 809 classes (1,584 rules), including 11 of the 13 intrinsic classes. |
-| Piecewise periodic | Pattern on an affine grid, including unrestricted search | Decidable in at least **26 classes (46 rules)** by the five procedures in [Appendix A.3](census/census.pdf#page=29). |
+| Piecewise periodic | Pattern on an affine grid, including unrestricted search | Decidable in at least **26 classes (46 rules)** by the five procedures in [Appendix A.3](census/census.pdf#page=31). |
 | Fixed doubly periodic exterior with finite changes | Fixed square anywhere or at the origin | Every intrinsically universal host under [Definition 1](intrinsic/intrinsic.pdf#page=4) admits such a halting test. |
 | Piecewise periodic | At most three sites on a grid. Anywhere, up to twelve sites or a fully specified square pattern. | One logspace start supports all three tests in **335 classes (650 rules)**. |
 | A chosen piecewise-periodic exterior per rule with finite changes | All three tests on the same changes | **82 classes (152 rules)** with linear-area changes. |
@@ -160,7 +160,7 @@ Run `make -C papers index` with Python 3 to rebuild the articles and
 regenerate [proofs.md](proofs.md). This checks labels, page numbers and
 links to declarations in the audit lists. It checks each bibliography against
 the citations in that article. For intrinsic universality it compares the printed
-Rule 3474 lookup matrix, rule names, tile groups, exchanges and costs with the
+Rule 3474 lookup matrix, rule names, tile groups, exchanges and both sets of costs with the
 Lean literals. For pattern occurrence it checks the direct witness counts against
 `Sparse.histogram`. It also compares the 335 entries in the supplement’s directory
 with the catalogue and the cut tables, and matches the 26 Rule 110
@@ -235,7 +235,7 @@ on every binary string, with a variable machine and input. The exact
 [probe counts](../lean/Rule54/ObserverCounts.lean) refer to distinct coordinates
 of these specific tests in both colour conventions. The build verifies
 the fixed interpreter and literal tile printers for all 335 classes
-and the bitmap printers for the 82 fixed exteriors in [Appendix B](census/census.pdf#page=30).
+and the bitmap printers for the 82 fixed exteriors in [Appendix B](census/census.pdf#page=32).
 Use the retained build above and set `MATHLIB` to the
 [prepared Mathlib checkout](../lean/Computability/README.md#run-the-checks).
 

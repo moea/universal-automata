@@ -3,7 +3,9 @@
 Use the constant-column formula of \paperlink[18]{census/census.pdf}{Theorem~5} in the article.
 For the other codes write $a$ for the current bit, $l,b$ for its left
 and right neighbours, $R$ for the Rule~54 update, and $F$ for the host
-update. Encoded generation $t$ uses phase $t\bmod 2$.
+update. With $g=1$ or 2 columns per bit, source generation $k$
+uses phase $k\bmod2$ at host step $T=gk$. The grid reads at $k=4t$
+for grouped tick $t$.
 
 \begin{table}[htbp]
 \caption{Thirty codes using one source bit per block. Read each string downwards from row zero. Strips have a dead exterior. All other strings repeat vertically. Start an alternating code on the even step. A slash separates the left and right columns of a pair.}\label{tab:codes54}
@@ -32,11 +34,11 @@ $(\code{01000},\code{11100})$ and 3274 admits
 $(\code{011100},\code{101100})$ for zero and one. Rule~821 uses the
 same start as 3274, even for one strip. For bitwise negation $N$,
 inspection gives $F_{821}=NF_{3274}$ and self-exchange of 3274 gives
-$NF_{3274}=F_{3274}N$. Hence $F_{821}^t=N^tF_{3274}^t$ on every plane.
+$NF_{3274}=F_{3274}N$. Hence $F_{821}^T=N^TF_{3274}^T$ on every plane.
 For 217, 219, 473 and 475 the odd picture shifts the even one down two
 rows. The update commutes with this shift and two shifts give a period,
 so one phase check suffices. The last twelve rules need restore the
-code only at even steps (Figure~\ref{fig:pair54}).
+code only at even host steps $T=2k$ (Figure~\ref{fig:pair54}).
 
 \begin{figure}[htbp]
 \centering
@@ -79,7 +81,7 @@ site at odd heights. One horizontal neighbour then appears three times
 and the other once, with roles reversed on alternate rows. By symmetry
 Rule~54 requires birth at counts 1, 3 and 4 and survival only at 0.
 Count 2 never occurs, leaving four free bits in
-$390+8i+32j+64k+512m$. Four choices occur in~\paperlink[18]{census/census.pdf}{(1)},
+$390+8u+32v+64w+512z$. Four choices occur in~\paperlink[18]{census/census.pdf}{(1)},
 leaving twelve.
 
 \begin{table}[htbp]
@@ -87,7 +89,7 @@ leaving twelve.
 $(l,a,b)$ put $B=1-b$ and $p=(1-a)\land(l\lor b)$. Repeat the word
 down the central column from row zero. In the alternating case
 complement the entire word, including its constant digits, at odd
-times. We list each class once.}\label{tab:windows}
+generations. We list each class once.}\label{tab:windows}
 \centering\small
 \begin{tabular}{@{}lll@{}}
 \toprule

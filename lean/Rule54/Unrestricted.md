@@ -127,7 +127,7 @@ discarding the margins, each residue pair modulo $w$ occurs in two
 rows $w$ apart. At least one lies outside the tape strip. On a nonhalting
 run, periodicity would therefore make the evolved alarm plane a translate
 of the blank plane, contradicting the alternation of the alarm. This proves
-the halting reduction of [Proposition 2 of the intrinsic universality article](../../papers/intrinsic/intrinsic.pdf#page=16)
+the halting reduction of [Proposition 2 of the intrinsic universality article](../../papers/intrinsic/intrinsic.pdf#page=17)
 for any intrinsically universal host. The usual computability argument
 for completeness remains external.
 
@@ -261,7 +261,12 @@ as a finite list of signed offsets and colours, plus a fixed input table.
 
 ### What the size experiments establish
 
-[observer.py](observer.py) searches the first 18 front positions, the
+[observer.py](observer.py) replays the two finite tests in §4 of the
+census. The train end offsets are 0, 7, −2 and 5 at the four phases.
+For the station, probes 0 and 12 leave 38 of 648 cases. Only offset 43
+among the 48 bits of the aligned subtractor singles out the intended case.
+
+For the earlier observer the script searches the first 18 front positions, the
 five positions around each train end and one background period. For the
 local requirements in the 19-bit proof it finds minima of 6, 5, 4 and 3 bits,
 respectively. The program bit brings the total to 19. This search gives

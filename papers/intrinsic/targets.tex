@@ -89,7 +89,25 @@ $X+Y=\sigma=h+4q+1$ and $v$ is even, $u+v+2uv\equiv13\sigma+6\equiv1\pmod4$.
 Thus the tag and parity recover each stored bit. Ages repeat across
 blocks and after a round.
 
-Here is the local rule. Guess $j$ from the centre tag and select the horizontal predecessor $H$. Guess $d$ by complementing the opposite neighbour's tag $c$, then use $i=j\oplus d$ to select the vertical predecessor. If the opposite vertical neighbour also has tag $c$, read a predecessor as signalling when its tag differs from $c$, compute the new signal $s'$ and return $d\oplus s'$. Otherwise complement the south tag if $H$ has tag $j$, and the north tag otherwise.
+Hats denote the local rule's guesses. Use the centre tag $\hat\jmath$
+to select the horizontal predecessor $H$. Let $c$ be the opposite
+neighbour's tag. Put $\hat d=1-c$ and use $\hat\imath=\hat\jmath\oplus\hat d$
+to select the vertical predecessor. If the opposite vertical neighbour
+also has tag $c$, read each selected predecessor as signalling when its
+tag differs from $c$, compute the tile output $\hat s'$ and return
+$\hat d\oplus\hat s'$. If the test fails, complement the south tag
+when $H$ has tag $\hat\jmath$ and the north tag otherwise.
 
-At age three both successors have age two and tag $1-d$, so the guesses and signals are correct. At ages zero and two the horizontal tags are $j$ and the vertical tags $1-j$, forcing the second branch to return $j$ even if the guessed row parity is wrong. At age one both predecessors have tag $1-d$. A wrong guess for $d$ interchanges the vertical neighbours and fails the test. Success therefore reads two zeros and returns $d$. On failure $H$ has tag $j$ exactly when $i=1$, so the rule complements the vertical predecessor's tag and again returns $d$. Thus every step gives the prescribed tags at the next phase. Lean also checks both tag updates by exhausting all local cases. Both constructions retain side $13L$ and time $42L$ for the original alphabet. At $q=2$ we have $L=100$, giving the claimed costs.
+At age three both successors have age two and tag $1-d$, so the
+guesses are correct and $\hat s'=s'$. At ages zero and two the
+horizontal tags are $j$ and the vertical tags $1-j$, forcing the
+second branch to return $j$ even if $\hat\jmath\ne j$. At age one
+$\hat\jmath=j$ and both predecessors have tag $1-d$. If $\hat d\ne d$,
+the vertical neighbours swap roles and the test fails. Success
+therefore reads two zeros and returns $d$. On failure $H$ has tag $j$
+exactly when $i=1$, so the rule complements the vertical predecessor's
+tag and again returns $d$. This proves the update at every age.
+Lean also checks both tag updates on all local cases. Both
+constructions retain side $13L$ and time $42L$ for the original
+alphabet, with $L=100$ at $q=2$.
 \end{proof}

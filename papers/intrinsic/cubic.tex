@@ -3,7 +3,10 @@
 For small alphabets we can use a row per proposed answer and omit
 the decoder. Keep the street directions, storage and two waves of
 \paperlink[8]{intrinsic/intrinsic.pdf}{Section~5.2 of the article}.
-Here $\mathcal X$ groups $2\times2$ operations per cell.
+Here $\mathcal X$ groups $2\times2$ operations per cell. We give
+the layout used for the worked example and the smaller alphabets
+first, then \hyperref[cor:compact-tables]{shorten the side by twelve
+operations} for the physical hosts.
 
 \begin{lemmavariant}[cubic tables]\label{lem:wave}
 For every $q\ge1$ and every $q$-state cross rule $f$, the automaton
@@ -160,7 +163,7 @@ Rows $2k,2k+1$ share $e_j+2s_j=k$. Their one X per column gives the output bit $
 \end{minipage}
 \end{table}
 
-\runin{A binary update.}Take $(o,\omega,e,n,s)=(1,0,1,0,0)$ in
+\runin{A binary update in the original layout.}Take $(o,\omega,e,n,s)=(1,0,1,0,0)$ in
 Table~\ref{tab:3312}. Rule~3474 reads the neighbours clockwise as
 $(n,e,s,\omega)$ and gives $z'=1$. Here $L=100$, $h=50$, $\sigma=59$
 and $r_*=1$. The east and south inputs leave B rows 2 and 3,
@@ -207,3 +210,72 @@ detects an east--west interchange on this input, giving zero for
 the specified order and one for the swapped order.}\label{fig:3312}
 \end{minipage}
 \end{center}
+
+\needspace{9\baselineskip}
+\begin{corollary}[compact cubic tables]\phantomsection\label{cor:compact-tables}
+For $q\ge2$ the simulation of Lemma~\ref{lem:wave} also works with
+$L=16q+8q^3-8$. It uses only eight operations. In particular $\mathcal X$
+simulates every binary cross rule with side 44 and delay 176.
+\end{corollary}
+\begin{proof}
+Keep the tests in Table~\ref{tab:lookup} and the operations in
+Table~\ref{tab:plan}. We move the storage rows up two positions
+relative to $h=L/2$ and put Clear B on the unused odd row between
+the last two storage rows. The new storage diagonal has
+$\sigma=h+4q-1$. With the new $h,L$ change just the following
+coordinates in Table~\ref{tab:plan}.
+\begin{center}\small
+\begin{tabular}{@{}ll@{\qquad}ll@{}}
+\toprule
+Lane & $x$ & Row & $y$\\\midrule
+$D_z$ & $6q+2z$ & Own $z$ & $2z$\\
+$N_z$ & $8q+2z$ & Store $z$ & $h+2z$\\
+$T_r$ & $10q+2q^3-3-2r$ & Clear B & $h+2q-3$\\
+ & & B $j$ & $h+2q-1+2j$\\
+ & & A $r$ & $h+2q+2q^3-2+2r$\\
+ & & Clear A & $L-6q+2$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The shifted $D$ columns start two positions after the last $O$.
+Every A pulse can still test every $N$ lane before turning, and
+every B pulse tests $E$ before $T$, since
+\[
+ \min_r x(T_r)-\max_z x(N_z)=1,\qquad
+ \min_z x(E_z)-\max_r x(T_r)=2(q^3-q)>0.
+\]
+The first B row follows the last Store row and the first A row
+follows the last B row, each by one position. Clear A lies two rows
+below the last A row and $2q-1$ rows above the first West row.
+
+The storage fork and Own turn stay $h$ steps apart. Each A turn
+still satisfies
+\[
+ x(T_r)+y(\mathrm A_r)=L+4q-1=\sigma+h.
+\]
+The same sum holds at $D_z$ on West and $S_z$ on Store.
+Thus the two wave equations and the boundary calculation are
+unchanged. In the segment tests above replace the northern input's
+stop by $y=L-6q+2$ and the $T,E$ stop by $y=h+2q-3$.
+At Clear A we have $x\le10q-2$, giving
+$t\le2L+4q-\sigma<2L$. At Clear B, $x\ge10q-1$ gives
+$x+y>\sigma$, again $t<2L$. The same join and storage argument
+therefore restores exactly the new encoding at $2L$.
+
+Both stops now have even $x+y$. Clear A has two even coordinates
+and Clear B has two odd coordinates. One port order of
+\textbf{straight} suffices, leaving eight operations. All eight
+occur for the binary constant-zero rule.
+\end{proof}
+
+For $q=2$ we have $h=44$, $\sigma=51$ and Clear B lies at $y=45$.
+The A rows $y=62+2r$ turn at $x=33-2r$, so $x+y=95$.
+The leftmost $T$ column at 19 immediately follows the rightmost $N$
+column at 18. In Figure~\ref{fig:3312} the pulses for $(r,j)=(1,3)$ meet at
+$(35,63)$ at tick 161 with $L=100$. With $L=88$ they meet at $(31,53)$
+at tick $2\cdot88+51-31-53=143$.
+
+Replacing $L=100$ by $88$ reduces both costs by
+12\% in all 26 binary hosts of Section~6.2 of the article.
+For instance, in 3506 the side falls from $89{,}700$
+to $78{,}936$ and the delay from $365{,}400$ to $321{,}552$.

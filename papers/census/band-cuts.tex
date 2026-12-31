@@ -2,7 +2,7 @@
 \section{Finite-band cuts}\label{app:cuts}
 At vertical period $h$, retain the source code in rows $c+1-h$ through $c$
 and use the zero-source code above and below. The two evolutions
-agree on both sides of each cut at every tick, as shown for 2142 in
+agree on both sides of each cut at every host step, as shown for 2142 in
 \paperlink[22]{census/census.pdf}{Section~8 of the article}.
 
 \runin{The 33 one-step cuts.}Table~\ref{tab:cuts} writes $a$ for the
@@ -12,7 +12,7 @@ Its second row $p=(1-a)\land(l\lor r)$ predicts births. For instance
 \code{100} gives \code{01110}.
 
 Both 3274 and 821 initially encode zero by \code{011100}. At odd
-times 3274 retains this code and 821 complements it to \code{100011}.
+steps 3274 retains this code and 821 complements it to \code{100011}.
 Thus rows 4 and 5 in 821 alternate between \code{00} and \code{11}
 independently of the bit. For the alternative to the
 checkerboard in 2588 see the \hyperref[ex:2588]{worked cut in
@@ -20,18 +20,18 @@ Section~\ref*{sec:direct-index}}.
 \begin{center}
 \begin{minipage}{\linewidth}\centering\small
 \captionsetup{hypcap=false}
-\captionof{table}{Cuts for one-step codes. Read each word down from row zero.
+\captionof{table}{Cuts for one-step codes. At host step $T=k$ read each word down from row zero.
 The underlined digits straddle the cut after row $c$. A single word
 applies in every column. Two words give even and odd columns in that
 order. In the four-word case repeat the list from column zero.
-A dash repeats the even-time prescription with the current bits.
+A dash repeats the prescription for even $k$ with the current bits.
 Here $a$ is the current source bit, $A$ its complement and $p$ the
 birth indicator defined above.}
 \label{tab:cuts}
 \newcommand{\cutword}[3]{\code{#1\underline{#2}#3}}
 \begin{tabular}{@{}lccrr@{}}
 \toprule
-Rules & Even times & Odd times & $h$ & $c$ \\\midrule
+Rules & Even $k$ & Odd $k$ & $h$ & $c$ \\\midrule
 2288, 2290, 2296, 2298 & \cutword{a1a}{00}{} & --- & 5&3\\
 2544, 2546, 2552, 2554 & \cutword{a1a}{00}{} & --- & 5&3\\
 3274 & \cutword{aA11}{00}{} & --- & 6&4\\
@@ -54,7 +54,7 @@ $P=\cutword{a1}{11}{010}$, \qquad $Q=\cutword{a0}{10}{111}$.
 \end{center}
 
 \runin{The ten codes with two columns per bit.}Here bit $x$ occupies
-columns $2x$ and $2x+1$, and two ticks give one generation.
+columns $2x$ and $2x+1$. Generation $k$ appears at host step $T=2k$.
 Use the following cuts in the paired codes of Appendix~\ref{app:direct}.
 \begin{center}\small
 \begin{tabular}{@{}llrr@{}}
@@ -67,6 +67,6 @@ Rules & Column pair & $h$ & $c$\\\midrule
 \end{tabular}
 \end{center}
 In both columns the boundary rows must agree even at the intermediate
-tick. The \repofile{data/search/band_cuts.py}{finite check} tests both
+step $T=2k+1$. The \repofile{data/search/band_cuts.py}{finite check} tests both
 phases, every horizontal residue and all eight triples (all 32 five-bit
 windows for 3266). Lean verifies all 43 cuts.

@@ -1,8 +1,9 @@
 \section{Printing the Rule~54 input in logarithmic space}\label{sec:loader}
 
-The original row encodes a tape half by a unary counter
-whose exponential length obstructs Richard's logspace
-requirement~\cite[Definition~1.1]{richard}. We print two short streams.
+Vukovic's compiler represents a tape half by a unary counter.
+Its exponential length obstructs Richard's logspace
+requirement~\cite[Definition~1.1]{richard} for that row.
+We replace the initial counter by two short streams.
 One supplies digits for the tag program to build the counter,
 the other tells it when to release the interpreter.
 
@@ -122,7 +123,9 @@ productions. This commutes with tag steps and only 98 folds to 98.
 Use the freed codes for the loader
 (\paperlink[13]{census/supplement.pdf}{Supplementary Appendix~H}).
 
-\runin{Two sweeps per digit.}The streams $x,y$ have equal length $N$.
+\runin{Two sweeps per digit.}The streams $x$ and $y$ each have
+$N$ bits. Write $u'$ for the initial queue length, denoted by $N$
+in Section~\ref{sec:detector}.
 Let $\sigma(0)=\mathtt{AZ}$,
 $\sigma(1)=\mathtt{CZ}$, $\tau(0)=\mathtt{BD}$ and
 $\tau(1)=\mathtt{DBZ}$, extended by concatenation. Each pair of
@@ -161,16 +164,18 @@ Only loader letters and the guard have been active through release.
 None can select 98.
 
 \runin{Scheduling the digits and release.}Take $N$ to be the least
-power of two at least $n_\rho$. Pad $r_*$ on the left to $N$ digits $b_1,\ldots,b_N$,
-most significant first. Write $j\preceq k$ for inclusion of set bits.
+power of two at least $n_\rho$. Pad $r_*$ on the left to $N$ digits
+$b_1,\ldots,b_N$, most significant first. Over $N$ updates the last
+bits of $x$ and $y$ must spell the digits $b_1\cdots b_N$ and the
+release signal $0^{N-1}1$ respectively.
+Write $j\preceq k$ for inclusion of set bits.
 By Lucas's theorem~\cite{lucas}, $\binom{k}{j}$ is odd exactly when
 $j\preceq k$. Use the Pascal transform modulo two
 \[
        x_{N-k}=\bigoplus_{j\preceq k} b_{N-j},\qquad
        y_{N-k}=1\oplus x_{N-k}\qquad (0\le k<N).
 \]
-Read the underlined bits across each row. The $x$ bits supply the
-target $1011$ and the $y$ bits $0001$ trigger release on update four.
+For the four-digit example $1011$, read the underlined bits across each row.
 \[
 \begin{array}{c|ccccc}
 \text{pairs of sweeps} &0&1&2&3&4\\ \hline
@@ -194,43 +199,8 @@ Each set bit $a$ of $k$ contributes a choice of $I,D_0^{2^a}$.
 Coordinate $N$ is $\bigoplus_{j\preceq k}x_{N-j}=b_{N-k}$, since
 the multiplicity of $b_{N-i}$ counts $i\preceq j\preceq k$, even for
 strict subsets and one for $i=k$. Coordinate $2N$ counts subsets
-modulo two, hence equals one only for $k=0$. As $k$ decreases from
-$N-1$ to zero the counter receives $b_1,\ldots,b_N$ and first releases
-at $r=r_*$.
-
-\runin{Time to release.}After $j$ digits the counter is
-$r_j=\lfloor r_*/2^{N-j}\rfloor$. The two sweeps for the next digit
-take $O(N+l+r_j)$ tag deletions by the two word forms above.
-Since $\sum_{j=0}^N r_j<2r_*$, the total including the release sweep
-is $O(N^2+Nl+r_*)$. Release alone processes $r_*$ counter pairs.
-For fixed $M,i$, $l$ is constant and $N=O(n+1)$, so loading costs
-$\Theta(r_*)$ tag deletions, exponential even for an immediate halt.
-
-Any deletion-two loader appending at most four letters grows by at
-most two per step. Starting with $O(n+1)$ letters it therefore needs
-$\Omega(r_*)$ deletions to hand over this particular unary queue of
-length $3+2l+2r_*$.
-
-\runin{Binary queue reads.}Loading takes $\Theta((N+l+1)93^{2N})$
-reads. Count a real frame or a whole pad as one token. By
-Lemma~\ref{lem:signal} a frame emits at most five tokens, a pad
-at most 93. A pad of type $j=0$ emits 93 more of its own type,
-as Vukovic confirms in reply to cappallo~\cite{rule54reply}.
-
-Read all old tokens in each sweep, including trailing pads,
-which preserve phase. Each sweep starts with a real frame whose
-output begins with two real frames. In the two sweeps with an odd
-number of real frames, also read and discard the first fresh frame
-($\mathtt H$ of $\mathtt{HJ}$, then $\mathtt0$ of $\mathtt{01}$).
-This appends one pad and leaves a real frame at the head.
-Thus $q$ tokens cost at most $396q+198$
-reads and leave at most $93q$ tokens. Starting with $4N+2l+9$,
-sum geometrically over $2N+1$ sweeps. Conversely the first sweep's
-$2N+l+3$ discarded second frames each emit a type-zero pad.
-Every descendant is read in the next sweep through release, so
-release alone reads at least $(2N+l+3)93^{2N-1}$ pads.
-The duration of a read in elementary steps varies with the flights
-and collisions.
+modulo two, hence equals one only for $k=0$. Thus update $N$ is
+the first to trigger the release sweep, with $r=r_*$.
 
 \runin{Changing the program.}The pair argument of
 Lemma~\ref{lem:signal} applies throughout loading and folded
@@ -240,9 +210,7 @@ weight $1{,}233$. The queue reads one at phase~98 exactly on halting.
 
 The three initial padding tokens supply three ones. Keeping pitch $P$
 and reset $(8,1242)$ gives the flights, collisions and crossing of
-Lemma~\ref{lem:geometry}. Lean rechecks \code{start\_bits} and
-\code{physicalSweepExact} on this seed and program, reusing the
-local encounter equalities.
+Lemma~\ref{lem:geometry}.
 
 The recurrence of Section~\ref{sec:detector} gives
 \[
@@ -255,11 +223,11 @@ Thus all 165,819 stations agree through the western margin $\ell-2$,
 and the gap and train agree through $h+1$. The proof of
 Theorem~\ref{thm:word} applies with the same padded word and probes.
 
-\runin{What to print.}The initial word has $4N+2l+6$ letters.
-Including padding, the queue length satisfies
+\runin{What to print.}The initial queue contains $4N+2l+6$ real frames
+and three padding tokens. Its length in bits is
 \[
 \begin{aligned}
- u' &= 792N+396l+2{,}376\\
+ u' &= 198(4N+2l+6)+3\cdot396=792N+396l+2{,}376\\
     &\le 76{,}032m+396l+760{,}320s+123{,}552 ,
 \end{aligned}
 \]
@@ -267,8 +235,9 @@ using $N\le2n_\rho+1$ and the bound on $n_\rho$. Cut after cell 3 and before
 $4P(u'+1)$. Read the $4PC'$ cells ending at 3 left to right for the
 left period, and one receiver slot of $4P$ cells for the right.
 The middle contains the remaining $4P-4$ cells of slot zero and
-one slot per bit in reverse queue order. Only the final slot, the
-head, carries the trigger at digit $P/2$. Hence $|v(w)|=4P(u'+1)-4$.
+one slot per bit in reverse queue order. The final slot $u'$ holds
+the queue head and the trigger, which starts $P/2$ digits into the
+slot at absolute digit $u'P+P/2$. Hence $|v(w)|=4P(u'+1)-4$.
 With the middle starting at cell 4 this restores the exact initial row.
 For instance, take $i=0$ and $w=\varepsilon$ before the substitution
 $w=e(x)$ used for variable machine descriptions. Then $n_\rho=156$,
@@ -292,6 +261,81 @@ index and accumulator bounded by $O(n+1)$. None stores $r_*$.
 Thus $O(\log(n+2))$ work cells suffice even on empty input
 (\paperlink[13]{census/supplement.pdf}{Supplementary Appendix~H}).
 \end{proof}
+
+\needspace{7\baselineskip}
+\runin{\phantomsection\label{sec:release-time}Time through release.}Padding preserves the tag computation
+but multiplies the queue reads. The cost of a read in elementary
+steps grows with the distance between the banks. We count through
+the end of the release sweep, before the folded interpreter starts.
+
+\runin{Tag deletions.}After $j$ digits the counter is
+$r_j=\lfloor r_*/2^{N-j}\rfloor$. The two sweeps for the next digit
+take $O(N+l+r_j)$ tag deletions by the two word forms above.
+Since $\sum_{j=0}^N r_j<2r_*$, the total including the release sweep
+is $O(N^2+Nl+r_*)$. Release alone processes $r_*$ counter pairs.
+For fixed $M,i$, $l$ is constant and $N=O(n+1)$, so loading costs
+$\Theta(r_*)$ tag deletions, exponential even for an immediate halt.
+
+Any deletion-two loader appending at most four letters grows by at
+most two per step. Starting with $O(n+1)$ letters it therefore needs
+$\Omega(r_*)$ deletions to hand over this particular unary queue of
+length $3+2l+2r_*$.
+
+\runin{Binary queue reads.}Write $R$ for the number of reads through
+release. At one read per bit, a real frame costs 198 reads and a
+whole pad 396. Count either as one token.
+By Lemma~\ref{lem:signal} a frame emits at most five tokens, a pad
+at most 93. A pad of type $j=0$ emits 93 more of its own type,
+as Vukovic confirms in reply to cappallo~\cite{rule54reply}.
+
+Read all old tokens in each sweep, including trailing pads,
+which preserve phase. Each sweep starts with a real frame whose
+output begins with two real frames. In the two sweeps with an odd
+number of real frames, also read and discard the first fresh frame
+($\mathtt H$ of $\mathtt{HJ}$, then $\mathtt0$ of $\mathtt{01}$).
+This appends one pad and leaves a real frame at the head.
+Thus $q$ tokens cost at most $396q+198$
+reads and leave at most $93q$ tokens. Starting with $4N+2l+9$
+tokens, sum geometrically over $2N+1$ sweeps.
+Conversely the first sweep's
+$2N+l+3$ discarded second frames each emit a type-zero pad.
+Every descendant is read in the next sweep through release, so
+release alone reads at least $(2N+l+3)93^{2N-1}$ pads.
+Thus $R=\Theta((N+l+1)93^{2N})$. At checkpoint $t_R$ the loader
+has consumed all old tokens, including trailing pads, and discarded
+the fresh $\mathtt0$ frame of $\mathtt{01}$. The $\mathtt1$ frame
+of the folded interpreter now heads the queue.
+
+\runin{Elementary Rule~54 steps.}Fix a program as in
+Lemma~\ref{lem:geometry} and an initial queue of length $u'$ with
+at least three ones. At read $i$ write $w_i=Q_i-L_i$ for the distance in
+slots between the fronts. For head bit $x_i$, appendant length $a_i$
+and station count $s_i$, the checkpoint recurrence gives
+\[
+ w_0=u'+2,\qquad
+ 1\le w_{i+1}-w_i=s_i+a_i+1-x_i\le B,
+ \qquad B=\max_i(s_i+a_i+1).
+\]
+Take this maximum and $A=\max_i a_i$ over the 396 phases.
+The first westward leg runs from $Q_i-1$ to $L_i$ before the first
+subtraction, a distance of $w_i-1$ slots.
+Each appendant bit needs one westward and one eastward leg, including
+the initial command in the first leg and any extra receiver in the last.
+Each leg spans at most $w_{i+1}$ slots. Counting collisions on
+arrival gives at most one per slot per leg. Between encounters a
+flight across $h\ge1$ slots takes $hP\pm400{,}000$ ticks since
+both anchors lie within $200{,}000$ digits of their slot origins
+(\paperlink[12]{census/supplement.pdf}{Supplementary Appendix~G}). Hence
+\[
+ (P-400{,}000)(w_i-1)
+ \le t_{i+1}-t_i
+ \le 2A(P+400{,}000+131{,}072)(w_i+B).
+\]
+Since $w_i=\Theta(u'+i)$ and $t_0=8{,}454{,}129$, summing gives
+$4t_R=\Theta(Ru'+R^2)$ elementary steps for any $R\ge1$ completed
+reads. For the loader $u'=O(R)$, so the release checkpoint
+occurs after $\Theta((N+l+1)^2\,93^{4N})$ elementary steps.
+This counts only loading. The subsequent computation may run forever.
 
 \Needspace{14\baselineskip}
 \subsection{Alignment of the compact row}\label{sec:compact}
@@ -317,12 +361,14 @@ offsets. At $\Delta=P/2$ the same train displays the padded word as in
 Section~\ref{sec:word}. The converse is Theorem~\ref{thm:loader}.
 \end{proof}
 
-\begin{proof}[Proof of the {\hyperref[cor:fixed54]{fixed-tail corollary}}]
-\hyperref[app:interpreter]{Appendix~\ref*{app:printing}} gives a binary
-interpreter $U$ halting on $e(x)=uB(x_1)\cdots B(x_n)$ exactly for
-$x\in\mathcal H$. Finite control prints the fixed prefix $u$ and
-equal-length blocks $B(0),B(1)$. Even trailing zeros survive since
-$B(0)$ differs from blank. Apply Theorem~\ref{thm:loader} and
-Lemma~\ref{lem:compact} with $M=U$, $w=e(x)$. Regenerate each requested
-bit of $e(x)$ by rescanning $x$ with a logarithmic position counter.
+\begin{proof}[Proof of Corollary~\ref{cor:fixed54}]
+Use the binary interpreter $U$ of
+\hyperref[app:interpreter]{Appendix~\ref*{app:printing}}.
+It halts on $e(x)=uB(x_1)\cdots B(x_n)$ exactly for $x\in\mathcal H$,
+so it runs forever on $e(x)$ when $x$ is malformed.
+The prefix and equal-length blocks are fixed and $B(0)$ differs
+from blank. Run the printer of Theorem~\ref{thm:loader} for $U$
+on $e(x)$, emitting only the middle. Regenerate each requested bit
+of $e(x)$ by rescanning $x$ with a logarithmic position counter.
+Lemma~\ref{lem:compact} fixes both periods and their absolute phases.
 \end{proof}

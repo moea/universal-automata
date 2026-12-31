@@ -1,50 +1,53 @@
 \needspace{9\baselineskip}
 \section{Scope of the verification}\label{sec:10}
 
-\runin{Rule~54.}Lean~4~\cite{lean4} places the 28,314 batch cases
-and the separate rest and subtraction checks of
-Lemma~\ref{lem:geometry} in the full row. For the original seed
-\repofile{lean/Rule54/Complete.lean}{\code{full\_geometry}}
-discharges the hypotheses of
-\repofile{lean/Rule54/Physical.lean}{\code{geometry}} and
+\runin{Rule~54.}From Vukovic's two witness files~\cite{rule54} the
+Lean~4~\cite{lean4} \repofile{lean/Rule54/kernel/README.md}{kernel replay}
+checks 28,314 cases in 56 batches, proving \code{Manifest.TransportValid}
+and \code{Manifest.WritersValid}. With separate rest and subtraction
+checks Lean verifies the checkpoint induction for both programs
+and their initial queues. On the original row
+\repofile{lean/Rule54/Complete.lean}{\code{full\_geometry}} applies
+\repofile{lean/Rule54/Physical.lean}{\code{geometry}},
+\repofile{lean/Rule54/Physical.lean}{\code{indexed\_crossing}}
+locates the crossing on a read of one and
 \repofile{lean/Rule54/ShortDetector.lean}{\code{eight}} checks the
-unrestricted test at elementary times. The compact build repeats
-the checkpoint argument for the new program. Lean verifies the
-original middle-length lower bound, release without an earlier halt
-signal, equality of the probes and padded words across programs,
-and the aligned display of $[\ell-2,h+1]$ on the compact row.
-The generalisation in Lemma~\ref{lem:geometry} and the bounds on
-tag deletions and queue reads through release are written proofs.
+unrestricted test at every elementary time.
+
+The compact build rechecks \code{start\_bits} and
+\code{physicalSweepExact} with the same local equalities.
+Lean verifies the original middle-length lower bound, release
+without an earlier halt signal, equality of the probes and padded
+words across programs and the aligned display on $[\ell-2,h+1]$.
 
 \runin{Planes.}Lean checks assembly on arbitrary rows, both edges
 of each band, the guards and class counts. The
-\repofile{lean/Rule54/Circuits/replay_452.py}{594 replay} checks
-one layout's histories and guards. Assembly and recurrence extend
-the histories to all times. The \repofile{lean/Rule54/PrintedPlane.lean}{printer}
-uses one plane for all three tests.
-\repofile{lean/Computability/TheoremL.lean}{\code{theorem\_L}}
-combines it with the fixed interpreter. For each printed plane and reference,
-\code{ValidPartition} certifies nonempty rectangles, tiles of the
-declared positive dimensions and exactly one record giving the correct
-colour at each site. The checks include bitmap reconstruction,
-work-tape and output bounds and colour exchange. The further change
-from the empty-tape reference to the blank tiling in the alarm
-classes is a written deduction.
-
-Lean verifies the grid procedures and both counts in
-Appendix~\ref{sec:decidable}. The tiled test uses short orbit identities
-and reads walk lengths and first arrival times in binary.
-The \repofile{lean/Rule54/WalkDecision.lean}{combined procedure}
-covers 26 classes on tiled starts.
-Excluding weak universality assumes source
-undecidability and effective composition. Validation of arbitrary
-target strings, the completeness deductions and the finite-alphabet
-extension of Theorem~\ref{thm:loader} are written arguments.
+\repofile{lean/Rule54/Circuits/replay_452.py}{594 replay} illustrates
+the history and guard checks for one layout.
+\repofile{lean/Computability/TheoremL.lean}{\code{theorem\_L}} combines
+the fixed interpreter with one \repofile{lean/Rule54/PrintedPlane.lean}{plane printer}
+for all three tests. For both starts and references \code{ValidPartition}
+certifies nonempty rectangles, tiles of the declared positive dimensions
+and exactly one record giving the correct colour at each site. Lean
+also checks bitmap reconstruction, space and output bounds, colour
+exchange and both decidability counts in Appendix~\ref{sec:decidable},
+including the \repofile{lean/Rule54/WalkDecision.lean}{combined grid
+procedure} for 26 classes on tiled starts.
 
 The \proofindex{} links the original detector to Joint,
 \repofile{lean/Rule54/variants/LoaderAudit.lean}{\code{tape\_both}}
 to Loader, the comparison and display to Planar, and
 \code{theorem\_L} to Printed.
+
+\runin{Written arguments.}These include Lemma~\ref{lem:geometry}
+for arbitrary admissible programs and queues, the
+\hyperref[sec:release-time]{three time bounds through release},
+the finite-alphabet extension of Theorem~\ref{thm:loader} and the
+composition in Corollary~\ref{cor:fixed54}. We also argue on paper for
+the change from the empty-tape reference to the blank tiling in the
+alarm classes, validation of arbitrary target strings and the
+completeness deductions. Excluding weak universality assumes source
+undecidability and effective composition.
 
 \runin{Conditional transfer.}In rules~1283 and 1785 Lean checks the
 transfer of any nonempty Rule~110 word to a rectangle%
@@ -78,25 +81,16 @@ step, including step zero. Can it reach step $t$ or signal an earlier
 halt in $\operatorname{poly}(n+t)$ tag deletions on $n$ input bits?
 Without a time bound, can changing only the original seed suffice?
 
-\runin{Other observation problems.}Configuration
-reachability~\cite[p.~64]{nearythesis} specifies an entire target
-configuration. Invasion~\cite[Section~3.2]{invasion} asks whether
-the distance between the extreme disagreements grows as a periodic
-row and a finite perturbation evolve. Here even a transient match
-on just the prescribed sites suffices.
-
 \runin{Counting universal rules.}Boyer and Theyssier~\cite[Section~5]{boyer}
 obtain density one for intrinsic universality in several symmetric
 one-dimensional families, including outer-totalistic rules with a
-suitable fixed alphabet and growing neighbourhood. We fix alphabet, neighbourhood
-and dimension. Four of our 335 classes fail intrinsic universality
-(Proposition~\ref{prop:2}).
+suitable fixed alphabet and growing neighbourhood. Our census fixes
+the neighbourhood and alphabet.
 
 \runin{From rows to planes.}Rowland~\cite[pp.~175--181]{rowland}
-emulates 65 elementary rules in 3416 (totalistic code~52). Rule~54
-is absent. We vary the host, using constant columns in 64 classes.
-We claim no priority for individual codes such as
-766 (totalistic code~14).
+emulates 65 elementary rules in 3416 (totalistic code~52).
+Rule~54 is absent. We claim no priority for individual codes
+such as 766 (totalistic code~14).
 
 Griffeath and Moore~\cite[p.~442]{lwd} proposed infinite circuits
 in Life without Death to simulate a universal one-dimensional rule.
@@ -112,9 +106,9 @@ a fresh row, adding a waiting state. Our four freezing hosts
 P-completeness of point prediction~\cite[Theorem~1]{goles2016}
 and stability~\cite[Theorem~4.12]{goles}. The
 \paperlink[6]{census/rule110.pdf}{circuit note}~\cite[Section~4]{rule110note}
-compares the reductions and proves P-completeness of prediction in
-all thirteen intrinsic classes even with a zero exterior, where
-confinement decides eventual occurrence in eleven.
+compares reductions and proves prediction P-complete on zero
+exteriors in all thirteen intrinsic classes, even the eleven where
+occurrence is decidable on such starts.
 
 Cylinder reachability allows any completion of a finite pattern
 \cite[Definition~5 and Proposition~4]{boundedchange}. Ollinger and Theyssier give a
@@ -133,7 +127,7 @@ restricting the simulator to one change per cell on the cross.
 
 \runin{Machine-checked simulations.}Myreen and Carneiro~\cite{golingol}
 verify Life in Life in HOL4, accounting for delays in an infinite
-circuit. Our timing proof uses histories on both sides of a seam
+circuit. Our circuit proof uses histories on both sides of a seam
 and recurrence of the entire framed picture.
 
 \runin{Open problems.}Can 1283 admit a twelve-site unrestricted
@@ -142,7 +136,9 @@ Is any of the 22 circuit
 classes left by Proposition~\ref{prop:2}, or any of the four totalistic
 examples, intrinsically universal?
 
-On the original Rule~54 row, can one grid site detect halting?
+Can Rule~54 recognise halting by a fixed word on starts with only
+finitely many live cells? On the original periodic-tail row, can
+one grid site detect halting?
 Can fewer than eight sites work without the grid? In the plane, can
 eight sites suffice in all 335 classes, retaining finite changes in
 the 82 classes of Section~\ref{sec:finite}?

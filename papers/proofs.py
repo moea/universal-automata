@@ -247,6 +247,13 @@ RESULTS = {
         ("thm:A", "Main", "TheoremA", "CA.rows_valid"),
         ("thm:A", "Main", "TheoremA", "CA.printed_costs"),
         ("thm:A", "Main", "TheoremA", "CA.banks_binary_exact"),
+        ("cor:compact", "Main", "Universal/Compact", "CA.Compact.planar_vn_exact"),
+        ("cor:compact", "Main", "Universal/Compact", "CA.Compact.planar_binary_exact"),
+        ("cor:compact", "Main", "Universal/CompactHosts", "CA.Compact.dimensions"),
+        ("cor:compact", "Main", "Universal/CompactHosts", "CA.Compact.host_vn_exact"),
+        ("cor:compact", "Main", "Universal/CompactHosts", "CA.Compact.banks_vn_exact"),
+        ("cor:compact", "Main", "Universal/CompactHosts", "CA.Compact.banks_binary_exact"),
+        ("cor:compact", "Main", "Universal/CompactHosts", "CA.Compact.timed_binary_exact"),
         ("sec:2.5", "Main", "Universal/Drift", "CA.drift_separates"),
         ("thm:optimal", "Main", "BalancedHosts", "CA.Balanced.uniform_costs_for_thirteen_classes"),
         ("thm:optimal", "Main", "BalancedHosts", "CA.Balanced.host_vn_exact"),
@@ -326,10 +333,23 @@ RESULTS = {
         ("prop:targets", "Main", "Universal/Four", "CA.SmallStreet.Storage.binary"),
         ("lem:wave", "Main", "Universal/Plane", "CA.waveRealizes"),
         ("lem:wave", "Main", "Universal/Plane", "CA.street_vn_exact"),
+        ("cor:compact-tables", "Main", "Universal/Compact", "CA.Compact.h_step"),
+        ("cor:compact-tables", "Main", "Universal/Compact", "CA.Compact.v_step"),
+        ("cor:compact-tables", "Main", "Universal/Compact", "CA.Compact.waveRealizes"),
+        ("cor:compact-tables", "Main", "Universal/Compact", "CA.Compact.street_vn_exact"),
+        ("cor:compact-tables", "Main", "Universal/Compact", "CA.Compact.wave_kinds"),
+        ("cor:compact-tables", "Main", "Universal/Compact", "CA.Compact.eight_examples"),
         ("thm:B", "Main", "Universal/Signals", "CA.still_wire_geometry"),
         ("thm:B", "Main", "Universal/Signals", "CA.still_wire_independence"),
     ],
     "census": [
+        ("cor:fixed54", "Loader", "Rule54/variants/LoaderAudit", "Detector.Loader.tape_both"),
+        ("cor:fixed54", "Planar", "Rule54/LoaderAlignment", "Compact.Alignment.printed_display"),
+        ("cor:fixed54", "Printed", "Computability/Interpreter", "CA.Effective.fixed_interpreter"),
+        ("cor:exterior", "Joint", "Rule54/BandCount", "Detector.Counts.band_count"),
+        ("cor:exterior", "Printed", "Computability/TheoremL", "CA.Weak.Literal.theorem_L"),
+        ("cor:exterior", "Occurrence", "Rule54/WalkDecision", "CA.Walk.uniform_decisions"),
+        ("lem:geometry", "Joint", "Rule54/Physical", "Detector.indexed_crossing"),
         ("app:printing", "Occurrence", "Rule54/InstanceBinary", "CA.Weak.InstanceBinary.decode_iff"),
         ("app:printing", "Occurrence", "Rule54/InstanceBinary", "CA.Weak.InstanceBinary.read_halts"),
         ("app:printing", "Occurrence", "Rule54/InstancePrinter", "CA.Weak.InstanceBinary.printed"),
@@ -707,6 +727,15 @@ def check_intrinsic_tables():
     if len({n for n, *_ in certified}) != 13 or sorted(printed) != sorted(certified):
         raise ValueError("The rule numbers, exchanges or costs differ from CA.hostCosts")
 
+    compact = paper.split(r"\label{cor:compact}", 1)[1].split(r"\end{corollary}", 1)[0]
+    examples = [(int(rule), int(side), int(delay)) for side, delay, rule in
+                re.findall(r"\$\((\d+),(\d+)\)\$\s+in\s+(\d+)", compact.replace("{,}", ""))]
+    hosts = (LEAN / "Universal/CompactHosts.lean").read_text()
+    binary = [(wolfram.from_lean(int(n)), int(side), int(delay)) for n, side, delay in
+              re.findall(r"Runs \(Rule\.ofNat (\d+)\)\.ca\.step \(VN f\)\.step (\d+) (\d+)", hosts)]
+    if len(binary) != 2 or sorted(examples) != sorted(binary):
+        raise ValueError("The compact binary costs differ from CA.Compact's two host examples")
+
     shared = source.split("theorem shared_tiles :", 1)[1].split(":=", 1)[0]
     aliases = {int(n): int(rep) for n, rep in re.findall(r"T(\d+)\.tiles = T(\d+)\.tiles", shared)}
     if set(groups) != set(range(1, 10)):
@@ -776,8 +805,11 @@ size, a periodic program with local wires and single-use ports, an injective
 code, legal register initialization and a schedule for every configuration.
 [Theorem 3](../lean/BalancedHosts.lean) combines the [balanced layout](../lean/Universal/BalancedPlane.lean)
 with the [two-block count](../lean/Universal/BlockLower.lean) for 26 hosts.
-The [operation proofs](../lean/Universal/WaveKinds.lean) cover the cubic
-and balanced layouts separately. Theorem 1 transfers the order
+The [operation proofs](../lean/Universal/WaveKinds.lean) cover the original
+cubic and balanced layouts. The [compact cubic layout](../lean/Universal/Compact.lean)
+uses eight operations. Its [cost proof](../lean/Universal/CompactHosts.lean) applies
+to every alphabet of at least two symbols in all 26 hosts.
+Theorem 1 transfers the order
 $q^{5/2}\\sqrt{\\log q}$ for both worst-case costs to every fixed
 universal host of Definition 1. The same target sequence
 forces both lower bounds for all hosts, even with drift and unrestricted delay.
@@ -804,7 +836,9 @@ The lower bounds for
 disjoint record alphabets use written arguments and a separate
 [enumeration for binary records](../data/binary_radius.py).
 
-Appendix B proves the cubic lookup lemma and traces a binary example. **Main** checks the
+Appendix B traces a binary example in the original cubic layout. The
+compact corollary shortens each side by twelve operations and proves
+exact reset again at the new delay. **Main** checks the
 64-run test for the projected street and the 40-run universality criterion
 using the cubic storage exits, as well as the four- and six-state universal
 rules. Appendix C states and proves Theorem 5 on still wires.
@@ -819,15 +853,20 @@ the left and one on the right. The [kernel replay](../lean/Rule54/kernel/README.
 checks all 28,314 collision cases. In Lemma 2, Lean checks the checkpoint
 induction for the programs and seeds used in these builds. The article
 proves the invariant for every program and queue satisfying the lemma's
-hypotheses. In the [planar audit](../lean/Rule54/variants/PlanarAudit.lean),
+hypotheses. The [observer replay](../lean/Rule54/observer.py) checks the
+four train offsets and the station probe search over 648 cases in §4.
+In the [planar audit](../lean/Rule54/variants/PlanarAudit.lean),
 `same_observers` compares the original and compact programs on the eight
 probes and the entire padded word. On a halt, `compact_display` locates
 that word and both margins together on the compact orbit.
 Loader and Combined use the compact input encoding.
 Their `tape_both` theorems give one packet for both tests with fixed periods
 and a linear middle. Lean checks release and the absence of earlier
-signals. [Section 5](census/census-loader.tex) bounds the tag deletions
-and queue reads on paper and collects the guarantees used by the planar proofs.
+signals. The [checkpoint induction](../lean/Rule54/Physical.lean) locates a
+crossing between successive reads. [Section 5](census/census-loader.tex)
+gives written bounds on tag deletions, queue reads and elementary steps
+through the full release sweep. The elementary time bound ends when the
+interpreter's leading frame reaches the head of the queue.
 [Supplementary Appendix G](census/census-encounters.tex) gives the collision tables and their clearances.
 
 **Joint** checks three distinct grid sites in each of 335 classes.
@@ -862,8 +901,13 @@ each sparse test uses [distinct coordinates](../lean/Rule54/DistinctObservers.le
 and applies to both colour choices. The audit includes
 both the single-work-tape space bound and linear output length.
 
-Section 5.3 proves the fixed-tail corollary from §1 by combining Theorem 4
-and Lemma 4 with the fixed interpreter. The paper also gives the
+The rows for Corollaries A and B identify the Lean results used in their
+written proofs. Section 5.3 combines Theorem 4 and Lemma 4 with the fixed
+interpreter for the fixed-tail test. The proof of `printed_display` uses
+[`tails`](../lean/Rule54/LoaderAlignment.lean#L133) to keep both phases fixed.
+In 42 of the 82 bitmap classes the
+fixed tiled exterior permits complete occurrence tests while either uniform
+exterior gives decidability. The paper also gives the
 finite-alphabet framing, the computability arguments and the general
 affine readout lemma. The entries for that lemma
 check grid range and transfer to a planar probe. The [Rule 110 note](#rule-110-and-prediction)
@@ -908,12 +952,18 @@ def labels_for(paper):
 
 
 def result_name(label, labels):
+    if label in {"cor:fixed54", "cor:exterior"}:
+        return f"Corollary {labels[label][0]} (ingredient)"
     if label == "cor:even":
         return "Even sampling"
     if label == "cor:complete":
         return "Corollary (completeness)"
     if label == "cor:short-marker":
         return "Corollary (shorter span)"
+    if label == "cor:compact":
+        return "Corollary (compact cubic layout)"
+    if label == "cor:compact-tables":
+        return "Corollary (compact cubic tables)"
     if label == "eq:block-lower":
         return f"Binary side and time ({labels[label][0]})"
     kind = KINDS[label.split(":")[0]]

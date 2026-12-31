@@ -2,7 +2,7 @@
 
 The text uses [Wolfram numbers](../../papers/README.md#reading-a-rule-number) for planar rules. Lean, CSV files and programs use the identifiers from `Rule.ofNat`. For instance, `python3 -B papers/wolfram.py 594` gives the key `452` for the worked circuit. The elementary rules keep their usual numbers.
 
-[Complete.lean](Complete.lean) proves [Theorem 2 of the census](../../papers/census/census.pdf#page=6), the fixed-grid test for elementary Rule 54. A finite-state binary Turing machine halts on its input exactly when three specified cells are simultaneously dead somewhere on a fixed spacetime grid. The grid and pattern work for every machine and input. The [repository README](../../README.md#what-is-proved) maps the results to their Lean statements.
+[Complete.lean](Complete.lean) proves [Theorem 2 of the census](../../papers/census/census.pdf#page=7), the fixed-grid test for elementary Rule 54. A finite-state binary Turing machine halts on its input exactly when three specified cells are simultaneously dead somewhere on a fixed spacetime grid. The grid and pattern work for every machine and input. The [repository README](../../README.md#what-is-proved) maps the results to their Lean statements.
 
 **Unrestricted occurrence.** [Theorem 3](Unrestricted.md) allows every position and every elementary time. [Eight bits](ShortDetector.lean) suffice on the original Rule 54 row. The [planar transfer in §9](SparseCount.lean) gives unrestricted tests with at most 11 specified cells in the 296 direct classes and at most 12 across all 335 classes. The [conditional extension](UnrestrictedCount.lean) adds a class under Cook’s hypothesis with a separate rectangle. Check these totals with `--occurrence`.
 
@@ -40,7 +40,7 @@ For finite changes to either uniform exterior, the finite-box argument makes gri
 ### Deciding occurrence on tiled starts
 
 For [1172, 2923, 2726 and 1369](AffineRules.lean) a change at the origin reaches
-`(t,0)` at every tick. [Lemma 6](../../papers/census/census.pdf#page=29) uses
+`(t,0)` at every tick. [Lemma 6](../../papers/census/census.pdf#page=31) uses
 binary sections instead of a fixed box. [TiledSections](TiledSections.lean)
 stores one period of each tail along both axes. The [automaton](AffineAutomaton.lean)
 reads the same coordinate and time digits for every prescribed site.
@@ -77,7 +77,7 @@ Run `check.py --occurrence` for the proofs and executable examples.
 
 For **82 classes (152 rules)** the same reduction allows every position and time, uses at most 12 specified cells and changes only finitely many sites of a fixed plane per host. [SparseCount](SparseCount.lean) proves `CA.Weak.sparse_finite_bound` by choosing a reference input and using its output as the common exterior. The [43 single-band codes](SparseCatalogue.lean), [26 circuits](CircuitStamp.lean) and [13 intrinsic hosts](FourCells.lean) account for the full list.
 
-The [worked example with rule 2142](../../papers/census/census.pdf#page=22) shows how to choose two adjacent rows that do not depend on the input. The [column table](../../papers/census/supplement.pdf#page=9) underlines these rows. [BandTables](BandTables.lean) and [BandOrbit](BandOrbit.lean) check 32 of the cuts, including the intermediate tick for paired codes. [SparseBandView](SparseBandView.lean) and [SparseBand](SparseBand.lean) include the other eleven and transfer the periodic evolutions to both sides of each cut. The source row fills one vertical period with the zero source encoded above and below it. The [combined replay](../../data/search/band_cuts.py) tests the splices independently. The earlier [grid transfer](BandTransfer.lean) for the 32 additions remains available in the default build.
+The [worked example with rule 2142](../../papers/census/census.pdf#page=24) shows how to choose two adjacent rows that do not depend on the input. The [column table](../../papers/census/supplement.pdf#page=9) underlines these rows. [BandTables](BandTables.lean) and [BandOrbit](BandOrbit.lean) check 32 of the cuts, including the intermediate tick for paired codes. [SparseBandView](SparseBandView.lean) and [SparseBand](SparseBand.lean) include the other eleven and transfer the periodic evolutions to both sides of each cut. The source row fills one vertical period with the zero source encoded above and below it. The [combined replay](../../data/search/band_cuts.py) tests the splices independently. The earlier [grid transfer](BandTransfer.lean) for the 32 additions remains available in the default build.
 
 Of the 82 classes, [42 satisfy confinement](BandCount.lean), so they cannot use a uniform background. Two classes admit both the origin test of finite-start Theorem 1 and [four-site occurrence anywhere](../Computability/Marker.lean) on uniform backgrounds. This leaves 38 classes (68 rules) open here for both questions.
 

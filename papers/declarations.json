@@ -1082,6 +1082,71 @@
         "type": "∀ {n : Int} {S : Type} {B : CA.Automaton S} {h : Nat} (C : CA.Clock.Compiled B n h),\n  CA.Runs (CA.Street CA.Planar.out).step B.step (41600 * n) (537600 * n.toNat * (h + 1))"
       },
       {
+        "module": "Universal.CompactHosts",
+        "name": "CA.Compact.banks_binary_exact",
+        "type": "∀ (f : Fin 2 → Fin 2 → Fin 2 → Fin 2 → Fin 2 → Fin 2), CA.Runs (CA.Rule.ofNat 3824).ca.step (CA.VN f).step 78936 321552"
+      },
+      {
+        "module": "Universal.CompactHosts",
+        "name": "CA.Compact.banks_vn_exact",
+        "type": "∀ {q : Nat},\n  2 ≤ q →\n    ∀ (f : Fin q → Fin q → Fin q → Fin q → Fin q → Fin q),\n      CA.Runs (CA.Rule.ofNat 3824).ca.step (CA.VN f).step (13 * 69 * ↑(CA.Compact.L q)) (42 * 87 * CA.Compact.L q)"
+      },
+      {
+        "module": "Universal.CompactHosts",
+        "name": "CA.Compact.dimensions",
+        "type": "∀ (q : Nat), 2 * CA.Compact.half q = CA.Compact.L q ∧ CA.Compact.period q = 2 * CA.Compact.L q"
+      },
+      {
+        "module": "Universal.Compact",
+        "name": "CA.Compact.eight_examples",
+        "type": "_private.Universal.Compact.0.CA.Compact.atXY 10 0 = CA.Full.cross ∧\n  _private.Universal.Compact.0.CA.Compact.atXY 12 44 = CA.Full.forkA ∧\n    _private.Universal.Compact.0.CA.Compact.atXY 51 44 = CA.Full.forkB ∧\n      _private.Universal.Compact.0.CA.Compact.atXY 7 47 = CA.Full.joinB ∧\n        _private.Universal.Compact.0.CA.Compact.atXY 2 78 = CA.Full.onlyA ∧\n          _private.Universal.Compact.0.CA.Compact.atXY 33 62 = CA.Full.turnA ∧\n            _private.Universal.Compact.0.CA.Compact.atXY 8 0 = CA.Full.turnB ∧\n              _private.Universal.Compact.0.CA.Compact.atXY 33 49 = CA.Full.vetoA"
+      },
+      {
+        "module": "Universal.Compact",
+        "name": "CA.Compact.h_step",
+        "type": "∀ (e : CA.Env),\n  CA.Compact.Valid e →\n    ∀ (r : CA.StRow) (c : CA.StCol) (x y t : Int),\n      CA.Compact.rowAt e.toWaveGeometry r y →\n        CA.Compact.colAt e.toWaveGeometry c x →\n          0 ≤ x →\n            x < CA.Compact.sideOps e.toWaveGeometry →\n              0 ≤ y →\n                y < CA.Compact.sideOps e.toWaveGeometry →\n                  0 ≤ t →\n                    t < CA.Compact.roundTicks e.toWaveGeometry →\n                      (CA.Compact.hb e r x (t + 1) ↔\n                        CA.outH (CA.kindAt e.toWaveProgram r c) (CA.Compact.hb e r (CA.before y x) t)\n                          (CA.Compact.vb e c (CA.before x y) t))"
+      },
+      {
+        "module": "Universal.CompactHosts",
+        "name": "CA.Compact.host_vn_exact",
+        "type": "∀ (d : CA.HostCost),\n  d ∈ CA.hostCosts →\n    ∀ {q : Nat},\n      2 ≤ q →\n        ∀ (f : Fin q → Fin q → Fin q → Fin q → Fin q → Fin q) (r : Nat),\n          r ∈ [d.rule, d.exchange] →\n            CA.Runs (CA.Rule.ofNat r).ca.step (CA.VN f).step (13 * d.width * ↑(CA.Compact.L q))\n              (42 * d.ticks * CA.Compact.L q)"
+      },
+      {
+        "module": "Universal.Compact",
+        "name": "CA.Compact.planar_binary_exact",
+        "type": "∀ (f : Fin 2 → Fin 2 → Fin 2 → Fin 2 → Fin 2 → Fin 2), CA.Runs (CA.Street CA.Planar.out).step (CA.VN f).step 572 3696"
+      },
+      {
+        "module": "Universal.Compact",
+        "name": "CA.Compact.planar_vn_exact",
+        "type": "∀ {n : Nat},\n  2 ≤ n →\n    ∀ (f : Fin n → Fin n → Fin n → Fin n → Fin n → Fin n),\n      CA.Runs (CA.Street CA.Planar.out).step (CA.VN f).step (13 * ↑(CA.Compact.half n)) (21 * CA.Compact.period n)"
+      },
+      {
+        "module": "Universal.Compact",
+        "name": "CA.Compact.street_vn_exact",
+        "type": "∀ {n : Nat},\n  0 < n →\n    ∀ (f : Fin n → Fin n → Fin n → Fin n → Fin n → Fin n),\n      2 ≤ n → CA.Runs (CA.Street CA.Full.out).step (CA.VN f).step (↑(CA.Compact.half n)) (CA.Compact.period n)"
+      },
+      {
+        "module": "Universal.CompactHosts",
+        "name": "CA.Compact.timed_binary_exact",
+        "type": "∀ (f : Fin 2 → Fin 2 → Fin 2 → Fin 2 → Fin 2 → Fin 2), CA.Runs (CA.Rule.ofNat 252).ca.step (CA.VN f).step 732160 6874560"
+      },
+      {
+        "module": "Universal.Compact",
+        "name": "CA.Compact.v_step",
+        "type": "∀ (e : CA.Env),\n  CA.Compact.Valid e →\n    ∀ (r : CA.StRow) (c : CA.StCol) (x y t : Int),\n      CA.Compact.rowAt e.toWaveGeometry r y →\n        CA.Compact.colAt e.toWaveGeometry c x →\n          0 ≤ x →\n            x < CA.Compact.sideOps e.toWaveGeometry →\n              0 ≤ y →\n                y < CA.Compact.sideOps e.toWaveGeometry →\n                  0 ≤ t →\n                    t < CA.Compact.roundTicks e.toWaveGeometry →\n                      (CA.Compact.vb e c y (t + 1) ↔\n                        CA.outV (CA.kindAt e.toWaveProgram r c) (CA.Compact.hb e r (CA.before y x) t)\n                          (CA.Compact.vb e c (CA.before x y) t))"
+      },
+      {
+        "module": "Universal.Compact",
+        "name": "CA.Compact.waveRealizes",
+        "type": "∀ {n : Nat} (hn : 0 < n) (f : Fin n → Fin n → Fin n → Fin n → Fin n → Fin n),\n  2 ≤ n →\n    0 < ↑(CA.Compact.half n) ∧\n      0 < CA.Compact.period n ∧\n        CA.BlockInjective (↑(CA.Compact.half n)) (CA.Compact.waveCode hn f) ∧\n          ∀ (c : CA.Config (Fin n)),\n            CA.iter (CA.Street CA.Full.out).step (CA.Compact.period n)\n                (CA.enc (↑(CA.Compact.half n)) (CA.Compact.waveCode hn f) c) =\n              CA.enc (↑(CA.Compact.half n)) (CA.Compact.waveCode hn f) ((CA.VN f).step c)"
+      },
+      {
+        "module": "Universal.Compact",
+        "name": "CA.Compact.wave_kinds",
+        "type": "∀ {n : Nat} (hn : 0 < n) (f : Fin n → Fin n → Fin n → Fin n → Fin n → Fin n) (z : Fin n) (x y : Int),\n  have k := (CA.Compact.patT hn f z x y).kind;\n  k ≠ CA.Full.andA ∧ k ≠ CA.Full.andB ∧ k ≠ CA.Full.joinA ∧ k ≠ CA.Full.vetoB ∧ k ≠ CA.Full.onlyB"
+      },
+      {
         "module": "Universal.Independence",
         "name": "CA.Independence.count",
         "type": "(List.map\n      (fun i =>\n        (List.filter (fun j => decide (CA.Independence.Ideal (CA.Rule.ofNat (64 * i + j)))) (List.range 64)).length)\n      (List.range 64)).sum =\n  896"

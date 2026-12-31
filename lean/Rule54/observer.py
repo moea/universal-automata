@@ -1,8 +1,9 @@
-"""Reproduce the finite design choices for the 19-cell Rule 54 observer.
+"""Reproduce the finite design choices for the 8- and 19-cell Rule 54 observers.
 
 This tests a particular proof strategy. The local searches give no lower
 bound for arbitrary observers. The orbit and transfer proofs live in Lean.
 """
+from functools import lru_cache
 from itertools import combinations, islice, product
 
 from logspace import emit, ordinary, stations
@@ -48,6 +49,37 @@ def forced(test):
 
 S3 = "c7c3f77777ef"
 WORDS = (S3, "", "f877e1", "f8" + "7"*18 + "e1")
+
+
+def eight():
+    """Section 4. Resolve the train ends, then locate the station."""
+    @lru_cache(None)
+    def sample(word, t, x):
+        if t == 0:
+            return bit(word, x)
+        return cell(*(sample(word, t-1, y) for y in (x-1, x, x+1)))
+
+    words = WORDS + tuple("ddddd" + w for w in WORDS[2:])
+    assert sum(4*(len(w)+14) for w in words) == 648
+    hits = []
+    for s, expected in enumerate((0, 7, -2, 5)):
+        # The last copy of 11d11 starts 16 cells before the last digit.
+        offsets = [z for z in range(-3, 14)
+                   if [sample("11d11", s, z+i) for i in (-4, 0, 9, 17)] == [1, 0, 1, 0]]
+        assert offsets == [expected]
+        for w in words:
+            for j in range(-12, len(w)+2):
+                x = 4*j-s
+                if sample(w, s, x) == 1 and sample(w, s, x+12) == 0:
+                    hits.append((w, s, x))
+    counts = [sum(s == t for _, s, _ in hits) for t in range(4)]
+    assert counts == [14, 5, 13, 6]
+    # Keep the first two probes fixed. Try all positions of the aligned subtractor.
+    unique = [i for i in range(4*len(S3))
+              if [(w, s, x) for w, s, x in hits
+                  if sample(w, s, x+i) == bit(S3, i)] == [(S3, 0, 0)]]
+    assert unique == [43] and bit(S3, 43) == 0
+    print("Eight probes: station counts", counts, "unique third offset", unique[0])
 
 
 def matches(test):
@@ -113,6 +145,7 @@ def bank(early):
 if __name__ == "__main__":
     if not __debug__:
         raise SystemExit("Run without -O to check assertions.")
+    eight()
     windows()
     bank(False)
     bank(True)

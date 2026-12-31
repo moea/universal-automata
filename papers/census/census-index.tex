@@ -18,9 +18,10 @@ $v_*=2P+39{,}977$. The eight prescribed bits are
 The \emph{Code} column links to the table or section giving the layout.
 Repeat vertically for a dash in $(h,c)$. Otherwise keep rows
 $c+1-h$ through $c$ between copies of the zero-source code.
-For each $i\in S_8$ prescribe $\eta_i$ at $(gi,y)$ with $g$ columns per bit.
-Use the first $y$ for even $i$, the second for odd $i$, and invert as shown.
-Extra bits $L_y^b$ and $(x,y)^b$ prescribe $b$ at $(g\ell,y)$ and
+With $g$ columns per bit, sample source offset $i\in S_8$ at host
+site $(gi,y_{i\bmod2})$. Prescribe $\eta_i$ there, complementing it
+when $i$ meets the inversion condition. For the representative,
+extra bits $L_y^b$ and $(x,y)^b$ prescribe $b$ at $(g\ell,y)$ and
 $(x,y)$ respectively. In rule numbers $u,v,w,z\in\{0,1\}$.
 % One destination per representative. A named family supplies its membership
 % here, while a literal list doubles as the visible first column.
@@ -33,7 +34,7 @@ $(x,y)$ respectively. In rule numbers $u,v,w,z\in\{0,1\}$.
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}llccccr@{}}
 \toprule
-Representatives & Code & $(h,c)$ & Rows & Invert & Extra bits & Sites\\\midrule
+Representatives & Code & $(h,c)$ & $y_0,y_1$ & Invert for $i$ & Extra bits & Sites\\\midrule
 \multicolumn{7}{@{}l}{\emph{Single columns, $g=1$, repeated vertically}}\\
 \probetargets{44, 46, 60, 62, 108, 110, 124, 126, 172, 174, 188, 190, 236, 238, 252,
   254, 300, 302, 316, 318, 364, 366, 380, 382, 428, 430, 444, 446, 492,
@@ -101,13 +102,13 @@ one source origin (\paperlink[23]{census/census.pdf}{Section~9.1 of the article}
 \clearpage
 \runin{\phantomsection\label{ex:2588}The nine sites for 2588 and 2846.}The checkerboard of Section~\ref{sec:staggered}
 carries data in every row, so no horizontal cut isolates it.
-Use the height-four code of Table~\ref{tab:cuts} instead. At even times read down from row zero.
+Use the height-four code of Table~\ref{tab:cuts} instead. At even host steps read down from row zero.
 The even and odd columns are $\mathtt{0}A\mathtt{10}$ and
 $a\mathtt{110}$, where $a$ is the source bit and $A=1-a$. Keep
-$-1\le y\le2$. At odd times the columns become $A\mathtt{001}$
+$-1\le y\le2$. At odd steps the columns become $A\mathtt{001}$
 and $\mathtt{1}a\mathtt{01}$. In both phases rows 2 and 3 are
 independent of the source, as are $-2$ and $-1$. The cut therefore
-survives every tick. In $S_8$ order take heights \code{01101100}
+survives every step. In $S_8$ order take heights \code{01101100}
 and colours \code{00100110}, then add a dead cell at $(\ell,-1)$.
 For 2846 use the same sites with colours \code{11011001} and a live ninth cell.
 
@@ -120,10 +121,9 @@ gives the periodic checkerboard. Use the
 \repofile{lean/Rule54/SparseTables.lean\#L60}{nine probes} for this witness.
 
 \subsection{The 26 circuits}\label{sec:circuit-index}
-For the same representative take
-$W,H,G,d,p,v$ from Table~\ref{tab:tower54} and guards from Table~\ref{tab:guards}.
-Prescribe $v\oplus\eta_i$ at $(p-Wi,H-1)$ and use the listed
-guard coordinates with $H$ subtracted from each height.
+Take $W,H,G,d,p,v$ from Table~\ref{tab:tower54}. Prescribe
+$v\oplus\eta_i$ at $(p-Wi,H-1)$ and subtract $H$ from each guard
+height in Table~\ref{tab:guards}.
 In rule~131 use all three additions in \paperlink[20]{census/census.pdf}{Figure~5 of the article} and both
 live and dead guards, giving twelve sites. The two-addition version
 in \paperlink[2]{census/rule110.pdf}{Proposition~1 of the Rule~110
@@ -160,12 +160,10 @@ horizontal edge of the block. These histories are candidates for
 the independent boundary checks in the article.
 
 For rule~3344 use entry \code{3232}, layout \code{3216} and delay $d=33$.
-The guard pair $(17,47),(190,51)$ becomes $(17,-513),(190,-509)$.
+The guards $(17,47),(190,51)$ become $(17,-513),(190,-509)$.
 The \repofile{lean/Rule54/CircuitMasks.lean}{displacement test}
-uses this rule's own histories. Eight data sites and two live guards
-suffice on all still wires. The
-\repofile{lean/Rule54/Circuits/replay_452.py}{594 replay}
-runs the complete test for one host.
+uses each rule's own histories. All still wires use eight data sites
+and two live guards (see the \repofile{lean/Rule54/Circuits/replay_452.py}{594 replay}).
 
 \subsection{The thirteen intrinsic hosts}\label{sec:alarm-index}
 For 474, 595, 603, 3248, 3250, 3256, 3258, 3474, 3482, 3504, 3506,
@@ -176,7 +174,16 @@ $w\lceil(w+2g-2)/w\rceil$. Read the alarm colour twice, then the
 blank colour twice. The same pixel in three horizontally adjacent
 blocks gives the \paperlink[26]{census/census.pdf}{separate grid test}.
 
-\runin{Cumulative counts.}At budgets $4,8,9,10,11,12$ the
-\repofile{lean/Rule54/ObserverCounts.lean}{class counts}
-are 13, 256, 276, 329, 334 and 335. Restricting these witnesses
-to fixed exteriors gives 13, 35, 48, 81, 81 and 82.
+\runin{Cumulative counts.}We \repofile{lean/Rule54/ObserverCounts.lean}{count}
+classes and rules by the site limit on the sparse test.
+\begin{center}\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Site limit & 4 & 8 & 9 & 10 & 11 & 12\\\midrule
+Classes & 13 & 256 & 276 & 329 & 334 & 335\\
+Rules & 26 & 507 & 539 & 642 & 648 & 650\\
+Bitmap classes & 13 & 35 & 48 & 81 & 81 & 82\\
+Bitmap rules & 26 & 66 & 84 & 150 & 150 & 152\\
+\bottomrule
+\end{tabular}
+\end{center}
