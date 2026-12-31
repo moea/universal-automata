@@ -260,12 +260,11 @@ python3 -B lean/Rule54/printed.py --joint "$BUILD" --mathlib "$MATHLIB" --keep "
 
 ## Matching the papers to the proofs
 
-The [shared preamble](shared/article-preamble.tex) links published proofs and data to
-[source revision 5b990cf](https://github.com/moea/universal-automata/tree/5b990cf893ec8fd3ea8c6271ca5434cf4ad95fc1).
-Links to companion PDFs in this draft are relative. Keep the four article
-directories together to follow them. The [proof index](proofs.md) links
-the local pages and Lean declarations, including new proofs since that revision. The [snapshot manifest](manifest.json)
-records the file hashes. For each edition, tag the commit containing
+The [shared preamble](shared/article-preamble.tex) pins proof and data links to
+[source revision 64ba0fa](https://github.com/moea/universal-automata/tree/64ba0fa55dada286cef683afc8a83acaaf7b3232).
+Companion PDF links open the [matching edition](https://github.com/moea/universal-automata/tree/papers-64ba0fa/papers).
+The [proof index](proofs.md) links the typeset results to their Lean declarations.
+The [snapshot manifest](manifest.json) records the file hashes. For each edition, tag the commit containing
 the rebuilt PDFs as `papers-<short source revision>`.
 
 After the builds above, keep the four replays and `printed` under `$BUILD` as

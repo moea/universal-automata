@@ -560,7 +560,7 @@ let $N$ count states and $L$ count bits in the two side lists.
 \runin{Compiling the two stacks.}The compiler~\cite{u15compiler} orders
 the data symbols as $m,0,1,s$ (mark, zero, one, separator).
 Each source state $p$ has
-\href{https://github.com/SpectralOP/rule54/blob/2be37e794e10230edf76c3546af7b595976b7c4c/lean/Rule54Lean/U15Universal.lean#L9}{six controls}
+\href{https://github.com/SpectralOP/rule54/blob/2be37e794e10230edf76c3546af7b595976b7c4c/lean/Rule54Lean/U15Universal.lean\#L9-L12}{six controls}
 numbered $j=6p+k$. Write $S,F,C$ for seek, fetch and carry.
 For bits $a,d$, each entry below gives the output data followed by the
 next control. The state stays $p$ except where a prime indicates the
@@ -578,7 +578,7 @@ $4+a$ & $C_a$ & $mS_a$ & $aC_d$ & $aC_s$\\
 \qquad
 \begin{tabular}{@{}lc@{}}
 \toprule
-$M(p,a)$ & \href{https://github.com/SpectralOP/rule54/blob/2be37e794e10230edf76c3546af7b595976b7c4c/lean/Rule54Lean/Clockwise.lean#L15}{Seek on a mark $X_a$}\\\midrule
+$M(p,a)$ & \href{https://github.com/SpectralOP/rule54/blob/2be37e794e10230edf76c3546af7b595976b7c4c/lean/Rule54Lean/Clockwise.lean\#L15-L26}{Seek on a mark $X_a$}\\\midrule
 Undefined & $m\,\mathrm{halt}$\\
 $(w,\mathrm{right},p')$ & $wF'$\\
 $(w,\mathrm{left},p')$ & $mC'_w$\\
@@ -588,7 +588,7 @@ $(w,\mathrm{left},p')$ & $mC'_w$\\
 Only $X_a$ requires a rescan of $M$. For example, a left move writing
 $w$ gives the mark followed by control $6p'+4+w$.
 For zero-based indices $i,j$, the
-\href{https://github.com/SpectralOP/rule54/blob/2be37e794e10230edf76c3546af7b595976b7c4c/lean/Rule54Lean/U15BiTag.lean#L9}{codes}
+\href{https://github.com/SpectralOP/rule54/blob/2be37e794e10230edf76c3546af7b595976b7c4c/lean/Rule54Lean/U15BiTag.lean\#L10-L17}{codes}
 for data, control and halt are respectively
 \[
  0^{10i+3}11,\qquad 0^{40(j+1)},\qquad 0^{40(6N+1)+3}11.
@@ -605,12 +605,12 @@ encode the queue $S_a\,m\,r\,s\,l^{\mathrm{rev}}$ using the full codes.
 The initial control has index $6p+a$. The queue takes $O(N+L)$ bits
 before tokenization.
 
-The \href{https://github.com/SpectralOP/rule54/blob/2be37e794e10230edf76c3546af7b595976b7c4c/lean/Rule54Lean/U15Layout.lean#L36}{program} lists blocks in \emph{reverse} operation order. For an operation $v$ with $c$ ones its block is
+The \href{https://github.com/SpectralOP/rule54/blob/2be37e794e10230edf76c3546af7b595976b7c4c/lean/Rule54Lean/U15Layout.lean\#L36-L43}{program} lists blocks in \emph{reverse} operation order. For an operation $v$ with $c$ ones its block is
 \[
   1^{9-c}\,10\,\eta(v^{\mathrm{rev}}),\qquad
   \eta(0)=0,\quad \eta(1)=10.
 \]
-Indeed the \href{https://github.com/SpectralOP/rule54/blob/2be37e794e10230edf76c3546af7b595976b7c4c/lean/Rule54Lean/U15Print.lean#L91}{body} appends the code of the first bit after the body of the remaining bits. Count $c\le6$ by scanning the symbol codes, then read the operation backwards using their run lengths. Each block has $|v|+1$ zeros and ten ones. Appending $111$ gives $A+11\cdot4(6N+1)+3$ program bits.
+Indeed the \href{https://github.com/SpectralOP/rule54/blob/2be37e794e10230edf76c3546af7b595976b7c4c/lean/Rule54Lean/U15Print.lean\#L91-L94}{body} appends the code of the first bit after the body of the remaining bits. Count $c\le6$ by scanning the symbol codes, then read the operation backwards using their run lengths. Each block has $|v|+1$ zeros and ten ones. Appending $111$ gives $A+11\cdot4(6N+1)+3$ program bits.
 
 U15 starts in state zero scanning zero. For program $u$ and gap zero,
 the left list, nearest bit first, is the reversal of
