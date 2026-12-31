@@ -5,18 +5,12 @@ and use the zero-source code above and below. The two evolutions
 agree on both sides of each cut at every host step, as shown for 2142 in
 \paperlink[12]{census/census.pdf}{Section~4.3 of the article}.
 
-\runin{The 33 one-step cuts.}Table~\ref{tab:cuts} writes $a$ for the
-current bit and $A=1-a$. Thus 2142 uses \code{AA010} at even $x$
-and \code{aa101} at odd $x$. Only 3266 also uses the neighbours $l,r$.
-Its second row $p=(1-a)\land(l\lor r)$ predicts births. For instance
-\code{100} gives \code{01110}.
-
-Both 3274 and 821 initially encode zero by \code{011100}. At odd
-steps 3274 retains this code and 821 complements it to \code{100011}.
-Thus rows 4 and 5 in 821 alternate between \code{00} and \code{11}
-independently of the bit. For the alternative to the
-checkerboard in 2588 see the \hyperref[ex:2588]{worked cut in
-Section~\ref*{sec:direct-index}}.
+\runin{The 33 one-step cuts.}In Table~\ref{tab:cuts} only 3266 uses
+the neighbours $l,r$. Its second row $p=(1-a)\land(l\lor r)$
+predicts births. For instance \code{100} gives \code{01110}.
+In 821 rows 4 and 5 alternate between \code{00} and \code{11}
+independently of the bit. For 2588 see the
+\hyperref[ex:2588]{worked cut in Section~\ref*{sec:direct-index}}.
 \begin{center}
 \begin{minipage}{\linewidth}\centering\small
 \captionsetup{hypcap=false}
@@ -70,3 +64,23 @@ In both columns the boundary rows must agree even at the intermediate
 step $T=2k+1$. The \repofile{data/search/band_cuts.py}{finite check} tests both
 phases, every horizontal residue and all eight triples (all 32 five-bit
 windows for 3266). Lean verifies all 43 cuts.
+
+\runin{\phantomsection\label{ex:628}Why the probes change in rules 628, 630, 884 and 886.}
+Let $a,b$ be consecutive source bits in generation $k$, $A=1-a$
+and $s=a\oplus b$.
+In the periodic layout one cross update takes the column pair
+\code{AAAA11/000000} at $2k$ to \code{1AA111/ssss00} at $2k+1$.
+The eight inverted bits at height zero require both colours,
+so at vertical shift $Y$ they read either $A$ throughout or $s$ throughout.
+To exclude $s$, require two further ones at $(2\ell,2),(2\ell,4)$.
+Since $\eta_\ell=0$, all three probes over $2\ell$ require ones.
+One of $Y,Y+2,Y+4$ is 4 or 5 modulo six, where odd columns are zero.
+At the aligned display all three ones occur because $a=0$ at $\ell$.
+
+In the band, odd columns can be live only in rows 0 through 3. The heights
+$Y-1,Y,Y+3$ in Section~\ref{sec:direct-index} cannot all fit.
+Repeating the band can give false hits. Take rule~628 with source period
+\code{0010100100}. At step one the band probes shifted by $(1,3)$
+read \code{10110101} and two extra ones on odd columns.
+No translate of the eight marked bits occurs in generations 0 through 6,
+and generation 7 repeats generation 3.

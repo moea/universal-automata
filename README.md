@@ -172,7 +172,7 @@ For unrestricted planar searches and the decision procedures, add `--occurrence`
 
 To keep a build for local lemmas or reuse its collision proofs, see [Retaining a joint build](lean/Rule54/README.md#retaining-a-joint-build). The [ordered circuit searches](data/README.md#ordered-circuits) and [four-tick test](lean/Rule54/BlockSearch.md#four-ticks) explain the limits of two simplifications.
 
-The [one-state finite-start example](lean/Strong/Serial/SerialExample.lean) has width 8,071 and enable slot 2,097,152. The marked tape adds 59,346 variable sites and the blank tape 59,066. The [point queries](lean/Strong/README.md) check individual sites without enumerating the fixed hardware. The [parallel design in Appendix B of the supplement](papers/finite-start/supplement.pdf#page=8) processes pairs three slots apart instead of 36. It requires 635 more panel devices. Both builds compare their evaluations with the [published values](lean/Strong/manifest.json).
+The [one-state finite-start example](lean/Strong/Serial/SerialExample.lean) has width 8,071 and enable slot 2,097,152. The loader occupies 59,346 sites for the marked tape and 59,066 for the blank tape. The [point queries](lean/Strong/README.md) check individual sites without enumerating the fixed hardware. The [parallel design in Appendix B of the supplement](papers/finite-start/supplement.pdf#page=8) processes pairs three slots apart instead of 36. It requires 635 more panel devices. Both builds compare their evaluations with the [published values](lean/Strong/manifest.json).
 
 A single [finite-start library](lean/Strong/Strong.lean) exposes
 `CA.Strong.correct` on machines and tapes and `CA.Strong.binary` on

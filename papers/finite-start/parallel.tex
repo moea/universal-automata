@@ -74,8 +74,10 @@ more. Thus for $0\le i<b+2n+2$ output pair $i$ reaches the other bank at
 For the two extra pairs use the same formula for $w(n,i)$, with no
 input needed. Inequality~\eqref{eq:room} leaves time for both writes.
 
-\needspace{17\baselineskip}
-\runin{The move of \paperlink[10]{finite-start/finite-start.pdf}{Section~4.2}.}Take the same hand-chosen word $(0,1),(1,1)$ in state 1 scanning zero. The move writes one and goes right. With $b=2$ and $n=0$ the threshold is 60, so $T_0=64$. Writes at 70 and 73 echo at 134 and 137.
+\needspace{12\baselineskip}
+\runin{The move of \paperlink[10]{finite-start/finite-start.pdf}{Section~4.2}.}For
+the same right move, $b=2$ gives $T_0=64$. The writes at 70 and 73
+echo at 134 and 137.
 
 \begin{center}\small
 \begin{tabular}{@{}lcccccccc@{}}
@@ -86,7 +88,8 @@ Write bank 2 & & & & & $(1,1)$ & $(0,0)$ & $(1,0)$ & $(0,0)$ \\
 \bottomrule
 \end{tabular}
 \end{center}
-The clock edge at 128 tests the instruction, consuming the first empty opportunity. The controller listens at 131, latches the scan at 134 and sees the last flag at 137. Its first output pair reaches bank~2 at 140. Both zero pairs are valid and the fourth pair carries the last flag. Columns are $3Q$ memory steps ($6Q$ ticks) apart.
+The command at 128 consumes the first empty opportunity. Both $(0,0)$
+entries are valid. Only the fourth output pair carries the last flag.
 
 \needspace{11\baselineskip}
 \subsection{Implementing the sweep with 46 registers}
@@ -152,7 +155,7 @@ The compiled state and scan are zero, so lanes 1 through 5 are empty.
 Emit lane 0 at pair zero, lane 6 at every pair, lane 7 at the last
 and lanes 8 and 9 at the respective stack ones. Lean checks this
 order and the \repofile{lean/Strong/Common/DistinctPackets.lean}{count}
-$7(b+2+\nu(\ell)+\nu(\rho))$ of distinct variable sites, where
+$7(b+2+\nu(\ell)+\nu(\rho))$ of distinct loader sites, where
 $\nu$ counts ones. They lie outside the fixed square. Lane spacing
 is $12S$ in $x+y$ and pair spacing $6Q$ in $x-y$. In
 Appendix~\ref{app:example} the enable is at slot $65\,536$ and the

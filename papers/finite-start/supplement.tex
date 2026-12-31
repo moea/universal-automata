@@ -377,24 +377,20 @@ With the internal contacts this gives the orbit by
 \repofile{lean/Strong/Common/Fabric.lean}{\code{Fabric.compose}} from the start in
 \repofile{lean/Strong/Serial/SerialStart.lean}{\code{initialized}}.
 
-\runin{The reference origin.}Before terminal replacement the
-reference origin is live at some even tick if and only if signal~85
-is one in some slot. This point is $-a_r$ in receiver coordinates,
-outside $\Delta$. A pulse reaches the veto's input cut at $e-128$. Until entry,
-\repofile{lean/Strong/Common/GateClocked.lean}{\code{Movie.gate\_before}}
-gives $A_r(k)$ at step $e-k$. At $k=96$ the point $(0,-1)$ of $YH$
-in 595 or $(1,0)$ of $\Sigma H$ in 603 covers $-a_r$, giving a hit at
-tick $2(e-96)$. The printed start instead watches $p$ in the replacement
-terminal, whose first hit on a pulse is at tick $2e+10$.
-
-For the converse, only station~1 can reach this point at an even
-tick. In the \repofile{lean/Strong/Serial/geometry.py}{two-lane specialization}
-of the ten-lane \repofile{lean/Strong/Common/GateReality.lean}{\code{GateReality} template},
-\code{sample} excludes the loader, memory and routes.
+\needspace{9\baselineskip}
+\runin{The reference origin.}In receiver coordinates $-a_r$ lies
+outside $\Delta$. Before replacement this point is live at some even
+tick \repofile{lean/Strong/Serial/SerialAssembly.lean}{exactly when signal~85 is one in some slot}.
+For a pulse with nominal entry $e$, the
+\repofile{lean/Strong/Common/GateClocked.lean}{incoming packet} $A_r(96)$
+covers $-a_r$ at tick $2(e-96)$ via $(0,-1)$ of $YH$ in 595 or $(1,0)$ of
+$\Sigma H$ in 603. Conversely, in the \repofile{lean/Strong/Serial/geometry.py}{two-lane}
+version of \code{GateReality},
+\repofile{lean/Strong/Common/GateReality.lean}{\code{System.sample}}
+excludes the loader, memory and routes at every even tick.
 \repofile{lean/Strong/Common/GatePanel.lean}{\code{Row.dark} and \code{Row.detect}}
-exclude all other stations and show that station~1 can light the
-origin only with a pulse
-(\repofile{lean/Strong/Serial/SerialAssembly.lean}{\code{reduction}}).
+exclude all other stations and require a pulse at station~1.
+The replacement terminal gives its first hit at $p$ at tick $2e+10$.
 
 \runin{The receiver neighbourhood.}For the orbit translated to the
 receiver (\repofile{lean/Strong/Serial/SerialObserve.lean}{\code{unpatched}})
@@ -433,11 +429,14 @@ Its positive input is one, so it reports a zero. At $q+36=4\,194\,353$
 the first validity bit absorbs the probe and the veto reports a one.
 
 \runin{A bit across a slot boundary.}In the
-\repofile{lean/Strong/Serial/StationLayout.lean}{register equations}
-of \paperlink[12]{finite-start/finite-start.pdf}{Section~5}, signals
-2 through 7 are $p_0,\ldots,p_5$. Veto \code{v0} uses signals 7 and 1
-to compute $s_{32}(q)=\neg p_5(q)$. Link 382 delivers this to register
-2 in slot $q+1$. This register is a veto with inhibitor zero. Its positive port is
+\repofile{lean/Strong/Serial/StationLayout.lean}{wiring}
+of \paperlink[12]{finite-start/finite-start.pdf}{Section~5},
+signals 0 and 1 are constants, 2 through 28 are registers,
+29 through 31 are external inputs and 32 through 345 are veto outputs.
+The first six registers hold $p_0,\ldots,p_5$. Veto \code{v0} uses
+signals 7 and 1 to compute $s_{32}(q)=\neg p_5(q)$. Link 382 feeds
+register 2, giving $s_2(q+1)=s_{32}(q)$. This register is a veto
+with inhibitor zero. Its positive port is
 $(-12,-12)+H$ in 595 and $B_V$ of~\paperlink[6]{finite-start/finite-start.pdf}{(1)} in 603,
 in orientations $H$ and $JH$ respectively.
 
@@ -623,12 +622,9 @@ through a block or queue symbol to its code and then the source table
 or tape. Each level uses a fixed number of polynomially bounded counters.
 Rescan as needed, returning zero beyond the end.
 
-\runin{Printing the list.}Use the reference sites of
-\paperlink[17]{finite-start/finite-start.pdf}{Section~7} in order.
-Order $W$ in the 595 frame by increasing $x$, then $y$.
-Preserve this order under the 603 transformation. Print the 13
-sites of $W-p$ first. For each reference site $v$
-omit it if $v-a_r\in M_0$ and otherwise print $v-a_r-p$.
+\runin{Printing the list.}Print $W-p$ in the order of
+\paperlink[17]{finite-start/finite-start.pdf}{Section~7.1}, then
+$v-a_r-p$ for each reference site $v$ in order with $v-a_r\notin M_0$.
 The \repofile{lean/Strong/Serial/SerialStart.lean}{fixed part} uses
 constant space. After the enable packet, visit pairs $i=0,\ldots,b-1$
 in order, querying the two stack bits above. Emit one packet by
@@ -657,7 +653,7 @@ $10\cdot28+3+3=286$ are ones (Appendix~\ref{app:compiler}).
 The queues $S_0ms$ and $S_1ms$ take 80 and 120 bits.
 Each queue bit contributes one set bit to the right stack and
 occupies at most two places. Hence $b=8071$ and $T_0=1\,048\,576$
-in both cases. The variable counts are $7(1+8071+286+80)=59\,066$
+in both cases. The loader counts are $7(1+8071+286+80)=59\,066$
 and $59\,346$ sites.
 On the same blank input, the Rule~54 construction expands $\ell$
 in unary, giving a finite middle of more than $2^{8105}$

@@ -1,8 +1,9 @@
 \needspace{9\baselineskip}
 \section{Verification, comparisons and open questions}\label{sec:10}
 
-\runin{Collision checks.}Vukovic's reply to cappallo~\cite{rule54reply}
-records an independent check and describes a separate
+\runin{Collision checks.}In issue~1 cappallo reports an independent
+check of Vukovic's construction. Vukovic's reply~\cite{rule54reply}
+describes a separate
 \href{https://github.com/SpectralOP/rule54/blob/716fcc37f624146709fd19ac904a30124b7fa701/KERNEL-AUDIT-NOTES.txt}{kernel-only verification}.
 From Vukovic's two witness files~\cite{rule54} our
 Lean~4~\cite{lean4} \repofile{lean/Rule54/kernel/README.md}{kernel replay}
@@ -23,59 +24,58 @@ release without an earlier signal and
 \repofile{lean/Rule54/variants/LoaderAudit.lean}{\code{tape\_both}}
 (Loader), equality of the probes and padded words and their aligned
 display (Planar), and the fixed recogniser (Printed).
-The Python scripts also check design choices such as uniqueness of
-offset 43 within its search range. Only the chosen probes enter the proof.
+For the same printed row \code{tape\_both} quantifies time and
+translation separately for each test. Python checks design choices
+such as uniqueness of offset 43 in its search range.
 
-\runin{Written arguments.}These include Lemma~\ref{lem:geometry}
-for arbitrary admissible programs and queues, the
-\hyperref[cor:every-match]{corollary on every match} for both
-programs, the
+\runin{Written arguments.}Lean checks the geometry for both layouts.
+The written proofs cover general admissible layouts in
+Lemma~\ref{lem:geometry}, the \hyperref[cor:every-match]{corollary
+on every match} for both programs, the
 \hyperref[sec:release-time]{three time bounds through release},
 the finite-alphabet extension of Theorem~\ref{thm:loader}, the
 composition with $e(x)$ in Theorem~\ref{thm:marked-row} and the
-completeness argument. Lean checks the geometry for the two specific
-programs and initial queues.
+completeness argument.
 
 \runin{Which parts of the test are fixed?}
-\href{https://www.wolframscience.com/nks/p697--the-threshold-of-universality-in-cellular-automata/}{Wolfram}~\cite[p.~697]{nks}
-asked whether Rule~54 could be universal. Mart\'{\i}nez,
-Seck-Tuoh-Mora and Zenil~\cite[Section~2.6]{martinezzenil} reviewed
-the evidence from glider collisions while the question was open.
-Schüle~\cite[Section~2.2]{schuele} considers word occurrence
-with both periods and the target as inputs and lists Rule~54
-as a candidate. In Theorem~\ref{cor:fixed54} only the middle varies,
-even as the simulated machine changes.
+Wolfram~\cite[p.~697]{nks54} asked whether Rule~54 could be universal.
+Mart\'{\i}nez et al.~\cite[Section~2.6]{martinezzenil} reviewed the
+glider evidence. Schüle~\cite[Section~2.2]{schuele} lists Rule~54
+as a candidate for word occurrence with both periods and target supplied.
+In Theorem~\ref{cor:fixed54} only the middle varies across machines and inputs.
 
 For Rule~110 Cook proposed detecting a new glider when a tag
 system stops appending symbols~\cite[p.~11]{cook04}. His later
 compiler specifies a 14-bit word~\cite[Section~1]{cook09}.
+Neary and Woods~\cite[Section~3]{nwweak09} describe fixed Rule~110
+tails for a fixed cyclic tag program.
 Lindgren and Nordahl~\cite[Section~2]{lindgrennordahl} compare
 finite changes to quiescent and periodic backgrounds.
 
 \runin{What may an observer compute?}Sutner~\cite[pp.~228--229]{sutner}
 asks this question. Delvenne, K\r{u}rka and Blondel~\cite{delvenne}
-use model checking. Durand and Róka's synchronous test~\cite{durandroka}
-in~\cite[full version, Appendix~A, Definition~30]{baburin} requires
-output recovery at the \emph{earliest} match. Here a transient halt
+use model checking. Baburin et al.~\cite[full version, Appendix~A,
+Definition~30]{baburin} adapt Durand and Róka's synchronous
+test~\cite{durandroka}, requiring output recovery at the
+\emph{earliest} match. Here a transient halt
 signal suffices. Configuration reachability~\cite[p.~64]{nearythesis}
 specifies the whole configuration. Invasion~\cite[Section~3.2]{invasion}
 concerns growth of the disagreement region after a finite perturbation
 of a periodic row.
 
-\runin{Compact inputs.}Cook and Neary~\cite[pp.~20:5--20:8]{cookneary19}
-use $n+O(\log n)$ prescribed and as many arbitrary bits. They mark
-alternate pairs, double a counter and detect the last pass by parity.
-Here one stream supplies a prescribed digit at each doubling.
-The second, initially its complement, triggers release at the last digit.
+\runin{Compact inputs.}Cook and Neary~\cite[Lemma~11]{cookneary19}
+use $n+O(\log n)$ prescribed and as many arbitrary bits. Parity controls
+doubling, leaving the data beside a counter of power-of-two length.
+Here productions of at most four letters build the unary value itself.
+One stream supplies a digit at each doubling. The other starts as its
+complement and triggers release at the last digit.
 
-\runin{Simulation time.}Cocke and Minsky~\cite{cockeminsky} proved
-universality for deletion number two. Woods and Neary~\cite{woodsneary06}
-obtained polynomial simulation time. Neary and
-Woods~\cite[Theorem~1]{predict110} proved that predicting Rule~110
-at a time given in unary is P-complete. Their polynomial simulation
-uses clockwise Turing machines and cyclic tag systems. Our construction
-with Vukovic's stations~\cite{rule54} uses 396 phases with signal
-phase~98. Each padded appendant must end in one and have weight 1,233.
+\runin{Simulation time.}For deletion number two Cocke and
+Minsky~\cite{cockeminsky} proved universality and Woods and
+Neary~\cite{woodsneary06} obtained polynomial simulation time.
+Using clockwise Turing machines and cyclic tag systems, Neary and
+Woods~\cite[Theorem~1]{predict110} proved Rule~110 prediction
+P-complete for time given in unary.
 
 Can a different representation avoid the exponential delay in
 Section~\ref{sec:loader}? Fix the source machine and seek a fixed tag

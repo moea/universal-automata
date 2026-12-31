@@ -66,35 +66,52 @@ Theorem~\ref{thm:loader} by rescanning for each requested bit with a
 position counter, still in logarithmic space.
 \end{proof}
 
-\subsection{The cost of the original row}
+\subsection{The cost of the original row}\label{sec:original}
 
 In Cook's Rule~110 compiler one can add states to the source machine
 to write its input~\cite[Section~1.2]{cook09}. Here the source table
 stays fixed. Even moving the cuts cannot make the original row short.
 
+\phantomsection\label{lem:compiler}\begin{compilerlemma}[from Vukovic~\cite{u15compiler}]
+Let $M$ start in state $i$ scanning $\alpha$, with lists $u_L,u_R$ to
+the left and right, nearest bit first. At gap zero the interpreter
+starts in state zero scanning zero. Read both halves outwards from
+the head, least significant bit first. The left half depends only
+on $M$. The right half is
+\[
+ \rho=(01)^{40(6i+\alpha+1)}F_0\,G(u_R)\,F_3\,G(u_L^{\mathrm{rev}}),
+ \qquad F_j=(01)^{10j+3}11 ,
+\]
+where $G$ replaces each bit $b$ by $F_{1+b}$. The interpreter halts
+if and only if $M$ halts on this input.
+\end{compilerlemma}
+\begin{proof}
+Apply Vukovic's halting equivalence~\cite{u15compiler} at gap zero.
+The \href{https://github.com/SpectralOP/rule54/blob/2be37e794e10230edf76c3546af7b595976b7c4c/lean/Rule54Lean/UniversalCheckpoint.lean\#L37-L45}{initial tape}
+puts the program on the left. On the right the
+\href{https://github.com/SpectralOP/rule54/blob/2be37e794e10230edf76c3546af7b595976b7c4c/lean/Rule54Lean/Clockwise.lean\#L179-L185}{compiler}
+places the control, mark, right list, boundary and reversed left list.
+Each state has \href{https://github.com/SpectralOP/rule54/blob/2be37e794e10230edf76c3546af7b595976b7c4c/lean/Rule54Lean/U15Universal.lean\#L9-L12}{six controls},
+starting with the two for scanned bits zero and one in that order. The
+\href{https://github.com/SpectralOP/rule54/blob/2be37e794e10230edf76c3546af7b595976b7c4c/lean/Rule54Lean/U15BiTag.lean\#L10-L17}{frame}
+at index $6i+\alpha$ has $40(6i+\alpha+1)$ zeros. Mark, zero, one
+and boundary have frames $0^{10j+3}11$ for $j=0,1,2,3$ respectively.
+\href{https://github.com/SpectralOP/rule54/blob/2be37e794e10230edf76c3546af7b595976b7c4c/lean/Rule54Lean/U15Print.lean\#L7-L8}{Replacing}
+each zero by $01$ gives $\rho$.
+\end{proof}
+
 \begin{proposition}[printed length]\label{prop:output}
 In every presentation of the starting row of Theorem~\ref{thm:E} on
-this input by two periodic tails and a finite middle, the middle has
+$w$ by two periodic tails and a finite middle, the middle has
 at least $2^{28m+155}$ cells. This holds for arbitrary cuts, positive
 periods and translations. Even the middle alone cannot be printed in
 deterministic logarithmic space for all inputs.
 \end{proposition}
 
 \begin{proof}
-Let $\alpha$ be the scanned bit (zero on empty input) and
-$\beta_1,\ldots,\beta_m$ the remaining bits. Number states from zero.
-From the 15-state interpreter head outwards, the right tape
-in~\cite{rule54} is
-\[
- \rho=(01)^{40(6i+\alpha+1)}F_0
-          F_{1+\beta_1}\cdots F_{1+\beta_m}F_3,
- \qquad F_j=(01)^{10j+3}11 .
-\]
-Among six controls per state, control $6i+\alpha$ has
-$40(6i+\alpha+1)$ frame zeros. The four further frames encode mark,
-zero, one and boundary. Replacing frame zeros by $01$ and retaining
-ones costs 80 to $480s$ bits for the control and $8,28,48,68$ for
-the four frame types. Thus $n_\rho=|\rho|$ satisfies
+Here $u_L$ is empty and $u_R$ has length $m$. The control takes
+80 to $480s$ bits. Since $F_0,F_1,F_2,F_3$ have lengths $8,28,48,68$
+respectively, $n_\rho=|\rho|$ satisfies
 \[
              28m+156\ \le n_\rho\le\ 48m+480s+76 .
 \]
@@ -123,10 +140,9 @@ logspace transducer emits only polynomially many bits.
 \subsection{Building the counter during the computation}
 
 \begin{proof}[Proof of Theorem~\ref{thm:loader}]
-The 15-state interpreter starts in state zero scanning zero.
-Its left tape depends only on the source table $M$, so its value $l$
-is constant as the tape input $w$ varies. We still print $l$ in unary.
-The two streams build $r_*$ most significant digit first.
+By the \hyperref[lem:compiler]{compiler lemma}, the value $l$ of the
+left tape is constant as $w$ varies. We print $l$ in unary. Two
+streams build the right counter $r_*$ most significant digit first.
 
 Fold seventeen letters onto retained letters with identical original
 productions. This commutes with tag steps and only 98 folds to 98.
@@ -164,21 +180,24 @@ $2r+b$. At $h'=0$ the starting form returns with the new data.
 At $h'=1$ the second word has odd length, so its last deletion
 discards the leading $\mathtt Q$ of the output (Lemma~\ref{lem:signal}).
 
-The release sweep now selects $\mathtt J$ and the second letter
-of each remaining pair. Their productions give
+Removing $\mathtt Q$ leaves $\mathtt J$ followed by pairs. Thus the
+release sweep selects $\mathtt J$ and the second letter of every pair.
+Only $\mathtt J,\mathtt L,\mathtt0,\mathtt E$ contribute output.
 \[
- \mathtt J\,\mathtt L^l\,\mathtt0\,\mathtt Z^N\,\mathtt Z\,
- \mathtt E^r\,\mathtt Z^N
+ \underbrace{\mathtt J\,\mathtt L^l\,\mathtt0\,\mathtt Z^N\,\mathtt Z\,
+ \mathtt E^r\,\mathtt Z^N}_{\text{letters selected in order}}
  \quad\longmapsto\quad
- \mathtt{01}(\mathtt{22})^l\mathtt{00}(\mathtt{33})^r ,
+ \underbrace{\mathtt{01}(\mathtt{22})^l\mathtt{00}(\mathtt{33})^r}_
+             {\text{concatenated productions}} .
 \]
-since $\mathtt J,\mathtt L,\mathtt0,\mathtt E$ emit
-$\mathtt{01},\mathtt{22},\mathtt{00},\mathtt{33}$ respectively
-and $\mathtt Z$ is silent. The old word again has odd length,
-so the last deletion discards the first output letter. This leaves
-the folded interpreter queue $\mathtt1(\mathtt{22})^l\mathtt{00}(\mathtt{33})^r$.
-Only loader letters and the guard have been selected through release,
-so no signal has occurred.
+The old word again has odd length. Its last deletion discards the
+fresh $\mathtt0$ of $\mathtt{01}$. In the binary queue each intervening
+pad costs 396 reads, preserving phase. The $\mathtt1$ frame therefore
+starts at phase zero (\paperlink[7]{rule54/supplement.pdf}{Supplementary
+Appendix~B.3}). Erasing pads gives the folded interpreter word
+$\mathtt1(\mathtt{22})^l\mathtt{00}(\mathtt{33})^r$.
+Only loader letters and the guard have been selected, so no signal
+has occurred.
 
 \runin{Scheduling the digits and release.}Take $N$ to be the least
 power of two at least $n_\rho$. Pad $r_*$ on the left to $N$ digits
@@ -298,21 +317,17 @@ Thus $O(\log(n+2))$ work cells suffice even on empty input
 
 \needspace{10\baselineskip}
 \subsection{The time to load a tape}\label{sec:release-time}
-For a fixed source machine the release sweep alone processes $r_*$
-counter pairs. It takes $\Theta(r_*)$ tag deletions to reach the
-interpreter, exponential even if the source halts immediately.
-Any deletion-two loader appending at most four letters gains at
-most two letters per step. Starting with $O(n+1)$ letters it needs
-$\Omega(r_*)$ steps to hand over \emph{this unary representation},
-of length $3+2l+2r_*$. This gives no general lower bound on Rule~54
-input encodings.
+For fixed $M,i$ loading takes $\Theta(r_*)$ tag deletions, exponential
+even for an immediate halt. Release alone processes $r_*$ counter pairs.
+A deletion-two loader appending at most four letters gains at most
+two per step. From $O(n+1)$ letters it needs $\Omega(r_*)$ steps to
+produce \emph{this unary representation} of length $3+2l+2r_*$.
+This bound concerns only that representation.
 
-Padding makes the physical cost larger. A discarded frame emits a
-padding token with 93 ones, each yielding another such token when
-read. Across $2N+1$ sweeps the number of binary queue reads through
-release is $\Theta((N+l+1)93^{2N})$. The gap between the banks grows
-by a bounded positive number of slots per read. Summing the flight
-times gives
-$\Theta((N+l+1)^2\,93^{4N})$ elementary Rule~54 steps
+Each discarded frame emits a pad with 93 ones, each yielding another
+such pad when read. The $2N+1$ sweeps through release take
+$\Theta((N+l+1)93^{2N})$ binary queue reads. The gap between banks grows
+by a bounded positive number of slots per read, giving
+$\Theta((N+l+1)^2\,93^{4N})$ elementary steps through release
 (\paperlink[6]{rule54/supplement.pdf}{Supplementary Appendix~B.3}).
-This counts only loading. The computation can then run forever.
+The computation can then run forever.

@@ -8,6 +8,12 @@ block immediately above the origin block. On still wires there
 are two live guards. In rule~131 we use two further dead ones.
 We first work with the listed representatives.
 
+The idle frame, agreement across seams and recurrence of the framed
+pictures give complete block and cap histories. We use them three ways.
+The possible colours at each site restrict the displacement.
+The readout at each clock then identifies the source row. Finally,
+to fill rectangles we compare entire blocks at the scheduled clock.
+
 \Needspace{10\baselineskip}
 \begin{lemma}[recovering a complete row]\label{lem:guarded-rows}
 For $k\ge0$ and $z\in\mathbb Z$, put
@@ -53,11 +59,9 @@ Allowing each guard its own history, clock and layer type can
 only enlarge the candidate set. To find guards, try pairs of
 live sites in the waiting block. The
 \repofile{lean/Rule54/CircuitMasks.lean}{mask check} intersects the
-sets shifted back by their probe offsets. In rule~594, modulo
-$(400,560)$, $D-(10,559)$ leaves 5,089 candidates. The guard at
-$(200,-512)$ restricts these to $E_1-(200,48)$, leaving 51.
-Intersecting with $E_1-(234,54)$ for the second guard leaves
-only $(0,0)$. In rule~131 two extra dead sites exclude odd clocks.
+sets shifted back by their probe offsets. For example, the successive
+counts in \hyperref[ex:594-guards]{rule~594} come from intersecting
+$D-(10,559)$ with $E_1-(200,48)$ and then $E_1-(234,54)$.
 
 Of the $5\,234\,264$ cases across all hosts and time groups, only
 $\alpha=(0,0)$ survives for each host, and none survives at odd times in
@@ -97,6 +101,7 @@ Thus one $k$ and one origin work on the whole line, even on
 blocks far from the two samples.
 \end{proof}
 
+\Needspace{6\baselineskip}
 \begin{proof}[Proof of Theorem~\ref{thm:circuit-patterns}]
 The lemma proves (i). If a source pattern occurs at $z,k$,
 use the displayed translate and time. Conversely any occurrence

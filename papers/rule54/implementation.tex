@@ -1,8 +1,26 @@
 \section{Productions and work tape for the compact loader}\label{app:loader-impl}
 For the fixed machine and state of
 \paperlink[12]{rule54/rule54.pdf}{Theorem~4} let $l,r_*$ be the
-left and right counter values, with $r_*$ given by the binary tape
-$\rho$. Here are the productions for the
+left and right counter values, with $r_*$ given by the binary tape $\rho$.
+
+\runin{Interpreter transitions.}Each entry gives the bit written, the
+direction and the next state, numbered from zero. A dash means halt.
+We use the
+\href{https://github.com/SpectralOP/rule54/blob/2be37e794e10230edf76c3546af7b595976b7c4c/lean/Rule54Lean/SourceMachine.lean\#L98-L112}{table}
+of~\cite{u15compiler}, with $c=0$ and $b=1$ in~\cite[Table~16]{nearywoods}.
+\begin{center}\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}l*{15}{c}@{}}
+\toprule
+State & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 & 11 & 12 & 13 & 14 \\
+\midrule
+Scan 0 & 0R1 & 1R2 & 0L6 & 0L5 & 1R0 & 1L3 & 0L7 & 1L8 & 0R0 & 1L10 & 0R11 & 0R12 & 0L1 & 0L2 & 0R13 \\
+Scan 1 & 1R0 & 1R0 & 0L4 & 1L4 & 1L3 & 1L3 & 1L6 & 1L6 & 1L9 & --- & 1R13 & 1R11 & 1R11 & 0R14 & 1R13 \\
+\bottomrule
+\end{tabular}
+\end{center}
+The \paperlink[4]{rule54/rule54.pdf}{proof of Lemma~1} converts this
+table into the original tag productions. We change them below for the
 \paperlink[13]{rule54/rule54.pdf}{two sweeps in Section~5.2 of the article}.
 
 \subsection{Folding and printing}
@@ -131,12 +149,12 @@ Adding the constant contributes less than $2^{-8060}$, giving the
 strict bounds $2^{8105}<|v(\varepsilon)|<2^{8106}$.
 
 \runin{Comparison with the finite-start construction.}For the same
-stack, Appendix~C.2 of~\cite{finitesupp} counts only variable loader
+stack, Appendix~C.2 of~\cite{finitesupp} counts the occupied loader
 sites in the plane. Here we count every cell of the middle on the
 line. Each program block has ten ones, so the
 left stack has $28\cdot10+3+3=286$ ones. Each of the 80 unexpanded
-right bits yields one set bit. The count of variable sites there
-is $7(1+8071+286+80)=59{,}066$.
+right bits yields one set bit. The planar loader therefore occupies
+$7(1+8071+286+80)=59{,}066$ sites.
 
 \runin{Checking individual cells.}Put $u'=792N+396l+2376$.
 The middle starts at cell 4 in
