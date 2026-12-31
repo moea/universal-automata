@@ -1,13 +1,26 @@
 \needspace{10\baselineskip}
 \section{Comparisons, verification and questions}\label{sec:10}
 
-\runin{What may the observer compute?}Sutner~\cite[pp.~228--229]{sutner}
-asks this question. Delvenne, K\r{u}rka and Blondel~\cite{delvenne}
-use model checking. Kari, Salo and Törmä~\cite[Definition~2 and
-Theorem~1]{karisalotorma} fix a radius-one window and ask whether
-some initial configuration yields a finite trace in a given regular
-language. Here the input specifies the entire initial plane and
-the observer looks for a fixed spatial pattern.
+\runin{What does a simulation let us observe?}Guillon, Meunier
+and Theyssier~\cite[Theorems~3.1 and~3.3]{clandestine} embed any
+one-dimensional automaton as a subautomaton of one whose column
+factors are of finite type, and separately of one whose limit language
+is in NL. A column factor collects the time traces of a fixed window
+over all starts. Here the start is given and we search its orbit for a
+spatial pattern. For mixed queries Theorem~\ref{thm:circuit-patterns}
+rules out spurious guarded matches even during transients.
+
+Theyssier's unbounded prediction problem~\cite[Definition~2]{mirage}
+asks whether a given state ever appears at the origin from a
+specified row with two periodic tails. Our unrestricted halting
+tests fix the target and allow every translate. In the trace
+problem of Kari, Salo and Törmä~\cite[Definition~2 and
+Theorem~1]{karisalotorma} one asks whether \emph{some} start gives
+a finite trace in a given regular language at a radius-one window.
+
+\runin{What may the observer compute?}For this question see
+Sutner~\cite[pp.~228--229]{sutner} and the model-checking approach
+of Delvenne, K\r{u}rka and Blondel~\cite{delvenne}.
 Local universality in the sense of Cotler, Hongler and
 Hudcová~\cite[Definitions~D.5--D.6]{cotler} requires decoding
 each simulated step.
@@ -31,7 +44,9 @@ an empty block.
 Ollinger~\cite[pp.~202--203, Theorem~9]{ollinger08} states that
 pattern occurrence on \emph{finite configurations} is undecidable
 for intrinsically universal automata (see also~\cite[Theorem~11]{fourstates}
-on the line). The survey notes that a finite configuration can
+on the line). The pattern is an input to Ollinger's problem.
+Undecidability with a variable pattern does not by itself imply
+undecidability for any fixed pattern. The survey also notes that a finite configuration can
 encode to an ultimately periodic start, explicitly allowed
 in~\cite[p.~25]{ollingerslides}. For the distinction see also
 \cite[p.~104]{ollingerjac}. In the plane the blank block can
@@ -40,10 +55,12 @@ exterior would invalidate the planar implication. In eleven of
 our intrinsic classes occurrence is then decidable
 (Section~\ref{sec:limits}).
 
-The alternating diamond of~\cite[Section~7.1]{companionIntrinsic} gives
-a fully prescribed square whose corner can be fixed without drift.
-Our alarm travels down one column. We search all translates of
-four probes, possibly on a different periodic tiling.
+The alternating diamond of~\cite[Section~7.1]{companionIntrinsic}
+supports two halting tests on the same start over a doubly periodic
+exterior. One looks for a filled square whose top left corner can be
+fixed at the origin without drift. The other searches all translates
+of four equally spaced vertical probes. Our column alarm
+(Proposition~\ref{prop:four}) may use a different tiling.
 
 \runin{Counting universal rules.}Boyer and Theyssier~\cite[Section~5]{boyer}
 obtain density one for intrinsic universality in several symmetric
@@ -53,9 +70,12 @@ question under local universality see~\cite[Question~H.5]{cotler}.
 Our census fixes the neighbourhood and alphabet.
 
 \runin{From rows to planes.}Rowland~\cite[pp.~175--181]{rowland}
-emulates 65 elementary rules in 3416 (totalistic code~52).
-Rule~54 is absent. We claim no priority for individual codes
-such as 766 (totalistic code~14).
+emulates 65 elementary rules on cylinders in a single host, 3416
+(totalistic code~52). Rule~54 is absent. Our vertically repeated
+codes likewise run on cylinders. Cutting a band out of the cylinder
+requires control of both boundaries (Section~\ref{sec:finite}).
+We claim no priority for individual codes such as 766 (totalistic
+code~14).
 
 Griffeath and Moore~\cite[p.~442]{lwd} proposed infinite circuits
 in Life without Death to simulate a universal one-dimensional rule.
@@ -96,54 +116,34 @@ verify Life in Life in HOL4, accounting for delays in an infinite
 circuit. Our circuit proof uses histories on both sides of a seam
 and recurrence of the entire framed picture.
 
-\runin{Verification.}For Theorem~\ref{thm:circuit-patterns},
-Lean~4~\cite{lean4} verifies the
-\repofile{lean/Rule54/CircuitOccurrence.lean}{guarded lines},
-\repofile{lean/Rule54/CircuitPictures.lean}{whole block comparisons},
-\repofile{lean/Rule54/CircuitRectangles.lean}{rectangles and squares}
-and \repofile{lean/Rule54/CircuitCatalogue.lean}{catalogue}
-including exact probe counts and exchange. The
-\repofile{lean/Rule54/Circuits/replay_452.py}{594 replay} illustrates
-the finite circuit checks. The
-\proofindex{} links the statements to the source files.
+\runin{Verification.}The \proofindex{} links the statements to
+Lean~4~\cite{lean4}. For Theorem~\ref{thm:circuit-patterns} the proof
+checks the guarded lines, whole blocks, rectangles and squares,
+including probe counts and colour exchange. For the direct codes it
+checks both one-probe bounds. In Theorem~\ref{thm:direct-transfer}
+the \repofile{lean/Rule54/DirectOccurrence.lean\#L107-L211}{two lemmas}
+prove (i) and (ii) for the stated blocks. The exported theorem
+asserts the resulting equivalence for some encoding and pattern.
+Lean checks both edges of every cut and the common shift in
+Section~\ref{sec:direct-guards}. Its separate periodic proof can
+choose different probes from those obtained by repeating a band.
 
-For direct codes \repofile{lean/Rule54/MixedDirect.lean\#L178-L188}{\code{MixedDirect.lean}} checks both one-probe
-bounds. The exported \repofile{lean/Rule54/DirectOccurrence.lean\#L296-L303}{\code{direct}}
-states the last equivalence of Theorem~\ref{thm:direct-transfer}
-for some encoding and pattern. Its
-\repofile{lean/Rule54/DirectOccurrence.lean\#L107-L211}{forward and backward lemmas}
-prove (i) and (ii) for the specified blocks. Lean also checks both
-edges of the cuts and the independent triples of Section~\ref{sec:direct-guards}.
-Its \repofile{lean/Rule54/SparseCatalogue.lean\#L161-L180}{periodic
-proof} uses a \repofile{lean/Rule54/SparseTables.lean\#L22-L67}{separate
-choice of probes} which can differ from those obtained by repeating a band.
+For Proposition~\ref{prop:four} the formal results on the alarm
+and the filled square assume intrinsic universality and obtain
+the simulation parameters existentially.
+Section~\ref{sec:alarm} proves the result on paper for any given
+simulation of the alarm alone. For Theorem~\ref{thm:planar-logspace}
+Lean checks all three tests on one start, the exact sparse counts,
+the partitions of the plane, bitmap reconstruction and the space
+and output bounds. It also checks both decidability counts in
+\paperlink[12]{census/supplement.pdf}{Supplementary Appendix~H}.
 
-For Proposition~\ref{prop:four},
-\repofile{lean/Rule54/FourCells.lean\#L357-L362}{\code{alarm\_witness}}
-and \repofile{lean/Rule54/FourCells.lean\#L484-L499}{\code{four\_filled}}
-assume intrinsic universality and obtain the simulation parameters
-existentially. Section~\ref{sec:alarm} proves the more general
-statement on paper for any given simulation of the alarm alone.
-
-\repofile{lean/Computability/TheoremL.lean\#L84}{\code{theorem\_L}} combines
-the fixed interpreter with one \repofile{lean/Rule54/PrintedPlane.lean}{plane printer}
-for all three tests. The exact sizes in
-\repofile{lean/Computability/TheoremL.lean\#L38}{\code{literal\_pair\_exact}}
-include the bitmap cases. Its corollary
-\repofile{lean/Computability/TheoremL.lean\#L46}{\code{literal\_ten}} gives the
-ten-site bound on this same start in 334 classes. For both starts
-and references \code{ValidPartition}
-certifies nonempty rectangles, tiles of the declared positive dimensions
-and exactly one record giving the correct colour at each site. Lean
-also checks bitmap reconstruction, space and output bounds, colour
-exchange and both decidability counts in \paperlink[12]{census/supplement.pdf}{Supplementary Appendix~H},
-including the \repofile{lean/Rule54/WalkDecision.lean}{combined grid
-procedure} for 26 classes on tiled starts.
-
-We argue on paper for the change from the empty-tape reference
-to the blank tiling in the alarm classes, validation of arbitrary
-target strings and the completeness deductions. Excluding weak
-universality assumes source undecidability and effective composition.
+The switch from the empty-tape reference to the blank tiling,
+validation of arbitrary target strings and the completeness arguments
+are on paper. Excluding weak universality uses source undecidability
+and effective composition. The two examples of deleting a guard in
+\paperlink[10]{census/supplement.pdf}{Supplementary Appendix~F}
+are separate finite calculations.
 
 \runin{Conditional transfer.}In rules~1283 and 1785 Lean checks the
 transfer of any nonempty Rule~110 word to a rectangle%

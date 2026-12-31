@@ -11,14 +11,15 @@
 \input{../shared/byline}
 \begin{abstract}
 For each binary rule of Manhattan radius at most three, we construct
-a 37-state cross automaton that simulates it in three steps with one
-cell per symbol. The final transition depends on the target rule.
-A compact cubic lookup gives side $78{,}936$ and delay $321{,}552$
-in rule 3506 for every binary cross rule.
+a 37-state cross automaton that simulates it with one host cell per
+target cell and three host ticks per target step. The final transition depends
+on the target rule. With a compact cubic lookup, rule 3506 simulates
+every binary cross rule using square blocks of side $78{,}936$
+and $321{,}552$ host ticks per target step.
 We also give two fixed intrinsically universal cross automata with
 six and four states. Each simulates every binary cross rule with
-side 1,300 and time 4,200. For a new host, 64 local runs certify
-the projected street automaton. A 40-run test establishes universality
+blocks of side 1,300 and 4,200 ticks per target step. For a new host,
+64 local runs certify the projected street automaton. A 40-run test establishes universality
 by retaining the cubic storage signal on one checkerboard parity.
 We also classify two gap signals and prove the restriction on
 components of still wires.
@@ -27,10 +28,11 @@ components of still wires.
 
 \runin{Conventions.}This supplement accompanies
 \paperlink{intrinsic/intrinsic.pdf}{\emph{Optimal Costs of Exact Square-Block Simulation and Thirteen Universal Classes of Two-State Isotropic Cellular Automata}}~\cite{companionIntrinsic}.
-We use \paperlink[4]{intrinsic/intrinsic.pdf}{Definition~1} of the main article.
-Each target symbol has a distinct square block of side $w$.
+We use \paperlink[3]{intrinsic/intrinsic.pdf}{Definition~1} of the main article.
+Each target symbol has a distinct square block of side $w$, using
+$w^2$ host cells per encoded target cell.
 Replacing symbols by blocks defines $E$. For host $F$ and target $f$,
-one step costs $g$ if $F^g(E(c))=E(f(c))$ for every configuration $c$,
+one target step takes $g$ host ticks if $F^g(E(c))=E(f(c))$ for every configuration $c$,
 with $w,g>0$. A host is intrinsically universal if it simulates every
 planar cellular automaton with a finite alphabet and finite neighbourhood.
 The cross consists of a site and its four nearest neighbours.
@@ -66,8 +68,8 @@ For the full radius-three diamond let $D_1$ consist of the four unit arms and $D
 
 \begin{proposition}[radius three]\label{prop:42}
 For each $q$-state target with offsets of Manhattan norm at most
-three, there is a cross automaton that simulates it with side one
-and time three. Its alphabet has $q^5+(q-1)q^2+1$ states for
+three, there is a cross automaton that simulates it with one host cell
+per target cell and three ticks per target step. Its alphabet has $q^5+(q-1)q^2+1$ states for
 $q\ge2$, and $q$ states otherwise. A binary target needs at most 37.
 \end{proposition}
 The third update evaluates the chosen target rule. For comparison,
@@ -233,15 +235,15 @@ by one, forcing the three signal sets to contain one another
 cyclically, contrary to injectivity.
 
 \needspace{6\baselineskip}
-\runin{A smaller test.}As in \paperlink[16]{intrinsic/intrinsic.pdf}{Section~6.1},
-use a square of side $W>0$ per tile and a delay $G>0$. At each step
-adjacent squares must agree on the two lines straddling their common
-edge. At reset each square must show its exact new picture. For $V$
-there are $2\cdot4\cdot2\cdot4=64$ runs, varying the kind, orientation,
-displayed bit and input pair. Four distinct pictures per orientation
-ensure injectivity. Both this test and the 40-run test below
-require the same seam convention as Section~6.1, with the old
-displayed bit choosing each time-dependent history. For each of the thirteen hosts the 64 runs leave
+\runin{A smaller test.}For $W,G>0$ fix one family of seam
+histories as in \paperlink[16]{intrinsic/intrinsic.pdf}{Section~6.1}
+of the article. Use the sender's old output on the street in question,
+so the main output of a pass always selects zero. Supply the outer
+lines and check the computed inner borders from tick 0 to tick $G$.
+At $G$ require exact reset of each $W\times W$ picture.
+For $V$ the kind, orientation, displayed bit and input pair give
+$2\cdot4\cdot2\cdot4=64$ runs. Four distinct pictures per orientation
+ensure injectivity. In each of the thirteen hosts the 64 runs leave
 the same rule entries free as the 128.
 
 \input{targets}

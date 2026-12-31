@@ -392,10 +392,10 @@ RESULTS = {
         ("thm:loader", "Loader", "Rule54/variants/LoaderAudit", "Detector.Loader.tape_serialized"),
         ("prop:output", "Joint", "Rule54/Logspace", "Detector.InputSize.middle_lower"),
         ("prop:output", "Joint", "Rule54/TuringLower", "Detector.InputSize.not_turing_logspace"),
-        ("lem:compact", "Planar", "Rule54/variants/PlanarAudit", "Detector.BankModel.same_observers"),
-        ("lem:compact", "Planar", "Rule54/variants/PlanarAudit", "Detector.BankModel.compact_display"),
-        ("lem:compact", "Planar", "Rule54/LoaderGrid", "Compact.Detector.Program.offsets"),
-        ("lem:compact", "Planar", "Rule54/LoaderGrid", "Compact.Detector.Program.coordinate"),
+        ("thm:marked-row", "Planar", "Rule54/variants/PlanarAudit", "Detector.BankModel.same_observers"),
+        ("thm:marked-row", "Planar", "Rule54/variants/PlanarAudit", "Detector.BankModel.compact_display"),
+        ("thm:marked-row", "Planar", "Rule54/LoaderGrid", "Compact.Detector.Program.offsets"),
+        ("thm:marked-row", "Planar", "Rule54/LoaderGrid", "Compact.Detector.Program.coordinate"),
         ("thm:marked-row", "Planar", "Rule54/LoaderAlignment", "Compact.Alignment.source"),
         ("thm:marked-row", "Planar", "Rule54/LoaderAlignment", "Compact.Alignment.display"),
         ("thm:marked-row", "Planar", "Rule54/LoaderAlignment", "Compact.Alignment.printed"),
@@ -802,8 +802,7 @@ def check_intrinsic_tables():
 GUIDES = {
     "finite-start": """Use [`import Strong`](../lean/Strong/README.md#one-import-for-both-layouts)
 for both hosts and layouts. `CA.Strong.correct` takes a machine and tape.
-`CA.Strong.binary` uses the binary codec from §2.4 of the
-[pattern occurrence article](#pattern-occurrence).
+`CA.Strong.binary` uses the [binary instance format](../lean/Rule54/InstanceBinary.lean).
 The [Mathlib supplement](../lean/Computability/README.md) proves completeness
 under computable many-one reductions on arbitrary lists for both schedules
 and both polarities.
@@ -831,9 +830,10 @@ deduces sampling at powers of two from the exact time formula.
 **Joint** checks finite-cone search and affine-grid decidability for the 804
 confined classes of Theorem 3. Nonuniversality assumes source undecidability and effective
 composition with the checker. Section 8.1 gives written proofs of the encoder's
-space bound and completeness under logspace many-one reductions. It derives
-a linear radius for binary descriptions by using a
-[fixed interpreter](../lean/Computability/Interpreter.lean).
+space bound and completeness under logspace many-one reductions. With a
+[fixed interpreter](../lean/Computability/Interpreter.lean) an $n$-bit
+description gives initial radius $O(n+1)$ and $O((n+1)\\log(n+2))$
+printed coordinate bits.
 The general radius lower bound assumes the
 source can run bounded searches using the proposed encoder.""",
     "finite-start-supplement": """Appendix A gives the packed delay and the clearance checks for the
@@ -848,19 +848,21 @@ size, a periodic program with local wires and single-use ports, an injective
 code, legal register initialization and a schedule for every configuration.
 The [per-host bounds](../lean/BalancedHosts.lean) in the verification table combine
 the [balanced layout](../lean/Universal/BalancedPlane.lean) with the
-[two-block count](../lean/Universal/BlockLower.lean) for 26 hosts. The checked
-lower bound permits a separate hard target for each host. For Theorem 3,
-the written proof in Section 3.2 gives a single hard target for all 4,096
-binary isotropic cross rules for each target alphabet of size at least four.
+[two-block count](../lean/Universal/BlockLower.lean) for 26 hosts. At the
+constant 110, the Lean proof chooses a hard target for each host separately.
+For each target alphabet of size at least four, the finite-torus lemma in
+Section 3.2 computes one target giving the same bound across all 4,096
+binary isotropic cross rules. This is the written lower bound in Theorem 3.
 The pinned Lean comments use earlier lemma numbers. The operation tiles,
 assembly and signal classification now appear in Lemmas 3, 4 and 5 respectively.
 The [operation proofs](../lean/Universal/WaveKinds.lean) cover the original
 cubic and balanced layouts. The [compact cubic layout](../lean/Universal/Compact.lean)
 uses eight operations. Its [cost proof](../lean/Universal/CompactHosts.lean) applies
 to every alphabet of at least two symbols in all 26 hosts.
-Theorem 1 transfers the order
-$q^{5/2}\\sqrt{\\log q}$ for both worst-case costs to every fixed
-universal host of Definition 1. The same target sequence
+Theorem 1 gives worst-case block side and delay of order
+$q^{5/2}\\sqrt{\\log q}$ in every fixed universal host of Definition 1.
+The block area counts host cells per encoded target cell, and the delay
+counts host ticks per target step. The same target sequence
 forces both lower bounds for all hosts, even with drift and unrestricted delay.
 The paper applies the transfer to the grouped
 [operations](../lean/Universal/Street.lean). The [Lean proof](../lean/BalancedHosts.lean)
@@ -874,8 +876,9 @@ For Proposition 2, **Joint** checks the reduction on a doubly periodic exterior.
 Given the block code, side and time, `periodic_at` supplies the fixed square.
 The [Mathlib supplement](../lean/Computability/Periodic.lean) checks
 computable enumerability for finite changes to a doubly periodic plane.
-The article gives the hardness argument, fixed-corner consequence and
-drift counterexample. Appendix E of the supplement treats drifting rectangles.
+The article proves hardness and gives the fixed-corner square and
+unrestricted four-probe tests on the same start. It also gives a
+counterexample with drift. Appendix E of the supplement treats drifting rectangles.
 For uniform exteriors, see [finite-start computation](#finite-start-computation).""",
     "optimisations": """**Main** checks the radius-three constructions of Appendix A.
 Each target gets its own 37-state rule, which shares states across phases.
@@ -903,7 +906,8 @@ The **Audit** column distinguishes [four programs](../lean/Rule54/Unrestricted.m
 [short word](../lean/Rule54/ShortLiteral.lean). All four use the same
 [bank model](../lean/Rule54/BankModel.lean) and check two extra cells on
 the left and one on the right. The [kernel replay](../lean/Rule54/kernel/README.md)
-checks all 28,314 collision cases. Lean checks the checkpoint induction
+combines 28,314 collision cases in 56 batches with separate checks of
+stationary words and subtractors. Lean checks the checkpoint induction
 for the programs and seeds used in these builds. Section 3 proves the
 invariant for every program and queue satisfying the stated hypotheses.
 The [observer replay](../lean/Rule54/observer.py) checks the four train
@@ -911,14 +915,17 @@ offsets and the station probe search over 648 cases in §4.
 
 **Loader** and **Combined** check the input encoding of §5. Their
 `tape_both` theorems give one packet for both tests with fixed periods and
-a linear middle. Lean checks release and the absence of earlier signals.
+$O(n+1)$ middle bits on $n$ input bits for a fixed machine. The tests
+have separate existential witnesses. Lean checks release and the absence
+of earlier signals.
 The [checkpoint induction](../lean/Rule54/Physical.lean) locates a crossing
 between successive reads. In the [planar audit](../lean/Rule54/variants/PlanarAudit.lean),
-`same_observers` compares the two programs on the eight probes and the
-entire padded word. On a halt, `compact_display` locates the word with
-both margins on the new orbit. The corollary in §4 gives a written
-proof that every eight-probe hit on a compiled row extends to the padded
-word at the same place and time. Section 5 extends the proof to compact rows.""",
+`same_observers` identifies the two programs' target patterns.
+On a halt, `compact_display` locates the word with both margins on the
+new orbit. The written corollary in §4 proves that every eight-probe
+match extends to the padded word at that place and time, and that a
+halting input gives exactly one match. Section 5 extends the argument
+to the compact program with the same long word.""",
     "rule54-supplement": """[Appendix A](rule54/encounters.tex) gives the collision tables
 and clearances. Appendix B derives the size of the one-state example
 from the [same stack as finite-start](finite-start/supplement.tex)
@@ -939,10 +946,13 @@ two block rows. See the [circuit calculations](../data/search/unrestricted-circu
 and the separate [padded display proof](../lean/Rule54/CircuitSquare.lean).
 
 For the corollary to Theorem 3, **Occurrence** checks [one probe per site](../lean/Rule54/MixedDirect.lean)
-for every mixed query in 236 direct classes (470 rules). In 88 of them
-(176 rules) monochromatic queries work too. These codes repeat vertically.
+for every mixed query in 236 direct classes (470 rules). Together with the
+26 circuit classes this gives 262 classes with equivalence for every mixed
+query. In 88 direct classes (176 rules) monochromatic queries work too.
+These direct codes repeat vertically.
 The [bitmap witnesses](../lean/Rule54/SparseCatalogue.lean) use a separate
-choice of layouts, including the paired code for 604.
+choice of layouts, including the paired code for 604. Compare the
+[periodic and cut probe tables](../lean/Rule54/SparseTables.lean#L22-L67).
 
 For Theorem 4, [`direct`](../lean/Rule54/DirectOccurrence.lean#L299)
 asserts the existence of an encoding and pattern satisfying
@@ -968,10 +978,14 @@ strings, including malformed ones. [Ten sites](../lean/Computability/TheoremL.le
 suffice in 334 classes (648 rules). Only the witnesses for 131 and 1775
 use twelve. For 152 rules in 82 classes a second
 printer outputs a bitmap of changes to a fixed reference plane.
-The audit covers the single-work-tape space bound and linear output
-length. In 42 of those classes either uniform exterior makes the same
-searches decidable. The entries for the exterior comparison identify
-the ingredients of its written proof.
+The [printer specifications](../lean/Rule54/PrintedPlane.lean) cover the
+single-work-tape space bound, the $O(n+1)$ bits of tiled description on
+$n$ input bits and reconstruction from the bitmap. For both starts and
+references, [partition validity](../lean/Rule54/PrintedRectangles.lean#L7)
+checks that every rectangle is nonempty and exactly one record supplies
+the colour at each site. In 42 of the 82 classes either uniform exterior
+makes the same searches decidable. The entries for the exterior comparison
+identify the ingredients of its written proof.
 
 The [Rule 110 note](#rule-110-and-prediction) assumes Cook's compiler for
 one additional rectangle class. The simultaneous tests still cover 335 classes.""",

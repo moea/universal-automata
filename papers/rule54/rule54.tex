@@ -13,23 +13,25 @@ phases and a word in elementary Rule~54. Given only the finite middle
 of the starting row, does the word occur anywhere at any time?
 We construct tails and a word for which this problem is complete
 for the computably enumerable languages under logspace many-one
-reductions of linear output length. The same reduction works for
+reductions with a linear number of output bits. The same reduction works for
 eight marked sites of the word. They span $7{,}114{,}177{,}158{,}185$
 cells.
 
 Vukovic detects halting by locating and decoding a checkpoint.
-On our compiled rows every match of the eight bits identifies a
-halting read and gives the whole word at that place and time.
-On his original row every choice of cuts leaves a middle at least
-exponentially long in the number of input bits. We change the program to build
-a unary counter during the computation. For a fixed machine the
-middle now grows linearly. Taking that machine to be a fixed
-recogniser lets the input describe both a machine and its tape.
-The constants are large. Even a one-state example on blank input
-uses over $2^{8105}$ cells. Loading takes exponential time.
+On both the original and the new compiled rows, the probes and word
+match at a unique place and time on halting and never otherwise.
+For an explicit tape word $w$, including any trailing zeros,
+every choice of cuts on his original row
+leaves $2^{\Omega(|w|)}$ middle bits. We change the program to build
+a unary counter during loading. For a fixed recogniser, the printer
+maps an $n$-bit description of a machine and its tape to $O(n+1)$
+middle bits using $O(\log(n+2))$ work cells. Loading takes
+$2^{\Theta(n)}$ elementary Rule~54 steps before the interpreter starts.
+Direct compilation of a one-state machine on blank input can use
+over $2^{8105}$ middle bits.
 Lean~4 checks the collision tables, both occurrence tests and the
-input construction. Section~\ref{sec:10} identifies the arguments given
-in prose, including the proof that the two tests agree at every match.
+input construction. Section~\ref{sec:10} identifies the written proofs,
+including uniqueness.
 \end{abstract}
 \maketitle
 \pdfbookmark[1]{\contentsname}{contents}
@@ -37,9 +39,9 @@ in prose, including the proof that the two tests agree at every match.
 
 \section{Halting on a fixed background}\label{sec:languages}
 
-On the rows of Vukovic~\cite{rule54}, three zeros at prescribed spacings detect halting
-if we look on the right spacetime grid. Look everywhere and they appear
-after just one step even for a machine that runs forever. We show how
+On the rows of Vukovic~\cite{rule54}, three zeros at prescribed spacings
+detect halting on a fixed spacetime grid. Without the grid restriction,
+the same three zeros occur after one step even on a nonhalting input. We show how
 eight bits can determine both where and when to look, and how to
 meet Richard's logarithmic-space criterion
 for Turing universality~\cite[Definition~1.1]{richard}.
@@ -73,7 +75,7 @@ $s$, then the two entries for each state in order, bit zero first.
 Write $0$ for a missing entry, otherwise $1$ followed by the write
 bit, direction bit (zero for left) and successor number plus one.
 Append the initial state plus one, scanned bit and both lists, left
-first, prefixing each by its length plus one. Let $\mathcal H$ be the
+first, prefixing each list by its length plus one. Let $\mathcal H$ be the
 language of exact encodings of halting instances~\cite{computability}.
 Extra bits, missing fields and out-of-range state numbers are invalid.
 
@@ -81,17 +83,16 @@ Extra bits, missing fields and out-of-range state numbers are invalid.
 binary machine $U$ that recognises $\mathcal H$ on tapes of the form
 $e(x)=uB(x_1)\cdots B(x_n)$, with a fixed two-block prefix $u$
 and distinct nonblank blocks $B(0),B(1)$ of fixed positive length.
-It searches over instances and step budgets until an instance
-serialises to $x$ and halts within budget (Section~\ref{sec:compact}).
-The 15-state interpreter of~\cite{u15compiler} runs $U$.
+Section~\ref{sec:compact} describes its search over halting runs.
 
 \begin{theoremx}[fixed backgrounds and fixed targets]\label{cor:fixed54}
 There are two periodic backgrounds with fixed absolute phases, a word
 $\eta$ and a set $S_8$ of eight offsets in it such that the languages
 of finite middles for $\eta$ and for $\eta|_{S_8}$ are both
 $\Sigma^0_1$-complete under logspace many-one reductions of linear
-output length. A single logspace transducer prints, on every binary
-string $x$, a middle $v_x$ of length $O(|x|+1)$ for which
+output length. A single transducer uses $O(\log(|x|+2))$ work cells
+on every binary string $x$ to print a middle $v_x$ of $O(|x|+1)$ bits
+for which
 \[
  x\in\mathcal H\quad\Longleftrightarrow\quad
  \eta\text{ occurs}\quad\Longleftrightarrow\quad
@@ -102,8 +103,9 @@ Both tests fail on the rows printed for malformed strings.
 
 \begin{proof}
 Apply Theorem~\ref{thm:loader} to $U$ on $e(x)$ for fixed periods,
-a linear middle and both tests. The left period ends at cell 3 and
-the right starts at a multiple of its length (Lemma~\ref{lem:compact}),
+$O(|x|+1)$ middle bits and both tests. The left period ends at cell 3 and
+the right starts at a multiple of its length
+(\hyperref[sec:cuts]{Section~\ref*{sec:construction}}),
 fixing both phases. Print just the middle, rescanning $x$ for bits
 of $e(x)$. On malformed descriptions $U$ runs forever.
 
@@ -112,19 +114,25 @@ halts exactly on its members presented as $(0x_1)\cdots(0x_n)1$.
 The final one marks the end even for $n=0$ or $x_n=0$. Start on
 the first bit. The two list lengths are $0$ and $2n$. A logarithmic
 counter suffices to print their prefixes and the tape bits, giving a
-linear-length reduction to $\mathcal H$. Compose by rescanning.
+reduction to $\mathcal H$ with $O(n+1)$ output bits. Compose by rescanning.
 Finite cones give membership as above.
 \end{proof}
 
-The two patterns occur at the same places and times on these outputs
-(Sections~\ref{sec:word}--\ref{sec:loader}). We make no such claim for arbitrary middles.
+For $x\in\mathcal H$ the word and its eight probes occur exactly once,
+at the same place and time (Sections~\ref{sec:word}--\ref{sec:loader}).
+We make no uniqueness claim for arbitrary middles.
 
-\runin{From a checkpoint to a word.}We use Vukovic's Rule~54
-simulator and collision tables~\cite{rule54}. His
+\runin{From a checkpoint to a word.}Vukovic's Rule~54 simulator~\cite{rule54}
+already fixes the two
+\href{https://github.com/SpectralOP/rule54/blob/2be37e794e10230edf76c3546af7b595976b7c4c/lean/Rule54Lean/Layout.lean\#L37-L55}{periodic tails}
+and their
+\href{https://github.com/SpectralOP/rule54/blob/2be37e794e10230edf76c3546af7b595976b7c4c/lean/Rule54Lean/Stations.lean\#L69-L91}{absolute phases}.
+His theorem
 \href{https://github.com/SpectralOP/rule54/blob/2be37e794e10230edf76c3546af7b595976b7c4c/lean/Rule54Lean/HonestHalts.lean\#L117-L125}{\code{physical\_halting\_iff}}
 quantifies over a checkpoint index and a decoding budget. He leaves
-local recognition open and describes the 93-fold growth of the
-padding between generations~\cite{rule54reply}.
+local recognition open~\cite{rule54reply}. We first replace the checkpoint
+by a word test on his rows, then change the program and initial queue
+to make the middle printable in logarithmic space.
 \begin{center}\small
 \begin{tabular}{@{}lll@{}}
 \toprule
@@ -133,34 +141,33 @@ Original & Locate and decode a checkpoint & Vukovic~\cite{rule54}\\
 Original & Three sites on a fixed grid & Theorem~\ref{thm:E}\\
 Original & Word or eight sites anywhere & Theorem~\ref{thm:word}\\
 New program & Same word and eight sites & Theorem~\ref{thm:loader}\\
-New program & Three sites on a new grid & Lemma~\ref{lem:compact}\\
+New program & Three sites on a new grid & Theorem~\ref{thm:marked-row}(i)\\
 \bottomrule
 \end{tabular}
 \end{center}
-Writing $A(z)$ for the new row on tape word $z$, the reduction runs
-through the following stages.
+We use Vukovic's interpreter compiler~\cite{u15compiler}, both tag
+encodings and the Rule~54 layout and collision tables~\cite{rule54}.
+For the new row $A(e(x))$ we add a loader at the deletion-two stage.
 \[
 \begin{gathered}
  x\ \longmapsto\ \langle U,e(x)\rangle\
- \longmapsto\ \text{15-state interpreter on two tape halves}\\
- \longmapsto\ \text{deletion-two tag system}\
- \longmapsto\ \text{binary cyclic tag system}\
- \longmapsto\ A(e(x)).
+ \xrightarrow{\text{compiler}}\ \text{15-state interpreter on two tape halves}\\
+ \xrightarrow{\text{with loader}}\ \text{deletion-two tag system}\
+ \xrightarrow{\text{weighted code}}\ \text{binary cyclic tag system}\
+ \xrightarrow{\text{layout}}\ A(e(x)).
 \end{gathered}
 \]
-At one phase a read of one signals a halt. The first unused program
-station identifies the phase and the length of a passing train gives
-the bit. Section~\ref{sec:geometry} follows the train between checkpoints
-to exclude false matches on the grid. Section~\ref{sec:word} recovers
-the alignment from the bits alone.
+At one phase a read of the bit~1 signals a halt. The first unused
+program station identifies the phase and a passing train's length gives the bit.
+Section~\ref{sec:geometry} tracks the train between checkpoints.
+Section~\ref{sec:word} recovers the alignment from the bits alone.
 
-Richard's definition allows both periods to vary with the input and
-the target word to depend on the machine~\cite[Definition~1.1]{richard}.
-Our detector works across machines. Fixing $U$ makes the unary
-encoding of its table constant, but the original tape counter can still
-be exponentially long. Section~\ref{sec:loader} builds that counter
-from two short streams during the computation, keeping the periods
-fixed and the middle linear.
+Richard allows input-dependent periods and a machine-dependent
+target~\cite[Definition~1.1]{richard}. Here all three are fixed.
+For fixed $U$ and $n=|x|$, Section~\ref{sec:loader} replaces a counter of
+$2^{\Theta(n)}$ tag letters by two streams, giving $O(n+1)$ middle
+bits. Building the counter takes $2^{\Theta(n)}$ elementary Rule~54
+steps through release. The interpreter may then run forever.
 
 \input{signal}
 \input{geometry}

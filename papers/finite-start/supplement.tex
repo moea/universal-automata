@@ -244,7 +244,7 @@ Generated \repofile{lean/Strong/serial_routes_check.py}{\code{SameBus}}
 runs this scan on the serial table.
 
 \runin{Distinct links.}Pad each leg box by two in $x+y$ and $x-y$
-as in \paperlink[15]{finite-start/finite-start.pdf}{Lemma~5}. For
+as in \paperlink[16]{finite-start/finite-start.pdf}{Lemma~5}. For
 each such box $B$ of link $i$ check the rectangle tree as follows.
 \begin{enumerate}
 \item At each branch skip a child if its rectangle misses $B$. Visit every other child. Require every reached leaf to have label $i$.
@@ -293,13 +293,29 @@ of the centre, with this whole range of $i$ inside the gap.
 \]
 On write arm 973 the track is $c=-27S$ and the crossing time is $45552P+50475S\pm7$ (minus in 595, plus in 603). Since $P/S=2^{28}$, the respective centres are more than 128 steps inside $[20480P,28672P]$ and $[45056P,53248P]$. Both satisfy $32|c|<Q$. The script \repofile{lean/Strong/route_example.py}{\code{route\_example.py}} with \code{-{}-serial} checks both crossings and an overlap between flights on links 0 and 1, separated by phases 45072 and 30721.
 
-\runin{Clearance.}Measure boxes in $(\xi,\eta)=(x+y,x-y)$. For a flight enlarge the box of its endpoint anchors by 11 on all sides. For turns and packed delays use radius $2^{106}$ about the starting anchor. These coarser \repofile{lean/Strong/Rule453/GateGuard.lean}{guard boxes} cover every intermediate picture at memory steps. In the reference coordinates of \paperlink[16]{finite-start/finite-start.pdf}{Proposition~6}, the same script finds $\max(|\xi|,|\eta|)<2^{149}$ throughout all $12\,090$ boxes in 595 and $12\,038$ in 603. This gives the route bound for the spacing after \paperlink[19]{finite-start/finite-start.pdf}{Theorem~2}.
+\runin{Clearance.}For the last three rows of
+\paperlink[16]{finite-start/finite-start.pdf}{Table~3} use
+$(\xi,\eta)=(x+y,x-y)$. Enlarge the box of a flight's endpoint
+anchors by 11 on all sides. For turns and packed delays use radius
+$2^{106}$ about the starting anchor. These coarser
+\repofile{lean/Strong/Rule453/GateGuard.lean}{guard boxes} cover
+every intermediate picture at memory steps. In the reference
+coordinates of \paperlink[17]{finite-start/finite-start.pdf}{Proposition~6},
+the same script finds $\max(|\xi|,|\eta|)<2^{149}$ throughout all
+$12\,090$ boxes in 595 and $12\,038$ in 603. This gives the route
+bound for the spacing after \paperlink[19]{finite-start/finite-start.pdf}{Theorem~2}.
 
 \emph{Memory.} Work before translation. Around each line at $\eta=2h$ reserve $|\eta-2h|\le268$ for the line, port and through traffic. A box missing $|\eta-2h|\le272$ is safe. Otherwise require a flight whose box misses $|\eta-2h|\le4$. To exclude accesses and crossings the checker measures phase from $\kappa_0-128=-112$. A flight of duration $n$ starting at absolute step $g$ occupies $[u,u+n)$ where $u=(g+112)\bmod Q$. Require $256\le u$ and $u+n\le Q$ to avoid the access interval $[0,256)$. Each crossing interval $[C-128,C+128)$ relative to $\kappa_q$ becomes $[C,C+256)$ in phase and must also be missed. Only the diagonal itself can then be live in the strip during the flight.
 
-\emph{Loader.} Let $\eta_0+1$ be the common $\eta$ coordinate of the outlet anchors. A packet still held by the loader satisfies $\eta\le\eta_0+6$. Require the box to lie in $\eta>\eta_0+10$. The exception is a flight starting at step 16 with $n+32\le Q$ and $\eta\ge\eta_0-12$ throughout its box. During such a flight any packet still in the loader is at least 32 steps from delivery and has $\eta\le\eta_0-32$.
+\emph{Loader.} In layout coordinates the outlet anchors have
+$\eta=\eta_L+1$ with $\eta_L=-10\,440S$. At $a\ge1$ steps
+before delivery a packet lies in
+$[\eta_L+2-2a,\eta_L+8-2a]$ along this axis. Require the box
+to lie in $\eta>\eta_L+10$. A flight starting at step 16 with
+$n+32\le Q$ may use $\eta\ge\eta_L-12$, since during that
+flight any packet still in the loader has $a\ge32$.
 
-\emph{Panel.} Use the translation of \paperlink[16]{finite-start/finite-start.pdf}{Section~7}. Exclude the reference origin from every leg box. Station $k$ is centred within four of $(120(k-1)S,0)$ plus the offset below. Test radii allow at least four for this error and four for separation.
+\emph{Panel.} Use the translation of \paperlink[17]{finite-start/finite-start.pdf}{Section~7}. Exclude the reference origin from every leg box. Station $k$ is centred within four of $(120(k-1)S,0)$ plus the offset below. Test radii allow at least four for this error and four for separation.
 \begin{center}\small
 \begin{tabular}{@{}lccccc@{}}
 \toprule
@@ -342,7 +358,7 @@ first-sample offset. Between commands decrement a positive count.
 At zero take a sample, store the computed bit and reload 11.
 The held bit is due at the port at count six in slot phase 9 or 11.
 
-\runin{Physical installation.}In \paperlink[16]{finite-start/finite-start.pdf}{Proposition~6},
+\runin{Physical installation.}In \paperlink[17]{finite-start/finite-start.pdf}{Proposition~6},
 $\Delta$ has radius 42 about the receiver origin (veto at $a_r$).
 Table~\ref{tab:installation} covers each \repofile{lean/Strong/Serial/build.py}{serial build}
 (\emph{One} in the \repofile{papers/finite-start/builds.md}{source map}).
@@ -395,7 +411,7 @@ The replacement terminal gives its first hit at $p$ at tick $2e+10$.
 \runin{The receiver neighbourhood.}For the orbit translated to the
 receiver (\repofile{lean/Strong/Serial/SerialObserve.lean}{\code{unpatched}})
 in
-\paperlink[16]{finite-start/finite-start.pdf}{Proposition~6},
+\paperlink[17]{finite-start/finite-start.pdf}{Proposition~6},
 $\Delta$ fits within $42+4$ of the station 1 test centre in both
 $x+y$ and $x-y$. Route boxes miss the idle test square of radius at
 least 60. Other stations are at least $120S-8$ away with active
@@ -404,8 +420,7 @@ memory, leaving only station 1 throughout $\Delta$ even at startup.
 
 \subsection{Following a probe and a feedback signal}\label{app:trace}
 
-In \paperlink[14]{finite-start/finite-start.pdf}{Figure~5} take
-$q=C_0+13=4\,194\,317$ for the blank tape of Appendix~\ref{app:example}.
+In \paperlink[14]{finite-start/finite-start.pdf}{Figure~5} take $q=1133$.
 Link 396 carries signal 42 of slot $q-1$ to the memory at
 $\kappa_{q-1}+Q-128=\kappa_q-128$. At offset $d$ from $\kappa_q$ the probe in free flight occupies
 $(9998+d,10\,005-d)+YH$ in physical coordinates relative to the write
@@ -421,12 +436,31 @@ Anchor & $(9870,10\,133)$ & $(9996,10\,007)$ & $(10\,003,10\,000)$ & $(10\,126,9
 \bottomrule
 \end{tabular}
 \end{center}
-The raw reply is signal 31. With $C,D$ from Appendix~\ref{app:clearance},
-link 190 uses seven legs from $128$ to $C-128$ and nine from $C+128$
-to $D-128$. From the receiving fork, links 192 and 194 carry the reply
-through a second fork to the inhibitory input of veto \code{v187}.
-Its positive input is one, so it reports a zero. At $q+36=4\,194\,353$
-the first validity bit absorbs the probe and the veto reports a one.
+With $C,D$ from Appendix~\ref{app:clearance}, link 190 uses seven legs
+from $128$ to $C-128$ and nine from $C+128$ to $D-128$. Links 192
+and 194 carry the raw reply $s_{31}$ through two forks to veto
+\code{v187}, which outputs $s_{217}=\neg s_{31}$. The final two
+columns above apply only when $y_1=0$.
+
+In the \repofile{lean/Strong/Serial/logic.py}{indexed circuit},
+\code{v310} drives register \code{hold} on link 963. The register
+retains the sampled bit through the release at \code{v319}.
+For either value of $y_1$ in \paperlink[10]{finite-start/finite-start.pdf}{Section~4.2},
+the table gives the held bit in each slot $1134\le j\le1138$.
+\begin{center}\small
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+$y_1$ & $s_{31}(1133)$ & $s_{217}(1133)$ & $s_{337}(1133)$ &
+$s_{28}(j)$ & $s_{345}(1138)$\\
+\midrule
+1 & 0 & 1 & 1 & 1 & 1\\
+0 & 1 & 0 & 0 & 0 & 0\\
+\bottomrule
+\end{tabular}
+\end{center}
+On the compiled blank tape of Appendix~\ref{app:example}, the same
+probe route gives $s_{217}=0$ at $C_0+13=4\,194\,317$ while
+waiting and $s_{217}=1$ at $C_0+49$ on the first validity bit.
 
 \runin{A bit across a slot boundary.}In the
 \repofile{lean/Strong/Serial/StationLayout.lean}{wiring}
@@ -551,7 +585,7 @@ check the incident flights and the complete path.
 \needspace{12\baselineskip}
 \section{The literal encoder}\label{app:encoding}
 
-For the printer of \paperlink[20]{finite-start/finite-start.pdf}{Section~8.1},
+For the printer of \paperlink[21]{finite-start/finite-start.pdf}{Section~8.1},
 let $N$ count states and $L$ count bits in the two side lists.
 
 \subsection{Computing stack bits and printing coordinates}\label{app:compiler}
@@ -623,12 +657,12 @@ or tape. Each level uses a fixed number of polynomially bounded counters.
 Rescan as needed, returning zero beyond the end.
 
 \runin{Printing the list.}Print $W-p$ in the order of
-\paperlink[17]{finite-start/finite-start.pdf}{Section~7.1}, then
+\paperlink[18]{finite-start/finite-start.pdf}{Section~7.1}, then
 $v-a_r-p$ for each reference site $v$ in order with $v-a_r\notin M_0$.
 The \repofile{lean/Strong/Serial/SerialStart.lean}{fixed part} uses
 constant space. After the enable packet, visit pairs $i=0,\ldots,b-1$
 in order, querying the two stack bits above. Emit one packet by
-\paperlink[17]{finite-start/finite-start.pdf}{(7)} per one in $1\ell_i\rho_i$.
+\paperlink[18]{finite-start/finite-start.pdf}{(7)} per one in $1\ell_i\rho_i$.
 Within a packet, traverse $H$ by increasing $x$, then $y$, before
 applying $Y$ and translating. The fixed shift by 176 for $Q$,
 translations and sign tests use
@@ -718,8 +752,8 @@ $B_n+T+di$, $0\le i<f_n$, for a power of two $T$. A potential write
 $z=B_m+dj$, $0\le j<f_m$, lies in $[B_n+T,B_n+T+d(f_n-2)]$
 and must by itself leave all those read samples unchanged.
 \end{enumerate}
-Encoding each pair and the end symbol by distinct equal-length binary
-words in field order then requires at least 36 slots per pair.
+Concatenating distinct equal-length binary codewords for the four pairs
+and an end symbol then requires at least 36 slots per pair.
 
 \begin{proof}[Proof of {\paperlink[12]{finite-start/finite-start.pdf}{Proposition~4}}]
 Suppose $d<12$. Two adjacent fields may both be one, so admissibility
@@ -763,9 +797,10 @@ Eventually $42+24\le12f_n$, and every positive gap $12i-42$ from
 $z$ to a read is divisible by three, excluding an echo.
 
 Five distinct equal-length binary codewords require at least three
-bits each, hence at least $3d\ge36$ slots per pair. Our code uses
-$1xy$ for $(x,y)$ and $000$ for the silent suffix. Only the first
-zero validity is trusted. This attains the bound with $d=12$.
+bits each, so successive pair starts are at least $3d\ge36$ slots
+apart. Our code uses $1xy$ for $(x,y)$ and $000$ for the silent
+suffix. Only the first zero validity is trusted. At $d=12$ the three
+fields occupy offsets $0,12,24$ and the next pair starts at 36.
 \end{proof}
 
 \runin{Why the extra hypothesis matters.}The clock alone allows $d=6$. Take $B_n=6(n+1)^2+5$,

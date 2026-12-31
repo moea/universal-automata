@@ -1,44 +1,19 @@
 
 \section{The marked row for arbitrary descriptions}\label{sec:compact}
-\begin{lemma}[compact row]\label{lem:compact}
-Let $a$ be the row of Theorem~\ref{thm:loader} and $a_t=R^t(a)$. For fixed
-$M,i$ the periods and their absolute phases are independent of $w$.
-\begin{enumerate}[nosep]
-\item The machine halts if and only if, for some $j\in\mathbb Z$
-and $t\ge0$, all three $a_{4t}(x'_j+\delta)$ vanish, where
-\[
- x'_j=3-4P(D'+jC'),\qquad \delta\in\{0,644\,346,684\,330\}.
-\]
-\item On halting, for some $Z\in\mathbb Z$ and $t\ge0$,
-$a_{4t}(4Z+r)=\widehat\eta_r$ throughout $[\ell-2,h+1]$.
-\item A match on $S_8$ at any translate and elementary time implies
-halting, including during loading.
-\end{enumerate}
-\end{lemma}
-\begin{proof}
-The left period ends at cell 3 and the right starts at a multiple
-of $4P$. Apply Lemma~\ref{lem:observe} at $\Delta=161{,}087$ with the new
-offsets. At $\Delta=P/2$ the same train displays the padded word as in
-Section~\ref{sec:word}. The converse is Theorem~\ref{thm:loader}.
-\end{proof}
-
 \runin{Fixing the source table.}Enumerate pairs of instances and step
 budgets. Halt when an instance serialises exactly to $x$ and halts
 within budget. This search runs forever on malformed strings and on
 valid descriptions of nonhalting runs.
 
-Give the search the integer with binary expansion $\mathtt1x$, so that
-all zeros survive. Mathlib's compiler puts the digits on a stack low
+Give the search the integer with binary expansion $\mathtt1x$, so
+all zeros survive. Mathlib's compiler puts its digits on a stack low
 bit first. Translation to one tape reverses the stack, giving a marked
 separator, the leading one and $x$ in order. Encoding symbols in
-$b$-bit blocks ($b>0$, zero block reserved for blank) preserves halting.
-Thus
-\repofile{lean/Computability/Interpreter.lean}{\code{CA.Effective.fixed\_interpreter}} gives a single binary machine
-$U$ and initial state recognising $\mathcal H$ on
-\[
-                   e(x)=u\,B(x_1)\cdots B(x_n),
-       \qquad |u|=2b,\quad |B(0)|=|B(1)|=b .
-\]
+$b$-bit blocks with zero reserved for blank gives a single binary
+machine $U$ and initial state
+(\repofile{lean/Computability/Interpreter.lean}{\code{CA.Effective.fixed\_interpreter}}).
+The first two blocks form the prefix $u$ in $e(x)$.
+
 Recognition forces distinct nonblank blocks. The string
 $\mathtt{1001011}$ encodes one state, both instructions missing,
 scanned zero and empty lists. It halts immediately. Seven zeros are
@@ -52,14 +27,16 @@ encoder prints $e(x)$ by substitution, without running the search.
 \input{../shared/marked-row}
 \end{theoremx}
 \begin{proof}
-Apply Theorem~\ref{thm:loader} to $U$ on raw inputs $z$.
-Section~\ref{sec:loader} gives the lengths and indexing of $A(z)$.
-Fixed phases give agreement with $A(\varepsilon)$ outside the longer
-middle. The empty description gives $a_\varepsilon=A(u)$.
-Lemma~\ref{lem:compact} on $z=e(x)$ with the word of
-Section~\ref{sec:word} gives (i)--(iii), including the converse during
-loading. The display in (ii) and the observation in (i) can occur
-at different times.
+Apply Theorem~\ref{thm:loader} to $U$ on raw tape words $z$. The
+\hyperref[sec:cuts]{cuts and printer in Section~\ref*{sec:construction}}
+give the fixed phases, agreement outside the longer middle, the length
+bound and indexed access. The empty description gives $a_\varepsilon=A(u)$.
+
+Lemma~\ref{lem:observe} with $C',D'$ and $\Delta=161{,}087$ detects
+the signal on any compact row, giving (i) for $z=e(x)$. The same
+train displays $\widehat\eta$ earlier at $\Delta=P/2$ with origin
+$4LP$ (Section~\ref{sec:word}), giving (ii). Theorem~\ref{thm:loader}
+gives (iii) even during loading.
 \end{proof}
 
 The two extra bits on the left and one on the right specify every

@@ -1,26 +1,19 @@
 \clearpage
 \section{Finite-band cuts}\label{app:cuts}
-At vertical period $h$, retain the source code in rows $c+1-h$ through $c$
-and use the zero-source code above and below. The two evolutions
-agree on both sides of each cut at every host step, as shown for 2142 in
-\paperlink[12]{census/census.pdf}{Section~4.3 of the article}.
+Keep rows $c+1-h$ through $c$ of the period-$h$ code and use the
+zero-source code elsewhere (\paperlink[12]{census/census.pdf}{Section~4.3 of the article}).
 
-\runin{The 33 one-step cuts.}In Table~\ref{tab:cuts} only 3266 uses
-the neighbours $l,r$. Its second row $p=(1-a)\land(l\lor r)$
-predicts births. For instance \code{100} gives \code{01110}.
-In 821 rows 4 and 5 alternate between \code{00} and \code{11}
-independently of the bit. For 2588 see the
-\hyperref[ex:2588]{worked cut in Section~\ref*{sec:direct-index}}.
+\runin{The 33 one-step cuts.}Only 3266 uses neighbours $l,r$,
+with $p=(1-a)\land(l\lor r)$ predicting births. In 821 rows 4 and 5
+alternate between \code{00} and \code{11} for either bit. See also
+the \hyperref[ex:2588]{worked cut for 2588}.
 \begin{center}
 \begin{minipage}{\linewidth}\centering\small
 \captionsetup{hypcap=false}
-\captionof{table}{Cuts for one-step codes. At host step $T=k$ read each word down from row zero.
-The underlined digits straddle the cut after row $c$. A single word
-applies in every column. Two words give even and odd columns in that
-order. In the four-word case repeat the list from column zero.
-A dash repeats the prescription for even $k$ with the current bits.
-Here $a$ is the current source bit, $A$ its complement and $p$ the
-birth indicator defined above.}
+\captionof{table}{One-step codes. At step $k$ read each word down
+from row zero, repeating the list from column zero. Underlining
+straddles the cut after row $c$. A dash reuses the even prescription
+with current bit $a$ and complement $A$.}
 \label{tab:cuts}
 \newcommand{\cutword}[3]{\code{#1\underline{#2}#3}}
 \begin{tabular}{@{}lccrr@{}}
@@ -47,9 +40,8 @@ $P=\cutword{a1}{11}{010}$, \qquad $Q=\cutword{a0}{10}{111}$.
 \end{minipage}
 \end{center}
 
-\runin{The ten codes with two columns per bit.}Here bit $x$ occupies
-columns $2x$ and $2x+1$. Generation $k$ appears at host step $T=2k$.
-Use the following cuts in the paired codes of Appendix~\ref{app:direct}.
+\runin{The ten paired codes.}Read bit $x$ of generation $k$ in
+columns $2x,2x+1$ at step $2k$.
 \begin{center}\small
 \begin{tabular}{@{}llrr@{}}
 \toprule
@@ -60,12 +52,18 @@ Rules & Column pair & $h$ & $c$\\\midrule
 \bottomrule
 \end{tabular}
 \end{center}
-In both columns the boundary rows must agree even at the intermediate
-step $T=2k+1$. The \repofile{data/search/band_cuts.py}{finite check} tests both
-phases, every horizontal residue and all eight triples (all 32 five-bit
-windows for 3266). Lean verifies all 43 cuts.
+The \repofile{data/search/band_cuts.py}{boundary check} covers both
+phases, every horizontal residue and all eight triples (32 five-bit
+windows for 3266), including step $2k+1$ for pairs. Lean verifies all 43 cuts.
 
-\runin{\phantomsection\label{ex:628}Why the probes change in rules 628, 630, 884 and 886.}
+\runin{Removing the cuts.}All 296 direct classes admit tests on at most
+ten sites with no cuts. Repeat the input band vertically in the 43 cut
+layouts. The \paperlink[16]{census/census.pdf}{common shift test of
+Section~6.3}, now with $0\le Y<h$, verifies the listed probes in 39.
+In 628, 630, 884 and 886 move the two extra ones over $2\ell$ from
+heights $-1,3$ to $2,4$.
+
+\runin{\phantomsection\label{ex:628}Why the probes change.}
 Let $a,b$ be consecutive source bits in generation $k$, $A=1-a$
 and $s=a\oplus b$.
 In the periodic layout one cross update takes the column pair

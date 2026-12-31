@@ -1,17 +1,20 @@
 \needspace{9\baselineskip}
 \section{Verification, comparisons and open questions}\label{sec:10}
 
-\runin{Collision checks.}In issue~1 cappallo reports an independent
-check of Vukovic's construction. Vukovic's reply~\cite{rule54reply}
-describes a separate
+\runin{Collision checks.}In
+\href{https://github.com/SpectralOP/rule54/issues/1}{issue~1},
+cappallo reports a rebuild of revision \code{18b93d3}, independent
+collision checks and 240 single-instruction runs on synthetic queues.
+Vukovic's reply~\cite{rule54reply} describes a separate
 \href{https://github.com/SpectralOP/rule54/blob/716fcc37f624146709fd19ac904a30124b7fa701/KERNEL-AUDIT-NOTES.txt}{kernel-only verification}.
 From Vukovic's two witness files~\cite{rule54} our
 Lean~4~\cite{lean4} \repofile{lean/Rule54/kernel/README.md}{kernel replay}
 reconstructs jumps and checks boundary words by exact base-16
-encoding. The 28,314 cases in 56 batches prove
-\code{Manifest.TransportValid} and \code{Manifest.WritersValid}.
-With separate rest and subtraction checks Lean verifies both
-checkpoint inductions. On the original row
+encoding. Lean \href{https://github.com/SpectralOP/rule54/blob/2be37e794e10230edf76c3546af7b595976b7c4c/lean/Rule54Lean/BulkCases.lean\#L51-L109}{combines}
+28,314 cases in 56 batches with separate proofs for stationary words
+and subtractors to establish \code{Manifest.TransportValid} and
+\code{Manifest.WritersValid}. These support both checkpoint inductions.
+On the original row
 \repofile{lean/Rule54/Complete.lean}{\code{full\_geometry}} applies
 \repofile{lean/Rule54/Physical.lean}{\code{geometry}},
 \repofile{lean/Rule54/Physical.lean}{\code{indexed\_crossing}} locates
@@ -19,19 +22,22 @@ the crossing and \repofile{lean/Rule54/ShortDetector.lean}{\code{eight}}
 checks the unrestricted test. The compact build rechecks
 \code{start\_bits} and \code{physicalSweepExact}.
 
-The \proofindex{} covers the detector (Joint), the original size bound,
-release without an earlier signal and
+\runin{Scope of the audits.}The \proofindex{} covers the detector
+(Joint), the original size bound, release without an earlier signal
+(Loader) and the fixed recogniser (Printed). On the same printed row,
 \repofile{lean/Rule54/variants/LoaderAudit.lean}{\code{tape\_both}}
-(Loader), equality of the probes and padded words and their aligned
-display (Planar), and the fixed recogniser (Printed).
-For the same printed row \code{tape\_both} quantifies time and
-translation separately for each test. Python checks design choices
-such as uniqueness of offset 43 in its search range.
+quantifies time and position independently for the word and the probes.
+In the \repofile{lean/Rule54/variants/PlanarAudit.lean}{Planar audit},
+\code{same\_observers} identifies the probes and padded word across
+the two programs. On halting, \code{compact\_display} gives an
+aligned occurrence of the padded word. Python checks design choices
+such as the uniqueness of offset 43 in its search range.
 
-\runin{Written arguments.}Lean checks the geometry for both layouts.
-The written proofs cover general admissible layouts in
-Lemma~\ref{lem:geometry}, the \hyperref[cor:every-match]{corollary
-on every match} for both programs, the
+\runin{Written arguments.}For both programs we prove in prose that
+\hyperref[cor:every-match]{every probe match extends to the padded
+word at the same place and time} and that this match is unique.
+Lean checks the geometry for both layouts. Written proofs also cover
+the generality of Lemma~\ref{lem:geometry}, the
 \hyperref[sec:release-time]{three time bounds through release},
 the finite-alphabet extension of Theorem~\ref{thm:loader}, the
 composition with $e(x)$ in Theorem~\ref{thm:marked-row} and the
@@ -57,34 +63,24 @@ asks this question. Delvenne, K\r{u}rka and Blondel~\cite{delvenne}
 use model checking. Baburin et al.~\cite[full version, Appendix~A,
 Definition~30]{baburin} adapt Durand and Róka's synchronous
 test~\cite{durandroka}, requiring output recovery at the
-\emph{earliest} match. Here a transient halt
-signal suffices. Configuration reachability~\cite[p.~64]{nearythesis}
-specifies the whole configuration. Invasion~\cite[Section~3.2]{invasion}
-concerns growth of the disagreement region after a finite perturbation
-of a periodic row.
-
-\runin{Compact inputs.}Cook and Neary~\cite[Lemma~11]{cookneary19}
-use $n+O(\log n)$ prescribed and as many arbitrary bits. Parity controls
-doubling, leaving the data beside a counter of power-of-two length.
-Here productions of at most four letters build the unary value itself.
-One stream supplies a digit at each doubling. The other starts as its
-complement and triggers release at the last digit.
+\emph{earliest} match. On our compiled rows the first match is
+the only one. It certifies halting without recovering the output.
 
 \runin{Simulation time.}For deletion number two Cocke and
 Minsky~\cite{cockeminsky} proved universality and Woods and
-Neary~\cite{woodsneary06} obtained polynomial simulation time.
+Neary~\cite[Theorem~1]{woodsneary06} simulated time-$t$ Turing
+computations in $\operatorname{poly}(t)$ tag deletions.
 Using clockwise Turing machines and cyclic tag systems, Neary and
 Woods~\cite[Theorem~1]{predict110} proved Rule~110 prediction
 P-complete for time given in unary.
 
-Can a different representation avoid the exponential delay in
-Section~\ref{sec:loader}? Fix the source machine and seek a fixed tag
-program compatible with the same stations, a logspace printer for a
-linear middle and a fixed decoder for the tape, state and head at each
-step, including step zero. Can it reach step $t$ or signal an earlier
-halt in $\operatorname{poly}(n+t)$ tag deletions on $n$ input bits?
-Even then, a polynomial bound on elementary steps would require
-control of the intervening padding reads (Section~\ref{sec:release-time}).
+For a fixed source machine, seek a fixed tag program compatible with
+these stations, a logspace printer for $O(n+1)$ middle bits on $n$
+input bits and a fixed decoder for the tape, state and head at each
+step, including zero. Can it reach step $t$ or signal an earlier halt
+in $\operatorname{poly}(n+t)$ tag deletions, including loading?
+A polynomial bound on elementary Rule~54 steps would also require
+control of padding reads (Section~\ref{sec:release-time}).
 Without a time bound, can changing only the original seed suffice?
 
 Can Rule~54 recognise halting by a fixed word on starts with only

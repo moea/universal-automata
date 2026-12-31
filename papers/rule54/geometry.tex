@@ -36,14 +36,12 @@ above, starting at phase zero. At every grouped tick at least one
 description applies.
 \begin{enumerate}[label=(\roman*),nosep]
 \item At most 131,072 ticks have elapsed since a row quiet to radius 40,010.
-\item An eastbound word of at most 9,942 digits from
-$\{\mathtt d,\mathtt c,5,4\}$ is in flight.
 \item A word of at most 9,989 digits is in flight.
 \item A train $B_{1250}$ is in flight on a read of one, with anchor
 $a$ satisfying $LP\le a<QP$ for the program and receiver fronts $L,Q$
 of that read.
 \end{enumerate}
-In (ii)--(iv) the stationary row is quiet to radius 4,096. In (iv)
+In (ii) and (iii) the stationary row is quiet to radius 4,096. In (iii)
 it agrees with the initial program throughout slots $j\le L$,
 including the background between stations. The station at $L$
 starts with $\mathtt{c7c3}$. For $L<j<Q$ the slot is empty or holds
@@ -53,7 +51,7 @@ At checkpoint tick $t_i$, $i$ reads are complete and the receiver
 in slot $Q-1$ has just launched the next command. Here $L,Q$ are
 the first unused program and receiver slots. If read
 $i$ removes a one, its final westward flight before the first
-subtraction has a fixed stationary row as in (iv), with $L,Q$ taken
+subtraction has a fixed stationary row as in (iii), with $L,Q$ taken
 at $t_i$. At successive ticks in $[t_i,t_{i+1})$ its anchor visits
 every integer from $(L+1)P-200{,}000$ down to $LP+161{,}087$.
 \end{lemma}
@@ -161,18 +159,15 @@ one digit per tick on $[0,f)$, reaching the prescribed entrance at $f$.
 The following collision covers $[f,f+c)$ and its endpoint starts
 the next flight. This applies also to the initial trigger.
 
-All eastbound packets have the digits and length in (ii)
-(Appendix~A). Westbound commands, raw responses and receiver
-returns have at most 5,001 digits, zero-candidate replies at most 9,852.
-Of the trains used here only $B_{1250}$ exceeds 9,989 digits.
-It can occur only on a read of one before the first subtraction.
+By \paperlink[3]{rule54/supplement.pdf}{Appendix~A.2}, every packet
+except $B_{1250}$ has at most 9,989 digits, giving (ii).
+The full train occurs only on a read of one before the first subtraction.
 That subtraction takes three units. Further subtractions decrease
 the amplitude, and subsequent westbound returns have amplitude
 at most $1241-6=1235$. Until that first subtraction the program
 is intact, and slots $L<j<Q$ remain empty or hold records.
 The departure and arrival anchors of the long train lie in
-$[LP,QP)$, hence so do all intermediate anchors. This gives (iii)
-or (iv) for every westbound flight.
+$[LP,QP)$, hence so do all intermediate anchors. This gives (iii).
 
 \runin{\phantomsection\label{ex:encounter}Forcing the crossing.}
 On a read of one the westernmost survivor $T_k$ in slot $j\ge L+1$
@@ -261,11 +256,10 @@ It therefore sees $\mathtt d=1101$ with second bit one.
 \end{minipage}
 \end{minipage}
 \end{center}
-In flight both train probes
-are more than 4,096 digits from any slot, so both zeros must come
-from the moving word. Every eastbound digit has second bit one.
-Only $B_{1250}$ is long enough westbound. Its 9,997 digits force
-anchor $kP+\Delta$, with both ends $1=0001$.
+In flight both train probes are more than 4,096 digits from any slot
+origin. To cover both zeros the moving word must span at least 9,997
+digits. Only $B_{1250}$ is long enough, and it fits exactly, with
+anchor $kP+\Delta$ and both end digits $1=0001$.
 
 Now $LP\le kP+\Delta<QP$ gives $L\le k<Q$. The train lies east of
 $kP$. Only $k=L$ gives zero there, since $\mathtt c=1100$ ends in zero

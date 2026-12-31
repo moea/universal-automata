@@ -5,10 +5,9 @@
 In rule~594 each column of width 400 has a stack of identical
 $400\times560$ circuits above a cap. To write a one at site $i$,
 change just the cap cell $(10-400i,575)$ from dead to live.
-All other cells of that cap stay fixed. The rows $A(z)$ and $A(\varepsilon)$ of the
-\paperlink[14]{census/census.pdf}{marked row theorem} differ at only finitely many
-sites since both tails have fixed phase. The bitmap of changes fits on a
-single line even though the seam at rows 559 and 560 extends forever.
+The rows $A(z)$ and $A(\varepsilon)$ of the
+\paperlink[14]{census/census.pdf}{marked row theorem} agree outside a finite
+interval. Their caps therefore differ on a finite segment of row 575.
 
 \runin{Reading a bit.}Put $G=1{,}378$, $d=16$, $s=-1$, $p=10$,
 $v=0$ in~\eqref{eq:read}. Read source site $i$ of generation $k$
@@ -16,13 +15,10 @@ at host site $(x,y)$ and step $T$ given by
 \[
   (x,y,T)=\bigl(10-400(k+i),\ 559-560k,\ 16+1{,}378k\bigr).
 \]
-The negative signs reflect both reversal of the row and drift
-by one block per generation. To check one update take $a(0)=1$ and all other bits zero. In
-block row zero, columns $-1,0$ use triples $010,100$ in circuit
-order $r,m,\ell$. They share the seam $V_{10}$, the right edge
-of the first and left edge of the second. Follow the live sites
-in time order, from the cap on the right to the next layer on the
-left. The sketch superposes the four events. Distances are schematic.
+To check one update take $a(0)=1$ and all other bits zero. In block row
+zero, columns $-1,0$ use triples $010,100$ in order $r,m,\ell$.
+The sketch superposes four events from the cap on the right across
+the seam $V_{10}$ to the next layer on the left. Distances are schematic.
 
 \par\smallskip\noindent
 \begin{minipage}{.44\linewidth}\centering
@@ -79,14 +75,11 @@ substituting $i=x'_j+\delta$ from
 \paperlink[15]{census/census.pdf}{Section~6.2 of the article}.
 For unrestricted occurrence allow every host step and prescribe $\eta_i$ at
 $(10-400i,559)$ for $i\in S_8$.
-All eight sites have the same residue within their blocks yet
-must show both colours. This leaves 5,089 of the
-$400\cdot560=224{,}000$ displacements modulo a block
-(\paperlink[8]{census/census.pdf}{Section~3.4 of the article}). Requiring a live cell at
-$(200,-512)$ leaves 51. A second at $(234,-506)$ leaves only
-$(0,0)$. At alignment both colours can occur only 16 or 17 steps
-into a layer. Thus all eight bits come from one Rule~54 generation.
-By the \paperlink[14]{census/census.pdf}{marked row theorem} the source machine halts.
+The \paperlink[8]{census/census.pdf}{residue test} leaves 5,089
+possible displacements for these mixed data, 51 after requiring a
+live cell at $(200,-512)$ and only $(0,0)$ after another at $(234,-506)$.
+At alignment both colours require clock 16 or 17 in one layer.
+Thus the eight bits come from a single generation, proving halting.
 
 \runin{Filling the square.}The last offset of $\eta$ is
 $h=v_*+8=2P+39{,}985$ (Section~\ref{sec:direct-index}).
@@ -98,8 +91,16 @@ own input at clock 16. Every layer above is
 waiting. Thus the same filling occurs for every halting input.
 Conversely any occurrence includes the ten sites just checked.
 
-The replay prints 452, the file identifier for rule~594. From the repository root run
-\begin{center}
-\code{python3 -B lean/Rule54/Circuits/replay\_452.py}
-\end{center}
+\runin{Deleting either guard.}Repeat $\mathtt{100}$ from source site
+zero. The next row is all ones and all later rows are zero, so
+$\mathtt{110}$ never occurs. Yet the three host sites
+$(X+10-400i,Y+559)$, $i=0,1,2$, read $\mathtt{110}$ at
+$(X,Y,T)=(200,-179,405)$ with the first guard live, and at
+$(701,-183,316)$ with the second live. Translate each guard by $(X,Y)$.
+To check, evolve three block columns from time zero with horizontal
+period $1{,}200$ and a signal only in cap zero. Rows above the active
+layer still show the waiting block at both times.
+
+For the seam replay run \code{python3 -B lean/Rule54/Circuits/replay\_452.py}
+from the repository root. File identifier 452 denotes rule~594.
 \clearpage

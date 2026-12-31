@@ -20,48 +20,43 @@ Scan 1 & 1R0 & 1R0 & 0L4 & 1L4 & 1L3 & 1L3 & 1L6 & 1L6 & 1L9 & --- & 1R13 & 1R11
 \end{tabular}
 \end{center}
 The \paperlink[4]{rule54/rule54.pdf}{proof of Lemma~1} converts this
-table into the original tag productions. We change them below for the
-\paperlink[13]{rule54/rule54.pdf}{two sweeps in Section~5.2 of the article}.
+table into the original tag productions $\pi$ on $0,\ldots,150$.
 
 \subsection{Folding and printing}
-\runin{Making room in the alphabet.}Let $\pi$ be the original
-deletion-two productions on $0,\ldots,150$. Each listed $j$ shares
-its production with $f(j)$. Fix all unlisted codes and reuse the
-seventeen freed codes as follows. Typewriter letters denote these
-codes only within the loader. We use $\mathtt Q$ for the loader's
-initial letter, called \code{H} in \repofile{lean/Rule54/logspace.py}{\code{logspace.py}},
+\runin{Making room in the alphabet.}Each listed code $j$ shares its
+production with $f(j)$. Fix all unlisted codes and reuse the seventeen
+freed codes for the
+\paperlink[13]{rule54/rule54.pdf}{loader productions $\pi'$ of Section~5.2}.
+We write $\mathtt Q$ for the initial letter, called \code{H} in
+\repofile{lean/Rule54/logspace.py}{\code{logspace.py}},
 to distinguish it from the interpreter head $H$.
 \begin{center}\small
-\begin{tabular}{@{}crrl@{\qquad\qquad}crrl@{}}
+\begin{tabular}{@{}l*{9}{c}@{}}
 \toprule
-Name & $j$ & $f(j)$ & $\pi'(j)$ & Name & $j$ & $f(j)$ & $\pi'(j)$\\
+Letter & $\mathtt Q$ & $\mathtt J$ & $\mathtt V$ & $\mathtt U$ & $\mathtt L$ &
+ $\mathtt W$ & $\mathtt A$ & $\mathtt C$ & $\mathtt Z$\\
+$j$ &18&19&20&39&40&46&47&56&57\\
+$f(j)$ & 8&9&10&29&30&9&10&49&50\\
 \midrule
-$\mathtt Q$ &18& 8&$\mathtt{VV}$  & $\mathtt B$ &58&48&$\mathtt{AZ}$\\
-$\mathtt J$ &19& 9&$\mathtt{01}$  & $\mathtt D$ &59&49&$\mathtt{CZ}$\\
-$\mathtt V$ &20&10&$\mathtt{QJ}$  & $\mathtt P$ &60&50&$\mathtt{IF}$\\
-$\mathtt U$ &39&29&$\mathtt{WW}$  & $\mathtt I$ &69&26&$\mathtt{PZ}$\\
-$\mathtt L$ &40&30&$\mathtt{22}$  & $\mathtt F$ &70&27&$\mathtt{PZRE}$\\
-$\mathtt W$ &46& 9&$\mathtt{UL}$  & $\mathtt R$ &78&68&$\mathtt{TT}$\\
-$\mathtt A$ &47&10&$\mathtt{BD}$  & $\mathtt E$ &79&26&$\mathtt{33}$\\
-$\mathtt C$ &56&49&$\mathtt{DBZ}$ & $\mathtt T$ &80&27&$\mathtt{RERE}$\\
-$\mathtt Z$ &57&50&$\varepsilon$  &             &  &  &\\
+Letter & $\mathtt B$ & $\mathtt D$ & $\mathtt P$ & $\mathtt I$ &
+ $\mathtt F$ & $\mathtt R$ & $\mathtt E$ & $\mathtt T$ &\\
+$j$ &58&59&60&69&70&78&79&80&\\
+$f(j)$ &48&49&50&26&27&68&26&27&\\
 \bottomrule
 \end{tabular}
 \end{center}
 
-On retained letters put $\pi'(j)=f(\pi(j))$ letterwise.
-Idempotence gives $\pi'(f(j))=f(\pi(j))$ for every $j$, so each
+For example, $\pi(18)=\pi(8)=[1][2]^2$. Thus in the interpreter
+we may replace 18 by 8 wherever it occurs. On retained letters
+put $\pi'(j)=f(\pi(j))$ letterwise. Thus $\pi(11)=[18][15]$
+becomes $\pi'(11)=[8][15]$, leaving 18 free for
+$\mathtt Q\mapsto\mathtt{VV}$.
+Since $f(f(j))=f(j)$ and $\pi(f(j))=\pi(j)$, we have
+$\pi'(f(j))=f(\pi(j))$ for every $j$, so each
 deletion and production commutes with folding. Since only 98 maps
-to 98, folding preserves the halt signal. The retained codes
-$\mathtt{0},\mathtt{1},\mathtt{2},\mathtt{3}$ denote the guard, head
-and two counters in state zero. In particular $\mathtt{0}$ produces
-$\mathtt{00}$.
-
-For example, starting a block $\mathtt{DBZ}$ at even parity selects
-$\mathtt D,\mathtt Z$, with joint output $\mathtt{CZ}$. At odd
-parity only $\mathtt B$ is selected, emitting $\mathtt{AZ}$.
-The length three reverses parity in either case, implementing the
-addition of one modulo two.
+to 98, folding preserves the halt signal. Moreover $0,98,99,100$
+and their productions are unchanged, so the argument after the
+signal still applies.
 
 \runin{Compiling to one work tape.}Use one semi-infinite work tape
 with a fixed number of binary tracks. Cap arithmetic at $B$.
@@ -179,7 +174,7 @@ $r_j=\lfloor r_*/2^{N-j}\rfloor$. The two sweeps for the next digit
 take $O(N+l+r_j)$ tag deletions by the two word forms in
 \paperlink[13]{rule54/rule54.pdf}{Section~5.2}.
 Since $\sum_{j=0}^N r_j<2r_*$, the total including the release sweep
-is $O(N^2+Nl+r_*)$. Release alone processes $r_*$ counter pairs.
+is $O(N^2+Nl+r_*)$ tag deletions. Release alone processes $r_*$ counter pairs.
 For fixed $M,i$, $l$ is constant and $N=O(n+1)$, so loading costs
 $\Theta(r_*)$ tag deletions, exponential even for an immediate halt.
 
@@ -208,7 +203,8 @@ Conversely the first sweep's
 $2N+l+3$ discarded second frames each emit a type-zero pad.
 Every descendant is read in the next sweep through release, so
 release alone reads at least $(2N+l+3)93^{2N-1}$ pads.
-Thus $R_*=\Theta((N+l+1)93^{2N})$. At checkpoint $t_{R_*}$ the loader
+This gives $R_*=\Theta((N+l+1)93^{2N})$ binary queue reads.
+At checkpoint $t_{R_*}$ the loader
 has consumed all old tokens, including trailing pads, and discarded
 the fresh $\mathtt0$ frame of $\mathtt{01}$. The $\mathtt1$ frame
 of the folded interpreter now heads the queue.
@@ -241,5 +237,5 @@ both anchors lie within $200{,}000$ digits of their slot origins
 Since $w_i=\Theta(u'+i)$ and $t_0=8{,}454{,}129$, summing gives
 $4t_{R_*}=\Theta(R_*u'+R_*^2)$ elementary steps for any $R_*\ge1$ completed
 reads. For the loader $u'=O(R_*)$, so the release checkpoint
-occurs after $\Theta((N+l+1)^2\,93^{4N})$ elementary steps.
+occurs after $\Theta((N+l+1)^2\,93^{4N})$ elementary Rule~54 steps.
 This counts only loading. The subsequent computation may run forever.

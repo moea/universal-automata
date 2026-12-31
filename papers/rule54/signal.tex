@@ -13,10 +13,6 @@ are dead in $R^{4t}(a)$. Here $x_j=4P(-D-jC)+3$ with $P,C,D$
 independent of the input and machine.
 \end{theoremx}
 
-\runin{How to recognise a halt.}The interpreter halts exactly when
-its tag system selects letter 98 as the first of a pair. Equivalently,
-the binary queue reads a one at phase~98 of some 396-read cycle.
-
 \subsection{Why phase 98 signals halting}
 Vukovic's \hyperref[lem:compiler]{compiler lemma}
 (Section~\ref{sec:original}) transfers halting to a fixed 15-state interpreter.
@@ -43,13 +39,18 @@ $GG$. Underline each pair about to be deleted.
 \]
 In the first row $H_1$ is discarded. In the second it is selected.
 
-The binary queue is a \emph{cyclic tag system}. It represents a
-letter by a single one at its code in a frame of 198 bits, counting
-from zero. It removes one bit per read, advancing a phase modulo
-396 from zero. On a one it appends the word assigned
-to that phase, called the \emph{appendant}. On a zero it appends
-nothing. Thus the discarded
-marker gives a one at $198+98=296$, the selected marker at 98.
+The binary queue is a \emph{cyclic tag system}. A 198-bit frame
+represents a letter by a single one at its code, counting from zero.
+Start at phase zero. Each read removes one bit, appends the current
+phase word (the \emph{appendant}) if the bit is one, then advances
+the phase modulo 396. The discarded marker gives a one at phase
+$198+98=296$, the selected marker at 98.
+
+Neary and Woods~\cite[authors' version, Section~3.1, p.~10]{predict110}
+give the halt state a special appendant. In a modified simulation,
+Halava~\cite[Lemma~1]{halava} characterises halting by reading the bit~1
+at a distinguished instruction. We locate such a read in Vukovic's
+queue and recover both the phase and the bit from Rule~54 cells.
 
 \begin{lemma}[signal]\label{lem:signal}
 Every phase word ends in one and has weight 1,233, counting zero
@@ -81,10 +82,7 @@ Undefined & $[99]$ & $\varepsilon$ & $\varepsilon$\\
 \end{tabular}
 \end{center}
 
-\emph{Two sweeps.} Write
-\[
- P_j(u,v)=[j][j+1]^u[0]^2[j+2]^v .
-\]
+\emph{Two sweeps.} Put $P_j(u,v)=[j][j+1]^u[0]^2[j+2]^v$.
 For tape halves $\ell,r$ with nearest bit least significant and
 scanned bit $b$, start with $P_a(2\ell+b,2r)$ or $P_a(2\ell,2r+b)$.
 A sweep selects positions $1,3,5,\ldots$ of the old word. Every
@@ -92,12 +90,11 @@ production goes behind the old letters and the head always emits
 at least one letter. Thus for odd length the last deletion also
 discards the first emitted letter.
 
-For example, when the extra letter is on the right, it follows
-the $2r$ letters there. When on the left, it flips the parity of
-each later pair without changing the number selected from it.
-The first sweep selects the head, $\ell$ left letters, one guard
-and $r$ right letters. An extra counter letter is always discarded. Write $H_c,L_c,R_c$ for the three letters of colour
-$c$. The length is odd exactly for $b=0$, so the result is
+An extra counter letter at the end of either run is discarded.
+On the left it flips the parity of each later pair, preserving the
+count. The first sweep selects the head, $\ell$ left letters, one
+guard and $r$ right letters. Write $H_c,L_c,R_c$ for the three letters
+of colour $c$. The length is odd exactly for $b=0$, giving
 \[
  H_b H_0^b (L_1L_0)^\ell [0]^2 (R_1R_0)^r .
 \]
@@ -123,8 +120,9 @@ For example, state 1 scanning zero writes one and moves right to
 state 2. Then $P_{11}(2,6)$ becomes $P_{21}(6,3)$, giving
 $(\ell',r',b')=(3,1,1)$.
 
-\emph{From pairs to bits.} Of the 198 positions in a frame, 151
-carry letter codes and 47 are reserved for padding.
+\emph{From pairs to bits.} Vukovic's
+\href{https://github.com/SpectralOP/rule54/blob/2be37e794e10230edf76c3546af7b595976b7c4c/lean/Rule54Lean/Weighted.lean\#L14-L48}{weighted encoding}
+reserves 151 positions per frame for letters and 47 for padding.
 On reading a one at phase $p$, append the frames of
 $\pi(p)$ for $p<151$ and no real letters for $p\ge151$. In either
 case follow the $j$ appended frames by one padding token, two halves
@@ -138,23 +136,17 @@ weights 1 and 10 to zero and one gives total weight
 The initial tag word is followed by three padding tokens of the
 type for $j=4$.
 
-\emph{Invariant at pair boundaries.} Consider \emph{any} finite list
-of real frames and padding tokens at phase zero whose projection
-after erasing padding is $ABw$. We prove simultaneously that one
-tag step restores such a representation of $w\,\pi(A)$ and that
-the intervening reads contain a signal exactly when $A$ has code 98.
-Padding consumes whole cycles with ones confined
-to offsets 151 through 197 in either half. Starting at phase zero,
-consume any padding before the next real letter $A$. Its frame leaves
-the phase at 198. Padding between $A$ and the next real letter $B$
-preserves that phase. In particular the discarded $H_1$ at phase
-296 appends only padding.
-With $q$ padding tokens before $A$ or between $A$ and $B$, one tag
-deletion thus takes $396(q+1)$ queue reads. It returns to phase zero
-and changes the word with padding erased from $ABw$ to $w\,\pi(A)$.
-Only $A$ can signal in that interval. The new list can have
-different amounts of padding in different places. The quantifier over
-all such lists lets us apply the same argument again.
+\emph{Invariant at pair boundaries.} At phase zero take \emph{any}
+finite list of frames and pads that reads $ABw$ after erasing pads.
+Each pad consumes a whole cycle with ones confined to offsets 151
+through 197 in either half. Thus $A$ starts at phase zero and $B$
+at 198, regardless of padding before or between them. Only $A$ can
+signal, exactly for code 98. In particular a discarded $H_1$ at
+phase 296 appends only padding.
+
+With $q$ pads before $A$ or between $A$ and $B$, the deletion takes
+$396(q+1)$ reads. It restores phase zero and leaves a list projecting
+to $w\,\pi(A)$. The argument applies again with any new padding.
 
 Consequently every defined instruction uses a signal-free segment
 of $m>0$ queue reads. If read $n$ removes a one at phase 98, then
@@ -163,6 +155,18 @@ at its successor with index $n-m$. Induction excludes a spurious hit even
 on an infinite run. Conversely the first undefined instruction exposes the
 marker and the next pair produces the signal, also for an immediate halt.
 \end{proof}
+
+\runin{\phantomsection\label{sec:single-signal}After the signal.}The
+first undefined instruction gives just one signal. Its second sweep
+selects $[98][99]^\ell[0][100]^r$ from a word of even length.
+Only $[98]$ and the guard emit real letters. After the entire sweep
+the phase is zero and erasing padding leaves $[99][0]^2$.
+Now follow individual 198-bit frames, even if fewer than two real
+letters remain. Every appendant consists of whole frames, so each
+frame, including either half of a pad, starts at phase 0 or 198.
+Ones at offset 99 or at padding offsets 151 through 197 emit only
+padding. A one at offset zero can add only guards and padding.
+Thus no later frame can signal at phase~98.
 
 \Needspace{12\baselineskip}
 \subsection{From a queue read to a train}
@@ -204,16 +208,11 @@ arriving at the two probes to the east of the station.
 
 \input{flight}
 
-\runin{Where to look.}Both branches traverse the same program stations
-for each appendant. The high branch ($x=1$) adds the new records to
-the queue and the low branch ($x=0$) erases them. Thus the read count
-determines the next station even as the queue changes length.
-Let $S(p)$ count stations used in the first $p$ phases of a cycle.
-Put
-\[
-  C=S(396)=56{,}897{,}671,\qquad D=S(98)=20{,}829{,}431.
-\]
-At the start of read $i$ the first unused program station is in slot
+\runin{Where to look.}Both branches traverse the same stations for
+each appendant. The high branch ($x=1$) keeps the new records and the
+low branch ($x=0$) erases them. Let $S(p)$ count stations used in
+the first $p$ phases of a cycle. Put $C=S(396)=56{,}897{,}671$ and
+$D=S(98)=20{,}829{,}431$. Read $i$ starts with the first unused program station in slot
 \[
  L=-S(i\bmod396)-\lfloor i/396\rfloor C .
 \]

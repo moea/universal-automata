@@ -1,9 +1,6 @@
 \subsection{Balancing the layout}\label{sec:balanced}
-A has $q^2m$ rows and B has $q^2\ell C$. The choice
-$m\asymp\sqrt{qC}$ balances the two counts at order
-$q^{5/2}\sqrt{\log q}$. The central difficulty is timing.
-A row of B may start before A has selected a column.
-Two waves ensure that the two signals still meet.
+The larger of the two row counts determines the size of the square.
+We reserve the same number $M$ of rows for each table.
 
 \needspace{11\baselineskip}
 \begin{lemma}[balanced tables]\label{lem:balanced}
@@ -16,15 +13,16 @@ For any cross rule $f$ on $q\ge2$ states put
  M&=\max\{q^2m,q^2\ell C\}, & h&=2+16q+4M.
 \end{aligned}
 \]
-With $L=L_{\rm b}(q)=2h$, the automaton $\mathcal X$ simulates $f$ with side $L/2$ and time $2L$ ticks. The
+With $L=L_{\rm b}(q)=2h$, the automaton $\mathcal X$ simulates $f$
+with block side $L/2$ and $2L$ ticks per target step. The
 operations depend only on $q$ and $f$. Starting from any encoded
 configuration, at tick $2L$ each square has just two lit outputs,
 both on the storage fork for its new state. Moreover
 $L^2\le2352q^5(\lfloor\log_2 q\rfloor+1)$.
 \end{lemma}
 
-Each target cell occupies a square of side $L$ intersections, or
-$h$ cells of $\mathcal X$. Measure $x,y$ in intersections east and
+Each target cell occupies a square of $L\times L$ intersections, or
+$h\times h$ cells of $\mathcal X$. Measure $x,y$ in intersections east and
 south from the receiving square's top left unless the sender is
 specified. Let $x(K)$ denote the coordinate of column $K$.
 The block for state $z$ has both outputs of a single storage fork
@@ -35,7 +33,14 @@ set to one and all other outputs zero. Its position is
 The fork positions distinguish the states. All use the same
 operations, independently of the configuration.
 
-\runin{Reading Figure~\ref{fig:plan}.}In a square sending $z$ the
+\subsection{Storage, waves and block boundaries}\label{sec:waves}
+In Figure~\ref{fig:plan}, a row of B can start before A has selected
+a column. It needs A's answer only where the row and column meet.
+A step east or south preserves $t-x-y$, and a step west or north
+preserves $t+x+y$. By putting the turns on suitable diagonals we
+make the two pulses reach that intersection on the same tick.
+
+\runin{Distributing the inputs.}In a square sending $z$ the
 northbound bit on $Z_z$ turns east at Own to supply $O_z$ and
 a second copy for $J_z$. The eastbound bit goes to $W_z$ in the
 eastern square, leaving copies at $D_z$ and $S_z$. The latter
@@ -104,8 +109,9 @@ receiver. Each incoming bit identifies its value by its lane.
   \node[tick] at (8.53,5.70) {$3h$};
   \node[tick] at (6.30,7.90) {$3h$};
 \end{tikzpicture}
-\caption{One lane per bundle. Times run from tick 0 at storage to
-reset at $4h=2L$. The labels $W,E,N,S$ locate the sender relative
+\caption{One lane per bundle. The west input and the local output
+are drawn in line but may use different storage rows. Times run
+from tick 0 at storage to reset at $4h=2L$. The labels $W,E,N,S$ locate the sender relative
 to the receiver. On $N,S$ the two pulses use disjoint segments. Solid paths
 distribute inputs and select an A row, which turns north on $T$.
 On the dashed return B tests the eastern input on $E$, the lookup bit at
@@ -180,23 +186,20 @@ send $(0,H\lor V)$, with the disjunction travelling north.
 \end{minipage}
 \end{table}
 
-\subsection{Storage, waves and block boundaries}\label{sec:waves}
-In the receiving square of Figure~\ref{fig:plan}, the pulse from
-the west enters travelling east and then turns south.
-
-\runin{Outward wave (motion east or south).}Each step preserves
-$\Delta_-=t-x-y$. In receiver coordinates, the west and north
+\runin{Outward wave.}Write $\Delta_-=t-x-y$.
+In receiver coordinates, the west and north
 inputs start at $x+y=\sigma-L$. At tick $h$ the centre pulse
 turns east at Own on $x+y=\sigma-h$. Thus all three inputs to A
 travel on $\Delta_-=L-\sigma$.
 
-\runin{Return wave (motion west or north).}Each step preserves
-$\Delta_+=t+x+y$. At $3h$ the winning A row turns north on $T$
+\runin{Return wave.}Write $\Delta_+=t+x+y$.
+At $3h$ the winning A row turns north on $T$
 and the centre copy on $P$ turns west, both at $x+y=\sigma+h$.
 The east and south neighbours make their return turns at tick $h$
 on $x+y=\sigma+L+h$ in receiver coordinates. Thus all four inputs
-to B travel on $\Delta_+=2L+\sigma$. This wave reaches the storage
-diagonal $x+y=\sigma$ at $4h=2L$.
+to B travel on $\Delta_+=2L+\sigma$. A B pulse that passes the east
+input test meets the selected column at $(x,y)$ at tick $2L+\sigma-x-y$.
+This wave reaches the storage diagonal $x+y=\sigma$ at $4h=2L$.
 
 \needspace{15\baselineskip}
 \runin{Complete invariant.}At each tick $0\le t\le2L$ the outputs
