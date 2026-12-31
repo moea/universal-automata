@@ -27,18 +27,26 @@ could contain the entire target.
 
 \runin{A fixed rectangle.}Assuming Cook's compiler, $w$ gives a
 $28\times9$ halting test in 1283. Complement layout and test for 1785.
-This brings the unrestricted rectangle count from 335~\cite[Theorem~1]{companionCensus}
-to 336 classes (652 rules), 66 outer-totalistic. We have no twelve-site
-test for the extra class. In 1283 read the complemented word at $(2i+2j,4,2k)$
-for $0\le j<14$, $i\in\mathbb Z$, $k\ge0$.
+The \paperlink{census/census.pdf}{planar census}~\cite{companionCensus}
+gives fixed square tests on piecewise periodic starts in 335 classes
+(650 rules), independently of this hypothesis. The new pair is
+outside that list. Since a square is a rectangle, the conditional
+lower bound for fixed rectangles is 336 classes (652 rules),
+including 66 outer-totalistic classes. We have no unrestricted
+twelve-site test for the extra class. On a grid in 1283 we may read
+the complemented word at $(2i+2j,4,2k)$ for $0\le j<14$,
+$i\in\mathbb Z$, $k\ge0$.
 
 \runin{Space for printing.}As stated, Richard's theorem~\cite[Definition~1.1 and Theorem~1.2]{richard}
 gives a logspace reduction for a rectangle of unspecified width.
-Fix a machine recognising the halting encodings in
-\paperlink[32]{census/census.pdf}{Appendix~B of the census}.
-Its word is nonempty since some inputs never halt. A tape half of
-$m$ ones takes $2^m-1$ unary symbols~\cite[Section~2.2, Figure~6,
-Figure~7 in the preprint]{richard}, too many to print in logspace.
+Take the fixed binary recogniser for the halting language
+$\mathcal H$ in the \paperlink{rule54/rule54.pdf}{Rule~54 paper}%
+~\cite[Section~6]{companionRule54}. The word supplied for that machine must
+be nonempty since some inputs never halt. This use of Richard's
+statement is distinct from directly printing his construction.
+A tape half of $m$ ones takes $2^m-1$ unary symbols%
+~\cite[Section~2.2, Figure~6, Figure~7 in the preprint]{richard},
+too many to print in logspace.
 
 For Cook's rectangle we can bound the space directly, assuming
 correctness of his compiler~\cite[Sections~1.2--1.5]{cook09}.
@@ -66,13 +74,14 @@ and 30 on the right, so three and thirty copies of the respective
 lists give whole periods. All lengths are $O((n+1)^2)$. With counters
 and rescans we can count lengths, reverse the left traversal, rotate
 both periods to absolute residue order and substitute tiles in
-logspace. Both periods may vary with the input.
+logspace. Both periods may vary with the input. Thus the extra
+class contributes only to the count for piecewise periodic starts.
+This argument supplies no common exterior for all inputs.
 
 In Lean,
 \repofile{lean/Rule54/UnrestrictedCount.lean}{\code{unrestricted\_lower\_bound}}
 assumes a terminating counter program printing two nonempty periods
 and a middle with Cook's equivalence. We bound space separately.
-The \paperlink[5]{census/census.pdf}{335-class theorem} is independent of Rule~110.
 
 Spivack~\cite{spivack} obtains an origin test assuming a cyclic tag
 compiler and five properties of Cook's construction.

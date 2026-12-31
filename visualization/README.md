@@ -1,6 +1,6 @@
 # Automata
 
-Three interactive companions to the papers in this repository. From this directory run
+Five interactive views accompany the four papers in this repository. From this directory run
 
 ```sh
 bun start
@@ -71,7 +71,7 @@ git fetch origin gh-pages
 git worktree add --track -b gh-pages ../pages origin/gh-pages
 ```
 
-To publish an update, commit the source changes on `main` first. Check that `../pages` is the clean publishing worktree. The build replaces its contents, including copies of the [three papers, their supplements and both notes](../papers/README.md).
+To publish an update, commit the source changes on `main` first. Check that `../pages` is the clean publishing worktree. The build replaces its contents, including copies of the [four papers, their supplements and both notes](../papers/README.md).
 
 ```sh
 git -C ../pages status -sb

@@ -1,0 +1,223 @@
+\section{Productions and work tape for the compact loader}\label{app:loader-impl}
+For the fixed machine and state of
+\paperlink[12]{rule54/rule54.pdf}{Theorem~4} let $l,r_*$ be the
+left and right counter values, with $r_*$ given by the binary tape
+$\rho$. Here are the productions for the
+\paperlink[13]{rule54/rule54.pdf}{two sweeps in Section~5.2 of the article}.
+
+\subsection{Folding and printing}
+\runin{Making room in the alphabet.}Let $\pi$ be the original
+deletion-two productions on $0,\ldots,150$. Each listed $j$ shares
+its production with $f(j)$. Fix all unlisted codes and reuse the
+seventeen freed codes as follows. Typewriter letters denote these
+codes only within the loader. We use $\mathtt Q$ for the loader's
+initial letter, called \code{H} in \repofile{lean/Rule54/logspace.py}{\code{logspace.py}},
+to distinguish it from the interpreter head $H$.
+\begin{center}\small
+\begin{tabular}{@{}crrl@{\qquad\qquad}crrl@{}}
+\toprule
+Name & $j$ & $f(j)$ & $\pi'(j)$ & Name & $j$ & $f(j)$ & $\pi'(j)$\\
+\midrule
+$\mathtt Q$ &18& 8&$\mathtt{VV}$  & $\mathtt B$ &58&48&$\mathtt{AZ}$\\
+$\mathtt J$ &19& 9&$\mathtt{01}$  & $\mathtt D$ &59&49&$\mathtt{CZ}$\\
+$\mathtt V$ &20&10&$\mathtt{QJ}$  & $\mathtt P$ &60&50&$\mathtt{IF}$\\
+$\mathtt U$ &39&29&$\mathtt{WW}$  & $\mathtt I$ &69&26&$\mathtt{PZ}$\\
+$\mathtt L$ &40&30&$\mathtt{22}$  & $\mathtt F$ &70&27&$\mathtt{PZRE}$\\
+$\mathtt W$ &46& 9&$\mathtt{UL}$  & $\mathtt R$ &78&68&$\mathtt{TT}$\\
+$\mathtt A$ &47&10&$\mathtt{BD}$  & $\mathtt E$ &79&26&$\mathtt{33}$\\
+$\mathtt C$ &56&49&$\mathtt{DBZ}$ & $\mathtt T$ &80&27&$\mathtt{RERE}$\\
+$\mathtt Z$ &57&50&$\varepsilon$  &             &  &  &\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+On retained letters put $\pi'(j)=f(\pi(j))$ letterwise.
+Idempotence gives $\pi'(f(j))=f(\pi(j))$ for every $j$, so each
+deletion and production commutes with folding. Since only 98 maps
+to 98, folding preserves the halt signal. The retained codes
+$\mathtt{0},\mathtt{1},\mathtt{2},\mathtt{3}$ denote the guard, head
+and two counters in state zero. In particular $\mathtt{0}$ produces
+$\mathtt{00}$.
+
+For example, starting a block $\mathtt{DBZ}$ at even parity selects
+$\mathtt D,\mathtt Z$, with joint output $\mathtt{CZ}$. At odd
+parity only $\mathtt B$ is selected, emitting $\mathtt{AZ}$.
+The length three reverses parity in either case, implementing the
+addition of one modulo two.
+
+\runin{Compiling to one work tape.}Use one semi-infinite work tape
+with a fixed number of binary tracks. Cap arithmetic at $B$.
+Concatenation adds length bounds, substitution multiplies by at
+most the longest block length and rounding sends $n_\rho=|\rho|$
+to at most $2n_\rho+1$. Thus some constant $c$ bounds lengths, indices and partial
+sums for all three words and their joint encoding by $c(n+1)$.
+Every positive $B\ge c(n+1)$ suffices. Use $B=(c+1)(n+1)$ even on
+empty input. The printer never stores $r_*$.
+
+To evaluate into register $j$, keep arguments below $j$ and temporaries
+above. Evaluate binary operands successively into $j,j+1$. A sum or
+parity loop keeps a descending index and accumulator at $j,j+1$ and
+reuses registers from $j+2$ for its body. Induction preserves lower
+registers and gives the result in $j$. A fixed expression tree thus
+needs a fixed register count. Branches and loop returns use finite
+control.
+
+Each work symbol stores one binary digit per register, least
+significant at the origin. A separate blank marks unallocated
+columns. Scan the input for $n$ and use a fixed number of additions
+for $B$. Each input request advances to the indexed bit or endmarker
+and rewinds. Sweeps copy, take bitwise AND, add or subtract with
+carry or borrow in finite control. Final borrow tests strict
+inequality. Compare before subtracting, cap sums after addition and
+build literals by capped doubling and adding a bit. Each routine
+returns both heads to their starting positions, so induction over
+commands preserves the output order.
+
+Even during doubling and literal construction temporaries are at most
+$2B+1$. For $z>0$ put $\lambda(z)=1+\lfloor\log_2 z\rfloor$. Then
+\[
+       2B+1<2^{\lambda(2(c+1)+1)+\lambda(n+1)} .
+\]
+Only a carry into the first blank needs a new high column.
+Thus $\lambda(2(c+1)+1)+\lambda(n+1)$ columns and one further blank
+suffice throughout, including initialisation on empty input.
+The machine needs no advance space allocation. This bounds only
+the encoder.
+
+\subsection{One state on a blank tape}\label{app:example}
+The source machine writes zero and moves right on zero and halts
+on one. The blank tape therefore gives an infinite run. We spell
+out the size calculation for this machine before replacing
+the source by the fixed recogniser in \paperlink[15]{rule54/rule54.pdf}{Section~6}.
+
+Use the binary machine compiler~\cite{u15compiler}. For the one-state
+source the mark, digits zero and one, and separator have respective
+code lengths $5,15,25,35$. The six controls use $40(j+1)$ bits at
+indices $0\le j<6$, and the halt code uses 285. In each operation
+drop the first zero. The four rotation lengths are $4,14,24,34$.
+The
+\paperlink[10]{finite-start/supplement.pdf}{control table} and
+\paperlink[11]{finite-start/supplement.pdf}{row sums} appear in
+finite-start Appendices~C.1 and~C.2~\cite{finitesupp}. The first control, for example, writes a zero
+and fetches on a mark, costing $15+120-1=134$ bits. On the other three
+columns it keeps the symbol and control, costing $54,64,74$.
+\begin{center}\small
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Control index &0&1&2&3&4&5&Total\\\midrule
+Sum over four columns &326&601&496&781&686&756&3646\\
+\bottomrule
+\end{tabular}
+\end{center}
+Each operation $v$ with $c$ ones contributes $|v|+11$ bits.
+Indeed its program block has prefix $1^{9-c}10$ followed by
+$v$ reversed with each one replaced by $10$. Add the suffix $111$,
+giving $3646+76+28\cdot11+3=4033$ bits in the program $p$.
+For $\tau(e)=0e$ on bits, the left stack in decreasing significance
+is $\mathtt{1100}\,\tau(p)\,\mathtt1$.
+Its length is 8,071, so
+$12\cdot2^{8067}\le l<13\cdot2^{8067}$.
+
+On the right the control, mark and separator take $80+8+68=156$
+bits after replacing each zero by $01$. Thus $N=256$. Putting
+$P=2^{24}$ in $4P(792N+396l+2377)-4$ gives
+\[
+ |v(\varepsilon)|=13{,}765{,}974{,}163{,}452+
+                 26{,}575{,}110{,}144\,l .
+\]
+The coefficient of $l$ is $396\cdot2^{26}$. Dividing its contribution
+by $2^{8105}$ bounds the quotient between $4752/4096$ and $5148/4096$.
+Adding the constant contributes less than $2^{-8060}$, giving the
+strict bounds $2^{8105}<|v(\varepsilon)|<2^{8106}$. In the
+finite-start comparison each program block has ten ones, so the
+left stack has $28\cdot10+3+3=286$ ones. Each of the 80 unexpanded
+right bits yields one set bit. The count of variable sites there
+is $7(1+8071+286+80)=59{,}066$.
+
+\runin{Checking individual cells.}Put $u'=792N+396l+2376$.
+The middle starts at cell 4 in
+the first charge-three subtractor $\mathtt{c7c3f77777ef}$.
+Thus its first twelve bits spell $\mathtt{7c3}$ in hexadecimal.
+At cell $4Pu'$ the last slot starts with the record for bit zero
+of the code-18 frame, hence $T_2=\mathtt{f877e1}$. At $4Pu'+2P$
+the trigger starts with $\mathtt c$. The final digit of the slot
+is background $\mathtt d$. These tests require only the indices and
+fixed words, even for this example.
+
+
+\subsection{Time through release}\label{app:release-cost}
+Use $N,l,r_*$ as in \paperlink[13]{rule54/rule54.pdf}{Section~5.2
+of the article}, now for any fixed source machine. Padding preserves the tag computation
+but multiplies the queue reads. The cost of a read in elementary
+steps grows with the distance between the banks. We count through
+the end of the release sweep, before the folded interpreter starts.
+
+\runin{Tag deletions.}After $j$ digits the counter is
+$r_j=\lfloor r_*/2^{N-j}\rfloor$. The two sweeps for the next digit
+take $O(N+l+r_j)$ tag deletions by the two word forms in
+\paperlink[13]{rule54/rule54.pdf}{Section~5.2}.
+Since $\sum_{j=0}^N r_j<2r_*$, the total including the release sweep
+is $O(N^2+Nl+r_*)$. Release alone processes $r_*$ counter pairs.
+For fixed $M,i$, $l$ is constant and $N=O(n+1)$, so loading costs
+$\Theta(r_*)$ tag deletions, exponential even for an immediate halt.
+
+Any deletion-two loader appending at most four letters grows by at
+most two per step. Starting with $O(n+1)$ letters it therefore needs
+$\Omega(r_*)$ deletions to hand over this particular unary queue of
+length $3+2l+2r_*$.
+
+\runin{Binary queue reads.}Write $R_*$ for the number of reads through
+release. At one read per bit, a real frame costs 198 reads and a
+whole pad 396. Count either as one token.
+By \paperlink[3]{rule54/rule54.pdf}{Lemma~1 of the article} a frame emits at most five tokens, a pad
+at most 93. A pad of type $j=0$ emits 93 more of its own type,
+as Vukovic confirms in reply to cappallo~\cite{rule54reply}.
+
+Read all old tokens in each sweep, including trailing pads,
+which preserve phase. Each sweep starts with a real frame whose
+output begins with two real frames. In the two sweeps with an odd
+number of real frames, also read and discard the first fresh frame
+($\mathtt Q$ of $\mathtt{QJ}$, then $\mathtt0$ of $\mathtt{01}$).
+This appends one pad and leaves a real frame at the head.
+Thus $q$ tokens cost at most $396q+198$
+reads and leave at most $93q$ tokens. Starting with $4N+2l+9$
+tokens, sum geometrically over $2N+1$ sweeps.
+Conversely the first sweep's
+$2N+l+3$ discarded second frames each emit a type-zero pad.
+Every descendant is read in the next sweep through release, so
+release alone reads at least $(2N+l+3)93^{2N-1}$ pads.
+Thus $R_*=\Theta((N+l+1)93^{2N})$. At checkpoint $t_{R_*}$ the loader
+has consumed all old tokens, including trailing pads, and discarded
+the fresh $\mathtt0$ frame of $\mathtt{01}$. The $\mathtt1$ frame
+of the folded interpreter now heads the queue.
+
+\runin{Elementary Rule~54 steps.}Fix a program as in
+\paperlink[6]{rule54/rule54.pdf}{Lemma~2 of the article} and an initial queue of length $u'$ with
+at least three ones. At read $i$ write $w_i=Q_i-L_i$ for the distance in
+slots between the fronts. For head bit $x_i$, appendant length $a_i$
+and station count $s_i$, the checkpoint recurrence gives
+\[
+ w_0=u'+2,\qquad
+ 1\le w_{i+1}-w_i=s_i+a_i+1-x_i\le B,
+ \qquad B=\max_i(s_i+a_i+1).
+\]
+Take this maximum and $A=\max_i a_i$ over the 396 phases.
+The first westward leg runs from $Q_i-1$ to $L_i$ before the first
+subtraction, a distance of $w_i-1$ slots.
+Each appendant bit needs one westward and one eastward leg, including
+the initial command in the first leg and any extra receiver in the last.
+Each leg spans at most $w_{i+1}$ slots. Counting collisions on
+arrival gives at most one per slot per leg. Between encounters a
+flight across $h\ge1$ slots takes $hP\pm400{,}000$ ticks since
+both anchors lie within $200{,}000$ digits of their slot origins
+(Appendix~\ref{app:encounters}). Hence
+\[
+ (P-400{,}000)(w_i-1)
+ \le t_{i+1}-t_i
+ \le 2A(P+400{,}000+131{,}072)(w_i+B).
+\]
+Since $w_i=\Theta(u'+i)$ and $t_0=8{,}454{,}129$, summing gives
+$4t_{R_*}=\Theta(R_*u'+R_*^2)$ elementary steps for any $R_*\ge1$ completed
+reads. For the loader $u'=O(R_*)$, so the release checkpoint
+occurs after $\Theta((N+l+1)^2\,93^{4N})$ elementary steps.
+This counts only loading. The subsequent computation may run forever.

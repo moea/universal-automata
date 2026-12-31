@@ -1,0 +1,73 @@
+
+\section{The marked row for arbitrary descriptions}\label{sec:compact}
+\begin{lemma}[compact row]\label{lem:compact}
+Let $a$ be the row of Theorem~\ref{thm:loader} and $a_t=R^t(a)$. For fixed
+$M,i$ the periods and their absolute phases are independent of $w$.
+\begin{enumerate}[nosep]
+\item The machine halts if and only if, for some $j\in\mathbb Z$
+and $t\ge0$, all three $a_{4t}(x'_j+\delta)$ vanish, where
+\[
+ x'_j=3-4P(D'+jC'),\qquad \delta\in\{0,644\,346,684\,330\}.
+\]
+\item On halting, for some $Z\in\mathbb Z$ and $t\ge0$,
+$a_{4t}(4Z+r)=\widehat\eta_r$ throughout $[\ell-2,h+1]$.
+\item A match on $S_8$ at any translate and elementary time implies
+halting, including during loading.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+The left period ends at cell 3 and the right starts at a multiple
+of $4P$. Apply Lemma~\ref{lem:observe} at $\Delta=161{,}087$ with the new
+offsets. At $\Delta=P/2$ the same train displays the padded word as in
+Section~\ref{sec:word}. The converse is Theorem~\ref{thm:loader}.
+\end{proof}
+
+\runin{Fixing the source table.}To obtain the binary recogniser $U$
+of Section~\ref{sec:languages}, enumerate pairs of instances and step budgets.
+Accept a string $x$ on finding a pair whose instance serialises to
+$x$ and halts within the budget. The comparison includes both list
+lengths and every bit. Thus the recogniser runs forever
+on malformed strings and on valid descriptions of nonhalting runs.
+
+Give this search the integer with binary expansion $\mathtt1x$.
+Removing the leading one recovers $x$ including all its zeros.
+Mathlib's compilation of partial recursive functions to stack machines
+puts the digits on the initial stack low bit first. Translation to a
+single tape reverses the stack, giving a marked separator, the leading
+one and $x$ in order. Encoding symbols in $b$-bit blocks ($b>0$,
+zero block reserved for blank) preserves halting. Thus
+\repofile{lean/Computability/Interpreter.lean}{\code{CA.Effective.fixed\_interpreter}} gives a single binary machine
+$U$ and initial state recognising $\mathcal H$ on
+\[
+                   e(x)=u\,B(x_1)\cdots B(x_n),
+       \qquad |u|=2b,\quad |B(0)|=|B(1)|=b .
+\]
+Even $e(\varepsilon)$ contains the two initial blocks. Trailing
+zeros survive because the digit zero is a different letter from
+blank. This is an existence theorem. We do not tabulate $U$.
+The encoder prints $e(x)$ by substitution, without computing
+the integer or conducting the search.
+
+\Needspace{27\baselineskip}
+\begin{theoremx}[marked row]\label{thm:marked-row}
+\input{../shared/marked-row}
+\end{theoremx}
+\begin{proof}
+Fix $U$ as above. Apply Theorem~\ref{thm:loader} to this table
+and initial state on every raw input $z$, giving the compact row
+$A(z)$. Its middle and tails have the claimed lengths, indexing
+and phases by the construction in Section~\ref{sec:loader}. The
+common phase of each tail gives the agreement with $A(\varepsilon)$
+on that side of the longer middle. This reference tape precedes
+substitution. The empty description gives $a_\varepsilon=A(u)$.
+
+Take the indexed word of Section~\ref{sec:word} and use
+Lemma~\ref{lem:compact} on $z=e(x)$. This gives (i)--(iii) including
+the converse during loading. The display in (ii) need not coincide
+with the grid observation in (i).
+\end{proof}
+
+The two extra bits on the left and one on the right specify every
+triple of offsets $i,i-1,i-2$ or $i-1,i,i+1$ for $\ell\le i\le h$.
+The alignment and these margins let a simulation use the word as a
+prescribed piece of a space-time diagram~\cite{companionCensus}.

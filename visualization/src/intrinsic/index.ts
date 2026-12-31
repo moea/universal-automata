@@ -376,8 +376,8 @@ export default function mount(ctx: Context): View {
     ctx.share(wave.target,host===defaultHost(wave.target)?undefined:host)
     const reading = [
       {file: 'optimisations', title: 'Cubic lookup', page: 5},
-      {file: 'intrinsic', title: 'Street operations', page: 8},
-      {file: 'intrinsic', title: 'Seams and reset', page: 14},
+      {file: 'intrinsic', title: 'Street operations', page: 15},
+      {file: 'intrinsic', title: 'Seams and reset', page: 16},
     ][level]
     // Keep expanded controls accessible when an input rebuilds this panel.
     const open=Array.from(panel.querySelectorAll('details[open]'),d=>d.id)

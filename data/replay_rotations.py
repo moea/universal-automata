@@ -1,4 +1,4 @@
-"""Scalar replay of Lemma 1 of the intrinsic universality article, on 13 by 13 street squares.
+"""Scalar replay of Lemma 3 of the intrinsic universality article, on 13 by 13 street squares.
 
 Run from the repository root with Python 3.10 or later. Pass a path to
 CrossingData.lean to check another data set. For each operation, this checks

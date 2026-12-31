@@ -1,85 +1,44 @@
-\needspace{9\baselineskip}
-\section{Scope of the verification}\label{sec:10}
+\needspace{10\baselineskip}
+\section{Comparisons, verification and questions}\label{sec:10}
 
-\runin{Rule~54.}From Vukovic's two witness files~\cite{rule54} the
-Lean~4~\cite{lean4} \repofile{lean/Rule54/kernel/README.md}{kernel replay}
-checks 28,314 cases in 56 batches, proving \code{Manifest.TransportValid}
-and \code{Manifest.WritersValid}. With separate rest and subtraction
-checks Lean verifies the checkpoint induction for both programs
-and their initial queues. On the original row
-\repofile{lean/Rule54/Complete.lean}{\code{full\_geometry}} applies
-\repofile{lean/Rule54/Physical.lean}{\code{geometry}},
-\repofile{lean/Rule54/Physical.lean}{\code{indexed\_crossing}}
-locates the crossing on a read of one and
-\repofile{lean/Rule54/ShortDetector.lean}{\code{eight}} checks the
-unrestricted test at every elementary time.
+\runin{What may the observer compute?}Sutner~\cite[pp.~228--229]{sutner}
+asks this question. Delvenne, K\r{u}rka and Blondel~\cite{delvenne}
+use model checking. Cotler, Hongler and Hudcová~\cite[Question~H.5]{cotler}
+ask how prevalent local universality is as the alphabet or radius grows.
+They require decoding each simulated step. Our finite census requires
+only a halt signal, with pattern and grid fixed before the machine.
+Durand and Róka's synchronous definition~\cite{durandroka}
+as given in~\cite[full version, Appendix~A, Definition~30]{baburin}
+requires an output decoder and finite changes to a fixed ultimately periodic
+background. Our code for rule~766 repeats each input bit down a column.
 
-The compact build rechecks \code{start\_bits} and
-\code{physicalSweepExact} with the same local equalities.
-Lean verifies the original middle-length lower bound, release
-without an earlier halt signal, equality of the probes and padded
-words across programs and the aligned display on $[\ell-2,h+1]$.
+Here even a transient match on the prescribed sites suffices.
+Configuration reachability~\cite[p.~64]{nearythesis} specifies a
+whole configuration. Invasion~\cite[Section~3.2]{invasion} asks
+whether the distance between the extreme disagreements grows as a
+periodic row and a finite perturbation evolve.
 
-\runin{Planes.}Lean checks assembly on arbitrary rows, both edges
-of each band, the guards and class counts. The
-\repofile{lean/Rule54/Circuits/replay_452.py}{594 replay} illustrates
-the history and guard checks for one layout.
-\repofile{lean/Computability/TheoremL.lean}{\code{theorem\_L}} combines
-the fixed interpreter with one \repofile{lean/Rule54/PrintedPlane.lean}{plane printer}
-for all three tests. For both starts and references \code{ValidPartition}
-certifies nonempty rectangles, tiles of the declared positive dimensions
-and exactly one record giving the correct colour at each site. Lean
-also checks bitmap reconstruction, space and output bounds, colour
-exchange and both decidability counts in Appendix~\ref{sec:decidable},
-including the \repofile{lean/Rule54/WalkDecision.lean}{combined grid
-procedure} for 26 classes on tiled starts.
+\runin{Which exterior?}Lindgren and Nordahl~\cite[Section~2]{lindgrennordahl} compare finite
+changes to a quiescent state with finite changes to a background periodic
+in space and possibly in time. In the reachability problem for two
+finite configurations in Life, Salo and Törmä~\cite[p.~131:17]{salotorma22}
+explain why their simulation needs the blank symbol to have
+an empty block.
 
-The \proofindex{} links the original detector to Joint,
-\repofile{lean/Rule54/variants/LoaderAudit.lean}{\code{tape\_both}}
-to Loader, the comparison and display to Planar, and
-\code{theorem\_L} to Printed.
+Ollinger~\cite[pp.~202--203, Theorem~9]{ollinger08} states that
+pattern occurrence on \emph{finite configurations} is undecidable
+for intrinsically universal automata (see also~\cite[Theorem~11]{fourstates}
+on the line). The survey notes that encoding a finite configuration
+can give an ultimately periodic start, explicitly permitted
+in~\cite[p.~25]{ollingerslides}. Indeed the blank block can tile a
+nonuniform plane. Requiring a uniform exterior would invalidate the
+planar implication. Section~\ref{sec:limits} gives eleven intrinsic classes in which
+such occurrence is decidable.
 
-\runin{Written arguments.}These include Lemma~\ref{lem:geometry}
-for arbitrary admissible programs and queues, the
-\hyperref[sec:release-time]{three time bounds through release},
-the finite-alphabet extension of Theorem~\ref{thm:loader} and the
-composition in Corollary~\ref{cor:fixed54}. We also argue on paper for
-the change from the empty-tape reference to the blank tiling in the
-alarm classes, validation of arbitrary target strings and the
-completeness deductions. Excluding weak universality assumes source
-undecidability and effective composition.
-
-\runin{Conditional transfer.}In rules~1283 and 1785 Lean checks the
-transfer of any nonempty Rule~110 word to a rectangle%
-~\cite[Section~3.1]{rule110note}. The resulting
-\paperlink[6]{census/rule110.pdf}{336-class bound} assumes Cook's
-compiler~\cite[Section~1]{cook09}. Theorem~\ref{thm:planar-logspace}
-is independent of Rule~110.
-
-\needspace{9\baselineskip}
-\section{Related work and open questions}
-
-\runin{Compact inputs.}For deletion number two, Cocke and
-Minsky~\cite{cockeminsky} proved universality and Woods and
-Neary~\cite{woodsneary06} obtained polynomial simulation time.
-Cook and Neary~\cite[pp.~20:5--20:8]{cookneary19} use $n+O(\log n)$
-prescribed bits and as many arbitrary padding bits. They mark alternate
-unmarked pairs, double a counter and detect the last pass by parity.
-In our loader each binary appendant, padding included, must end in
-one and have weight 1,233 to fit Vukovic's collisions~\cite{rule54}.
-The second stream detects the last pass while the first supplies
-digits by prefix XOR.
-Cook~\cite[Section~1.2]{cook09} can add machine states to write
-the input onto the tape. Here the fixed machine and fixed periods
-leave only the middle to carry the input.
-
-Can a different representation avoid the exponential delay in
-Section~\ref{sec:loader}? Fix the source machine and seek a fixed tag
-program compatible with the same stations, a logspace printer for a
-linear middle and a fixed decoder for the tape, state and head at each
-step, including step zero. Can it reach step $t$ or signal an earlier
-halt in $\operatorname{poly}(n+t)$ tag deletions on $n$ input bits?
-Without a time bound, can changing only the original seed suffice?
+The alternating diamond of~\cite[Section~7.1]{companionIntrinsic} gives
+a fully prescribed square whose corner can be fixed without drift.
+Our alarm travels down one column. We search all translates of
+four probes, possibly on a different periodic tiling.
 
 \runin{Counting universal rules.}Boyer and Theyssier~\cite[Section~5]{boyer}
 obtain density one for intrinsic universality in several symmetric
@@ -105,7 +64,7 @@ a fresh row, adding a waiting state. Our four freezing hosts
 (Proposition~\ref{prop:2}) use two states. For 3706 and 3962 Goles et al.\ prove
 P-completeness of point prediction~\cite[Theorem~1]{goles2016}
 and stability~\cite[Theorem~4.12]{goles}. The
-\paperlink[6]{census/rule110.pdf}{circuit note}~\cite[Section~4]{rule110note}
+\paperlink{census/rule110.pdf}{circuit note}~\cite[Section~4]{rule110note}
 compares reductions and proves prediction P-complete on zero
 exteriors in all thirteen intrinsic classes, even the eleven where
 occurrence is decidable on such starts.
@@ -130,15 +89,47 @@ verify Life in Life in HOL4, accounting for delays in an infinite
 circuit. Our circuit proof uses histories on both sides of a seam
 and recurrence of the entire framed picture.
 
-\runin{Open problems.}Can 1283 admit a twelve-site unrestricted
-test without assuming a Rule~110 compiler?
-Is any of the 22 circuit
-classes left by Proposition~\ref{prop:2}, or any of the four totalistic
-examples, intrinsically universal?
+\runin{Verification.}For Theorem~\ref{thm:circuit-patterns},
+Lean~4~\cite{lean4} verifies the
+\localfile{lean/Rule54/CircuitOccurrence.lean}{guarded lines},
+\localfile{lean/Rule54/CircuitPictures.lean}{whole block comparisons},
+\localfile{lean/Rule54/CircuitRectangles.lean}{rectangles and squares}
+and \localfile{lean/Rule54/CircuitCatalogue.lean}{catalogue}
+including exact probe counts and exchange. For the direct codes
+it checks the \repofile{lean/Rule54/DirectOccurrence.lean}{masked blocks},
+both edges of each cut and the shorter probes. The
+\repofile{lean/Rule54/Circuits/replay_452.py}{594 replay} illustrates
+the finite circuit checks. The
+\proofindex{} links the statements to the source files.
 
-Can Rule~54 recognise halting by a fixed word on starts with only
-finitely many live cells? On the original periodic-tail row, can
-one grid site detect halting?
-Can fewer than eight sites work without the grid? In the plane, can
-eight sites suffice in all 335 classes, retaining finite changes in
-the 82 classes of Section~\ref{sec:finite}?
+\repofile{lean/Computability/TheoremL.lean}{\code{theorem\_L}} combines
+the fixed interpreter with one \repofile{lean/Rule54/PrintedPlane.lean}{plane printer}
+for all three tests. For both starts and references \code{ValidPartition}
+certifies nonempty rectangles, tiles of the declared positive dimensions
+and exactly one record giving the correct colour at each site. Lean
+also checks bitmap reconstruction, space and output bounds, colour
+exchange and both decidability counts in \paperlink{census/supplement.pdf}{Supplementary Appendix~H},
+including the \repofile{lean/Rule54/WalkDecision.lean}{combined grid
+procedure} for 26 classes on tiled starts.
+
+We argue on paper for the change from the empty-tape reference
+to the blank tiling in the alarm classes, validation of arbitrary
+target strings and the completeness deductions. Excluding weak
+universality assumes source undecidability and effective composition.
+
+\runin{Conditional transfer.}In rules~1283 and 1785 Lean checks the
+transfer of any nonempty Rule~110 word to a rectangle%
+~\cite[Section~3.1]{rule110note}. The resulting
+\paperlink{census/rule110.pdf}{336-class bound} assumes Cook's
+compiler~\cite[Section~1]{cook09}. Theorem~\ref{thm:planar-logspace}
+is independent of Rule~110.
+
+\Needspace{8\baselineskip}
+\runin{Open problems.}How many guards are necessary for mixed
+queries in the 26 layouts? Can a different observation transfer
+monochromatic words as well? Can eight sites suffice in all
+335 classes for the halting test, retaining finite changes in
+the 82 bitmap classes? Which of the other 253 classes admit
+such finite changes? Is any of the 22 circuit classes left by
+Proposition~\ref{prop:2}, or any of the four totalistic examples,
+intrinsically universal?

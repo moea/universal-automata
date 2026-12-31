@@ -1,6 +1,7 @@
 # Halting by unrestricted pattern occurrence
 
-This guide covers Theorems 1, 3 and 4 of [Halting by Pattern Occurrence](../../papers/census/census.pdf).
+This guide connects Theorems 3–5 of the [Rule 54 paper](../../papers/rule54/rule54.pdf)
+to the transfer theorems and census in the [planar paper](../../papers/census/census.pdf).
 The question is whether a single finite pattern can recognise halting when
 the observer is allowed **every nonnegative elementary time and every
 integer translation**. In the plane both coordinates are unrestricted.
@@ -21,9 +22,9 @@ printer in Theorem 4 is fixed per machine and initial state.
 | Shorter program marker | Eight or 19 bits spanning 137,539,656,746 cells | [Early program](EarlyRules.lean) and [separate replay](variants.py) |
 | Compact input loader | Logarithmic workspace per fixed machine and initial control, with the same eight probes as the original row | [`Loader.tape_both`](variants/LoaderAudit.lean) and [proof guide](Logspace.md) |
 
-The unrestricted transfer in §9 works on both the original and compact
+The transfer in §§3–4 of the planar paper works on both the original and compact
 Rule 54 rows in the direct and circuit classes. For these hosts,
-[Theorem 1(iii)](../Computability/TheoremL.lean) uses the compact loader
+[Census Theorem 5(iii)](../Computability/TheoremL.lean) uses the compact loader
 with the original marker. The [combined construction](variants/CombinedAudit.lean) gives
 one logspace printer whose output works for both the 137,539,656,746-bit
 word and the eight probes with the shorter span.
@@ -127,7 +128,7 @@ discarding the margins, each residue pair modulo $w$ occurs in two
 rows $w$ apart. At least one lies outside the tape strip. On a nonhalting
 run, periodicity would therefore make the evolved alarm plane a translate
 of the blank plane, contradicting the alternation of the alarm. This proves
-the halting reduction of [Proposition 2 of the intrinsic universality article](../../papers/intrinsic/intrinsic.pdf#page=17)
+the halting reduction of [Proposition 2 of the intrinsic universality article](../../papers/intrinsic/intrinsic.pdf#page=18)
 for any intrinsically universal host. The usual computability argument
 for completeness remains external.
 
@@ -252,17 +253,27 @@ different heights. The catalogue also proves the eleven-cell bound
 with vertical repetition in all 296 classes. The [full-block proof](DirectOccurrence.lean)
 remains available for rectangles.
 
-For circuits the eight probes are reflected and spaced by a block width.
-Two or four fixed guards above the data row determine alignment.
+For circuits any finite query containing both colours works. Each source
+offset is reflected and scaled by the block width. Two or four fixed guards
+above the data row determine alignment. A guarded nonconstant readout
+[recovers a complete row](CircuitOccurrence.lean) at one source generation.
+The eight-probe equivalence follows by specialization.
 [The circuit note](../../data/search/unrestricted-circuits.md) explains
 the mask test and the checks on all clocks, caps and exterior cells.
+[The catalogue](CircuitCatalogue.lean) fixes the same encoding for the
+sparse test and for [filled rectangles and squares](CircuitRectangles.lean).
+For a contiguous word of length $N$ containing both colours, the rectangle
+has width $NW$ and height $2H$. If $NW\ge 2H$ we can extend it upwards
+to a square. The [single-bit check](CircuitPictures.lean) compares the
+entire interior of each read block, so neighbouring source bits are free.
+
 [The shared predicate](SparsePattern.lean) packages both constructions
 as a finite list of signed offsets and colours, plus a fixed input table.
 
 ### What the size experiments establish
 
 [observer.py](observer.py) replays the two finite tests in §4 of the
-census. The train end offsets are 0, 7, −2 and 5 at the four phases.
+Rule 54 paper. The train end offsets are 0, 7, −2 and 5 at the four phases.
 For the station, probes 0 and 12 leave 38 of 648 cases. Only offset 43
 among the 48 bits of the aligned subtractor singles out the intended case.
 
@@ -283,12 +294,12 @@ the first signal.
 
 ## Common input for the planar tests
 
-[Theorem 1](../Computability/TheoremL.lean) strengthens the two separate counts.
+[Census Theorem 5](../Computability/TheoremL.lean) strengthens the two separate counts.
 [PlanarRows](PlanarRows.lean) fixes a stamp and both tests before the
 source row is chosen. The [compact loader](LoaderAlignment.lean) supplies
 the aligned row for all direct and circuit classes. In the thirteen
 intrinsic classes the [alarm](AlarmGrid.lean) supplies both tests.
-Theorem 1(iv) looks for a [fully specified square pattern](SquareTest.lean)
+Census Theorem 5(iv) looks for a [fully specified square pattern](SquareTest.lean)
 on the same start at any time and position.
 The [packet theorem](PlanarLogspace.lean) allows a separate printer per
 machine and state. The [final printer](Logspace.md#literal-rectangles-for-arbitrary-binary-inputs)
@@ -315,8 +326,8 @@ python3 -B lean/Rule54/logspace.py
 python3 -B data/check_circuit_occurrence.py
 ```
 
-For the literal output of Theorem 1, [retain the planar build and
-check the printers with Mathlib](Logspace.md#checking-theorem-1).
+For the literal output of census Theorem 5, [retain the planar build and
+check the printers with Mathlib](Logspace.md#checking-census-theorem-5).
 
 Each variant builds its own modules under `Variant/` in a fresh directory.
 Use `--keep NEW_DIRECTORY` to inspect the generated Lean sources and

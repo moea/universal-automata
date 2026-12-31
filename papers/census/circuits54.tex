@@ -1,12 +1,12 @@
 \subsection{Readout and assembly}\label{sec:tower54}
 
 \begin{theoremx}[Rule~54 on single-use circuits]\label{thm:tower54}
-The 26 rules of \paperlink[8]{census/supplement.pdf}{Supplementary Table~5} and their exchanges run
+The 26 rules of \paperlink{census/supplement.pdf}{Supplementary Table~5} and their exchanges run
 Rule~54 forever from every starting row with readout~\eqref{eq:read}.
-All are weakly computationally universal.
+The same blocks and caps work for all source rows.
 \end{theoremx}
 
-Take $a_k=R^k(a)$ and $C=C_a$ in~\eqref{eq:read}. Caps occupy rows
+Take $a_k=R^k(a)$ and $C=C(a)$ in~\eqref{eq:read}. Caps occupy rows
 $H$ through $2H-1$ above a dead half-plane. On still wires $s=-1$.
 In rule~131 use $s=0$ and the three additions of Figure~\ref{fig:stripe81}.
 
@@ -38,11 +38,13 @@ The disjoint merge gives $Z=P\lor Q$. Thus $b=r\lor\ell$ for
 $m=0$ and $b=\neg r\land\neg\ell$ for $m=1$.
 Both merge inputs must give the same output timing.
 
-The \paperlink[4]{census/supplement.pdf}{still-wire layouts}
-use bends and junctions from
-\paperlink[3]{census/rule110.pdf}{Theorem~1 of the circuit note}%
-~\cite{rule110note}. Only $r,m$ may affect the left seam and
-only $r$ the bottom seam.
+The \repofile{lean/Rule54/Circuits/towers.json}{block and cap rows}
+and the decoding instructions in
+\paperlink{census/supplement.pdf}{Supplementary Section~B.2}
+specify the 25 still-wire layouts. They reuse bends and junctions
+from the Rule~110 circuits~\cite[Theorem~1]{rule110note}.
+We check the assembled blocks directly. Only $r,m$ may affect
+the left seam and only $r$ the bottom seam.
 
 \begin{proof}[Proof of Theorem~\ref{thm:tower54}]
 The alternating construction proves~\eqref{eq:read} for 131.
@@ -63,20 +65,13 @@ cell at offset $p$ reads $v\oplus r$ at $d$. The seams are constant
 from $L$, and the framed pictures at $L$ and $L+2$ agree. In rule~594 on
 triple $010$ the seams settle by step 1,397, but the interior still
 changes between 1,397 and 1,399
-(\paperlink[10]{census/supplement.pdf}{Supplementary Appendix~F}).
+(\paperlink{census/supplement.pdf}{Supplementary Appendix~F}).
 
 Set $c_0(j)=a(-j)$ and $c_{k+1}(j)=c_k(j+1)\oplus(c_k(j)\lor c_k(j+2))$.
 With inputs $c_k$ in row $k$, adjacent columns share $V_{m\ell}(u_k)$.
 Successive rows share $D_b(u_{k+1})$ since $b=c_{k+1}(j)$. The caps
 match row zero and the dead half-plane below. Section~\ref{sec:circuit-assembly}
-therefore gives the orbit of $C_a$. Induction on $k$ gives
+therefore gives the orbit of $C(a)$. Induction on $k$ gives
 $c_k(j)=R^k(a)(-k-j)$, proving~\eqref{eq:read} at
 $j=-k-i$ and local time $d$.
-
-For either starting row Lemma~\ref{lem:readout} with $q=1$ gives
-all 26 grids. At $k=4t$ the three source positions $i$ of
-Section~\ref{sec:transfer} require colour $v$ at distinct sites
-\[
-  \bigl(p+W(4st-i),\, H-1-4Ht,\, d+4Gt\bigr).\qedhere
-\]
 \end{proof}

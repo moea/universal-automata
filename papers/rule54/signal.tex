@@ -1,0 +1,259 @@
+\Needspace{14\baselineskip}
+\section{Which queue read signals a halt?}\label{sec:detector}
+
+\begin{theoremx}[three-site halting test on a fixed grid in Rule~54]\label{thm:E}
+Let $a$ be the starting row of~\cite{rule54} for a binary Turing
+machine and finite input, with the origin specified below. The machine
+halts exactly when, for some $j\in\mathbb Z$ and $t\in\mathbb N$
+including zero, the three cells
+\[
+    x_j,\qquad x_j+644{,}346,\qquad x_j+684{,}330
+\]
+are dead in $R^{4t}(a)$. Here $x_j=4P(-D-jC)+3$ with $P,C,D$
+independent of the input and machine.
+\end{theoremx}
+
+\runin{How to recognise a halt.}The interpreter halts exactly when
+its tag system selects letter 98 as the first of a pair. Equivalently,
+the binary queue reads a one at phase~98 of some 396-read cycle.
+
+\subsection{Why phase 98 signals halting}
+Vukovic's compiler~\cite{u15compiler} preserves halting on a fixed 15-state
+two-symbol interpreter. Its only undefined instruction is at $u_{10}$
+on $b$~\cite[Table~16]{nearywoods}.\footnote{In the authors' copy, Table~16 on p.~121 leaves
+the entry for $b$ blank. The worked account on p.~123 says $c$. We
+encode $b$ as 1 and follow the pinned
+\href{https://github.com/SpectralOP/rule54/blob/2be37e794e10230edf76c3546af7b595976b7c4c/lean/Rule54Lean/SourceMachine.lean\#L98-L112}{\code{SourceMachine.u15}} table.}
+We must therefore recognise state~9 scanning one, numbering from zero.
+
+\runin{Why finding the head is insufficient.}A tag step deletes two
+letters and appends the production of the first. In state~9 the head
+$H$ produces $H_1H_0$ on \emph{both} scans. The marker $H_1$ has code
+$5+10\cdot9+3=98$. Watch its position when both tape halves are zero.
+A scanned one adds a counter letter $A$, and the guard $G$ produces
+$GG$. Underline each pair about to be deleted.
+\[
+\begin{array}{rlll}
+\text{scan 0}& \underline{HG}G &\longrightarrow \underline{GH_1}H_0 &\longrightarrow H_0GG,\\
+\text{scan 1}& \underline{HA}GG &\longrightarrow \underline{GG}H_1H_0 &\longrightarrow \underline{H_1H_0}GG.
+\end{array}
+\]
+In the first row $H_1$ is discarded. In the second it is selected.
+
+The binary queue is a \emph{cyclic tag system}. It represents a
+letter by a single one at its code in a frame of 198 bits, counting
+from zero. It removes one bit per read, advancing a phase modulo
+396 from zero. On a one it appends the word assigned
+to that phase, called the \emph{appendant}. On a zero it appends
+nothing. Thus the discarded
+marker gives a one at $198+98=296$, the selected marker at 98.
+
+\begin{lemma}[signal]\label{lem:signal}
+Every phase word ends in one and has weight 1,233, counting zero
+with weight one and one with weight ten. The queue reads a one
+at phase~98 if and only if the source machine halts.
+\end{lemma}
+
+\begin{proof}
+\emph{Productions.} Write $[j]$ for one letter of code $j$, with
+powers denoting repetition. The guard produces $[0]^2$. In state $i$
+put $a=1+10i$. The head, left counter, right counter and shift have
+codes $a$ through $a+3$ respectively and production map
+\[
+ \pi(a+k)=[a+7+k][a+4+k]\quad(0\le k<3),\qquad
+ \pi(a+3)=[a+2]^2.
+\]
+Thus each of the first three letters produces its two coloured
+versions, one first and zero second. For scan $b$ the three
+productions at $a+4+3b$ through $a+6+3b$ are given in order below.
+Write $w$ for the bit written and $j=1+10i'$ for successor state $i'$.
+\begin{center}\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Instruction & Head & Left & Right\\\midrule
+Move right & $[j]^{2-b}[j+1]^{2w}$ & $[j+1]^4$ & $[j+2]$\\
+Move left  & $[j+3]^{2w}[j]^{2-b}$ & $[j+1]$ & $[j+2]^4$\\
+Undefined & $[99]$ & $\varepsilon$ & $\varepsilon$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\emph{Two sweeps.} Write
+\[
+ P_j(u,v)=[j][j+1]^u[0]^2[j+2]^v .
+\]
+For tape halves $\ell,r$ with nearest bit least significant and
+scanned bit $b$, start with $P_a(2\ell+b,2r)$ or $P_a(2\ell,2r+b)$.
+A sweep selects positions $1,3,5,\ldots$ of the old word. Every
+production goes behind the old letters and the head always emits
+at least one letter. Thus for odd length the last deletion also
+discards the first emitted letter.
+
+For example, when the extra letter is on the right, it follows
+the $2r$ letters there. When on the left, it flips the parity of
+each later pair without changing the number selected from it.
+The first sweep selects the head, $\ell$ left letters, one guard
+and $r$ right letters. An extra counter letter is always discarded. Write $H_c,L_c,R_c$ for the three letters of colour
+$c$. The length is odd exactly for $b=0$, so the result is
+\[
+ H_b H_0^b (L_1L_0)^\ell [0]^2 (R_1R_0)^r .
+\]
+Thus in state 9 the marker $H_1$ is discarded on zero and heads
+the next pair on one. The latter is precisely the undefined case.
+
+For a defined move the second sweep selects $H_b$. The prefix
+$H_bH_0^b$ has length $1+b$, so the sweep takes the first of each
+counter pair for $b=1$ and the second for $b=0$. The two guards
+preserve parity. Thus it selects $L_b,R_b$ and one guard, never the
+marker. The production table gives
+\[
+ P_j(4\ell+2w,r)\quad\text{on a right move},\qquad
+ P_j(\ell,4r+2w)\quad\text{on a left move}.
+\]
+Indeed, the length is again odd exactly for $b=0$, leaving one of
+the $2-b$ heads unless a left move writes one. Then the prefix is
+$[j+3][j]^2$ or $[j+3]^2[j]$. One more deletion selects the shift,
+leaves one head and appends $[j+2]^2$. Halve the undoubled exponent
+and take the remainder as the new scanned bit
+(\repofile{lean/Rule54/TagDetector.lean}{\code{TagDetector.lean}}).
+For example, state 1 scanning zero writes one and moves right to
+state 2. Then $P_{11}(2,6)$ becomes $P_{21}(6,3)$, giving
+$(\ell',r',b')=(3,1,1)$.
+
+\emph{From pairs to bits.} Of the 198 positions in a frame, 151
+carry letter codes and 47 are reserved for padding.
+On reading a one at phase $p$, append the frames of
+$\pi(p)$ for $p<151$ and no real letters for $p\ge151$. In either
+case follow the $j$ appended frames by one padding token, two halves
+of 198 bits each. Put $1+23(4-j)$ ones at the right ends of the
+halves, filling the second up to 47 ones before using the first.
+All other bits are zero. The appendant ends in one and assigning
+weights 1 and 10 to zero and one gives total weight
+\[
+ 198j+396+9\bigl(j+1+23(4-j)\bigr)=1{,}233 .
+\]
+The initial tag word is followed by three padding tokens of the
+type for $j=4$.
+
+\emph{Invariant at pair boundaries.} Consider \emph{any} finite list
+of real frames and padding tokens at phase zero whose projection
+after erasing padding is $ABw$. We prove simultaneously that one
+tag step restores such a representation of $w\,\pi(A)$ and that
+the intervening reads contain a signal exactly when $A$ has code 98.
+Padding consumes whole cycles with ones confined
+to offsets 151 through 197 in either half. Starting at phase zero,
+consume any padding before the next real letter $A$. Its frame leaves
+the phase at 198. Padding between $A$ and the next real letter $B$
+preserves that phase. In particular the discarded $H_1$ at phase
+296 appends only padding.
+With $q$ padding tokens before $A$ or between $A$ and $B$, one tag
+deletion thus takes $396(q+1)$ queue reads. It returns to phase zero
+and changes the word with padding erased from $ABw$ to $w\,\pi(A)$.
+Only $A$ can signal in that interval. The new list can have
+different amounts of padding in different places. The quantifier over
+all such lists lets us apply the same argument again.
+
+Consequently every defined instruction uses a signal-free segment
+of $m>0$ queue reads. If read $n$ removes a one at phase 98, then
+either the current instruction is undefined or $n\ge m$ and we have the same claim
+at its successor with index $n-m$. Induction excludes a spurious hit even
+on an infinite run. Conversely the first undefined instruction exposes the
+marker and the next pair produces the signal, also for an immediate halt.
+\end{proof}
+
+\Needspace{12\baselineskip}
+\subsection{From a queue read to a train}
+\runin{Origin and units.}Use gap parameter zero in~\cite{rule54},
+without extra padding or translation. Expand hexadecimal digits
+most significant bit first. Consecutive slot origins are one
+\emph{pitch} apart, $P=2^{24}$ digits or $4P$ elementary cells.
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Unit & Conversion\\\midrule
+Digit $x$ & Elementary cells $4x$ through $4x+3$\\
+Slot $k$ & Digits $kP$ through $(k+1)P-1$\\
+Grouped tick $t$ & Elementary step $4t$\\
+Queue read $i$ & One bit at phase $i\bmod396$, variable duration in ticks\\
+Tag deletion & $396(q+1)$ reads for two real letters and $q$ padding tokens\\
+\bottomrule
+\end{tabular}
+\end{center}
+Count reads (\code{visit} in Lean) from zero. A station is a fixed
+pattern that reacts with a passing signal. For an initial queue of
+$N$ bits, the trigger starts halfway between the head and the first
+receiver. It travels east to launch the first read westwards.
+\[
+ \underbrace{\cdots\quad -1\quad 0}_{\text{program}}
+ \quad\longleftarrow\quad
+ \underbrace{1\quad\cdots\quad N}_{\text{queue, head at right}}
+ \quad\longleftarrow\quad
+ \underbrace{N+1\quad N+2\quad\cdots}_{\text{receivers}}
+\]
+
+On reading a bit $x$, a westbound train approaches the first unused
+program station. A one gives 1,250 particles and a zero gives 1,242.
+Grouping four elementary steps into one tick gives a rule of
+radius one digit, since each cell's cone extends four sites each way.
+It fixes the background
+$\mathtt d=1101$. Figure~\ref{fig:crossing} shows the longer train
+arriving at the two probes to the east of the station.
+
+\input{flight}
+
+\runin{Where to look.}Both branches traverse the same program stations
+for each appendant. The high branch ($x=1$) adds the new records to
+the queue and the low branch ($x=0$) erases them. Thus the read count
+determines the next station even as the queue changes length.
+Let $S(p)$ count stations used in the first $p$ phases of a cycle.
+Put
+\[
+  C=S(396)=56{,}897{,}671,\qquad D=S(98)=20{,}829{,}431.
+\]
+At the start of read $i$ the first unused program station is in slot
+\[
+ L=-S(i\bmod396)-\lfloor i/396\rfloor C .
+\]
+Every phase uses at least one station, so $L$ belongs to the progression
+$-D-jC$ exactly in phase~98.
+
+Start each phase word at $(d,u)=(8,1242)$. For each appendant bit
+$b$ the incoming train has amplitude $u$ if the queue bit $x$ is
+zero and $u+d$ if it is one. Use $(w_0,\beta_0)=(1,1)$ and
+$(w_1,\beta_1)=(10,4)$. Consume
+\[
+ \left\lfloor (u-\beta_b)/3\right\rfloor+2
+ \quad\text{stations, then set}\quad
+ d'=d+w_b,\qquad u'=1241-h-d'.
+\]
+Here $h=6$ except at the last bit, where $h=2$. The amount to subtract,
+$u-\beta_b$, is zero or at least three (Lemma~\ref{lem:geometry}).
+Subtractors take three units each, with any remainder added to the
+last charge. Two further stations hold the
+candidate record and turn the signal back. Sum over all bits of all phase
+words before $p$ to get $S(p)$.
+
+\runin{Following the selected marker.}In the scan-one example,
+$H_1$ is the first letter of a pair. Its one lies at offset 98,
+so the queue reads it at $i=396j+98$ with $L=-D-jC$. The production
+$98\mapsto99$ gives the padded appendant
+$0^{99}1\,0^{273}1^{23}0^{151}1^{47}$. The first bit costs
+$\lfloor1241/3\rfloor+2=415$ stations and leaves $d'=9$, $u'=1226$.
+The whole batch costs 165,819 stations
+(\repofile{lean/Rule54/phase.py}{\code{phase.py}}). Before consuming any of
+them the train of 1,250 particles crosses the gap east of $L$.
+Half a pitch from the station the eight probes of
+Section~\ref{sec:word} read, from west to east,
+$\underbrace{0}_{\text{program}}\,
+\underbrace{100}_{\text{station}}\,
+\underbrace{10}_{\text{front}}\,
+\underbrace{10}_{\text{rear}}$.
+
+\runin{Initial row.}The program occupies slots $0,-1,-2,\ldots$
+in encounter order, repeating its cycle. Each batch starts with
+the charge-three subtractor $\mathtt{c7c3f77777ef}$. For queue
+$x_1\ldots x_N$ put $T_{2+16x_j}$ in slot $N+1-j$, where
+$T_r=\mathtt{f8}\,\mathtt7^{\,r}\,\mathtt{e1}$. Receivers start
+at slot $N+1$ and the trigger at digit $NP+P/2$. Fill unused digits
+with $\mathtt d$. \paperlink[1]{rule54/supplement.pdf}{Supplementary
+Appendix~A} gives all station words and the trigger.

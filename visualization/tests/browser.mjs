@@ -17,7 +17,7 @@ try{
   await el(selector).blur()
  }
  const names={atlas:'Atlas',machine:'Machine',intrinsic:'Universe',transfer:'296 worlds',detector:'Eight probes'}
- const papers={atlas:'census',machine:'finite-start',intrinsic:'intrinsic'}
+ const papers={atlas:'census',detector:'rule54',transfer:'census',machine:'finite-start',intrinsic:'intrinsic'}
  const checked=new Set()
  const capture=async name=>{
   if(process.env.SHOTS)await page.screenshot({path:process.env.SHOTS+'/'+name+'.png'})
@@ -28,17 +28,24 @@ try{
   assert.equal(await page.title(),'Automata · '+names[slug])
   await capture(slug)
   const paper=papers[slug]
-  if(paper&&!checked.has(paper)){
+  if(paper&&!checked.has(slug)){
    const expected=base+'/papers/'+paper+'/'+paper+'.pdf'
    await click('#notes')
    const href=await el('#guide a[href*=".pdf"]').evaluate(a=>a.href)
    assert.equal(href.split('#')[0],expected)
-   if(slug==='intrinsic')assert.equal(await el('.ii-foot').evaluate(a=>a.href.split('#')[0]),expected)
+   const links=[href]
+   if(slug==='intrinsic'){
+    const cubic=await el('.ii-foot').evaluate(a=>a.href)
+    assert.equal(cubic,base+'/papers/intrinsic/optimisations.pdf#page=5')
+    links.push(cubic)
+   }
    await page.keyboard.press('Escape')
-   const response=await page.request.get(href)
-   assert.equal(response.status(),200)
-   assert.equal((await response.body()).subarray(0,5).toString(),'%PDF-')
-   checked.add(paper)
+   for(const link of links){
+    const response=await page.request.get(link)
+    assert.equal(response.status(),200)
+    assert.equal((await response.body()).subarray(0,5).toString(),'%PDF-')
+   }
+   checked.add(slug)
   }
   assert.deepEqual(errors,[])
   console.log(slug,await el('h1').innerText())
@@ -233,6 +240,9 @@ try{
  assert.equal(await el('.r54-analysis .length').innerText(),'137,539,656,746')
  await click('[data-exp="1"]')
  assert.equal(await el('h1').innerText(),'Band cut')
+ await click('#notes')
+ assert.equal(await el('#guide a[href*=".pdf"]').evaluate(a=>a.href),base+'/papers/census/census.pdf#page=11')
+ await page.keyboard.press('Escape')
  assert.equal(await el('[data-host].active').textContent(),'2142')
  assert.equal(hash(),'#detector?wolfram=2142')
  await click('[data-host="1953"]')
@@ -264,7 +274,7 @@ try{
  await click('#history')
  await setSlider('#clip',40)
  await click('#matrix')
- assert.equal(checked.size,3)
+ assert.equal(checked.size,5)
  assert.deepEqual(errors,[])
  console.log('Scene changes, controls, mobile, and PDF links passed.')
 }finally{await browser.close()}

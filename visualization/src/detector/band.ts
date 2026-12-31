@@ -1,4 +1,4 @@
-// Rule census §9, rule 2142 and the alternating version in 1953.
+// Planar census §4, rule 2142 and the alternating version in 1953.
 // Simulate all three planes independently. Each frame discards a one-cell
 // margin, so no artificial boundary condition can affect the viewport.
 import {mod} from './flight'

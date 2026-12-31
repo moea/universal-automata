@@ -374,6 +374,46 @@
         "type": "∀ {β : Type} {w : Int} {g R : Nat} {F : CA.Automaton β} {α : Type} {f : α → α → α → α} {blank : α} {trigger : α → Bool}\n  {start : CA.Weak.Instance → Int → α},\n  f blank blank blank = blank →\n    trigger blank = false →\n      (∀ (z : CA.Weak.Instance), ∃ n, ∀ (x : Int), x < -↑n ∨ ↑n < x → start z x = blank) →\n        (∀ (z : CA.Weak.Instance), z.halts ↔ ∃ t x, trigger (CA.iter (CA.Weak.Alarm.row f) t (start z) x) = true) →\n          (∀ (z : CA.Weak.Instance) (t : Nat) (x : Int),\n              trigger (CA.iter (CA.Weak.Alarm.row f) t (start z) x) = true →\n                ∀ (k : Nat) (y : Int), trigger (CA.iter (CA.Weak.Alarm.row f) (t + k + 1) (start z) y) = false) →\n            ∀ {φ : CA.Weak.Alarm.Target.Cell α → Int → Int → β},\n              0 < w →\n                0 < g →\n                  CA.BlockInjective w φ →\n                    (∀ (a : CA.Config (CA.Weak.Alarm.Target.Cell α)),\n                        CA.iter F.step g (CA.enc w φ a) =\n                          CA.enc w φ ((CA.Weak.Alarm.Target.machine f trigger).step a)) →\n                      CA.Weak.Alarm.Bounds F R →\n                        CA.Weak.Alarm.SquareAt blank start F R w g (fun v => φ (Sum.inl v))\n                          (CA.enc w φ (CA.Weak.Alarm.Target.light false))"
       },
       {
+        "module": "CircuitCatalogue",
+        "name": "CA.Weak.CircuitOccurrence.PatternTransfer.sparse",
+        "type": "∀ {c : CA.Weak.CircuitOccurrence.Chart} {r : CA.Rule} {s : CA.Weak.Stamp} {g : Nat},\n  CA.Weak.CircuitOccurrence.PatternTransfer c r s g →\n    ∀ (l : List (Int × Bool)),\n      CA.Weak.CircuitOccurrence.Mixed l →\n        (List.map Prod.fst l).Nodup →\n          (c.probes l).length = l.length + g ∧\n            (List.map (fun p => (p.fst, p.snd.fst)) (c.probes l)).Nodup ∧\n              ∀ (a : Rule54.Row),\n                CA.Weak.CircuitOccurrence.Occurs l a ↔ CA.Weak.CircuitOccurrence.PlaneOccurs (c.probes l) r (s.paint a)"
+      },
+      {
+        "module": "CircuitCatalogue",
+        "name": "CA.Weak.CircuitOccurrence.cataloguePatterns",
+        "type": "∀ {n : Nat},\n  n ∈ CA.rulesD →\n    ∃ s c,\n      CA.Weak.CircuitOccurrence.PatternTransfer c (CA.Rule.ofNat n) s (CA.Weak.CircuitOccurrence.guardCount n) ∧\n        CA.Weak.CircuitOccurrence.PatternTransfer c.flip (CA.Rule.ofNat n).exch s.flip\n          (CA.Weak.CircuitOccurrence.guardCount n)"
+      },
+      {
+        "module": "CircuitOccurrence",
+        "name": "CA.Weak.CircuitOccurrence.recover_row",
+        "type": "∀ {c : CA.Weak.CircuitOccurrence.Chart} {m : CA.Weak.CircuitOccurrence.Masks} {r : CA.Rule}\n  {E : Rule54.Row → CA.Config Bool},\n  CA.Weak.CircuitOccurrence.Model c m r E →\n    CA.Weak.CircuitOccurrence.Aligned c m →\n      ∀ (a : Rule54.Row) (t : Nat) (X Y : Int),\n        c.guarded (CA.iter r.ca.step t (E a)) X Y →\n          (∃ i j, c.readout (CA.iter r.ca.step t (E a)) X Y i ≠ c.readout (CA.iter r.ca.step t (E a)) X Y j) →\n            t % c.P = 0 ∧\n              ∃ k z,\n                X = ↑c.W * (c.s * ↑k - z) ∧\n                  Y = ↑c.H * -↑k ∧ c.readout (CA.iter r.ca.step t (E a)) X Y = fun δ => Rule54.steps k a (z + δ)"
+      },
+      {
+        "module": "CircuitOccurrence",
+        "name": "CA.Weak.CircuitOccurrence.show_row",
+        "type": "∀ {c : CA.Weak.CircuitOccurrence.Chart} {m : CA.Weak.CircuitOccurrence.Masks} {r : CA.Rule}\n  {E : Rule54.Row → CA.Config Bool},\n  CA.Weak.CircuitOccurrence.Model c m r E →\n    ∀ (a : Rule54.Row) (k : Nat) (z : Int),\n      have u := CA.iter r.ca.step (c.G * k + c.d) (E a);\n      have X := ↑c.W * (c.s * ↑k - z);\n      have Y := ↑c.H * -↑k;\n      (c.readout u X Y = fun δ => Rule54.steps k a (z + δ)) ∧ c.guarded u X Y"
+      },
+      {
+        "module": "CircuitOccurrence",
+        "name": "CA.Weak.CircuitOccurrence.transfer",
+        "type": "∀ {c : CA.Weak.CircuitOccurrence.Chart} {m : CA.Weak.CircuitOccurrence.Masks} {r : CA.Rule}\n  {E : Rule54.Row → CA.Config Bool},\n  CA.Weak.CircuitOccurrence.Model c m r E →\n    CA.Weak.CircuitOccurrence.Aligned c m →\n      ∀ (a : Rule54.Row), (∃ k z, Detector.Unrestricted.Short.Hit (Rule54.steps k a) z) ↔ c.hit r (E a)"
+      },
+      {
+        "module": "CircuitOccurrence",
+        "name": "CA.Weak.CircuitOccurrence.transfer_mixed",
+        "type": "∀ {c : CA.Weak.CircuitOccurrence.Chart} {m : CA.Weak.CircuitOccurrence.Masks} {r : CA.Rule}\n  {E : Rule54.Row → CA.Config Bool},\n  CA.Weak.CircuitOccurrence.Model c m r E →\n    CA.Weak.CircuitOccurrence.Aligned c m →\n      ∀ (l : List (Int × Bool)),\n        CA.Weak.CircuitOccurrence.Mixed l →\n          ∀ (a : Rule54.Row),\n            CA.Weak.CircuitOccurrence.Occurs l a ↔ CA.Weak.CircuitOccurrence.PlaneOccurs (c.probes l) r (E a)"
+      },
+      {
+        "module": "CircuitRectangles",
+        "name": "CA.Weak.CircuitOccurrence.wordReads",
+        "type": "∀ {c : CA.Weak.CircuitOccurrence.Chart} {m : CA.Weak.CircuitOccurrence.Masks} {r : CA.Rule}\n  {E : Rule54.Row → CA.Config Bool},\n  CA.Weak.CircuitOccurrence.Model c m r E →\n    CA.Weak.CircuitOccurrence.Aligned c m →\n      CA.Weak.CircuitOccurrence.UniformPictures c r E →\n        c.px < c.W → c.GuardsValid → CA.Weak.CircuitOccurrence.WordReads c r E"
+      },
+      {
+        "module": "CircuitRectangles",
+        "name": "CA.Weak.CircuitOccurrence.word_rectangle",
+        "type": "∀ {c : CA.Weak.CircuitOccurrence.Chart} {m : CA.Weak.CircuitOccurrence.Masks} {r : CA.Rule}\n  {E : Rule54.Row → CA.Config Bool},\n  CA.Weak.CircuitOccurrence.Model c m r E →\n    CA.Weak.CircuitOccurrence.Aligned c m →\n      CA.Weak.CircuitOccurrence.UniformPictures c r E →\n        c.px < c.W →\n          c.GuardsValid →\n            ∀ (w : List Bool),\n              false ∈ w →\n                true ∈ w →\n                  ∀ (a : Rule54.Row) (height : Int),\n                    2 * ↑c.H ≤ height →\n                      (CA.Weak.CircuitOccurrence.WordOccurs w a ↔\n                        CA.Weak.CircuitOccurrence.RectHit r (E a) (c.wordWidth w) height (c.wordPicture r E w height))"
+      },
+      {
         "module": "FourCells",
         "name": "CA.Weak.FourCells.alarm_witness",
         "type": "∀ {β : Type} {F : CA.Automaton β} {R : Nat},\n  CA.IntrinsicallyUniversal F → CA.Weak.FourCells.VerticalBound F R → Nonempty (CA.Weak.FourCells.AlarmWitness F R)"
@@ -457,6 +497,11 @@
         "module": "SparseOccurrence",
         "name": "CA.Weak.Occurrence.Sparse.transfer",
         "type": "∀ {v : CA.Weak.Occurrence.View} {cut : Option Int} {r : CA.Rule} {E : Bool → Rule54.Row → CA.Config Bool}\n  {ps : List CA.Weak.Occurrence.Sparse.Probe},\n  CA.Weak.Occurrence.Sparse.Models v cut r E →\n    CA.Weak.Occurrence.Sparse.valid v cut ps → CA.Weak.Occurrence.Sparse.Reads r (E false)"
+      },
+      {
+        "module": "DirectOccurrence",
+        "name": "CA.Weak.Occurrence.direct",
+        "type": "∀ {w : Rule54.Row} {lo hi : Int},\n  lo ≤ 4 →\n    5 ≤ hi →\n      (w 3, w 4, w 5, w 6) = (false, false, true, true) →\n        ∀ {n : Nat},\n          n ∈ CA.Weak.extra →\n            CA.Weak.Occurrence.Transfers w lo hi (CA.Rule.ofNat n) ∧\n              CA.Weak.Occurrence.Transfers w lo hi (CA.Rule.ofNat n).exch"
       },
       {
         "module": "UnrestrictedDirect",

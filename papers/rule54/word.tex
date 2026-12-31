@@ -75,8 +75,8 @@ On halting the word occurs with $4\mid t$ and $4\mid X$,
 with two further prescribed bits on the left and one on the right.
 \end{theoremx}
 
-Changing one production in Vukovic's original row shortens the span above
-to $137{,}539{,}656{,}746$ cells (\paperlink[15]{census/supplement.pdf}{Supplementary Appendix~I}).
+Changing one production in Vukovic's program shortens the span above
+to $137{,}539{,}656{,}746$ cells (\paperlink[8]{rule54/supplement.pdf}{Supplementary Appendix~C}).
 
 \begin{proof}
 \runin{The word displayed on halting.}Place the phase~98 batch
@@ -84,7 +84,8 @@ westwards from digit zero at pitch $P$, each station written eastwards.
 Fill gaps with $\mathtt d$ and place $B_{1250}$ at digit $\Delta$.
 Expand digits most significant bit first and restrict to $[\ell,h]$
 for $\eta$. Write $\widehat\eta$ for the same picture on
-$[\ell-2,h+1]$. It is fixed since the batch has
+$[\ell-2,h+1]$. Equivalently, use \repofile{lean/Rule54/LiteralWord.lean}{\code{Detector.Literal.bit}}
+at these signed indices. It is fixed since the batch has
 165,819 stations, $\ell-2$ is bit 7 of station $K$ counting from
 zero, and the eastern end precedes digit $P$.
 
@@ -118,7 +119,9 @@ For each $0\le p<396$ subtract successive station costs from $K$
 until the next cost exceeds the remainder. Use the remainder to index
 that bit's subtractors, candidate and terminal. At phase boundaries
 retain the counter and reset amplitudes. Two batches suffice even
-from 395 to 0. Thus $\eta_\ell=0$, verifying the last probe.
+from 395 to 0. The finite search in
+\repofile{lean/Rule54/observer.py}{\code{observer.py}} replays this
+test and the two alignment tests below. Thus $\eta_\ell=0$, verifying the last probe.
 
 \runin{Finding the train.}Conversely suppose the eight bits match
 at elementary step $t=4u+s$, $0\le s<4$. Look back $s$ steps to
@@ -187,6 +190,8 @@ probe, compare these 38 pictures with the aligned subtractor at each
 of its 48 bit offsets. Only offset 43 eliminates all 37 unwanted
 pictures. This uniqueness concerns just the specified first two probes
 and search interval. The survivor has $(s,x)=(0,0)$.
+The \repofile{lean/Rule54/ShortTables.lean}{kernel check} needs
+only the implications for the chosen probes.
 Thus $k=L$ and $X=4LP$ at a grouped tick.
 The tenth bit at $L-K$ forces phase~98 by the program table.
 Lemma~\ref{lem:signal} gives halting.

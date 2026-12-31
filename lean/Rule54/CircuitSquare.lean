@@ -1,3 +1,4 @@
+import CircuitPictures
 import SquareTest
 import SparseOccurrence
 import UnrestrictedCensus
@@ -25,41 +26,6 @@ private def Displays (c : Chart) (r : Rule) (E : Rule54.Row → Config Bool) : P
 
 namespace Wire
 variable {r : Rule} {T : Tower} {g : List (Nat × Nat × Bool)}
-
-/-- Binary incoming symbols are essential. For an arbitrary tower,
-different nonzero symbols could encode the same source bit. -/
-private theorem binary (ok : T.Valid r local54) (later : T.later = [0,1])
-    (a : Rule54.Row) (k : Nat) (i : Int) :
-    T.gen (fun j => (a (-j)).toNat) k i = (Rule54.steps k a (T.s*k-i)).toNat := by
-  have mem : T.gen (fun j => (a (-j)).toNat) k i ∈ [0,1] := by
-    cases k with
-    | zero => simp only [Tower.gen]; cases a (-i) <;> decide
-    | succ k =>
-      rw [← later]
-      exact (ok.block_sound _ (ok.checked_rows.2 _ (symbols ok a) k i)).2.2.1
-  have e := (ok.bits a k i).trans (congrFun (Detector.same k a) _)
-  rw [← e]
-  simp only [List.mem_cons,List.not_mem_nil,or_false] at mem
-  rcases mem with h|h <;> rw [h] <;> rfl
-
-private theorem layer (ok : T.Valid r local54) (a : Rule54.Row) (t : Nat) (j i : Int)
-    (hj : j ≤ 0) (x y : Nat) (hx : x < T.b.W) (hy : y < T.b.H) :
-    tiles (chart T g) (iter r.ca.step t (T.plane a)) j i x y =
-      block T r (t-T.G*(-j).toNat)
-        ((T.gen (fun p => (a (-p)).toNat) (-j).toNat).shift i) x y := by
-  dsimp only [tiles,chart]
-  rw [ok.assembly,atTile _ hx hy,Tower.ev,if_pos hj]
-  rfl
-
-/-- Clock zero has a framed state. Only the exterior of the tile
-depends on the frame, even for pixels on its inner boundary. -/
-private theorem waiting (ok : T.Valid r local54) (w : Row) (x y : Nat)
-    (hx : x < T.b.W) (hy : y < T.b.H) :
-    block T r 0 w x y = T.b.cell T.rest x y := by
-  have cast (n : Nat) : ((n:Int)+1).toNat = n+1 := by omega
-  simp only [block,Shape.cell,Shape.state,Tower.start,cellAt,cast,Nat.testBit_or,
-    Nat.testBit_and,T.b.ok_inner ok.shape x y hx hy,
-    T.b.frame_inner ok.shape (T.seams w) 0 x y hx hy,Bool.and_true,Bool.or_false]
 
 private theorem displays (ok : T.Valid r local54) (later : T.later = [0,1])
     (near : T.K = [0,1,2]) (early : T.d < T.G) : Displays (chart T g) r T.plane := by
@@ -92,15 +58,6 @@ end Wire
 
 namespace Stripe81
 open CA.Stripe
-
-private theorem layer (a : Rule54.Row) (t : Nat) (j i : Int) (x y : Nat)
-    (hx : x < 64) (hy : y < 128) :
-    tiles (chart guards) (iter (Rule.ofNat 81).ca.step t (plane a)) j i x y =
-      view .r54 (tile local54 a i j) (phase j t) x y := by
-  have init : plane a = whole 64 128 (ev (valid .r54) a) 0 := begins _ _
-  dsimp only [tiles,chart]
-  rw [init,(tiling (valid .r54) a t).whole_eq _ (Nat.le_refl _)]
-  exact atTile (ev (valid .r54) a) hx hy i j t
 
 /-- All upper rows have the same negative clock on the two runs.
 Their pictures can alternate, but are independent of the tile's inputs. -/

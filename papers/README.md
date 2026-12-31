@@ -1,6 +1,6 @@
-# Three papers on the same square grid
+# Four papers on cellular automata
 
-Each of the three articles opens with a linked contents page and introduces its own
+Each of the four articles opens with a linked contents page and introduces its own
 notation and examples. Each paper numbers its theorems locally.
 The [proof index](proofs.md) links each result to its PDF page, Lean
 declarations and audit. The [type export](declarations.json) records the
@@ -10,7 +10,8 @@ statements Lean prints in each build.
 |---|---|---|
 | [Finite-Start Computation in Two-State Isotropic Cellular Automata on the Square Grid](finite-start/finite-start.pdf) | Will the origin ever be live? Theorem 1 encodes halting for rules 595 and 603 with one memory diagonal. | [TeX](finite-start/finite-start.tex) · [Source map](finite-start/builds.md) · [Literature](finite-start/strong-literature.md) · [Lean](../lean/Strong/README.md) |
 | [Optimal Costs of Exact Square-Block Simulation and Thirteen Universal Classes of Two-State Isotropic Cellular Automata](intrinsic/intrinsic.pdf) | How hard is it to simulate a single update? Theorem 1 gives hard targets common to every universal host. Theorem 2 gives thirteen universal classes. | [TeX](intrinsic/intrinsic.tex) · [Patterns](../data/README.md) · [Lean](../lean/Universal/README.md) · [Clock construction](../lean/Universal/Clock/README.md) |
-| [Halting by Pattern Occurrence in Elementary Rule 54 and 335 Classes of Planar Cellular Automata](census/census.pdf) | Can a fixed pattern detect a halt even between simulated steps? Start with rule 766. [Theorem 1](census/census.pdf#page=5) puts grid, sparse and fully specified square tests on one logspace start. | [TeX](census/census.tex) · [Searches](../data/search/README.md) · [Lean](../lean/Rule54/README.md) · [Occurrence](../lean/Rule54/Unrestricted.md) · [Logspace](../lean/Rule54/Logspace.md) |
+| [A Fixed Halting Word and Linear-Size Inputs for Elementary Rule 54](rule54/rule54.pdf) | Can a word signal halting anywhere and at any time? Theorem 1 fixes both periodic tails and the target. Theorem 5 supplies the marked row for the planar paper. | [TeX](rule54/rule54.tex) · [Lean](../lean/Rule54/README.md) · [Loader](../lean/Rule54/Logspace.md) |
+| [Preserving Pattern Occurrence in Planar Cellular Automata](census/census.pdf) | Which simulations preserve a pattern search between simulated steps? Theorem 1 treats arbitrary mixed queries in circuit hosts. [Theorem 5](census/census.pdf#page=13) puts grid, sparse and fully specified square tests on one logspace start in 335 classes. | [TeX](census/census.tex) · [Searches](../data/search/README.md) · [Lean](../lean/Rule54/README.md) · [Occurrence](../lean/Rule54/Unrestricted.md) · [Logspace](../lean/Rule54/Logspace.md) |
 
 ## Supplements
 
@@ -24,12 +25,17 @@ physical signal calculations and the extensions to drifting rectangles.
 See its [TeX source](intrinsic/optimisations.tex), [proof index](proofs.md#intrinsic-supplement)
 and [Lean guide](../lean/Universal/README.md#smaller-alphabets-and-tile-sets).
 
-**Pattern occurrence.** [Constructions and Witnesses for the Planar Pattern-Occurrence Census](census/supplement.pdf)
+**Elementary Rule 54.** [Rule 54 Signal Arithmetic and Construction Tables](rule54/supplement.pdf)
+gives collision clearances, loader productions, the one-state example, the cost
+of release and a shorter marker. See its [TeX source](rule54/supplement.tex)
+and [proof index](proofs.md#rule-54-supplement).
+
+**Planar occurrence.** [Constructions and Witnesses for the Planar Pattern-Occurrence Census](census/supplement.pdf)
 opens with a linked directory of all 335 classes. [Appendix A](census/supplement.pdf#page=2)
 counts the 162 classes covered by three row layouts and defines the circuit readout.
 [Appendix B](census/supplement.pdf#page=3) identifies the code, cut and probes
-or circuit for a given host. Appendices C–H give the layouts and guards, collision
-records and loader. Appendix I shortens the marker. Appendix J covers
+or circuit for a given host. Appendices C–F give the layouts, guards, cuts and
+a worked example. Appendix G describes the printer and Appendix H covers
 the affine rules, short orbits and the spread of equal pairs.
 See its [TeX source](census/supplement.tex) and [proof index](proofs.md#census-supplement).
 
@@ -39,23 +45,31 @@ See its [TeX source](census/supplement.tex) and [proof index](proofs.md#census-s
   gives the two-cell modification in rule 131, the 26 Rule 110 circuits,
   two encodings in rule 1283 and the point-prediction reductions.
   See the [TeX source](census/rule110.tex) and [proof index](proofs.md#rule-110-and-prediction).
-- [A Separate Clock for the Rule 54 Halt Word](census/clock.pdf) gives an
-  alternative nineteen-site proof. The census uses eight sites.
+- [A Separate Clock for the Rule 54 Halt Word](census/clock.pdf) gives a
+  nineteen-site alternative to the eight probes of the Rule 54 paper.
   See the [TeX source](census/clock.tex) and [proof index](proofs.md#separate-clock-for-rule-54).
 
-Some Lean files and data tables use earlier census labels. In the [proof index](proofs.md#pattern-occurrence),
-census Theorems 1–6 correspond to L, E, I, J, F and G, respectively.
-Theorem 1 of the Rule 110 note corresponds to D, formerly census Theorem 7.
-The sparse test formerly called K is part (iii) of Theorem 1 and is proved in §9.
+Earlier labels in the Lean files and data tables correspond to the following results
+in the [proof index](proofs.md).
+
+| Earlier label | Current location |
+|---|---|
+| E, I, J | Rule 54 Theorems 2, 3, 4 |
+| G, F | Planar Theorems 2, 3 |
+| L, including the sparse test K | Planar Theorem 5 |
+| D | Theorem 1 of the Rule 110 note |
+
+The [marked-row statement](shared/marked-row.tex) appears in both papers.
+The Rule 54 article proves it. The planar article states it as an input to the census.
 
 ## Following a proof
 
-- **Finite-start computation** — Follow [one move to the right](finite-start/finite-start.pdf#page=9). The [common sweep](finite-start/finite-start.pdf#page=9) drives both layouts. The [single-diagonal schedule](finite-start/finite-start.pdf#page=10) separates old echoes from new writes. A [reply crossing the memory line](finite-start/finite-start.pdf#page=14) illustrates the clearance argument, and the [one-state example](finite-start/finite-start.pdf#page=19) counts the variable sites alongside a lower bound on the fixed hardware. The [logspace reduction](finite-start/finite-start.pdf#page=19) covers all three origin schedules. The supplement gives the [detailed route trace](finite-start/supplement.pdf#page=6), [device replays](finite-start/supplement.pdf#page=6) and [parallel design](finite-start/supplement.pdf#page=8).
-- **Intrinsic simulation** — Start with [Theorem 1](intrinsic/intrinsic.pdf#page=4). Section 3.2 uses two symbol blocks to [choose one hard target for all 4,096 rules](intrinsic/intrinsic.pdf#page=6), even with unrestricted delay and drift. Follow the [two waves](intrinsic/intrinsic.pdf#page=8) into the [balanced lookup](intrinsic/intrinsic.pdf#page=10). The [32-state example](intrinsic/intrinsic.pdf#page=13) shows why a guessed centre needs a remainder check. The [seam proof](intrinsic/intrinsic.pdf#page=15) assembles the host tiles. The [compact layout](intrinsic/intrinsic.pdf#page=16) reduces both binary costs by 12% using [eight operations](intrinsic/optimisations.pdf#page=6). The supplement gives the [binary cubic trace](intrinsic/optimisations.pdf#page=5), [wire classification](intrinsic/optimisations.pdf#page=9) and [smaller alphabets](intrinsic/optimisations.pdf).
-- **Pattern occurrence** — Start with [Corollary A on fixed tails and a fixed target in Rule 54](census/census.pdf#page=2) and the [three tests on one plane](census/census.pdf#page=5). See [why phase 98 means halt](census/census.pdf#page=7), then [why an eight-bit match certifies a halt](census/census.pdf#page=13). [Supplementary Appendix G](census/supplement.pdf#page=11) works through a collision.
-  - **Input** — [Theorem 4](census/census.pdf#page=15) and the [compact row](census/census.pdf#page=19) explain how to print a short start without losing the signal. The [timing proof](census/census.pdf#page=18) counts elementary steps through the full release sweep. The [shorter marker](census/supplement.pdf#page=15) is optional.
-  - **Planar hosts** — Try [the two guards in rule 594](census/census.pdf#page=5), then check [false alignments](census/census.pdf#page=25) and [inconsistent neighbours](census/supplement.pdf#page=8). See [Corollary B](census/census.pdf#page=5) for the effect of changing the exterior in 42 classes. Try [rule 2142](census/census.pdf#page=24) against the [cut table](census/supplement.pdf#page=9).
-  - **Four sites** — [Proposition 3](census/census.pdf#page=27) gives an unrestricted test for every square, zero-drift intrinsically universal host. The construction needs only one pixel at aligned positions and times.
+- **Finite-start computation** — Follow [one move to the right](finite-start/finite-start.pdf#page=10). The [common sweep](finite-start/finite-start.pdf#page=9) drives both layouts. The [single-diagonal schedule](finite-start/finite-start.pdf#page=10) separates old echoes from new writes. A [reply crossing the memory line](finite-start/finite-start.pdf#page=14) illustrates the clearance argument, and the [one-state example](finite-start/finite-start.pdf#page=20) counts the variable sites. [Corollary 3](finite-start/finite-start.pdf#page=20) covers all three origin schedules and the four-site test under logspace reductions. Try the [two small checks](finite-start/finite-start.pdf#page=22) without printing the hardware. The supplement gives the [turn bounds](finite-start/supplement.pdf#page=3), [detailed route trace](finite-start/supplement.pdf#page=6), [device replays](finite-start/supplement.pdf#page=7) and [parallel design](finite-start/supplement.pdf#page=8).
+- **Intrinsic simulation** — Start with [Theorem 1](intrinsic/intrinsic.pdf#page=4). Section 3.2 uses two symbol blocks to [choose one hard target for all 4,096 rules](intrinsic/intrinsic.pdf#page=6), even with unrestricted delay and drift. The [balanced lookup](intrinsic/intrinsic.pdf#page=7) and its [32-state example](intrinsic/intrinsic.pdf#page=8) show why a guessed centre needs a remainder check. Follow the [two waves](intrinsic/intrinsic.pdf#page=9) through [reset](intrinsic/intrinsic.pdf#page=11). The [seam proof](intrinsic/intrinsic.pdf#page=16) assembles the host tiles. The [compact layout](intrinsic/intrinsic.pdf#page=17) reduces both binary costs by 12% using [eight operations](intrinsic/optimisations.pdf#page=6). The supplement gives the [binary cubic trace](intrinsic/optimisations.pdf#page=5), [wire classification](intrinsic/optimisations.pdf#page=9) and [smaller alphabets](intrinsic/optimisations.pdf).
+- **Elementary Rule 54** — Start with [fixed tails and a fixed word](rule54/rule54.pdf#page=2). See [why phase 98 means halt](rule54/rule54.pdf#page=3) and [why eight probes suffice](rule54/rule54.pdf#page=10). [Appendix A](rule54/supplement.pdf) works through a collision. [Theorem 4](rule54/rule54.pdf#page=12) changes the input without losing the signal. [Theorem 5](rule54/rule54.pdf#page=16) locates the marked row. The supplement gives the [release cost](rule54/implementation.tex) and a [shorter marker](rule54/supplement.pdf#page=8).
+  - **One stack, two encodings** — Compare [finite-start Appendix C.2](finite-start/supplement.pdf#page=11) and [Rule 54 Appendix B.2](rule54/supplement.pdf#page=6). On blank input the same one-state machine gives an 8,071-bit left stack. Finite-start has 59,066 variable loader sites, excluding the fixed hardware. The Rule 54 compiler expands the left stack in unary and needs more than $2^{8105}$ cells in the middle alone. The linear bound fixes the machine and varies the input.
+- **Planar occurrence** — Start with [the guards for rule 594](census/supplement.pdf#page=10). See how a single alignment recovers a whole row in [the circuit proof](census/census-anywhere.tex). For direct encodings compare [rule 2142](census/census.pdf#page=11) with [the cut table](census/supplement.pdf#page=9). Then follow [three tests on one plane](census/census.pdf#page=13) and [the effect of changing the exterior](census/census.pdf#page=17) in 42 classes.
+  - **Four sites** — The [column alarm](census/census.pdf#page=12) gives an unrestricted test for every square, zero-drift intrinsically universal host. The aligned test needs only one pixel.
   - **Prediction** — [Proposition 3 of the Rule 110 note](census/rule110.pdf#page=7) proves P-completeness directly for all 13 intrinsic classes (26 rules). Section 4 separates the published NC reductions for two freezing classes from the conditional transfer to 27 classes under logspace reductions.
 
 ## Reading a rule number
@@ -90,9 +104,9 @@ The finite-start and intrinsic constructions are independent. The former
 uses the [U15 compiler](https://github.com/SpectralOP/rule54/blob/2be37e794e10230edf76c3546af7b595976b7c4c/lean/Rule54Lean/U15Universal.lean#L118-L125)
 without passing through the new Rule 54 detector.
 The pattern occurrence article combines 296 direct classes and 26 circuit classes (624 rules) with
-the 13 classes of [intrinsic Theorem 2](intrinsic/intrinsic.pdf#page=5).
+the 13 classes of [intrinsic Theorem 2](intrinsic/intrinsic.pdf#page=14).
 The grid and unrestricted tests in §§6–9 can use different encodings.
-Census Theorem 1 puts both tests and a fully specified square pattern
+Census Theorem 5 puts both tests and a fully specified square pattern
 on one plane. Their successful observations may occur at different
 locations and times. Malformed source strings yield valid planes on
 which all three tests fail. The [target languages](census/census.pdf#page=4)
@@ -103,7 +117,7 @@ reject malformed descriptions of starts.
 | Initially uniform with finite changes | Fixed origin, even ticks or all ticks | For each of 595 and 603 the background alternates. On encoded lists every first hit is even. Complement both the start and test for the exchange. |
 | Either uniform plane with finite changes | [Four horizontal sites anywhere](finite-start/finite-start.pdf#page=18) | Complete for 595 and 603 with **1001**, and for 1087 and 1055 with **0110**, at every sufficiently large odd spacing. |
 | Uniform with finite changes | Pattern on an affine grid, including unrestricted search | Decidable in at least 809 classes (1,584 rules), including 11 of the 13 intrinsic classes. |
-| Piecewise periodic | Pattern on an affine grid, including unrestricted search | Decidable in at least **26 classes (46 rules)** by the five procedures in [Appendix A.3](census/census.pdf#page=31). |
+| Piecewise periodic | Pattern on an affine grid, including unrestricted search | Decidable in at least **26 classes (46 rules)** by the five procedures in [planar Appendix H](census/supplement.pdf#page=12). |
 | Fixed doubly periodic exterior with finite changes | Fixed square anywhere or at the origin | Every intrinsically universal host under [Definition 1](intrinsic/intrinsic.pdf#page=4) admits such a halting test. |
 | Piecewise periodic | At most three sites on a grid. Anywhere, up to twelve sites or a fully specified square pattern. | One logspace start supports all three tests in **335 classes (650 rules)**. |
 | A chosen piecewise-periodic exterior per rule with finite changes | All three tests on the same changes | **82 classes (152 rules)** with linear-area changes. |
@@ -141,19 +155,20 @@ hardness result for Rule 110.
 ## Build
 
 From the repository root, with latexmk and pdfLaTeX on PATH, run
-`make -C papers` to build all eight PDFs.
+`make -C papers` to build all ten PDFs.
 
 | Article | Build all associated documents | Build only the supplement |
 |---|---|---|
 | Finite-start computation | `make -C papers finite-start` | `make -C papers finite-start-supplement` |
 | Intrinsic universality | `make -C papers intrinsic` | `make -C papers optimisations` |
-| Pattern occurrence | `make -C papers census` | `make -C papers supplement` |
+| Elementary Rule 54 | `make -C papers rule54` | `make -C papers rule54-supplement` |
+| Planar occurrence | `make -C papers census` | `make -C papers supplement` |
 
 Build the two notes individually with `make -C papers rule110` and `make -C papers clock`.
 
 To package one article, keep its folder alongside
 [shared](shared), which holds the common preamble, author information,
-acknowledgment, references, rule numbering and neighbourhood diagram. The article’s bibliography includes
+acknowledgment, references, rule numbering, marked-row statement and neighbourhood diagram. The article’s bibliography includes
 only cited items.
 
 Run `make -C papers index` with Python 3 to rebuild the articles and
@@ -214,7 +229,7 @@ the census and the compact loader into one environment.
 **Occurrence** checks the [binary codec](../lean/Rule54/InstanceBinary.lean)
 and the [five-rectangle printer](../lean/Rule54/AlarmRectanglePrinter.lean)
 on the thirteen intrinsic classes.
-The last three commands check census Theorem 4,
+The last three commands check Rule 54 Theorem 4,
 the shorter marker and their combination in separate environments.
 The `--compare` checks require identical upstream revisions and hashes
 and compare the literal target sources recorded in `sources.json`.
@@ -230,12 +245,12 @@ padded word on the compact row at a single time and alignment. The [verification
 explains how to inspect the generated sources. The proof index links
 the scripts that extend the corresponding audit lists.
 
-**Printed** checks [census Theorem 1](../lean/Computability/TheoremL.lean)
+**Printed** checks [census Theorem 5](../lean/Computability/TheoremL.lean)
 on every binary string, with a variable machine and input. The exact
 [probe counts](../lean/Rule54/ObserverCounts.lean) refer to distinct coordinates
 of these specific tests in both colour conventions. The build verifies
 the fixed interpreter and literal tile printers for all 335 classes
-and the bitmap printers for the 82 fixed exteriors in [Appendix B](census/census.pdf#page=32).
+and the bitmap printers for the 82 fixed exteriors in [planar Appendix G](census/supplement.pdf#page=11).
 Use the retained build above and set `MATHLIB` to the
 [prepared Mathlib checkout](../lean/Computability/README.md#run-the-checks).
 
@@ -245,11 +260,11 @@ python3 -B lean/Rule54/printed.py --joint "$BUILD" --mathlib "$MATHLIB" --keep "
 
 ## Matching the papers to the proofs
 
-The [shared preamble](shared/article-preamble.tex) pins proof and data links to
+The [shared preamble](shared/article-preamble.tex) links published proofs and data to
 [source revision 5b990cf](https://github.com/moea/universal-automata/tree/5b990cf893ec8fd3ea8c6271ca5434cf4ad95fc1).
-Companion PDF links open the [published edition](https://github.com/moea/universal-automata/tree/papers-5b990cf/papers).
-For a working draft, use the [proof index](proofs.md) to find the local
-pages and Lean declarations. The [snapshot manifest](manifest.json)
+Links to companion PDFs in this draft are relative. Keep the four article
+directories together to follow them. The [proof index](proofs.md) links
+the local pages and Lean declarations, including new proofs since that revision. The [snapshot manifest](manifest.json)
 records the file hashes. For each edition, tag the commit containing
 the rebuilt PDFs as `papers-<short source revision>`.
 
@@ -280,7 +295,7 @@ Main library containing `Audit.olean`. As with any cached build, the
 imported objects must correspond to the sources used to produce them.
 
 The command also writes a versioned ZIP under `papers/dist/`. It contains
-the three papers, their three supplements, both notes, proof sources, data, twelve build manifests and four
+the four papers, their four supplements, both notes, proof sources, data, twelve build manifests and four
 generated patches. The manifest records the upstream pin, toolchains,
 hashes of generated sources including the collision batches, and a
 SHA-256 digest covering the metadata and all file hashes. Run

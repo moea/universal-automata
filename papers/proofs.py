@@ -14,6 +14,8 @@ DOCUMENTS = {
     "finite-start-supplement": ("Finite-start supplement", "finite-start/supplement"),
     "intrinsic": ("Intrinsic universality", "intrinsic/intrinsic"),
     "optimisations": ("Intrinsic supplement", "intrinsic/optimisations"),
+    "rule54": ("Elementary Rule 54", "rule54/rule54"),
+    "rule54-supplement": ("Rule 54 supplement", "rule54/supplement"),
     "census": ("Pattern occurrence", "census/census"),
     "supplement": ("Census supplement", "census/supplement"),
     "rule110": ("Rule 110 and prediction", "census/rule110"),
@@ -255,14 +257,14 @@ RESULTS = {
         ("cor:compact", "Main", "Universal/CompactHosts", "CA.Compact.banks_binary_exact"),
         ("cor:compact", "Main", "Universal/CompactHosts", "CA.Compact.timed_binary_exact"),
         ("sec:2.5", "Main", "Universal/Drift", "CA.drift_separates"),
-        ("thm:optimal", "Main", "BalancedHosts", "CA.Balanced.uniform_costs_for_thirteen_classes"),
-        ("thm:optimal", "Main", "BalancedHosts", "CA.Balanced.host_vn_exact"),
-        ("thm:optimal", "Main", "BalancedHosts", "CA.Balanced.host_vn_bounds"),
+        ("tab:optimal", "Main", "BalancedHosts", "CA.Balanced.uniform_costs_for_thirteen_classes"),
+        ("tab:optimal", "Main", "BalancedHosts", "CA.Balanced.host_vn_exact"),
+        ("tab:optimal", "Main", "BalancedHosts", "CA.Balanced.host_vn_bounds"),
         ("thm:universal-cost", "Main", "BalancedHosts", "CA.Balanced.optimal_costs_in_universal_hosts"),
         ("thm:universal-cost", "Main", "Universal/BlockLower", "CA.BlockLower.runsDrift_comp"),
         ("lem:balanced", "Main", "Universal/BalancedCost", "CA.Balanced.side_bound"),
         ("lem:balanced", "Main", "Universal/BalancedCost", "CA.Balanced.cost_bound"),
-        ("lem:balanced", "Main", "Universal/BalancedTable", "CA.Balanced.envOf_ok"),
+        ("lem:lookup", "Main", "Universal/BalancedTable", "CA.Balanced.envOf_ok"),
         ("tab:balanced", "Main", "Universal/BalancedMacro", "CA.Balanced.h_step"),
         ("tab:balanced", "Main", "Universal/BalancedMacro", "CA.Balanced.v_step"),
         ("lem:balanced", "Main", "Universal/BalancedPlane", "CA.Balanced.street_vn_exact"),
@@ -342,19 +344,11 @@ RESULTS = {
         ("thm:B", "Main", "Universal/Signals", "CA.still_wire_geometry"),
         ("thm:B", "Main", "Universal/Signals", "CA.still_wire_independence"),
     ],
-    "census": [
+    "rule54": [
         ("cor:fixed54", "Loader", "Rule54/variants/LoaderAudit", "Detector.Loader.tape_both"),
         ("cor:fixed54", "Planar", "Rule54/LoaderAlignment", "Compact.Alignment.printed_display"),
         ("cor:fixed54", "Printed", "Computability/Interpreter", "CA.Effective.fixed_interpreter"),
-        ("cor:exterior", "Joint", "Rule54/BandCount", "Detector.Counts.band_count"),
-        ("cor:exterior", "Printed", "Computability/TheoremL", "CA.Weak.Literal.theorem_L"),
-        ("cor:exterior", "Occurrence", "Rule54/WalkDecision", "CA.Walk.uniform_decisions"),
         ("lem:geometry", "Joint", "Rule54/Physical", "Detector.indexed_crossing"),
-        ("app:printing", "Occurrence", "Rule54/InstanceBinary", "CA.Weak.InstanceBinary.decode_iff"),
-        ("app:printing", "Occurrence", "Rule54/InstanceBinary", "CA.Weak.InstanceBinary.read_halts"),
-        ("app:printing", "Occurrence", "Rule54/InstancePrinter", "CA.Weak.InstanceBinary.printed"),
-        ("app:printing", "Occurrence", "Rule54/AlarmRectangles", "CA.Weak.Rectangles.Strip.represents"),
-        ("app:printing", "Occurrence", "Rule54/AlarmRectanglePrinter", "CA.Weak.Rectangles.intrinsic"),
         ("thm:E", "Joint", "Rule54/Complete", "Detector.rule54_fixed_grid"),
         ("lem:observe", "Joint", "Rule54/Orbit", "Detector.Bank.detect"),
         ("lem:signal", "Joint", "Rule54/Halting", "Detector.halting_iff"),
@@ -397,6 +391,37 @@ RESULTS = {
         ("thm:loader", "Loader", "Rule54/variants/LoaderAudit", "Detector.Loader.tape_serialized"),
         ("prop:output", "Joint", "Rule54/Logspace", "Detector.InputSize.middle_lower"),
         ("prop:output", "Joint", "Rule54/TuringLower", "Detector.InputSize.not_turing_logspace"),
+        ("lem:compact", "Planar", "Rule54/variants/PlanarAudit", "Detector.BankModel.same_observers"),
+        ("lem:compact", "Planar", "Rule54/variants/PlanarAudit", "Detector.BankModel.compact_display"),
+        ("lem:compact", "Planar", "Rule54/LoaderGrid", "Compact.Detector.Program.offsets"),
+        ("lem:compact", "Planar", "Rule54/LoaderGrid", "Compact.Detector.Program.coordinate"),
+        ("thm:marked-row", "Planar", "Rule54/LoaderAlignment", "Compact.Alignment.source"),
+        ("thm:marked-row", "Planar", "Rule54/LoaderAlignment", "Compact.Alignment.display"),
+        ("thm:marked-row", "Planar", "Rule54/LoaderAlignment", "Compact.Alignment.printed"),
+        ("thm:marked-row", "Planar", "Rule54/LoaderAlignment", "Compact.Alignment.printed_display"),
+    ],
+    "rule54-supplement": [
+        ("cor:short-marker", "Joint", "Rule54/BankModel", "Detector.BankModel.short_target"),
+        ("cor:short-marker", "Early", "Rule54/CommonWord", "Detector.Unrestricted.bank_implementation"),
+        ("cor:short-marker", "Early", "Rule54/CommonWord", "Detector.Unrestricted.bank_signal"),
+        ("cor:short-marker", "Combined", "Rule54/CommonWord", "Detector.Unrestricted.bank_implementation"),
+        ("cor:short-marker", "Combined", "Rule54/CommonWord", "Detector.Unrestricted.bank_signal"),
+        ("cor:short-marker", "Joint", "Rule54/EarlyMarker", "Detector.EarlyMarker.phase_test"),
+        ("cor:short-marker", "Early", "Rule54/ShortDetector", "Detector.Unrestricted.Short.eight"),
+        ("cor:short-marker", "Early", "Rule54/Unrestricted", "Detector.Unrestricted.contiguous"),
+        ("cor:short-marker", "Early", "Rule54/CommonWord", "Detector.Unrestricted.literal_occurrence"),
+        ("cor:short-marker", "Combined", "Rule54/CombinedRules", "Detector.Combined.first_signal"),
+        ("cor:short-marker", "Combined", "Rule54/CombinedRules", "Detector.Combined.emission"),
+        ("cor:short-marker", "Combined", "Rule54/CommonWord", "Detector.Unrestricted.padded_literal"),
+        ("cor:short-marker", "Combined", "Rule54/CommonWord", "Detector.Unrestricted.literal_occurrence"),
+        ("cor:short-marker", "Combined", "Rule54/variants/LoaderPrinter", "Detector.Loader.middle_linear"),
+        ("cor:short-marker", "Combined", "Rule54/variants/CombinedAudit", "Detector.Combined.offsets"),
+        ("cor:short-marker", "Combined", "Rule54/variants/CombinedAudit", "Detector.Combined.tape_both"),
+    ],
+    "census": [
+        ("cor:exterior", "Joint", "Rule54/BandCount", "Detector.Counts.band_count"),
+        ("cor:exterior", "Printed", "Computability/TheoremL", "CA.Weak.Literal.theorem_L"),
+        ("cor:exterior", "Occurrence", "Rule54/WalkDecision", "CA.Walk.uniform_decisions"),
         ("thm:F", "Joint", "Rule54/Direct54", "CA.Weak.Staggered.certified"),
         ("thm:F", "Joint", "Rule54/Direct54", "CA.Weak.Staggered.full_read"),
         ("thm:F", "Joint", "Rule54/LowerBound", "CA.Weak.rule54_bound"),
@@ -429,24 +454,9 @@ RESULTS = {
         ("thm:planar-logspace", "Printed", "Rule54/PlanarPrinter", "CA.Weak.Literal.pair"),
         ("thm:planar-logspace", "Printed", "Rule54/PlanarPrinter", "CA.Weak.Literal.serialized"),
         ("thm:planar-logspace", "Printed", "Rule54/PlanarPrinter", "CA.Weak.Literal.intrinsic"),
-        ("app:printing", "Printed", "Computability/Interpreter", "CA.Effective.fixed_interpreter"),
-        ("app:printing", "Printed", "Rule54/LogspaceAccess", "Detector.Loader.Generates.comp"),
-        ("app:printing", "Printed", "Rule54/LogspaceAccess", "Detector.Loader.Generates.tabulate"),
-        ("app:printing", "Printed", "Rule54/WindowRectangles", "CA.Weak.Rectangles.Window.layout"),
-        ("app:printing", "Printed", "Rule54/WindowRectangles", "CA.Weak.Rectangles.Window.represents"),
-        ("app:printing", "Printed", "Rule54/WindowPrinter", "CA.Weak.Rectangles.Window.generates"),
-        ("app:printing", "Printed", "Rule54/ChangePrinter", "CA.Weak.Literal.changePrinter"),
         ("thm:planar-logspace", "Planar", "Rule54/PlanarLogspace", "CA.Weak.Planar.bound"),
         ("thm:planar-logspace", "Planar", "Rule54/PlanarLogspace", "CA.Weak.Planar.finite_bound"),
         ("thm:planar-logspace", "Planar", "Rule54/PlanarLogspace", "CA.Weak.Planar.pair"),
-        ("lem:compact", "Planar", "Rule54/variants/PlanarAudit", "Detector.BankModel.same_observers"),
-        ("lem:compact", "Planar", "Rule54/variants/PlanarAudit", "Detector.BankModel.compact_display"),
-        ("lem:compact", "Planar", "Rule54/LoaderGrid", "Compact.Detector.Program.offsets"),
-        ("lem:compact", "Planar", "Rule54/LoaderGrid", "Compact.Detector.Program.coordinate"),
-        ("lem:compact", "Planar", "Rule54/LoaderAlignment", "Compact.Alignment.source"),
-        ("lem:compact", "Planar", "Rule54/LoaderAlignment", "Compact.Alignment.display"),
-        ("lem:compact", "Planar", "Rule54/LoaderAlignment", "Compact.Alignment.printed"),
-        ("lem:compact", "Planar", "Rule54/LoaderAlignment", "Compact.Alignment.printed_display"),
         ("lem:readout", "Joint", "Rule54/Complete", "Detector.rule54_grid_range"),
         ("lem:readout", "Joint", "Rule54/QueueTransfer", "CA.Weak.probe_hit"),
         ("thm:planar-logspace", "Occurrence", "Rule54/PlanarRows", "CA.Weak.PlanarRows.direct"),
@@ -466,13 +476,36 @@ RESULTS = {
         ("sec:anywhere", "Joint", "Rule54/UnrestrictedIntrinsic", "CA.Weak.Alarm.catalogue"),
         ("sec:anywhere", "Occurrence", "Rule54/UnrestrictedCensus", "CA.Weak.unrestricted_census"),
         ("sec:anywhere", "Occurrence", "Rule54/UnrestrictedCount", "CA.Weak.unrestricted_bound"),
+        ("lem:guarded-rows", "Joint", "Rule54/CircuitOccurrence", "CA.Weak.CircuitOccurrence.show_row"),
+        ("lem:guarded-rows", "Joint", "Rule54/CircuitOccurrence", "CA.Weak.CircuitOccurrence.recover_row"),
+        ("thm:circuit-patterns", "Joint", "Rule54/CircuitOccurrence", "CA.Weak.CircuitOccurrence.transfer_mixed"),
+        ("thm:circuit-patterns", "Joint", "Rule54/CircuitOccurrence", "CA.Weak.CircuitOccurrence.transfer"),
+        ("thm:circuit-patterns", "Occurrence", "Rule54/CircuitRectangles", "CA.Weak.CircuitOccurrence.word_rectangle"),
+        ("thm:circuit-patterns", "Occurrence", "Rule54/CircuitRectangles", "CA.Weak.CircuitOccurrence.wordReads"),
+        ("thm:circuit-patterns", "Occurrence", "Rule54/CircuitCatalogue", "CA.Weak.CircuitOccurrence.PatternTransfer.sparse"),
+        ("thm:circuit-patterns", "Occurrence", "Rule54/CircuitCatalogue", "CA.Weak.CircuitOccurrence.cataloguePatterns"),
         ("sec:10", "Occurrence", "Rule54/UnrestrictedCount", "CA.Weak.unrestricted_lower_bound"),
         ("sec:finite", "Joint", "Rule54/Band", "CA.Band.step"),
         ("sec:finite", "Occurrence", "Rule54/SparseBand", "CA.Weak.Occurrence.Sparse.splice_models"),
         ("sec:finite", "Joint", "Rule54/BandTransfer", "CA.Band.extra"),
         ("sec:finite", "Joint", "Rule54/BandCount", "Detector.Counts.band_count"),
-        ("app:limits", "Joint", "Rule54/Diamond", "Detector.Counts.Diamond.covered"),
-        ("app:limits", "Joint", "Rule54/Diamond", "Detector.Counts.Diamond.total"),
+        ("sec:limits", "Joint", "Rule54/Diamond", "Detector.Counts.Diamond.covered"),
+        ("sec:limits", "Joint", "Rule54/Diamond", "Detector.Counts.Diamond.total"),
+        ("thm:direct-transfer", "Joint", "Rule54/DirectOccurrence", "CA.Weak.Occurrence.direct"),
+    ],
+    "supplement": [
+        ("app:printing", "Occurrence", "Rule54/InstanceBinary", "CA.Weak.InstanceBinary.decode_iff"),
+        ("app:printing", "Occurrence", "Rule54/InstanceBinary", "CA.Weak.InstanceBinary.read_halts"),
+        ("app:printing", "Occurrence", "Rule54/InstancePrinter", "CA.Weak.InstanceBinary.printed"),
+        ("app:printing", "Occurrence", "Rule54/AlarmRectangles", "CA.Weak.Rectangles.Strip.represents"),
+        ("app:printing", "Occurrence", "Rule54/AlarmRectanglePrinter", "CA.Weak.Rectangles.intrinsic"),
+        ("app:printing", "Printed", "Computability/Interpreter", "CA.Effective.fixed_interpreter"),
+        ("app:printing", "Printed", "Rule54/LogspaceAccess", "Detector.Loader.Generates.comp"),
+        ("app:printing", "Printed", "Rule54/LogspaceAccess", "Detector.Loader.Generates.tabulate"),
+        ("app:printing", "Printed", "Rule54/WindowRectangles", "CA.Weak.Rectangles.Window.layout"),
+        ("app:printing", "Printed", "Rule54/WindowRectangles", "CA.Weak.Rectangles.Window.represents"),
+        ("app:printing", "Printed", "Rule54/WindowPrinter", "CA.Weak.Rectangles.Window.generates"),
+        ("app:printing", "Printed", "Rule54/ChangePrinter", "CA.Weak.Literal.changePrinter"),
         ("lem:affine", "Occurrence", "Rule54/AffineRules", "CA.Affine.affine"),
         ("lem:affine", "Occurrence", "Rule54/AffineRules", "CA.Affine.propagates"),
         ("lem:affine", "Occurrence", "Rule54/AffineRules", "CA.Affine.section_iter"),
@@ -495,24 +528,6 @@ RESULTS = {
         ("sec:decidable", "Occurrence", "Rule54/WalkDecision", "CA.Walk.tiled_decisions"),
         ("sec:decidable", "Occurrence", "Rule54/WalkDecision", "CA.Walk.uniform_decisions"),
         ("sec:decidable", "Occurrence", "Rule54/WalkDecision", "CA.Walk.not_weak"),
-    ],
-    "supplement": [
-        ("cor:short-marker", "Joint", "Rule54/BankModel", "Detector.BankModel.short_target"),
-        ("cor:short-marker", "Early", "Rule54/CommonWord", "Detector.Unrestricted.bank_implementation"),
-        ("cor:short-marker", "Early", "Rule54/CommonWord", "Detector.Unrestricted.bank_signal"),
-        ("cor:short-marker", "Combined", "Rule54/CommonWord", "Detector.Unrestricted.bank_implementation"),
-        ("cor:short-marker", "Combined", "Rule54/CommonWord", "Detector.Unrestricted.bank_signal"),
-        ("cor:short-marker", "Joint", "Rule54/EarlyMarker", "Detector.EarlyMarker.phase_test"),
-        ("cor:short-marker", "Early", "Rule54/ShortDetector", "Detector.Unrestricted.Short.eight"),
-        ("cor:short-marker", "Early", "Rule54/Unrestricted", "Detector.Unrestricted.contiguous"),
-        ("cor:short-marker", "Early", "Rule54/CommonWord", "Detector.Unrestricted.literal_occurrence"),
-        ("cor:short-marker", "Combined", "Rule54/CombinedRules", "Detector.Combined.first_signal"),
-        ("cor:short-marker", "Combined", "Rule54/CombinedRules", "Detector.Combined.emission"),
-        ("cor:short-marker", "Combined", "Rule54/CommonWord", "Detector.Unrestricted.padded_literal"),
-        ("cor:short-marker", "Combined", "Rule54/CommonWord", "Detector.Unrestricted.literal_occurrence"),
-        ("cor:short-marker", "Combined", "Rule54/variants/LoaderPrinter", "Detector.Loader.middle_linear"),
-        ("cor:short-marker", "Combined", "Rule54/variants/CombinedAudit", "Detector.Combined.offsets"),
-        ("cor:short-marker", "Combined", "Rule54/variants/CombinedAudit", "Detector.Combined.tape_both"),
         ("tab:cuts", "Occurrence", "Rule54/SparseBand", "CA.Weak.Occurrence.Sparse.seam_models"),
         ("tab:cuts", "Occurrence", "Rule54/SparseBand", "CA.Weak.Occurrence.Sparse.band_models"),
         ("tab:cuts", "Joint", "Rule54/BandTables", "CA.Band.all_cases"),
@@ -803,8 +818,13 @@ rule 3506 separates stationary simulation from simulation with drift. The altern
 [common clock](../lean/Universal/Clock/README.md#routing) requires positive
 size, a periodic program with local wires and single-use ports, an injective
 code, legal register initialization and a schedule for every configuration.
-[Theorem 3](../lean/BalancedHosts.lean) combines the [balanced layout](../lean/Universal/BalancedPlane.lean)
-with the [two-block count](../lean/Universal/BlockLower.lean) for 26 hosts.
+The [per-host bounds](../lean/BalancedHosts.lean) in the verification table combine
+the [balanced layout](../lean/Universal/BalancedPlane.lean) with the
+[two-block count](../lean/Universal/BlockLower.lean) for 26 hosts. The checked
+lower bound permits a separate hard target for each host. The single target
+in Theorem 3 comes from the written proof in Section 3.2.
+The pinned Lean comments use earlier lemma numbers. The operation tiles,
+assembly and signal classification now appear in Lemmas 3, 4 and 5 respectively.
 The [operation proofs](../lean/Universal/WaveKinds.lean) cover the original
 cubic and balanced layouts. The [compact cubic layout](../lean/Universal/Compact.lean)
 uses eight operations. Its [cost proof](../lean/Universal/CompactHosts.lean) applies
@@ -815,9 +835,7 @@ universal host of Definition 1. The same target sequence
 forces both lower bounds for all hosts, even with drift and unrestricted delay.
 The paper applies the transfer to the grouped
 [operations](../lean/Universal/Street.lean). The [Lean proof](../lean/BalancedHosts.lean)
-uses rule 3506 as the reference host. In a written proof,
-Section 3.2 chooses one target per $q$ for which every simulation in any
-of the 4,096 binary isotropic cross rules satisfies $D_q \\le 110w^2$.
+uses rule 3506 as the reference host.
 The count for general alphabets, rectangular bounds and finite search
 for hard targets on tori are also written arguments.
 See the [intrinsic supplement](#intrinsic-supplement) for smaller alphabets
@@ -844,77 +862,79 @@ using the cubic storage exits, as well as the four- and six-state universal
 rules. Appendix C states and proves Theorem 5 on still wires.
 Appendix D compares three physical signal mechanisms. The [main article](#intrinsic-universality) gives the two-wave
 invariant, balanced lookup and physical seam argument.""",
-    "census": """The **Audit** column distinguishes [four programs](../lean/Rule54/Unrestricted.md#reproduction).
+    "rule54": """Theorem 1 combines a fixed interpreter with the printer of Theorem 4.
+The [alignment proof](../lean/Rule54/LoaderAlignment.lean) keeps both periods and
+their phases fixed. Theorem 5 gives the marked row used by the
+[planar census](#pattern-occurrence). Both the word and the eight probes
+must work at every translation and time, including during loading.
+
+The **Audit** column distinguishes [four programs](../lean/Rule54/Unrestricted.md#reproduction).
 **Joint** and **Loader** check the [long word](../lean/Rule54/LiteralWord.lean).
 **Early** and **Combined** change the signalling production and check the
-[short word](../lean/Rule54/ShortLiteral.lean). All four builds use the same
+[short word](../lean/Rule54/ShortLiteral.lean). All four use the same
 [bank model](../lean/Rule54/BankModel.lean) and check two extra cells on
 the left and one on the right. The [kernel replay](../lean/Rule54/kernel/README.md)
-checks all 28,314 collision cases. In Lemma 2, Lean checks the checkpoint
-induction for the programs and seeds used in these builds. The article
-proves the invariant for every program and queue satisfying the lemma's
-hypotheses. The [observer replay](../lean/Rule54/observer.py) checks the
-four train offsets and the station probe search over 648 cases in §4.
-In the [planar audit](../lean/Rule54/variants/PlanarAudit.lean),
-`same_observers` compares the original and compact programs on the eight
-probes and the entire padded word. On a halt, `compact_display` locates
-that word and both margins together on the compact orbit.
-Loader and Combined use the compact input encoding.
-Their `tape_both` theorems give one packet for both tests with fixed periods
-and a linear middle. Lean checks release and the absence of earlier
-signals. The [checkpoint induction](../lean/Rule54/Physical.lean) locates a
-crossing between successive reads. [Section 5](census/census-loader.tex)
-gives written bounds on tag deletions, queue reads and elementary steps
-through the full release sweep. The elementary time bound ends when the
-interpreter's leading frame reaches the head of the queue.
-[Supplementary Appendix G](census/census-encounters.tex) gives the collision tables and their clearances.
+checks all 28,314 collision cases. Lean checks the checkpoint induction
+for the programs and seeds used in these builds. Section 3 proves the
+invariant for every program and queue satisfying the stated hypotheses.
+The [observer replay](../lean/Rule54/observer.py) checks the four train
+offsets and the station probe search over 648 cases in §4.
+
+**Loader** and **Combined** check the input encoding of §5. Their
+`tape_both` theorems give one packet for both tests with fixed periods and
+a linear middle. Lean checks release and the absence of earlier signals.
+The [checkpoint induction](../lean/Rule54/Physical.lean) locates a crossing
+between successive reads. In the [planar audit](../lean/Rule54/variants/PlanarAudit.lean),
+`same_observers` compares the two programs on the eight probes and the
+entire padded word. On a halt, `compact_display` locates the word with
+both margins on the new orbit.""",
+    "rule54-supplement": """[Appendix A](rule54/encounters.tex) gives the collision tables
+and clearances. Appendix B derives the size of the one-state example
+from the [same stack as finite-start](finite-start/supplement.tex)
+and counts tag deletions, queue reads and elementary steps through
+the release sweep. The elementary time bound ends when the interpreter's
+leading frame reaches the head of the queue. Appendix C gives the
+shorter marker checked by **Early** and **Combined**.
+The [separate clock proof](#separate-clock-for-rule-54) uses nineteen sites.""",
+    "census": """Theorem 1 transfers any finite two-colour query to 26 circuit layouts
+and their colour exchanges. **Joint** recovers a whole source row from
+a guarded nonconstant readout and derives the eight-site observer.
+**Occurrence** checks [whole block interiors at the read tick](../lean/Rule54/CircuitPictures.lean)
+and applies the general result to the [catalogue](../lean/Rule54/CircuitCatalogue.lean).
+The same input table supports the two or four extra guards, filled
+rectangles for contiguous mixed words and squares when the width covers
+two block rows. See the [circuit calculations](../data/search/unrestricted-circuits.md)
+and the separate [padded display proof](../lean/Rule54/CircuitSquare.lean).
 
 **Joint** checks three distinct grid sites in each of 335 classes.
 **Occurrence** checks the eleven-cell bound in 296 direct classes.
 The 25 wire certificates, stripe and intrinsic alarm bring the total to
 335 with at most twelve cells, including 82 with a suitable fixed exterior.
-The separate Rule 110 transfer assumes Cook's compiler. It raises the
-unrestricted rectangle count to 336 classes. The simultaneous three
-tests of Theorem 1 cover 335 classes.
+The [Rule 110 note](#rule-110-and-prediction) assumes Cook's compiler for
+the additional rectangle class. The simultaneous tests still cover 335 classes.
 
-For the affine rules in Lemma 6, **Occurrence** checks a [decision procedure](../lean/Rule54/AffineDecision.lean)
-on arbitrary piecewise-periodic planes. The four rules add
-three classes to the confinement bound, giving 807 classes (1,580 rules)
-on finite changes to either uniform plane. Only the exclusion of weak
-universality assumes source undecidability and effective composition.
-For Appendix A.3, **Occurrence** checks the combined procedures for 809 classes
-(1,584 rules) on uniform finite changes and 26 classes (46 rules) on tiled
-starts. Supplementary Appendix J adds the short orbits and the propagation
-of equal pairs. Those eighteen classes already pass confinement.
+For Theorem 5 the [Rule 54 marked row](#elementary-rule-54) supplies the
+source signal. **Planar** checks the packet and fixed decoder for each
+source machine and initial state. **Printed** checks all three tests on
+one plane, including [distinct coordinates](../lean/Rule54/DistinctObservers.lean)
+for both colour choices. One printer per host takes arbitrary binary
+strings, including malformed ones. For 152 rules in 82 classes a second
+printer outputs a bitmap of changes to a fixed reference plane.
+The audit covers the single-work-tape space bound and linear output
+length. In 42 of those classes either uniform exterior makes the same
+searches decidable. The entries for the exterior comparison identify
+the ingredients of its written proof.""",
+    "supplement": """The [host index](census/census-index.tex) leads to the column,
+circuit, guard and cut tables. [Appendix G](census/census-printing.tex)
+gives the literal tile printers.
 
-**Planar** checks the packet and fixed decoder for each source machine
-and initial state. **Printed** checks all three tests of Theorem 1.
-One printer per host takes arbitrary
-binary strings, including malformed ones. The fixed interpreter and
-the literal tile printers of [Appendix B](census/census-printing.tex)
-give all three tests on one plane. For each of 152 rules in 82 classes,
-there is a fixed reference plane and a second printer that outputs
-a bitmap of changes to that plane. For the thirteen intrinsic classes,
-§10 explains on paper how to convert this bitmap to changes to a
-doubly periodic tiling. The exact count for
-each sparse test uses [distinct coordinates](../lean/Rule54/DistinctObservers.lean)
-and applies to both colour choices. The audit includes
-both the single-work-tape space bound and linear output length.
-
-The rows for Corollaries A and B identify the Lean results used in their
-written proofs. Section 5.3 combines Theorem 4 and Lemma 4 with the fixed
-interpreter for the fixed-tail test. The proof of `printed_display` uses
-[`tails`](../lean/Rule54/LoaderAlignment.lean#L133) to keep both phases fixed.
-In 42 of the 82 bitmap classes the
-fixed tiled exterior permits complete occurrence tests while either uniform
-exterior gives decidability. The paper also gives the
-finite-alphabet framing, the computability arguments and the general
-affine readout lemma. The entries for that lemma
-check grid range and transfer to a planar probe. The [Rule 110 note](#rule-110-and-prediction)
-treats the conditional extension and point prediction separately.""",
-    "supplement": """The [host index](census/census-index.tex) leads to the column, circuit,
-guard and cut tables. Appendix I gives the shorter marker. The
-[separate clock proof](#separate-clock-for-rule-54) uses nineteen sites.""",
+In Appendix H **Occurrence** checks an [affine decision procedure](../lean/Rule54/AffineDecision.lean)
+on arbitrary piecewise-periodic planes. The four rules add three classes
+to the confinement bound, giving 807 classes (1,580 rules) on finite
+changes to either uniform plane. The combined procedures cover 809 classes
+(1,584 rules) on uniform finite changes and 26 classes (46 rules) on
+tiled starts. The short orbits and propagation of equal pairs cover
+eighteen classes already passing confinement.""",
     "rule110": """**Main** checks the two-addition Rule 54 circuit for rule 131
 and the Rule 110 simulations in Theorem 1. This index compares the
 readout table and its caption with the [26 certified layouts](../lean/TheoremD.lean).
@@ -927,7 +947,7 @@ The published results for two freezing classes use NC reductions.
 The transfer to 27 further classes assumes logspace hardness of Rule 110
 point prediction, independently of Cook’s halting test.""",
     "clock": """**Joint** checks the separate clock and the resulting nineteen-site
-test for the Rule 54 halt word. The [census](#pattern-occurrence) uses
+test for the Rule 54 halt word. The [Rule 54 paper](#elementary-rule-54) uses
 the eight-site test.""",
 }
 
@@ -952,12 +972,14 @@ def labels_for(paper):
 
 
 def result_name(label, labels):
-    if label in {"cor:fixed54", "cor:exterior"}:
-        return f"Corollary {labels[label][0]} (ingredient)"
+    if label == "cor:fixed54":
+        return f"Theorem {labels[label][0]} (ingredient)"
+    if label == "cor:exterior":
+        return "Corollary (exterior, ingredient)"
     if label == "cor:even":
         return "Even sampling"
     if label == "cor:complete":
-        return "Corollary (completeness)"
+        return f"Corollary {labels[label][0]} (completeness)"
     if label == "cor:short-marker":
         return "Corollary (shorter span)"
     if label == "cor:compact":
@@ -1061,7 +1083,9 @@ def generate():
     yield "# From each paper to Lean\n"
     yield ("[Finite-start computation](#finite-start-computation) · [Finite-start supplement](#finite-start-supplement) · "
            "[Intrinsic universality](#intrinsic-universality) · "
-           "[Intrinsic supplement](#intrinsic-supplement) · [Pattern occurrence](#pattern-occurrence) · [Census supplement](#census-supplement) · "
+           "[Intrinsic supplement](#intrinsic-supplement) · "
+           "[Elementary Rule 54](#elementary-rule-54) · [Rule 54 supplement](#rule-54-supplement) · "
+           "[Pattern occurrence](#pattern-occurrence) · [Census supplement](#census-supplement) · "
            "[Rule 110 and prediction](#rule-110-and-prediction) · "
            "[Separate clock for Rule 54](#separate-clock-for-rule-54) · [Build instructions](README.md#build)\n")
     yield ("Generated by [proofs.py](proofs.py) with the page and result numbers "

@@ -6,6 +6,8 @@ const papers = [
   'papers/finite-start/supplement.pdf',
   'papers/intrinsic/intrinsic.pdf',
   'papers/intrinsic/optimisations.pdf',
+  'papers/rule54/rule54.pdf',
+  'papers/rule54/supplement.pdf',
   'papers/census/census.pdf',
   'papers/census/supplement.pdf',
   'papers/census/rule110.pdf',

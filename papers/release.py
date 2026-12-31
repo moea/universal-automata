@@ -107,17 +107,21 @@ def sources():
     names = subprocess.check_output(
         ["git", "ls-files", "-cz", "--",
          "lean", "data", "papers", "LICENSE", "README.md"], cwd=PROJECT)
+    # In a working draft a moved manuscript can still have its old path in the index.
+    removed = set(subprocess.check_output(
+        ["git", "ls-files", "-dz", "--", "papers/*.tex"], cwd=PROJECT).decode().split("\0"))
     added = subprocess.check_output(
         ["git", "ls-files", "-z", "--others", "--exclude-standard", "--",
          "lean/*.lean", "lean/Strong/library.py", "lean/Computability/README.md",
          "lean/Computability/check.py", "lean/Rule54/printed.py", "lean/Rule54/Circuits/replay_452.py",
-         "papers/*.tex", "papers/finite-start/supplement.pdf",
-         "papers/intrinsic/optimisations.pdf", "papers/census/supplement.pdf",
+         "data/replay_balanced.py", "papers/*.tex", "papers/finite-start/supplement.pdf",
+         "papers/intrinsic/optimisations.pdf", "papers/rule54/rule54.pdf",
+         "papers/rule54/supplement.pdf", "papers/census/supplement.pdf",
          "papers/census/rule110.pdf", "papers/census/clock.pdf",
          "papers/declarations.py", "papers/declarations.json",
          "papers/release.py", "papers/wolfram.py"], cwd=PROJECT)
     for name in (names + added).decode().split("\0"):
-        if not name or name == "papers/manifest.json" or name.startswith("papers/dist/"):
+        if not name or name in removed or name == "papers/manifest.json" or name.startswith("papers/dist/"):
             continue
         path = PROJECT / name
         if path.is_symlink():

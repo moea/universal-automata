@@ -1,14 +1,14 @@
 \needspace{10\baselineskip}
 \section{Checking an encounter and its clearances}\label{app:encounters}
 
-For \paperlink[10]{census/census.pdf}{Lemma~2 of the article} we follow the
+For \paperlink[6]{rule54/rule54.pdf}{Lemma~2 of the article} we follow the
 \href{https://github.com/SpectralOP/rule54/blob/2be37e794e10230edf76c3546af7b595976b7c4c/lean/Rule54Lean/Manifest.lean\#L104-L114}{collision
 manifest} of~\cite{rule54}. Write $B_n$ for $n$ copies of $\mathtt{11d11}$
 separated by $\mathtt{ddd}$. The digit $1$ represents the four
 cells $\mathtt{0001}$.
 
 \runin{Station words.}Use the initial row and station recurrence of
-\paperlink[9]{census/census.pdf}{Section~3.2 of the article}, with
+\paperlink[5]{rule54/rule54.pdf}{Section~2.2 of the article}, with
 $P=2^{24}$ digits per slot. Write each word eastwards from its slot
 origin. For each appendant bit $b$ put $s=h+d$ before updating $d$.
 Write $T_r=\mathtt{f8}\,\mathtt{7}^{\,r}\,\mathtt{e1}$.
@@ -85,6 +85,58 @@ $\rightarrow E_2$ to active receiver\\
 \end{tabular}
 \end{table}
 
+\subsection{Induction through one read}\label{app:route}
+Begin at the checkpoint in
+\paperlink[7]{rule54/rule54.pdf}{Section~3 of the article}. Use
+Table~\ref{tab:route} and its transport rows T1--T7 and writer rows W1--W7.
+Write $L,Q$ for the first unused program and receiver slots.
+The command consumes the head $x=x_1$ (T3).
+At least two records survive. The first converts the raw
+response $R_{1242+8x}$ to $B_{1242+8x}$ and the rest pass it unchanged
+(T1). Thus a full train still has a flight to make from the last
+record to the first subtractor at $L$. The program and receiver
+banks are intact.
+
+Process the appendant westwards. The eastern records hold the
+surviving queue, followed for $x=1$ by the prefix processed so far.
+The incoming train has amplitude $u+xd$. For bit $b$ the subtractors
+remove $u-\beta_b$, leaving $\beta_b+xd$. Each charge $c$ is 3, 4
+or 5 and strictly less than the amplitude just before it (T7).
+Indeed $d$ is eight plus the weight already processed. After the
+first bit $u=1235-d$ while another bit remains. At a nonfinal bit
+$d+w_b\le1231$ since the last one still costs ten. Thus $u-\beta_b$
+is at least four for zero and ten for one, also at the initial reset.
+At the last bit $(h,b,d)=(2,1,1231)$ and $u-\beta_b=0$.
+
+For $b=1$ the train passes the candidate unchanged (T1). For $b=0$
+it removes the prefix of the candidate (W1 or W2). The terminal
+turns the signal east (W3 or W4). On returning to the candidate the
+signal erases it for $x=0$ (W5) or leaves a record for $x=1$ (W6),
+at offset 5 for $b=0$ and 0 for $b=1$. All other stations in the
+group are gone. A new record lies west of all previous records.
+
+At the first older record the two cases give $E_m$, the eastward
+encoding of $B_m$ with $m=h+(1-x)(d+w_b)$. For $x=0$ W7 converts
+the erasure reply to $E_m$. For $x=1$ W6 has already produced $E_h$,
+which passes this record unchanged (T2). T2 also covers all
+subsequent passes through older records.
+Before the final bit $h=6$, so $6\le m\le1237$. A receiver sends
+$U_{1241-m}$ west (T4). At the first updated queue record T1
+restores a train of amplitude
+\[
+        1241-m=1241-h-d'+xd'=u'+xd'.
+\]
+It passes the remaining records by T1, ready for the next bit.
+
+For the final bit the reply is $E_2$ on a one read and $E_{1243}$
+on a zero read. The latter consumes an extra receiver and continues
+east as $E_2$ (T6). The next receiver launches $Y$ at the stated
+offset (T5). For an appendant
+of length $a$ using $s$ program stations, the new fronts are
+$L-s$ and $Q+a+1-x$. In both branches the queue still contains at
+least three ones, since deleting a one appends a word ending in one.
+This proves the checkpoint invariant for the next read.
+
 For the \repofile{lean/Rule54/Normaliser.lean\#L291-L296}{first bit $b=0$ of phase~98},
 $x=1$ sends $B_{1250}$ through 412 charges of three and one of five
 (\route{T7}), leaving $B_9$. Rows \route{W2}, \route{W4}, \route{W6}
@@ -93,6 +145,7 @@ The receiver returns $U_{1235}$ (\route{T4}), normalised to $B_{1235}$
 at a record (\route{T1}). Indeed $u'+d'=1226+9=1235$. For $x=0$
 the same 415 stations erase the candidate.
 
+\subsection{Verifying the finite equalities}
 \runin{Packet lengths.}For $n<1250$ the train $B_n$ has at most
 $8\cdot1249-3=9989$ digits. Westbound commands, raw reads
 and uniform returns have at most 5,001 digits. Candidate 0 sends
@@ -152,20 +205,9 @@ Row & $S$ & Incoming $u@a$ & $S'$ & Outgoing $v@a'$\\\midrule
 \end{tabular}
 \end{center}
 
-\runin{Replaying the last subtraction.}On the high branch in phase~98
-the first $412$ charges leave $B_{14}$. In \route{T7} take $Q_5=\mathtt{c71dc77ef}$,
-$a=9+2=11$ and $t=64$. The outgoing anchor is $11+40-64=-13$.
-For the complete check expand the left side below with four bits per
-digit, high bit first. Apply $m\oplus(l\lor r)$ 256 times, dropping
-both endpoints at each step. Regroup the remaining 992 bits.
-\[
- \mathtt d^{128}\,Q_5\,\mathtt d^2 B_{14}\,\mathtt d^{128}
- \quad\longmapsto\quad
- \mathtt d^{51}B_9\,\mathtt d^{128}.
-\]
-The input away from background lies in $[0,119]$. The output covers
-its entire cone $[-64,183]$, proving
-$\Phi^{64}[Q_5,B_{14}@11]=[\varnothing,B_9@(-13)]$.
+For $Q_5$ and $n=14$, \route{T7} gives $a=9+2=11$, $t=64$
+and outgoing anchor $11+40-64=-13$. The full bit calculation
+appears in \paperlink[7]{rule54/rule54.pdf}{Section~3 of the article}.
 
 \runin{Writing one bit $b$.}Use $8\le d<q$ and either $h=6$ with
 $d+w_b\le1231$ or $(h,b,d)=(2,1,1231)$. Set $s=h+d$,
@@ -215,7 +257,7 @@ $[T_2@5,\mathtt{1dddddd}\,B_8@(-1757)]$.
 The two passes, head, passive, active and overflow cases give
 $8\cdot1250+2+1236+2=11{,}240$ checks. Writing gives
 $8\cdot1223+6\cdot1215=17{,}074$. These are the 28,314 batch cases
-of \paperlink[29]{census/census.pdf}{Section~11 of the article}.
+of \paperlink[16]{rule54/rule54.pdf}{Section~7 of the article}.
 The upstream proof checks rest and subtraction separately.
 
 In \route{T7} it suffices to check $c<n\le40$. For $n>40$ and
@@ -226,6 +268,7 @@ westward motion gives the initial digit at $z+t\ge a+2t>a+8c$.
 The suffix $B_{n-c}$ starts at $a+8c$, giving the stated outgoing
 anchor $a+8c-t$.
 
+\subsection{Clearances}
 \runin{Placing a collision.}Each incoming packet lies within
 40,000 digits of its station's start, at offset $o=0$ from the slot
 origin except that a record may have $o=5$. Enlarge the interval
@@ -254,5 +297,5 @@ destination. Thus if intervening slots are empty, a two-digit margin
 stays clear at every step up to the one producing the arrival.
 
 
-\paperlink[12]{census/census.pdf}{Lemma~2 of the article} applies these
+\paperlink[8]{rule54/rule54.pdf}{Lemma~2 of the article} applies these
 bounds to the flight from the last surviving record to the first subtractor.

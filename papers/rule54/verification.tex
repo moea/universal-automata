@@ -1,0 +1,89 @@
+\needspace{9\baselineskip}
+\section{Verification, comparisons and open questions}\label{sec:10}
+
+\runin{Collision checks.}Vukovic's reply to cappallo~\cite{rule54reply}
+records an independent check and describes a separate
+\href{https://github.com/SpectralOP/rule54/blob/716fcc37f624146709fd19ac904a30124b7fa701/KERNEL-AUDIT-NOTES.txt}{kernel-only verification}.
+From Vukovic's two witness files~\cite{rule54} our
+Lean~4~\cite{lean4} \repofile{lean/Rule54/kernel/README.md}{kernel replay}
+reconstructs jumps and checks boundary words by exact base-16
+encoding. The 28,314 cases in 56 batches prove
+\code{Manifest.TransportValid} and \code{Manifest.WritersValid}.
+With separate rest and subtraction checks Lean verifies both
+checkpoint inductions. On the original row
+\repofile{lean/Rule54/Complete.lean}{\code{full\_geometry}} applies
+\repofile{lean/Rule54/Physical.lean}{\code{geometry}},
+\repofile{lean/Rule54/Physical.lean}{\code{indexed\_crossing}} locates
+the crossing and \repofile{lean/Rule54/ShortDetector.lean}{\code{eight}}
+checks the unrestricted test. The compact build rechecks
+\code{start\_bits} and \code{physicalSweepExact}.
+
+The \proofindex{} covers the detector (Joint), the original size bound,
+release without an earlier signal and
+\repofile{lean/Rule54/variants/LoaderAudit.lean}{\code{tape\_both}}
+(Loader), equality of the probes and padded words and their aligned
+display (Planar), and the fixed recogniser (Printed).
+The Python scripts also check design choices such as uniqueness of
+offset 43 within its search range. Only the chosen probes enter the proof.
+
+\runin{Written arguments.}These include Lemma~\ref{lem:geometry}
+for arbitrary admissible programs and queues, the
+\hyperref[sec:release-time]{three time bounds through release},
+the finite-alphabet extension of Theorem~\ref{thm:loader}, the
+composition with $e(x)$ in Theorem~\ref{thm:marked-row} and the
+completeness argument. Lean checks the geometry for the two specific
+programs and initial queues.
+
+\runin{Which parts of the test are fixed?}
+\href{https://www.wolframscience.com/nks/p697--the-threshold-of-universality-in-cellular-automata/}{Wolfram}~\cite[p.~697]{nks}
+asked whether Rule~54 could be universal. Mart\'{\i}nez,
+Seck-Tuoh-Mora and Zenil~\cite[Section~2.6]{martinezzenil} reviewed
+the evidence from glider collisions while the question was open.
+Schüle~\cite[Section~2.2]{schuele} considers word occurrence
+with both periods and the target as inputs and lists Rule~54
+as a candidate. Richard~\cite[Definition~1.1]{richard} fixes a
+machine and a contiguous word sought anywhere. A logspace encoder
+prints a middle and two periods that may vary with the input.
+In Theorem~\ref{cor:fixed54} only the middle varies, even as
+the simulated machine changes. Both absolute phases stay fixed.
+
+For Rule~110 Cook proposed detecting a new glider when a tag
+system stops appending symbols~\cite[p.~11]{cook04}. His later
+compiler specifies a 14-bit word~\cite[Section~1]{cook09}.
+Lindgren and Nordahl~\cite[Section~2]{lindgrennordahl} compare
+finite changes to quiescent and periodic backgrounds.
+
+\runin{What may an observer compute?}Sutner~\cite[pp.~228--229]{sutner}
+asks this question. Delvenne, K\r{u}rka and Blondel~\cite{delvenne}
+use model checking. Durand and Róka's synchronous test~\cite{durandroka}
+in~\cite[full version, Appendix~A, Definition~30]{baburin} requires
+output recovery at the \emph{earliest} match. Here a transient halt
+signal suffices. Configuration reachability~\cite[p.~64]{nearythesis}
+specifies the whole configuration. Invasion~\cite[Section~3.2]{invasion}
+concerns growth of the disagreement region after a finite perturbation
+of a periodic row.
+
+\runin{Compact inputs.}For deletion number two, Cocke and
+Minsky~\cite{cockeminsky} proved universality. Woods and
+Neary~\cite{woodsneary06} obtained polynomial simulation time
+and discuss polynomial simulations by cyclic tag systems. Importing
+these would require fitting 396 phases, the prescribed signal phase
+and Vukovic's collisions~\cite{rule54}. Each padded appendant must
+end in one and have weight 1,233. Cook and Neary~\cite[pp.~20:5--20:8]{cookneary19}
+use $n+O(\log n)$ prescribed and as many arbitrary bits. They mark
+alternate pairs, double a counter and detect the last pass by parity.
+Here the second stream detects that pass. Cook~\cite[Section~1.2]{cook09}
+can add states to write the input. Here only the middle varies.
+
+Can a different representation avoid the exponential delay in
+Section~\ref{sec:loader}? Fix the source machine and seek a fixed tag
+program compatible with the same stations, a logspace printer for a
+linear middle and a fixed decoder for the tape, state and head at each
+step, including step zero. Can it reach step $t$ or signal an earlier
+halt in $\operatorname{poly}(n+t)$ tag deletions on $n$ input bits?
+Without a time bound, can changing only the original seed suffice?
+
+Can Rule~54 recognise halting by a fixed word on starts with only
+finitely many live cells? On the original periodic-tail row, can
+one grid site detect halting? Can fewer than eight sites work
+without the grid?

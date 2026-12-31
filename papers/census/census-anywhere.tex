@@ -1,103 +1,38 @@
-\subsection{Direct codes}\label{sec:direct-guards}
-A translate must recover all eight bits at \emph{one source origin}.
-In rule~390, translating the eight probes in row zero by $(X,Y)$ reads
-from $X$ for even $Y$ and $X+1$ for odd $Y$, since each column
-alternates the source bit $a$ with its right neighbour $b$.
-Either origin proves halting.
+\subsection{How a guarded line identifies a generation}\label{sec:circuit-guards}
 
-\runin{A false hit.}In the family of sixteen rules in
-\paperlink[7]{census/supplement.pdf}{Supplementary Table~3}, row zero mixes the two origins.
-The required ones lie at $0$, $u=2P-4$ and $v=2P+J-7$. At time zero
-the host reads the right neighbour in even columns and the current
-bit in odd ones. A source row with ones only at $1,u+1,v$ therefore
-passes all eight probes, yet its extreme ones are just $v-1$ apart.
-This counterexample to the decoding rule need never arise from the compiler.
+For a guard $(x,y,b)$ of
+\paperlink{census/supplement.pdf}{Supplementary Table~6}
+we require colour $b$ at relative position $(x,y-H)$.
+Here $0\le x<W$ and $0\le y<H$. The guards lie in the
+block immediately above the origin block. On still wires there
+are two live guards. In rule~131 we use two further dead ones.
+We first work with the listed representatives.
 
-Taking height three at even offsets and zero at odd ones cancels
-the stagger of \paperlink[6]{census/supplement.pdf}{Supplementary Section~C.1}.
-All eight probes now select the same position in the column code
-\code{a0ab0b}, at index $Y+3(X+k)$ modulo six in generation $k$.
-At alignment they select $a$. At any match they all select $a$ or
-all select $b$, since a constant row cannot supply both colours.
-
-\runin{A common test for all 296 codes.}Use $g=1$ or 2 columns per site
-and $g$ host steps per generation. The code repeats after
-$q\in\{1,2,4\}$ source sites and $H$ rows. In 253 classes it fills
-the plane. In 43 keep one period between copies of the zero-source
-code ($H$ is the period $h$ of Section~\ref{sec:finite}).
-
-At the halting display in generation $k=4t$, translate by $(4gZ,0)$
-at host step $T=gk$. Since $q\mid4Z$ and $k$ is even, the column
-types and phase are unchanged.
-The display gives $\eta_i$ on $S_8$ and $\mathtt{0011}$ at offsets
-3 through 6. These twelve \emph{source} positions form
-$A=S_8\cup\{3,4,5,6\}$. The host tests use eight to eleven sites.
-At each chosen site $(gi+j,y)$, with $i\in A$, $0\le j<g$ and $y$
-in the band or one period, all source triples centred at $i$ consistent
-with these bits give the same colour. Thus all samples occur together.
-
-Conversely, consider a hit at an arbitrary host step $T$ and
-translate $(gX+d,Y)$. Write $T=gk+u$, with $0\le u,d<g$.
-For each $i\in A$ let $T_i$ consist
-of the possible source triples at $X+i$ in generation $k$, given just
-the samples at offset $i$. The sets depend on the five parameters
+\begin{lemma}[recovering a complete row]\label{lem:guarded-rows}
+For $k\ge0$ and $z\in\mathbb Z$, put
 \[
-        k\bmod2,\qquad u,\qquad d,\qquad X\bmod q,\qquad Y .
+  T=Gk+d,\qquad (X,Y)=\bigl(W(sk-z),-Hk\bigr).
 \]
-For $g=1$ the code gives the colours directly. For $g=2$ each pair
-encodes its middle bit alone. Even when $d=j=1$ and $u=1$, the
-neighbourhood reaches only the second column of the next pair.
-Thus three source bits suffice. A sample outside the band has the
-colour given by the zero triple, independently of the input.
-Periodicity reduces $Y$ to $[0,H-1]$ for a repeated code.
-For a band, overlaps require $1-H\le Y<H$, and $H\le Y<2H$
-represents all disjoint translates on either side.
+At this place and time the guards match and $L_{X,Y}(\delta)=
+a_k(z+\delta)$ for every $\delta\in\mathbb Z$.
+Conversely, at any host step $T\ge0$, a guarded nonconstant
+line forces $W\mid X$, $H\mid Y$ and $Y\le0$.
+The same equality holds for all $\delta$ with
+$k=-Y/H$ and $z=sk-X/W$.
+\end{lemma}
+\begin{proof}
+At the stated time~\eqref{eq:read} gives all data.
+The block above has signed local clock $d-G<0$, so the guards
+see the idle picture, in its even phase for rule~131.
+The finite histories verify their colours there.
 
-An actual hit makes every $T_i$ nonempty. It also supplies triples in
-$T_4,T_5$ agreeing on the bits at $X+4,X+5$. In rule~231, for
-example, shifting the probes down three rows at an even host step
-leaves every $T_i$ nonempty. Yet the two live probes at offsets
-4 and 5 would read the complement of source bit 5 and the bit
-itself (\paperlink[8]{census/supplement.pdf}{Supplementary Section~D.2}).
-For every alignment passing both checks the finite test proves
-\[
- \exists\delta\in\{0,1\}\quad\forall i\in S_8\quad
- \forall (a_{-1},a_0,a_1)\in T_i,\qquad a_\delta=\eta_i .
-\]
-The actual triples therefore give all eight bits at $X+\delta$,
-proving halting.
-
-\paperlink[3]{census/supplement.pdf}{Supplementary Appendix~B} lists the probes.
-All 296 classes also admit vertically periodic witnesses on at most
-eleven sites. A cut may change the probes, as in rule~604.
-
-\runin{Filling the square.}At the aligned display take
-$[g\ell,g(h+1))\times[-8,gn_0-8)$ relative to $(4gZ,0)$.
-It contains all probes since their heights lie in $[-8,8)$.
-Column $gi+j$, $0\le j<g$, needs at most the triple centred at $i$,
-fixed by $\widehat\eta$. Repeat the columns vertically, or in the
-43 bands use the same cuts and fill the exterior with the zero-source
-code at the same phase.
-
-\subsection{Circuits}\label{sec:circuit-guards}
-
-Use \paperlink[8]{census/supplement.pdf}{Supplementary Table~5}, with the three-addition stripe for rule~131.
-For each $i\in S_8$ prescribe $v\oplus \eta_i$ at $(p-Wi,H-1)$. Add the guards
-of \paperlink[8]{census/supplement.pdf}{Supplementary Table~6} one block higher.
-On any source row a match on $S_8$ at position $z$ in generation
-$k$ gives the translate
-\[
-   \bigl(W(sk-z),-Hk\bigr)\qquad\text{at host step }T=Gk+d .
-\]
-Equation~\eqref{eq:read} supplies the data. The block above has signed
-local time $d-G<0$, so the guards see the idle picture, in its even
-phase for rule~131.
-
-\runin{How the data and guards fix the displacement.}All eight data sites
-lie in one physical row at one residue modulo $(W,H)$. This residue
-must supply both colours within one layer type. We can forget time
-on still wires. In rule~131 we retain parity since $G=516$ keeps all
-clocks in phase, including waiting blocks.
+\runin{What can vary at a fixed residue?}For the converse choose
+two unequal samples on the line. They lie in one physical row
+at one residue modulo $(W,H)$. Their host colours must also
+differ. A row belongs entirely to circuit blocks, to caps or
+to the uniform exterior. Group together all times on still wires.
+In rule~131 group times by parity since $G=516$ keeps all
+clocks in phase, including those of waiting blocks.
 
 Let $B_b$ contain the residues where colour $b$ appears in any of
 the eight block histories at any time in the group, and $C_b$
@@ -108,10 +43,10 @@ dead on wires and alternates from dead in 131. Put
  D=(B_0\cap B_1)\cup(C_0\cap C_1),\qquad
  E_b=B_b\cup C_b\cup U_b .
 \]
-The translate residue $a$ must satisfy
+The residue $\alpha=(X\bmod W,Y\bmod H)$ must satisfy
 \[
- a+(p,H-1)\in D,\qquad
- a+(x,y)\in E_b\quad\text{for each guard of colour $b$ at }(x,y-H).
+ \alpha+(p,H-1)\in D,\qquad
+ \alpha+(x,y)\in E_b\quad\text{for each guard of colour $b$ at }(x,y-H).
 \]
 Allowing each guard its own history, clock and layer type can
 only enlarge the candidate set. To find guards, try pairs of
@@ -124,14 +59,14 @@ Intersecting with $E_1-(234,54)$ for the second guard leaves
 only $(0,0)$. In rule~131 two extra dead sites exclude odd clocks.
 
 Of the $5\,234\,264$ cases across all hosts and time groups, only
-$a=(0,0)$ survives for each host, and none survives at odd times in
+$\alpha=(0,0)$ survives for each host, and none survives at odd times in
 rule~131. The \repofile{data/check_circuit_occurrence.py}{finite replay}
 checks the histories, readout and displacements together.
 
 \Needspace{9\baselineskip}
-\runin{Reading a used circuit.}At the surviving displacement all data
-sites read the same offset $(p,H-1)$ in one layer. At every allowed
-host step $T$ both caps are dead there and the exterior is uniform.
+\runin{Reading a used circuit.}At the surviving displacement all samples
+read the same offset $(p,H-1)$ in one layer. At every allowed
+host step $T$ both cap types are dead there and the exterior is uniform.
 Since we need both colours, the layer has index $k\ge0$.
 At signed time $u=T-Gk$ the histories give the following values
 for input bit $c$.
@@ -145,144 +80,65 @@ Other 23 still-wire circuits & $u\ge d$ & $v$\\
 \end{tabular}
 \end{center}
 At every other clock the readout is constant across the layer.
-Both colours are required, so all eight sites report their inputs
+Both colours are required, so all sites of the line report their inputs
 simultaneously. The table covers all time. On wires the picture at
 $L+2$ repeats that at $L$. In rule~131 step 534 repeats step 528,
 preserving parity. Thus the idle pictures and the histories through
 $L+1$ and 533 respectively suffice.
 
-Invert the shift at a surviving translate $(X,Y)$. The layer gives
-$k=-Y/H$. Site $i$ lies in block column $X/W-i$, so after XOR with
-$v$ it gives the bit at $sk-(X/W-i)=z+i$ with $z=sk-X/W$.
-The ten sites on wires and twelve on the stripe thus recover $S_8$
-at one origin and time, proving halting for either compiled row.
-
-\runin{Filling the square.}At a display with $4\mid z$ and $4\mid k$
-put $N=Wn_0$. Relative to the translate above take
-$[-Wh,W(1-\ell))\times[H-N,H)$. It contains the guards since
-$N\ge2H$ and $\ell\le0\le h$. At local time $d$ the bottom layer
-is fixed by $\widehat\eta$. Indeed the 25 still-wire layouts keep
-binary symbols in every generation, so three bits determine
-the incoming symbols and hence the whole block by the seam histories
-of Section~\ref{sec:tower54}. Reversal gives
+Inverting the shift now gives $Y=-Hk$ and
+block column $X/W-\delta$ at each offset $\delta$. Removing the
+polarity $v$ gives
 \[
-\begin{array}{r|ccc}
-  \text{Block column} & -i & -i+1 & -i+2\\ \hline
-  \text{Source position} & i & i-1 & i-2\\
-  \text{At the right edge} & \ell & \ell-1 & \ell-2
-\end{array}
+ L_{X,Y}(\delta)=a_k\bigl(sk-(X/W-\delta)\bigr).
 \]
-using both extra bits on the left. Rule~131 uses $i-1,i,i+1$,
-reaching $h+1$ at the opposite edge. All higher layers are
-waiting since $d<G$. They are at rest on wires, and in rule~131
-the clock $4-516j$ of layer $j\ge1$ above gives the even idle picture.
-\paperlink[10]{census/supplement.pdf}{Supplementary Appendix~F}
-works through \hyperref[ex:594-guards]{rule~594} from cap to square.
-
-\subsection{Four collinear cells in the intrinsic hosts}\label{sec:alarm}
-Repeating a Rule~54 row vertically and applying block substitution
-would suffice for the grid test (Lemma~\ref{lem:readout} with $q=1,d=0$).
-To obtain all three tests on one start we instead simulate an alarm.
-
-Ollinger~\cite[pp.~202--203, Theorem~9]{ollinger08} states that
-pattern occurrence on \emph{finite configurations} is undecidable
-for intrinsically universal automata (see also~\cite[Theorem~11]{fourstates}
-on the line). The survey notes that encoding a finite configuration
-can give an ultimately periodic start, explicitly permitted
-in~\cite[p.~25]{ollingerslides}. Indeed the blank block can tile a
-nonuniform plane. Requiring a uniform exterior would invalidate the
-planar implication. In eleven of our intrinsic classes occurrence on
-finite changes to either uniform plane is decidable~\cite[Section~10]{companionFinite}.
-
-The alternating diamond of~\cite[Section~7.1]{companionIntrinsic} gives
-a fully prescribed square whose corner can be fixed without drift.
-Our alarm travels down one column. We search all translates of
-four probes, possibly on a different periodic tiling.
-
-\begin{proposition}[four collinear cells]\label{prop:four}
-Let $F$ be intrinsically universal as in Definition~\ref{def:1} and
-let an integer $R\ge0$ bound its absolute vertical offsets.
-There are a doubly periodic plane and a fixed pattern $a,a,b,b$
-($a\ne b$) down one column for which unrestricted occurrence on finite
-changes to that plane is $\Sigma^0_1$-complete under computable many-one
-reductions. For a simulation of the alarm below with side $w$ and delay
-$g$, we may space the four sites by $D$ where
-\[
-   B=w+2R(g-1),\qquad m=\lceil B/w\rceil,\qquad
-   D=wm,\qquad B\le D\le B+w-1.
-\]
-\end{proposition}
-\begin{proof}
-Run the 15-state interpreter~\cite{rule54} on row zero, with all other
-rows initially blank. Each cell carries a tape bit and either a control
-state or no head, giving 32 ordinary symbols. Add one alarm symbol.
-Alarms and heads with undefined
-instructions set alarms at their own sites and one site south
-($+y$). Elsewhere apply the interpreter to ordinary horizontal triples
-and output blank on other triples.
-
-Fix a block simulation of this rule. Repeat the blank block in
-both directions. Compiling the instance onto the interpreter tape
-changes only finitely many blocks in row zero and preserves halting.
-By injectivity some pixel has different
-colours $a,b$ in the alarm and blank blocks. Read $a,a,b,b$ down
-one column at spacing $D$, spanning $3D+1\le3(B+w-1)+1$ cells.
-\par\smallskip\noindent
-\begin{minipage}{.61\linewidth}
-The first halted head at $(x,0)$ sends no instruction and
-alarms create no heads. After $q\ge1$
-further rounds the positive rows are blank except for alarms at
-$(x,1),\ldots,(x,q)$. Indeed alarms spread only southwards,
-and horizontal triples touching one give blank off its column.
-For $q=m+1$
-read the pixel in block rows $1,1+m,1+2m,1+3m$. The first two
-see the alarm and the last two see blank.
-
-\smallskip
-Without a halt only simulated row zero can be nonblank.
-At host step $T=gk+u$, $0\le u<g$, exact simulation of round $k$
-at step $gk$ and locality
-give the evolving blank tiling outside \mbox{$-Ru\le y<w+Ru$}.
-This strip (one placement shaded) has height $w+2Ru\le B\le D$
-and meets at most one sample even at equality.
-\end{minipage}\hfill
-\begin{minipage}{.36\linewidth}\centering
-\begin{tikzpicture}[x=.93cm,y=-.88cm,font=\small,
-    probe/.style={circle,draw=blue!50!black,fill=white,inner sep=0pt,minimum size=.47cm}]
-  \node at (-.45,-.65) {After a halt};
-  \node at (2.85,-.65) {Without a halt};
-  \fill[black!15] (1.8,.60) rectangle (3.9,1.40);
-  \draw[black!50] (1.8,.60)--(3.9,.60) (1.8,1.40)--(3.9,1.40);
-  \foreach \x in {0,2.85} \draw[black!60] (\x,0)--(\x,3);
-  \foreach \y/\n/\p/\q in {0/1/a/c,1/1+m/a/?,2/1+2m/b/c,3/1+3m/b/c}{
-    \node[anchor=east] at (-.32,\y) {$\n$};
-    \node[probe] at (0,\y) {$\p$};
-    \node[probe] at (2.85,\y) {$\q$};
-  }
-  \draw[<->] (.57,1)--(.57,2) node[midway,right] {$D$};
-\end{tikzpicture}
-\end{minipage}
-\par\smallskip\noindent
-The evolving blank tiling retains vertical period $w$. Since $w\mid D$,
-at least three samples have the same colour $c$, ruling out $a,a,b,b$
-at every translate.
-Enumeration of finite backward cones gives membership as in
-Section~\ref{sec:languages}.
+Thus one $k$ and one origin work on the whole line, even on
+blocks far from the two samples.
 \end{proof}
 
-\runin{Grid and square on the same plane.}Let $(i,j)$ be the pixel
-just used. Test for $b,a,b$ at
-\[
-  \bigl(w(\xi+\delta)+i,w+j,gk\bigr),\qquad
-  \delta=-1,0,1,\quad \xi\in\mathbb Z,\quad k\ge0 .
-\]
-Row one stays blank without a halt. One round after a halt at $\xi$
-it contains a single alarm at $\xi$. Even the middle site suffices
-on this grid.
+\begin{proof}[Proof of Theorem~\ref{thm:circuit-patterns}]
+The lemma proves (i). If a source pattern occurs at $z,k$,
+use the displayed translate and time. Conversely any occurrence
+of the host pattern supplies the guards and two unequal samples,
+so the lemma recovers the entire source pattern at $z,k$.
+Different data offsets give different sites since $W>0$.
+The guards have distinct coordinates and negative heights
+relative to the origin. This proves (ii).
 
-After $m+1$ rounds from the halt take the square of side $3D+1$
-starting at $(w\xi+i-w,w+j)$. Its filling is fixed since it meets
-only positive block rows, with just the $m+1$ alarms at $\xi$
-against blank blocks. It contains the four probes at column offset
-$w$, so any occurrence proves halting.
-Section~\ref{sec:planar-logspace} gives completeness under logspace reductions.
+\runin{Filling the gaps.}For (iii) let $w$ be a mixed word
+indexed from 0 to $N-1$. Extend it by zeros to a reference row.
+Encode that row, evolve for $d$ host steps and take the entire rectangle
+\[
+ [W(1-N),W)\times[H-h',H),\qquad h'\ge 2H.
+\]
+This fixes its colours independently of the starting row $a$.
+The rectangle contains the $N$ data sites and the guards
+above its rightmost block. Hence any match implies occurrence
+of $w$ by (ii).
+
+Why does an occurrence of $w$ force this \emph{entire} picture
+even with unknown neighbouring bits? In each layout at clock $d$
+the whole block depends only on its own input. For all eight
+triples on wires, compare the picture with that for the constant
+triple whose three bits equal $r$. In rule~131 compare with
+$(0,m,0)$. The
+\localfile{lean/Rule54/CircuitPictures.lean}{pixel comparisons}
+include every boundary cell, omitting only the exterior frame.
+The binary inputs persist at each generation by the seam induction.
+
+Thus at the translate of Lemma~\ref{lem:guarded-rows} the bottom
+layer contains the prescribed blocks in reverse order. Every layer
+$j\ge1$ above has clock $d-Gj<0$ and shows the same waiting
+picture as in the reference run. In rule~131 all these clocks
+$4-516j$ are even. This includes a partial top layer.
+Take $h'=2H$, or $h'=NW$ for the square when $NW\ge2H$.
+For each exchanged rule complement the entire plane, the polarity
+$v$, the guards and the rectangle. The decoded line is unchanged.
+\end{proof}
+
+The two-site query in Section~\ref{sec:1} pays just two extra sites
+in 594. For a contiguous word of length eight, the corresponding
+rectangle there is $3{,}200\times1{,}120$ and the square has
+side $3{,}200$. The \paperlink{census/supplement.pdf}{worked
+example in Supplementary Appendix~F} follows a bit from its
+input cap through two blocks to the next generation.

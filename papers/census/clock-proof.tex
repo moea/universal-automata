@@ -1,15 +1,19 @@
 \section{Five windows at one time}\label{sec:separate}
-We use Vukovic's original row~\cite{rule54} and the geometry and
-signal lemmas of the \paperlink[7]{census/census.pdf}{census}%
-~\cite[Sections~3--4]{companionCensus}. Rule~54 updates a bit $m$
-between $\ell,r$ to $m\oplus(\ell\lor r)$. A grouped tick takes
-four steps. Digit $j$ consists of cells $4j$ through $4j+3$, most
-significant bit first. Slot $k$ begins at digit $kP$, where
-$P=2^{24}$. Put $\Delta=P/2$ and $K=106{,}009$.
+This note accompanies the \paperlink{rule54/rule54.pdf}{Rule~54
+paper}~\cite[Sections~2--4]{companionRule54}. We use its signal and flight
+lemmas for Vukovic's original row~\cite{rule54}. We replace the
+eight-site test by a different way of recovering the clock from
+one picture. Both tests concern the same word $\eta$.
 
-Let $\eta$ be the halt word of \paperlink[13]{census/census.pdf}{Theorem~3 of the census}.
-At a proposed origin $X\in\mathbb Z$ read each string from left to
-right starting at $X$ plus the indicated offset, in cells.
+Rule~54 updates a bit $m$ between $l,r$ to $m\oplus(l\lor r)$.
+One grouped tick takes four elementary steps.
+Hexadecimal digit $j$ consists of cells $4j$ through $4j+3$,
+most significant bit first. Slot $k$ begins at digit $kP$, where
+$P=2^{24}$. Put $\Delta=P/2$ and $K=106{,}009$.
+The word $\eta$ occupies offsets $-4KP+9$ through
+$4(\Delta+9{,}996)+1$ relative to the program front.
+At a proposed origin $X\in\mathbb Z$ read each string from left
+to right starting at $X$ plus the indicated offset in cells.
 
 \input{clock-probes}
 
@@ -19,10 +23,15 @@ its endpoints, occur together on the original Rule~54 row at some
 $X$ and some elementary time $t\ge0$ if and only if the machine halts.
 \end{corollary}
 \begin{proof}
-On halting the longest train crosses the gap east of the first
-unused program slot $L$. At $X=4LP$ the marker, $\mathtt{c7c}$,
+On halting the queue reads one at phase~98. The long westbound
+train $B_{1250}$ crosses the gap east of the first unused program
+slot $L$. It consists of 1,250 copies of $\mathtt{11d11}$ separated
+by $\mathtt{ddd}$. When its first digit reaches $LP+\Delta$, the
+word $\eta$ appears relative to the origin $X=4LP$. The marker, $\mathtt{c7c}$,
 $\mathtt d$, $\mathtt{d1}$ and $\mathtt{11}$ in that picture
-give the five strings. Conversely suppose they occur at $X$ and $t=4u+s$,
+give the five strings.
+
+\runin{Recovering the clock.}Conversely suppose they occur at $X$ and $t=4u+s$,
 $0\le s<4$. The background cycles through
 $\mathtt{1101},\mathtt{0010},\mathtt{0111},\mathtt{1000}$.
 Neither the front nor the leading string occurs in any rotation.
@@ -31,10 +40,11 @@ Both therefore require departures from background at $4u$.
 In the backward cone of a window of at most six cells starting at
 $y$, every digit $j$ satisfies $y-6\le4j\le y+8$. Modulo the pitch
 $P$ the front, clock and leading cones are at least $P/4-6$ digits
-apart. By \paperlink[10]{census/census.pdf}{Lemma~2 of the census} at most one can meet the slot
-neighbourhoods of radius $171{,}082$ and at most one the moving
-interval of length at most $9{,}997$. The front and leading cones
-use both. The clock sees pure background, so $\mathtt{110}$ forces
+apart. By the flight and collision bounds~\cite[Lemma~2]{companionRule54}
+all departures at tick $u$ lie within $171{,}082$ digits of slot
+origins or in a single moving interval of at most $9{,}997$ digits.
+Each of these two sets can meet at most one cone. The front and
+leading cones therefore account for both. The clock sees pure background, so $\mathtt{110}$ forces
 $(s,X\bmod4)=(0,0)$ or $(2,2)$.
 
 If $(s,X\bmod4)=(0,0)$ set $4q=X$, $i=q+\Delta$. For $(2,2)$
@@ -50,39 +60,44 @@ $\mathtt{0100}$ & $1$ & $4(i+9{,}996)+1$ & $\mathtt{0}$\\
 \bottomrule
 \end{tabular}
 \end{center}
-Try either neighbour on the right in the first row and on the left
-in the last. In both alignments the selected grouped tick gives zero
-at the weight-four bits of digits $i,i+9{,}996$. The front bits
-at $4q+3$ force a departure from $\mathtt d$ at $q$ or $q+1$.
-Apply the separation argument of
-\paperlink[14]{census/census.pdf}{Section~4 of the census} at this
-grouped tick. The front and $i$ differ by at least $\Delta-2$ digits
-modulo $P$, excluding a collision. The endpoints are 9,996 digits
-apart, too far for one stationary neighbourhood and too close for
-two. The moving word therefore covers an endpoint and cannot reach
-the front. Thus $|q-kP|\le4097$ for some $k$, putting both endpoints
-in the gap east of $k$. Eastbound digits have weight-four bit one. Shorter words span
-at most 9,989 digits. Only the westbound train $B_{1250}$ spans
-the required 9,997. Its anchor is $i$ and $L\le k<Q$, with $L,Q$
-the first unused program and receiver slots of this read.
+The two-step rule depends on five sites. In the first row try both
+values for the missing right neighbour, and in the last row both
+values for the missing left neighbour.
 
-In the second alignment $\mathtt{100}$ requires an odd digit before
-one beginning $\mathtt{00}$. In the subtractor and records of
-Lemma~2, candidates $\mathtt3,\mathtt1$ follow even
-digits $\mathtt c,\mathtt e$. In the first alignment $\mathtt{001111}$
-requires an even digit, a seven and a digit with high bit set.
-A record's $\mathtt8$ precedes two sevens. Only the subtractor's
-initial $\mathtt{c7c}$ passes. Thus $X=4LP$ at the original tick.
-This train signals a read of one. The western bit forces phase~98,
-so \paperlink[7]{census/census.pdf}{Lemma~1 of the census} gives halting.
-On halting, the same crossing displays every bit of $\eta$.
-Conversely a match of $\eta$ includes all nineteen probes.
+\runin{Finding the train.}At the selected grouped tick both alignments
+give zero at the weight-four bits of digits $i,i+9{,}996$. Both digits
+therefore differ from $\mathtt d$. The front bits at $4q+3$ also
+force a departure at $q$ or $q+1$. Its distance from $i$ modulo $P$
+is at least $\Delta-2$, excluding a collision. In flight the stationary
+neighbourhoods have radius 4,096. The endpoints are 9,996 digits
+apart, more than $2\cdot4{,}096$ and less than $P-2\cdot4{,}096$.
+Thus a moving word covers an endpoint and cannot reach the front.
+It follows that $|q-kP|\le4{,}097$ for some $k$. Both endpoints
+are in the gap east of $k$, so the moving word covers both.
+All moving words except $B_{1250}$ have at most 9,989 digits.
+The train has exactly the required 9,997 digits. Its first digit
+is $i$ and $L\le k<Q$, with $L,Q$ the first unused program and
+receiver slots of this read.
+
+\runin{Recovering the station.}Slot $L$ holds the subtractor
+$\mathtt{c7c3f77777ef}$. Between $L$ and $Q$ a slot is empty or
+holds $\mathtt{f8}\,\mathtt7^{\,r}\,\mathtt{e1}$, $r=2,18$,
+possibly shifted five digits east. The second alignment would
+require $\mathtt{100}$, an odd digit before one beginning
+$\mathtt{00}$. The only candidates $\mathtt3,\mathtt1$ follow
+even digits $\mathtt c,\mathtt e$. In the first alignment
+$\mathtt{001111}$ requires an even digit, a seven and a digit with
+high bit set. A record's $\mathtt8$ precedes two sevens. Only the
+subtractor's initial $\mathtt{c7c}$ passes. Thus $k=L$, $X=4LP$
+and $t=4u$. The western zero is now the tenth bit at slot $L-K$,
+which selects phase~98 by the program calculation~\cite[Section~4]{companionRule54}.
+The long train signals a read of one, so the machine halts.
 \end{proof}
 
 \runin{Variants and verification.}The compact seed preserves all
 five windows. With the shorter marker of
-\paperlink[15]{census/supplement.pdf}{Supplementary Appendix~I}%
-~\cite{circuitsupp} move the first probe to $-4\cdot2{,}049P+8$.
+\paperlink{rule54/supplement.pdf}{the Rule~54 supplement}%
+~\cite[Appendix~C]{rule54supp} move the first probe to $-4\cdot2{,}049P+8$.
 Its zero again selects phase~98.
 In Lean, \repofile{lean/Rule54/FreeWord.lean\#L117}{\code{support}}
 checks the nineteen distinct positions and

@@ -1,0 +1,170 @@
+\input{../shared/article-preamble}
+\input{../shared/citation-order}
+\hypersetup{pdftitle={A Fixed Halting Word and Linear-Size Inputs for Elementary Rule 54},pdfauthor={Moe Aboulkheir}}
+\begin{document}
+\title[A Fixed Halting Word for Elementary Rule 54]{A Fixed Halting Word and Linear-Size Inputs for Elementary Rule 54}
+\input{../shared/byline}
+\thanks{Technical supplement \rulesupptitle~\cite{rule54supp}.}
+
+\begin{abstract}
+Fix a periodic left tail, a periodic right tail, both absolute
+phases and a word in elementary Rule~54. Given only the finite middle
+of the starting row, does the word occur anywhere at any time?
+We construct tails and a word for which this problem is complete
+for the computably enumerable languages under logspace many-one
+reductions of linear output length. The same reduction works for
+eight marked sites of the word. They span $7{,}114{,}177{,}158{,}185$
+cells.
+
+Vukovic detects halting by locating and decoding a checkpoint.
+We identify a halting read from the eight bits alone, ruling out
+false matches even during collisions. On his original row the
+middle grows exponentially with the length of the tape input,
+wherever the periods are cut. We change the program to build
+a unary counter during the computation. For a fixed machine the
+middle now grows linearly. Taking that machine to be a fixed
+recogniser lets the input describe both a machine and its tape.
+The constants are large. Even a one-state example on blank input
+uses over $2^{8105}$ cells. Loading takes exponential time.
+Lean~4 checks the collision, detection and input constructions.
+\end{abstract}
+\maketitle
+\pdfbookmark[1]{\contentsname}{contents}
+{\small\tableofcontents}
+
+\section{Halting on a fixed background}\label{sec:languages}
+
+On the rows of Vukovic~\cite{rule54}, three zeros at prescribed spacings detect halting
+if we look on the right spacetime grid. Look everywhere and they appear
+after just one step even for a machine that runs forever. We show how
+eight bits can determine both where and when to look, and how to
+meet Richard's logarithmic-space criterion
+for Turing universality~\cite[Definition~1.1]{richard}.
+
+Write $R$ for the synchronous rule on $\{0,1\}^{\mathbb Z}$ given by
+\[
+ R(a)_i=a_i\oplus(a_{i-1}\lor a_{i+1}),
+\]
+where $\oplus$ denotes exclusive or. These are the bits of
+$54$ in elementary rule order~\cite{wolfram83}. A pattern prescribes
+bits at finitely many offsets. It \emph{occurs} if they agree at
+one integer translate in $R^k(a)$ for some $k\ge0$, including time
+zero. A word prescribes every bit of an interval.
+
+\runin{Languages of finite middles.}Fix two periodic rows
+$\lambda,\rho$ in absolute coordinates. Given any binary word $v$,
+use $\lambda$ at sites $i<4$, write $v$ from cell 4 and use $\rho$
+at sites $i\ge4+|v|$. In particular the right background has a fixed
+phase even as the cut moves. For a fixed pattern the language consists
+of the middles giving an occurrence. To enumerate positive instances,
+try all times and translations by increasing bounds. Each bit at time $k$ depends only on the
+$2k+1$ cells centred at its initial position.
+
+\runin{\phantomsection\label{src:binary}The source language.}A binary machine
+has $s>0$ states numbered from zero. An instruction writes a bit,
+moves one site left or right and enters a state. A missing instruction
+halts, possibly at time zero. Two finite bit lists, nearest first,
+flank the scanned bit on a doubly infinite tape with zeros beyond them.
+
+Prefix each positive $j$-digit binary integer by $j-1$ zeros. Write
+$s$, then the two entries for each state in order, bit zero first.
+Write $0$ for a missing entry, otherwise $1$ followed by the write
+bit, direction bit (zero for left) and successor number plus one.
+Append the initial state plus one, scanned bit and both lists, left
+first, prefixing each by its length plus one. Let $\mathcal H$ be the
+language of exact encodings of halting instances~\cite{computability}.
+Extra bits, missing fields and out-of-range state numbers are invalid.
+
+\runin{\phantomsection\label{app:interpreter}One binary recogniser.}Fix a
+binary machine $U$ that recognises $\mathcal H$ on tapes of the form
+$e(x)=uB(x_1)\cdots B(x_n)$, where $u$ is a fixed prefix of two
+blocks and $B(0),B(1)$ are distinct nonblank blocks of fixed positive
+length. It searches over instances and step budgets until an instance
+serialises to $x$ and halts within the budget. It runs forever on
+malformed $x$. We give the precise construction in Section~\ref{sec:compact}.
+The 15-state interpreter of~\cite{u15compiler} runs this one fixed
+machine. Compiling the table supplied in $x$ directly would put
+its size into a counter printed in unary.
+
+\begin{theoremx}[fixed backgrounds and fixed targets]\label{cor:fixed54}
+There are two periodic backgrounds with fixed absolute phases, a word
+$\eta$ and a set $S_8$ of eight offsets in it such that the languages
+of finite middles for $\eta$ and for $\eta|_{S_8}$ are both
+$\Sigma^0_1$-complete under logspace many-one reductions of linear
+output length. A single logspace transducer prints, on every binary
+string $x$, a middle $v_x$ of length $O(|x|+1)$ for which
+\[
+ x\in\mathcal H\quad\Longleftrightarrow\quad
+ \eta\text{ occurs}\quad\Longleftrightarrow\quad
+ \eta|_{S_8}\text{ occurs}.
+\]
+Both tests fail on the rows printed for malformed strings.
+\end{theoremx}
+
+\begin{proof}
+The marked-row theorem (Theorem~\ref{thm:marked-row}) gives these
+backgrounds and middles. Print the middle by length and indexed
+bits, regenerating $e(x)$ by rescanning $x$ as needed. On a positive
+instance the row displays the entire word. An occurrence of the word
+gives the eight bits, and any such match implies $x\in\mathcal H$.
+
+For any computably enumerable binary language choose a fixed machine
+that halts exactly on its members presented as $(0x_1)\cdots(0x_n)1$.
+The final one distinguishes the end from the start of another pair,
+even when $n=0$ or $x_n=0$. Start on the first bit. The left and
+right list lengths are $0$ and $2n$. A logarithmic counter suffices
+to print their prefixes and the tape bits, giving a linear-length
+reduction to $\mathcal H$. Compose by rescanning to regenerate each
+requested bit. Finite cones give membership as above.
+\end{proof}
+
+The equivalence of the two tests holds on the reduction outputs.
+We make no claim that their languages agree on arbitrary middles.
+
+\runin{From a checkpoint to a word.}Vukovic~\cite{rule54} simulates a
+Turing machine in Rule~54. His
+\href{https://github.com/SpectralOP/rule54/blob/2be37e794e10230edf76c3546af7b595976b7c4c/lean/Rule54Lean/HonestHalts.lean\#L117-L125}{\code{physical\_halting\_iff}}
+quantifies over a checkpoint index and a decoding budget. He asks
+for a locally recognisable halt signal~\cite{rule54reply}.
+The table distinguishes his test from the three tests below.
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Starting row & Halting test & Source\\\midrule
+Original & Locate and decode a checkpoint & Vukovic~\cite{rule54}\\
+Original & Three sites on a fixed grid & Theorem~\ref{thm:E}\\
+Original & Word or eight sites anywhere & Theorem~\ref{thm:word}\\
+New program & Same tests, linear-size middle & Theorem~\ref{thm:loader}\\
+\bottomrule
+\end{tabular}
+\end{center}
+Writing $A(z)$ for the new row on tape word $z$, the reduction runs
+through the following stages.
+\[
+\begin{gathered}
+ x\ \longmapsto\ U(e(x))\
+ \longmapsto\ \text{15-state interpreter on two tape halves}\\
+ \longmapsto\ \text{deletion-two tag system}\
+ \longmapsto\ \text{binary cyclic tag system}\
+ \longmapsto\ A(e(x)).
+\end{gathered}
+\]
+At one phase a read of one signals a halt. The first unused program
+station locates the phase and the length of a passing train
+gives the bit. Section~\ref{sec:geometry} follows the train between checkpoints
+to exclude false matches on the grid. Section~\ref{sec:word} recovers
+the alignment from the bits alone. Section~\ref{sec:loader} replaces
+an exponentially long counter in the initial row by two streams that
+build it during the computation. This changes the growth rate in input
+length. The unary counter for the fixed program remains in the
+middle, and building the other counter takes exponential time.
+
+\input{signal}
+\input{geometry}
+\input{word}
+\input{loader}
+\input{marked}
+\input{verification}
+\input{../shared/acknowledgment}
+\input{../shared/article-references}
+\end{document}

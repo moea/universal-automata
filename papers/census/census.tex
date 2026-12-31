@@ -1,154 +1,166 @@
 \input{../shared/article-preamble}
-\hypersetup{pdftitle={Halting by Pattern Occurrence in Elementary Rule 54 and 335 Classes of Planar Cellular Automata},pdfauthor={Moe Aboulkheir}}
+\input{../shared/citation-order}
+\hypersetup{pdftitle={Preserving Pattern Occurrence in Planar Cellular Automata},pdfauthor={Moe Aboulkheir}}
 \usepackage{placeins}
 \theoremstyle{plain}
-\newtheorem{overview}{Corollary}
-\renewcommand{\theoverview}{\Alph{overview}}
+\newtheorem*{imported}{Marked row theorem}
+\newtheorem*{exterior}{Corollary}
 \begin{document}
-% Initialise microtype's small math fonts before the first footnote.
-\begingroup\setbox0=\hbox{\scriptsize $0$}\endgroup
-\title[Halting by Pattern Occurrence in Elementary Rule 54]{Halting by Pattern Occurrence in Elementary Rule 54 and 335 Classes of Planar Cellular Automata}
+\title[Preserving Pattern Occurrence in Planar Cellular Automata]{Preserving Pattern Occurrence\\ in Planar Cellular Automata}
 \input{../shared/byline}
-\thanks{Technical supplement \circuittitle~\cite{circuitsupp}
-(\paperlink{census/supplement.pdf}{\code{supplement.pdf}}).}
-\thanks{Technical note \paperlink{census/rule110.pdf}{\emph{Rule~110 Circuits, Pattern Occurrence and Point Prediction in Planar Cellular Automata}}~\cite{rule110note}
-(\paperlink{census/rule110.pdf}{\code{rule110.pdf}}).}
+\thanks{Technical supplement \circuittitle~\cite{circuitsupp}.}
 
 \begin{abstract}
-Vukovic's halting test for elementary Rule~54 locates and decodes
-a checkpoint. We replace that computation by a fixed word sought
-anywhere at any elementary time.
-Even its restriction to eight sites suffices. We exclude false matches
-during collisions as well as between them. The eight sites span
-$7{,}114{,}177{,}158{,}185$ cells.
+A simulation can reproduce every source generation yet give false
+answers to pattern searches at other positions or times.
+In 26 classes of binary planar cellular automata we simulate
+elementary Rule~54 with a fixed set of guards. Whenever the
+guards match and the sampled line contains both colours, the
+entire line decodes to a single translated source generation.
+For any starting row, unrestricted occurrence of any mixed pattern
+on $n$ sites is therefore equivalent to unrestricted occurrence
+on $n+2$ sites in 25 classes and $n+4$ sites in the last.
+For mixed words we give filled rectangles, and squares when
+the encoded width spans at least two block heights.
 
-For a fixed machine on an $n$-bit tape input, Vukovic's encoding
-requires an exponentially long middle between periodic tails, wherever
-we cut the row. A new program lets a logspace transducer print fixed
-periods and a linear middle. The same word works across machines,
-giving universality in Richard's sense. The left period exceeds
-$10^{15}$ bits. Loading takes exponentially many Rule~54 steps.
-
-We transfer the test to 322 binary isotropic von Neumann classes
-and use a column alarm in thirteen more. In at least \textbf{335 of
-the 2,080} classes up to colour exchange (650 rules), three fixed
-tests detect halting on the same plane. One reads three sites on
-a spacetime grid. Two search at every place and time, one for a
-sparse pattern on at most twelve sites, the other for a fully
-specified square.
-Given an $n$-bit description of a machine and input, a logspace
-transducer prints at most five tiled rectangles in $O(n+1)$ bits.
-In 82 classes a bounded-height bitmap of changes to a fixed plane
-suffices. On these tiled and bitmap inputs all three occurrence
-problems are $\Sigma^0_1$-complete under logspace many-one reductions.
-In 42 of the 82 classes, finite changes to either uniform plane
-instead give decidable problems.
-Lean~4 checks the detectors, counts and printers.
+A second construction transfers aligned displays through direct
+codes in 296 classes. A third uses a four-site alarm in any host
+that simulates a particular 33-state automaton by exact square blocks.
+These results give fixed pattern-occurrence problems complete
+for $\Sigma^0_1$ under logspace many-one reductions in at least
+335 of the 2,080 binary isotropic von Neumann classes up to colour exchange.
+The reduction prints at most five tiled rectangles in $O(n+1)$ bits
+for an $n$-bit input. In 82 classes it varies only a bounded-height bitmap
+on a fixed tiled plane. In 42 of these classes changing that exterior
+to either uniform colour makes occurrence decidable even with the
+pattern and spacetime grid as inputs. Lean~4 checks the transfers,
+witnesses, counts and encoders.
 \end{abstract}
 \maketitle
-% Keep the contents and both companion links on the title page.
-\vspace{-\baselineskip}
 \pdfbookmark[1]{\contentsname}{contents}
 {\small\tableofcontents}
 \clearpage
 
-\section{How can a pattern tell time?}\label{sec:1}
+\section{When can a simulation give a false match?}\label{sec:1}
 
-Vukovic~\cite{rule54} simulates a Turing machine in elementary
-Rule~54 by storing a binary queue between two banks of stations.
-Each read sends a train across the queue. Its length before it
-reaches the program bank gives the bit read. Both banks recede.
-At the start of each read the position of the first unused program
-station determines the phase in a cycle of 396 reads.
+Elementary Rule~54 updates each bit of a row by
+$R(l,m,r)=m\oplus(l\lor r)$, where $\oplus$ is exclusive or.
+The planar rule~52 simulation in
+Section~\ref{sec:54} starts with a staggered copy of its input.
+Host row zero shows the right neighbour of each even-indexed
+bit and the bit itself at odd indices. Repeat $\mathtt{010}$
+from source site zero in both directions. Host sites $0,1,2$
+show $\mathtt{110}$, since both ones come from site 1.
+The source orbit never contains this word. The first update
+gives all ones and the next gives all zeros forever.
+To transfer a search over the whole orbit we must account for
+\emph{every} possible reading, even between successive simulated steps.
 
-Vukovic tests for halting at checkpoints. Locating and decoding
-one takes a computation of its own. His
-\href{https://github.com/SpectralOP/rule54/blob/2be37e794e10230edf76c3546af7b595976b7c4c/lean/Rule54Lean/HonestHalts.lean\#L117-L125}{\code{physical\_halting\_iff}}
-quantifies over both a checkpoint index and a decoding budget.
-He leaves a locally recognisable halt signal as an open problem~\cite{rule54reply}.
-We change the test, then the program. For a fixed machine on $n$
-tape bits including trailing zeros, the lower bound below allows
-arbitrary cuts of the original row into periodic tails and a middle.
+A pattern assigns bits to finitely many distinct sites. Call it
+\emph{mixed} if both colours occur. A word specifies a whole
+interval. Unless we impose a grid, occurrence allows every integer
+translate at every nonnegative time, including time zero.
+Write $a_k=R^k(a)$ for the generations from an arbitrary row
+$a\in\{0,1\}^{\mathbb Z}$. Our first result uses a single
+encoding of $a$ for all queries. A \emph{guard} is an extra
+prescribed site in the pattern.
+
+\begin{theoremx}[preserving mixed patterns]\label{thm:circuit-patterns}
+For each of the 26 planar rules of
+\paperlink{census/supplement.pdf}{Supplementary Table~5}
+and its colour exchange there are an encoding $a\mapsto C(a)$,
+block dimensions $W,H$, a read column $p$, a bit $v$ and a
+fixed set of coloured guards. These choices work for every
+starting row $a$.
+\begin{enumerate}[label=(\roman*),nosep]
+\item At any time on the host orbit, with current plane $u$,
+put
+\[
+ L_{X,Y}(\delta)=v\oplus u(X+p-W\delta,Y+H-1),
+ \qquad \delta\in\mathbb Z.
+\]
+If the guards match at $(X,Y)$ and this line is nonconstant,
+then $L_{X,Y}(\delta)=a_k(z+\delta)$ for all $\delta$, for
+one $k\ge0$ and one $z\in\mathbb Z$. Conversely every such $k,z$
+admits a display with the guards.
+\item For each mixed pattern prescribing $b_i$ at $n$ offsets $i$,
+prescribe $v\oplus b_i$ at $(p-Wi,H-1)$ and add the guards.
+This pattern occurs on the host orbit exactly if the source
+pattern occurs. It has $n+4$ distinct sites in the class of
+rule~131 and $n+2$ in each of the other 25 classes.
+\item For any mixed word of length $N$, a fully specified
+$NW\times 2H$ rectangle gives the same equivalence.
+If $NW\ge2H$, so does a fully specified square of side $NW$.
+\end{enumerate}
+\end{theoremx}
+
+These are costs of explicit constructions. We do not know the
+minimum number of guards. In (i) the matching host time can be
+much later than the scheduled read of generation $k$.
+
+\runin{\phantomsection\label{ex:594-guards}A query in rule~594.}
+Ask for a one at offset zero and a zero at offset seven.
+Here $W=400$, $H=560$, $p=10$ and $v=0$.
 \begin{center}\small
-\begin{tabular}{@{}lll@{}}
+\begin{tabular}{@{}lrrrr@{}}
 \toprule
-Rule~54 row & Halting test & Middle length\\\midrule
-Original & Three sites on a grid (Thm.~\ref{thm:E}) & Exponential lower bound (Prop.~\ref{prop:output})\\
-Same row & Word $\eta$ anywhere (Thm.~\ref{thm:word}) & Unchanged\\
-New program & Same word (Thm.~\ref{thm:loader}) & $O(n+1)$, printed in logspace\\
-\bottomrule
+ & Data 0 & Data 7 & Guard 1 & Guard 2\\\midrule
+Site & $(10,559)$ & $(-2790,559)$ & $(200,-512)$ & $(234,-506)$\\
+Colour & 1 & 0 & 1 & 1\\\bottomrule
 \end{tabular}
 \end{center}
+If sites $z,z+7$ show $1,0$ in generation $k$, translate the table
+by $(-400(k+z),-560k)$ at host step $1378k+16$. Conversely the
+data sites differ at the same position within their blocks, leaving
+$5{,}089$ of $224{,}000$ possible displacements. The first guard
+reduces the count to 51 and the second leaves only $(0,0)$.
+At that alignment a difference is possible only while the layer
+shows its input row (Section~\ref{sec:circuit-guards}).
 
-\begin{overview}[fixed tails and target in Rule~54]\label{cor:fixed54}
-There are two nonempty period words with fixed absolute phases,
-a word $\eta$, eight positions in it and a single logspace transducer
-with the following property. On every binary string $x$ the transducer
-prints a middle of length $O(|x|+1)$ between the two periodic tails.
-On this row the following are equivalent.
-\begin{enumerate}[nosep,label=(\roman*)]
-\item $x$ belongs to the \hyperref[src:binary]{halting language $\mathcal H$
-of Section~\ref*{sec:2.5}}.
-\item The word $\eta$ occurs.
-\item The restriction of $\eta$ to the eight positions occurs.
-\end{enumerate}
-Both tests allow every integer translate and every elementary time
-$t\ge0$. Both fail on malformed strings.
-\end{overview}
-The 15-state interpreter runs a fixed machine $U$ which interprets
-the machine and input encoded in $x$ (proof in Section~\ref{sec:compact}).
+\runin{When does the exterior matter?}In rule~594 the input can
+vary along one finite segment of a single row. On the fixed
+circuit background an unrestricted pattern search can detect
+halting. On finite changes to an all-dead or all-live plane
+every such search is decidable. We prove this separation in
+42 classes (Section~\ref{sec:limits}).
 
-\runin{How the signal works.}The machine halts exactly when the
-queue reads a one at phase~98. On the grid, zeros at both train
-probes certify maximum length, hence a read of one. A third zero
-locates the first unused program station in the sampled slot.
-Its slot belongs to the tested progression exactly at phase~98.
-Conversely, every read of one at that phase gives all three zeros
-before the train reaches the station
-(Theorem~\ref{thm:E}, Figure~\ref{fig:crossing}).
+\runin{Three ways to transfer a test.}The circuits of
+Section~\ref{sec:9} write each generation into a fresh layer.
+Section~\ref{sec:54} reuses the same columns in 296 further
+classes. There we can exploit a short marker and a prescribed
+alignment for positive instances (Theorem~\ref{thm:direct-transfer}).
+Section~\ref{sec:alarm} gives a different argument for hosts
+that implement an alarm. A narrow disturbed strip cannot fool
+four probes spaced along one column. None of these three arguments
+uses a halting word for Rule~54.
 
-Without the grid the same three zeros already match after one step,
-even for a machine that runs forever. In any match of the eight
-probes, four bits at the train ends and three at the station together
-locate the first unused station and force a time divisible by four.
-The distant program bit then singles out phase~98
-(Theorem~\ref{thm:word}). To exclude false matches we follow every
-collision (Lemma~\ref{lem:geometry}).
-
-\runin{From a row to a plane.}Copy a row vertically. On a cross of
-five cells the live count $3m+\ell+r$ lies in $\{1,2,3\}$ exactly
-when $R(\ell,m,r)=m\oplus(\ell\lor r)=1$, where $\oplus$ denotes
-exclusive or. Rule~766 accepts these totals, so every row follows Rule~54.
-
+In Section~\ref{sec:anywhere} we use a marked Rule~54 word
+from~\cite{companionRule54} in the first two constructions
+and the exact simulations of~\cite[Theorem~2]{companionIntrinsic}
+in the third. The resulting census is a lower bound for a
+fixed observation problem.
 \input{census-guide}
-\needspace{10\baselineskip}
-\section{Planar rules and the observation problem}\label{sec:2}
-A planar automaton updates $\mathbb Z^2$ synchronously by a fixed local
-rule on a finite neighbourhood. Our hosts have states dead (0) and
-live (1). A configuration fixed by the global map $F$ is \emph{still}. Capitalised
-Rule~54 and Rule~110 denote elementary rules, since the planar hosts
-in Section~\ref{sec:54} include both numbers.
+
+\section{Rules, inputs and observation}\label{sec:2}
+A planar cellular automaton updates $\mathbb Z^2$ synchronously
+by a fixed local rule on a finite neighbourhood. Write $F$ for
+the global update. We take $x$ increasing to the right and $y$
+downwards. A plane fixed by $F$ is \emph{still}. Capitalised
+Rule~54 and Rule~110 denote elementary rules. Both numbers also
+occur among the planar hosts.
 
 \def\censusRuleNumbering{}
+\def\shortRuleNumbering{}
 \input{../shared/rule-numbering}
+The $2^{10}$ outer-totalistic rules treat 2a and 2o alike.
+The $2^6$ totalistic rules use only the live count on the
+five-cell cross~\cite{packard}. Our lower bound includes 65
+outer-totalistic classes, four of them totalistic.
+Exchange pairs 94 with 2143 and 766 with 2055, and fixes 1953
+and 2142. For elementary rules the triple $(l,m,r)$ selects
+bit $4l+2m+r$ counted from zero~\cite{wolfram83}.
 
-Theorem~\ref{thm:planar-logspace} covers 65 outer-totalistic classes,
-including four totalistic ones. Exchange pairs 94 with 2143
-and 766 (B123/S012V) with 2055, and fixes 1953 and 2142.
-
-\subsection{Universality}\label{sec:2.5}
-
-\begin{definition}[intrinsic universality]\label{def:1}
-A host $F$ is \emph{intrinsically universal} if it
-\emph{block-simulates} every planar cellular automaton $f$. For each
-$f$ there must be positive integers $W,G$ and an injection of its
-states into $W\times W$ host blocks whose cellwise substitution $E$
-satisfies $F^G(E(c))=E(f(c))$ on all configurations $c$. This is
-injective bulking with square blocks and zero drift. More generally
-one allows rectangles and a translation~\cite[Definition~1]{ollinger08}
-(see also~\cite{bulking1,bulking2}). The idea goes back to
-Banks~\cite{banks70,banksthesis}.
-\end{definition}
+\subsection{The source problem and spacetime grids}\label{sec:2.5}
 
 \runin{Source problem.}A binary machine has $s>0$ states numbered from
 zero. Each instruction writes a bit, moves one site left or right and
@@ -164,388 +176,59 @@ successor number plus one. Append the initial state plus one, scanned
 bit and both lists, left first, prefixing each by its length plus one.
 Let $\mathcal H$ consist of the exact encodings of halting instances.
 This is the usual computably enumerable complete halting problem~\cite{computability}.
+We measure transducers on binary strings with read-only input,
+write-only output and a work tape using $O(\log(n+2))$ cells
+on inputs of length $n$.
 
-\needspace{16\baselineskip}
-\begin{definition}[universality by pattern occurrence]\label{def:2}
-A planar rule $F$ is \emph{weakly computationally universal} if a
-total computable encoder, a finite pattern $h$ and a spacetime grid,
-all fixed before the input, satisfy the following conditions.
-\begin{enumerate}
-\item \emph{Start.} The encoder maps each instance to a
-\emph{piecewise-periodic} configuration. It gives a finite partition
-of the plane into axis-aligned rectangles, possibly unbounded, and
-a finite tile repeated on each rectangle. Finite exceptions can
-be made singleton rectangles by splitting along their edges.
-\item \emph{Halting.} The machine halts exactly if $h$ occurs at a
-grid point. The specified cells of $h$ may have gaps. The grid
-consists of all points $u+\sum_{j=1}^m k_jv_j$ with nonnegative
-time, for fixed $u,v_j\in\mathbb Z^3$ and arbitrary $k_j\in\mathbb Z$.
-\end{enumerate}
-Only halting need be signalled. The plane may keep evolving.
-\end{definition}
-
-Margenstern's strong universality~\cite[Section~1]{margenstern}
-requires a quiescent exterior and two identical consecutive
-configurations to signal halting.
-
-\runin{Unrestricted occurrence.}Taking the origin and three unit
-generators in Definition~\ref{def:2} allows every integer translate at
-every time $t\ge0$. All specified bits must agree simultaneously.
-On the line we likewise allow every integer translate. A \emph{word}
-specifies an entire finite interval. A \emph{fully specified square
-pattern} assigns a bit to every site of $\{0,\ldots,s-1\}^2$ for a
-fixed $s>0$. Both colours are allowed. Removing a grid restriction
-can introduce false positives.
+A \emph{spacetime grid} is a set
+\[
+ \Gamma=\left\{u+\sum_{j=1}^m k_jv_j:k_j\in\mathbb Z\right\}
+             \cap(\mathbb Z^2\times\mathbb N)
+ \quad (u,v_j\in\mathbb Z^3).
+\]
+A hit at $(X,Y,T)$ requires all prescribed colours at the offsets
+from $(X,Y)$ in $F^T(c)$. Taking $u=0$ and three unit generators
+recovers unrestricted occurrence. We never give the observer an
+input-dependent computation to find a suitable time or place.
 
 \subsection{Occurrence languages}\label{sec:languages}
-Fix the rule and observer, including any grid. Accept a binary description
-of a start if it is valid and the observer succeeds. Trailing bits are invalid.
-\begin{itemize}[nosep]
-\item \emph{Tiled plane.} Give any partition of Definition~\ref{def:2} by a
-count and \hyperref[app:records]{rectangle records} (Appendix~\ref*{app:printing}).
-Reduce absolute coordinates modulo the tile dimensions.
-\item \emph{Bitmap.} Give one bounded rectangle record without a count.
-Its box-sized tile flips precisely the sites marked one on a fixed tiled plane.
-\item \emph{Row.} Give three words in spatial order. The middle starts at
-cell 4. Repeat the nonempty outer words on their respective sides.
-Write $0e$ for bit $e$ and end each word with a one.
-\end{itemize}
-Size bounds apply only to reduction outputs. Check dimensions,
-ordered bounds and unique coverage by splitting at all finite cuts.
-Enumerate grid points by increasing coefficient bound, skipping negative
-times. Each backward cone is finite, giving computable enumerability.
 
-\Needspace{20\baselineskip}
-\begin{theoremx}[three halting tests on one plane in 335 classes]\label{thm:planar-logspace}
-For each of the 650 rules in the 335 classes below there are
-three fixed tests and a logspace transducer. On every $n$-bit string
-$x$ the transducer prints a valid description of a plane $c_x$ by at
-most five tiled rectangles in $O(n+1)$ bits.
-The following statements are equivalent.
-\begin{enumerate}[nosep,label=(\roman*)]
-\item $x\in\mathcal H$, the \hyperref[src:binary]{halting language of Section~\ref*{sec:2.5}}.
-\item Three distinct horizontal sites have the prescribed colours
-at a point of the prescribed spacetime grid on the orbit of $c_x$.
-\item The prescribed pattern on at most twelve distinct sites occurs anywhere
-on that orbit.
-\item\phantomsection\label{cor:filled-square}
-The fully specified square pattern occurs anywhere on that orbit.
-\end{enumerate}
-Both unrestricted tests allow every translate and time $t\ge0$.
-The three tests may succeed at different places and times.
-For malformed $x$ all three fail.
+\begin{definition}[tiled starts and bitmaps]\label{def:starts}
+A \emph{tiled plane} is specified by a finite partition into
+axis-aligned rectangles, possibly unbounded, with a finite
+rectangular tile repeated in each. Read each tile by reducing
+absolute coordinates modulo its dimensions. A \emph{bitmap}
+specifies one finite rectangle of bits. Its ones flip exactly
+those sites of a fixed reference plane. The reference need not
+be still.
+\end{definition}
 
-For each of 152 rules $r$ in 82 of these classes there also exist a
-reference plane $B_r$ described by at most five tiled rectangles and
-a second logspace transducer. On every input $x$ it prints a bitmap
-of bounded height and area $O(n+1)$ whose flips turn $B_r$ into
-the same $c_x$.
-\end{theoremx}
+Fix the rule, pattern and grid. The occurrence language consists
+of valid descriptions of starts yielding a hit. We consider tiled
+descriptions and, separately, bitmaps for a specified tiled
+reference. Use the rectangle records of
+\paperlink{census/supplement.pdf}{Supplementary Appendix~G}.
+Trailing bits are invalid. Check dimensions, ordered bounds
+and unique coverage by splitting at the finite cuts.
+Enumerate grid points by increasing coefficient bound.
+Each backward cone is finite, proving computable enumerability
+in both formats.
 
-\runin{Proof outline.}Both constructions run the fixed machine $U$
-on the block encoding of $x$ from
-\hyperref[app:interpreter]{Appendix~\ref*{app:printing}}.
-For each rule one logspace transducer prints the plane $c_x$ for
-all three tests (Section~\ref{sec:planar-logspace}). We prove the
-grid equivalence separately. For the unrestricted tests we show
-on the same orbit that
-\[
- x\in\mathcal H
- \ \Longrightarrow\ \text{the square occurs}
- \ \Longrightarrow\ \text{the sparse pattern occurs}
- \ \Longrightarrow\ x\in\mathcal H .
-\]
-\runin{Rule~54 in 322 classes.}Direct codes and circuits transfer
-the compact row's grid test (Sections~\ref{sec:54}--\ref{sec:finite}).
-On halting, the row displays $\eta$ with three extra bits.
-Both the reference origin and the time are divisible by four
-(Lemma~\ref{lem:compact}). The aligned display fixes the whole square,
-including the sparse pattern. Conversely, a sparse hit at any translate and time must
-recover the eight bits of Corollary~\ref{cor:fixed54} at one source
-origin in one generation, even across a cut
-(Sections~\ref{sec:direct-guards}--\ref{sec:circuit-guards}).
+\begin{definition}[universality by pattern occurrence]\label{def:2}
+Call a rule \emph{weakly computationally universal} if a total
+computable map from machine instances to tiled planes and a fixed
+finite pattern and grid make a hit equivalent to halting.
+\end{definition}
 
-\runin{A column alarm in thirteen classes.}Intrinsic universality
-gives exact simulation at multiples of a fixed delay. We add a
-southward alarm to the 15-state interpreter (Section~\ref{sec:alarm}).
-At simulated times row one stays blank without a halt. One round
-after a halt a single alarm there gives the grid test. Its spread
-fixes a square containing four equally spaced sites down a column,
-coloured $a,a,b,b$ with $a\ne b$. The spacing is a multiple of the
-blank tiling's vertical period, so a match requires two differences
-from that evolving tiling. Without a halt the disturbance stays in
-a strip of height at most the spacing. Even between simulated steps
-it meets at most one probe.
+Equivalently some fixed observer has a c.e.-complete tiled-start
+language under computable many-one reductions. In the reverse
+direction replace any malformed output of a reduction by one fixed
+valid negative description. Such a description exists, since
+validity alone is decidable. This criterion requires only a halt
+signal. Even a transient match suffices.
+Theorem~\ref{thm:planar-logspace} gives three fixed observers that agree
+on the reduction outputs. We make no such claim on arbitrary starts.
 
-\begin{overview}[separation by the exterior]\label{cor:exterior}
-For 80 rules in 42 of the 82 bitmap classes, all three occurrence
-problems are $\Sigma^0_1$-complete under logspace many-one reductions
-on finite changes to the fixed tiled plane $B_r$. On finite changes
-to either uniform plane, occurrence is decidable even with the
-pattern and grid as inputs.
-\end{overview}
-\begin{proof}
-Section~\ref{sec:planar-logspace} proves completeness in all 82
-classes. In 42 of them, enlarge a square enclosing the initial
-changes to a uniform plane by one layer. Differences from the uniform
-orbit then stay inside this square forever. Appendix~\ref{app:limits}
-gives the count and the decision procedure.
-\end{proof}
-The reference plane may have infinite seams. In rule~594 it has
-no vertical period (Section~\ref{sec:finite}). In eleven classes
-the separation holds even with a doubly periodic exterior.
-For example, in Banks' rule~3506 four sites suffice on finite changes
-to such a tiling (Proposition~\ref{prop:four}), while occurrence is
-decidable on finite changes to either uniform plane~\cite[Section~10]{companionFinite}.
-
-\phantomsection\label{ex:594-guards}
-\runin{Why a simulation needs guards.}In rule~594 requiring both
-colours at the eight data sites leaves 5,089 of 224,000 displacements
-within a block to check. Two extra live sites, called \emph{guards},
-reduce this to 51 candidates and then to $(0,0)$ (Section~\ref{sec:circuit-guards}).
-The square containing these ten sites has side
-$2{,}845{,}670{,}863{,}274{,}000$
-(\paperlink[10]{census/supplement.pdf}{Supplementary Appendix~F}).
-
-\needspace{13\baselineskip}
-\runin{Counting classes.}Under $r\mapsto\min(r,r^*)$ the three lists
-below are disjoint, using \cite[Theorem~2]{companionIntrinsic} for
-the intrinsic hosts. The twenty rules here fixed by colour exchange
-all use direct codes. The last columns count classes and rules admitting a fixed exterior
-(Section~\ref{sec:finite}).
-\begin{center}\small
-\begin{tabular}{@{}lrrlrr@{}}
-\toprule
- & & & & \multicolumn{2}{c}{Bitmap}\\
-\cmidrule(l){5-6}
-Construction & Classes & Rules & Sparse sites & Classes & Rules\\\midrule
-Direct Rule~54 codes (Thms.~\ref{thm:loader}, \ref{thm:F}) &296&572&8 to 11&43&74\\
-Rule~54 circuits (Thms.~\ref{thm:loader}, \ref{thm:tower54}) &26&52&10 or 12&26&52\\
-Column alarm (Proposition~\ref{prop:four}) &13&26&4 in a line&13&26\\\midrule
-\textbf{Total} &\textbf{335}&\textbf{650}& &\textbf{82}&\textbf{152}\\
-\bottomrule
-\end{tabular}
-\end{center}
-
-Three truth tables give $64+56+42=162$ distinct classes by vertical
-copies, checkerboards and checkerboards with doubled rows
-(\paperlink[2]{census/supplement.pdf}{Supplementary Appendix~A}).
-They certify the evolution of encoded rows. With more general
-columns, translating the probes can make some of them read the
-next source bit while others still read the current one. Together
-they can then match a pattern absent at every source origin
-(Section~\ref{sec:direct-guards}). For each direct code we therefore
-check that every hit recovers all eight bits relative to one origin.
-
-The \paperlink{census/supplement.pdf}{directory} chooses one layout
-per class for all three tests. In 604 and 2588 it replaces the
-checkerboards by codes that admit a cut, so the input can vary
-within a band. \paperlink[4]{census/supplement.pdf}{Supplementary
-Section~B.3} gives the counts by number of probes. Of the 1,745
-classes outside our lower bound, at least 26 admit decision
-procedures on all tiled starts (Appendix~\ref{sec:decidable}).
-
-\runin{What may the observer compute?}Sutner~\cite[pp.~228--229]{sutner}
-asks this question. Delvenne, K\r{u}rka and Blondel~\cite{delvenne}
-use model checking. Cotler, Hongler and Hudcová~\cite[Question~H.5]{cotler}
-ask how prevalent local universality is as the alphabet or radius grows.
-They require decoding each simulated step. Our finite census requires
-only a halt signal, with pattern and grid fixed before the machine.
-Durand and Róka's synchronous definition~\cite{durandroka}
-in~\cite[full version, Appendix~A, Definition~30]{baburin} requires
-an output decoder and finite changes to a fixed ultimately periodic
-background. Our code for rule~766 repeats each input bit down a column.
-
-Here even a transient match on the prescribed sites suffices.
-Configuration reachability~\cite[p.~64]{nearythesis} specifies a
-whole configuration. Invasion~\cite[Section~3.2]{invasion} asks
-whether the distance between the extreme disagreements grows as a
-periodic row and a finite perturbation evolve.
-
-\runin{Which parts of the test are fixed?}
-\href{https://www.wolframscience.com/nks/p697--the-threshold-of-universality-in-cellular-automata/}{Wolfram}~\cite[p.~697]{nks}
-asked whether Rule~54 could be universal. Mart\'{\i}nez,
-Seck-Tuoh-Mora and Zenil~\cite[Section~2.6]{martinezzenil} reviewed
-the evidence from glider collisions while the question was open.
-Schüle~\cite[Section~2.2]{schuele} considers word occurrence
-with both periods and the target as inputs and lists Rule~54
-as a candidate. Richard~\cite[Definition~1.1]{richard} fixes a
-machine and a contiguous word sought anywhere. A logspace encoder
-prints a middle and two periods that may vary with the input.
-In Corollary~\ref{cor:fixed54} only the middle varies, even as
-the simulated machine changes. Both absolute phases stay fixed.
-
-For Rule~110 Cook proposed looking
-for a new glider when the simulated tag system stops appending
-symbols~\cite[p.~11]{cook04}. His later compiler specifies a 14-bit
-word~\cite[Section~1]{cook09}. Such a test must exclude stray
-matches during the computation. For Rule~54 we do this for just
-eight bits at every elementary time and preserve the whole word
-$\eta$ through the program change.
-Lindgren and Nordahl~\cite[Section~2]{lindgrennordahl} compare finite
-changes to a quiescent state with finite changes to a background periodic
-in space and possibly in time.
-
-\input{census-detector}
-\input{census-word}
-\input{census-loader}
-
-\section{Direct encodings of rows}\label{sec:54}
-\subsection{Transferring the grid test}\label{sec:transfer}
-One source generation is one elementary Rule~54 step. Grouped tick
-$t$ corresponds to source generation $k=4t$. At that generation
-Theorem~\ref{thm:E} tests $i=x_j+\delta$, where
-$x_j=3-4P(D+jC)$ and $\delta\in\{0,644\,346,684\,330\}$.
-The compact program moves the phase~98 slots, preserving the relative
-display. Use $x'_j,C',D'$ for $x_j,C,D$. Both grids use residues
-$3,1,1$ modulo four.
-
-\begin{lemma}[affine readout]\label{lem:readout}
-Fix either family of rows and an effective planar layout as in
-Definition~\ref{def:2}. At source generations
-$k$ divisible by four, suppose that source bit $i$ appears at
-\[
- (x_e+\alpha i+\beta k,\ y_e+\gamma k,\ d+gk),
- \qquad e=i\bmod q,
-\]
-up to a fixed inversion for residue $e$. All parameters are fixed
-integers with $q,g>0$, $q\mid 4PC$ and $0\le d<4g$. Then the host
-admits the required fixed-grid halting test.
-\end{lemma}
-\begin{proof}
-Since $q\mid 4PC$, each $\delta$ fixes $e$ independently of $j$.
-At $j=k=0$ take the three positions
-with the colours encoding zero. Coincident positions agree since some
-instance halts. For $k=4t$ the translation generators are
-\[
- (-4PC\alpha,0,0)\qquad\text{and}\qquad(4\beta,4\gamma,4g).
-\]
-Since $0\le d<4g$, the host step $T=d+4gt$ is nonnegative exactly for $t\ge0$.
-Thus the host grid test is equivalent to the source grid test.
-\end{proof}
-
-\begin{center}\small
-\begin{tabular}{@{}llrrrr@{}}
-\toprule
-Construction & Bit location & $\alpha$ & $\beta$ & $\gamma$ & $g$ \\\midrule
-Direct (Thm.~\ref{thm:F}) & Source block's first column & $g$ & 0 & 0 & 1 or 2 \\
-Circuit (Thm.~\ref{thm:tower54}) & Block of width $W$, height $H$ & $-W$ & $Ws$ & $-H$ & $G$ \\\bottomrule
-\end{tabular}
-\end{center}
-
-Direct codes read generation $k$ at host step $T=gk$. Circuits
-read it at $T=Gk+d$ with drift $s$ blocks per generation.
-For block width $w$ and window radius $r$, moving a cut
-$r$ sites into a tail of period $p$ gives horizontal period
-$w\operatorname{lcm}(p,q)$ even in reverse order
-(Section~\ref{sec:planar-logspace}).
-
-\subsection{The direct simulations}
-
-\begin{theoremx}[direct simulations of Rule~54 in 296 classes]\label{thm:F}
-The 64 rules
-\begin{equation}\label{eq:family54}
- 44+2a+16b+64c+128d+256e+512f,\qquad a,b,c,d,e,f\in\{0,1\}.
-\end{equation}
-and the 232 further rules of \paperlink[5]{census/supplement.pdf}{Supplementary
-Appendix~C}, together with their exchanges, are weakly computationally
-universal (Definition~\ref{def:2}). Each simulates every starting row of
-Rule~54 in one or two host steps per generation. At each encoded
-generation every source bit can be read from one cell.
-\end{theoremx}
-
-\runin{The common identity.}Set $g=2$ for the twelve column pairs
-and 21 pairs with spacers, $g=1$ for the other 263 codes.
-The encoding $E_p(a)$ starts block $i$ at column $gi$ and may depend
-on $p\bmod2$ and $i\bmod q$ for $q=1,2$ or 4. In each class we check
-\[
-   F^g(E_p(a))=E_{p+1}(R(a)).
-\]
-This simulates rows only.
-
-\runin{Finding the codes.}A vertical period is a cycle through a
-readable row in a graph of compatible rows. For one host step a vertex
-stores two successive rows. Appending a third tests the middle row
-against the identity above. For two steps use five rows, or three
-if the vertex also stores the intermediate truth tables.
-The \repofile{data/search/README.md\#periodic-rule-54-columns}{cycle
-searches} impose no height cutoff. They restrict the row functions.
-For example, at each pair of space and time parities the
-\repofile{data/search/period2.cpp}{period-two search} allows a constant,
-the current bit, its right neighbour or the complement of either.
-The \repofile{data/search/period4.py}{period-four search} takes one such
-function per row and optionally flips it according to the parity of
-$\lfloor(i+1)/2\rfloor+ep$ for a common $e\in\{0,1\}$.
-The \repofile{data/search/two_ticks.cpp}{spacer search} uses the
-current bit and the parity of $i+p$ in the data column, with a fixed
-spacer restored every two host steps. Failure in these searches says
-nothing about codes outside the specified families.
-
-\subsection{Copying the row}
-
-In a vertical copy both vertical neighbours equal the centre. Rule~54
-therefore requires exactly the following entries.
-\begin{center}\small
-\begin{tabular}{@{}lccc@{}}
-\toprule
-Live horizontal neighbours & 0 & 1 & 2 \\\midrule
-Dead centre & B0 off & B1 on & B2o on \\
-Live centre & S2o on & S3 off & S4 off \\
-\bottomrule
-\end{tabular}
-\end{center}
-The centre flips exactly when either horizontal neighbour is live.
-The three required entries weigh $4+8+32=44$. Six free entries
-give~\eqref{eq:family54}. Matching B2a and S2a to B2o and S2o leaves
-sixteen outer-totalistic rules. For totalism a dead centre fixes
-totals 0 through 2 and a live centre 3 through 5, forcing rule~766.
-
-\subsection{Changing the columns}
-
-Rule~2288 encodes zero by \code{010} and one by \code{111} on a dead
-exterior. The middle row stays live by S2o and S4. Each outer row has
-one live vertical neighbour, so B2a and B3 give birth precisely with
-one or two live horizontal neighbours, and S1 gives survival only with
-neither. Thus both outer rows run Rule~54. B0 and B1 keep the exterior
-dead.
-
-
-A column can also depend on a neighbouring bit. In rule~390 the word
-$ab$ repeats down the column over site $i$, with $a$ the bit at $i$ and
-$b$ the bit at $i+1$. Even rows copy the source and odd rows shift it
-one place, a distinction that matters for unrestricted occurrence
-(Section~\ref{sec:direct-guards}).
-
-\begin{proof}[Proof of Theorem~\ref{thm:F}]
-Constant columns follow from the truth table. For codes depending on a
-single bit per block, test all eight source triples in each phase. In
-$g$ steps the middle block sees only its two neighbours. Vertically,
-check one period, or the strip and its first exterior row on each side.
-More distant rows stay dead by B0. For overlapping column codes test
-all 32 five-bit words at each row and column residue. These supply the
-three updated bits needed for the new middle column. In a paired code
-with spacers, the intermediate data column depends on its bit and the
-spacer on its two neighbours. Eight triples therefore suffice for the
-second step, including restoration of spacers. Translation and induction
-lift the finite identities to every row, site and generation.
-
-For all 296 codes Lean checks that for each phase $p$ and column $i$
-some height $y$ and bit $b$, independent of $a$, satisfy
-\[
- E_p(a)(gi,y)=a(i)\oplus b.
-\]
-Thus every phase encodes the row injectively.
-
-For either starting row use Lemma~\ref{lem:readout} with $d=0$,
-$q\mid4$ and window radius at most one. At host step $T=4gt$ the initial
-phase returns. Read the three distinct columns $gi$.
-In row zero test single columns for $000$, except
-in 909 and 3186 where the two positions $1\bmod4$ show complements,
-giving $011$. Test the left cells of the pairs in \paperlink[5]{census/supplement.pdf}{Supplementary Table~1}
-for $111$ in row zero. For \paperlink[7]{census/supplement.pdf}{Supplementary Table~4} all three indices
-are odd, so use the listed sampling row and colour three times.
-Complement the start and test for $F^*$.
-\end{proof}
 
 \section{Single-use circuits for Rule~54}\label{sec:9}
 Single-use gates require a fresh row of identical $W\times H$ blocks
@@ -565,7 +248,7 @@ origin, with $x$ increasing rightwards and $y$ downwards. The caps
 reverse source order, placing cell $i$ in column $-i$. Each generation
 moves up one block and shifts by $s$ columns (Figure~\ref{fig:readout}).
 For $i\in\mathbb Z$, $k\ge0$, let $a_k(i)$ be bit $i$ after $k$
-source generations. In the layout $C$ of row $a$ read at offset $p$
+source generations. In $C=C(a)$ read at offset $p$
 on the bottom edge.
 \begin{equation}\label{eq:read}
 a_k(i)=v\oplus F^{Gk+d}(C)\bigl(W(sk-i)+p,\ H-1-Hk\bigr).
@@ -598,48 +281,555 @@ In wire order
  Q=m\oplus\ell,\quad X=r\oplus m,\quad b=m\oplus(r\lor\ell).
 \]
 There is no circular dependence. Sending $r$ requires no message
-and sending $X$ needs only $m$ from the right. The Rule~110 layouts
-use AND in place of XOR in $Q,X$.
+and sending $X$ needs only $m$ from the right.
 
 \input{stripe81}
 
 \input{circuits54}
 
-\input{census-bands}
+\input{census-anywhere}
+\FloatBarrier
 
-\section{From grid tests to unrestricted occurrence}\label{sec:anywhere}
-\runin{Two checks for a Rule~54 layout.}Fix the encoding, a sparse
-pattern and a fully specified square containing it at fixed offsets,
-all before choosing the input. It suffices to prove the following.
-\begin{enumerate}[nosep]
-\item Every sparse hit, at any host time and translate, recovers
-the eight bits on $S_8$ at one source origin in one generation.
-\item A display of $\widehat\eta$ at source position $4Z$ and
-generation $k=4t$ forces a translate of that same square.
-\end{enumerate}
-By Theorem~\ref{thm:word} and Lemma~\ref{lem:compact}, only the
-construction of the square needs the prescribed alignment.
+
+\section{Direct encodings of rows}\label{sec:54}
+
+The circuit proof used the two colours of the query to force
+a genuine read. Another approach uses a known short piece of
+a larger display. We first build simulations that reuse the
+same columns at every generation. Then we test which translations
+of their pictures could give the wrong bit.
+
+\subsection{The direct simulations}
+
+\begin{theoremx}[direct simulations of Rule~54 in 296 classes]\label{thm:F}
+The 64 rules
+\begin{equation}\label{eq:family54}
+ 44+2a+16b+64c+128d+256e+512f,\qquad a,b,c,d,e,f\in\{0,1\},
+\end{equation}
+and the 232 further rules of \paperlink{census/supplement.pdf}{Supplementary
+Appendix~C}, together with their exchanges, each simulate every starting row of
+Rule~54 in one or two host steps per generation. At each encoded
+generation every source bit can be read from one cell.
+\end{theoremx}
+
+\runin{The common identity.}Set $g=2$ for the twelve column pairs
+and 21 pairs with spacers, $g=1$ for the other 263 codes.
+The encoding $E_p(a)$ starts block $i$ at column $gi$ and may depend
+on $p\bmod2$ and $i\bmod q$ for $q=1,2$ or 4. In each class we check
+\[
+   F^g(E_p(a))=E_{p+1}(R(a)).
+\]
+Here $p=k\bmod2$ and $R$ also denotes the global Rule~54 map.
+Choose the periodic versions of the strips described below.
+The columns then repeat with height $H$, independently of the input.
+We impose no horizontal periodicity on the source row.
+
+\runin{Finding the codes.}A vertical period is a cycle through a
+readable row in a graph of compatible rows. For one host step a vertex
+stores two successive rows. Appending a third tests the middle row
+against the identity above. For two steps use five rows, or three
+if the vertex also stores the intermediate truth tables.
+The \repofile{data/search/README.md\#periodic-rule-54-columns}{cycle
+searches} impose no height cutoff. They restrict the row functions.
+For example, at each pair of space and time parities the
+\repofile{data/search/period2.cpp}{period-two search} allows a constant,
+the current bit, its right neighbour or the complement of either.
+The \repofile{data/search/period4.py}{period-four search} takes one such
+function per row and optionally flips it according to the parity of
+$\lfloor(i+1)/2\rfloor+ep$ for a common $e\in\{0,1\}$.
+The \repofile{data/search/two_ticks.cpp}{spacer search} uses the
+current bit and the parity of $i+p$ in the data column, with a fixed
+spacer restored every two host steps. Failure in these searches says
+nothing about codes outside the specified families.
+
+\runin{Copying the row.}
+In a vertical copy both vertical neighbours equal the centre. Rule~54
+therefore requires exactly the following entries.
 \begin{center}\small
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}lll@{}}
+\begin{tabular}{@{}lccc@{}}
 \toprule
-Layout & Recovering one origin & Filling the square\\\midrule
-Periodic codes & Compatible triples & Repeat columns\\
-Bands & Also test across cuts & Use zero code outside\\
-Still-wire circuits & Two guards and read times & Reversed triples, idle layers\\
-Rule~131 & Four guards including parity & Centred triples, even idle phase\\
+Live horizontal neighbours & 0 & 1 & 2 \\\midrule
+Dead centre & B0 off & B1 on & B2o on \\
+Live centre & S2o on & S3 off & S4 off \\
 \bottomrule
 \end{tabular}
 \end{center}
-Write $n_0=h-\ell+1$ for the length of $\eta$.
+The centre flips exactly when either horizontal neighbour is live.
+The three required entries weigh $4+8+32=44$. Six free entries
+give~\eqref{eq:family54}. Matching B2a and S2a to B2o and S2o leaves
+sixteen outer-totalistic rules. For totalism a dead centre fixes
+totals 0 through 2 and a live centre 3 through 5, forcing rule~766.
+Indeed the total $3m+l+r$ is in $\{1,2,3\}$ exactly when
+$m\oplus(l\lor r)=1$.
 
-\input{census-anywhere}
+A checkerboard carrying data on alternate sites adds 56 classes,
+and doubling each checkerboard row adds 42 more.
+\paperlink{census/supplement.pdf}{Supplementary Appendix~A}
+counts overlaps and excludes duplicate exchanges.
+Thus three six-entry truth tables already give 162 classes.
+The other layouts supply a further 134.
+
+\runin{Changing the columns.}
+Rule~2288 encodes zero by \code{010} and one by \code{111} on a dead
+exterior. The middle row stays live by S2o and S4. Each outer row has
+one live vertical neighbour, so B2a and B3 give birth precisely with
+one or two live horizontal neighbours, and S1 gives survival only with
+neither. Thus both outer rows run Rule~54. B0 and B1 keep the exterior
+dead. Two dead rows isolate successive copies of this strip.
+
+A column can also depend on a neighbouring bit. In rule~390 the word
+$ab$ repeats down the column over site $i$, with $a$ the bit at $i$ and
+$b$ the bit at $i+1$. Even rows copy the source and odd rows shift it
+one place, a distinction that matters for unrestricted occurrence
+(Section~\ref{sec:direct-guards}). The opening
+example uses the rule~52 code. In generation zero even columns
+repeat $\mathtt{b0ba0a}$ and odd ones $\mathtt{a0ab0b}$, with
+$a$ the current bit and $b$ its right neighbour.
+
+\begin{proof}[Proof of Theorem~\ref{thm:F}]
+Constant columns follow from the truth table. For codes depending on a
+single bit per block, test all eight source triples in each phase. In
+$g$ steps the middle block sees only its two neighbours. Vertically,
+check one period, or the strip and its first exterior row on each side.
+More distant rows stay dead by B0. For overlapping column codes test
+all 32 five-bit words at each row and column residue. These supply the
+three updated bits needed for the new middle column. In a paired code
+with spacers, the intermediate data column depends on its bit and the
+spacer on its two neighbours. Eight triples therefore suffice for the
+second step, including restoration of spacers. Translation and induction
+lift the finite identities to every row, site and generation.
+
+For all 296 codes Lean checks that for each phase $p$ and column $i$
+some height $y$ and bit $b$, independent of $a$, satisfy
+\[
+ E_p(a)(gi,y)=a(i)\oplus b.
+\]
+Thus every phase encodes the row injectively.
+
+\end{proof}
+
+\subsection{Transferring an aligned display}\label{sec:display}
+
+Fix a word $w$ on $[l-1,r+1]$ with $l\le4<5\le r$.
+A mask $I\subseteq[l,r]$ selects offsets to be observed.
+For each $i$ take the entire $g\times H$ block on columns
+$gi,\ldots,gi+g-1$ starting at height zero in $E_0(w)$.
+This notation is unambiguous since the block uses at most the
+triple centred at $i$.
+
+\begin{theoremx}[direct transfer]\label{thm:direct-transfer}
+For each of the 296 classes of Theorem~\ref{thm:F} choose
+a vertically periodic code with $gH\le24$.
+Suppose $w_3w_4w_5w_6=\mathtt{0011}$ and $4,5\in I$.
+For every starting row $a$ the following implications hold.
+\begin{enumerate}[nosep,label=(\roman*)]
+\item If $w$ occurs in $a_{4t}$ at origin $4Z$, the selected
+blocks occur together on the host orbit of $E_0(a)$.
+\item Any occurrence of the selected blocks, at any place and
+time on that orbit, implies that $a_k(X+i)=w_i$ for every
+$i\in I$ at one origin $X$ in one generation $k$.
+\end{enumerate}
+Thus any property implying the aligned display and implied by
+an unrestricted match on $I$ is equivalent to occurrence of
+the selected blocks.
+\end{theoremx}
+
+\begin{proof}
+Take the periodic layouts of
+\paperlink{census/supplement.pdf}{Supplementary Appendix~C},
+including the periodic versions of the strips.
+At host step $4gt$ translate by $(4gZ,0)$.
+The horizontal period $q$ divides four and the phase is again
+zero. The one-bit margins supply every needed triple.
+
+For the converse let the hit occur at time $gk+u$ and translate
+$(gX+d,Y)$, with $0\le u,d<g$. The candidate alignment has only
+five parameters
+\[
+    k\bmod2,\qquad u,\qquad d,\qquad X\bmod q,\qquad Y\bmod H.
+\]
+For a given offset $i$ and source triple $A$, let $B_i(A)$
+be the intended block at phase zero. Let $B'_i(A')$ be the
+block seen at the candidate alignment with source triple $A'$
+centred at $X+i$. For $g=1$ use the column definition.
+For $g=2$ each pair at the beginning of a round uses its
+own bit alone. At $u=d=1$ the last output cell sees at most
+the second column of the next pair. Thus $A'$ suffices even
+across a block boundary and at an intermediate step.
+
+The following two finite tests specify the
+\repofile{lean/Rule54/DirectOccurrenceCheck.lean}{calculation}.
+\begin{enumerate}[nosep]
+\item Retain an alignment only if some bits $a,b,c,d'$ satisfy
+\[
+ B_4(001)=B'_4(abc),\qquad B_5(011)=B'_5(bcd').
+\]
+The actual source triples must have this overlap.
+\item For each surviving alignment and each $i\bmod q$,
+compare every pair of triples with different middle bits.
+In all cases $B_i(A)\ne B'_i(A')$.
+\end{enumerate}
+Consequently every selected block forces the correct middle bit
+at the same $X,k$. The checks use $gH\le24$ in all layouts.
+Complementing all host colours gives the result for the exchanges.
+\end{proof}
+
+\input{census-bands}
+
+
+\section{A four-site alarm}\label{sec:alarm}
+An exact block simulation gives no immediate control over the
+intermediate steps. To exclude false positives we make the alarm
+travel away from the computation. Without a halt the disturbance
+stays close to one row of blocks.
+
+\begin{definition}[intrinsic universality]\label{def:1}
+A host $F$ is \emph{intrinsically universal} if it
+\emph{block-simulates} every planar cellular automaton $f$. For each
+$f$ there must be positive integers $W,G$ and an injection of its
+states into $W\times W$ host blocks whose cellwise substitution $E$
+satisfies $F^G(E(c))=E(f(c))$ on all configurations $c$. This is
+injective bulking with square blocks and zero drift. More generally
+one allows rectangles and a translation~\cite[Definition~1]{ollinger08}
+(see also~\cite{bulking1,bulking2}). The idea goes back to
+Banks~\cite{banks70,banksthesis}.
+\end{definition}
+
+\runin{The alarm automaton.}Run the 15-state interpreter~\cite{rule54} on row zero, with all other
+rows initially blank. Each cell carries a tape bit and either a control
+state or no head, giving 32 ordinary symbols. Add one alarm symbol.
+Alarms and heads with undefined
+instructions set alarms at their own sites and one site south
+($+y$). Elsewhere apply the interpreter to ordinary horizontal triples
+and output blank on other triples.
+
+The interpreter can run any binary machine. A head with a defined instruction updates its bit and sends
+the control state to the indicated neighbour. A cell with no
+head retains its bit. Give priority to the arrival from the west
+in a tie. Ties never arise on the intended runs.
+
+\begin{proposition}[four collinear cells]\label{prop:four}
+Let a binary host simulate this 33-state automaton as in
+Definition~\ref{def:1} with side $w$, delay $g$ and vertical
+neighbourhood radius at most $R_v$. Put
+\[
+ B=w+2R_v(g-1),\qquad m=\lceil B/w\rceil,\qquad
+ D=wm,\qquad B\le D\le B+w-1.
+\]
+There is a logspace reduction of $\mathcal H$ to each of three
+occurrence tests on the same plane. The unrestricted tests are
+$a,a,b,b$ ($a\ne b$) down a column at spacing $D$ and a filled
+square of side $3D+1$. The grid test uses three horizontal sites.
+On $n$ input bits the reduction prints at most five tiled rectangles,
+or a bitmap of bounded height over a fixed doubly periodic plane,
+in $O(n+1)$ bits.
+\end{proposition}
+\begin{proof}
+Choose a fixed binary machine $U$ that recognises $\mathcal H$
+on tape words $z=e(x)=uB(x_1)\cdots B(x_n)$ with fixed prefix and
+fixed-length blocks for the two digits. Such a machine enumerates
+instances and step budgets, accepting only an exact match with a
+halting instance. The two digit blocks are distinct from blank.
+\paperlink{census/supplement.pdf}{Supplementary Appendix~G}
+gives the details. Use any such $U$, including the one in
+Section~\ref{sec:anywhere}.
+
+Fix a block simulation of the alarm automaton. Repeat the blank block in
+both directions. Compiling $U$ and $z$ onto the interpreter tape
+changes only finitely many blocks in row zero and preserves halting.
+By injectivity some pixel has different
+colours $a,b$ in the alarm and blank blocks. Read $a,a,b,b$ down
+one column at spacing $D$, spanning $3D+1\le3(B+w-1)+1$ cells.
+\par\smallskip\noindent
+\begin{minipage}{.61\linewidth}
+The first halted head at $(x,0)$ sends no instruction and
+alarms create no heads. After $q\ge1$
+further rounds the positive rows are blank except for alarms at
+$(x,1),\ldots,(x,q)$. Indeed alarms spread only southwards,
+and horizontal triples touching one give blank off its column.
+For $q=m+1$
+read the pixel in block rows $1,1+m,1+2m,1+3m$. The first two
+see the alarm and the last two see blank.
+
+\smallskip
+Without a halt only simulated row zero can be nonblank.
+At host step $T=gk+u$, $0\le u<g$, exact simulation of round $k$
+at step $gk$ and locality
+give the evolving blank tiling outside \mbox{$-R_vu\le y<w+R_vu$}.
+This strip (one placement shaded) has height $w+2R_vu\le B\le D$
+and meets at most one sample even at equality.
+\end{minipage}\hfill
+\begin{minipage}{.36\linewidth}\centering
+\begin{tikzpicture}[x=.93cm,y=-.88cm,font=\small,
+    probe/.style={circle,draw=blue!50!black,fill=white,inner sep=0pt,minimum size=.47cm}]
+  \node at (-.45,-.65) {After a halt};
+  \node at (2.85,-.65) {Without a halt};
+  \fill[black!15] (1.8,.60) rectangle (3.9,1.40);
+  \draw[black!50] (1.8,.60)--(3.9,.60) (1.8,1.40)--(3.9,1.40);
+  \foreach \x in {0,2.85} \draw[black!60] (\x,0)--(\x,3);
+  \foreach \y/\n/\p/\q in {0/1/a/c,1/1+m/a/?,2/1+2m/b/c,3/1+3m/b/c}{
+    \node[anchor=east] at (-.32,\y) {$\n$};
+    \node[probe] at (0,\y) {$\p$};
+    \node[probe] at (2.85,\y) {$\q$};
+  }
+  \draw[<->] (.57,1)--(.57,2) node[midway,right] {$D$};
+\end{tikzpicture}
+\end{minipage}
+\par\smallskip\noindent
+The evolving blank tiling retains vertical period $w$. Since $w\mid D$,
+at least three samples have the same colour $c$, ruling out $a,a,b,b$
+at every translate.
+
+\runin{Grid and square on the same plane.}Let $(i,j)$ be the pixel
+just used. Test for $b,a,b$ at
+\[
+  \bigl(w(\xi+\delta)+i,w+j,gk\bigr),\qquad
+  \delta=-1,0,1,\quad \xi\in\mathbb Z,\quad k\ge0 .
+\]
+Row one stays blank without a halt. One round after a halt at $\xi$
+it contains a single alarm at $\xi$. Even the middle site suffices
+on this grid.
+
+After $m+1$ rounds from the halt take the square of side $3D+1$
+starting at $(w\xi+i-w,w+j)$. Its filling is fixed since it meets
+only positive block rows, with just the $m+1$ alarms at $\xi$
+against blank blocks. It contains the four probes at column offset
+$w$, so any occurrence proves halting.
+
+\runin{The start.}The interpreter tape has a fixed program
+to the left and a string of fixed frames for the input on the right.
+Its length is linear and its symbols are computable by index in
+logarithmic space. Use the blank tiling in the two half-planes
+above and below the tape and to the left and right in the tape
+strip. In the finite middle rectangle of height $w$ print the tape
+blocks, or their differences from the blank tiling for the bitmap.
+This meets both bounds.
+\end{proof}
+
+
+
+\Needspace{22\baselineskip}
+\section{Three halting tests on one plane}\label{sec:anywhere}
+
+The \paperlink{census/supplement.pdf}{directory in the supplement}
+chooses one representative and one layout per class. In 322
+classes we use Rule~54. The remaining thirteen simulate the
+alarm by~\cite[Theorem~2]{companionIntrinsic}.
+
+\begin{theoremx}[three halting tests on one plane in 335 classes]\label{thm:planar-logspace}
+For each of the 650 rules in these 335 classes there are
+three fixed tests and a logspace transducer. On every $n$-bit string
+$x$ the transducer prints a valid description of a plane $c_x$ by at
+most five tiled rectangles in $O(n+1)$ bits.
+The following statements are equivalent.
+\begin{enumerate}[nosep,label=(\roman*)]
+\item $x\in\mathcal H$, the \hyperref[src:binary]{halting language of Section~\ref*{sec:2.5}}.
+\item Three distinct horizontal sites have the prescribed colours
+at a point of a prescribed spacetime grid on the orbit of $c_x$.
+\item The prescribed pattern on at most twelve distinct sites occurs anywhere
+on that orbit.
+\item\phantomsection\label{cor:filled-square}
+The fully specified square pattern occurs anywhere on that orbit.
+\end{enumerate}
+Both unrestricted tests allow every translate and time $t\ge0$.
+The three tests may succeed at different places and times.
+For malformed $x$ all three fail.
+
+For each of 152 rules $r$ in 82 of these classes there also exist a
+reference plane $B_r$ described by at most five tiled rectangles and
+a second logspace transducer. On every input $x$ it prints a bitmap
+of bounded height and area $O(n+1)$ whose flips turn $B_r$ into
+the same $c_x$.
+\end{theoremx}
+
+\Needspace{12\baselineskip}
+\subsection{The marked row theorem}
+We import one result from the
+\paperlink{rule54/rule54.pdf}{Rule~54 paper}~\cite[Theorem~5]{companionRule54}.
+Section~4 there defines every bit of the word (see also the
+\repofile{lean/Rule54/LiteralWord.lean}{indexed definition}).
+
+\begin{imported}\label{thm:marked-row}
+\input{../shared/marked-row}
+\end{imported}
+
+Part (i) gives a separate grid equivalence. For the unrestricted
+tests, (ii) supplies the square and (iii) gives the last implication
+\[
+ x\in\mathcal H
+ \ \Longrightarrow\ \text{the square occurs}
+ \ \Longrightarrow\ \text{the sparse pattern occurs}
+ \ \Longrightarrow\ x\in\mathcal H .
+\]
+The linear bound hides enormous constants for the fixed machine~\cite[Section~5]{companionRule54}.
+Even before the planar encoding the marked interval spans over
+seven trillion cells.
+
+\subsection{The three grid sites}\label{sec:transfer}
+Write $k=4t$, $x'_j=3-4P(D'+jC')$ and
+$i=x'_j+\delta$. The three indices have residues $3,1,1$
+modulo four.
+
+\begin{lemma}[affine readout]\label{lem:readout}
+Suppose a layout displays the three source bits at
+\[
+ (x_e+\alpha i+\beta k,\ y_0+\gamma k,\ d+gk),
+ \qquad e=i\bmod q,
+\]
+up to a fixed inversion for residue $e$. All parameters are fixed
+integers with $q,g>0$, $q\mid4PC'$ and $0\le d<4g$. Suppose
+the three horizontal coordinates are distinct at $j=k=0$.
+Then the layout admits the grid test of
+Theorem~\ref{thm:planar-logspace}.
+\end{lemma}
+\begin{proof}
+Each $\delta$ fixes $e$ independently of $j$. At $j=k=0$
+take the three positions with the colours encoding zero.
+Use the first as base and the other two at their relative
+offsets. For $k=4t$ the translation generators are
+\[
+ (-4PC'\alpha,0,0)\qquad\text{and}\qquad(4\beta,4\gamma,4g).
+\]
+The host step $T=d+4gt$ is nonnegative exactly for $t\ge0$.
+Hence every grid observation tests exactly one source triple
+from part (i), and conversely.
+\end{proof}
+
+\runin{Direct codes.}Here $q\mid4$, $d=0$ and $k=4t$
+restores the initial phase. Read the distinct columns $gi$
+at host step $4gt$. In row zero test single columns for $000$, except
+in 909 and 3186 where the two positions $1\bmod4$ show complements,
+giving $011$. Test the left cells of the pairs in \paperlink{census/supplement.pdf}{Supplementary Table~1}
+for $111$ in row zero. For \paperlink{census/supplement.pdf}{Supplementary Table~4} all three indices
+are odd, so use the listed sampling row and colour three times.
+In the 43 bands of Section~\ref{sec:finite} all three indices
+are odd and row zero always suffices, with inversion for
+604, 606, 860, 862, 628, 630, 884 and 886.
+
+\runin{Circuits.}By~\eqref{eq:read} take $q=1$.
+At the three distinct sites
+\[
+  \bigl(p+W(4st-i),\, H-1-4Ht,\, d+4Gt\bigr)
+\]
+require colour $v$. Here $0\le d<G$ for each of the 26 layouts.
+
+\subsection{Shortening the direct tests and allowing cuts}\label{sec:direct-guards}
+First take $I=S_8\cup\{4,5\}$ and $w=\widehat\eta$ restricted
+to $[\ell-1,h+1]$. Parts (ii) and (iii) of the marked row theorem
+give precisely the two implications of
+Theorem~\ref{thm:direct-transfer}. With ten blocks of size at
+most 24 this gives at most 240 sites for all 296 periodic codes.
+To reach eleven and allow cuts we exploit the particular colours
+and offsets.
+
+
+Our test requires each translate to recover all eight bits at \emph{one source origin}.
+In rule~390, translating the eight probes in row zero by $(X,Y)$ reads
+from $X$ for even $Y$ and $X+1$ for odd $Y$, since each column
+alternates the source bit $a$ with its right neighbour $b$.
+Either origin proves halting.
+
+\runin{A false hit.}In the family of sixteen rules in
+\paperlink{census/supplement.pdf}{Supplementary Table~3}, row zero mixes the two origins.
+The required ones lie at $0$, $u=2P-4$ and $v=2P+J-7$. At time zero
+the host reads the right neighbour in even columns and the current
+bit in odd ones. A source row with ones only at $1,u+1,v$ therefore
+passes all eight probes, yet its extreme ones are just $v-1$ apart.
+This counterexample to the decoding rule need never arise from the compiler.
+
+Taking height three at even offsets and zero at odd ones cancels
+the stagger of \paperlink{census/supplement.pdf}{Supplementary Section~C.1}.
+All eight probes now select the same position in the column code
+\code{a0ab0b}, at index $Y+3(X+k)$ modulo six in generation $k$.
+At alignment they select $a$. At any match they all select $a$ or
+all select $b$, since a constant row cannot supply both colours.
+
+\runin{A common test for all 296 codes.}Use $g=1$ or 2 columns per site
+and $g$ host steps per generation. The code repeats after
+$q\in\{1,2,4\}$ source sites and $H$ rows. In 253 classes it fills
+the plane. In 43 keep one period between copies of the zero-source
+code ($H$ is the period $h$ of Section~\ref{sec:finite}).
+
+At the aligned display in generation $k=4t$, translate by $(4gZ,0)$
+at host step $T=gk$. Since $q\mid4Z$ and $k$ is even, the column
+types and phase are unchanged.
+The display gives $\eta_i$ on $S_8$ and $\mathtt{0011}$ at offsets
+3 through 6. These twelve \emph{source} positions form
+$A=S_8\cup\{3,4,5,6\}$. The host tests use eight to eleven sites.
+At each chosen site $(gi+j,y)$, with $i\in A$, $0\le j<g$ and $y$
+in the band or one period, all source triples centred at $i$ consistent
+with these bits give the same colour. Thus all samples occur together.
+
+Conversely, consider a hit at an arbitrary host step $T$ and
+translate $(gX+d,Y)$. Write $T=gk+u$, with $0\le u,d<g$.
+For each $i\in A$ let $T_i$ consist
+of the possible source triples at $X+i$ in generation $k$, given just
+the samples at offset $i$. The sets depend on the five parameters
+\[
+        k\bmod2,\qquad u,\qquad d,\qquad X\bmod q,\qquad Y .
+\]
+For $g=1$ the code gives the colours directly. For $g=2$ each pair
+encodes its middle bit alone. Even when $d=j=1$ and $u=1$, the
+neighbourhood reaches only the second column of the next pair.
+Thus three source bits suffice. A sample outside the band has the
+colour given by the zero triple, independently of the input.
+Periodicity reduces $Y$ to $[0,H-1]$ for a repeated code.
+For a band, overlaps require $1-H\le Y<H$, and $H\le Y<2H$
+represents all disjoint translates on either side.
+
+An actual hit makes every $T_i$ nonempty. It also supplies triples in
+$T_4,T_5$ agreeing on the bits at $X+4,X+5$. In rule~231, for
+example, shifting the probes down three rows at an even host step
+leaves every $T_i$ nonempty. Yet the two live probes at offsets
+4 and 5 would read the complement of source bit 5 and the bit
+itself (\paperlink{census/supplement.pdf}{Supplementary Section~D.2}).
+For every alignment passing both checks the finite test proves
+\[
+ \exists\delta\in\{0,1\}\quad\forall i\in S_8\quad
+ \forall (a_{-1},a_0,a_1)\in T_i,\qquad a_\delta=\eta_i .
+\]
+The actual triples therefore give all eight bits at $X+\delta$,
+proving halting.
+
+\paperlink{census/supplement.pdf}{Supplementary Appendix~B} lists the probes.
+All 296 classes also admit vertically periodic witnesses on at most
+eleven sites. A cut may change the probes, as in rule~604.
+
+\runin{Filling the square.}At the aligned display take
+$[g\ell,g(h+1))\times[-8,gn_0-8)$ relative to $(4gZ,0)$.
+It contains all probes since their heights lie in $[-8,8)$.
+Column $gi+j$, $0\le j<g$, needs at most the triple centred at $i$,
+fixed by the margins in $\widehat\eta$. Repeat the columns vertically, or in the
+43 bands use the same cuts and fill the exterior with the zero-source
+code at the same phase.
+
+This fixes the entire square and places every sparse probe inside it.
+
+\subsection{Circuits need no margins}
+Apply Theorem~\ref{thm:circuit-patterns}(ii) to $S_8$.
+The two colours at 0 and 12 suffice to recover the entire line.
+Part (ii) of the marked row theorem gives the eight bits on
+halting, and part (iii) gives the converse. This costs ten sites
+on still wires and twelve in 131.
+
+Use the construction of Theorem~\ref{thm:circuit-patterns}(iii)
+with $N=n_0$, now indexing the word on $[\ell,h]$. Relative to
+the block displaying offset zero take
+\[
+    [-Wh,W(1-\ell))\times[H-Wn_0,H).
+\]
+The width $Wn_0$ exceeds $2H$ in every layout. Since $\ell\le0\le h$,
+the square contains the guards above the origin block as well as
+the eight data sites. The bottom layer is determined by $\eta$
+and all higher layers are waiting. The two extra left bits and
+one right bit of $\widehat\eta$ would also suffice by the weaker
+triple dependence, since a block for $i$ uses only $i,i-1,i-2$
+on wires or $i-1,i,i+1$ in 131. The full block comparison in
+Section~\ref{sec:circuit-guards} eliminates even that dependence.
+
 \input{census-logspace}
-\input{census-notes}
-\appendix
 \input{census-limits}
-\input{census-printing}
+\input{census-notes}
 \input{../shared/acknowledgment}
-
 \input{../shared/article-references}
 \end{document}

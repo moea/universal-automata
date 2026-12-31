@@ -14,15 +14,15 @@ const scenes = {
    text:'Each cell of a simulated world becomes a square of smaller machines. Two waves select the new state, then reset the workspace for the next update.',
    try:'Change the five inputs. Inspect an operation, then its underlying physical tile. Each scale has its own clock and boundary conditions. A replay of one tile is a local witness.',
    source:'lean/Universal/README.md'},
- atlas:{paper:'Rule census',name:'Atlas',deck:'4,096 rules · 2,080 exchange classes',accent:'#ffc484',pdf:'census',page:3,
+ atlas:{paper:'Planar census',name:'Atlas',deck:'4,096 rules · 2,080 exchange classes',accent:'#ffc484',pdf:'census',page:3,
    text:'Each miniature evolves a different rule from the same seed on a periodic square. Each entry in Transitions decides whether the centre will be live at the next tick. B means birth and S means survival. With two live neighbours, a marks an adjacent pair and o an opposite pair.',
    try:'Enter 595 and open Transitions. Turn on birth with two opposite neighbours. This adds 8 to the rule number, giving 603. Try One bit away to see which other changes affect this seed.',
    source:'lean/Rule54/aliases.csv'},
- transfer:{paper:'Rule census',name:'296 worlds',deck:'The direct encodings of Rule 54',accent:'#78e1d3',pdf:'census',page:17,
-   text:'Theorem 5 gives 296 planar hosts for the same elementary Rule 54 row. Some store one bit in a repeated column. Others need two columns and an extra tick to complete the update.',
+ transfer:{paper:'Planar census',name:'296 worlds',deck:'The direct encodings of Rule 54',accent:'#78e1d3',pdf:'census',page:9,
+   text:'Theorem 3 gives direct encodings of the same elementary Rule 54 row in 296 planar classes. Some store one bit in a repeated column. Others need two columns and an extra tick to complete the update.',
    try:'Compare the row you recover from a host with the original Rule 54 evolution. In a two-tick code the intermediate picture need not encode a row at all. The other 39 classes in the census use circuits or intrinsic simulations.',
    source:'lean/Rule54/Direct54.lean'},
- detector:{paper:'Rule census',name:'Eight probes',deck:'A halting pattern in Rule 54',accent:'#87e6cb',pdf:'census',page:12,
+ detector:{paper:'Elementary Rule 54',name:'Eight probes',deck:'A halting pattern in Rule 54',accent:'#87e6cb',pdf:'rule54',page:10,
    text:'For the Rule 54 inputs of Theorem 3, eight simultaneous observations suffice to recognize halting. These observations can span trillions of cells. The detector compares distant windows with one shared clock.',
    try:'Look for a competing alignment. Compare the bits at the station, the train ends and the program marker. The examples show local evidence. The separation argument for all times is in the paper.',
    source:'lean/Rule54/Unrestricted.md'}
@@ -70,7 +70,7 @@ function ruleNotes(){
 }
 function showNotes(){
  const band=slug==='detector'&&!!document.querySelector('[data-exp="1"].active')
- const scene=band?{...scenes.detector,name:'Band cut',page:25,source:'lean/Rule54/SparseBand.lean',
+ const scene=band?{...scenes.transfer,name:'Band cut',page:11,source:'lean/Rule54/SparseBand.lean',
    text:'A periodic column code carries the input through the entire height of the plane. To keep just one copy, find an interface whose adjacent rows are independent of the input at every tick.',
    try:'Drag the cut through a data row to break the agreement. With rule 2142, the rows on each side of a cut after row 2 stay independent of the input.'}:scenes[slug]
  $('#notes-content').innerHTML=`<button class="close icon bare" aria-label="Close">${icon('close',20)}</button>

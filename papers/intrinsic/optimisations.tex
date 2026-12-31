@@ -1,9 +1,12 @@
 \input{../shared/article-preamble}
+\input{../shared/citation-order}
 \hypersetup{pdftitle={Smaller Alphabets and Tile Sets for Intrinsic Simulation},pdfauthor={Moe Aboulkheir}}
 \theoremstyle{plain}
 \newtheorem{lemmavariant}{Lemma}
 \renewcommand{\thelemmavariant}{2$'$}
 \begin{document}
+% Initialise URL fonts before pdfTeX uses them at smaller sizes in the figures.
+{\small\setbox0=\hbox{\nolinkurl{https://hdl.handle.net}}}
 \title[Smaller Alphabets and Tile Sets]{Smaller Alphabets and Tile Sets for Intrinsic Simulation}
 \input{../shared/byline}
 \begin{abstract}
@@ -41,7 +44,7 @@ gate. \hyperref[sec:rect]{Appendix~E} extends the cost and occurrence
 arguments to rectangles with drift. Numbering continues from the article.
 
 \setcounter{proposition}{2}
-\setcounter{lemma}{3}
+\setcounter{lemma}{4}
 \setcounter{definition}{2}
 \setcounter{theoremx}{4}
 \appendix
@@ -178,7 +181,7 @@ We make no optimality claim for 37 states.
 \section{The cubic lookup and smaller tile sets}\label{app:small}
 
 Recall the street automaton $U$
-(\paperlink[7]{intrinsic/intrinsic.pdf}{Definition~2}).
+(\paperlink[14]{intrinsic/intrinsic.pdf}{Definition~2}).
 Even rows run east and odd rows west. Even columns run south and
 odd columns north. Each tile has a fixed kind and sends one bit
 along each street. At $(x,y)$ the main input $a$ is horizontal
@@ -195,7 +198,11 @@ square of tiles and so has $8^4$ possible states.
 For the rest of Appendix~B we use the original layout of
 Lemma~\ref{lem:wave}, including its storage coordinates.
 
-After one step of $U$ a pass shows $(0,s)$ and a gate $(s,s)$ in main, other order. Keep just the kind and $s$. This gives a street automaton $V$ with $4^4=256$ states per cell. Write $I$ for restoring the missing bit and $P$ for discarding it. Then $PI=1$, $IPU=U$ and $V=PUI$, so $IV=UI$.
+After one step of $U$ a pass shows $(0,s)$ and a gate $(s,s)$
+in port order $(a,b)$. Keep just the kind and $s$. This gives a
+street automaton $V$ with $4^4=256$ states per cell. Write $I$ for
+restoring the missing bit and $P$ for discarding it. Then $PI=1$,
+$IPU=U$ and $V=PUI$, so $IV=UI$.
 
 \begin{corollary}
 $V$ is intrinsically universal. The costs of the cubic layout still apply.
@@ -205,7 +212,7 @@ By the path reduction of \paperlink[13]{intrinsic/intrinsic.pdf}{Section~5.4}
 it suffices to simulate cross rules. Every cubic two-wave start
 has a predecessor at the operation level. Feed $11$ to the active
 storage forks and $00$ elsewhere. The prescribed predecessor
-outputs are distinct and can be set independently. By \paperlink[8]{intrinsic/intrinsic.pdf}{Lemma~1}
+outputs are distinct and can be set independently. By the \paperlink[15]{intrinsic/intrinsic.pdf}{operation tile lemma}
 every encoded plane is thus an image under $U^{21}$, so $IP$ fixes
 it. This need not hold for arbitrary outputs. In the even--even
 \textbf{join} $(a\lor b,0)$ with old outputs $01$, the gate at
@@ -226,7 +233,7 @@ by one, forcing the three signal sets to contain one another
 cyclically, contrary to injectivity.
 
 \needspace{6\baselineskip}
-\runin{A smaller test.}As in \paperlink[15]{intrinsic/intrinsic.pdf}{Section~6.1},
+\runin{A smaller test.}As in \paperlink[16]{intrinsic/intrinsic.pdf}{Section~6.1},
 use a square of side $W>0$ per tile and a delay $G>0$. At each step
 adjacent squares must agree on the two lines straddling their common
 edge. At reset each square must show its exact new picture. For $V$
@@ -260,16 +267,16 @@ near its exit.}\label{fig:11}
 \end{minipage}
 \end{figure}
 
-The width-three hosts $3248+8i+256j+2k$ vary the bits B2o, B4 and S0.
+The width-three hosts $3248+8i+256j+2k$, $i,j,k\in\{0,1\}$,
+vary the bits B2o, B4 and S0.
 At $j=k=1$ turning off S2o gives the width-four hosts $3474+8i$.
 
-At the gate in Figure~\ref{fig:11}, $b$ vanishes and takes $a$ with it
-if both arrive together. Only a lone $a$ reaches the splitter.
-Both exits carry $a\land\neg b$. The surviving $a$ jumps a gap in
-3506 and turns down in 3248 (Figure~\ref{fig:gate-comparison}).
-In 3474 and 3482 it spreads into both arms and continues right.
-These tiles require S2o off and S0 on. In 3472 and 3480 the isolated
-cells die, ruling out this layout.
+At the gate in Figure~\ref{fig:11}, $b$ vanishes and takes $a$ with it.
+Only a lone $a$ reaches the splitter, giving $a\land\neg b$ at both exits.
+It jumps a gap in 3506 and turns down in 3248
+(Figure~\ref{fig:gate-comparison}). In 3474 and 3482 it spreads
+into both arms and continues right. These tiles require S2o off and S0 on.
+In 3472 and 3480 isolated cells die, ruling out this layout.
 
 \begin{figure}[htbp]
 \centering
@@ -278,7 +285,7 @@ cells die, ruling out this layout.
 \end{figure}
 
 \runin{Replay of one gate in 3506.}\phantomsection\label{app:gate-replay}For the seam in
-\paperlink[15]{intrinsic/intrinsic.pdf}{Section~6.1} take the
+\paperlink[16]{intrinsic/intrinsic.pdf}{Section~6.1} take the
 \repofile{lean/Universal/Tiles/T3824.lean}{even--even gate in \code{T3824.lean}},
 $W=69$, old outputs $00$ and inputs $(a,b)=(1,0)$.
 Including the frame, local $(x,y)$ occupies bit $71(y+1)+x+1$.
@@ -289,9 +296,9 @@ Use odd--even \code{V0} shifted left by 69 bits on the right,
 even--even \code{U0} at the top and even--odd \code{U0} shifted left
 by $69\cdot71$ bits at the bottom.
 
-Start from \code{rest}. Supply only the outer frame, apply 3506 inside
-and check both lines of every seam at times $0$ through $87$. At step~87
-the interior must equal \mbox{\code{rest} XOR \code{hm} XOR \code{vm}}.
+From \code{rest}, supply only the outer frame. Check the computed borders
+against all four seams at times 0 through 87, applying 3506 throughout
+the interior. At 87 require \mbox{\code{rest} XOR \code{hm} XOR \code{vm}}.
 
 \needspace{4\baselineskip}
 \runin{Reading the result.}Only bits 3119 and 3191 (horizontal) and
@@ -299,8 +306,7 @@ the interior must equal \mbox{\code{rest} XOR \code{hm} XOR \code{vm}}.
 output cells $(65,42)$ and $(42,65)$. Both are now dead, encoding $11$.
 Bit 1591 at $(28,21)$ remains dead, identifying the gate.
 
-\runin{Reset.}The wire junctions in 3506, 3248 and the
-width-four hosts reset by steps 42, 50 and 63 respectively.
+Junctions reset by step 42 in 3506, 50 in 3248 and 63 in the width-four hosts.
 
 \subsection{Particles on alternating backgrounds}\label{app:alternating}
 \input{particles}
@@ -395,7 +401,7 @@ For the \hyperref[cor:compact-tables]{compact layout},
 checks the eight operations and the simulation in $\mathcal X$ and $U$.
 \repofile{lean/Universal/CompactHosts.lean}{\code{Universal/CompactHosts.lean}} checks the costs for all 26 binary hosts.
 For the masks use
-the \paperlink[18]{intrinsic/intrinsic.pdf}{replays in Section~8 of the article}.
+the \paperlink[20]{intrinsic/intrinsic.pdf}{replays in Section~8 of the article}.
 The disjoint-alphabet bounds and Appendix~E are written proofs.
 Run \repofile{data/binary_radius.py}{\code{python3 data/binary\_radius.py}}
 from the root for the enumeration in Appendix~A.

@@ -1,5 +1,68 @@
-\Needspace{9\baselineskip}
-\section{Limits of the planar simulations}\label{app:limits}
+\needspace{10\baselineskip}
+\section{How changing the exterior changes decidability}\label{sec:limits}
+
+\begin{exterior}[separation by the exterior]\label{cor:exterior}
+For 80 rules in 42 of the 82 bitmap classes, all three occurrence
+problems are $\Sigma^0_1$-complete under logspace many-one reductions
+on finite changes to the fixed tiled plane $B_r$. On finite changes
+to either uniform plane, occurrence is decidable even with the
+pattern and grid as inputs.
+\end{exterior}
+\begin{proof}
+For completeness see Section~\ref{sec:planar-logspace}.
+For decidability use the square test~\cite[Proposition~8]{companionFinite}.
+Let $\beta(0)=\mathrm{B0}$ and $\beta(1)=\mathrm{S4}$ be the uniform
+updates, using case names for output bits. Test
+\[
+ 0\in\operatorname{im}\beta\ \Longrightarrow\ \mathrm{B1}=\mathrm{B0},
+ \qquad
+ 1\in\operatorname{im}\beta\ \Longrightarrow\ \mathrm{S3}=\mathrm{S4}.
+\]
+Enlarge an axis-aligned square enclosing the initial changes
+by one layer. After one step the exterior of the larger square
+is uniform by locality. Thereafter every exterior site has
+at most one neighbour inside. The two implications make its
+next colour independent of this neighbour, since the exterior
+colour now belongs to $\operatorname{im}\beta$.
+
+Keep the square and exterior colour as one finite state.
+Simulate to repetition. Each distinct frame occurs at a single
+time or on an arithmetic progression. In each frame, the
+positions of either colour are definable in Presburger arithmetic
+by the finite square and its complement. Translate these
+conditions by the prescribed offsets and quantify the integer
+grid coefficients subject to the frame's time condition.
+This decides occurrence~\cite{presburger}.
+
+On the bitmap list both implications hold for direct codes
+373, 821, 1674, 3266, 3274 and 3722, all 25 still-wire circuits,
+all alarm hosts except 595 and 603, and the exchanges. Four of the six direct rules here
+are self-exchanges. This gives $6+25+11=42$ classes and
+$2\cdot42-4=80$ rules.
+\end{proof}
+
+For the eleven alarm classes the separation holds even with
+the doubly periodic blank tiling $T_r$. For instance, four
+sites suffice in Banks' rule~3506~\cite{banks70}. The tiled exterior in 594 has no vertical period.
+
+On finite changes to a uniform plane, 595 and 603 admit a fixed-origin
+test with an even first hit whenever the machine halts~\cite[Theorem~1]{companionFinite}.
+These two classes also admit unrestricted four-site tests on either
+uniform background~\cite[Theorem~2]{companionFinite}. Within the 82
+classes this leaves 38 (68 rules) open here for both fixed grids and
+unrestricted occurrence on uniform backgrounds.
+
+\runin{Bounds beyond the bitmap list.}The square test covers
+784 classes. The diamond test adds twenty more~\cite[Theorem~3]{companionFinite}.
+Of the 335 classes in Theorem~\ref{thm:planar-logspace},
+49 pass the square test, including seven direct classes where
+our input can alter whole columns. The uniform-start decision
+procedure alone gives no fixed tiled reference for those seven.
+\paperlink{census/supplement.pdf}{Supplementary Appendix~H}
+extends the decidable count on uniform exteriors to at least
+\textbf{809 classes (1,584 rules)}. It also gives decision procedures
+on all tiled starts for \textbf{26 classes (46 rules)}, necessarily
+disjoint from our 335 classes.
 
 \subsection{A separation from intrinsic universality}
 Single-use gates can support unbounded computation~\cite{mirage}.
@@ -17,84 +80,4 @@ equal offsets in distinct blocks. Independent bits again force
 equality, contradicting injectivity. Exchange preserves this obstruction.
 \end{proof}
 
-\paperlink[15]{census/supplement.pdf}{Supplementary Appendix~J} extends the obstruction to disjoint sets of independently chosen blocks.
-
-\subsection{What changes on a uniform background?}
-The square and diamond tests~\cite[Proposition~8 and Theorem~3]{companionFinite}
-confine changes to either uniform plane within one extra layer.
-The resulting finite state, including the background bit, is ultimately
-periodic, reducing grid occurrence to Presburger arithmetic~\cite{presburger}.
-
-The square test covers 784 classes (1,536 rules). The diamond adds
-20 (40 rules), totalling 804 (1,576 rules). All 49 census matches
-(90 rules) pass the square test. They comprise eleven intrinsic hosts
-(all except 595 and 603), all 25 still-wire circuits and thirteen
-direct codes. Of the 82 classes in Section~\ref{sec:finite}, 42
-(80 rules) therefore require nonuniform backgrounds.
-
-On finite changes to a uniform plane, 595 and 603 admit a fixed-origin
-test with an even first hit whenever the machine halts~\cite[Theorem~1]{companionFinite}.
-These two classes also admit unrestricted four-site tests on either
-uniform background~\cite[Theorem~2]{companionFinite}. Within the 82
-classes this leaves 38 (68 rules) open here for both fixed grids and
-unrestricted occurrence on uniform backgrounds.
-
-\subsection{Deciding occurrence on tiled starts}\label{sec:decidable}
-
-The four rules below propagate a change at the origin to $(t,0)$
-at every tick $t$. Only the western neighbour of $(t+1,0)$ can
-have changed at time $t$, and flipping it flips the output.
-
-\begin{lemma}[affine rules]\label{lem:affine}
-For 1172, 2923, 2726 and 1369, occurrence is decidable given a
-piecewise-periodic plane, a finite pattern and a spacetime grid.
-None of these rules is weakly computationally universal.
-\end{lemma}
-Binary sections of the plane and carries for the grid generators
-give a finite reachability test
-(\paperlink[15]{census/supplement.pdf}{Supplementary Appendix~J}).
-
-Exchange pairs 1172 with 2923 and fixes the other two. Adding these
-three classes to the confinement count gives 807 classes (1,580 rules).
-
-\runin{Disjunctions.}Rule~4092 takes the disjunction of the four
-neighbours. Rule~4094 includes the centre. Thus site $z$ is live at
-time $t$ exactly when a walk of length $t$ reaches it from an initially
-live $u$. In rule~4094 waiting is allowed, so $d=\lVert z-u\rVert_1\le t$
-suffices. In rule~4092 also require $d\equiv t\pmod2$, since each step
-reverses parity and two-step returns extend any shortest path.
-
-On a tiled start the live set is a finite disjunction of rectangle
-bounds and tile congruences. Quantifying over $u$ therefore defines
-the colour at $z,t$ in Presburger arithmetic. At a common grid anchor
-require this predicate at each prescribed one and its negation at
-each zero. Quantify the grid coefficients with $t\ge0$ to obtain a
-decidable sentence~\cite{presburger}. Complementing the start and
-pattern gives the same test for 2304 (from 4092) and 2048 (from 4094).
-
-Both rules carry a single live cell at the origin to $(t,0)$ at tick $t$.
-They raise the decidable count on uniform exteriors to at least
-\textbf{809 classes (1,584 rules)}.
-
-\runin{Pointwise rules.}Constants 0 and 4095 form one class.
-Identity (3634) and negation (461) are self-exchanges. The initial
-colour, time zero and parity suffice. All four pass the square test.
-
-\runin{Short orbits.}Sixteen further classes satisfy $F^4=F^2$ on
-every plane. It suffices to test frames $0,1,2,3$ with their respective
-time sets $\{0\},\{1\},2+2\mathbb N,3+2\mathbb N$. At each frame a
-finite neighbourhood of the tiled start determines each queried colour.
-
-\runin{Equal neighbours.}Rule 3888 flips a site exactly when all four
-neighbours disagree with it. Sites with an equal neighbour keep their
-colour, and this set grows by one lattice layer per tick. Thus a site
-at distance $d$ from the initial set flips $\min(t,d)$ times by tick
-$t$, taking $d=\infty$ for an empty set. Rule 207 complements the output
-of 3888, adding one toggle at odd times. Distance at most $k$ is a
-Presburger test on the tiled start. Both rules are self-exchanges.
-
-\paperlink[16]{census/supplement.pdf}{Supplementary Appendix~J} gives
-both arguments. These eighteen additions already satisfy confinement.
-On tiled starts the five families give at least
-\textbf{26 classes (46 rules)} with decidable grid occurrence, disjoint from
-Theorem~\ref{thm:planar-logspace}.
+\paperlink{census/supplement.pdf}{Supplementary Appendix~H} extends the obstruction to disjoint sets of independently chosen blocks.

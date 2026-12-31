@@ -2,7 +2,7 @@ import ShortDetector
 import TowerTransfer
 import Universal.Stripe81
 
-/-! A fixed sparse pattern for an unrestricted circuit observer. The guards
+/-! Guarded readout for arbitrary mixed patterns in Rule 54 circuits. The guards
 are specified in local coordinates in the block immediately above the data.
 They are part of the pattern, never a restriction on the observation grid. -/
 namespace CA.Weak.CircuitOccurrence
@@ -63,8 +63,8 @@ structure Layer (c : Chart) (m : Masks) (a : Rule54.Row) (t : Nat) (j : Int)
     ∀ i l, b i x y ≠ b l x y → m.dynamic (t%c.P) x y
   sample : t%c.P = 0 →
     (∃ v, ∀ i, b i c.px (c.H-1) = v) ∨
-    ∀ i, b i c.px (c.H-1) =
-      (c.v ^^ Rule54.steps (-j).toNat a (c.s*(-j).toNat-i))
+    (j ≤ 0 ∧ ∀ i, b i c.px (c.H-1) =
+      (c.v ^^ Rule54.steps (-j).toNat a (c.s*(-j).toNat-i)))
   read : ∀ k : Nat, t = c.G*k+c.d → j = -(k:Int) →
     ∀ i, b i c.px (c.H-1) = (c.v ^^ Rule54.steps k a (c.s*k-i))
   idle : ∀ k : Nat, t = c.G*k+c.d → j = -(k:Int)-1 →
@@ -80,16 +80,114 @@ structure Model (c : Chart) (m : Masks) (r : Rule)
   phases : 0 < c.P
   layers : ∀ a t j, Layer c m a t j (tiles c (iter r.ca.step t (E a)) j)
 
-private theorem shift (a : Rule54.Row) (z : Int) :
-    Short.Hit (fun i => a (z+i)) 0 ↔ Short.Hit a z := by
-  simp only [Short.hit_iff,Int.zero_add]
+/-- A finite source query contains witnesses of both colours. Distinct
+offsets are needed only when counting the actual sites of the observer. -/
+def Mixed (l : List (Int × Bool)) : Prop :=
+  ∃ i j : Int, (i,false) ∈ l ∧ (j,true) ∈ l
 
-private theorem distinct {a : Rule54.Row} (h : Short.Hit a 0) : a 0 ≠ a 12 := by
-  have t := h.front.1
-  have f := h.front.2.1
-  simp only [Int.zero_add] at f
-  rw [t,f]
-  decide
+def Occurs (l : List (Int × Bool)) (a : Rule54.Row) : Prop :=
+  ∃ (k : Nat) (z : Int), ∀ p ∈ l, Rule54.steps k a (z+p.1) = p.2
+
+def PlaneOccurs (l : List (Int × Int × Bool)) (r : Rule) (u : Config Bool) : Prop :=
+  ∃ (t : Nat) (X Y : Int), ∀ p ∈ l, iter r.ca.step t u (X+p.1) (Y+p.2.1) = p.2.2
+
+namespace Chart
+
+/-- Decode the whole line through the candidate origin, including sites
+that the observer does not inspect. -/
+def readout (c : Chart) (u : Config Bool) (X Y : Int) : Rule54.Row :=
+  fun δ => c.v ^^ u (X+c.px-c.W*δ) (Y+↑(c.H-1))
+
+def guarded (c : Chart) (u : Config Bool) (X Y : Int) : Prop :=
+  ∀ g ∈ c.guards, u (X+g.1) (Y+g.2.1-c.H) = g.2.2
+
+/-- Every query uses exactly the same guards in the block above. -/
+def probes (c : Chart) (l : List (Int × Bool)) : List (Int × Int × Bool) :=
+  (l.map fun p => ((c.px:Int)-c.W*p.1,((c.H-1:Nat):Int),c.v ^^ p.2)) ++
+  (c.guards.map fun g => ((g.1:Int),(g.2.1:Int)-c.H,g.2.2))
+
+def GuardsValid (c : Chart) : Prop :=
+  (∀ g ∈ c.guards, g.1 < c.W ∧ g.2.1 < c.H) ∧
+  (c.guards.map fun g => (g.1,g.2.1)).Nodup
+
+theorem probes_length (c : Chart) (l : List (Int × Bool)) :
+    (c.probes l).length = l.length + c.guards.length := by
+  simp [probes]
+
+/-- Reversal preserves distinct offsets because the width is positive.
+The guards have negative heights and the data have nonnegative height. -/
+theorem probes_nodup (c : Chart) (hw : 0 < c.W) (hg : c.GuardsValid)
+    (l : List (Int × Bool)) (hl : (l.map Prod.fst).Nodup) :
+    ((c.probes l).map fun p => (p.1,p.2.1)).Nodup := by
+  simp only [probes,List.map_append,List.nodup_append,List.map_map,List.forall_mem_map,
+    Function.comp_apply]
+  refine ⟨?_,?_,?_⟩
+  · apply List.pairwise_map.mpr
+    apply List.Pairwise.imp _ (List.pairwise_map.mp hl)
+    intro p q ne eq
+    exact ne (Int.eq_of_mul_eq_mul_left (show (c.W:Int) ≠ 0 by omega)
+      ((Int.sub_right_inj (c.px:Int)).mp (congrArg Prod.fst eq)))
+  · apply List.pairwise_map.mpr
+    apply List.Pairwise.imp _ (List.pairwise_map.mp hg.2)
+    intro g h ne eq
+    apply ne
+    apply Prod.ext
+    · exact Int.ofNat_inj.mp (congrArg Prod.fst eq)
+    · exact Int.ofNat_inj.mp ((Int.sub_left_inj (c.H:Int)).mp (congrArg Prod.snd eq))
+  · intro p _ g h eq
+    have := (hg.1 g h).2
+    have : ((c.H-1:Nat):Int) = (g.2.1:Int)-c.H := congrArg Prod.snd eq
+    omega
+
+theorem probes_iff (c : Chart) (l : List (Int × Bool)) (r : Rule) (u : Config Bool) :
+    PlaneOccurs (c.probes l) r u ↔ ∃ (t : Nat) (X Y : Int),
+      (∀ p ∈ l, c.readout (iter r.ca.step t u) X Y p.1 = p.2) ∧
+      c.guarded (iter r.ca.step t u) X Y := by
+  have cancel (v a b : Bool) : (v ^^ a) = b ↔ a = (v ^^ b) := by
+    cases v <;> cases a <;> cases b <;> decide
+  simp only [PlaneOccurs,probes,List.forall_mem_append,List.forall_mem_map,
+    readout,guarded,cancel,Int.add_sub_assoc]
+
+theorem short_iff_probes (c : Chart) (r : Rule) (u : Config Bool) :
+    c.hit r u ↔ PlaneOccurs (c.probes Short.probes) r u := by
+  simp only [hit,probes_iff,readout,guarded,Short.hit_iff,Int.zero_add]
+
+theorem flip_guardsValid (c : Chart) (h : c.GuardsValid) : c.flip.GuardsValid := by
+  simpa only [GuardsValid,flip,List.forall_mem_map,List.map_map,Function.comp_def] using h
+
+theorem flip_readout (c : Chart) (u : Config Bool) (X Y : Int) :
+    c.flip.readout (neg u) X Y = c.readout u X Y := by
+  funext δ
+  simp only [readout,flip,neg,Bool.not_xor_not]
+
+theorem flip_guarded (c : Chart) (u : Config Bool) (X Y : Int) :
+    c.flip.guarded (neg u) X Y ↔ c.guarded u X Y := by
+  have eq (a b : Bool) : (!a) = (!b) ↔ a = b := by
+    cases a <;> cases b <;> decide
+  simp only [guarded,flip,neg,List.forall_mem_map,eq]
+
+theorem flip_probes_iff (c : Chart) (l : List (Int × Bool)) (r : Rule) (u : Config Bool) :
+    PlaneOccurs (c.flip.probes l) r.exch (neg u) ↔ PlaneOccurs (c.probes l) r u := by
+  simp only [probes_iff,Rule.iter_exch,flip_readout,flip_guarded]
+
+end Chart
+
+/-- At a scheduled read every source row is displayed with the guards.
+Conversely a guarded nonconstant line identifies a whole source row,
+with a single generation and origin for all integer offsets. -/
+structure GuardedRows (c : Chart) (r : Rule) (E : Rule54.Row → Config Bool) : Prop where
+  show_row (a : Rule54.Row) (k : Nat) (z : Int) :
+    let u := iter r.ca.step (c.G*k+c.d) (E a)
+    let X := (c.W:Int)*(c.s*k-z)
+    let Y := (c.H:Int)*(-(k:Int))
+    c.readout u X Y = (fun δ => Rule54.steps k a (z+δ)) ∧ c.guarded u X Y
+  recover_row (a : Rule54.Row) (t : Nat) (X Y : Int)
+    (guards : c.guarded (iter r.ca.step t (E a)) X Y)
+    (diff : ∃ i j, c.readout (iter r.ca.step t (E a)) X Y i ≠
+      c.readout (iter r.ca.step t (E a)) X Y j) :
+    t % c.P = 0 ∧ ∃ (k : Nat) (z : Int), X = (c.W:Int)*(c.s*k-z) ∧
+      Y = (c.H:Int)*(-(k:Int)) ∧
+      c.readout (iter r.ca.step t (E a)) X Y = (fun δ => Rule54.steps k a (z+δ))
 
 private theorem partition (X : Int) {w : Nat} (hw : 0 < w) :
     ∃ d : Nat, d < w ∧ (d = 0 → X = (w:Int)*(X/w)) ∧
@@ -122,66 +220,118 @@ private theorem above (c : Chart) (u : Config Bool) (g : Nat × Nat × Bool)
 
 variable {c : Chart} {m : Masks} {r : Rule} {E : Rule54.Row → Config Bool}
 
-/-- All positions, times and input rows are unrestricted. In particular
-the observer does not know the generation or the drift of a candidate. -/
+theorem show_row (v : Model c m r E) (a : Rule54.Row) (k : Nat) (z : Int) :
+    let u := iter r.ca.step (c.G*k+c.d) (E a)
+    let X := (c.W:Int)*(c.s*k-z)
+    let Y := (c.H:Int)*(-(k:Int))
+    c.readout u X Y = (fun δ => Rule54.steps k a (z+δ)) ∧ c.guarded u X Y := by
+  let i := c.s*k-z
+  let j := -(k:Int)
+  let t := c.G*k+c.d
+  let u := iter r.ca.step t (E a)
+  constructor
+  · have read := (v.layers a t j).read k rfl rfl
+    funext δ
+    change (c.v ^^ u (c.W*i+c.px-c.W*δ) (c.H*j+↑(c.H-1))) = _
+    rw [line c u (i:=i) (j:=j) (x:=c.px) (y:=c.H-1) rfl rfl,read,unxor]
+    dsimp only [i]
+    congr 1
+    omega
+  · intro g hg
+    rw [above c (iter r.ca.step t (E a)) g (i:=i) (j:=j) (x:=g.1) (y:=g.2.1) rfl rfl]
+    exact (v.layers a t (j-1)).idle k rfl rfl i g hg
+
+theorem recover_row (v : Model c m r E) (ok : Aligned c m)
+    (a : Rule54.Row) (t : Nat) (X Y : Int)
+    (guards : c.guarded (iter r.ca.step t (E a)) X Y)
+    (diff : ∃ i j, c.readout (iter r.ca.step t (E a)) X Y i ≠
+      c.readout (iter r.ca.step t (E a)) X Y j) :
+    t % c.P = 0 ∧ ∃ (k : Nat) (z : Int), X = (c.W:Int)*(c.s*k-z) ∧
+      Y = (c.H:Int)*(-(k:Int)) ∧
+      c.readout (iter r.ca.step t (E a)) X Y = (fun δ => Rule54.steps k a (z+δ)) := by
+  obtain ⟨p,q,diff⟩ := diff
+  let u := iter r.ca.step t (E a)
+  obtain ⟨dx,hx,bx,sx⟩ := partition X v.width
+  obtain ⟨dy,hy,by',sy⟩ := partition Y v.height
+  have phase := Nat.mod_lt t v.phases
+  obtain ⟨clock,ax,ay⟩ : t%c.P=0 ∧ dx=0 ∧ dy=0 := by
+    apply ok _ phase _ _ hx hy
+    · obtain ⟨i,ex⟩ := sx c.px
+      obtain ⟨j,ey⟩ := sy (c.H-1)
+      apply (v.layers a t j).varies _ _ (Nat.mod_lt _ v.width) (Nat.mod_lt _ v.height)
+        (i-p) (i-q)
+      intro e
+      exact diff (congrArg (c.v ^^ ·)
+        ((line c u ex ey p).trans (e.trans (line c u ex ey q).symm)))
+    · intro g hg
+      obtain ⟨i,ex⟩ := sx g.1
+      obtain ⟨j,ey⟩ := sy g.2.1
+      rw [← guards g hg,above c (iter r.ca.step t (E a)) g ex ey]
+      exact (v.layers a t (j-1)).possible _ _ (Nat.mod_lt _ v.width)
+        (Nat.mod_lt _ v.height) i
+  let i := X/(c.W:Int)
+  let j := Y/(c.H:Int)
+  have e := line c u (X:=X) (Y:=Y) (i:=i) (j:=j) (x:=c.px) (y:=c.H-1)
+    (congrArg (· + (c.px:Int)) (bx ax)) (congrArg (· + ((c.H-1:Nat):Int)) (by' ay))
+  rcases (v.layers a t j).sample clock with ⟨b,quiet⟩|⟨hj,read⟩
+  · exact False.elim (diff (congrArg (c.v ^^ ·)
+      (((e p).trans (quiet _)).trans ((e q).trans (quiet _)).symm)))
+  · let k := (-j).toNat
+    refine ⟨clock,k,c.s*k-i,?_,?_,?_⟩
+    · rw [show c.s*k-(c.s*k-i) = i by omega]
+      exact bx ax
+    · rw [show -(k:Int) = j by dsimp [k]; omega]
+      exact by' ay
+    · funext δ
+      change (c.v ^^ u (X+c.px-c.W*δ) (Y+↑(c.H-1))) = _
+      rw [e,read,unxor]
+      dsimp only [k]
+      congr 1
+      omega
+
+theorem guarded_rows (v : Model c m r E) (ok : Aligned c m) : GuardedRows c r E :=
+  ⟨show_row v,recover_row v ok⟩
+
+theorem GuardedRows.flip (h : GuardedRows c r E) :
+    GuardedRows c.flip r.exch (fun a => neg (E a)) := by
+  constructor
+  · intro a k z
+    simpa only [Rule.iter_exch,Chart.flip_readout,Chart.flip_guarded] using h.show_row a k z
+  · intro a t X Y
+    simp only [Rule.iter_exch,Chart.flip_readout,Chart.flip_guarded]
+    exact h.recover_row a t X Y
+
+theorem GuardedRows.transfer_mixed (h : GuardedRows c r E)
+    (l : List (Int × Bool)) (mixed : Mixed l) (a : Rule54.Row) :
+    Occurs l a ↔ PlaneOccurs (c.probes l) r (E a) := by
+  rw [Chart.probes_iff]
+  constructor
+  · rintro ⟨k,z,source⟩
+    obtain ⟨read,guards⟩ := h.show_row a k z
+    refine ⟨_,_,_,?_,guards⟩
+    rw [read]
+    exact source
+  · rintro ⟨t,X,Y,data,guards⟩
+    obtain ⟨i,j,hi,hj⟩ := mixed
+    obtain ⟨_,k,z,_,_,read⟩ := h.recover_row a t X Y guards ⟨i,j,by
+      change c.readout _ _ _ (i,false).1 ≠ c.readout _ _ _ (j,true).1
+      rw [data _ hi,data _ hj]
+      exact Bool.false_ne_true⟩
+    rw [read] at data
+    exact ⟨k,z,data⟩
+
+theorem transfer_mixed (v : Model c m r E) (ok : Aligned c m)
+    (l : List (Int × Bool)) (mixed : Mixed l) (a : Rule54.Row) :
+    Occurs l a ↔ PlaneOccurs (c.probes l) r (E a) :=
+  (guarded_rows v ok).transfer_mixed l mixed a
+
+/-- The eight-site detector is one mixed query, so it requires no extra
+argument about the host time or the alignment of the probes. -/
 theorem transfer (v : Model c m r E) (ok : Aligned c m) (a : Rule54.Row) :
     (∃ (k : Nat) (z : Int), Short.Hit (Rule54.steps k a) z) ↔ c.hit r (E a) := by
-  constructor
-  · rintro ⟨k,z,h⟩
-    let i := c.s*k-z
-    let j := -(k:Int)
-    let t := c.G*k+c.d
-    let u := iter r.ca.step t (E a)
-    refine ⟨t,c.W*i,c.H*j,?_,?_⟩
-    · have read := (v.layers a t j).read k rfl rfl
-      have eq (δ : Int) : (c.v ^^ u (c.W*i+c.px-c.W*δ) (c.H*j+↑(c.H-1))) =
-          Rule54.steps k a (z+δ) := by
-        rw [line c u (i:=i) (j:=j) (x:=c.px) (y:=c.H-1) rfl rfl,read,unxor]
-        dsimp only [i]
-        congr 1
-        omega
-      exact (funext eq).symm ▸ (shift _ _).mpr h
-    · intro g hg
-      rw [above c (iter r.ca.step t (E a)) g (i:=i) (j:=j) (x:=g.1) (y:=g.2.1) rfl rfl]
-      exact (v.layers a t (j-1)).idle k rfl rfl i g hg
-  · rintro ⟨t,X,Y,h,guards⟩
-    let u := iter r.ca.step t (E a)
-    obtain ⟨dx,hx,bx,sx⟩ := partition X v.width
-    obtain ⟨dy,hy,by',sy⟩ := partition Y v.height
-    have phase := Nat.mod_lt t v.phases
-    have diff := distinct h
-    obtain ⟨q,ax,ay⟩ : t%c.P=0 ∧ dx=0 ∧ dy=0 := by
-      apply ok _ phase _ _ hx hy
-      · obtain ⟨i,ex⟩ := sx c.px
-        obtain ⟨j,ey⟩ := sy (c.H-1)
-        apply (v.layers a t j).varies _ _ (Nat.mod_lt _ v.width) (Nat.mod_lt _ v.height)
-          (i-0) (i-12)
-        intro e
-        exact diff (congrArg (c.v ^^ ·)
-          ((line c u ex ey 0).trans (e.trans (line c u ex ey 12).symm)))
-      · intro g hg
-        obtain ⟨i,ex⟩ := sx g.1
-        obtain ⟨j,ey⟩ := sy g.2.1
-        rw [← guards g hg,above c (iter r.ca.step t (E a)) g ex ey]
-        exact (v.layers a t (j-1)).possible _ _ (Nat.mod_lt _ v.width)
-          (Nat.mod_lt _ v.height) i
-    let i := X/(c.W:Int)
-    let j := Y/(c.H:Int)
-    have e := line c u (X:=X) (Y:=Y) (i:=i) (j:=j) (x:=c.px) (y:=c.H-1)
-      (congrArg (· + (c.px:Int)) (bx ax)) (congrArg (· + ((c.H-1:Nat):Int)) (by' ay))
-    rcases (v.layers a t j).sample q with ⟨b,quiet⟩|read
-    · exact False.elim (diff (congrArg (c.v ^^ ·)
-        (((e 0).trans (quiet _)).trans ((e 12).trans (quiet _)).symm)))
-    · let k := (-j).toNat
-      have eq (δ : Int) : (c.v ^^ u (X+c.px-c.W*δ) (Y+↑(c.H-1))) =
-          Rule54.steps k a (c.s*k-i+δ) := by
-        rw [e,read,unxor]
-        dsimp only [k]
-        congr 1
-        omega
-      refine ⟨k,c.s*k-i,(shift _ _).mp ?_⟩
-      rw [← funext eq]
-      exact h
+  have mixed : Mixed Short.probes := ⟨12,0,by decide,by decide⟩
+  rw [Chart.short_iff_probes,← transfer_mixed v ok _ mixed]
+  simp only [Occurs,Short.hit_iff]
 
 /-- The same finite observer works for every compiler input. -/
 theorem halting (v : Model c m r E) (ok : Aligned c m) (z : Instance) :
@@ -261,7 +411,7 @@ private theorem active (f : Frame c m (t%c.P) use draw) (input : α → Bool)
     exact f.varies x y hx hy p p' h h' neq
   · intro q
     cases u : on with
-    | true => exact .inr (exactRead q u)
+    | true => exact .inr ⟨hj,exactRead q u⟩
     | false =>
       refine .inl ⟨c.v,fun i => ?_⟩
       obtain ⟨p,h,e,_⟩ := row i

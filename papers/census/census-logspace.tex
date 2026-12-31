@@ -1,37 +1,65 @@
-\needspace{10\baselineskip}
-\section{One logspace encoder for three planar tests}\label{sec:planar-logspace}
+\subsection{One encoder for all three tests}\label{sec:planar-logspace}
 
 \begin{proof}[Proof of Theorem~\ref{thm:planar-logspace}]
-Put $z=e(x)$ and $c_x=C_r(z)$ as in Section~\ref{sec:finite}.
-For $U(z)$ the planar encoding of the compact row
-(Sections~\ref{sec:54}--\ref{sec:circuit-guards}) or the column
-alarm (Section~\ref{sec:alarm}) gives all three tests on $c_x$.
-Exchange complements the start and targets. Each test recognises
-$\mathcal H$, so malformed strings give valid planes on which all
-three fail.
+For each rule $r$ let $C_r(z)$ denote the selected encoding
+of the row $A(z)$ or the alarm layout for $U$ on tape word $z$.
+Print $c_x=C_r(e(x))$. Sections~\ref{sec:transfer}--\ref{sec:direct-guards}
+and the circuit square above give the three equivalences for the
+Rule~54 layouts. For the other thirteen classes apply
+Proposition~\ref{prop:four}. Exchange complements the start and
+the target colours. Malformed inputs give valid planes on which
+all three tests fail.
 
-\runin{Printing the plane.}Split the 253 uncut layouts into
-three rectangles, extending the middle into both tails to cover
-overlapping triples (\hyperref[app:print-cuts]{Appendix~\ref*{app:printing}}).
-In the bands, circuits and \hyperref[app:print-alarm]{alarm layouts}
-split only a fixed-height strip and add two tiled half-planes.
+\runin{Tiled starts.}The two tails and the finite middle of $A(z)$
+give three vertical strips in an uncut direct code. Move each
+cut one source site into the corresponding tail so that triples
+outside the middle strip stay in that tail. A common multiple of
+the tail and column periods gives a fixed horizontal period there.
+In a circuit only the caps carry input, in a band only the band
+itself. Split a fixed-height strip into three in the same way
+and add the two tiled half-planes above and below. This works
+also with the reversed order of the caps. Proposition~\ref{prop:four}
+already gives five rectangles for the alarm.
 
-\runin{Printing changes.}Fixed tail phases in the bands and caps,
-and a fixed program in the alarm layouts, confine all changes to
-the \hyperref[app:print-bitmap]{bounding box} of Section~\ref{sec:finite}.
-In these 82 classes print $c_x\oplus B_r$ there. The same plane printer
-with $z=\varepsilon$ gives $B_r$. The empty input string gives
-$c_\varepsilon=C_r(u)$ with $|u|>0$.
-For alarms we can enlarge the
-box to include the fixed support of $B_r\oplus T_r$ and print
-$(c_x\oplus B_r)\oplus(B_r\oplus T_r)=c_x\oplus T_r$,
-preserving the plane and all three tests.
+\runin{Bitmaps.}Take $B_r=C_r(\varepsilon)$.
+This uses the empty \emph{tape word}, whereas the empty
+description gives $c_\varepsilon=C_r(u)$ with $|u|>0$.
+By the fixed phases of the marked row theorem, in the 43 bands
+and 26 circuits only triples meeting
+$[4,4+\max\{|v(z)|,|v(\varepsilon)|\})$ or caps reading
+that interval can change. In 594 all changes lie on row 575.
+The reference has no vertical period, since a period would
+repeat a live circuit cell into the blank half-plane.
 
-Only the middle tile or bitmap can grow, to width $O(|x|+1)$.
-\hyperref[app:print-cost]{Compute each entry by index} in absolute
-residue order, rescanning $x$ for bits of $e(x)$. This gives
-linear output and logarithmic work space in both formats.
+In the thirteen alarm layouts the tape occupies only one row of
+blocks and the program is fixed. Thus $B_r$ differs from the
+blank tiling $T_r$ on only finitely many sites. For these hosts
+one may equally use $T_r$ and include those sites in the bitmap.
+
+In all 82 classes choose a constant $K_r>0$ so that the changes
+from $B_r$ lie in $|X|\le K_r(|z|+1)$, $|Y|\le K_r$.
+Print the bitwise difference there.
+
+\runin{Resource bounds.}Only the middle tile or bitmap can grow.
+Its height is bounded and its width is $O(n+1)$. Compute each
+entry by index in absolute residue order, rescanning $x$ to
+obtain the bits of $e(x)$. The indexed access of the marked
+row theorem and fixed-size lookups suffice. The coordinates
+and loop counters use logarithmic space. See
+\paperlink{census/supplement.pdf}{Supplementary Appendix~G}
+for the precise records, including the order at negative cuts.
+
+\runin{Counting.}Replace each representative in the directory by
+$\min(r,r^*)$. The three lists are disjoint and have no repetitions.
+Of the $296+26+13=335$ entries, twenty are fixed by exchange,
+all direct. Twelve of the twenty admit the designated cuts.
+This gives $2\cdot335-20=650$ rules in total and
+$2(43+26+13)-12=152$ with bitmaps.
 \end{proof}
+
+The sparse witnesses use at most eight sites in 256 classes, at most
+ten in 329 and at most eleven in 334. Only 131 and its exchange
+use twelve (\paperlink{census/supplement.pdf}{Supplementary Section~B.3}).
 
 \Needspace{12\baselineskip}
 \begin{corollary}[logspace completeness]
@@ -39,9 +67,7 @@ In the formats of Section~\ref{sec:languages}, the occurrence
 language of each of the three fixed tests above is
 $\Sigma^0_1$-complete under logspace many-one reductions on tiled
 planes. The same holds on bitmaps for the corresponding reference
-planes $B_r$ in the 82 classes of Theorem~\ref{thm:planar-logspace},
-and on Rule~54 rows for each of the two unrestricted tests of
-Theorem~\ref{thm:loader}.
+planes $B_r$ in the 82 classes of Theorem~\ref{thm:planar-logspace}.
 \end{corollary}
 \begin{proof}
 For a computably enumerable language choose a machine that, started
@@ -52,8 +78,7 @@ The table and initial state are fixed. The two list lengths are
 $0$ and $2n$. A logarithmic counter suffices to print their
 \hyperref[src:binary]{prefixes} and the tape bits, giving a
 linear-length instance. Compose with Theorem~\ref{thm:planar-logspace}
-by rescanning to regenerate each requested bit. On the line frame the
-periods and middle of Corollary~\ref{cor:fixed54}.
+by rescanning to regenerate each requested bit.
 All outputs are valid. Section~\ref{sec:languages} proves membership
-for all three formats.
+for both formats.
 \end{proof}

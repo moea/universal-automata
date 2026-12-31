@@ -7,20 +7,21 @@ We replace the initial counter by two short streams.
 One supplies digits for the tag program to build the counter,
 the other tells it when to release the interpreter.
 
-Fix a binary machine $M$ with $s$ states and initial state $i$.
+Fix a binary source machine $M$ with $s$ states and initial state $i$.
 On input $w$ of length $n$ the head scans the first bit. The left
 list is empty, the right list holds all $m=\max(n-1,0)$ remaining
 bits including trailing zeros. All other cells are zero, as is the
 entire tape on empty input. Without endmarkers $M$ cannot distinguish
 $\varepsilon$ from $0$ or $w$ from $w0$.
 
-The deterministic encoder has finite control, a read-only input with
+The deterministic transducer has finite control, a read-only input with
 two endmarkers, one blank semi-infinite work tape over a finite
 alphabet and a write-only binary output. Each transition reads the
-scanned symbols and work-origin flag, writes one work symbol, moves
+scanned input and work symbols and work-origin flag, writes one work symbol, moves
 each head at most one cell and emits at most one bit. Count every
 work cell visited, including the initial and final positions.
 
+\Needspace{12\baselineskip}
 \begin{theoremx}[logspace input for Rule~54]\label{thm:loader}
 Fix the word $\eta$ and its eight probes $S_8$ from Theorem~\ref{thm:word}.
 For each $M,i$ there is a transducer which on every $w$ prints
@@ -36,8 +37,12 @@ Each test allows every integer translation and every nonnegative
 elementary time.
 \end{theoremx}
 
-Use the framing of Section~\ref{sec:languages}. The constants may
-depend on $M,i$. Even before framing the fixed left period has
+For this three-word format encode each bit $e$ by $0e$ and end
+each word with a one. The middle starts at cell 4. Repeat $a_-$
+ending at cell 3 and $a_+$ from the end of the middle. The constants may
+depend on $M,i$. We call this row \emph{compact} only in the
+asymptotic sense that its middle grows linearly with the length
+of the input to a fixed machine. Even before framing the fixed left period has
 $3{,}820{,}719{,}288{,}877{,}056$ bits.
 
 \begin{corollary}[finite input alphabets]
@@ -114,14 +119,15 @@ logspace transducer emits only polynomially many bits.
 \subsection{Building the counter during the computation}
 
 \begin{proof}[Proof of Theorem~\ref{thm:loader}]
-The interpreter starts scanning zero. Its left tape encodes the program,
-so printing its value $l$ in unary costs a constant for fixed $M$.
+The 15-state interpreter starts in state zero scanning zero.
+Its left tape depends only on the source table $M$, so its value $l$
+is constant as the tape input $w$ varies. We still print $l$ in unary.
 The two streams build $r_*$ most significant digit first.
 
 Fold seventeen letters onto retained letters with identical original
 productions. This commutes with tag steps and only 98 folds to 98.
 Use the freed codes for the loader
-(\paperlink[13]{census/supplement.pdf}{Supplementary Appendix~H}).
+(\paperlink[5]{rule54/supplement.pdf}{Supplementary Appendix~B}).
 
 \runin{Two sweeps per digit.}The streams $x$ and $y$ each have
 $N$ bits. Write $u'$ for the initial queue length, denoted by $N$
@@ -133,13 +139,13 @@ sweeps starts with the first word below. Selecting the first of
 each pair of letters gives the second.
 \[
 \begin{aligned}
- &\mathtt{HJ}\,(\mathtt{UL})^l\,\mathtt{00}\,\sigma(x)\,
+ &\mathtt{QJ}\,(\mathtt{UL})^l\,\mathtt{00}\,\sigma(x)\,
     \mathtt{PZ}\,(\mathtt{RE})^r\,\sigma(y),\\
  &\mathtt{VV}\,(\mathtt{WW})^l\,\mathtt{00}\,\tau(x)\,
     \mathtt{IF}\,(\mathtt{TT})^r\,\tau(y).
 \end{aligned}
 \]
-Initially $r=0$. In sweep two, the parity of the length before a
+The loader starts with $\mathtt Q$ (code 18) and $r=0$. In sweep two, the parity of the length before a
 stream block is the XOR of all preceding bits of $xy$, since the
 blocks have lengths two and three. At even parity $\mathtt{BD}$
 selects $\mathtt B$ and $\mathtt{DBZ}$ selects $\mathtt D$ and
@@ -153,7 +159,7 @@ $\mathtt{PZ}$ followed by $b$ copies of $\mathtt{RE}$. Each
 $\mathtt{TT}$ gives two copies at either parity. Thus $r$ becomes
 $2r+b$. At $h'=0$ the starting form returns with the new data.
 At $h'=1$ the second word has odd length, so its last deletion
-discards the leading $\mathtt H$ of the output (Lemma~\ref{lem:signal}).
+discards the leading $\mathtt Q$ of the output (Lemma~\ref{lem:signal}).
 
 Now $\mathtt J$ leads the release sweep and emits $\mathtt{01}$.
 Each remaining pair contributes its second letter, so the streams
@@ -216,6 +222,8 @@ The recurrence of Section~\ref{sec:detector} gives
 \[
              C'=56{,}933{,}154,\qquad D'=20{,}864{,}914.
 \]
+The design check \repofile{lean/Rule54/logspace.py}{\code{logspace.py}}
+reconstructs these sums and the station at index $K$.
 Station $K$ reproduces the table in Section~\ref{sec:word}
 at all 396 phases, including the wrap from 395 to 0. At phase~98
 both programs emit just letter 99 with identical padding and reset.
@@ -239,10 +247,26 @@ one slot per bit in reverse queue order. The final slot $u'$ holds
 the queue head and the trigger, which starts $P/2$ digits into the
 slot at absolute digit $u'P+P/2$. Hence $|v(w)|=4P(u'+1)-4$.
 With the middle starting at cell 4 this restores the exact initial row.
-For instance, take $i=0$ and $w=\varepsilon$ before the substitution
-$w=e(x)$ used for variable machine descriptions. Then $n_\rho=156$,
-$N=256$ and the middle alone has
-$13{,}765{,}974{,}163{,}452+26{,}575{,}110{,}144\,l$ cells.
+
+
+\runin{How large is the constant?}Take the one-state source machine
+that moves right on zero, leaving it unchanged, and halts on one.
+It runs forever on blank input. We evaluate this example before
+replacing the source by the fixed recogniser $U$.
+For $i=0$, $w=\varepsilon$ we have $n_\rho=156$ and $N=256$.
+The 4,033-bit program gives a left stack of $2\cdot4033+5=8071$ bits,
+beginning with $\mathtt{1100}$ most significant bit first. Thus
+$12\cdot2^{8067}\le l<13\cdot2^{8067}$. Expanding its value in
+unary gives
+\[
+ 2^{8105}<|v(\varepsilon)|=
+ 13{,}765{,}974{,}163{,}452+26{,}575{,}110{,}144\,l<2^{8106}.
+\]
+For the same stack the finite-start construction~\cite[Appendix~C.2]{finitesupp}
+uses 59,066 variable loader sites, excluding its fixed apparatus.
+That counts selected sites in a plane. Here we count every cell of
+the middle on the line. \paperlink[6]{rule54/supplement.pdf}{Supplementary
+Appendix~B.2} gives the arithmetic and sample cells.
 
 \runin{Computing one output bit.}Compute each word's length and any indexed bit.
 Concatenation uses the first length. Reversal and dropping a head just
@@ -259,116 +283,26 @@ and periods and emit the framed result.
 For fixed $M,i$ the loops have constant nesting depth, each with an
 index and accumulator bounded by $O(n+1)$. None stores $r_*$.
 Thus $O(\log(n+2))$ work cells suffice even on empty input
-(\paperlink[14]{census/supplement.pdf}{Supplementary Appendix~H}).
+(\paperlink[5]{rule54/supplement.pdf}{Supplementary Appendix~B}).
 \end{proof}
 
-\needspace{7\baselineskip}
-\runin{\phantomsection\label{sec:release-time}Time through release.}Padding preserves the tag computation
-but multiplies the queue reads. The cost of a read in elementary
-steps grows with the distance between the banks. We count through
-the end of the release sweep, before the folded interpreter starts.
+\needspace{10\baselineskip}
+\subsection{The time to load a tape}\label{sec:release-time}
+For a fixed source machine the release sweep alone processes $r_*$
+counter pairs. It takes $\Theta(r_*)$ tag deletions to reach the
+interpreter, exponential even if the source halts immediately.
+Any deletion-two loader appending at most four letters gains at
+most two letters per step. Starting with $O(n+1)$ letters it needs
+$\Omega(r_*)$ steps to hand over \emph{this unary representation},
+of length $3+2l+2r_*$. This gives no general lower bound on Rule~54
+input encodings.
 
-\runin{Tag deletions.}After $j$ digits the counter is
-$r_j=\lfloor r_*/2^{N-j}\rfloor$. The two sweeps for the next digit
-take $O(N+l+r_j)$ tag deletions by the two word forms above.
-Since $\sum_{j=0}^N r_j<2r_*$, the total including the release sweep
-is $O(N^2+Nl+r_*)$. Release alone processes $r_*$ counter pairs.
-For fixed $M,i$, $l$ is constant and $N=O(n+1)$, so loading costs
-$\Theta(r_*)$ tag deletions, exponential even for an immediate halt.
-
-Any deletion-two loader appending at most four letters grows by at
-most two per step. Starting with $O(n+1)$ letters it therefore needs
-$\Omega(r_*)$ deletions to hand over this particular unary queue of
-length $3+2l+2r_*$.
-
-\runin{Binary queue reads.}Write $R$ for the number of reads through
-release. At one read per bit, a real frame costs 198 reads and a
-whole pad 396. Count either as one token.
-By Lemma~\ref{lem:signal} a frame emits at most five tokens, a pad
-at most 93. A pad of type $j=0$ emits 93 more of its own type,
-as Vukovic confirms in reply to cappallo~\cite{rule54reply}.
-
-Read all old tokens in each sweep, including trailing pads,
-which preserve phase. Each sweep starts with a real frame whose
-output begins with two real frames. In the two sweeps with an odd
-number of real frames, also read and discard the first fresh frame
-($\mathtt H$ of $\mathtt{HJ}$, then $\mathtt0$ of $\mathtt{01}$).
-This appends one pad and leaves a real frame at the head.
-Thus $q$ tokens cost at most $396q+198$
-reads and leave at most $93q$ tokens. Starting with $4N+2l+9$
-tokens, sum geometrically over $2N+1$ sweeps.
-Conversely the first sweep's
-$2N+l+3$ discarded second frames each emit a type-zero pad.
-Every descendant is read in the next sweep through release, so
-release alone reads at least $(2N+l+3)93^{2N-1}$ pads.
-Thus $R=\Theta((N+l+1)93^{2N})$. At checkpoint $t_R$ the loader
-has consumed all old tokens, including trailing pads, and discarded
-the fresh $\mathtt0$ frame of $\mathtt{01}$. The $\mathtt1$ frame
-of the folded interpreter now heads the queue.
-
-\runin{Elementary Rule~54 steps.}Fix a program as in
-Lemma~\ref{lem:geometry} and an initial queue of length $u'$ with
-at least three ones. At read $i$ write $w_i=Q_i-L_i$ for the distance in
-slots between the fronts. For head bit $x_i$, appendant length $a_i$
-and station count $s_i$, the checkpoint recurrence gives
-\[
- w_0=u'+2,\qquad
- 1\le w_{i+1}-w_i=s_i+a_i+1-x_i\le B,
- \qquad B=\max_i(s_i+a_i+1).
-\]
-Take this maximum and $A=\max_i a_i$ over the 396 phases.
-The first westward leg runs from $Q_i-1$ to $L_i$ before the first
-subtraction, a distance of $w_i-1$ slots.
-Each appendant bit needs one westward and one eastward leg, including
-the initial command in the first leg and any extra receiver in the last.
-Each leg spans at most $w_{i+1}$ slots. Counting collisions on
-arrival gives at most one per slot per leg. Between encounters a
-flight across $h\ge1$ slots takes $hP\pm400{,}000$ ticks since
-both anchors lie within $200{,}000$ digits of their slot origins
-(\paperlink[13]{census/supplement.pdf}{Supplementary Appendix~G}). Hence
-\[
- (P-400{,}000)(w_i-1)
- \le t_{i+1}-t_i
- \le 2A(P+400{,}000+131{,}072)(w_i+B).
-\]
-Since $w_i=\Theta(u'+i)$ and $t_0=8{,}454{,}129$, summing gives
-$4t_R=\Theta(Ru'+R^2)$ elementary steps for any $R\ge1$ completed
-reads. For the loader $u'=O(R)$, so the release checkpoint
-occurs after $\Theta((N+l+1)^2\,93^{4N})$ elementary steps.
-This counts only loading. The subsequent computation may run forever.
-
-\Needspace{14\baselineskip}
-\subsection{Alignment of the compact row}\label{sec:compact}
-\begin{lemma}[compact row]\label{lem:compact}
-Let $a$ be the row of Theorem~\ref{thm:loader} and $a_t=R^t(a)$. For fixed
-$M,i$ the periods and their absolute phases are independent of $w$.
-\begin{enumerate}[nosep]
-\item The machine halts if and only if, for some $j\in\mathbb Z$
-and $t\ge0$, all three $a_{4t}(x'_j+\delta)$ vanish, where
-\[
- x'_j=3-4P(D'+jC'),\qquad \delta\in\{0,644\,346,684\,330\}.
-\]
-\item On halting, for some $Z\in\mathbb Z$ and $t\ge0$,
-$a_{4t}(4Z+r)=\widehat\eta_r$ throughout $[\ell-2,h+1]$.
-\item A match on $S_8$ at any translate and elementary time implies
-halting, including during loading.
-\end{enumerate}
-\end{lemma}
-\begin{proof}
-The left period ends at cell 3 and the right starts at a multiple
-of $4P$. Apply Lemma~\ref{lem:observe} at $\Delta=161{,}087$ with the new
-offsets. At $\Delta=P/2$ the same train displays the padded word as in
-Section~\ref{sec:word}. The converse is Theorem~\ref{thm:loader}.
-\end{proof}
-
-\begin{proof}[Proof of Corollary~\ref{cor:fixed54}]
-Use the binary interpreter $U$ of
-\hyperref[app:interpreter]{Appendix~\ref*{app:printing}}.
-It halts on $e(x)=uB(x_1)\cdots B(x_n)$ exactly for $x\in\mathcal H$,
-so it runs forever on $e(x)$ when $x$ is malformed.
-The prefix and equal-length blocks are fixed and $B(0)$ differs
-from blank. Run the printer of Theorem~\ref{thm:loader} for $U$
-on $e(x)$, emitting only the middle. Regenerate each requested bit
-of $e(x)$ by rescanning $x$ with a logarithmic position counter.
-Lemma~\ref{lem:compact} fixes both periods and their absolute phases.
-\end{proof}
+Padding makes the physical cost larger. A discarded frame emits a
+padding token with 93 ones, each yielding another such token when
+read. Across $2N+1$ sweeps the number of binary queue reads through
+release is $\Theta((N+l+1)93^{2N})$. The gap between the banks grows
+by a bounded positive number of slots per read. Summing the flight
+times gives
+$\Theta((N+l+1)^2\,93^{4N})$ elementary Rule~54 steps
+(\paperlink[6]{rule54/supplement.pdf}{Supplementary Appendix~B.3}).
+This counts only loading. The computation can then run forever.

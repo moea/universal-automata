@@ -6,44 +6,17 @@ The exact sizes refer to the chosen witnesses, with no minimality claim. -/
 namespace CA.Weak.Literal
 open Detector Detector.Unrestricted
 
-/-- Data sites have distinct horizontal coordinates on a nonnegative
-row. All guards have negative vertical offsets and translating them
-by a fixed block height preserves their coordinate distinctness. -/
+/-- Apply the distinctness proof for arbitrary offsets to the eight
+sites of the Rule 54 detector. -/
 theorem chart_distinct {r : Rule} (c : CircuitOccurrence.Chart)
     (width : 0 < c.W) (unique : (c.guards.map fun g => (g.1,g.2.1)).Nodup)
     (bounds : ∀ g ∈ c.guards, g.1 < c.W ∧ g.2.1 < c.H) :
     ∃ l : List (Int × Int × Bool), l.length = Short.probes.length + c.guards.length ∧
       (l.map fun p => (p.1,p.2.1)).Nodup ∧
       ∀ u, c.hit r u ↔ ∃ (t : Nat) (X Y : Int), ∀ p ∈ l,
-        iter r.ca.step t u (X+p.1) (Y+p.2.1) = p.2.2 := by
-  let data := Short.probes.map fun p =>
-    ((c.px:Int) - c.W*p.1,((c.H-1:Nat):Int),c.v ^^ p.2)
-  let guards := c.guards.map fun g => ((g.1:Int),(g.2.1:Int)-c.H,g.2.2)
-  refine ⟨data ++ guards, by simp [data,guards], ?_, ?_⟩
-  · simp only [data,guards,List.map_append,List.map_map,Function.comp_def]
-    refine List.nodup_append.mpr ⟨?_,?_,?_⟩
-    · apply List.pairwise_map.mpr
-      refine (List.pairwise_map.mp Short.size.2.1).imp ?_
-      intro a b ne eq
-      exact ne (Int.eq_of_mul_eq_mul_left (show (c.W:Int) ≠ 0 by omega)
-        ((Int.sub_right_inj _).mp (Prod.mk.inj eq).1))
-    · apply List.pairwise_map.mpr
-      refine (List.pairwise_map.mp unique).imp ?_
-      intro a b ne eq
-      obtain ⟨x,y⟩ := Prod.mk.inj eq
-      exact ne (Prod.ext (by omega) (by omega))
-    · intro a ha b hb
-      obtain ⟨p,_,rfl⟩ := List.mem_map.mp ha
-      obtain ⟨g,hg,rfl⟩ := List.mem_map.mp hb
-      intro e
-      have := (bounds g hg).2
-      have := (Prod.mk.inj e).2
-      omega
-  · intro u
-    have cancel (v a b : Bool) : (v ^^ a) = b ↔ a = (v ^^ b) := by
-      cases v <;> cases a <;> cases b <;> decide
-    simp only [CircuitOccurrence.Chart.hit,data,guards,List.forall_mem_append,
-      List.forall_mem_map,Short.hit_iff,Int.zero_add,cancel,Int.add_sub_assoc]
+        iter r.ca.step t u (X+p.1) (Y+p.2.1) = p.2.2 :=
+  ⟨c.probes Short.probes,c.probes_length _,
+   c.probes_nodup width ⟨bounds,unique⟩ _ Short.size.2.1,c.short_iff_probes r⟩
 
 /-- One stamp and three tests for each direct or circuit implementation.
 The compact row and the square both use the original program marker. -/

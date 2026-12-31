@@ -7,8 +7,15 @@ Repeat the outer two indefinitely. The fixed word must occur somewhere in
 this row's orbit, at any position and any nonnegative time, exactly on
 halting inputs.
 
-[Corollary A](../../papers/census/census.pdf#page=2) composes this row printer with a [fixed interpreter](../Computability/Interpreter.lean) for **complete machine descriptions**. The same row supports the full word and its eight-site restriction. [Theorem 1](#literal-rectangles-for-arbitrary-binary-inputs)
+[Rule 54 Theorem 1](../../papers/rule54/rule54.pdf#page=2) composes this row printer with a [fixed interpreter](../Computability/Interpreter.lean) for **complete machine descriptions**. The same row supports the full word and its eight-site restriction. [Census Theorem 5](#literal-rectangles-for-arbitrary-binary-inputs)
 fixes a printer per host and covers every bit string.
+
+**What does linear length buy?** The loader builds the right counter during
+the evolution. The left counter is still unary and depends on the fixed
+machine. For the [one-state machine](../../papers/finite-start/supplement.pdf#page=11)
+with a blank tape, the same 8,071-bit stack used by the finite-start
+loader gives [more than $2^{8105}$ middle cells](../../papers/rule54/implementation.tex).
+This is an example for that machine, before compiling the fixed interpreter.
 
 **Which binary inputs are distinct?** [`inputTape`](LogspaceCompile.lean)
 starts the head on the first bit and uses zero for all unspecified cells.
@@ -42,7 +49,7 @@ with two extra bits on the left and one on the right, independently of
 either program period. Reflected circuits need the second bit on the left.
 On a halt, `compact_display` combines this equality with
 [LoaderAlignment](LoaderAlignment.lean) to locate the entire padded word
-on [the compact row](../../papers/census/census.pdf#page=19).
+on [the marked row](../../papers/rule54/rule54.pdf#page=16).
 
 ## Why changing the cuts cannot rescue the published compiler
 
@@ -193,7 +200,7 @@ where $r_* \ge 2^{28m+155}$. Even a machine that halts immediately
 incurs this cost.
 
 For a fixed machine and initial state, the
-[written analysis in §5.2](../../papers/census/census-loader.tex)
+[written analysis in Appendix B](../../papers/rule54/implementation.tex)
 gives $\Theta(r_*)$ tag deletions through release. For two streams of
 $N$ bits each, the initial queue contains $4N+2l+6$ frames of 198 bits
 and three pads of 396 bits. Including padding, the sweeps take
@@ -472,7 +479,7 @@ Rule 54, the machine model, transducer semantics and packet format.
 ### Literal rectangles for arbitrary binary inputs
 
 [`CA.Weak.Literal.theorem_L`](../Computability/TheoremL.lean) proves
-all three guarantees of Theorem 1. For each of **650 rules in
+all three guarantees of census Theorem 5. For each of **650 rules in
 335 exchange classes**, one logspace transducer prints at most five
 tiled rectangles using $O(n+1)$ bits on every $n$-bit input. Each of
 three fixed observations on that start is equivalent to membership in
@@ -538,7 +545,7 @@ arithmetic, tabulation and composition of writers.
 [PrintedPlane](PrintedPlane.lean) states both output contracts and
 derives the tape-space and output-length bounds. These proofs check the
 serialized output and its meaning on the whole plane.
-[Appendix B](../../papers/census/census-printing.tex) gives the encoding
+[Planar Appendix G](../../papers/census/census-printing.tex) gives the encoding
 and cut formulas. The change format uses one bit per cell of the box.
 
 **What remains on paper.** The
@@ -567,7 +574,7 @@ calculation on longer vectors by linearity and reconstructs the modified
 station program. See [Unrestricted.md](Unrestricted.md) for the two
 other programs and the scope of the planar transfers.
 
-### Checking Theorem 1
+### Checking census Theorem 5
 
 Start at the repository root with the [two Lean toolchains and build
 prerequisites](README.md#reproduce-from-the-repository-root). For a

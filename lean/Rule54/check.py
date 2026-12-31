@@ -38,7 +38,8 @@ CircuitOccurrence CircuitMasks CircuitCoverage CircuitWire CircuitStripe Circuit
 Direct110 Unrestricted110 Shield ShieldTransfer""".split()
 OCCURRENCE = """WindowStamp SparseModel SparseCheck SparseBandView SparseBand SquareTest
 SparseOccurrence SparseTables SparseCatalogue UnrestrictedCensus UnrestrictedCount
-SparseCount CircuitSquare ObserverCounts PlanarRows PlanarPacket AlarmGrid AlarmPrinter InstanceBinary InstancePrinter
+SparseCount CircuitPictures CircuitRectangles CircuitCatalogue CircuitSquare
+ObserverCounts PlanarRows PlanarPacket AlarmGrid AlarmPrinter InstanceBinary InstancePrinter
 AlarmRectangles AlarmRectanglePrinter
 GridAutomaton TiledSections AffineRules AffineAutomaton AffineDecision
 WalkRules WalkAutomaton ShortRules ShortDecision
@@ -260,6 +261,11 @@ def audit(out, env, occurrence):
                  "\n    ``CA.Walk.not_weak,"
                  "\n    ``CA.Weak.unrestricted_census, ``CA.Weak.unrestricted_bound,"
                  " ``CA.Weak.unrestricted_lower_bound,"
+                 "\n    ``CA.Weak.CircuitOccurrence.Wire.single_block, ``CA.Weak.CircuitOccurrence.Wire.uniformPictures,"
+                 "\n    ``CA.Weak.CircuitOccurrence.Stripe81.single_block, ``CA.Weak.CircuitOccurrence.Stripe81.uniformPictures,"
+                 "\n    ``CA.Weak.CircuitOccurrence.word_rectangle, ``CA.Weak.CircuitOccurrence.wordReads,"
+                 "\n    ``CA.Weak.CircuitOccurrence.WordReads.flip, ``CA.Weak.CircuitOccurrence.PatternTransfer.sparse,"
+                 "\n    ``CA.Weak.CircuitOccurrence.PatternTransfer.flip, ``CA.Weak.CircuitOccurrence.cataloguePatterns,"
                  "\n    ``CA.Weak.Occurrence.Sparse.transfer, ``CA.Weak.Occurrence.Sparse.catalogue,"
                  "\n    ``CA.Weak.Occurrence.Sparse.splice_models, ``CA.Weak.Occurrence.Sparse.seam_models,"
                  "\n    ``CA.Weak.Occurrence.Sparse.band_models,"
@@ -274,7 +280,7 @@ def audit(out, env, occurrence):
                  "\n    ``CA.Weak.InstanceBinary.printed, ``CA.Weak.InstanceBinary.generates_instance,"
                  "\n    ``CA.Weak.Rectangles.intrinsic, ``CA.Weak.Rectangles.Strip.represents,"
                  "\n    ``CA.Weak.FourCells.both, ``CA.Weak.FourCells.printed, ``CA.Weak.FourCells.input_exterior,")
-        imports = ("import SparseCount\nimport ObserverCounts\nimport PlanarRows\n"
+        imports = ("import SparseCount\nimport CircuitCatalogue\nimport ObserverCounts\nimport PlanarRows\n"
                    "import AlarmRectanglePrinter\nimport WalkDecision\n")
         (out / "Audit.lean").write_text(imports + source.replace(marker, marker + extra))
         folder = out
@@ -315,6 +321,7 @@ def finish(out, certificate, upstream, main_lib, env, jobs, native=False, occurr
     write_sources(out, "original", selected)
     print("Verified finite-cone search and affine-grid decision for 804 classes (1576 rules).")
     if occurrence:
+        print("Verified whole-row recovery and mixed sparse, rectangle and square tests in 26 circuit classes.")
         print("Verified grid decision on tiled rectangles for 26 classes (46 rules).")
         print("Verified grid decision on finite changes to uniform planes for 809 classes (1584 rules).")
         print("Verified at most 11 cells for the 296 direct classes (572 rules).")

@@ -1,12 +1,14 @@
 TEXBIN := $(firstword $(wildcard $(HOME)/texlive/*/bin/*))
-DOCUMENTS := finite-start/finite-start finite-start/supplement intrinsic/intrinsic intrinsic/optimisations census/census census/supplement census/rule110 census/clock
+DOCUMENTS := finite-start/finite-start finite-start/supplement intrinsic/intrinsic intrinsic/optimisations rule54/rule54 rule54/supplement census/census census/supplement census/rule110 census/clock
 
-.PHONY: all finite-start finite-start-supplement intrinsic optimisations census supplement rule110 clock $(DOCUMENTS) index clean
-all: finite-start intrinsic census
+.PHONY: all finite-start finite-start-supplement intrinsic optimisations rule54 rule54-supplement census supplement rule110 clock $(DOCUMENTS) index clean
+all: finite-start intrinsic rule54 census
 finite-start: finite-start/finite-start finite-start-supplement
 finite-start-supplement: finite-start/supplement
 intrinsic: intrinsic/intrinsic optimisations
 optimisations: intrinsic/optimisations
+rule54: rule54/rule54 rule54-supplement
+rule54-supplement: rule54/supplement
 census: census/census supplement rule110 clock
 supplement: census/supplement
 rule110: census/rule110

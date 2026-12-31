@@ -49,20 +49,11 @@ theorem direct (h : Occurrence.Recognises r) : Observes r 456 := by
     · rintro ⟨t,X,Y,f⟩
       exact ⟨t,X,Y,fun i l u hi => f i hi ⟨l,u⟩⟩
 
-private def probes (c : CircuitOccurrence.Chart) : List (Int × Int × Bool) :=
-  (Short.probes.map fun p =>
-    ((c.px:Int) - c.W*p.1,((c.H-1:Nat):Int),c.v ^^ p.2)) ++
-  (c.guards.map fun g => ((g.1:Int),(g.2.1:Int)-c.H,g.2.2))
-
 theorem chart_list_exact (c : CircuitOccurrence.Chart) :
     ∃ l : List (Int × Int × Bool), l.length = Short.probes.length + c.guards.length ∧
       ∀ u, c.hit r u ↔ ∃ (t : Nat) (X Y : Int), ∀ p ∈ l,
-        iter r.ca.step t u (X+p.1) (Y+p.2.1) = p.2.2 := by
-  refine ⟨probes c,by simp [probes],fun u => ?_⟩
-  have cancel (v a b : Bool) : (v ^^ a) = b ↔ a = (v ^^ b) := by
-    cases v <;> cases a <;> cases b <;> decide
-  simp only [CircuitOccurrence.Chart.hit,probes,List.forall_mem_append,
-    List.forall_mem_map,Short.hit_iff,Int.zero_add,cancel,Int.add_sub_assoc]
+        iter r.ca.step t u (X+p.1) (Y+p.2.1) = p.2.2 :=
+  ⟨c.probes Short.probes,c.probes_length _,c.short_iff_probes r⟩
 
 /-- A chart is a nonempty list of at most twelve coloured offsets,
 with no restriction on the starting plane. -/
