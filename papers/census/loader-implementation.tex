@@ -2,8 +2,8 @@
 For the fixed machine and state of
 \paperlink[14]{census/census.pdf}{Theorem~4} let $l,r_*$ be the
 left and right counter values, with $r_*$ given by the binary tape
-$\rho$. We give the sweeps implementing the
-\paperlink[15]{census/census.pdf}{digit schedule in Section~5.2 of the article}.
+$\rho$. Here are the productions for the
+\paperlink[15]{census/census.pdf}{two sweeps in Section~5.2 of the article}.
 
 \runin{Making room in the alphabet.}Let $\pi$ be the original
 deletion-two productions on $0,\ldots,150$. Each listed $j$ shares
@@ -36,46 +36,11 @@ $\mathtt{0},\mathtt{1},\mathtt{2},\mathtt{3}$ denote the guard, head
 and two counters in state zero. In particular $\mathtt{0}$ produces
 $\mathtt{00}$.
 
-\runin{Two sweeps per digit.}Let $\sigma(0)=\mathtt{AZ}$,
-$\sigma(1)=\mathtt{CZ}$. Each pair of sweeps starts with
-\[
-  \mathtt{HJ}\,(\mathtt{UL})^l\,\mathtt{00}\,\sigma(x)\,
-  \mathtt{PZ}\,(\mathtt{RE})^r\,\sigma(y).
-\]
-Initially $r=0$. As in \paperlink[6]{census/census.pdf}{Lemma~1},
-a sweep on an odd-length word discards the first output letter.
-Each first deletion here has nonempty output.
-The first sweep gives
-\[
-  \mathtt{VV}\,(\mathtt{WW})^l\,\mathtt{00}\,\tau(x)\,
-  \mathtt{IF}\,(\mathtt{TT})^r\,\tau(y),
-  \qquad \tau(0)=\mathtt{BD},\quad \tau(1)=\mathtt{DBZ},
-\]
-extending $\tau$ by concatenation. In sweep two the parity before a
-stream block is the XOR of all preceding bits across both streams.
-At even parity the two blocks emit $\mathtt{AZ}$ and $\mathtt{CZ}$
-respectively, since $\mathtt Z$ emits nothing. Odd parity exchanges
-them. Thus the joint stream becomes the inclusive prefix XOR of $xy$.
-
-Let $e$ end the new first stream and $h'$ the second. At
-$\mathtt{IF}$ select $\mathtt I$ for $e=0$, $\mathtt F$ for $e=1$,
-giving $\mathtt{PZ}$ followed by $e$ copies of $\mathtt{RE}$.
-Each $\mathtt{TT}$ gives two copies at either parity, so $r$ becomes
-$2r+e$. If $h'=0$ the starting form returns. Otherwise the odd
-intermediate length costs the leading $\mathtt H$.
-
-Now $\mathtt J$ leads the next sweep and emits $\mathtt{01}$.
-The second letter in each remaining pair is active. All stream pairs
-and $\mathtt{PZ}$ select $\mathtt Z$. Odd length discards the first
-$\mathtt 0$, leaving
-\[
-               \mathtt 1\,(\mathtt{22})^l\,\mathtt{00}\,
-                     (\mathtt{33})^r .
-\]
-At $r=r_*$ this releases the folded interpreter input. Only loader
-letters and the guard have been active, so no sweep through release
-can select 98. For the time bound see
-\paperlink[15]{census/census.pdf}{Section~5.2 of the article}.
+For example, starting a block $\mathtt{DBZ}$ at even parity selects
+$\mathtt D,\mathtt Z$, with joint output $\mathtt{CZ}$. At odd
+parity only $\mathtt B$ is selected, emitting $\mathtt{AZ}$.
+The length three reverses parity in either case, implementing the
+addition of one modulo two.
 
 \runin{Compiling to one work tape.}Use one semi-infinite work tape
 with a fixed number of binary tracks. Cap arithmetic at $B$.

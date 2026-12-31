@@ -239,6 +239,31 @@
         "type": "∀ (r : CA.Rule) (b : Bool) (s : CA.FiniteOrbit.Sites) (stride : Nat),\n  (∃ N, CA.FiniteOrbit.scan r b s stride N = true) ↔\n    ∃ t, CA.iter r.ca.step (stride * t) (CA.FiniteOrbit.start b s) 0 0 = !b"
       },
       {
+        "module": "FrozenAutomaton",
+        "name": "CA.Frozen.advance_iff",
+        "type": "∀ {R p : Nat},\n  0 < R →\n    0 < p →\n      ∀ (n : Nat) (s : CA.Frozen.Site) {i j : Int} {k : Nat},\n        0 ≤ i →\n          i ≤ 1 →\n            0 ≤ j →\n              j ≤ 1 →\n                k ≤ 1 →\n                  ∀ (x y : Int) (t : Nat),\n                    CA.Frozen.Holds R p n (CA.Frozen.advance R p n s i j k 0) x y t ∨\n                        CA.Frozen.Holds R p n (CA.Frozen.advance R p n s i j k 1) x y t ↔\n                      CA.Frozen.Holds R p n s (2 * x + i) (2 * y + j) (2 * t + k)"
+      },
+      {
+        "module": "FrozenRules",
+        "name": "CA.Frozen.colour",
+        "type": "∀ {n : Nat},\n  n ∈ CA.Frozen.rules →\n    ∀ (c : CA.Config Bool) (x y : Int) (t : Nat) (b : Bool),\n      CA.iter (CA.Rule.ofNat n).ca.step t c x y = b ↔\n        ∃ d, CA.Frozen.Capped c x y t d ∧ CA.iter (CA.Rule.ofNat 63).ca.step (d + CA.Frozen.extra n t) c x y = b"
+      },
+      {
+        "module": "FrozenRules",
+        "name": "CA.Frozen.propagation",
+        "type": "∀ {n : Nat},\n  n ∈ CA.Frozen.rules →\n    ∀ (c : CA.Config Bool) (x y : Int) (t : Nat),\n      CA.Frozen.seeds (CA.iter (CA.Rule.ofNat n).ca.step t c) x y = CA.Frozen.reached c x y t"
+      },
+      {
+        "module": "FrozenRules",
+        "name": "CA.Frozen.reached_iff",
+        "type": "∀ (c : CA.Config Bool) (x y : Int) (t : Nat),\n  CA.Frozen.reached c x y t = true ↔ ∃ u v, CA.Frozen.seeds c u v = true ∧ (u - x).natAbs + (v - y).natAbs ≤ t"
+      },
+      {
+        "module": "FrozenDecision",
+        "name": "CA.Frozen.rectangles_iff",
+        "type": "∀ {n : Nat},\n  n ∈ CA.Frozen.rules →\n    ∀ {rs : List CA.Weak.Rectangles.Rectangle} {c : CA.Config Bool},\n      CA.Weak.Rectangles.Represents rs c →\n        ∀ (g : CA.GridCarry.Grid) (h : CA.FiniteOrbit.Pattern),\n          CA.Frozen.checkRectangles n rs g h = true ↔ CA.FiniteOrbit.Occurs (CA.Rule.ofNat n) c g h"
+      },
+      {
         "module": "GridCarry",
         "name": "CA.GridCarry.Grid.meets_iff",
         "type": "∀ (g : CA.GridCarry.Grid) (x y dx dy : Int) (t p : Nat),\n  g.meets x y dx dy t p = true ↔ ∃ i j k, g.atPoint (x + ↑i * dx) (y + ↑j * dy) (t + k * p)"
@@ -249,9 +274,49 @@
         "type": "∀ {S : Type} [inst : DecidableEq S] (bound : Nat) (next : S → Int → Int → Nat → S) (last : S → Int → Int → Nat → Bool)\n  (s : S) (g : CA.GridCarry.Grid) (P : S → Int → Int → Nat → Prop) (ok : S → Prop) (pool : List S),\n  pool.length ≤ bound →\n    (∀ (a : S), ok a → a ∈ pool) →\n      (∀ (a : S), ok a → ∀ (i j : Int) (k : Nat), 0 ≤ i → i ≤ 1 → 0 ≤ j → j ≤ 1 → k ≤ 1 → ok (next a i j k)) →\n        ok s →\n          (∀ (a : S), ok a → ∀ (x y : Int) (t : Nat), last a x y t = true ↔ P a x y t) →\n            (∀ (a : S),\n                ok a →\n                  ∀ (i j : Int) (k : Nat),\n                    0 ≤ i →\n                      i ≤ 1 →\n                        0 ≤ j →\n                          j ≤ 1 →\n                            k ≤ 1 →\n                              ∀ (x y : Int) (t : Nat),\n                                P (next a i j k) x y t ↔ P a (2 * x + i) (2 * y + j) (2 * t + k)) →\n              (CA.GridCarry.acceptsGrid bound next last s g = true ↔ ∃ t x y, g.atPoint x y t ∧ P s x y t)"
       },
       {
+        "module": "GridAutomaton",
+        "name": "CA.GridCarry.acceptsNFA_iff",
+        "type": "∀ {S : Type} [inst : DecidableEq S] (bound arity : Nat) (next : S → Int → Int → Nat → List S)\n  (last : S → Int → Int → Nat → Bool) (s : S) (g : CA.GridCarry.Grid) (P : S → Int → Int → Nat → Prop) (ok : S → Prop)\n  (pool : List S),\n  pool.length ≤ bound →\n    (∀ (a : S), ok a → a ∈ pool) →\n      (∀ (a : S), ok a → ∀ (i j : Int) (k : Nat), (next a i j k).length ≤ arity) →\n        (∀ (a : S),\n            ok a →\n              ∀ (i j : Int) (k : Nat), 0 ≤ i → i ≤ 1 → 0 ≤ j → j ≤ 1 → k ≤ 1 → ∀ (b : S), b ∈ next a i j k → ok b) →\n          ok s →\n            (∀ (a : S), ok a → ∀ (x y : Int) (t : Nat), last a x y t = true ↔ P a x y t) →\n              (∀ (a : S),\n                  ok a →\n                    ∀ (i j : Int) (k : Nat),\n                      0 ≤ i →\n                        i ≤ 1 →\n                          0 ≤ j →\n                            j ≤ 1 →\n                              k ≤ 1 →\n                                ∀ (x y : Int) (t : Nat),\n                                  (∃ b, b ∈ next a i j k ∧ P b x y t) ↔ P a (2 * x + i) (2 * y + j) (2 * t + k)) →\n                (CA.GridCarry.acceptsNFA bound arity next last s g = true ↔ ∃ t x y, g.atPoint x y t ∧ P s x y t)"
+      },
+      {
         "module": "GridCarry",
         "name": "CA.GridCarry.solve_iff",
         "type": "∀ (vs : List CA.GridCarry.V) (q : CA.GridCarry.V), CA.GridCarry.solve vs q = true ↔ CA.GridCarry.Span vs q"
+      },
+      {
+        "module": "ShortRules",
+        "name": "CA.Short.idempotent",
+        "type": "∀ {n : Nat},\n  n ∈ [64, 192, 704, 448, 960, 1984, 3968] →\n    ∀ (c : CA.Config Bool), CA.iter (CA.Rule.ofNat n).ca.step 2 c = CA.iter (CA.Rule.ofNat n).ca.step 1 c"
+      },
+      {
+        "module": "ShortRules",
+        "name": "CA.Short.numbering",
+        "type": "List.map CA.Short.wolfram CA.Short.rules =\n    [2, 18, 50, 530, 562, 1586, 16, 48, 528, 560, 1584, 3632, 1, 3, 258, 3602, 3839, 3711, 3703, 3647, 3639, 3635, 3967,\n      3959, 3903, 3895, 3891, 3890, 2047, 1791, 3837, 3642] ∧\n  CA.Short.rules.Nodup ∧ CA.Short.rules.length = 32"
+      },
+      {
+        "module": "ShortRules",
+        "name": "CA.Short.orbit",
+        "type": "∀ {r : Nat},\n  r ∈ CA.Short.rules →\n    ∀ (c : CA.Config Bool), CA.iter (CA.Rule.ofNat r).ca.step 4 c = CA.iter (CA.Rule.ofNat r).ca.step 2 c"
+      },
+      {
+        "module": "ShortDecision",
+        "name": "CA.Short.rectangles_iff",
+        "type": "∀ {n : Nat},\n  n ∈ CA.Short.rules →\n    ∀ {rs : List CA.Weak.Rectangles.Rectangle} {c : CA.Config Bool},\n      CA.Weak.Rectangles.Represents rs c →\n        ∀ (g : CA.GridCarry.Grid) (h : CA.FiniteOrbit.Pattern),\n          CA.Short.checkRectangles n rs g h = true ↔ CA.FiniteOrbit.Occurs (CA.Rule.ofNat n) c g h"
+      },
+      {
+        "module": "ShortDecision",
+        "name": "CA.Short.search_iff",
+        "type": "∀ {r : CA.Rule} {R p i j : Nat} {c : CA.Config Bool},\n  0 < p →\n    CA.Affine.Tame R p c →\n      i < j →\n        CA.iter r.ca.step i c = CA.iter r.ca.step j c →\n          ∀ (g : CA.GridCarry.Grid) (h : CA.FiniteOrbit.Pattern),\n            CA.Short.search r R p i j c g h = true ↔ CA.FiniteOrbit.Occurs r c g h"
+      },
+      {
+        "module": "WalkDecision",
+        "name": "CA.Walk.additional",
+        "type": "List.map CA.Short.wolfram CA.Frozen.rules = [3888, 207] ∧\n  List.map CA.Weak.exchange CA.Frozen.rules = CA.Frozen.rules ∧\n    (List.filter CA.Short.rules.contains CA.Weak.classes).length = 16 ∧\n      (List.filter CA.Short.rules.contains CA.Weak.catalogue).length = 32 ∧\n        (List.filter CA.Frozen.rules.contains CA.Weak.classes).length = 2 ∧\n          (List.filter CA.Frozen.rules.contains CA.Weak.catalogue).length = 2 ∧\n            (CA.Short.rules ++ CA.Frozen.rules).all Detector.Counts.Diamond.extended = true"
+      },
+      {
+        "module": "WalkDecision",
+        "name": "CA.Walk.classification",
+        "type": "List.map CA.Weak.exchange CA.Walk.rules = [2048, 4094, 2080, 4030, 4095, 0, 4032, 63] ∧\n  List.filter (fun n => !CA.Affine.combined n) CA.Walk.rules = [4094, 2048, 4030, 2080] ∧\n    List.filter Detector.Counts.Diamond.extended CA.Walk.rules = [0, 4095, 4032, 63] ∧\n      (List.filter CA.Walk.tiled (CA.Weak.withExchanges CA.Weak.allRules)).isEmpty = true ∧\n        (List.filter CA.Walk.tiled CA.Weak.classes).length = 26 ∧\n          (List.filter CA.Walk.tiled CA.Weak.catalogue).length = 46 ∧\n            (List.filter CA.Walk.uniform CA.Weak.classes).length = 809 ∧\n              (List.filter CA.Walk.uniform CA.Weak.catalogue).length = 1584"
       },
       {
         "module": "WalkRules",
@@ -271,7 +336,7 @@
       {
         "module": "WalkDecision",
         "name": "CA.Walk.tiled_decisions",
-        "type": "(List.filter CA.Walk.tiled CA.Weak.classes).length = 8 ∧\n  (List.filter CA.Walk.tiled CA.Weak.catalogue).length = 12 ∧\n    ∀ (n : Nat),\n      n ∈ List.filter CA.Walk.tiled CA.Weak.catalogue →\n        ∀ (rs : List CA.Weak.Rectangles.Rectangle) (c : CA.Config Bool),\n          CA.Weak.Rectangles.Represents rs c →\n            ∀ (g : CA.GridCarry.Grid) (h : CA.FiniteOrbit.Pattern),\n              CA.Walk.checkRectangles n rs g h = true ↔ CA.FiniteOrbit.Occurs (CA.Rule.ofNat n) c g h"
+        "type": "(List.filter CA.Walk.tiled CA.Weak.classes).length = 26 ∧\n  (List.filter CA.Walk.tiled CA.Weak.catalogue).length = 46 ∧\n    ∀ (n : Nat),\n      n ∈ List.filter CA.Walk.tiled CA.Weak.catalogue →\n        ∀ (rs : List CA.Weak.Rectangles.Rectangle) (c : CA.Config Bool),\n          CA.Weak.Rectangles.Represents rs c →\n            ∀ (g : CA.GridCarry.Grid) (h : CA.FiniteOrbit.Pattern),\n              CA.Walk.checkRectangles n rs g h = true ↔ CA.FiniteOrbit.Occurs (CA.Rule.ofNat n) c g h"
       },
       {
         "module": "WalkDecision",

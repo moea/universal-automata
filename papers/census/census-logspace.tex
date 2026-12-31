@@ -2,95 +2,39 @@
 \section{One logspace encoder for three planar tests}\label{sec:planar-logspace}
 
 \begin{proof}[Proof of Theorem~\ref{thm:planar-logspace}]
-For host $r$ write $C_r(z)$ for the layout of the
-\hyperref[cor:fixed54]{fixed interpreter $U$} on $z$. Put
-$c_x=C_r(e(x))$. Exchange complements the layout and prescribed colours.
+Put $z=e(x)$ and $c_x=C_r(z)$ (Section~\ref{sec:finite}).
+For the 322 Rule~54 layouts use the compact row for $U(z)$,
+retaining the 43 cuts. Sections~\ref{sec:54}--\ref{sec:finite}
+transfer the grid of Lemma~\ref{lem:compact}(1) and
+Sections~\ref{sec:direct-guards}--\ref{sec:circuit-guards} give both
+unrestricted tests. For the other thirteen compile $U(z)$ onto
+the 15-state interpreter tape of Section~\ref{sec:alarm}, giving
+all three tests. Exchange complements the start and target.
+Each test thus recognises $\mathcal H$. Malformed strings give
+valid planes on which all three fail.
 
-\runin{Direct codes and circuits.}Use the compact row for $U(z)$
-and a band in the 43 cut classes (Section~\ref{sec:finite}). Theorems~\ref{thm:F}
-and~\ref{thm:tower54} transfer the grid $i=x'_j+\delta$ of the
-\hyperref[cor:compact]{compact-row lemma}~(1). On halting the earlier
-crossing of Section~\ref{sec:word} gives the display in~(2), hence
-every guarded sample by Sections~\ref{sec:direct-guards}--\ref{sec:circuit-guards}.
-Any sparse hit, even across a cut, recovers $S_8$ at one source
-origin and time, proving halting by~(3).
+\runin{Printing the plane.}Split the 253 uncut layouts into
+three rectangles, extending the middle into both tails to cover
+overlapping triples (\hyperref[app:print-cuts]{Appendix~\ref*{app:printing}}).
+In the bands, circuits and \hyperref[app:print-alarm]{alarm layouts}
+split only a fixed-height strip and add two tiled half-planes.
 
-\runin{Intrinsic hosts.}Compile $U(z)$ onto the 15-state interpreter
-tape of Proposition~\ref{prop:four}. The pixel $(i,j)$ of the
-four-site test has distinct colours $a,b$ in the alarm and blank
-blocks of side $w$. Test for $b,a,b$ in that order at
-\[
-  \bigl(w(\xi+\delta)+i,w+j,gt\bigr),\qquad \delta=-1,0,1,\quad \xi\in\mathbb Z,\quad t\ge0 .
-\]
-By the alarm evolution in Proposition~\ref{prop:four}, row one stays
-blank without a halt. One round after a halt at $\xi$ it contains
-a single alarm at $\xi$. Even the middle site suffices on this grid.
+\runin{Printing changes.}In the 82 classes of Section~\ref{sec:finite}
+print $c_x\oplus B_r$ on the \hyperref[app:print-bitmap]{bounding box}.
+The same plane printer with $z=\varepsilon$ gives $B_r$.
+The empty input string gives $c_\varepsilon=C_r(u)$ with $|u|>0$.
+For alarms we can enlarge the
+box to include the fixed support of $B_r\oplus T_r$ and print
+$(c_x\oplus B_r)\oplus(B_r\oplus T_r)=c_x\oplus T_r$,
+preserving the plane and all three tests.
 
-\runin{Printing $c_x$.}In the Rule~54 layouts extend the middle by
-at least one source site into each tail, so every
-\hyperref[app:pixels]{triple} centred outside lies in one tail.
-Align the \hyperref[app:print-cuts]{cuts} to a common period of
-the tails and column types. Circuit columns reverse source order.
-The 253 uncut codes use three vertically periodic rectangles.
-For 43 bands and 26 circuits split only a fixed-height strip,
-adding a tiled half-plane above and below. The thirteen
-\hyperref[app:print-alarm]{alarm layouts} likewise use five rectangles,
-splitting only the tape strip.
-
-In these $43+26+13$ classes fixed tail phases or blank blocks confine
-all changes from $B_r=C_r(\varepsilon)$ to a box of fixed height
-and linear width. The reference uses the empty tape word.
-The empty input string gives $c_\varepsilon=C_r(u)$. Print the
-\hyperref[app:print-bitmap]{bitmap} by exclusive or. Only the middle
-tile or bitmap can grow, to width $O(n+1)$. For each entry
-\hyperref[app:print-cost]{recompute by index} the required bits of
-the row or tape, rescanning $x$ for bits of $e(x)$. A fixed number
-of $O(\log(n+2))$-bit counters suffices.
-
-\runin{Specifying every bit of the square.}Each square contains its sparse
-test, so it remains to force a fixed filling on halting. In both
-Rule~54 constructions use $\widehat\eta$ at $(4Z,4t)$ and put $n_0=h-\ell+1$.
-
-\runin{Direct codes.}Take $[g\ell,g(h+1))\times[-8,gn_0-8)$ at
-the translate of Section~\ref{sec:direct-guards}. All probes lie in rows $-8\le y<8$ by the
-witness lists. Column $gi+j$, $0\le j<g$, needs at most the source
-triple at $i$, fixed by the padded word. In the 43 bands keep the
-cut and fill the exterior with the zero-source code at the same phase.
-For a periodic code repeat one vertical period over these columns,
-truncating at the top and bottom of the square.
-
-\runin{Circuits.}With block width $W$ put $N=Wn_0$. Relative to
-the translate of Section~\ref{sec:circuit-guards} for source position
-$4Z$ and generation $4t$, take
-$[-Wh,W(1-\ell))\times[H-N,H)$. The guards fit since $N\ge2H$ and
-$\ell\le0\le h$. The bottom layer is at local time $d$.
-In the 25 still-wire layouts the seam histories of
-Section~\ref{sec:tower54} determine each entire block from three
-inputs. Reversal places the inputs in decreasing source order.
-\[
-\begin{array}{r|ccc}
-  \text{Block column} & -i & -i+1 & -i+2\\ \hline
-  \text{Source position} & i & i-1 & i-2\\
-  \text{At the right edge} & \ell & \ell-1 & \ell-2
-\end{array}
-\]
-This uses both extra bits on the left of $\eta$. Rule~131 uses
-$i-1,i,i+1$, reaching $h+1$ at the opposite edge.
-In every layout the layer $j\ge1$ blocks higher is still waiting,
-since $d<G$. It is at rest on wires. In 131 the clock $4-516j$
-gives the even idle picture.
-
-\runin{Intrinsic hosts.}In the picture $m+1$ rounds after a halt at $\xi$
-(Proposition~\ref{prop:four}), take the encoded
-square of side $3D+1$ starting at $(w\xi+i-w,w+j)$. It lies
-entirely in the positive rows, whose only nonblank blocks are the
-$m+1$ alarms at $\xi$. Its four probes lie at column offset $w$.
-
-Thus each of the three tests succeeds on $c_x$ exactly when $U(e(x))$
-halts. In particular a malformed $x$ still gives a valid plane, on
-which all three tests fail.
+Only the middle tile or bitmap can grow, to width $O(|x|+1)$.
+\hyperref[app:print-cost]{Compute each entry by index} in absolute
+residue order, rescanning $x$ for bits of $e(x)$. This gives
+linear output and logarithmic work space in both formats.
 \end{proof}
 
+\Needspace{12\baselineskip}
 \begin{corollary}[logspace completeness]
 In the formats of Section~\ref{sec:languages}, the occurrence
 language of each of the three fixed tests above is

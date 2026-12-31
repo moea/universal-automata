@@ -20,11 +20,10 @@ equality, contradicting injectivity. Exchange preserves this obstruction.
 \paperlink[15]{census/supplement.pdf}{Supplementary Appendix~J} extends the obstruction to disjoint sets of independently chosen blocks.
 
 \subsection{What changes on a uniform background?}
-On either uniform background the square and diamond tests
-of~\cite[Proposition~8 and Theorem~3]{companionFinite} confine a finite
-change to one extra layer. The region and background bit evolve
-ultimately periodically. Only finitely many anchors meet the region,
-so grid occurrence reduces to Presburger arithmetic~\cite{presburger}.
+The square and diamond tests~\cite[Proposition~8 and Theorem~3]{companionFinite}
+confine changes to either uniform plane within one extra layer.
+The resulting finite state, including the background bit, is ultimately
+periodic, reducing grid occurrence to Presburger arithmetic~\cite{presburger}.
 
 The square test covers 784 classes (1,536 rules). The diamond adds
 20 (40 rules), totalling 804 (1,576 rules). All 49 census matches
@@ -40,22 +39,20 @@ uniform background~\cite[Theorem~2]{companionFinite}. Within the 82
 classes this leaves 38 (68 rules) open here for both fixed grids and
 unrestricted occurrence on uniform backgrounds.
 
-\subsection{Decidability without confinement}\label{sec:decidable}
+\subsection{Deciding occurrence on tiled starts}\label{sec:decidable}
 
-A single change at the origin reaches $(t,0)$ at every tick $t$ in
-the four rules below. At tick $t$ only the western neighbour of
-$(t+1,0)$ can have changed, and flipping it flips the output.
-Yet even the input convention of Definition~\ref{def:2} admits a decision
-procedure.
+The four rules below propagate a change at the origin to $(t,0)$
+at every tick $t$. Only the western neighbour of $(t+1,0)$ can
+have changed at time $t$, and flipping it flips the output.
 
 \begin{lemma}[affine rules]\label{lem:affine}
 For 1172, 2923, 2726 and 1369, occurrence is decidable given a
 piecewise-periodic plane, a finite pattern and a spacetime grid.
 None of these rules is weakly computationally universal.
 \end{lemma}
-A binary digit step reduces the test to finitely many restrictions of
-the initial plane. Reachability in their product with a finite grid-carry
-automaton decides the question (\paperlink[15]{census/supplement.pdf}{Supplementary Appendix~J}).
+Binary sections of the plane and carries for the grid generators
+give a finite reachability test
+(\paperlink[15]{census/supplement.pdf}{Supplementary Appendix~J}).
 
 Exchange pairs 1172 with 2923 and fixes the other two. Adding these
 three classes to the confinement count gives 807 classes (1,580 rules).
@@ -63,8 +60,8 @@ three classes to the confinement count gives 807 classes (1,580 rules).
 \runin{Disjunctions.}Rule~4092 takes the disjunction of the four
 neighbours. Rule~4094 includes the centre. Thus site $z$ is live at
 time $t$ exactly when a walk of length $t$ reaches it from an initially
-live $u$. In 4094 waiting is allowed, so $d=\lVert z-u\rVert_1\le t$
-suffices. In 4092 also require $d\equiv t\pmod2$, since each step
+live $u$. In rule~4094 waiting is allowed, so $d=\lVert z-u\rVert_1\le t$
+suffices. In rule~4092 also require $d\equiv t\pmod2$, since each step
 reverses parity and two-step returns extend any shortest path.
 
 On a tiled start the live set is a finite disjunction of rectangle
@@ -75,19 +72,29 @@ each zero. Quantify the grid coefficients with $t\ge0$ to obtain a
 decidable sentence~\cite{presburger}. Complementing the start and
 pattern gives the same test for 2304 (from 4092) and 2048 (from 4094).
 
-In either disjunction a single live cell at the origin reaches $(t,0)$
-at every time $t$, so neither class is confined. On finite changes to
-either uniform plane, grid occurrence is therefore decidable in at
-least \textbf{809 classes (1,584 rules)}. The two
-disjunction classes and the three affine classes are decidable even on
-tiled starts, so none belongs to the 335 classes of
-Theorem~\ref{thm:planar-logspace}.
+Both rules carry a single live cell at the origin to $(t,0)$ at tick $t$.
+They raise the decidable count on uniform exteriors to at least
+\textbf{809 classes (1,584 rules)}.
 
-Three more classes act pointwise. Constants 0 and 4095 form one
-class. Identity (3634) and negation (461) are self-exchanges.
-Copying the initial colour, complementing it at odd times or
-giving a constant after time zero are all Presburger-definable.
-These four rules already pass the square confinement test.
-On piecewise-periodic starts the three affine, two disjunction
-and three pointwise classes give at least \textbf{eight classes
-(twelve rules)}.
+\runin{Pointwise rules.}Constants 0 and 4095 form one class.
+Identity (3634) and negation (461) are self-exchanges. The initial
+colour, time zero and parity suffice. All four pass the square test.
+
+\runin{Short orbits.}Sixteen further classes satisfy $F^4=F^2$ on
+every plane. It suffices to test frames $0,1,2,3$ with their respective
+time sets $\{0\},\{1\},2+2\mathbb N,3+2\mathbb N$. At each frame a
+finite neighbourhood of the tiled start determines each queried colour.
+
+\runin{Equal neighbours.}Rule 3888 flips a site exactly when all four
+neighbours disagree with it. Sites with an equal neighbour keep their
+colour, and this set grows by one lattice layer per tick. Thus a site
+at distance $d$ from the initial set flips $\min(t,d)$ times by tick
+$t$, taking $d=\infty$ for an empty set. Rule 207 complements the output
+of 3888, adding one toggle at odd times. Distance at most $k$ is a
+Presburger test on the tiled start. Both rules are self-exchanges.
+
+\paperlink[16]{census/supplement.pdf}{Supplementary Appendix~J} gives
+both arguments. These eighteen additions already satisfy confinement.
+On tiled starts the five families give at least
+\textbf{26 classes (46 rules)} with decidable grid occurrence, disjoint from
+Theorem~\ref{thm:planar-logspace}.

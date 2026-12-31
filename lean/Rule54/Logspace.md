@@ -43,7 +43,7 @@ with two extra bits on the left and one on the right, independently of
 either program period. Reflected circuits need the second bit on the left.
 On a halt, `compact_display` combines this equality with
 [LoaderAlignment](LoaderAlignment.lean) to locate the entire padded word
-on [the compact row](../../papers/census/census.pdf#page=16).
+on [the compact row](../../papers/census/census.pdf#page=17).
 
 ## Why changing the cuts cannot rescue the published compiler
 
@@ -189,10 +189,17 @@ letter comes from the fresh output. No active letter during loading
 can be 98.
 
 Printing and loading have different costs. With $m$ input bits to the
-right of the head, the final release sweep consumes $R$ pairs $\texttt{RE}$,
-where $R \ge 2^{28m+155}$. Each pair accounts for 396 binary queue
-reads before counting any padding. This lower bound applies even if
-the source machine halts immediately.
+right of the head, the release sweep consumes $R$ pairs $\texttt{RE}$,
+where $R \ge 2^{28m+155}$. Even a machine that halts immediately
+incurs this cost.
+
+For a fixed machine and initial state, the
+[written analysis in §5.2](../../papers/census/census-loader.tex)
+gives $\Theta(R)$ tag deletions through release. Including padding,
+the same sweeps cost $\Theta(N\,93^{2N})$ binary queue reads for padded
+stream length $N$. Each discarded frame in the first sweep produces
+a padding token that gives 93 more such tokens on the next sweep.
+The duration of a read in elementary Rule 54 steps varies.
 
 ### Choosing the streams in logspace
 

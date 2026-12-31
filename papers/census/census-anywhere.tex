@@ -1,6 +1,6 @@
 \subsection{Direct codes}\label{sec:direct-guards}
 A translate must recover all eight bits at \emph{one source origin}.
-In 390, translating the eight probes in row zero by $(X,Y)$ reads
+In rule~390, translating the eight probes in row zero by $(X,Y)$ reads
 from $X$ for even $Y$ and $X+1$ for odd $Y$, since each column
 alternates the source bit $a$ with its right neighbour $b$.
 Either origin proves halting.
@@ -28,7 +28,8 @@ keep one period between copies of the zero-source code (Section~\ref{sec:finite}
 On halting translate by $(4gZ,0)$ at time $4gt$. Since $q\mid4Z$
 and $4t$ is even, the column types and phase are unchanged.
 The display gives $\eta_i$ on $S_8$ and $\mathtt{0011}$ at offsets
-3 through 6. Write $A=S_8\cup\{3,4,5,6\}$.
+3 through 6. These twelve \emph{source} positions form
+$A=S_8\cup\{3,4,5,6\}$. The host tests use eight to eleven sites.
 At each chosen site $(gi+j,y)$, with $i\in A$, $0\le j<g$ and $y$
 in the band or one period, all source triples centred at $i$ consistent
 with these bits give the same colour. Thus all samples occur together.
@@ -64,9 +65,16 @@ proving halting.
 works through a wrong phase, an intermediate tick and a pair of
 inconsistent neighbours.
 
-All 296 classes admit vertically periodic witnesses of at most eleven
-sites. A cut may change the probes, as in 604. We keep the cuts for
-the \hyperref[cor:filled-square]{square test} in Section~\ref{sec:planar-logspace}.
+All 296 classes also admit vertically periodic witnesses on at most
+eleven sites. A cut may change the probes, as in rule~604.
+
+\runin{Filling the square.}At the aligned display take
+$[g\ell,g(h+1))\times[-8,gn_0-8)$ relative to $(4gZ,0)$.
+It contains all probes since their heights lie in $[-8,8)$.
+Column $gi+j$, $0\le j<g$, needs at most the triple centred at $i$,
+fixed by $\widehat\eta$. Repeat the columns vertically, or in the
+43 bands use the same cuts and fill the exterior with the zero-source
+code at the same phase.
 
 \subsection{Circuits}\label{sec:circuit-guards}
 
@@ -85,7 +93,7 @@ phase for rule~131.
 \runin{Why the guards fix the displacement.}All eight data sites
 lie in one physical row at one residue modulo $(W,H)$. This residue
 must supply both colours within one layer type. We can forget time
-on still wires. In 131 we retain parity since $G=516$ keeps all
+on still wires. In rule~131 we retain parity since $G=516$ keeps all
 clocks in phase, including waiting blocks.
 
 Let $B_b$ contain the residues where colour $b$ appears in any of
@@ -102,22 +110,24 @@ The translate residue $a$ must satisfy
  a+(p,H-1)\in D,\qquad
  a+(x,y)\in E_b\quad\text{for each guard of colour $b$ at }(x,y-H).
 \]
-Every actual occurrence passes these tests. Choosing the history,
-clock and layer type independently for each guard can only enlarge
-the set of candidates. The
-\repofile{lean/Rule54/CircuitMasks.lean}{mask check} shifts each
-set back by its probe offset and intersects the results.
-To find the guards, try a live site of the waiting block, then a
-second live site that removes all remaining false displacements.
-In 131 two more sites, both dead, exclude the odd clocks.
+Allowing each guard its own history, clock and layer type can
+only enlarge the candidate set. To find guards, try pairs of
+live sites in the waiting block. The
+\repofile{lean/Rule54/CircuitMasks.lean}{mask check} intersects the
+sets shifted back by their probe offsets. In rule~594, modulo
+$(400,560)$, $D-(10,559)$ leaves 5,089 candidates. The guard at
+$(200,-512)$ restricts these to $E_1-(200,48)$, leaving 51.
+Intersecting with $E_1-(234,54)$ for the second guard leaves
+only $(0,0)$. In rule~131 two extra dead sites exclude odd clocks.
 
 Of the $5\,234\,264$ cases across all hosts and time groups, only
 $a=(0,0)$ survives for each host, and none survives at odd times in
 rule~131. The \repofile{data/check_circuit_occurrence.py}{finite replay}
 checks the histories, readout and displacements together.
 
+\Needspace{9\baselineskip}
 \runin{Reading a used circuit.}Both caps stay dead at $(p,H-1)$ at
-all surviving clocks. The data thus lie in layer $k\ge0$ at signed
+every time allowed by the guards. The data thus lie in layer $k\ge0$ at signed
 time $u=t-Gk$. The histories give the bottom cell at offset $p$ for
 input bit $c$.
 \begin{center}\small
@@ -129,7 +139,7 @@ Other 23 still-wire circuits & $u\ge d$ & $v$\\
 131, even clocks only & $u\ge4$ & $0$\\\bottomrule
 \end{tabular}
 \end{center}
-On wires the picture at $L+2$ repeats that at $L$. In 131 step 534
+On wires the picture at $L+2$ repeats that at $L$. In rule~131 step 534
 repeats step 528, preserving parity. Thus the idle pictures and the
 histories through $L+1$ and 533 respectively cover all time. Both
 colours are required, excluding constant readings.
@@ -139,10 +149,34 @@ $k=-Y/H$. Site $i$ lies in block column $X/W-i$, so after XOR with
 $v$ it gives the bit at $sk-(X/W-i)=z+i$ with $z=sk-X/W$.
 The ten sites on wires and twelve on the stripe thus recover $S_8$
 at one origin and time, proving halting for either compiled row.
+
+\runin{Filling the square.}At a display with $4\mid z$ and $4\mid k$
+put $N=Wn_0$. Relative to the translate above take
+$[-Wh,W(1-\ell))\times[H-N,H)$. It contains the guards since
+$N\ge2H$ and $\ell\le0\le h$. At local time $d$ the bottom layer
+is fixed by $\widehat\eta$. Indeed the 25 still-wire layouts keep
+binary symbols in every generation, so three bits determine
+the incoming symbols and hence the whole block by the seam histories
+of Section~\ref{sec:tower54}. Reversal gives
+\[
+\begin{array}{r|ccc}
+  \text{Block column} & -i & -i+1 & -i+2\\ \hline
+  \text{Source position} & i & i-1 & i-2\\
+  \text{At the right edge} & \ell & \ell-1 & \ell-2
+\end{array}
+\]
+using both extra bits on the left. Rule~131 uses $i-1,i,i+1$,
+reaching $h+1$ at the opposite edge. All higher layers are
+waiting since $d<G$. They are at rest on wires, and in rule~131
+the clock $4-516j$ of layer $j\ge1$ above gives the even idle picture.
 \paperlink[10]{census/supplement.pdf}{Supplementary Appendix~F}
 works through \hyperref[ex:594-guards]{rule~594} from cap to square.
 
 \subsection{Four collinear cells in the intrinsic hosts}\label{sec:alarm}
+Repeating a Rule~54 row vertically and applying block substitution
+would suffice for the grid test (Lemma~\ref{lem:readout} with $q=1,d=0$).
+To obtain all three tests on one start we instead simulate an alarm.
+
 Ollinger~\cite[pp.~202--203, Theorem~9]{ollinger08} states that
 pattern occurrence on \emph{finite configurations} is undecidable
 for intrinsically universal automata (see also~\cite[Theorem~11]{fourstates}
@@ -155,8 +189,8 @@ finite changes to either uniform plane is decidable~\cite[Section~10]{companionF
 
 The alternating diamond of~\cite[Section~7.1]{companionIntrinsic} gives
 a fully prescribed square whose corner can be fixed without drift.
-Here a different target sends an alarm down one column. We search all
-translates of four probes, possibly on a different periodic tiling.
+Our alarm travels down one column. We search all translates of
+four probes, possibly on a different periodic tiling.
 
 \begin{proposition}[four collinear cells]\label{prop:four}
 Let $F$ be intrinsically universal as in Definition~\ref{def:1} and
@@ -228,6 +262,19 @@ Enumeration of finite backward cones gives membership as in
 Section~\ref{sec:languages}.
 \end{proof}
 
-Complementing the start and all four colours gives the same equivalence
-for the exchanged host.
+\runin{Grid and square on the same plane.}Let $(i,j)$ be the pixel
+just used. Test for $b,a,b$ at
+\[
+  \bigl(w(\xi+\delta)+i,w+j,gt\bigr),\qquad
+  \delta=-1,0,1,\quad \xi\in\mathbb Z,\quad t\ge0 .
+\]
+Row one stays blank without a halt. One round after a halt at $\xi$
+it contains a single alarm at $\xi$. Even the middle site suffices
+on this grid.
+
+After $m+1$ rounds from the halt take the square of side $3D+1$
+starting at $(w\xi+i-w,w+j)$. Its filling is fixed since it meets
+only positive block rows, with just the $m+1$ alarms at $\xi$
+against blank blocks. It contains the four probes at column offset
+$w$, so any occurrence proves halting.
 Section~\ref{sec:planar-logspace} gives completeness under logspace reductions.

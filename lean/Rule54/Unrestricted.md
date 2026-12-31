@@ -21,7 +21,7 @@ printer in Theorem 4 is fixed per machine and initial state.
 | Shorter program marker | Eight or 19 bits spanning 137,539,656,746 cells | [Early program](EarlyRules.lean) and [separate replay](variants.py) |
 | Compact input loader | Logarithmic workspace per fixed machine and initial control, with the same eight probes as the original row | [`Loader.tape_both`](variants/LoaderAudit.lean) and [proof guide](Logspace.md) |
 
-The unrestricted transfer in §8 works on both the original and compact
+The unrestricted transfer in §9 works on both the original and compact
 Rule 54 rows in the direct and circuit classes. For these hosts,
 [Theorem 1(iii)](../Computability/TheoremL.lean) uses the compact loader
 with the original marker. The [combined construction](variants/CombinedAudit.lean) gives

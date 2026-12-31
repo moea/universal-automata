@@ -126,6 +126,17 @@ In time we get
 The \repofile{lean/Strong/Common/HStrip.lean}{block check} verifies
 the two cuts and the support bounds in both hosts.
 
+\runin{Idle population.}In either host the two
+\repofile{lean/Strong/Common/GateLogic.lean}{resting patterns} at
+$+$ and $-$ have 16 and 10 sites, respectively, or 14 and 10 in the
+\repofile{lean/Strong/Common/GateArms.lean}{other phase}.
+Their supports lie within 12 in each of $(\xi,\eta)$ of
+$(277,5),(277,-47-2r),(753,-53-2r),(753,-1)$ in path order.
+Since $r\ge128$, the four boxes are disjoint and lie in $0<\xi<1024$.
+Successive blocks shift by 1024 in $\xi$. The separation checks below
+keep distinct packed delays disjoint. Thus at tick zero each ordinary
+block accounts for at least 48 fixed live sites.
+
 \subsection{Paths, delays and separation}\label{app:paths}
 
 Before translation a track label $(c,h)$ puts the anchor at $(x,y)=(c+h+1,c-h)$, hence $(i,j)=(c+\tfrac12,h+\tfrac12)$.
@@ -210,7 +221,7 @@ Apply \paperlink[6]{finite-start/finite-start.pdf}{Section~3.2} to the fresh mar
 
 At a crossing $(c,h)$ on $j=h$ the packet occupies columns $i=c,c+1$. Require $|c|\le Q/32$, a centre at least 128 steps inside the window and crossing labels $c$ on this line at least four apart, giving separation of at least six in $x+y$. A line site within four edges of a packet would satisfy $c-2\le i\le c+3$. The anchor moves one unit in $j$ per step and the packet extends at most $11/2$ in $j$. Such an encounter would fall within eight steps of the centre, with this whole range of $i$ inside the gap.
 
-\runin{The two crossings.}On link 190 in \paperlink[13]{finite-start/finite-start.pdf}{Figure~5} the reply crosses on track $c=27S$. Its crossing and nominal entry at the receiving fork have offsets from $b_q$
+\runin{The two crossings.}On link 190 in \paperlink[14]{finite-start/finite-start.pdf}{Figure~5} the reply crosses on track $c=27S$. Its crossing and nominal entry at the receiving fork have offsets from $b_q$
 \[
  C=20528P+35S-9992,\qquad D=30776P.
 \]
@@ -307,15 +318,29 @@ With the internal contacts this gives the orbit by
 \repofile{lean/Strong/Common/Fabric.lean}{\code{Fabric.compose}} from the start in
 \repofile{lean/Strong/Serial/SerialStart.lean}{\code{initialized}}.
 
-\runin{Signal 85.}The unique possible pulse
+\runin{The reference origin.}Before terminal replacement the
+reference origin is live at some even tick if and only if signal~85
+is one in some slot. This point is $-a_r$ in receiver coordinates,
+outside $\Delta$. A pulse
 (\repofile{lean/Strong/Serial/SerialObserve.lean}{\code{alarm\_wire}})
 reaches the veto's input cut at $e-128$. Until entry,
 \repofile{lean/Strong/Common/GateClocked.lean}{\code{Movie.gate\_before}}
 gives $A_r(k)$ at step $e-k$. At $k=96$ the point $(0,-1)$ of $YH$
-in 595 or $(1,0)$ of $\Sigma H$ in 603 covers $-a_r$, the reference
-origin (\repofile{lean/Strong/Serial/SerialObserve.lean}{\code{unpatched}}).
+in 595 or $(1,0)$ of $\Sigma H$ in 603 covers $-a_r$, giving a hit at
+tick $2(e-96)$.
 
-For the stronger clearance assertion in
+For the converse, only station~1 can reach this point at an even
+tick. In the \repofile{lean/Strong/Serial/geometry.py}{two-lane specialization}
+of the ten-lane \repofile{lean/Strong/Common/GateReality.lean}{\code{GateReality} template},
+\code{sample} excludes the loader, memory and routes.
+\repofile{lean/Strong/Common/GatePanel.lean}{\code{Row.dark} and \code{Row.detect}}
+exclude all other stations and show that station~1 can light the
+origin only with a pulse
+(\repofile{lean/Strong/Serial/SerialAssembly.lean}{\code{reduction}}).
+
+\runin{The receiver neighbourhood.}For the orbit translated to the
+receiver (\repofile{lean/Strong/Serial/SerialObserve.lean}{\code{unpatched}})
+in
 \paperlink[15]{finite-start/finite-start.pdf}{Proposition~6},
 $\Delta$ fits within $42+4$ of the station 1 test centre in both
 $x+y$ and $x-y$. Route boxes miss the idle test square of radius at
@@ -325,9 +350,10 @@ memory, leaving only station 1 throughout $\Delta$ even at startup.
 
 \subsection{Following a probe and a feedback signal}\label{app:trace}
 
-In \paperlink[13]{finite-start/finite-start.pdf}{Figure~5} link 396 hands
-signal 42 of slot 1036 to the memory at $b_{1036}+Q-128=b_{1037}-128$.
-At offset $d$ from $b_{1037}$ the probe in free flight occupies
+In \paperlink[14]{finite-start/finite-start.pdf}{Figure~5} take
+$q=C_0+13=4\,194\,317$ for the blank tape of Appendix~\ref{app:example}.
+Link 396 carries signal 42 of slot $q-1$ to the memory at
+$b_{q-1}+Q-128=b_q-128$. At offset $d$ from $b_q$ the probe in free flight occupies
 $(9998+d,10\,005-d)+YH$ in physical coordinates relative to the write
 site. The middle two positions give the translated interaction
 in~\paperlink[8]{finite-start/finite-start.pdf}{(4)}.
@@ -345,7 +371,8 @@ The raw reply is signal 31. With $C,D$ from Appendix~\ref{app:clearance},
 link 190 uses seven legs from $128$ to $C-128$ and nine from $C+128$
 to $D-128$. From the receiving fork, links 192 and 194 carry the reply
 through a second fork to the inhibitory input of veto \code{v187}.
-Its positive input is one, so it reports a zero.
+Its positive input is one, so it reports a zero. At $q+36=4\,194\,353$
+the first validity bit absorbs the probe and the veto reports a one.
 
 \runin{A bit across a slot boundary.}For phase registers $p_0,\ldots,p_5$
 of \paperlink[12]{finite-start/finite-start.pdf}{Section~5}, veto \code{v0}
@@ -465,25 +492,68 @@ check the incident flights and the complete path.
 \needspace{12\baselineskip}
 \section{The literal encoder}\label{app:encoding}
 
-For the printer of \paperlink[19]{finite-start/finite-start.pdf}{Section~8.1},
+For the printer of \paperlink[18]{finite-start/finite-start.pdf}{Section~8.1},
 let $N$ count states and $L$ count bits in the two side lists.
 
 \subsection{Computing stack bits and printing coordinates}\label{app:compiler}
 
-\runin{Compiling the two stacks.}The compiler~\cite{u15compiler} has four data symbols (mark, zero, one, separator) and six controls per state. For zero-based indices $i,j$, the \href{https://github.com/SpectralOP/rule54/blob/2be37e794e10230edf76c3546af7b595976b7c4c/lean/Rule54Lean/U15BiTag.lean#L9}{codes} for data, control and halt are respectively
+\runin{Compiling the two stacks.}The compiler~\cite{u15compiler} orders
+the data symbols as $m,0,1,s$ (mark, zero, one, separator).
+Each source state $p$ has
+\href{https://github.com/SpectralOP/rule54/blob/2be37e794e10230edf76c3546af7b595976b7c4c/lean/Rule54Lean/U15Universal.lean#L9}{six controls}
+numbered $j=6p+k$. Write $S,F,C$ for seek, fetch and carry.
+For bits $a,d$, each entry below gives the output data followed by the
+next control. The state stays $p$ except where a prime indicates the
+next state $p'$ of the source instruction.
+\begin{center}\small
+\begin{tabular}{@{}clccc@{}}
+\toprule
+$k$ & Control & $m$ & Bit $d$ & $s$\\\midrule
+$a$ & $S_a$ & $X_a$ & $dS_a$ & $sS_a$\\
+2 & $F$ & $m\,\mathrm{halt}$ & $mS_d$ & $msS_0$\\
+3 & $C_s$ & $smS_0$ & $sC_d$ & $sC_s$\\
+$4+a$ & $C_a$ & $mS_a$ & $aC_d$ & $aC_s$\\
+\bottomrule
+\end{tabular}
+\qquad
+\begin{tabular}{@{}lc@{}}
+\toprule
+$M(p,a)$ & \href{https://github.com/SpectralOP/rule54/blob/2be37e794e10230edf76c3546af7b595976b7c4c/lean/Rule54Lean/Clockwise.lean#L15}{Seek on a mark $X_a$}\\\midrule
+Undefined & $m\,\mathrm{halt}$\\
+$(w,\mathrm{right},p')$ & $wF'$\\
+$(w,\mathrm{left},p')$ & $mC'_w$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Only $X_a$ requires a rescan of $M$. For example, a left move writing
+$w$ gives the mark followed by control $6p'+4+w$.
+For zero-based indices $i,j$, the
+\href{https://github.com/SpectralOP/rule54/blob/2be37e794e10230edf76c3546af7b595976b7c4c/lean/Rule54Lean/U15BiTag.lean#L9}{codes}
+for data, control and halt are respectively
 \[
  0^{10i+3}11,\qquad 0^{40(j+1)},\qquad 0^{40(6N+1)+3}11.
 \]
-List the four rotations first, each using one data code. The $24N$ pairs, in control-major order, use one or two data codes followed by a control or halt code. In both cases drop the first zero. For state $s$ take $j=6s+k$, where $k$ is the position in its \href{https://github.com/SpectralOP/rule54/blob/2be37e794e10230edf76c3546af7b595976b7c4c/lean/Rule54Lean/U15Universal.lean#L9}{six-entry row}. Only a \href{https://github.com/SpectralOP/rule54/blob/2be37e794e10230edf76c3546af7b595976b7c4c/lean/Rule54Lean/Clockwise.lean#L15}{seek on a mark} requires rescanning the source table. Total operation length is $A=O(N^2)$. The initial queue (control, mark, right tape, separator, reversed left tape) takes $O(N+L)$ bits before tokenization.
+List the four rotations first, each using one data code. Then visit
+controls in increasing $j$ and, for each, the columns $m,0,1,s$ in order.
+Concatenate the symbol codes of each entry to form one operation.
+Drop the first zero of every operation, including the rotations.
+Each of the $4+24N$ operations uses at most three
+codes of length $O(N)$, giving total length $A=O(N^2)$.
 
-The \href{https://github.com/SpectralOP/rule54/blob/2be37e794e10230edf76c3546af7b595976b7c4c/lean/Rule54Lean/U15Layout.lean#L36}{program} lists blocks in \emph{reverse} operation order. For an operation $v$ with $m$ ones its block is
+For initial state $p$, scan $a$ and side lists $l,r$ nearest first,
+encode the queue $S_a\,m\,r\,s\,l^{\mathrm{rev}}$ using the full codes.
+The initial control has index $6p+a$. The queue takes $O(N+L)$ bits
+before tokenization.
+
+The \href{https://github.com/SpectralOP/rule54/blob/2be37e794e10230edf76c3546af7b595976b7c4c/lean/Rule54Lean/U15Layout.lean#L36}{program} lists blocks in \emph{reverse} operation order. For an operation $v$ with $c$ ones its block is
 \[
-  1^{9-m}\,10\,\eta(v^{\mathrm{rev}}),\qquad
+  1^{9-c}\,10\,\eta(v^{\mathrm{rev}}),\qquad
   \eta(0)=0,\quad \eta(1)=10.
 \]
-Indeed the \href{https://github.com/SpectralOP/rule54/blob/2be37e794e10230edf76c3546af7b595976b7c4c/lean/Rule54Lean/U15Print.lean#L91}{body} appends the code of the first bit after the body of the remaining bits. Count $m\le6$ by scanning the symbol codes, then read the operation backwards using their run lengths. Each block has $|v|+1$ zeros and ten ones. Appending $111$ gives $A+11\cdot4(6N+1)+3$ program bits.
+Indeed the \href{https://github.com/SpectralOP/rule54/blob/2be37e794e10230edf76c3546af7b595976b7c4c/lean/Rule54Lean/U15Print.lean#L91}{body} appends the code of the first bit after the body of the remaining bits. Count $c\le6$ by scanning the symbol codes, then read the operation backwards using their run lengths. Each block has $|v|+1$ zeros and ten ones. Appending $111$ gives $A+11\cdot4(6N+1)+3$ program bits.
 
-For program $u$ the left list, nearest bit first, is the reversal of
+U15 starts in state zero scanning zero. For program $u$ and gap zero,
+the left list, nearest bit first, is the reversal of
 $1100\,\tau(u)\,1$, where $\tau(a)=0a$ for each bit $a$. The right
 list replaces each queue zero by $01$ and each one by $1$. Thus the
 left length is $2|u|+5$ and tokenization at most doubles the queue
@@ -508,30 +578,14 @@ $O(1+\log(b+1))$ bits.
 
 The machine of \paperlink[18]{finite-start/finite-start.pdf}{Section~7.2}
 moves right over blanks without changing them and halts on a one. Compare a
-blank tape with one marked only at the head. The data symbols
-$m,0,1,s$ (mark, zero, one, separator) take $5,15,25,35$ bits.
-Control $j$ (row $0$ to $5$ below) takes $40(j+1)$ bits and halt takes 285.
-
-Each table entry gives the output data followed by the new control.
-Drop the first zero of their concatenated code. For example, on $m$
-in control $S_0$ we write zero and fetch the next bit, using
-$15+120-1=134$ bits. Here $S,F,C$ stand for seek, fetch and carry.
-\begin{center}\small
-\begin{tabular}{@{}lccccr@{}}
-\toprule
-Control & $m$ & $0$ & $1$ & $s$ & Bits in row\\
-\midrule
-$S_0$ & $0F$ & $0S_0$ & $1S_0$ & $sS_0$ & 326\\
-$S_1$ & $m\,\mathrm{halt}$ & $0S_1$ & $1S_1$ & $sS_1$ & 601\\
-$F$   & $m\,\mathrm{halt}$ & $mS_0$ & $mS_1$ & $msS_0$ & 496\\
-$C_s$ & $smS_0$ & $sC_0$ & $sC_1$ & $sC_s$ & 781\\
-$C_0$ & $mS_0$ & $0C_0$ & $0C_1$ & $0C_s$ & 686\\
-$C_1$ & $mS_1$ & $1C_0$ & $1C_1$ & $1C_s$ & 756\\
-\bottomrule
-\end{tabular}
-\end{center}
-The \repofile{lean/Strong/Common/OneState.lean}{row sums} total
-$3646$. Add $4+14+24+34=76$ bits for the four rotations.
+blank tape with one marked only at the head. In Appendix~\ref{app:compiler}
+put $X_0=0F$ and $X_1=m\,\mathrm{halt}$. The symbols $m,0,1,s$ take
+$5,15,25,35$ bits, control $j$ takes $40(j+1)$ and halt takes 285.
+For example, dropping the first zero of each operation gives
+$15+120-1=134$ bits for $0F$ and $54,64,74$ for $0S_0,1S_0,sS_0$.
+The six \repofile{lean/Strong/Common/OneState.lean}{row sums} in control
+order are $326,601,496,781,686,756$, totalling $3646$.
+Add $4+14+24+34=76$ bits for the four rotations.
 Each of the 28 operations gains 11 bits in the program and the
 program ends in $111$. This gives $3722+11\cdot28+3=4033$ bits.
 The left stack has $2\cdot4033+5=8071$ bits, of which

@@ -8,57 +8,41 @@ All are weakly computationally universal.
 
 Take $a_k=R^k(a)$ and $C=C_a$ in~\eqref{eq:read}. Caps occupy rows
 $H$ through $2H-1$ above a dead half-plane. On still wires $s=-1$.
-In 131 use $s=0$ and the three additions of Figure~\ref{fig:stripe81}.
+In rule~131 use $s=0$ and the three additions of Figure~\ref{fig:stripe81}.
 
-
-
-\runin{Two still-wire circuits.}Use XOR for $A$ in
-Section~\ref{sec:9}. Put $X=r\oplus m$ and $Q=m\oplus\ell$.
-We need
-\[
- (r,m,Q)\longmapsto(r,X,b),\qquad b=m\oplus(r\lor\ell).
-\]
-
-Eight rules have an XOR junction for coincident pulses. Split $r,m$
-and XOR the inner pair for $(r,X,m,Q)$. Duplicate wires and combine
-adjacent ones as follows.
+\runin{Two still-wire circuits.}Eight rules have an XOR junction for
+coincident pulses. Duplicate $r,m$ and XOR the inner pair to get
+$(r,X,m,Q)$. Further splits and gates on adjacent wires give
 \[
  (r,X,X,X,m,m,Q)\longmapsto(r,X,X,r,\ell)
  \longmapsto(r,X,X,\ell\land\neg r)\longmapsto(r,X,b).
 \]
-Indeed $X\oplus m=r$ and $m\oplus Q=\ell$. The last XOR gives
-\[
- X\oplus(\ell\land\neg r)
- =m\oplus\bigl(r\oplus(\ell\land\neg r)\bigr)
- =m\oplus(r\lor\ell).
-\]
-Only $r$ and $\ell\land\neg r$ are disjoint. Both final inputs are
-one for $r=0$, $m=\ell=1$. This uses five splits, four XORs and a veto.
+Indeed $X\oplus m=r$, $m\oplus Q=\ell$ and
+$X\oplus(\ell\land\neg r)=m\oplus(r\lor\ell)$. The last gate
+needs XOR since both inputs are one when $r=0$, $m=\ell=1$.
+This uses five splits, four XORs and one veto (the earlier pulse
+$r$ blocks $\ell$).
 
 The other seventeen use \repofile{data/circuit54.py}{nine splits,
 seven vetoes and two disjoint merges}. Put
 \[
  P=r\land\neg m,\qquad T=r\land\neg P,\qquad U=P\lor m,\qquad X=U\land\neg T.
 \]
-Then $T=r\land m$, $U=r\lor m$ since $P$ excludes $m$.
-Beyond the fork sending $X$ left, recompute $T=U\land\neg X$
-and $P=U\land\neg m$ to avoid crossings. Finish with
+Since $P$ excludes $m$, the merge gives $U=r\lor m$ and
+$T=r\land m$, hence $X=r\oplus m$. To avoid crossings, recompute
+$T=U\land\neg X$ and $P=U\land\neg m$ after sending $X$ left. Finish with
 \[
  Y=Q\land\neg P,\qquad Z=P\lor Y,\qquad b=Z\land\neg T.
 \]
-Again the merge is disjoint, with $Z=P\lor Q$. Thus $b=r\lor\ell$
-for $m=0$ and $b=\neg r\land\neg\ell$ for $m=1$, as required.
-
-Bends and junctions come from the Rule~110 layouts of
-\paperlink[3]{census/rule110.pdf}{Theorem~1 of the circuit note}%
-~\cite{rule110note}. A veto needs the blocking pulse first.
+The disjoint merge gives $Z=P\lor Q$. Thus $b=r\lor\ell$ for
+$m=0$ and $b=\neg r\land\neg\ell$ for $m=1$.
 Both merge inputs must give the same output timing.
 
-The 25 still-wire hosts share 15 layouts
-(\paperlink[4]{census/supplement.pdf}{Supplementary Appendix~B.2}).
-Varying the input triple suggests which seam histories to try.
-Changing $\ell$ must leave the left seam unchanged, and changing
-$m,\ell$ must leave the bottom seam unchanged.
+The \paperlink[4]{census/supplement.pdf}{still-wire layouts}
+use bends and junctions from
+\paperlink[3]{census/rule110.pdf}{Theorem~1 of the circuit note}%
+~\cite{rule110note}. Only $r,m$ may affect the left seam and
+only $r$ the bottom seam.
 
 \begin{proof}[Proof of Theorem~\ref{thm:tower54}]
 The alternating construction proves~\eqref{eq:read} for 131.
@@ -76,7 +60,7 @@ history. For all eight triples and both caps the
 lines of each seam through $L+1$. It checks that an unused block
 stays fixed for one step in its initial frame and that the bottom
 cell at offset $p$ reads $v\oplus r$ at $d$. The seams are constant
-from $L$, and the framed pictures at $L$ and $L+2$ agree. In 594 on
+from $L$, and the framed pictures at $L$ and $L+2$ agree. In rule~594 on
 triple $010$ the seams settle by step 1,397, but the interior still
 changes between 1,397 and 1,399
 (\paperlink[10]{census/supplement.pdf}{Supplementary Appendix~F}).

@@ -1,6 +1,6 @@
-\section{Freezing block sets and affine decision procedures}\label{app:limit-proofs}
+\section{Freezing block sets and deciding occurrence on tiled starts}\label{app:limit-proofs}
 \subsection{Independent choices of blocks}
-In \paperlink[28]{census/census.pdf}{Proposition~4 of the article}, the four birth-free rules and
+In \paperlink[29]{census/census.pdf}{Proposition~4 of the article}, the four birth-free rules and
 their exchanges cannot simulate bit flip by an injective block code.
 The obstruction extends to disjoint nonempty block sets per bit if independent
 choices are valid and shifted rounds preserve validity. Encode one
@@ -12,7 +12,7 @@ whole-block displacement. Choose a period exceeding both absolute
 components in blocks.
 
 \subsection{Deciding occurrence for the four affine rules}
-We prove \paperlink[29]{census/census.pdf}{Lemma~5 of the article}. A starting plane is
+We prove \paperlink[29]{census/census.pdf}{Lemma~6 of the article}. A starting plane is
 given by a finite partition into rectangles with periodic tiles.
 An anchor and time range over an affine integer grid, restricted to
 nonnegative times.
@@ -64,3 +64,96 @@ Yassawi~\cite[Corollary~3.15]{rowlandyassawi} and
 Nesme~\cite[Theorem~3]{nesme}. Lean checks the planar rectangle and
 grid tests. The exclusion in \code{CA.Affine.not\_weak} assumes
 source undecidability and effective composition.
+
+\subsection{Sixteen classes with short orbits}\label{app:short-orbits}
+
+For each representative below the global map satisfies $F^4=F^2$
+on every configuration. Exchanging colours conjugates the map and
+preserves the identity. We give the shorter identities that imply it.
+
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Representatives & Identity\\ \midrule
+2, 18, 50, 530, 562, 1586 & $F^2=F$\\
+16, 48, 528, 560, 1584, 3632 & $F^3=F^2$\\
+1, 3 & $F^3=F$\\
+258, 3602 & $F^3=F^2$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\runin{Deletion.}The first two rows have no births. In the first
+row, deleting neighbours preserves every allowed survival case, so
+each survivor of the first tick survives forever. In the second row
+the same closure holds provided at least one live neighbour remains.
+Adjacent survivors therefore sustain each other forever, while
+isolated survivors die at the next tick.
+
+\runin{NOR.}For 1 take the closed cross and for 3 the four neighbours.
+Then $F(A)$ consists of sites whose neighbourhood misses the live set
+$A$. Symmetry gives $A\subseteq F^2(A)$. Apply the order-reversing
+$F$ to this inclusion and apply the inclusion itself to $F(A)$.
+The two inclusions give $F^3(A)=F(A)$.
+
+\runin{Rule 258.}Birth requires four live neighbours and survival
+requires isolation. No dead site in an image has four live neighbours.
+Indeed, if the centre was dead, all four would have had to survive,
+forcing its birth. If it was live, all four would have had to be born,
+forcing its survival. Thus births cease after one tick. The second
+tick leaves only isolated sites, which persist.
+
+\runin{Rule 3602.}There are no births. Death requires exactly two
+opposite live neighbours. Suppose a site dies on the third tick with
+east and west live. At least one of north and south, say north, must
+have died on the second tick, or the centre would already have died.
+North then had the centre as one neighbour, so its other live neighbour
+was directly above it. Northeast and northwest were dead after tick one.
+Neither could have died on that tick, since each had two adjacent live
+neighbours initially. Thus north already had exactly the vertical pair
+at time zero and would have died on the first tick, a contradiction.
+Rotation covers the other orientation.
+
+\runin{Testing the grid.}Use $p,R$ as in the affine proof. At tick
+$k$ each axis still has period $p$ on either tail beyond $[-R-k,R+k]$
+by locality. Enlarge this interval by the largest absolute pattern
+offset. Matching is constant on products of central singletons and
+tail residue classes. For $k=0,1$ intersect each matching product
+with the grid at time $k$, and for $k=2,3$ at times $k+2j$, $j\ge0$.
+Each intersection asks for integer coefficients satisfying linear
+equalities, inequalities and congruences. This covers all times.
+
+\subsection{Two classes decided by the spread of equal pairs}\label{app:equal-pairs}
+
+For rule 3888 let $A_t$ be the set of sites with an equal edge neighbour
+at time $t$. Each equal pair persists. A site outside $A_t$ adjacent to
+it flips into agreement with that neighbour. If none of its neighbours
+is in $A_t$, all five flip together and the centre still disagrees with
+all four. Hence $A_t$ is exactly the closed taxicab $t$-neighbourhood
+of $A_0$. Global complementation commutes with this rule, so rule 207
+has the same sets $A_t$ and complements the picture at odd times.
+
+Write $H(z,k)$ for the existence of a site of $A_0$ within distance
+$k$ of $z$. For each prescribed site $z$ and time $t$ the number $d$
+of flips under 3888 is characterised by
+\[
+ 0\le d\le t,\qquad (d=t\ \lor\ H(z,d)),\qquad
+ (d=0\ \lor\ \neg H(z,d-1)).
+\]
+These conditions also give $d=t$ on a checkerboard. Test the initial
+bit at $z$ toggled $d$ times for 3888 or $d+t$ times for 207.
+Each test is Presburger-definable since membership in $A_0$ uses
+only five tile lookups. Quantify a separate $d$ for each offset but
+use the same grid anchor and time throughout.
+
+\runin{Executable test.}The Lean procedure reads the grid digits as
+in the affine proof. For each site it guesses the low bit of $d$ at
+each step. Two walks with waiting test $H(z,d)$ and $H(z,d-1)$.
+The state records the borrow in $d-1$, the comparison of the digits
+of $d$ and $t$ read so far, and the carry for the toggle count.
+Each new unequal pair of digits supersedes the previous comparison.
+When the grid coefficients run out, the remaining nonnegative time
+carry bounds the remaining high part of every $d$. Thus a search of
+the finite graph with all successor choices decides the joint test.
+The draft modules \code{ShortDecision.lean} and
+\code{FrozenDecision.lean} extend the pinned proof sources.

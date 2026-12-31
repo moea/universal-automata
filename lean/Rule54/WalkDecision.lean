@@ -1,8 +1,11 @@
 import WalkAutomaton
 import AffineDecision
+import ShortDecision
+import FrozenDecision
 
-/-! Grid occurrence for disjunctions, their colour exchanges, and
-pointwise rules, combined with the affine and confinement decisions. -/
+/-! Grid occurrence on tiled planes. Combine walks and affine rules with
+short orbits and the propagation of equal pairs. On uniform exteriors
+the latter two families already satisfy confinement. -/
 namespace CA.Walk
 open GridCarry FiniteOrbit Weak.Rectangles
 
@@ -44,22 +47,29 @@ theorem search_iff {r p n : Nat} {c : Config Bool} (hn : n ∈ rules) (hp : 0 < 
     (fun s _ _ _ _ => advance_iff pos hp (kind n) s)
   simpa only [search,R,initial_iff hn hp hc,Occurs] using cert
 
-def tiled (n : Nat) := Affine.rules.contains n || rules.contains n
+def tiled (n : Nat) :=
+  Affine.rules.contains n || rules.contains n || Short.rules.contains n || Frozen.rules.contains n
 def uniform (n : Nat) := Affine.combined n || rules.contains n
 
 def checkRectangles (n : Nat) (rs : List Rectangle) (g : Grid) (h : Pattern) : Bool :=
   if n ∈ Affine.rules then Affine.checkRectangles n rs g h else
-    search (Affine.radius rs) (Affine.period rs) n (Affine.read rs) g h
+  if n ∈ rules then search (Affine.radius rs) (Affine.period rs) n (Affine.read rs) g h else
+  if n ∈ Short.rules then Short.checkRectangles n rs g h else
+    Frozen.checkRectangles n rs g h
 
 theorem rectangles_iff {n : Nat} (hn : tiled n) {rs : List Rectangle} {c : Config Bool}
     (hc : Represents rs c) (g : Grid) (h : Pattern) :
     checkRectangles n rs g h = true ↔ Occurs (Rule.ofNat n) c g h := by
   unfold checkRectangles
+  by_cases ha : n ∈ Affine.rules
+  · rw [if_pos ha,Affine.rectangles_iff ha hc]
+  rw [if_neg ha]
+  by_cases hw : n ∈ rules
+  · rw [if_pos hw,search_iff hw (Affine.period_pos rs) (Affine.read_tame hc),Affine.read_eq hc]
+  rw [if_neg hw]
   split
-  next ha => exact Affine.rectangles_iff ha hc g h
-  next ha =>
-    have hw : n ∈ rules := by simpa [tiled,ha] using hn
-    rw [search_iff hw (Affine.period_pos rs) (Affine.read_tame hc),Affine.read_eq hc]
+  next hs => exact Short.rectangles_iff hs hc g h
+  next hs => exact Frozen.rectangles_iff (by simpa [tiled,ha,hw,hs] using hn) hc g h
 
 def checkFinite (n : Nat) (b : Bool) (g : Grid) (h : Pattern) (s : Sites) : Bool :=
   if Affine.combined n then Affine.checkFinite n b g h s else
@@ -78,21 +88,33 @@ section
 set_option maxRecDepth 100000
 set_option maxHeartbeats 0
 
-/-- The first four entries give two new exchange classes. Only the
-pointwise cases already pass confinement. All twelve tiled cases lie
-outside the positive occurrence census and its colour exchanges. -/
+/-- The two additional families contribute sixteen and two classes.
+All their rules already occur in the uniform confinement count. -/
+theorem additional :
+    Frozen.rules.map Short.wolfram = [3888,207] ∧
+    Frozen.rules.map Weak.exchange = Frozen.rules ∧
+    (Weak.classes.filter Short.rules.contains).length = 16 ∧
+    (Weak.catalogue.filter Short.rules.contains).length = 32 ∧
+    (Weak.classes.filter Frozen.rules.contains).length = 2 ∧
+    (Weak.catalogue.filter Frozen.rules.contains).length = 2 ∧
+    (Short.rules ++ Frozen.rules).all Detector.Counts.Diamond.extended = true := by
+  decide +kernel
+
+/-- The first four walk rules add two exchange classes to the uniform
+count. Every tiled case lies outside the positive occurrence census
+and its colour exchanges. -/
 theorem classification :
     rules.map Weak.exchange = [2048,4094,2080,4030,4095,0,4032,63] ∧
     rules.filter (fun n => !(Affine.combined n)) = [4094,2048,4030,2080] ∧
     rules.filter Detector.Counts.Diamond.extended = [0,4095,4032,63] ∧
     ((Weak.withExchanges Weak.allRules).filter tiled).isEmpty = true ∧
-    (Weak.classes.filter tiled).length = 8 ∧ (Weak.catalogue.filter tiled).length = 12 ∧
+    (Weak.classes.filter tiled).length = 26 ∧ (Weak.catalogue.filter tiled).length = 46 ∧
     (Weak.classes.filter uniform).length = 809 ∧ (Weak.catalogue.filter uniform).length = 1584 := by
   decide +kernel
 end
 
 theorem tiled_decisions :
-    (Weak.classes.filter tiled).length = 8 ∧ (Weak.catalogue.filter tiled).length = 12 ∧
+    (Weak.classes.filter tiled).length = 26 ∧ (Weak.catalogue.filter tiled).length = 46 ∧
     ∀ n ∈ Weak.catalogue.filter tiled, ∀ rs c, Represents rs c → ∀ g h,
       checkRectangles n rs g h = true ↔ Occurs (Rule.ofNat n) c g h :=
   ⟨classification.2.2.2.2.1,classification.2.2.2.2.2.1,
@@ -117,6 +139,7 @@ theorem not_weak {n : Nat} (hn : tiled n)
   obtain ⟨_,hc,iff⟩ := reduction z
   exact (rectangles_iff hn hc g h).trans iff.symm
 
+#print axioms additional
 #print axioms tiled_decisions
 #print axioms uniform_decisions
 #print axioms not_weak
@@ -149,5 +172,11 @@ private def seam : List Rectangle :=
 #guard checkRectangles 4032 seam (point 0 0 5) [(0,0,true),(1,0,false)]
 #guard !checkRectangles 63 seam ⟨zero,[⟨0,0,2⟩]⟩ [(0,0,false)]
 #guard checkRectangles 63 seam ⟨⟨0,0,-1⟩,[⟨0,0,2⟩]⟩ [(0,0,false),(1,0,true)]
+
+-- At this seam the column at x = 0 is live, with equal vertical
+-- neighbours. Closed-cross NOR kills it, while equal pairs persist.
+#guard !checkRectangles 1 seam (point 0 0 1) [(0,0,true)]
+#guard checkRectangles 4000 seam (point 0 0 1) [(0,0,true)]
+#guard checkRectangles 95 seam (point 0 0 1) [(0,0,false)]
 
 end CA.Walk.Examples

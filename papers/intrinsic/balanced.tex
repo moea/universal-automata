@@ -56,20 +56,26 @@ $j_c=e+q(s+q(b+\ell c))$ matches the east, south and remainder inputs.
 Since $\ell a+b=o<q$, we have $v_{r_*,j_c}=z'=f(o,\omega,e,n,s)$.
 Thus $j_c$ passes $T_{r_*}$ exactly when $\rho_c(z')=1$.
 
-\needspace{13\baselineskip}
+\needspace{16\baselineskip}
 \runin{Why the $J$ test matters.}Take $q=32$, so $m=19$,
 $\ell=2$ and $C=11$. The tables now have $19\cdot32^2$ and
 $22\cdot32^2$ rows. Only 16 of the 19 quotient indices can be active,
-since $\lfloor31/2\rfloor=15$. Set $f(o,\omega,e,n,s)=(o+22)\bmod32$.
-With centre $23$ and four zero neighbours the answer is $z'=13$.
-The winning A row $r_*=11\cdot32^2$ reports the quotient $11$.
-Rail~7 asks whether bit three is one. Consider its two B rows with $e_j=s_j=0$.
+since $\lfloor31/2\rfloor=15$. Consider the rule and input
+\[
+ f(o,\omega,e,n,s)=(o+5+\omega+2e+4n+8s)\bmod32,\qquad
+ (o,\omega,e,n,s)=(23,1,2,3,4).
+\]
+The rule adds $54\equiv22\pmod{32}$ to the centre, giving $z'=13$.
+Swapping east and west would give $12$. The winning A row is
+$r_*=1+32(3+32\cdot11)=11{,}361$.
+Rail~7 asks whether bit three is one. Its two B rows with
+$(e_j,s_j)=(2,4)$ try both remainders.
 \begin{center}\small
 \begin{tabular}{@{}cccccc@{}}
 \toprule
 Row $j$ & Trial $b_j$ & Trial centre & $v_{r_*,j}$ & $T_{r_*}$ & $J_{23}$\\\midrule
-$14\cdot32^2$ & 0 & 22 & $12=(01100)_2$ & pass & veto\\
-$15\cdot32^2$ & 1 & 23 & $13=(01101)_2$ & pass & pass\\
+$14{,}466$ & 0 & 22 & $12=(01100)_2$ & pass & veto\\
+$15{,}490$ & 1 & 23 & $13=(01101)_2$ & pass & pass\\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -188,18 +194,18 @@ The $P,J$ path, rails and decoder stay inside the square.
 
 \needspace{9\baselineskip}
 \runin{Two trials in parallel.}The two rail-7 trials above start before
-A finishes. Write $Y_0,y_B,y_A$ for the $y$-coordinates of Store~0,
+A finishes. Write $Y_4,y_B,y_A$ for the $y$-coordinates of Store~4,
 either trial and the winning A row. Table~\ref{tab:balanced} gives
-$x(S_0)+Y_0=x(T_{r_*})+y_A=\sigma+h$ and $Y_0<y_B<y_A$.
-The trial starts on $S_0$ at $3h-(y_B-Y_0)$, passes $E_0$ and meets
+$x(S_4)+Y_4=x(T_{r_*})+y_A=\sigma+h$ and $Y_4<y_B<y_A$.
+The trial starts on $S_4$ at $3h-(y_B-Y_4)$, passes $E_2$ and meets
 the pulse on $T_{r_*}$ at $3h+(y_A-y_B)$. Ticks below are relative
 to A's turn at $3h$.
 \begin{center}\small
 \begin{tabular}{@{}crrrrr@{}}
 \toprule
-Trial $b_j$ & Start at $S_0$ & Pass $E_0$ & Pass $T_{r_*}$ & Test $J_{23}$ & Join $R_7$\\\midrule
-0 & $-28{,}865$ & $-28{,}801$ & $+38{,}911$ & $+61{,}585$ & ---\\
-1 & $-30{,}913$ & $-30{,}849$ & $+36{,}863$ & $+59{,}537$ & $+59{,}697$\\
+Trial $b_j$ & Start at $S_4$ & Pass $E_2$ & Pass $T_{r_*}$ & Test $J_{23}$ & Join $R_7$\\\midrule
+0 & $-29{,}117$ & $-29{,}057$ & $+38{,}845$ & $+61{,}325$ & ---\\
+1 & $-31{,}165$ & $-31{,}105$ & $+36{,}797$ & $+59{,}277$ & $+59{,}437$\\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -265,11 +271,12 @@ At height $y_B(j)$ the westbound output is one exactly when
  && x\le x(J_o)&\ \Longrightarrow\ b_j=b .
 \end{aligned}
 \]
-Row $j$ starts at $S_{s_j}$ exactly when $s_j=s$. At $E_e$ the pulse
-survives exactly when $e_j=e$. Then $T_{r_*}$ checks the rail bit and $J_o$
-checks $b_j=b$. In either table only lit lanes add conditions.
-A veto on an unlit lane passes the row unchanged, and each test
-preserves its vertical input.
+For example, both rail-7 trials satisfy the conditions down to
+$x=304$. At $x=x(J_{23})=303$ the last implication cuts off row
+$14{,}466$. Row $15{,}490$ still has a westbound output at $x=144$,
+one step before its join at $x(R_7)=143$.
+
+A veto on an unlit lane passes the row. All tests preserve the vertical input.
 
 \runin{Decoding and reset.}At the joins all three tests apply, so
 only $j_c$ can inject a pulse into $R_c$. Its trial answer is $z'$.

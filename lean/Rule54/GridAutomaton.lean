@@ -1,7 +1,9 @@
 import GridCarry
 
 /-! Testing an affine grid against a finite automaton reading low bits first.
-A vertex stores a state and a signed carry. The search expands each reachable
+Each digit may admit several successor states, for example when we guess
+the low bit of a separate stopping time for each test. A vertex stores
+one state and a signed carry. The search expands each reachable
 vertex at most once. The finite lists justifying its fuel occur only in proofs. -/
 namespace CA.GridCarry
 
@@ -9,16 +11,16 @@ namespace DigitSearch
 
 variable {S : Type}
 
-private def advance (next : S → Int → Int → Nat → S) (v : S × V) (d : V) : S × V :=
+private def advance (next : S → Int → Int → Nat → List S) (v : S × V) (d : V) : List (S × V) :=
   let x := v.2.x + d.x
   let y := v.2.y + d.y
   let t := v.2.t + d.t
-  (next v.1 (x%2) (y%2) (t%2).toNat, ⟨x/2,y/2,t/2⟩)
+  (next v.1 (x%2) (y%2) (t%2).toNat).map fun a => (a, ⟨x/2,y/2,t/2⟩)
 
 private def finish (last : S → Int → Int → Nat → Bool) (v : S × V) :=
   decide (0 ≤ v.2.t) && last v.1 v.2.x v.2.y v.2.t.toNat
 
-private def search [DecidableEq S] (next : S → Int → Int → Nat → S)
+private def search [DecidableEq S] (next : S → Int → Int → Nat → List S)
     (last : S → Int → Int → Nat → Bool) (ds : List V) :
     Nat → List (S × V) → List (S × V) → Bool
   | 0, _, _ => false
@@ -26,16 +28,16 @@ private def search [DecidableEq S] (next : S → Int → Int → Nat → S)
   | fuel+1, seen, v::todo =>
     if v ∈ seen then search next last ds fuel seen todo else
     if finish last v then true else
-    search next last ds fuel (v::seen) (ds.map (advance next v) ++ todo)
+    search next last ds fuel (v::seen) (ds.flatMap (advance next v) ++ todo)
 
-private structure Valid (next : S → Int → Int → Nat → S)
+private structure Valid (next : S → Int → Int → Nat → List S)
     (last : S → Int → Int → Nat → Bool) (P : S → Int → Int → Nat → Prop)
     (ok : S → Prop) : Prop where
   closed : ∀ a, ok a → ∀ i j : Int, ∀ k : Nat, 0 ≤ i → i ≤ 1 → 0 ≤ j → j ≤ 1 →
-    k ≤ 1 → ok (next a i j k)
+    k ≤ 1 → ∀ b ∈ next a i j k, ok b
   end_iff : ∀ a, ok a → ∀ x y t, last a x y t = true ↔ P a x y t
   step : ∀ a, ok a → ∀ i j : Int, ∀ k : Nat, 0 ≤ i → i ≤ 1 → 0 ≤ j → j ≤ 1 →
-    k ≤ 1 → ∀ x y t, P (next a i j k) x y t ↔ P a (2*x+i) (2*y+j) (2*t+k)
+    k ≤ 1 → ∀ x y t, (∃ b ∈ next a i j k, P b x y t) ↔ P a (2*x+i) (2*y+j) (2*t+k)
 
 private def hit (P : S → Int → Int → Nat → Prop) (v : S × V) (r : V) :=
   0 ≤ v.2.t + r.t ∧ P v.1 (v.2.x + r.x) (v.2.y + r.y) (v.2.t + r.t).toNat
@@ -43,39 +45,57 @@ private def hit (P : S → Int → Int → Nat → Prop) (v : S × V) (r : V) :=
 private def wins (P : S → Int → Int → Nat → Prop) (vs : List V) (v : S × V) :=
   ∃ r, Span vs r ∧ hit P v r
 
-variable {next : S → Int → Int → Nat → S} {last : S → Int → Int → Nat → Bool}
+variable {next : S → Int → Int → Nat → List S} {last : S → Int → Int → Nat → Bool}
   {P : S → Int → Int → Nat → Prop} {ok : S → Prop}
 
 private theorem average {a b : Int} {n : Nat} (ha : a.natAbs ≤ n) (hb : b.natAbs ≤ n) :
     ((a+b)/2).natAbs ≤ n := by omega
 
 private theorem advance_size {v : S × V} {d : V} {n : Nat}
-    (hv : size v.2 ≤ n) (hd : size d ≤ n) : size (advance next v d).2 ≤ n := by
-  simp only [size,advance,Nat.max_le] at hv hd ⊢
+    (hv : size v.2 ≤ n) (hd : size d ≤ n)
+    {w : S × V} (m : w ∈ advance next v d) : size w.2 ≤ n := by
+  obtain ⟨a,_,rfl⟩ := List.mem_map.mp m
+  simp only [size,Nat.max_le] at hv hd ⊢
   exact ⟨average hv.1 hd.1,average hv.2.1 hd.2.1,average hv.2.2 hd.2.2⟩
 
 variable (laws : Valid next last P ok)
 include laws
 
 private theorem advance_ok {v : S × V} (hv : ok v.1) (d : V) :
-    ok (advance next v d).1 := by
-  exact laws.closed _ hv _ _ _ (by omega) (by omega) (by omega) (by omega) (by omega)
+    ∀ w ∈ advance next v d, ok w.1 := by
+  intro w m
+  obtain ⟨a,ha,rfl⟩ := List.mem_map.mp m
+  exact laws.closed _ hv _ _ _ (by omega) (by omega) (by omega) (by omega) (by omega) a ha
+
+omit laws in
+private theorem edge_bound {arity : Nat} (width : ∀ a, ok a → ∀ i j k, (next a i j k).length ≤ arity)
+    {v : S × V} (hv : ok v.1) (ds : List V) :
+    (ds.flatMap (advance next v)).length ≤ ds.length * arity := by
+  induction ds with
+  | nil => simp
+  | cons d ds ih =>
+    simp only [List.flatMap_cons,List.length_append,List.length_cons,Nat.succ_mul]
+    rw [Nat.add_comm]
+    exact Nat.add_le_add ih (by simp only [advance,List.length_map]; apply width _ hv)
 
 private theorem finish_iff {v : S × V} (hv : ok v.1) :
     finish last v = true ↔ hit P v zero := by
   simp [finish,hit,zero,laws.end_iff _ hv]
 
 private theorem hit_advance {v : S × V} (hv : ok v.1) (d r : V) :
-    hit P (advance next v d) r ↔ hit P v (shift r 2 d) := by
-  simp only [hit,advance,shift]
-  rw [laws.step _ hv _ _ _ (by omega) (by omega) (by omega) (by omega) (by omega)]
+    (∃ w ∈ advance next v d, hit P w r) ↔ hit P v (shift r 2 d) := by
+  have step := laws.step _ hv ((v.2.x+d.x)%2) ((v.2.y+d.y)%2) ((v.2.t+d.t)%2).toNat
+    (by omega) (by omega) (by omega) (by omega) (by omega)
+    ((v.2.x+d.x)/2+r.x) ((v.2.y+d.y)/2+r.y) ((v.2.t+d.t)/2+r.t).toNat
+  simp only [hit,advance,shift,List.mem_map]
   constructor
+  · rintro ⟨_,⟨a,m,rfl⟩,ht,h⟩
+    dsimp at ht h
+    refine ⟨by omega,Eq.mp ?_ (step.mp ⟨a,m,h⟩)⟩
+    congr 1 <;> omega
   · rintro ⟨ht,h⟩
-    refine ⟨by omega,?_⟩
-    refine Eq.mp ?_ h; congr 1 <;> omega
-  · rintro ⟨ht,h⟩
-    refine ⟨by omega,?_⟩
-    refine Eq.mp ?_ h; congr 1 <;> omega
+    obtain ⟨a,m,h'⟩ := step.mpr (Eq.mp (by congr 1 <;> omega) h)
+    exact ⟨_,⟨a,m,rfl⟩,by dsimp; omega,h'⟩
 
 variable [DecidableEq S] {vs : List V}
 
@@ -99,25 +119,25 @@ private theorem sound {seen todo : List (S × V)} {fuel : Nat}
       next done =>
         exact ⟨v,by simp,zero,⟨0,trivial_rep _⟩,(finish_iff laws hv).mp done⟩
       next =>
-        have good' : ∀ w ∈ (digits vs).map (advance next v) ++ todo, ok w.1 := by
+        have good' : ∀ w ∈ (digits vs).flatMap (advance next v) ++ todo, ok w.1 := by
           intro w m
           rcases List.mem_append.mp m with m|m
-          · obtain ⟨d,_,rfl⟩ := List.mem_map.mp m
-            exact advance_ok laws hv d
+          · obtain ⟨d,_,ha⟩ := List.mem_flatMap.mp m
+            exact advance_ok laws hv d _ ha
           exact gt w m
         obtain ⟨w,m,h⟩ := ih good' yes
         rcases List.mem_append.mp m with m|m
-        · obtain ⟨d,hd,rfl⟩ := List.mem_map.mp m
+        · obtain ⟨d,hd,ha⟩ := List.mem_flatMap.mp m
           obtain ⟨r,hr,h⟩ := h
-          exact ⟨v,by simp,_,high hd hr,(hit_advance laws hv d r).mp h⟩
+          exact ⟨v,by simp,_,high hd hr,(hit_advance laws hv d r).mp ⟨w,ha,h⟩⟩
         exact ⟨w,by simp [m],h⟩
 
 /-- Every expanded vertex rejected its carry and has all its successors
 either expanded or waiting on the worklist. -/
-private def explored (next : S → Int → Int → Nat → S)
+private def explored (next : S → Int → Int → Nat → List S)
     (last : S → Int → Int → Nat → Bool) (ds : List V) (seen todo : List (S × V)) :=
   ∀ v ∈ seen, finish last v ≠ true ∧
-    ∀ d ∈ ds, advance next v d ∈ seen ∨ advance next v d ∈ todo
+    ∀ w ∈ ds.flatMap (advance next v), w ∈ seen ∨ w ∈ todo
 
 omit [DecidableEq S] in
 /-- When the worklist empties, a putative witness can be followed inside
@@ -134,15 +154,16 @@ private theorem exhausted {seen : List (S × V)}
       rw [empty_bits hr] at h
       exact fail ((finish_iff laws hv).mpr h)
     obtain ⟨d,hd,r',hr',rfl⟩ := low hr
-    have m' : advance next v d ∈ seen := by simpa using edges d hd
-    exact ih (b/2) (by omega) (advance_ok laws hv d) m' r'
-      ((hit_advance laws hv d r').mpr h) hr'
+    obtain ⟨w,hw,hit'⟩ := (hit_advance laws hv d r').mpr h
+    have m' : w ∈ seen := by simpa using edges w (List.mem_flatMap.mpr ⟨d,hd,hw⟩)
+    exact ih (b/2) (by omega) (advance_ok laws hv d w hw) m' r' hit' hr'
 
 /-- Each new vertex consumes one element of the proof-only pool and inserts
-one work item per digit. Skipping a repeated vertex consumes just one item. -/
-private theorem failure {n : Nat} (bound : radius (digits vs) ≤ n)
+at most arity work items per digit. Skipping a repeated vertex consumes just one item. -/
+private theorem failure {n arity : Nat}
+    (width : ∀ a, ok a → ∀ i j k, (next a i j k).length ≤ arity) (bound : radius (digits vs) ≤ n)
     {fuel : Nat} (pool seen todo : List (S × V))
-    (len : pool.length * (digits vs).length + todo.length ≤ fuel)
+    (len : pool.length * ((digits vs).length * arity) + todo.length ≤ fuel)
     (cover : ∀ v : S × V, ok v.1 → size v.2 ≤ n → v ∉ seen → v ∈ pool)
     (good : ∀ v ∈ todo, ok v.1 ∧ size v.2 ≤ n)
     (inv : explored next last (digits vs) seen todo)
@@ -182,7 +203,7 @@ private theorem failure {n : Nat} (bound : radius (digits vs) ≤ n)
         split at no
         · contradiction
         next fail =>
-          let todo' := (digits vs).map (advance next v) ++ todo
+          let todo' := (digits vs).flatMap (advance next v) ++ todo
           have keep : ∀ w : S × V, w ∈ seen ∨ w ∈ v::todo → w ∈ v::seen ∨ w ∈ todo' := by
             intro w h
             rcases h with m|m
@@ -194,7 +215,8 @@ private theorem failure {n : Nat} (bound : radius (digits vs) ≤ n)
           refine ih (pool.erase v) (v::seen) todo' ?_ ?_ ?_ ?_ no w hw (keep _ m)
           · have mem := cover v hv sv fresh
             have pos := List.length_pos_of_mem mem
-            simp only [List.length_erase_of_mem mem,todo',List.length_append,List.length_map]
+            have edges := edge_bound width hv (digits vs)
+            simp only [List.length_erase_of_mem mem,todo',List.length_append]
             rw [show pool.length = pool.length - 1 + 1 by omega,Nat.add_mul,Nat.one_mul] at len
             omega
           · intro a ha sa ma
@@ -202,13 +224,13 @@ private theorem failure {n : Nat} (bound : radius (digits vs) ≤ n)
             exact (List.mem_erase_of_ne ma.1).mpr (cover a ha sa ma.2)
           · intro a ma
             rcases List.mem_append.mp ma with ma|ma
-            · obtain ⟨d,hd,rfl⟩ := List.mem_map.mp ma
-              exact ⟨advance_ok laws hv d,advance_size sv (Nat.le_trans (small hd) bound)⟩
+            · obtain ⟨d,hd,mw⟩ := List.mem_flatMap.mp ma
+              exact ⟨advance_ok laws hv d _ mw,advance_size sv (Nat.le_trans (small hd) bound) mw⟩
             exact good _ (by simp [ma])
           · intro a ma
             rcases List.mem_cons.mp ma with rfl|ma
             · exact ⟨fail,fun d hd =>
-                .inr (List.mem_append.mpr (.inl (List.mem_map.mpr ⟨d,hd,rfl⟩)))⟩
+                .inr (List.mem_append.mpr (.inl hd))⟩
             exact ⟨(inv a ma).1,fun d hd => keep _ ((inv a ma).2 d hd)⟩
 
 omit laws [DecidableEq S] in
@@ -241,12 +263,56 @@ open DigitSearch
 /-- Search a grid for a point of nonnegative time accepted by an automaton
 with at most `bound` admissible states. At any vertex one can stop reading
 digits and evaluate the residual predicate at the current carry. -/
-def acceptsGrid {S : Type} [DecidableEq S] (bound : Nat)
-    (next : S → Int → Int → Nat → S) (last : S → Int → Int → Nat → Bool)
+def acceptsNFA {S : Type} [DecidableEq S] (bound arity : Nat)
+    (next : S → Int → Int → Nat → List S) (last : S → Int → Int → Nat → Bool)
     (s : S) (g : Grid) : Bool :=
   let ds := digits (signed g.generators)
   let n := max (size g.base) (radius ds)
-  DigitSearch.search next last ds (bound * (2*n+1)^3 * ds.length + 1) [] [(s,g.base)]
+  DigitSearch.search next last ds (bound * (2*n+1)^3 * (ds.length * arity) + 1) [] [(s,g.base)]
+
+theorem acceptsNFA_iff {S : Type} [DecidableEq S] (bound arity : Nat)
+    (next : S → Int → Int → Nat → List S) (last : S → Int → Int → Nat → Bool)
+    (s : S) (g : Grid) (P : S → Int → Int → Nat → Prop) (ok : S → Prop) (pool : List S)
+    (len : pool.length ≤ bound) (cover : ∀ a, ok a → a ∈ pool)
+    (arity_le : ∀ a, ok a → ∀ i j k, (next a i j k).length ≤ arity)
+    (closed : ∀ a, ok a → ∀ i j : Int, ∀ k : Nat, 0 ≤ i → i ≤ 1 → 0 ≤ j → j ≤ 1 →
+      k ≤ 1 → ∀ b ∈ next a i j k, ok b)
+    (start : ok s) (end_iff : ∀ a, ok a → ∀ x y t, last a x y t = true ↔ P a x y t)
+    (step : ∀ a, ok a → ∀ i j : Int, ∀ k : Nat, 0 ≤ i → i ≤ 1 → 0 ≤ j → j ≤ 1 →
+      k ≤ 1 → ∀ x y t, (∃ b ∈ next a i j k, P b x y t) ↔ P a (2*x+i) (2*y+j) (2*t+k)) :
+    acceptsNFA bound arity next last s g = true ↔
+    ∃ (t : Nat) (x y : Int), g.atPoint x y t ∧ P s x y t := by
+  have laws : Valid next last P ok := ⟨closed,end_iff,step⟩
+  rw [← grid_iff]
+  unfold acceptsNFA
+  let vs := signed g.generators
+  let n := max (size g.base) (radius (digits vs))
+  constructor
+  · intro yes
+    obtain ⟨v,hv,h⟩ := DigitSearch.sound laws (vs := vs) (todo := [(s,g.base)])
+      (by simpa using start) yes
+    rw [List.mem_singleton.mp hv] at h
+    exact h
+  · intro h
+    rw [← Bool.not_eq_false]
+    intro no
+    refine DigitSearch.failure laws (vs := vs) (n := n) arity_le (Nat.le_max_right _ _)
+      (pool.flatMap fun a => (cube n).map (Prod.mk a)) [] [(s,g.base)] ?_ ?_ ?_ ?_
+      no _ start (by simp) h
+    · rw [product_length]
+      exact Nat.add_le_add_right (Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ len)) _
+    · intro v hv sv _
+      exact List.mem_flatMap.mpr ⟨v.1,cover _ hv,List.mem_map.mpr ⟨v.2,cube_mem sv,rfl⟩⟩
+    · intro v m
+      rw [List.mem_singleton.mp m]
+      exact ⟨start,Nat.le_max_left _ _⟩
+    · simp [explored]
+
+/-- An ordinary automaton has one successor per digit. -/
+def acceptsGrid {S : Type} [DecidableEq S] (bound : Nat)
+    (next : S → Int → Int → Nat → S) (last : S → Int → Int → Nat → Bool)
+    (s : S) (g : Grid) : Bool :=
+  acceptsNFA bound 1 (fun a i j k => [next a i j k]) last s g
 
 theorem acceptsGrid_iff {S : Type} [DecidableEq S] (bound : Nat)
     (next : S → Int → Int → Nat → S) (last : S → Int → Int → Nat → Bool)
@@ -259,30 +325,9 @@ theorem acceptsGrid_iff {S : Type} [DecidableEq S] (bound : Nat)
       k ≤ 1 → ∀ x y t, P (next a i j k) x y t ↔ P a (2*x+i) (2*y+j) (2*t+k)) :
     acceptsGrid bound next last s g = true ↔
     ∃ (t : Nat) (x y : Int), g.atPoint x y t ∧ P s x y t := by
-  have laws : Valid next last P ok := ⟨closed,end_iff,step⟩
-  rw [← grid_iff]
-  unfold acceptsGrid
-  let vs := signed g.generators
-  let n := max (size g.base) (radius (digits vs))
-  constructor
-  · intro yes
-    obtain ⟨v,hv,h⟩ := DigitSearch.sound laws (vs := vs) (todo := [(s,g.base)])
-      (by simpa using start) yes
-    rw [List.mem_singleton.mp hv] at h
-    exact h
-  · intro h
-    rw [← Bool.not_eq_false]
-    intro no
-    refine DigitSearch.failure laws (vs := vs) (n := n) (Nat.le_max_right _ _)
-      (pool.flatMap fun a => (cube n).map (Prod.mk a)) [] [(s,g.base)] ?_ ?_ ?_ ?_
-      no _ start (by simp) h
-    · rw [product_length]
-      exact Nat.add_le_add_right (Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ len)) _
-    · intro v hv sv _
-      exact List.mem_flatMap.mpr ⟨v.1,cover _ hv,List.mem_map.mpr ⟨v.2,cube_mem sv,rfl⟩⟩
-    · intro v m
-      rw [List.mem_singleton.mp m]
-      exact ⟨start,Nat.le_max_left _ _⟩
-    · simp [explored]
+  apply acceptsNFA_iff bound 1 (fun a i j k => [next a i j k]) last s g P ok pool len cover
+    (by simp) _ start end_iff
+  · simpa using step
+  · simpa using closed
 
 end CA.GridCarry

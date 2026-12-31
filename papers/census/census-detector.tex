@@ -13,10 +13,10 @@ are dead in $R^{4t}(a)$. Here $x_j=4P(-D-jC)+3$ with $P,C,D$
 independent of the input and machine.
 \end{theoremx}
 
-\runin{How to recognise a halt.}The binary queue cycles through 396
-instructions. The longest train of particles signals a read of one.
-The position of the next unused station gives the phase. We need to
-identify the halting phase and exclude every other cause of the three zeros.
+\runin{How to recognise a halt.}The interpreter halts exactly when
+its tag system selects letter 98 as the first of a pair. The binary
+queue then reads a one at phase~98 of its 396-read cycle. The train's
+length gives the bit and the first unused station's position the phase.
 
 \subsection{Why phase 98 signals halting}
 Vukovic's compiler~\cite{rule54} preserves halting on a fixed 15-state
@@ -80,13 +80,12 @@ Undefined & $[99]$ & $\varepsilon$ & $\varepsilon$\\
 \[
  P_j(u,v)=[j][j+1]^u[0]^2[j+2]^v .
 \]
-For tape halves $\ell,r$ with nearest bit least significant, start
-with $P_a(2\ell,2r)$, increasing either exponent $2\ell$ or $2r$
-by the scanned bit $b$. A sweep selects positions $1,3,5,\ldots$
-of the old word. If its length is odd the last deletion also
-discards the first emitted letter. Indeed each deletion appends
-behind the remaining old letters, and the head production is
-nonempty in every sweep used below.
+For tape halves $\ell,r$ with nearest bit least significant and
+scanned bit $b$, start with $P_a(2\ell+b,2r)$ or $P_a(2\ell,2r+b)$.
+A sweep selects positions $1,3,5,\ldots$ of the old word. Every
+production goes behind the old letters and the head always emits
+at least one letter. Thus for odd length the last deletion also
+discards the first emitted letter.
 
 The first sweep selects the head, $\ell$ left letters, one guard
 and $r$ right letters. An extra counter letter always occupies an
@@ -110,10 +109,12 @@ marker. The production table gives
 Indeed, the length is again odd exactly for $b=0$, leaving one of
 the $2-b$ heads unless a left move writes one. Then the prefix is
 $[j+3][j]^2$ or $[j+3]^2[j]$. One more deletion selects the shift,
-leaves one head and appends $[j+2]^2$. In either direction the
-undoubled exponent gives the new scan modulo two and the remaining
-half by integer division, restoring the input form
+leaves one head and appends $[j+2]^2$. Halve the undoubled exponent
+and take the remainder as the new scanned bit
 (\repofile{lean/Rule54/TagDetector.lean}{\code{TagDetector.lean}}).
+For example, state 1 scanning zero writes one and moves right to
+state 2. Then $P_{11}(2,6)$ becomes $P_{21}(6,3)$, giving
+$(\ell',r',b')=(3,1,1)$.
 
 \emph{From pairs to bits.} Of the 198 positions in a frame, 151
 carry letter codes and 47 are reserved for padding.
@@ -147,10 +148,12 @@ on an infinite run. Conversely the first undefined instruction exposes the
 marker and the next pair produces the signal, also for an immediate halt.
 \end{proof}
 
+\Needspace{12\baselineskip}
 \subsection{From a queue read to a train}
 \runin{Origin and units.}Use gap parameter zero in~\cite{rule54},
 without extra padding or translation. Expand hexadecimal digits
-most significant bit first. Put $P=2^{24}$.
+most significant bit first. The \emph{pitch} $P=2^{24}$ is the distance
+in digits between consecutive slot origins.
 \begin{center}\small
 \begin{tabular}{@{}ll@{}}
 \toprule
@@ -248,9 +251,6 @@ use finite-state filters to synchronise with that background and
 recognise particles. Here a fixed set of bits must distinguish one
 read throughout an infinite orbit.
 
-We bound the spread of each collision and the lengths of moving
-words between collisions. These bounds also work without the grid.
-
 A \emph{record} is the word $T_2$ or $T_{18}$ for a queue bit 0 or 1,
 placed at a slot origin or five digits east of it. Call a row
 \emph{quiet to radius $r$} if every digit different from $\mathtt d$
@@ -259,6 +259,13 @@ one moving word on a stationary row. Its \emph{anchor} is the position
 of its first digit. The westbound train $B_n$ of amplitude $n\ge1$
 consists of $n$ copies of $\mathtt{11d11}$ separated by $\mathtt{ddd}$.
 It has length $8n-3$.
+
+On the grid of Theorem~\ref{thm:E} the train probes lie 161,087
+and 171,083 digits east of a slot origin. The far probe clears
+the collision bound $40{,}010+131{,}072$ by one digit. In flight
+both zeros require a word spanning at least $9{,}996+1=9{,}997$
+digits. Only $B_{1250}$ qualifies. We also need it to cross the
+gap east of the first unused station on every read of one.
 
 \needspace{10\baselineskip}
 \begin{lemma}[flights and collisions]\label{lem:geometry}
@@ -274,60 +281,58 @@ description applies.
 $\{\mathtt d,\mathtt c,5,4\}$ is in flight.
 \item A word of at most 9,989 digits is in flight.
 \item A train $B_{1250}$ is in flight on a read of one, with anchor
-$a$ satisfying $LP\le a<HP$ for the program and receiver fronts $L,H$
+$a$ satisfying $LP\le a<QP$ for the program and receiver fronts $L,Q$
 of that read.
 \end{enumerate}
 In (ii)--(iv) the stationary row is quiet to radius 4,096. In (iv)
 all program stations at slots $j\le L$ are intact. The station at $L$
-starts with $\mathtt{c7c3}$. For $L<j<H$ the slot is empty or holds
+starts with $\mathtt{c7c3}$. For $L<j<Q$ the slot is empty or holds
 a record, so its first digit is $\mathtt d$ or $\mathtt f$.
 
 At checkpoint tick $t_i$, $i$ reads are complete and the receiver
-in slot $H-1$ has just launched the next command. Here $L,H$ are
+in slot $Q-1$ has just launched the next command. Here $L,Q$ are
 the first unused program and receiver slots. If read
 $i$ removes a one, its final westward flight before the first
-subtraction has a fixed stationary row as in (iv), with $L,H$ taken
+subtraction has a fixed stationary row as in (iv), with $L,Q$ taken
 at $t_i$. At successive ticks in $[t_i,t_{i+1})$ its anchor visits
 every integer from $(L+1)P-200{,}000$ down to $LP+161{,}087$.
 \end{lemma}
 
 \begin{proof}
-\runin{Local equalities.}The collision manifest of~\cite{rule54}
-specifies transport and writing (\code{Manifest.TransportValid}
-and \code{Manifest.WritersValid}). In the
-\repofile{lean/Rule54/kernel/README.md}{kernel replay} two upstream
-witness files specify how to compute the evolution on overlapping
-windows. For each encounter Lean checks both jumps, the complete
-input and output words and their positions. Finite propagation
-extends the equality to the whole line on background $\mathtt d$.
-The 56 batches reproduce the prescribed list of 28,314 cases in
-order. The manifest proof adds the separate rest and subtraction
-identities (\paperlink[11]{census/supplement.pdf}{Supplementary Appendix~G}).
-The replay retains the upstream import name \code{Rule54Native} but
-supplies kernel proofs in place of the native computation.
+\runin{Local equalities.}Two witness files drive the
+\repofile{lean/Rule54/kernel/README.md}{kernel replay} of transport
+and writing in~\cite{rule54} (\code{Manifest.TransportValid} and
+\code{Manifest.WritersValid}). The import name \code{Rule54Native}
+is retained for compatibility. Kernel proofs check both jumps on
+overlapping windows, the complete input and output words and their
+positions. Finite propagation extends each equality to the whole
+line on background $\mathtt d$. The 56 batches cover 28,314 cases
+in order, with separate rest and subtraction checks
+(\paperlink[11]{census/supplement.pdf}{Supplementary Appendix~G}).
 
-Lean checks the checkpoint induction for the two compilations
-here and in Section~\ref{sec:loader}. The original seed qualifies
-by its three padding tokens and Lemma~\ref{lem:signal}. We give
-the induction for every admissible queue and program.
+Lean checks the checkpoint induction for the two programs and seeds
+used here and in Section~\ref{sec:loader}. Lemma~\ref{lem:signal} and the
+three padding tokens give the hypotheses for the original seed.
+The written induction below covers every admissible queue and program.
 
+\Needspace{5\baselineskip}
 \runin{Checkpoint invariant.}At tick $t_i$ the following data describe
 the whole row.
 \begin{itemize}[nosep]
 \item Slots $j\le L$ carry the untouched program, starting at $L$ with
-the batch for $i\bmod396$. Slots $j\ge H$ hold unused receivers.
+the batch for $i\bmod396$. Slots $j\ge Q$ hold unused receivers.
 \item If the current queue is $x_1\ldots x_r$, its records occupy
-slots $H-1>j_1>\cdots>j_r>L$, in that order from east to west.
+slots $Q-1>j_1>\cdots>j_r>L$, in that order from east to west.
 Record $k$ is $T_{2+16x_k}$ at $j_kP+o_k$, with $o_k=0$ or 5.
 At least three of the bits are ones. All other slots between the banks
-are empty, including $H-1$.
+are empty, including $Q-1$.
 \item The only moving word is the read command $Y$ departing west
-from the consumed receiver at $H-1$, with anchor
-$(H-1)P+19-65{,}536$. All remaining digits are $\mathtt d$.
+from the consumed receiver at $Q-1$, with anchor
+$(Q-1)P+19-65{,}536$. All remaining digits are $\mathtt d$.
 \end{itemize}
 The initial trigger moves east for $8{,}388{,}593$ ticks to the first
 receiver, which takes $65{,}536$ ticks to launch $Y$. This gives
-$t_0=8{,}454{,}129$, $L=0$, $H=N+2$ and $j_k=N+1-k$, $o_k=0$.
+$t_0=8{,}454{,}129$, $L=0$, $Q=N+2$ and $j_k=N+1-k$, $o_k=0$.
 
 \runin{One read.}The command consumes the head $x=x_1$.
 At least two records remain. The first converts the raw response
@@ -363,7 +368,7 @@ For that final bit the reply is $E_2$ on a one read and $E_{1243}$
 on a zero read. The latter consumes an extra receiver and gives $E_2$.
 The next receiver launches $Y$ with the stated offset. For an appendant
 of length $a$ using $s$ program stations, the new fronts are
-$L-s$ and $H+a+1-x$. In both branches the queue still contains at
+$L-s$ and $Q+a+1-x$. In both branches the queue still contains at
 least three ones, since deleting a one appends a word ending in one.
 This proves the checkpoint invariant for the next read.
 
@@ -393,9 +398,9 @@ It can occur only on a read of one before the first subtraction.
 That subtraction takes three units. Further subtractions decrease
 the amplitude, and subsequent westbound returns have amplitude
 at most $1241-6=1235$. Until that first subtraction the program
-is intact, and slots $L<j<H$ remain empty or hold records.
+is intact, and slots $L<j<Q$ remain empty or hold records.
 The departure and arrival anchors of the long train lie in
-$[LP,HP)$, hence so do all intermediate anchors. This gives (iii)
+$[LP,QP)$, hence so do all intermediate anchors. This gives (iii)
 or (iv) for every westbound flight.
 
 \runin{\phantomsection\label{ex:encounter}Forcing the crossing.}
@@ -489,7 +494,7 @@ from the moving word. Every eastbound digit has second bit one.
 Only $B_{1250}$ is long enough westbound. Its 9,997 digits force
 anchor $kP+\Delta$, with both ends $1=0001$.
 
-Now $LP\le kP+\Delta<HP$ gives $L\le k<H$. The train lies east of the
+Now $LP\le kP+\Delta<QP$ gives $L\le k<Q$. The train lies east of the
 station probe at $kP$. Only $k=L$ gives zero there, since
 $\mathtt c=1100$ ends in zero and $\mathtt f=1111$, $\mathtt d=1101$
 in one. The cursor progression forces phase~98 and the amplitude a

@@ -46,74 +46,49 @@ Read site $x$ from $a_-,v,a_+$ at the respective zero-based indices
  (x-4)\bmod p_-\quad(x<4),\qquad x-4\quad(4\le x<T),\qquad
  (x-T)\bmod p_+\quad(x\ge T).
 \]
-A direct code uses the triple centred at $\lfloor x/g\rfloor$.
-In a circuit the source index is $-\lfloor x/W\rfloor$.
-In either case write $d$ for the block width and $q$ for the
-period of the column types in source sites ($q=1$ in circuits).
-Apart from the triple, the table needs just the column type, the
-offset within a block and a vertical level. The cut in a band
-substitutes a zero triple outside it.
+At host column $x$ use the triple centred at $\lfloor x/g\rfloor$
+in a direct code (the zero triple outside a band), or the bit at
+$-\lfloor x/W\rfloor$ for a circuit cap.
 
-\runin{\phantomsection\label{app:print-cuts}Cuts for both orientations.}Choose $p$ divisible by
-$dq,dp_-,dp_+$ and $A\ge d(|v|+5)$ divisible by $p$.
-Split at $-A,A$. Outside $[-A,A)$ the entire triple stays in
-one tail since $T=4+|v|$. Shifting by $p$ within either side
-preserves the block offset, column type and all three bits.
-The side tiles have width $p$ and the middle has width $2A$.
+\runin{\phantomsection\label{app:print-cuts}Cuts for both orientations.}Let $d=g$ or $W$
+be the block width and $q$ the column period in source sites
+($q=1$ in circuits). Split at $\pm A$, where $p$ is a common multiple
+of $dq,dp_-,dp_+$ and $A\ge d(|v|+5)$ a multiple of $p$.
+Since $T=4+|v|$, outside $[-A,A)$ even the whole source triple
+lies in one tail. Shifting by $p$ within either side preserves
+the block offset, column type and triple. Lean takes $p=dq p_-p_+$
+and $A=d(|v|+5)p$. Here $q\mid4$ and $p_+\mid p_-$, so $p=dp_-$
+and rounding $d(|v|+5)$ up to a multiple of $p$ also suffice.
 
-The generic Lean printer uses $p=dq p_-p_+$ and $A=d(|v|+5)p$.
-Much of this padding is optional. Here $q\mid4$ and $p_+\mid p_-$,
-so $p=dp_-$ suffices. Rounding $d(|v|+5)$ up to a multiple $A$
-of $p$ adds less than one period to this radius.
+The tile widths are $p,2A,p$. Take one vertical period for uncut
+codes. For bands and circuits choose a fixed multiple $h$ of the
+exterior vertical period $t$ so that $[-h,h)$ contains the band
+or the caps and two tower levels. Print all $2h$ rows there.
+Each remaining half-plane uses one fixed $p\times t$ tile.
 
-For vertically periodic codes use the three rectangles over all
-heights, taking one vertical period in each tile. For a band or a
-circuit, let $t$ be the vertical period of the exterior tables.
-Choose a fixed multiple $h$ of $t$ large enough that $[-h,h)$
-contains the band or the cap strip and the two levels of the tower
-of height $t$ each. Use the three rectangles only in $[-h,h)$,
-printing all $2h$ rows. On either side of this interval one
-$p\times t$ tile covers the whole half-plane. The tables there
-are independent of the input.
-
-To print the entry with column residue $i$, sample the left and
-right tiles at $i-A-p$ and $i+A$ respectively. Both have residue
-$i$ since $p\mid A$. For the middle tile the representative is
-$i$ if $i<A$ and $i-2A$ otherwise. Use the same convention with
-$h$ for the finite row interval. In the two infinite regions use
-row $j-h-t$ or $j+h$ for residue $j$. This gives the prescribed
-colour at every site, including the negative edges of the cuts.
+For column residue $i$ sample the left and right tiles at $i-A-p$
+and $i+A$. For the middle tile sample at $i$ if $i<A$ and $i-2A$
+otherwise. These positions have the required residues since
+$p\mid A$. Similarly use $j-h-t$, $j+h$ in the exterior and
+$j$ or $j-2h$ in the strip for row residue $j$.
 
 \runin{\phantomsection\label{app:print-alarm}Intrinsic hosts.}For block side $w$, split the rows
 $[0,w)$ at $-wL_0$ and $w(1+|\rho|)$ where $L_0$ and $\rho$ are
 the left list length and right list of the 15-state interpreter.
 In the middle tile put the scanned block first, then the right list,
 then the left list in reverse order. This is again absolute residue
-order. The other four rectangles repeat the blank block. Since $w>0$,
-the middle contains column zero even for empty lists. All other
-rectangles are unbounded along at least one axis and nonempty.
-Likewise $A,h>0$ ensure nonempty records in the row constructions.
+order. The other four rectangles repeat the blank block. The
+middle includes column zero even for empty lists.
 
-\runin{\phantomsection\label{app:print-bitmap}Finite changes.}Use the reference $B_r=C_r(\varepsilon)$
-of Section~\ref{sec:planar-logspace}.
-For the bands and circuits only triples
-meeting $[4,\max(T,T_0))$ can change, where $T_0$ is the reference
-endpoint, since the tail phases are fixed (Section~\ref{sec:compact}).
-In the alarm layouts only the tape row varies. Here $C_r(\varepsilon)$
-itself differs from the blank tiling on finitely many interpreter
-blocks. In all cases the changes lie in $|x|\le C(|z|+1)$, $|y|\le C$
-for a constant $C$.
-Put $h=C+1$ and $A=h(|z|+1)$. Print one rectangle record, without
-a count, on $[-A,A)\times[-h,h)$ with the exclusive or of the
-two planes as its tile. Each one flips the corresponding cell.
-Substituting $z=e(x)$ leaves the reference fixed.
+\runin{\phantomsection\label{app:print-bitmap}Bitmap.}For $K_r$ in Section~\ref{sec:finite}
+put $h=K_r+1$ and $A=h(|z|+1)$. Print one rectangle record
+without a count on $[-A,A)\times[-h,h)$, in the middle tile's
+residue order.
 
-\runin{\phantomsection\label{app:print-cost}Cost.}All tile heights, tail periods and block widths are constant.
-Only widths of order $O(n+1)$ vary, giving linear tile area and
-$O(\log(n+2))$ header bits. Enumerate residue pairs, recomputing
-the colour at each representative by index. In Lean,
+\runin{\phantomsection\label{app:print-cost}Cost.}Headers take $O(\log(n+2))$ bits for $n=|x|$.
+In Lean,
 \code{Generates.tabulate} turns indexed access into a writer and
 \code{Generates.comp} lets it query intermediate words by length
-and index. All these words have linear length. A fixed register
-count with bound $O(n+1)$ therefore suffices. Section~\ref{sec:loader}
-gives one work tape with $O(\log(n+2))$ visited cells in either format.
+and index. The intermediate words have linear length, so a fixed
+number of registers bounded by $O(n+1)$ suffices. Section~\ref{sec:loader}
+compiles these to one work tape with $O(\log(n+2))$ visited cells.

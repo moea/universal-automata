@@ -41,7 +41,8 @@ SparseOccurrence SparseTables SparseCatalogue UnrestrictedCensus UnrestrictedCou
 SparseCount CircuitSquare ObserverCounts PlanarRows PlanarPacket AlarmGrid AlarmPrinter InstanceBinary InstancePrinter
 AlarmRectangles AlarmRectanglePrinter
 GridAutomaton TiledSections AffineRules AffineAutomaton AffineDecision
-WalkRules WalkAutomaton WalkDecision""".split()
+WalkRules WalkAutomaton ShortRules ShortDecision
+FrozenRules FrozenAutomaton FrozenDecision WalkDecision""".split()
 FILES = re.compile(
     r"(?:(?:Rule54Lean/)?\w+\.lean|BulkData/\w+\.txt|lake-manifest\.json|"
     r"lakefile\.toml|lean-toolchain|tools/(?:check|verify|native_check)\.py)"
@@ -247,10 +248,14 @@ def audit(out, env, occurrence):
         extra = ("\n    ``CA.Affine.affine, ``CA.Affine.propagates, ``CA.Affine.section_iter,"
                  "\n    ``CA.Affine.read_tame, ``CA.Affine.unpack_pack, ``CA.Affine.cells_eq,"
                  "\n    ``CA.Affine.finite_states, ``CA.Affine.digits_cover, ``CA.Affine.automatic,"
-                 "\n    ``CA.GridCarry.acceptsGrid_iff, ``CA.Affine.rectangles_iff,"
+                 "\n    ``CA.GridCarry.acceptsNFA_iff, ``CA.GridCarry.acceptsGrid_iff, ``CA.Affine.rectangles_iff,"
                  "\n    ``CA.Affine.source_decider, ``CA.Affine.not_weak,"
                  "\n    ``CA.Affine.classification, ``CA.Affine.decisions,"
                  "\n    ``CA.Walk.spreading_iff, ``CA.Walk.frontier, ``CA.Walk.nextBank_iff,"
+                 "\n    ``CA.Short.numbering, ``CA.Short.idempotent, ``CA.Short.orbit,"
+                 "\n    ``CA.Short.search_iff, ``CA.Short.rectangles_iff,"
+                 "\n    ``CA.Frozen.propagation, ``CA.Frozen.reached_iff, ``CA.Frozen.colour,"
+                 "\n    ``CA.Frozen.advance_iff, ``CA.Frozen.rectangles_iff, ``CA.Walk.additional,"
                  "\n    ``CA.Walk.classification, ``CA.Walk.tiled_decisions, ``CA.Walk.uniform_decisions,"
                  "\n    ``CA.Walk.not_weak,"
                  "\n    ``CA.Weak.unrestricted_census, ``CA.Weak.unrestricted_bound,"
@@ -310,7 +315,7 @@ def finish(out, certificate, upstream, main_lib, env, jobs, native=False, occurr
     write_sources(out, "original", selected)
     print("Verified finite-cone search and affine-grid decision for 804 classes (1576 rules).")
     if occurrence:
-        print("Verified grid decision on tiled rectangles for 8 classes (12 rules).")
+        print("Verified grid decision on tiled rectangles for 26 classes (46 rules).")
         print("Verified grid decision on finite changes to uniform planes for 809 classes (1584 rules).")
         print("Verified at most 11 cells for the 296 direct classes (572 rules).")
         print("Verified unrestricted occurrence with at most 12 cells in 335 classes (650 rules).")

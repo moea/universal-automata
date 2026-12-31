@@ -11,7 +11,7 @@ The [intrinsic paper](../papers/intrinsic/intrinsic.pdf) uses the tiles below. T
 | [`tiles/252.json`](tiles/252.json) | Intrinsic supplement §D.3, Rule 474 on the four-phase background. [Device coordinates and clock routes](search/rule252/layout.py) · [Certificate generator](search/rule252/generate.py) |
 | [`tiles/453.txt`](tiles/453.txt) | Intrinsic supplement §D.2, Rule 595 on the alternating plane. [Device coordinates and routes](search/layout453.py) · [Interactive local replay](461.html#595) |
 | [`tiles/461.txt`](tiles/461.txt) | Intrinsic supplement §D.2, Rule 603 on the alternating plane. [Interactive local replay](461.html) |
-| [`staggered.csv`](staggered.csv) | [Census Theorem 5](../papers/census/census.pdf#page=17), 146 alternating column witnesses and 21 paired witnesses |
+| [`staggered.csv`](staggered.csv) | [Census Theorem 5](../papers/census/census.pdf#page=18), 146 alternating column witnesses and 21 paired witnesses |
 | [`tiles/tiles_3824.json`](tiles/tiles_3824.json) | Intrinsic supplement §D.1, rules 3506, 3514, 3504 and 3512 |
 | [`tiles/tiles_3792.json`](tiles/tiles_3792.json) | Intrinsic supplement §D.1, rule 3250 |
 | [`tiles/tiles_3800.json`](tiles/tiles_3800.json) | Intrinsic supplement §D.1, rule 3258 |
@@ -19,7 +19,7 @@ The [intrinsic paper](../papers/intrinsic/intrinsic.pdf) uses the tiles below. T
 | [`tiles/tiles_3728.json`](tiles/tiles_3728.json) | Intrinsic supplement §D.1, rule 3248 |
 | [`tiles/tiles_3312.json`](tiles/tiles_3312.json) | Intrinsic supplement §D.1, rules 3474 and 3482 |
 | [`rule110.json`](rule110.json) | [Rule 110 note, Theorem 1](../papers/census/rule110.pdf#page=3), the original 25 Rule 110 towers |
-| [`towers.json`](../lean/Rule54/Circuits/towers.json) | [Census Theorem 6](../papers/census/census.pdf#page=20), the Rule 54 blocks and caps for the same 25 hosts |
+| [`towers.json`](../lean/Rule54/Circuits/towers.json) | [Census Theorem 6](../papers/census/census.pdf#page=21), the Rule 54 blocks and caps for the same 25 hosts |
 | [`stripe81.py`](stripe81.py) | The 26th host in both circuit constructions, with separate Rule 54 and Rule 110 stripes |
 | [`stripe81-54.rle`](stripe81-54.rle) | [Eight-lane Rule 54 example in rule 131 for Golly](#rule-131-on-a-cylinder) |
 | [`not-proved/`](not-proved/) | Experimental examples that no theorem depends on |
@@ -237,4 +237,4 @@ For these fifteen rules, up to exchange, we found a working set of single-use pa
 
 ## Ordered circuits
 
-The [ordered circuit searches](search/README.md#ordered-circuit-minima) give the gate counts and replay commands. Of the 25 JSON towers in [census Theorem 6](../papers/census/census.pdf#page=20), seventeen use eighteen operations. In the other eight a timed XOR junction allows a shorter circuit. The [generator](../lean/Rule54/Circuits/generate.py) expands the selected pictures and [computes seam histories](../lean/Rule54/Circuits/films.cpp). The [Lean proof](../lean/Rule54/Climb54.lean) checks the resulting physical layouts on all eight triples and assembles the full evolution. Rule 131 uses the separate stripe above.
+The [ordered circuit searches](search/README.md#ordered-circuit-minima) give the gate counts and replay commands. Of the 25 JSON towers in [census Theorem 6](../papers/census/census.pdf#page=21), seventeen use eighteen operations. In the other eight a timed XOR junction allows a shorter circuit. The [generator](../lean/Rule54/Circuits/generate.py) expands the selected pictures and [computes seam histories](../lean/Rule54/Circuits/films.cpp). The [Lean proof](../lean/Rule54/Climb54.lean) checks the resulting physical layouts on all eight triples and assembles the full evolution. Rule 131 uses the separate stripe above.

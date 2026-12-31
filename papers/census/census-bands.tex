@@ -1,23 +1,10 @@
 \Needspace{10\baselineskip}
 \section{Finite changes to a fixed plane}\label{sec:finite}
-In 766 a single bit changes a whole column. Its fixed-exterior case
-remains open. The following list includes both totalistic rules
-1953 and 2142.
+In rule~766 a single bit changes a whole column. Its fixed-exterior
+case remains open. In 43 direct codes, including the totalistic
+rules 1953 and 2142, we can confine the input to a horizontal band.
 
-\begin{proof}[Fixed exteriors in Theorem~\ref{thm:planar-logspace}]
-By the \hyperref[cor:compact]{compact-row lemma}, both tails have
-fixed phase. Thus only finitely many source sites change with the
-input and, in the 26 circuits, only finitely many caps.
-In 594 all changes lie on row 575 even though the seam above the caps
-extends forever. No vertical period is possible since it would repeat
-a live circuit cell arbitrarily far into the blank half-plane.
-
-In the thirteen intrinsic classes only finitely many tape blocks
-differ from the doubly periodic blank tiling of
-Proposition~\ref{prop:four}. This covers $26+13=39$ classes.
-
-\runin{\phantomsection\label{ex:2142}Cutting a column.}For the other 43 classes keep one vertical
-period of the input between copies of the zero-source code. In 2142
+\runin{\phantomsection\label{ex:2142}Cutting a column.}In rule~2142
 each source bit determines a five-cell column depending also on
 column parity. Read down from row zero.
 \begin{center}\small
@@ -37,41 +24,42 @@ Row & Bit 0 & Bit 1 & Bit 0 & Bit 1 \\\midrule
 Changing zero to one in an even column replaces \code{11010} by
 \code{00010}. Only rows 0 and 1 change. At every step rows 2 and 3
 give \code{01} in even columns and \code{10} in odd ones. Cut between
-them and one period higher, keeping rows $-2$ through 2. In 1953
+them and one period higher, keeping rows $-2$ through 2. In rule~1953
 the column types exchange at odd steps. Both sides change phase
 together, preserving the cuts.
 
-\runin{Why the cut works.}For vertical period $h$ and cut after
-row $c$ use the compiled code on
-\[
-                         c+1-h\le y\le c
-\]
-and the zero-source code elsewhere. This band includes row zero.
-Suppose the two uncut evolutions agree at every tick on rows $c,c+1$,
-hence also on $c-h,c+1-h$. Each cell by a cut reads only one neighbour
-across it, with the same colour in both evolutions. Induction gives
-the uncut evolution on each side. Cut colours may vary with column
-and time provided they are independent of the source.
+\runin{Why the cut works.}For vertical period $h$ keep the input
+code in the band $c+1-h\le y\le c$ containing row zero. Use the code
+of the all-zero row elsewhere. Suppose both evolutions agree at
+every tick on rows $c,c+1$, hence also on $c-h,c+1-h$. Each boundary
+cell then reads the same colour across the cut as in its uncut
+plane, proving the splice correct by induction. The colours may
+vary with column and time.
 
 \paperlink[9]{census/supplement.pdf}{Supplementary Appendix~E} specifies $h,c$ for the 33 one-step and ten two-step
-codes. The boundary test includes the intermediate tick in a two-step
-code. It checks every column residue and all eight triples, or all 32
-five-bit windows when the columns depend on both neighbours.
+codes. Check both boundaries for every column residue and all
+eight triples (32 five-bit windows for overlapping codes), including
+the intermediate tick. In all 43 bands each index $i$ on either
+grid of Section~\ref{sec:transfer} is odd, and $(gi,0)$ at time
+$4gt$ gives bit $i$ of generation $4t$ up to a fixed inversion.
 
-\runin{Readout.}Each sample in Section~\ref{sec:anywhere} follows its
-own uncut plane, even for translates wholly outside the band.
-For either grid of Section~\ref{sec:transfer} each source position
-$i$ is odd. In all 43 bands $(gi,0)$ at time $4gt$ gives the source
-bit at $4t$ up to a fixed inversion.
+\begin{proof}[Fixed exteriors in Theorem~\ref{thm:planar-logspace}]
+Write $C_r(z)$ for the layout of $U$ on tape word $z$ in rule $r$.
+Compare with $B_r=C_r(\varepsilon)$ since the all-zero row generally
+has different tails. In the 43 bands and 26 circuits the two compact
+rows agree outside $[4,4+\max(|v(z)|,|v(\varepsilon)|))$ by
+Lemma~\ref{lem:compact}. Only band columns whose triples meet this
+interval or caps reading it can change. In rule~594 all changes lie
+on row 575, yet a vertical period would repeat a live circuit cell
+into the blank half-plane.
 
-Compare with a fixed compiled row in the band, since the zero row
-generally has different tails. The common tails confine changes to
-a finite rectangle. Lean checks this for all three families and their
-exchanges. Even without a size bound one can enumerate the changes
-on bounded intersections of the two partitions. Any discrepancy on
-an unbounded intersection would recur by periodicity.
+In the thirteen alarm layouts (Section~\ref{sec:alarm}) only the
+tape row varies. It holds a fixed program and a linear-length
+encoding of $z$ (Section~\ref{sec:loader}). Hence $B_r$ itself differs
+from the doubly periodic blank tiling $T_r$ on finitely many blocks.
 
-Of these $43+26+13=82$ classes, twelve are self-exchanges, all in
-\paperlink[9]{census/supplement.pdf}{Supplementary Table~7}.
-This gives $2\cdot82-12=152$ rules.
+In all 82 classes some fixed integer $K_r>0$ bounds the changes
+from $B_r$ by $|x|\le K_r(|z|+1)$, $|y|\le K_r$. Twelve classes are
+self-exchanges (\paperlink[9]{census/supplement.pdf}{Supplementary Table~7}),
+giving $2\cdot82-12=152$ rules.
 \end{proof}

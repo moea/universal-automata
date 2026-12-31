@@ -1,5 +1,5 @@
 \subsection{The repeated nine-row encoding}\label{sec:repeated110}
-In 1283 (B04/S03V) encode zero by the two-column tile whose
+In rule~1283 (B04/S03V) encode zero by the two-column tile whose
 rows, from top to bottom, are
 \[
  \mathtt{01,\ 00,\ 00,\ 01,\ 11,\ 01,\ 00,\ 00,\ 01}.
@@ -20,30 +20,25 @@ for a nonempty word of length $n$ its $2n\times9$ rectangle occurs
 at $(X,Y,t)$ exactly when $X,t$ are even, $9\mid Y$ and the word
 starts at $X/2$ in generation $t/2$ of $a$.
 
-Repetition of one row matters. Encode all zeros in band zero and all
-ones in the next band. At time zero the tile for one occurs at $(0,9)$,
-although row zero has no one. An arbitrary exterior to the
-protected strip of Proposition~\ref{prop:strip110}
+Repeating one row matters. If band zero encodes all zeros and the next
+all ones, the tile for one already occurs at $(0,9)$ at time zero.
+An arbitrary exterior to the strip of Proposition~\ref{prop:strip110}
 could contain the entire target.
-Complementing the repeated layout and test gives 1785.
 
-\runin{A fixed rectangle.}Assuming Cook's compiler as above,
-the image of $w$ is a $28\times9$ halting test in 1283. Use its
-complement in 1785. This pair adds one outer-totalistic class to
-the 335 classes of~\cite[Theorem~1]{companionCensus} for unrestricted
-rectangle occurrence, giving 336 classes (652 rules), including 66
-outer-totalistic classes. The additional class has no twelve-site
-guarantee here.
-For a grid in 1283 read the complemented word at $(2i+2j,4,2k)$
+\runin{A fixed rectangle.}Assuming Cook's compiler, $w$ gives a
+$28\times9$ halting test in 1283. Complement layout and test for 1785.
+This brings the unrestricted rectangle count from 335~\cite[Theorem~1]{companionCensus}
+to 336 classes (652 rules), 66 outer-totalistic. We have no twelve-site
+test for the extra class. In 1283 read the complemented word at $(2i+2j,4,2k)$
 for $0\le j<14$, $i\in\mathbb Z$, $k\ge0$.
 
-\runin{Space for printing.}Applying Richard's theorem as
-stated~\cite[Definition~1.1 and Theorem~1.2]{richard} gives a logspace
-reduction for a rectangle of unspecified width. Fix a machine recognising
-the halting encodings in \paperlink[30]{census/census.pdf}{Appendix~B of the census}.
-Its word is nonempty since some inputs never halt. The unary count for a
-tape half of $m$ ones in~\cite[Section~2.2, Figure~6]{richard}
-would cost $2^m-1$ symbols if printed explicitly, too many for logspace.
+\runin{Space for printing.}As stated, Richard's theorem~\cite[Definition~1.1 and Theorem~1.2]{richard}
+gives a logspace reduction for a rectangle of unspecified width.
+Fix a machine recognising the halting encodings in
+\paperlink[30]{census/census.pdf}{Appendix~B of the census}.
+Its word is nonempty since some inputs never halt. A tape half of
+$m$ ones takes $2^m-1$ unary symbols~\cite[Section~2.2, Figure~6,
+Figure~7 in the preprint]{richard}, too many to print in logspace.
 
 For Cook's rectangle we can bound the space directly, assuming
 correctness of his compiler~\cite[Sections~1.2--1.5]{cook09}.
@@ -56,8 +51,13 @@ at most five dummy rules. Each letter expands to $q=O(n+1)$ symbols
 with a single Y at its index. For deletion number $s$ list the $q$
 expanded productions followed by $(s-1)q$ empty appendants.
 
-The block substitutions are fixed. In the middle replace the last D
-by G. On the right use L for an empty appendant and replace the first I
+Cook prints LL for two consecutive empty appendants~\cite[Section~1.4]{cook09}.
+Cotler, Hongler and Hudcov\'a~\cite[Section~D.3.3, footnote~1]{cotler}
+report that two identical short leaders appeared to fail in experiments.
+They use a different leader $S'$ for the second empty appendant.
+
+We count Cook's blocks as printed. In the middle replace the last D
+by G. On the right use L for each empty appendant and replace the first I
 of each nonempty one by KH. The first H production is nonempty, so
 move the initial K to the end. Count Y and N and the empty and
 nonempty appendants to obtain the left exponent $v$.
@@ -68,18 +68,17 @@ and rescans we can count lengths, reverse the left traversal, rotate
 both periods to absolute residue order and substitute tiles in
 logspace. Both periods may vary with the input.
 
-The Lean result
+In Lean,
 \repofile{lean/Rule54/UnrestrictedCount.lean}{\code{unrestricted\_lower\_bound}}
-takes a compiler as a hypothesis. It requires a terminating counter
-program printing two nonempty periods and a middle with Cook's
-equivalence. The space analysis above is separate.
-The \paperlink[5]{census/census.pdf}{335-class theorem} is independent
-of both Rule~110 compilers.
+assumes a terminating counter program printing two nonempty periods
+and a middle with Cook's equivalence. We bound space separately.
+The \paperlink[5]{census/census.pdf}{335-class theorem} is independent of Rule~110.
 
-Spivack~\cite{spivack} gives a conditional readout at the origin
-assuming a compilation into cyclic tags and five properties of
-Cook's construction. The rectangle transfer here needs a halt word
-whose occurrence anywhere on the line is equivalent to halting.
+Spivack~\cite{spivack} obtains an origin test assuming a cyclic tag
+compiler and five properties of Cook's construction.
+Cotler et al.~\cite[Theorem~D.27]{cotler} prove local universality.
+Our rectangle transfer requires that $w$ occur somewhere at some time
+exactly when the machine halts.
 
 \needspace{11\baselineskip}
 \section{Point prediction}\label{sec:prediction}
@@ -166,7 +165,7 @@ Rule~110 & 13 intrinsic classes & Distinguishing pixel at $Gk$\\
 \end{tabular}
 \end{center}
 
-In 3706 and 3962 live sites persist. Each nonstationary step
+In rules~3706 and 3962 live sites persist. Each nonstationary step
 changes at least one site of a periodic $n\times n$ tile permanently,
 so $T=n^2$ suffices. For an initially dead site, a live answer detects
 instability, or stability in the exchanges 3090 and 3088. Periodic

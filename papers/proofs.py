@@ -338,8 +338,6 @@ RESULTS = {
         ("thm:E", "Joint", "Rule54/Complete", "Detector.rule54_fixed_grid"),
         ("lem:observe", "Joint", "Rule54/Orbit", "Detector.Bank.detect"),
         ("lem:signal", "Joint", "Rule54/Halting", "Detector.halting_iff"),
-        ("lem:readout", "Joint", "Rule54/Complete", "Detector.rule54_grid_range"),
-        ("lem:readout", "Joint", "Rule54/QueueTransfer", "CA.Weak.probe_hit"),
         ("thm:E", "Joint", "Rule54/Offsets", "Detector.Program.offsets"),
         ("lem:geometry", "Joint", "Rule54/Orbit", "Detector.Bank.View"),
         ("lem:geometry", "Joint", "Rule54/Orbit", "Detector.Bank.Geometry"),
@@ -365,8 +363,6 @@ RESULTS = {
         ("thm:word", "Joint", "Rule54/CommonWord", "Detector.Unrestricted.bank_signal"),
         ("thm:loader", "Loader", "Rule54/CommonWord", "Detector.Unrestricted.bank_implementation"),
         ("thm:loader", "Loader", "Rule54/CommonWord", "Detector.Unrestricted.bank_signal"),
-        ("cor:compact", "Planar", "Rule54/variants/PlanarAudit", "Detector.BankModel.same_observers"),
-        ("cor:compact", "Planar", "Rule54/variants/PlanarAudit", "Detector.BankModel.compact_display"),
         ("thm:word", "Joint", "Rule54/CommonWord", "Detector.Unrestricted.padded_literal"),
         ("thm:word", "Joint", "Rule54/CommonWord", "Detector.Unrestricted.literal_occurrence"),
         ("thm:loader", "Loader", "Rule54/CommonWord", "Detector.Unrestricted.padded_literal"),
@@ -423,12 +419,16 @@ RESULTS = {
         ("thm:planar-logspace", "Planar", "Rule54/PlanarLogspace", "CA.Weak.Planar.bound"),
         ("thm:planar-logspace", "Planar", "Rule54/PlanarLogspace", "CA.Weak.Planar.finite_bound"),
         ("thm:planar-logspace", "Planar", "Rule54/PlanarLogspace", "CA.Weak.Planar.pair"),
-        ("cor:compact", "Planar", "Rule54/LoaderGrid", "Compact.Detector.Program.offsets"),
-        ("cor:compact", "Planar", "Rule54/LoaderGrid", "Compact.Detector.Program.coordinate"),
-        ("cor:compact", "Planar", "Rule54/LoaderAlignment", "Compact.Alignment.source"),
-        ("cor:compact", "Planar", "Rule54/LoaderAlignment", "Compact.Alignment.display"),
-        ("cor:compact", "Planar", "Rule54/LoaderAlignment", "Compact.Alignment.printed"),
-        ("cor:compact", "Planar", "Rule54/LoaderAlignment", "Compact.Alignment.printed_display"),
+        ("lem:compact", "Planar", "Rule54/variants/PlanarAudit", "Detector.BankModel.same_observers"),
+        ("lem:compact", "Planar", "Rule54/variants/PlanarAudit", "Detector.BankModel.compact_display"),
+        ("lem:compact", "Planar", "Rule54/LoaderGrid", "Compact.Detector.Program.offsets"),
+        ("lem:compact", "Planar", "Rule54/LoaderGrid", "Compact.Detector.Program.coordinate"),
+        ("lem:compact", "Planar", "Rule54/LoaderAlignment", "Compact.Alignment.source"),
+        ("lem:compact", "Planar", "Rule54/LoaderAlignment", "Compact.Alignment.display"),
+        ("lem:compact", "Planar", "Rule54/LoaderAlignment", "Compact.Alignment.printed"),
+        ("lem:compact", "Planar", "Rule54/LoaderAlignment", "Compact.Alignment.printed_display"),
+        ("lem:readout", "Joint", "Rule54/Complete", "Detector.rule54_grid_range"),
+        ("lem:readout", "Joint", "Rule54/QueueTransfer", "CA.Weak.probe_hit"),
         ("thm:planar-logspace", "Occurrence", "Rule54/PlanarRows", "CA.Weak.PlanarRows.direct"),
         ("thm:planar-logspace", "Occurrence", "Rule54/PlanarRows", "CA.Weak.PlanarRows.circuits"),
         ("thm:planar-logspace", "Occurrence", "Rule54/PlanarRows", "CA.Weak.PlanarRows.exteriorCounts"),
@@ -470,6 +470,8 @@ RESULTS = {
         ("lem:affine", "Occurrence", "Rule54/AffineDecision", "CA.Affine.decisions"),
         ("sec:decidable", "Occurrence", "Rule54/WalkRules", "CA.Walk.spreading_iff"),
         ("sec:decidable", "Occurrence", "Rule54/WalkRules", "CA.Walk.frontier"),
+        ("sec:decidable", "Occurrence", "Rule54/WalkDecision", "CA.Walk.additional"),
+        ("sec:decidable", "Occurrence", "Rule54/WalkDecision", "CA.Walk.classification"),
         ("sec:decidable", "Occurrence", "Rule54/WalkDecision", "CA.Walk.tiled_decisions"),
         ("sec:decidable", "Occurrence", "Rule54/WalkDecision", "CA.Walk.uniform_decisions"),
         ("sec:decidable", "Occurrence", "Rule54/WalkDecision", "CA.Walk.not_weak"),
@@ -494,6 +496,17 @@ RESULTS = {
         ("tab:cuts", "Occurrence", "Rule54/SparseBand", "CA.Weak.Occurrence.Sparse.seam_models"),
         ("tab:cuts", "Occurrence", "Rule54/SparseBand", "CA.Weak.Occurrence.Sparse.band_models"),
         ("tab:cuts", "Joint", "Rule54/BandTables", "CA.Band.all_cases"),
+        ("app:short-orbits", "Occurrence", "Rule54/ShortRules", "CA.Short.numbering"),
+        ("app:short-orbits", "Occurrence", "Rule54/ShortRules", "CA.Short.idempotent"),
+        ("app:short-orbits", "Occurrence", "Rule54/ShortRules", "CA.Short.orbit"),
+        ("app:short-orbits", "Occurrence", "Rule54/ShortDecision", "CA.Short.search_iff"),
+        ("app:short-orbits", "Occurrence", "Rule54/ShortDecision", "CA.Short.rectangles_iff"),
+        ("app:equal-pairs", "Occurrence", "Rule54/FrozenRules", "CA.Frozen.propagation"),
+        ("app:equal-pairs", "Occurrence", "Rule54/FrozenRules", "CA.Frozen.reached_iff"),
+        ("app:equal-pairs", "Occurrence", "Rule54/FrozenRules", "CA.Frozen.colour"),
+        ("app:equal-pairs", "Occurrence", "Rule54/GridAutomaton", "CA.GridCarry.acceptsNFA_iff"),
+        ("app:equal-pairs", "Occurrence", "Rule54/FrozenAutomaton", "CA.Frozen.advance_iff"),
+        ("app:equal-pairs", "Occurrence", "Rule54/FrozenDecision", "CA.Frozen.rectangles_iff"),
     ],
     "rule110": [
         ("prop:two81", "Main", "Universal/Stripe81/Two", "CA.Stripe.Two.readout"),
@@ -825,14 +838,15 @@ The separate Rule 110 transfer assumes Cook's compiler. It raises the
 unrestricted rectangle count to 336 classes. The simultaneous three
 tests of Theorem 1 cover 335 classes.
 
-For Lemma 5, **Occurrence** checks a [decision procedure](../lean/Rule54/AffineDecision.lean)
-for four affine rules on arbitrary piecewise-periodic planes. These add
+For the affine rules in Lemma 6, **Occurrence** checks a [decision procedure](../lean/Rule54/AffineDecision.lean)
+on arbitrary piecewise-periodic planes. The four rules add
 three classes to the confinement bound, giving 807 classes (1,580 rules)
 on finite changes to either uniform plane. Only the exclusion of weak
 universality assumes source undecidability and effective composition.
-For Appendix A.3, **Occurrence** checks the exact walk formula and the combined
-decision procedures for 809 classes (1,584 rules) on uniform finite changes
-and eight classes (twelve rules) on tiled starts.
+For Appendix A.3, **Occurrence** checks the combined procedures for 809 classes
+(1,584 rules) on uniform finite changes and 26 classes (46 rules) on tiled
+starts. Supplementary Appendix J adds the short orbits and the propagation
+of equal pairs. Those eighteen classes already pass confinement.
 
 **Planar** checks the packet and fixed decoder for each source machine
 and initial state. **Printed** checks all three tests of Theorem 1.
@@ -841,13 +855,15 @@ binary strings, including malformed ones. The fixed interpreter and
 the literal tile printers of [Appendix B](census/census-printing.tex)
 give all three tests on one plane. For each of 152 rules in 82 classes,
 there is a fixed reference plane and a second printer that outputs
-a bitmap of changes to that plane. The exact count for
+a bitmap of changes to that plane. For the thirteen intrinsic classes,
+§10 explains on paper how to convert this bitmap to changes to a
+doubly periodic tiling. The exact count for
 each sparse test uses [distinct coordinates](../lean/Rule54/DistinctObservers.lean)
 and applies to both colour choices. The audit includes
 both the single-work-tape space bound and linear output length.
 
-The fixed-tail corollary in Section 1 combines Theorem 4 and the compact-row
-lemma with the fixed interpreter on paper. The paper also gives the
+Section 5.3 proves the fixed-tail corollary from §1 by combining Theorem 4
+and Lemma 4 with the fixed interpreter. The paper also gives the
 finite-alphabet framing, the computability arguments and the general
 affine readout lemma. The entries for that lemma
 check grid range and transfer to a planar probe. The [Rule 110 note](#rule-110-and-prediction)
@@ -898,8 +914,6 @@ def result_name(label, labels):
         return "Corollary (completeness)"
     if label == "cor:short-marker":
         return "Corollary (shorter span)"
-    if label == "cor:compact":
-        return "Compact-row lemma"
     if label == "eq:block-lower":
         return f"Binary side and time ({labels[label][0]})"
     kind = KINDS[label.split(":")[0]]

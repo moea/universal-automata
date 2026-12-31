@@ -103,8 +103,8 @@ $z_u$ would agree there and $4P$ periods later at $z_{u+q}$. Both
 are impossible. Hence the middle contains $[z_C,z_u]$, of length
 $4P(u-C)+1\ge2^{28m+155}$. Translation moves both witnesses together.
 
-A transducer with $H$ control states, work alphabet size $A$ and
-space bound $S$ has at most $H(n+2)S A^S$ configurations on a fixed
+A transducer with $Q$ control states, work alphabet size $A$ and
+space bound $S$ has at most $Q(n+2)S A^S$ configurations on a fixed
 input. Unvisited cells stay blank and the output cannot influence a
 transition. Repetition would preclude termination. Thus a halting
 logspace transducer emits only polynomially many bits.
@@ -118,20 +118,50 @@ so printing its value $l$ in unary costs a constant for fixed $M$.
 The two streams build $r_*$ most significant digit first.
 
 Fold seventeen letters onto retained letters with identical original
-productions, and use their freed codes for the loader. Folding commutes
-with deletion and production on the interpreter queue. Only 98 folds to
-98. In two sweeps the loader takes inclusive prefix XOR of the two
-streams read as one word. If their new last bits are $b$ and $h'$,
-respectively, it doubles the $r$ counter pairs and appends $b$ more,
-so $r\mapsto2r+b$. At $h'=0$ it repeats. At $h'=1$ the next sweep
-releases the folded interpreter queue
-$\mathtt1(\mathtt{22})^l\mathtt{00}(\mathtt{33})^r$.
-During all these sweeps, including release, only loader letters and the
-guard are active. None can select 98. \paperlink[13]{census/supplement.pdf}{Supplementary Appendix~H} gives
-the productions and the parity calculation for each sweep.
+productions. This commutes with tag steps and only 98 folds to 98.
+Use the freed codes for the loader
+(\paperlink[13]{census/supplement.pdf}{Supplementary Appendix~H}).
 
-\runin{Scheduling the digits and release.}Round $n_\rho$ up to the least
-power of two $N$. Pad $r_*$ on the left to $N$ digits $b_1,\ldots,b_N$,
+\runin{Two sweeps per digit.}The streams $x,y$ have equal length $N$.
+Let $\sigma(0)=\mathtt{AZ}$,
+$\sigma(1)=\mathtt{CZ}$, $\tau(0)=\mathtt{BD}$ and
+$\tau(1)=\mathtt{DBZ}$, extended by concatenation. Each pair of
+sweeps starts with the first word below. Selecting the first of
+each pair of letters gives the second.
+\[
+\begin{aligned}
+ &\mathtt{HJ}\,(\mathtt{UL})^l\,\mathtt{00}\,\sigma(x)\,
+    \mathtt{PZ}\,(\mathtt{RE})^r\,\sigma(y),\\
+ &\mathtt{VV}\,(\mathtt{WW})^l\,\mathtt{00}\,\tau(x)\,
+    \mathtt{IF}\,(\mathtt{TT})^r\,\tau(y).
+\end{aligned}
+\]
+Initially $r=0$. In sweep two, the parity of the length before a
+stream block is the XOR of all preceding bits of $xy$, since the
+blocks have lengths two and three. At even parity $\mathtt{BD}$
+selects $\mathtt B$ and $\mathtt{DBZ}$ selects $\mathtt D$ and
+the silent $\mathtt Z$. These give $\mathtt{AZ}$ and $\mathtt{CZ}$
+respectively. Odd parity exchanges the outputs. Thus each new bit
+is the inclusive prefix XOR, continued across the stream boundary.
+
+Let $b,h'$ be the new last bits of the two streams. At $\mathtt{IF}$
+the parity $b$ selects $\mathtt I$ or $\mathtt F$, giving
+$\mathtt{PZ}$ followed by $b$ copies of $\mathtt{RE}$. Each
+$\mathtt{TT}$ gives two copies at either parity. Thus $r$ becomes
+$2r+b$. At $h'=0$ the starting form returns with the new data.
+At $h'=1$ the second word has odd length, so its last deletion
+discards the leading $\mathtt H$ of the output (Lemma~\ref{lem:signal}).
+
+Now $\mathtt J$ leads the release sweep and emits $\mathtt{01}$.
+Each remaining pair contributes its second letter, so the streams
+and $\mathtt{PZ}$ select $\mathtt Z$. Odd length again discards
+the first output letter, leaving the folded interpreter queue
+$\mathtt1(\mathtt{22})^l\mathtt{00}(\mathtt{33})^r$.
+Only loader letters and the guard have been active through release.
+None can select 98.
+
+\runin{Scheduling the digits and release.}Take $N$ to be the least
+power of two at least $n_\rho$. Pad $r_*$ on the left to $N$ digits $b_1,\ldots,b_N$,
 most significant first. Write $j\preceq k$ for inclusion of set bits.
 By Lucas's theorem~\cite{lucas}, $\binom{k}{j}$ is odd exactly when
 $j\preceq k$. Use the Pascal transform modulo two
@@ -139,22 +169,22 @@ $j\preceq k$. Use the Pascal transform modulo two
        x_{N-k}=\bigoplus_{j\preceq k} b_{N-j},\qquad
        y_{N-k}=1\oplus x_{N-k}\qquad (0\le k<N).
 \]
-For example, for the four digits $1011$ the successive pairs of
-streams and counters are
+Read the underlined bits across each row. The $x$ bits supply the
+target $1011$ and the $y$ bits $0001$ trigger release on update four.
 \[
 \begin{array}{c|ccccc}
 \text{pairs of sweeps} &0&1&2&3&4\\ \hline
-x &1101&1001&1110&1011&1101\\
-y &0010&1100&1000&0000&1111\\
+x &1101&100\underline{1}&111\underline{0}&101\underline{1}&110\underline{1}\\
+y &0010&110\underline{0}&100\underline{0}&000\underline{0}&111\underline{1}\\
 r &0&1&2&5&11
 \end{array}
 \]
-The last bit of $y$ first becomes one at update four.
-
 On $2N$ coordinates over $\mathbb F_2$, let $D_0$ shift right one
 place, inserting zero. Inclusive prefix XOR is $T=(I+D_0)^{-1}$.
 Since $D_0^{2N}=0$, repeated squaring gives
-$T^N=(I+D_0^N)^{-1}=I+D_0^N$. Thus
+$T^N=(I+D_0^N)^{-1}=I+D_0^N$. The second half becomes $y\oplus x$,
+so taking $y$ to be the complement of $x$ gives $T^N(xy)=x\,1^N$.
+Working back $k$ updates gives
 \[
         T^{N-k}(xy)=(I+D_0)^k(x\,1^N)
                   =\bigoplus_{j\preceq k}D_0^j(x\,1^N)
@@ -170,21 +200,37 @@ at $r=r_*$.
 
 \runin{Time to release.}After $j$ digits the counter is
 $r_j=\lfloor r_*/2^{N-j}\rfloor$. The two sweeps for the next digit
-take $O(N+l+r_j)$ tag deletions by the word forms in
-\paperlink[13]{census/supplement.pdf}{Supplementary Appendix~H}.
+take $O(N+l+r_j)$ tag deletions by the two word forms above.
 Since $\sum_{j=0}^N r_j<2r_*$, the total including the release sweep
 is $O(N^2+Nl+r_*)$. Release alone processes $r_*$ counter pairs.
 For fixed $M,i$, $l$ is constant and $N=O(n+1)$, so loading costs
 $\Theta(r_*)$ tag deletions, exponential even for an immediate halt.
-Each deletion reads at least two 198-bit frames, giving at least
-$396r_*$ queue reads. Variable padding and the flights and collisions
-within a read preclude inferring a comparable upper bound on
-elementary time.
 
 Any deletion-two loader appending at most four letters grows by at
 most two per step. Starting with $O(n+1)$ letters it therefore needs
 $\Omega(r_*)$ deletions to hand over this particular unary queue of
 length $3+2l+2r_*$.
+
+\runin{Binary queue reads.}Loading takes $\Theta((N+l+1)93^{2N})$
+reads. Count a real frame or a whole pad as one token. By
+Lemma~\ref{lem:signal} a frame emits at most five tokens, a pad
+at most 93. A pad of type $j=0$ emits 93 more of its own type,
+as Vukovic confirms in reply to cappallo~\cite{rule54reply}.
+
+Read all old tokens in each sweep, including trailing pads,
+which preserve phase. Each sweep starts with a real frame whose
+output begins with two real frames. In the two sweeps with an odd
+number of real frames, also read and discard the first fresh frame
+($\mathtt H$ of $\mathtt{HJ}$, then $\mathtt0$ of $\mathtt{01}$).
+This appends one pad and leaves a real frame at the head.
+Thus $q$ tokens cost at most $396q+198$
+reads and leave at most $93q$ tokens. Starting with $4N+2l+9$,
+sum geometrically over $2N+1$ sweeps. Conversely the first sweep's
+$2N+l+3$ discarded second frames each emit a type-zero pad.
+Every descendant is read in the next sweep through release, so
+release alone reads at least $(2N+l+3)93^{2N-1}$ pads.
+The duration of a read in elementary steps varies with the flights
+and collisions.
 
 \runin{Changing the program.}The pair argument of
 Lemma~\ref{lem:signal} applies throughout loading and folded
@@ -224,6 +270,10 @@ The middle contains the remaining $4P-4$ cells of slot zero and
 one slot per bit in reverse queue order. Only the final slot, the
 head, carries the trigger at digit $P/2$. Hence $|v(w)|=4P(u'+1)-4$.
 With the middle starting at cell 4 this restores the exact initial row.
+For instance, take $i=0$ and $w=\varepsilon$ before the substitution
+$w=e(x)$ used for variable machine descriptions. Then $n_\rho=156$,
+$N=256$ and the middle alone has
+$13{,}765{,}974{,}163{,}452+26{,}575{,}110{,}144\,l$ cells.
 
 \runin{Computing one output bit.}Compute each word's length and any indexed bit.
 Concatenation uses the first length. Reversal and dropping a head just
@@ -245,7 +295,7 @@ Thus $O(\log(n+2))$ work cells suffice even on empty input
 
 \Needspace{14\baselineskip}
 \subsection{Alignment of the compact row}\label{sec:compact}
-\begin{compactrow}\phantomsection\label{cor:compact}
+\begin{lemma}[compact row]\label{lem:compact}
 Let $a$ be the row of Theorem~\ref{thm:loader} and $a_t=R^t(a)$. For fixed
 $M,i$ the periods and their absolute phases are independent of $w$.
 \begin{enumerate}[nosep]
@@ -259,10 +309,20 @@ $a_{4t}(4Z+r)=\widehat\eta_r$ throughout $[\ell-2,h+1]$.
 \item A match on $S_8$ at any translate and elementary time implies
 halting, including during loading.
 \end{enumerate}
-\end{compactrow}
+\end{lemma}
 \begin{proof}
 The left period ends at cell 3 and the right starts at a multiple
 of $4P$. Apply Lemma~\ref{lem:observe} at $\Delta=161{,}087$ with the new
 offsets. At $\Delta=P/2$ the same train displays the padded word as in
 Section~\ref{sec:word}. The converse is Theorem~\ref{thm:loader}.
+\end{proof}
+
+\begin{proof}[Proof of the {\hyperref[cor:fixed54]{fixed-tail corollary}}]
+\hyperref[app:interpreter]{Appendix~\ref*{app:printing}} gives a binary
+interpreter $U$ halting on $e(x)=uB(x_1)\cdots B(x_n)$ exactly for
+$x\in\mathcal H$. Finite control prints the fixed prefix $u$ and
+equal-length blocks $B(0),B(1)$. Even trailing zeros survive since
+$B(0)$ differs from blank. Apply Theorem~\ref{thm:loader} and
+Lemma~\ref{lem:compact} with $M=U$, $w=e(x)$. Regenerate each requested
+bit of $e(x)$ by rescanning $x$ with a logarithmic position counter.
 \end{proof}
