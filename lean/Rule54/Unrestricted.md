@@ -127,7 +127,7 @@ discarding the margins, each residue pair modulo $w$ occurs in two
 rows $w$ apart. At least one lies outside the tape strip. On a nonhalting
 run, periodicity would therefore make the evolved alarm plane a translate
 of the blank plane, contradicting the alternation of the alarm. This proves
-the halting reduction of [Proposition 2 of the intrinsic universality article](../../papers/intrinsic/intrinsic.pdf#page=19)
+the halting reduction of [Proposition 2 of the intrinsic universality article](../../papers/intrinsic/intrinsic.pdf#page=16)
 for any intrinsically universal host. The usual computability argument
 for completeness remains external.
 
@@ -230,7 +230,7 @@ outwards from its right endpoint. The finite middle begins at coordinate
 
 ### Why the planar patterns work
 
-The [host index](../../papers/census/supplement.pdf#page=4) gives the probe
+The [host index](../../papers/census/supplement.pdf#page=3) gives the probe
 rows, inversions and guards used in each direct class. Follow the cut first.
 For example, 2588 uses a height-four band in place of its checkerboard.
 

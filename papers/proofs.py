@@ -16,6 +16,8 @@ DOCUMENTS = {
     "optimisations": ("Intrinsic supplement", "intrinsic/optimisations"),
     "census": ("Pattern occurrence", "census/census"),
     "supplement": ("Census supplement", "census/supplement"),
+    "rule110": ("Rule 110 and prediction", "census/rule110"),
+    "clock": ("Separate clock for Rule 54", "census/clock"),
 }
 AUDITS = {
     "Main": "Audit.lean",
@@ -246,8 +248,6 @@ RESULTS = {
         ("thm:A", "Main", "TheoremA", "CA.printed_costs"),
         ("thm:A", "Main", "TheoremA", "CA.banks_binary_exact"),
         ("sec:2.5", "Main", "Universal/Drift", "CA.drift_separates"),
-        ("lem:wave", "Main", "Universal/Plane", "CA.waveRealizes"),
-        ("lem:wave", "Main", "Universal/Plane", "CA.street_vn_exact"),
         ("thm:optimal", "Main", "BalancedHosts", "CA.Balanced.uniform_costs_for_thirteen_classes"),
         ("thm:optimal", "Main", "BalancedHosts", "CA.Balanced.host_vn_exact"),
         ("thm:optimal", "Main", "BalancedHosts", "CA.Balanced.host_vn_bounds"),
@@ -260,8 +260,6 @@ RESULTS = {
         ("tab:balanced", "Main", "Universal/BalancedMacro", "CA.Balanced.v_step"),
         ("lem:balanced", "Main", "Universal/BalancedPlane", "CA.Balanced.street_vn_exact"),
         ("lem:balanced", "Main", "Universal/BalancedPlane", "CA.Balanced.planar_vn_exact"),
-        ("thm:B", "Main", "Universal/Signals", "CA.still_wire_geometry"),
-        ("thm:B", "Main", "Universal/Signals", "CA.still_wire_independence"),
         ("prop:periodic", "Mathlib", "Computability/Periodic", "CA.Effective.periodic_re"),
         ("prop:periodic", "Joint", "Rule54/IntrinsicAlarm", "CA.Weak.Alarm.SquareAt"),
         ("prop:periodic", "Joint", "Rule54/IntrinsicAlarm", "CA.Weak.Alarm.transferSquareAt"),
@@ -326,6 +324,10 @@ RESULTS = {
         ("prop:targets", "Main", "Universal/Six", "CA.SmallStreet.Six.checker"),
         ("prop:targets", "Main", "Universal/Six", "CA.SmallStreet.Six.numbered_checker"),
         ("prop:targets", "Main", "Universal/Four", "CA.SmallStreet.Storage.binary"),
+        ("lem:wave", "Main", "Universal/Plane", "CA.waveRealizes"),
+        ("lem:wave", "Main", "Universal/Plane", "CA.street_vn_exact"),
+        ("thm:B", "Main", "Universal/Signals", "CA.still_wire_geometry"),
+        ("thm:B", "Main", "Universal/Signals", "CA.still_wire_independence"),
     ],
     "census": [
         ("app:printing", "Occurrence", "Rule54/InstanceBinary", "CA.Weak.InstanceBinary.decode_iff"),
@@ -473,21 +475,6 @@ RESULTS = {
         ("sec:decidable", "Occurrence", "Rule54/WalkDecision", "CA.Walk.not_weak"),
     ],
     "supplement": [
-        ("prop:two81", "Main", "Universal/Stripe81/Two", "CA.Stripe.Two.readout"),
-        ("prop:two81", "Main", "Universal/Stripe81/Two", "CA.Stripe.Two.runs"),
-        ("prop:two81", "Main", "Universal/Stripe81/Two", "CA.Stripe.Two.exchanged"),
-        ("thm:D", "Main", "TheoremD", "CA.theorem_D"),
-        ("tab:110", "Main", "TheoremD", "CA.table_D"),
-        ("tab:110", "Main", "TheoremD", "CA.tableD_rules"),
-        ("tab:110", "Main", "TheoremD", "CA.tableD_delay"),
-        ("prop:strip110", "Joint", "Rule54/Shield", "CA.Direct110.Shield.orbit"),
-        ("prop:strip110", "Joint", "Rule54/Shield", "CA.Direct110.Shield.sample"),
-        ("prop:strip110", "Joint", "Rule54/ShieldTransfer", "CA.Weak.strip110_read"),
-        ("sec:cook", "Joint", "Rule54/ShieldTransfer", "CA.Weak.strip110_universal"),
-        ("sec:cook", "Joint", "Rule54/UniversalCount", "CA.Weak.lower_bound"),
-        ("sec:cook", "Joint", "Rule54/CookTransfer", "CA.Weak.circuit"),
-        ("app:separate", "Joint", "Rule54/FreeWord", "Detector.Unrestricted.support"),
-        ("app:separate", "Joint", "Rule54/Unrestricted", "Detector.Unrestricted.sparse"),
         ("cor:short-marker", "Joint", "Rule54/BankModel", "Detector.BankModel.short_target"),
         ("cor:short-marker", "Early", "Rule54/CommonWord", "Detector.Unrestricted.bank_implementation"),
         ("cor:short-marker", "Early", "Rule54/CommonWord", "Detector.Unrestricted.bank_signal"),
@@ -504,6 +491,24 @@ RESULTS = {
         ("cor:short-marker", "Combined", "Rule54/variants/LoaderPrinter", "Detector.Loader.middle_linear"),
         ("cor:short-marker", "Combined", "Rule54/variants/CombinedAudit", "Detector.Combined.offsets"),
         ("cor:short-marker", "Combined", "Rule54/variants/CombinedAudit", "Detector.Combined.tape_both"),
+        ("tab:cuts", "Occurrence", "Rule54/SparseBand", "CA.Weak.Occurrence.Sparse.seam_models"),
+        ("tab:cuts", "Occurrence", "Rule54/SparseBand", "CA.Weak.Occurrence.Sparse.band_models"),
+        ("tab:cuts", "Joint", "Rule54/BandTables", "CA.Band.all_cases"),
+    ],
+    "rule110": [
+        ("prop:two81", "Main", "Universal/Stripe81/Two", "CA.Stripe.Two.readout"),
+        ("prop:two81", "Main", "Universal/Stripe81/Two", "CA.Stripe.Two.runs"),
+        ("prop:two81", "Main", "Universal/Stripe81/Two", "CA.Stripe.Two.exchanged"),
+        ("thm:D", "Main", "TheoremD", "CA.theorem_D"),
+        ("tab:110", "Main", "TheoremD", "CA.table_D"),
+        ("tab:110", "Main", "TheoremD", "CA.tableD_rules"),
+        ("tab:110", "Main", "TheoremD", "CA.tableD_delay"),
+        ("prop:strip110", "Joint", "Rule54/Shield", "CA.Direct110.Shield.orbit"),
+        ("prop:strip110", "Joint", "Rule54/Shield", "CA.Direct110.Shield.sample"),
+        ("prop:strip110", "Joint", "Rule54/ShieldTransfer", "CA.Weak.strip110_read"),
+        ("sec:cook", "Joint", "Rule54/ShieldTransfer", "CA.Weak.strip110_universal"),
+        ("sec:cook", "Joint", "Rule54/UniversalCount", "CA.Weak.lower_bound"),
+        ("sec:cook", "Joint", "Rule54/CookTransfer", "CA.Weak.circuit"),
         ("sec:repeated110", "Joint", "Rule54/Direct110", "CA.Direct110.orbit"),
         ("sec:repeated110", "Joint", "Rule54/Direct110", "CA.Direct110.sample"),
         ("sec:repeated110", "Joint", "Rule54/Direct110", "CA.Direct110.exchange_orbit"),
@@ -513,9 +518,10 @@ RESULTS = {
         ("sec:repeated110", "Joint", "Rule54/Unrestricted110", "CA.Weak.Unrestricted110.detects_word"),
         ("sec:repeated110", "Joint", "Rule54/Unrestricted110", "CA.Weak.Unrestricted110.detects_word_exchange"),
         ("sec:repeated110", "Joint", "Rule54/Unrestricted110", "CA.Weak.Unrestricted110.unrestricted"),
-        ("tab:cuts", "Occurrence", "Rule54/SparseBand", "CA.Weak.Occurrence.Sparse.seam_models"),
-        ("tab:cuts", "Occurrence", "Rule54/SparseBand", "CA.Weak.Occurrence.Sparse.band_models"),
-        ("tab:cuts", "Joint", "Rule54/BandTables", "CA.Band.all_cases"),
+    ],
+    "clock": [
+        ("sec:separate", "Joint", "Rule54/FreeWord", "Detector.Unrestricted.support"),
+        ("sec:separate", "Joint", "Rule54/Unrestricted", "Detector.Unrestricted.sparse"),
     ],
 }
 KINDS = {"app": "Appendix", "thm": "Theorem", "lem": "Lemma", "prop": "Proposition", "sec": "Section",
@@ -556,13 +562,15 @@ def link(file, name, audit):
 
 
 def check_census_directory():
-    """Match the linked directory to the catalogue and the two cut tables."""
+    """Match the directory and its direct probe rows to the catalogue and cut tables."""
     cuts = (ROOT / "census/band-cuts.tex").read_text()
-    cut_hosts = [int(n) for row in re.findall(r"^([\d, ]+) &", cuts, re.M)
-                 for n in row.split(",")]
-    if len(cut_hosts) != 43 or len(set(cut_hosts)) != 43:
+    cut_rows = re.findall(r"^([\d, ]+) &.*&\s*(\d+)\s*&\s*(\d+)\\\\", cuts, re.M)
+    positions = [(int(n), f"${h},{c}$") for row, h, c in cut_rows for n in row.split(",")]
+    cut_hosts = dict(positions)
+    if len(positions) != 43 or len(cut_hosts) != 43:
         raise ValueError("Expected 43 distinct direct hosts in the cut tables")
     expected = []
+    direct = {}
     with (LEAN / "Rule54/aliases.csv").open() as f:
         for row in csv.DictReader(f):
             if row["weak_proof"] == "Cook":
@@ -571,10 +579,17 @@ def check_census_directory():
             other = wolfram.from_lean(int(row["exchange"]))
             kind = {"A": "a", "G": "c", "F": "b" if host in cut_hosts else "d"}[row["weak_proof"]]
             expected.append((kind, str(host) if host == other else f"{host}/{other}"))
+            if row["weak_proof"] == "F":
+                direct[host] = cut_hosts.get(host, "---")
     directory = (ROOT / "census/census-directory.tex").read_text()
     printed = re.findall(r"\\host([abcd])\{([\d/]+)\}", directory)
     if len(printed) != 335 or sorted(printed) != sorted(expected):
         raise ValueError("The census directory differs from the catalogue or cut tables")
+    index = (ROOT / "census/census-index.tex").read_text()
+    targets = re.findall(r"\\probe(?:nums|targets)\{([\d,\s]+)\}[^&]*&[^&]*&([^&]*)&", index)
+    probes = [(int(n), cut.strip()) for row, cut in targets for n in row.split(",")]
+    if sorted(probes) != sorted(direct.items()):
+        raise ValueError("Direct hosts must each have one probe row with the catalogue cut")
 
 
 def check_direct_histogram():
@@ -599,7 +614,7 @@ def check_direct_histogram():
 
 def check_rule110_table():
     """Compare the two columns and caption delays with all certified readout parameters."""
-    paper = (ROOT / "census/supplement.tex").read_text()
+    paper = (ROOT / "census/rule110.tex").read_text()
     before, after = paper.split(r"\label{tab:110}", 1)
     caption = before.rsplit(r"\caption", 1)[1]
     delays = re.search(r"(\d+) in rule (\d+), (\d+) in rule (\d+) and (\d+) elsewhere",
@@ -704,8 +719,9 @@ GUIDES = {
 for both hosts and layouts. `CA.Strong.correct` takes a machine and tape.
 `CA.Strong.binary` uses the binary codec from Appendix B of the
 [pattern occurrence article](#pattern-occurrence).
-The [Mathlib supplement](../lean/Computability/README.md) proves
-completeness on arbitrary lists for both schedules and both polarities.
+The [Mathlib supplement](../lean/Computability/README.md) proves completeness
+under computable many-one reductions on arbitrary lists for both schedules
+and both polarities.
 It checks the reduction from a universal partial recursive evaluator
 and primitive recursiveness of the exact list on all bit strings.
 For the four-site test in Theorem 2, `CA.Strong.marker_large` adds a second terminal
@@ -729,8 +745,9 @@ deduces sampling at powers of two from the exact time formula.
 
 **Joint** checks finite-cone search and affine-grid decidability for the 804
 confined classes of Theorem 3. Nonuniversality assumes source undecidability and effective
-composition with the checker. Section 8.1 gives the logarithmic space
-bound and derives a linear radius for binary descriptions by using a
+composition with the checker. Section 8.1 gives written proofs of the encoder's
+space bound and completeness under logspace many-one reductions. It derives
+a linear radius for binary descriptions by using a
 [fixed interpreter](../lean/Computability/Interpreter.lean).
 The general radius lower bound assumes the
 source can run bounded searches using the proposed encoder.""",
@@ -751,11 +768,13 @@ and balanced layouts separately. Theorem 1 transfers the order
 $q^{5/2}\\sqrt{\\log q}$ for both worst-case costs to every fixed
 universal host of Definition 1. The same target sequence
 forces both lower bounds for all hosts, even with drift and unrestricted delay.
-The [Lean proof](../lean/BalancedHosts.lean) uses rule 3506 as its
-reference host. The paper also gives a proof using the grouped
-[operations](../lean/Universal/Street.lean) directly. The count for a
-general alphabet, the cost bounds for rectangular blocks and selection
-of hard targets by finite search on tori are written arguments.
+The paper applies the transfer to the grouped
+[operations](../lean/Universal/Street.lean). The [Lean proof](../lean/BalancedHosts.lean)
+uses rule 3506 as the reference host. In a written proof,
+Section 3.2 chooses one target per $q$ for which every simulation in any
+of the 4,096 binary isotropic cross rules satisfies $D_q \\le 110w^2$.
+The count for general alphabets, rectangular bounds and finite search
+for hard targets on tori are also written arguments.
 See the [intrinsic supplement](#intrinsic-supplement) for smaller alphabets
 and the 64-run and 40-run tile tests.
 
@@ -763,8 +782,8 @@ For Proposition 2, **Joint** checks the periodic-exterior reduction.
 Given the block code, side and time, `periodic_at` supplies the fixed square.
 The [Mathlib supplement](../lean/Computability/Periodic.lean) checks
 computable enumerability for finite changes to a periodic plane.
-The paper gives the hardness argument, the fixed-corner consequence,
-the separation with drift and the extension to drifting rectangles.
+The article gives the hardness argument, fixed-corner consequence and
+drift counterexample. Appendix E of the supplement treats drifting rectangles.
 For uniform exteriors, see [finite-start computation](#finite-start-computation).""",
     "optimisations": """**Main** checks the radius-three constructions of Appendix A.
 Each target gets its own 37-state rule, which shares states across phases.
@@ -772,18 +791,19 @@ The lower bounds for
 disjoint record alphabets use written arguments and a separate
 [enumeration for binary records](../data/binary_radius.py).
 
-Appendix B gives the cubic lookup and its binary trace. **Main** checks the
+Appendix B proves the cubic lookup lemma and traces a binary example. **Main** checks the
 64-run test for the projected street and the 40-run universality criterion
 using the cubic storage exits, as well as the four- and six-state universal
-rules. Appendix C gives the gap-signal classification and the proof of
-Theorem 5. The [main article](#intrinsic-universality) gives the two-wave
+rules. Appendix C states and proves Theorem 5 on still wires.
+Appendix D compares three physical signal mechanisms. The [main article](#intrinsic-universality) gives the two-wave
 invariant, balanced lookup and physical seam argument.""",
     "census": """The **Audit** column distinguishes [four programs](../lean/Rule54/Unrestricted.md#reproduction).
 **Joint** and **Loader** check the [long word](../lean/Rule54/LiteralWord.lean).
 **Early** and **Combined** change the signalling production and check the
 [short word](../lean/Rule54/ShortLiteral.lean). All four builds use the same
 [bank model](../lean/Rule54/BankModel.lean) and check two extra cells on
-the left and one on the right. In Lemma 2, Lean checks the checkpoint
+the left and one on the right. The [kernel replay](../lean/Rule54/kernel/README.md)
+checks all 28,314 collision cases. In Lemma 2, Lean checks the checkpoint
 induction for the programs and seeds used in these builds. The article
 proves the invariant for every program and queue satisfying the lemma's
 hypotheses. In the [planar audit](../lean/Rule54/variants/PlanarAudit.lean),
@@ -826,23 +846,29 @@ each sparse test uses [distinct coordinates](../lean/Rule54/DistinctObservers.le
 and applies to both colour choices. The audit includes
 both the single-work-tape space bound and linear output length.
 
-The paper gives the finite-alphabet framing for Theorem 4, the computability
-arguments and the general affine readout lemma. The entries for that lemma
-check grid range and transfer to a planar probe. For prediction,
-Appendix N of the census supplement distinguishes the thirteen direct logspace reductions
-from published results for two freezing classes under NC reductions.
-The uniform transfer to 27 further classes assumes logspace hardness
-of Rule 110 point prediction, independently of Cook's halting test.
-See the [census supplement](#census-supplement)
-for the proof of Theorem 7 on Rule 110 circuits.""",
-    "supplement": """**Main** checks the two-addition Rule 54 circuit for rule 131
-and the Rule 110 simulations in Theorem 7. This index compares the
-table and its caption with the [26 certified layouts](../lean/TheoremD.lean).
-**Joint** checks the protected strip in rule 1283 and the nineteen-site
-Rule 54 test in Appendix A of the supplement. Cook’s compiler
-hypothesis enters the Rule 110 halting tests on the strip and the circuits.
-Appendix N gives the written point-prediction reductions, including Proposition 3.
-The [host index](census/census-index.tex) leads to the column, circuit, guard and cut tables.""",
+The fixed-tail corollary in Section 1 combines Theorem 4 and the compact-row
+lemma with the fixed interpreter on paper. The paper also gives the
+finite-alphabet framing, the computability arguments and the general
+affine readout lemma. The entries for that lemma
+check grid range and transfer to a planar probe. The [Rule 110 note](#rule-110-and-prediction)
+treats the conditional extension and point prediction separately.""",
+    "supplement": """The [host index](census/census-index.tex) leads to the column, circuit,
+guard and cut tables. Appendix I gives the shorter marker. The
+[separate clock proof](#separate-clock-for-rule-54) uses nineteen sites.""",
+    "rule110": """**Main** checks the two-addition Rule 54 circuit for rule 131
+and the Rule 110 simulations in Theorem 1. This index compares the
+readout table and its caption with the [26 certified layouts](../lean/TheoremD.lean).
+**Joint** checks the protected strip and repeated encoding in rule 1283.
+The Rule 110 halting tests assume Cook’s compiler.
+
+Section 4 gives written point-prediction reductions. Proposition 3 proves
+P-completeness under logspace reductions for the thirteen intrinsic classes.
+The published results for two freezing classes use NC reductions.
+The transfer to 27 further classes assumes logspace hardness of Rule 110
+point prediction, independently of Cook’s halting test.""",
+    "clock": """**Joint** checks the separate clock and the resulting nineteen-site
+test for the Rule 54 halt word. The [census](#pattern-occurrence) uses
+the eight-site test.""",
 }
 
 
@@ -875,7 +901,7 @@ def result_name(label, labels):
     if label == "cor:compact":
         return "Compact-row lemma"
     if label == "eq:block-lower":
-        return f"Side and time ({labels[label][0]})"
+        return f"Binary side and time ({labels[label][0]})"
     kind = KINDS[label.split(":")[0]]
     result = labels[label][0].replace("$", "").replace("''", "″").replace("'", "′")
     return f"{kind} {result}"
@@ -972,9 +998,10 @@ def generate():
     yield ("[Finite-start computation](#finite-start-computation) · [Finite-start supplement](#finite-start-supplement) · "
            "[Intrinsic universality](#intrinsic-universality) · "
            "[Intrinsic supplement](#intrinsic-supplement) · [Pattern occurrence](#pattern-occurrence) · [Census supplement](#census-supplement) · "
-           "[Build instructions](README.md#build)\n")
+           "[Rule 110 and prediction](#rule-110-and-prediction) · "
+           "[Separate clock for Rule 54](#separate-clock-for-rule-54) · [Build instructions](README.md#build)\n")
     yield ("Generated by [proofs.py](proofs.py) with the page and result numbers "
-           "from the LaTeX builds of the papers and their supplements. Each entry points to a declaration "
+           "from the LaTeX builds of the papers, supplements and notes. Each entry points to a declaration "
            "and the build that audits it. The [declaration export](declarations.json) "
            "gives the defining modules and types read from each Lean environment. "
            "The [manifest](manifest.json) identifies the sources and toolchains.\n")
@@ -993,11 +1020,12 @@ def generate():
             number, page = labels["app:452"]
             yield (f"[Appendix {number}]({doc}.pdf#page={page}) follows one input through rule 594. "
                    "[Replay its seam and alignment checks](../lean/Rule54/Circuits/replay_452.py).\n")
-            number, page = labels["fig:14"]
             appendix, start = labels["app:witnesses"]
-            yield (f"[Figure {number}]({doc}.pdf#page={page}) shows the circuit and its layout for rule 3376. "
-                   f"The [index of 335 classes]({doc}.pdf) links each class "
+            yield (f"The [index of 335 classes]({doc}.pdf) links each class "
                    f"to its construction in [Appendix {appendix}]({doc}.pdf#page={start}).\n")
+        if paper == "rule110":
+            number, page = labels["fig:14"]
+            yield f"[Figure {number}]({doc}.pdf#page={page}) shows the circuit and its layout for rule 3376.\n"
         yield "| Result | Page | Declaration | Audit |"
         yield "|---|---:|---|---|"
         # A common source can be checked by several independent builds.

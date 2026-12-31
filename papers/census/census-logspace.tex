@@ -2,11 +2,9 @@
 \section{One logspace encoder for three planar tests}\label{sec:planar-logspace}
 
 \begin{proof}[Proof of Theorem~\ref{thm:planar-logspace}]
-The binary machine $U$ of Appendix~\ref{app:printing} halts on
-$e(x)$ exactly when $x$ encodes a halting instance. For host $r$
-let $C_r(z)$ be the layout for $U$ on tape word $z$ specified below.
-Take $c_x=C_r(e(x))$. For the exchanged rule complement the layout
-and all prescribed colours.
+For host $r$ write $C_r(z)$ for the layout of the
+\hyperref[cor:fixed54]{fixed interpreter $U$} on $z$. Put
+$c_x=C_r(e(x))$. Exchange complements the layout and prescribed colours.
 
 \runin{Direct codes and circuits.}Use the compact row for $U(z)$
 and a band in the 43 cut classes (Section~\ref{sec:finite}). Theorems~\ref{thm:F}
@@ -24,24 +22,34 @@ blocks of side $w$. Test for $b,a,b$ in that order at
 \[
   \bigl(w(\xi+\delta)+i,w+j,gt\bigr),\qquad \delta=-1,0,1,\quad \xi\in\mathbb Z,\quad t\ge0 .
 \]
-Without a halt simulated row one stays blank, so the middle test
-fails. At the first trigger the only head is in column $\xi$. One round
-later row one has an alarm at $\xi$ between two blanks. Thus the
-middle site alone suffices on this grid. We keep the triple for a
-common statement across all hosts.
+By the alarm evolution in Proposition~\ref{prop:four}, row one stays
+blank without a halt. One round after a halt at $\xi$ it contains
+a single alarm at $\xi$. Even the middle site suffices on this grid.
 
-\runin{Printing $c_x$.}Appendix~\ref{app:printing} gives the
-five-rectangle bound for $C_r(z)$ and, in $43+26+13$ classes, a
-bitmap relative to $C_r(\varepsilon)$. Since $U$ is fixed and $e$
-is a fixed block substitution with a constant prefix, taking
-$z=e(x)$ preserves logarithmic workspace and linear output length.
+\runin{Printing $c_x$.}In the Rule~54 layouts extend the middle by
+at least one source site into each tail, so every
+\hyperref[app:pixels]{triple} centred outside lies in one tail.
+Align the \hyperref[app:print-cuts]{cuts} to a common period of
+the tails and column types. Circuit columns reverse source order.
+The 253 uncut codes use three vertically periodic rectangles.
+For 43 bands and 26 circuits split only a fixed-height strip,
+adding a tiled half-plane above and below. The thirteen
+\hyperref[app:print-alarm]{alarm layouts} likewise use five rectangles,
+splitting only the tape strip.
 
-\runin{Specifying every bit of the square.}Each square below contains
-the sparse pattern, so any occurrence implies halting. To prove the
-converse we must prescribe the remaining bits independently of the
-input. On halting use the
-display of $\widehat\eta$ at $(4Z,4t)$ in the two Rule~54
-constructions. Put $n_0=h-\ell+1$.
+In these $43+26+13$ classes fixed tail phases or blank blocks confine
+all changes from $B_r=C_r(\varepsilon)$ to a box of fixed height
+and linear width. The reference uses the empty tape word.
+The empty input string gives $c_\varepsilon=C_r(u)$. Print the
+\hyperref[app:print-bitmap]{bitmap} by exclusive or. Only the middle
+tile or bitmap can grow, to width $O(n+1)$. For each entry
+\hyperref[app:print-cost]{recompute by index} the required bits of
+the row or tape, rescanning $x$ for bits of $e(x)$. A fixed number
+of $O(\log(n+2))$-bit counters suffices.
+
+\runin{Specifying every bit of the square.}Each square contains its sparse
+test, so it remains to force a fixed filling on halting. In both
+Rule~54 constructions use $\widehat\eta$ at $(4Z,4t)$ and put $n_0=h-\ell+1$.
 
 \runin{Direct codes.}Take $[g\ell,g(h+1))\times[-8,gn_0-8)$ at
 the translate of Section~\ref{sec:direct-guards}. All probes lie in rows $-8\le y<8$ by the
@@ -55,22 +63,28 @@ truncating at the top and bottom of the square.
 the translate of Section~\ref{sec:circuit-guards} for source position
 $4Z$ and generation $4t$, take
 $[-Wh,W(1-\ell))\times[H-N,H)$. The guards fit since $N\ge2H$ and
-$\ell\le0\le h$. The bottom layer is at local time $d$. On the
-25 still-wire layouts the seam histories of Section~\ref{sec:tower54}
-determine the entire block in column $-i$ from the binary inputs at
-$i,i-1,i-2$. Reversal thus requires $\ell-2$. Rule~131 uses
-$i-1,i,i+1$. For $j\ge1$ the layer $j$ blocks higher is waiting
+$\ell\le0\le h$. The bottom layer is at local time $d$.
+In the 25 still-wire layouts the seam histories of
+Section~\ref{sec:tower54} determine each entire block from three
+inputs. Reversal places the inputs in decreasing source order.
+\[
+\begin{array}{r|ccc}
+  \text{Block column} & -i & -i+1 & -i+2\\ \hline
+  \text{Source position} & i & i-1 & i-2\\
+  \text{At the right edge} & \ell & \ell-1 & \ell-2
+\end{array}
+\]
+This uses both extra bits on the left of $\eta$. Rule~131 uses
+$i-1,i,i+1$, reaching $h+1$ at the opposite edge.
+In every layout the layer $j\ge1$ blocks higher is still waiting,
 since $d<G$. It is at rest on wires. In 131 the clock $4-516j$
 gives the even idle picture.
 
-\runin{Intrinsic hosts.}The halted head sends no instruction and
-alarms create no heads. Thus $m+1$ rounds after a halt in column $\xi$,
-the positive rows are blank except for the alarms at
-$(\xi,1),\ldots,(\xi,m+1)$.
-Indeed a horizontal triple touching an alarm gives blank off the
-alarm column. Take the encoded square of side $3D+1$ starting at
-$(w\xi+i-w,w+j)$. It lies in these rows and contains the four probes
-at column offset $w$. Complement each square for the exchange.
+\runin{Intrinsic hosts.}In the picture $m+1$ rounds after a halt at $\xi$
+(Proposition~\ref{prop:four}), take the encoded
+square of side $3D+1$ starting at $(w\xi+i-w,w+j)$. It lies
+entirely in the positive rows, whose only nonblank blocks are the
+$m+1$ alarms at $\xi$. Its four probes lie at column offset $w$.
 
 Thus each of the three tests succeeds on $c_x$ exactly when $U(e(x))$
 halts. In particular a malformed $x$ still gives a valid plane, on
@@ -88,12 +102,15 @@ Theorem~\ref{thm:loader}.
 \end{corollary}
 \begin{proof}
 For a computably enumerable language choose a machine that, started
-on the first symbol of $0x_1\cdots 0x_n1$, halts exactly when
+on the first symbol of $(0x_1)\cdots(0x_n)1$, halts exactly when
 $x$ belongs to the language. The final one distinguishes the end
-from the start of another pair. Its fixed table and this tape give
-a linear-length instance printable in logspace
-(Appendix~\ref{app:printing}). Compose by rescanning for each bit.
-On the line apply Theorem~\ref{thm:loader}
-to the same fixed interpreter. The outputs all have valid syntax.
-Membership follows from the enumeration in Section~\ref{sec:languages}.
+from another pair, even for empty input or a final zero.
+The table and initial state are fixed. The two list lengths are
+$0$ and $2n$. A logarithmic counter suffices to print their
+\hyperref[src:binary]{prefixes} and the tape bits, giving a
+linear-length instance. Compose with Theorem~\ref{thm:planar-logspace}
+by rescanning to regenerate each requested bit. On the line frame the
+periods and middle of the \hyperref[cor:fixed54]{fixed-tail corollary}.
+All outputs are valid. Section~\ref{sec:languages} proves membership
+for all three formats.
 \end{proof}

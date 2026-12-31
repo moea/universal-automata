@@ -1,21 +1,18 @@
 \needspace{10\baselineskip}
 \section{Checking an encounter and its clearances}\label{app:encounters}
 
-Here are the finite checks used in \paperlink[9]{census/census.pdf}{Lemma~2 of the article}.
-We follow the \href{https://github.com/SpectralOP/rule54/blob/2be37e794e10230edf76c3546af7b595976b7c4c/lean/Rule54Lean/Manifest.lean\#L104-L114}{collision
+For \paperlink[9]{census/census.pdf}{Lemma~2 of the article} we follow the
+\href{https://github.com/SpectralOP/rule54/blob/2be37e794e10230edf76c3546af7b595976b7c4c/lean/Rule54Lean/Manifest.lean\#L104-L114}{collision
 manifest} of~\cite{rule54}. Write $B_n$ for $n$ copies of $\mathtt{11d11}$
 separated by $\mathtt{ddd}$. The digit $1$ represents the four
 cells $\mathtt{0001}$.
 
-\runin{Station words.}Take $P=2^{24}$ digits per slot. Each digit
-represents four cells, most significant bit first. Write each station
-of~\cite{rule54} eastwards from its slot origin. For a bit $b$ of the
-appendant put $(w_b,\beta_b)=(1,1)$ for zero and $(10,4)$ for one.
-Use $h=6$ except at the last bit, where $h=2$. Start a batch at
-$(d,u)=(8,1242)$. For each bit put $s=h+d$, then set
-$d'=d+w_b$ and $u'=1241-h-d'$. Charge the debit $u-\beta_b$ in
-threes, adding any remainder to the last three. Retain
-$T_r=\mathtt{f8}\,\mathtt{7}^{\,r}\,\mathtt{e1}$ for a record. Subtractors of charges
+\runin{Station words.}Use the initial row and station recurrence of
+\paperlink[8]{census/census.pdf}{Section~3.2 of the article}, with
+$P=2^{24}$ digits per slot. Write each word eastwards from its slot
+origin. For each appendant bit $b$ put $s=h+d$ before updating $d$.
+Write $T_r=\mathtt{f8}\,\mathtt{7}^{\,r}\,\mathtt{e1}$.
+Subtractors of charges
 three, four and five are respectively
 \[
   \mathtt{c7c3f77777ef},\qquad \mathtt{c71f870eee1},\qquad
@@ -30,13 +27,8 @@ The last two stations for each bit are
 \end{array}
 \]
 
-To assemble the initial row, put the program stations at slots
-$0,-1,-2,\ldots$ in encounter order, repeating the cycle. For a
-queue $x_1\ldots x_N$ put $T_{2+16x_j}$ at slot $N+1-j$.
-Every slot from $N+1$ eastwards starts with the receiver
-$\mathtt{c38771df}\,\mathtt7^{\,2\cdot1241-9}$. Write the trigger
-$E_2=\mathtt{c45c45ddc45c45}$ at digit $NP+P/2$ and fill unused digits
-with $\mathtt d$.
+The receiver is $\mathtt{c38771df}\,\mathtt7^{\,2\cdot1241-9}$
+and the trigger is $E_2=\mathtt{c45c45ddc45c45}$.
 
 \runin{Itinerary.}Table~\ref{tab:route} uses hexadecimal digits. The read command is
 $Y=\mathtt{11ddd11d}\,1^{4\cdot1241-6}$, the raw result
@@ -48,61 +40,58 @@ Put
 \[
  r=1242+8x,\qquad n=\beta_b+xd,\qquad m=h+(1-x)(d+w_b).
 \]
-Here $x$ is the bit read, with $x=0$ the low branch and $x=1$ the high
-branch. The first row of the table ends at checkpoint tick $t_i$
-and recurs at $t_{i+1}$.
-The writer works westwards, one bit $b$ at a time. Each encounter
-can change only the named slot.
+The bit read is $x$, low for zero and high for one. The first
+row ends at checkpoint $t_i$ and recurs at $t_{i+1}$. The writer
+works westwards, one bit $b$ at a time.
 
+\newcommand{\encounterrow}[1]{\raisebox{1em}[0pt][0pt]{\hypertarget{enc:#1}{}}\textsf{#1}}
+\newcommand{\route}[1]{\hyperlink{enc:#1}{\textsf{#1}}}
 \begin{table}[htbp]
 \centering\small
-\caption{One read. Choose the candidate row by $b$. Repeat each pass
+\caption{One read. The first column links to the transport (T) and
+writer (W) equalities. Choose the candidate by $b$ and repeat each pass
 through records until none remain ahead.}
 \label{tab:route}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.257\linewidth}%
->{\raggedright\arraybackslash}p{.274\linewidth}%
->{\raggedright\arraybackslash}p{.397\linewidth}@{}}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{.235\linewidth}%
+>{\raggedright\arraybackslash}p{.235\linewidth}%
+>{\raggedright\arraybackslash}p{.38\linewidth}@{}}
 \toprule
-Arrival & Stationary result & Next flight \\
+Row & Arrival & Stationary result & Next flight \\
 \midrule
-$E_2$ at active receiver & Receiver consumed & $\leftarrow Y$ to queue head\\
-$Y$ at head & Head consumed & $\leftarrow R_r$ to first survivor\\
-$R_r$ or $B_r$ at survivor & Record kept in place & $\leftarrow B_r$ to next record or bank\\
+\route{T5} & $E_2$ at active receiver & Receiver consumed & $\leftarrow Y$ to queue head\\
+\route{T3} & $Y$ at head & Head consumed & $\leftarrow R_r$ to first survivor\\
+\route{T1} & $R_r$ or $B_r$ at survivor & Record kept & $\leftarrow B_r$ to next record or bank\\
 \midrule
-$B_a$ at charge $c$ & Subtractor consumed & $\leftarrow B_{a-c}$ to next subtractor or candidate\\
-$B_n$ at candidate 1 & $T_{18}$ kept & $\leftarrow B_n$ to terminal\\
-$B_n$ at candidate 0 & Prefix $\mathtt{c7ee1}$ removed,
+\route{T7} & $B_a$ at charge $c$ & Subtractor consumed & $\leftarrow B_{a-c}$ to next subtractor or candidate\\
+\route{T1} & $B_n$ at candidate 1 & $T_{18}$ kept & $\leftarrow B_n$ to terminal\\
+\route{W1}, \route{W2} & $B_n$ at candidate 0 & Prefix $\mathtt{c7ee1}$ removed,
 $T_2$ kept at offset 5 & $\leftarrow 1$ if low,
 $\leftarrow\mathtt{1dddddd}\,B_d$ if high, to terminal\\
-Candidate output at terminal & Terminal consumed &
+\route{W3}, \route{W4} & Candidate output at terminal & Terminal consumed &
 $\rightarrow$ turned word if low, high reply otherwise, to candidate\\
-Back at candidate & Erased if low, kept if high &
+\route{W5}, \route{W6} & Back at candidate & Erased if low, kept if high &
 $\rightarrow$ erasure reply if low, $E_h$ if high, to older records\\
-Erasure reply or $E_m$ at record & Record kept in place &
+\route{W7}, \route{T2} & Erasure reply or $E_m$ at record & Record kept &
 $\rightarrow E_m$ to next record or receiver\\
 \midrule
-$E_m$ at passive receiver & Receiver consumed &
+\route{T4} & $E_m$ at passive receiver & Receiver consumed &
 $\leftarrow U_{1241-m}$ to updated queue\\
-$U_a$ or $B_a$ at record & Record kept in place &
+\route{T1} & $U_a$ or $B_a$ at record & Record kept &
 $\leftarrow B_a$ to next record or next bit of the program\\
-$E_{1243}$ at overflow & Receiver consumed &
+\route{T6} & $E_{1243}$ at overflow & Receiver consumed &
 $\rightarrow E_2$ to active receiver\\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Take the first bit $b=0$ of the phase~98 appendant. For $x=1$ the 413
-subtractors remove $412\cdot3+5=1{,}241$ units from $B_{1250}$,
-leaving $B_9$. The candidate survives. The passive receiver takes
-$E_6$ and returns $U_{1235}$, normalised to $B_{1235}$ at a record.
-Indeed $u'+d'=1226+9=1235$. For $x=0$ the writer uses the same
-415 stations and erases the candidate.
-
-Subtracting $u-\beta_b$ leaves amplitude $n$. Before the final bit
-the passive return normalises to $1241-m=u'+xd'$. At the final
-$b=1$, $d=1231$ and $h=2$. The high branch sends $E_2$ straight to
-an active receiver, the low branch $E_{1243}$ through overflow first.
-Both give a new command $Y$.
+For the \repofile{lean/Rule54/Normaliser.lean\#L291-L296}{first bit $b=0$ of phase~98},
+$x=1$ sends $B_{1250}$ through 412 charges of three and one of five
+(\route{T7}), leaving $B_9$. Rows \route{W2}, \route{W4}, \route{W6}
+keep the candidate and send $E_6$ through older records (\route{T2}).
+The receiver returns $U_{1235}$ (\route{T4}), normalised to $B_{1235}$
+at a record (\route{T1}). Indeed $u'+d'=1226+9=1235$. For $x=0$
+the same 415 stations erase the candidate.
 
 \runin{Packet lengths.}For $n<1250$ the train $B_n$ has at most
 $8\cdot1249-3=9989$ digits. Westbound commands, raw reads
@@ -115,8 +104,9 @@ digit. Return amplitudes are $h$ and $h+d+w_b$. Before the last bit
 $h=6$ and $d+w_b\le1{,}231$ since the last one still costs ten.
 At the last bit $h=2$, $d=1{,}231$, $w_b=10$. Including the trigger
 and overflow (amplitudes 2 and $1{,}243$), canonical words have at most
-$8\cdot1{,}243-2=9{,}942$ digits. For $s=h+d$ the high reply
-has length $4h$. Before encoding, the lengths of $C_0,C_1$ are
+$8\cdot1{,}243-2=9{,}942$ digits. The high reply $\mathcal E(U_h)$
+has $4h+1$ digits, either 9 or 25. Put $s=h+d$.
+Before encoding, the lengths of $C_0,C_1$ are
 $4s+9,4s+3$ and those of $D_0,D_1$ are $4s+8,4s+41$. All fit the
 bound after encoding.
 
@@ -148,19 +138,34 @@ the westward input is $u\in\{B_n,R_n,U_n\}$. A passive
 receiver takes $5\le n<q$.
 Subtraction requires $c<n\le1250$.
 \begin{center}\small
-\begin{tabular}{@{}llll@{}}
+\begin{tabular}{@{}lllll@{}}
 \toprule
-$S$ & Incoming $u@a$ & $S'$ & Outgoing $v@a'$\\\midrule
-$T_k$ & $u@a_k$ & $T_k$ & $B_n@(a_k+1-t)$\\
-$T_k$ & $E_n@(-8n-12)$ & $T_k$ & $E_n@(t-8n-13)$\\
-$T_k$ & $Y@a_k$ & $\varnothing$ & $R_{q+k/2}@(a_k+1-t)$\\
-$V$ & $E_n@(1-8n)$ & $\varnothing$ & $U_{q-n}@(23+4n-t)$\\
-$V$ & $E_2@(-15)$ & $\varnothing$ & $Y@(19-t)$\\
-$V$ & $E_{q+2}@(1-8(q+2))$ & $\varnothing$ & $E_2@(1-8(q+2)+t)$\\
-$Q_c$ & $B_n@a$, $a=|Q_c|+2$ & $\varnothing$ & $B_{n-c}@(a+8c-t)$\\
+Row & $S$ & Incoming $u@a$ & $S'$ & Outgoing $v@a'$\\\midrule
+\encounterrow{T1} & $T_k$ & $u@a_k$ & $T_k$ & $B_n@(a_k+1-t)$\\
+\encounterrow{T2} & $T_k$ & $E_n@(-8n-12)$ & $T_k$ & $E_n@(t-8n-13)$\\
+\encounterrow{T3} & $T_k$ & $Y@a_k$ & $\varnothing$ & $R_{q+k/2}@(a_k+1-t)$\\
+\encounterrow{T4} & $V$ & $E_n@(1-8n)$ & $\varnothing$ & $U_{q-n}@(23+4n-t)$\\
+\encounterrow{T5} & $V$ & $E_2@(-15)$ & $\varnothing$ & $Y@(19-t)$\\
+\encounterrow{T6} & $V$ & $E_{q+2}@(1-8(q+2))$ & $\varnothing$ & $E_2@(1-8(q+2)+t)$\\
+\encounterrow{T7} & $Q_c$ & $B_n@a$, $a=|Q_c|+2$ & $\varnothing$ & $B_{n-c}@(a+8c-t)$\\
 \bottomrule
 \end{tabular}
 \end{center}
+
+\runin{Replaying the last subtraction.}On the high branch in phase~98
+the first $412$ charges leave $B_{14}$. In \route{T7} take $Q_5=\mathtt{c71dc77ef}$,
+$a=9+2=11$ and $t=64$. The outgoing anchor is $11+40-64=-13$.
+For the complete check expand the left side below with four bits per
+digit, high bit first. Apply $m\oplus(l\lor r)$ 256 times, dropping
+both endpoints at each step. Regroup the remaining 992 bits.
+\[
+ \mathtt d^{128}\,Q_5\,\mathtt d^2 B_{14}\,\mathtt d^{128}
+ \quad\longmapsto\quad
+ \mathtt d^{51}B_9\,\mathtt d^{128}.
+\]
+The input away from background lies in $[0,119]$. The output covers
+its entire cone $[-64,183]$, proving
+$\Phi^{64}[Q_5,B_{14}@11]=[\varnothing,B_9@(-13)]$.
 
 \runin{Writing one bit $b$.}Use $8\le d<q$ and either $h=6$ with
 $d+w_b\le1231$ or $(h,b,d)=(2,1,1231)$. Set $s=h+d$,
@@ -182,25 +187,30 @@ $1^{4s-2}\mathtt{ddd11}$ & $1^{4s+38}\mathtt{d11}$\\
 \end{center}
 
 For $b=1$ the first encounter with the candidate is a westward
-pass in the transport table. For $b=0$ use the first two lines
-below. A subsequent encounter with the retained record takes that
-record's actual start as zero. Write $[x,y]_b$ for $x$ at $b=0$
+pass (\route{T1}). For $b=0$ use \route{W1} or \route{W2}.
+A subsequent encounter with the retained record takes that record's
+actual start as zero. Write $[x,y]_b$ for $x$ at $b=0$
 and $y$ at $b=1$.
 \begin{center}\small
-\begin{tabular}{@{}llll@{}}
+\begin{tabular}{@{}lllll@{}}
 \toprule
-$S$ & Incoming & $S'$ & Outgoing\\\midrule
-$\mathtt{c7ee1}\,T_2$ & $B_1@A$ & $T_2@5$ & $L_0@(A-t+3)$\\
-$\mathtt{c7ee1}\,T_2$ & $B_{1+d}@A$ & $T_2@5$ & $H_0@(A-t+3)$\\
-$Z_b$ & $L_b@A$ & $\varnothing$ & $\mathcal E(C_b)@(t-A-[2,34]_b)$\\
-$Z_b$ & $H_b@A$ & $\varnothing$ & $J@(t-A-[2,37]_b)$\\
-$T$ & $\mathcal E(C_b)@(-A)$ & $\varnothing$ & $\mathcal E(D_b)@(t-A-[0,39]_b)$\\
-$T$ & $J@(-A)$ & $T$ & $E_h@(t-A-4h+2)$\\
-$T_k$ & $\mathcal E(D_b)@(-A)$ & $T_k$ &
+Row & $S$ & Incoming & $S'$ & Outgoing\\\midrule
+\encounterrow{W1} & $\mathtt{c7ee1}\,T_2$ & $B_1@A$ & $T_2@5$ & $L_0@(A-t+3)$\\
+\encounterrow{W2} & $\mathtt{c7ee1}\,T_2$ & $B_{1+d}@A$ & $T_2@5$ & $H_0@(A-t+3)$\\
+\encounterrow{W3} & $Z_b$ & $L_b@A$ & $\varnothing$ & $\mathcal E(C_b)@(t-A-[2,34]_b)$\\
+\encounterrow{W4} & $Z_b$ & $H_b@A$ & $\varnothing$ & $J@(t-A-[2,37]_b)$\\
+\encounterrow{W5} & $T$ & $\mathcal E(C_b)@(-A)$ & $\varnothing$ & $\mathcal E(D_b)@(t-A-[0,39]_b)$\\
+\encounterrow{W6} & $T$ & $J@(-A)$ & $T$ & $E_h@(t-A-4h+2)$\\
+\encounterrow{W7} & $T_k$ & $\mathcal E(D_b)@(-A)$ & $T_k$ &
 $E_{s+w_b}@(t-A-4s+[2,-37]_b)$\\
 \bottomrule
 \end{tabular}
 \end{center}
+
+At the next station in the phase~98 example, \route{W2} with
+$d=8$, $h=6$, $A=288$ and $t=2048$ takes
+$[\mathtt{c7ee1f877e1},B_9@288]$ to
+$[T_2@5,\mathtt{1dddddd}\,B_8@(-1757)]$.
 
 The two passes, head, passive, active and overflow cases give
 $8\cdot1250+2+1236+2=11{,}240$ checks. Writing gives
@@ -208,14 +218,13 @@ $8\cdot1223+6\cdot1215=17{,}074$. These are the 28,314 batch cases
 of \paperlink[27]{census/census.pdf}{Section~11 of the article}. The upstream proof separately checks rest
 and subtraction, extending the latter from $n=40$ to longer trains.
 
-\runin{Placing a collision.}In the tables each incoming packet lies in
-$[-40{,}000,40{,}000]$ relative to the stationary word.
-Enlarge this interval by $t$ at each end for the output and again
-by $t$ for its backward cone. The stationary word has displacement
-$o=0$ from its slot origin, except that a record may have $o=5$.
-Since $5+40{,}000+2\cdot131{,}072+4096<P$, the cone misses every
-other stationary word. Outside the output interval the packet has
-no effect. Thus the equality survives in the full row.
+\runin{Placing a collision.}Each incoming packet lies within
+40,000 digits of its station's start, at offset $o=0$ from the slot
+origin except that a record may have $o=5$. Enlarge the interval
+by $t$ on each side for the output and by another $t$ for its
+backward cone. Since $5+40{,}000+2\cdot131{,}072+4096<P$, the
+cone misses every other station. Outside the output interval the
+packet has no effect. Thus each equality holds in the full row.
 
 \runin{Joining two encounters.}Measure anchors from their respective
 slot origins, including $o$. Let $e$ be the departing anchor, $a$

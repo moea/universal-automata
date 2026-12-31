@@ -1,5 +1,8 @@
 \input{../shared/article-preamble}
 \hypersetup{pdftitle={Smaller Alphabets and Tile Sets for Intrinsic Simulation},pdfauthor={Moe Aboulkheir}}
+\theoremstyle{plain}
+\newtheorem{lemmavariant}{Lemma}
+\renewcommand{\thelemmavariant}{2$'$}
 \begin{document}
 \title[Smaller Alphabets and Tile Sets]{Smaller Alphabets and Tile Sets for Intrinsic Simulation}
 \input{../shared/byline}
@@ -31,11 +34,14 @@ The cross consists of a site and its four nearest neighbours.
 distant symbols. \hyperref[app:small]{Appendix~B} gives the cubic
 lookup and uses its stored bits to certify smaller tile sets.
 \hyperref[sec:4]{Appendix~C} classifies signals on still wires.
-Propositions, lemmas and definitions continue the article's numbering.
+\hyperref[app:devices]{Appendix~D} follows a bit through each type of
+gate. \hyperref[sec:rect]{Appendix~E} extends the cost and occurrence
+arguments to rectangles with drift. Numbering continues from the article.
 
 \setcounter{proposition}{2}
 \setcounter{lemma}{3}
-\setcounter{definition}{3}
+\setcounter{definition}{2}
+\setcounter{theoremx}{4}
 \appendix
 \section{Sharing registers for large neighbourhoods}\label{app:records}
 For a binary rule reading two sites at distance three, the path reduction
@@ -181,6 +187,7 @@ square of tiles and so has $8^4$ possible states.
 
 \input{cubic}
 
+\needspace{13\baselineskip}
 \subsection{One bit per tile}\label{sec:small}
 
 After one step of $U$ a pass shows $(0,s)$ and a gate $(s,s)$ in main, other order. Keep just the kind and $s$. This gives a street automaton $V$ with $4^4=256$ states per cell. Write $I$ for restoring the missing bit and $P$ for discarding it. Then $PI=1$, $IPU=U$ and $V=PUI$, so $IV=UI$.
@@ -220,50 +227,77 @@ adjacent squares must agree on the two lines straddling their common
 edge. At reset each square must show its exact new picture. For $V$
 there are $2\cdot4\cdot2\cdot4=64$ runs, varying the kind, orientation,
 displayed bit and input pair. Four distinct pictures per orientation
-ensure injectivity. The seams may vary with time here and in the
-40-run test below. For each of the thirteen hosts the 64 runs leave
+ensure injectivity. Both this test and the 40-run test below
+require the same seam convention as Section~6.1, with the old
+displayed bit choosing each time-dependent history. For each of the thirteen hosts the 64 runs leave
 the same rule entries free as the 128.
 
 \input{targets}
 
+\needspace{9\baselineskip}
 \input{wires}
 
-\section*{Verification}
-Run \code{lake build Audit} in \code{lean/} with Lean~4.37.1.
-The \proofindex{} lists the declarations for each construction.
-\code{Radius37.lean} proves Proposition~\ref{prop:42}, including
-the binary cost. The disjoint-alphabet lower bounds are written
-arguments with a separate Python enumeration in Appendix~\ref{app:records}.
+\section{Gate layouts and verification}\label{app:devices}
 
-\code{SmallStreet.lean} checks the projection and the 64-run test.
-\code{Checker.lean} checks the 40-run criterion and numbers the 64
-states. \code{Four.lean} and \code{Six.lean} prove
-Proposition~\ref{prop:targets}, including \code{numbered\_checker}
-for the six-state simulation of the 64-state rule.
+\subsection{Signals on still wires}\label{app:wire-gates}
+\begin{figure}[!htbp]
+\centering
+\begin{minipage}[c]{.61\textwidth}
+\includegraphics[width=\linewidth]{figures/fig-tiles.pdf}
+\end{minipage}\hfill
+\begin{minipage}[c]{.355\textwidth}
+\captionsetup{margin=0pt,justification=raggedright}
+\caption{Set~1 at rest, with both bits 0. In the even--even tile $a$
+enters from the west and $b$ from the north. The next tile is turned
+by a quarter turn, offsetting the exits. The thick lines are wires.
+Dead ends absorb signals or supply a constant 0. A 1 changes two cells
+near its exit.}\label{fig:11}
+\end{minipage}
+\end{figure}
 
-\runin{Replay of one gate in 3506.}\phantomsection\label{app:gate-replay}Use the masks in \code{lean/Universal/Tiles/T3824.lean}.
-For the seam example in \paperlink[15]{intrinsic/intrinsic.pdf}{Section~6.1 of the article}, take $W=69$ and the even--even gate with old
-outputs $00$ and inputs $(a,b)=(1,0)$ from west and north. With the
-frame, each row has $W+2=71$ cells. Local $(x,y)$ occupies bit
-$71(y+1)+x+1$, counting from bit zero. The left seam at time $t$ is
-\code{V0} XOR the $t$th entry of \code{V1}, counting from zero and
-taking missing entries as zero. At step~2 this clears bit
-$71\cdot26=1846$ at $(-1,25)$. The other three seams stay at rest.
-Use \code{V0} for odd--even shifted left by 69 bits on the right,
-\code{U0} for even--even at the top and \code{U0} for even--odd
-shifted left by $69\cdot71$ bits at the bottom.
+The width-three hosts $3248+8i+256j+2k$ vary the bits B2o, B4 and S0.
+At $j=k=1$ turning off S2o gives the width-four hosts $3474+8i$.
 
-Start with the gate picture \code{rest} and the frame at time zero.
-Apply 3506 to the interior and supply only the outer frame at each
-step. Check both lines of every seam at times $0$ through $87$.
-After 87 steps the outputs must be $11$. Masking off the frame
-must therefore give \code{rest} XOR \code{hm} XOR \code{vm}. The
-horizontal mask flips bits 3119 and 3191 and the vertical mask flips
-4729 and 4801. Every other interior bit must match \code{rest}.
+At the gate in Figure~\ref{fig:11}, $b$ vanishes and takes $a$ with it
+if both arrive together. Only a lone $a$ reaches the splitter.
+Both exits carry $a\land\neg b$. The surviving $a$ jumps a gap in
+3506 and turns down in 3248 (Figure~\ref{fig:gate-comparison}).
+In 3474 and 3482 it spreads into both arms and continues right.
+These tiles require S2o off and S0 on. In 3472 and 3480 the isolated
+cells die, ruling out this layout.
 
-\runin{Reset and parity.}The wire junctions in 3506, 3248 and the
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig-gate-comparison.pdf}
+\caption{The signals meet at the corner of Figure~\ref{fig:11} in 3506 and just above the gap in 3248. Dark cells are live, pale cells dead. Orange marks changes from rest.}\label{fig:gate-comparison}
+\end{figure}
+
+\runin{Replay of one gate in 3506.}\phantomsection\label{app:gate-replay}For the seam in
+\paperlink[15]{intrinsic/intrinsic.pdf}{Section~6.1} take the
+\repofile{lean/Universal/Tiles/T3824.lean}{even--even gate in \code{T3824.lean}},
+$W=69$, old outputs $00$ and inputs $(a,b)=(1,0)$.
+Including the frame, local $(x,y)$ occupies bit $71(y+1)+x+1$.
+The left seam at time $t$ is \code{V0} XOR entry $t$ of \code{V1}
+(indices from zero, missing entries zero). Step~2 clears bit
+$71\cdot26=1846$ at $(-1,25)$. The other seams stay at rest.
+Use odd--even \code{V0} shifted left by 69 bits on the right,
+even--even \code{U0} at the top and even--odd \code{U0} shifted left
+by $69\cdot71$ bits at the bottom.
+
+Start from \code{rest}. Supply only the outer frame, apply 3506
+inside and check both lines of every seam at times $0$ through $87$.
+At step~87 the outputs must be $11$. The interior must equal
+\mbox{\code{rest} XOR \code{hm} XOR \code{vm}}.
+Only bits 3119 and 3191 (horizontal) and 4729 and 4801 (vertical)
+change from rest.
+
+\runin{Reset.}The wire junctions in 3506, 3248 and the
 width-four hosts reset by steps 42, 50 and 63 respectively.
-In 603 the particle
+
+\subsection{Particles on alternating backgrounds}\label{app:alternating}
+\input{particles}
+
+\runin{Parity.}In 603 the particle
 $H=\{(0,1),(1,0),(1,2),(2,1),(2,3),(3,2),(3,4)\}$
 moves by $(1,1)$ in two ticks from phase zero. Resting devices have
 period four. A splitter with one exit blocked corrects one branch
@@ -271,6 +305,8 @@ modulo two. In 595 put $H'=H\setminus\{(2,3),(3,4)\}$.
 In $H\to H'\to H\to H'\to(H,H)$ the first two conversions change
 both coordinate parities relative to free flight. The last two
 restore them on each branch.
+
+\input{rule252}
 
 \runin{Ports in 474.}In phase zero the particle centred at even
 coordinates $(x,y)$ and moving in direction $(i,j)\in\{-1,1\}^2$
@@ -282,8 +318,8 @@ For column and row parities $00,01,11,10$ rotate clockwise about
 the origin by $0,1,2,3$ quarter turns respectively. The unrotated
 south and east exits are $(0,320)$ and $(320,0)$.
 
-\runin{Flight times in 474.}\phantomsection\label{app:timing}In \paperlink[18]{intrinsic/intrinsic.pdf}{Figure~9
-of the article}, count two steps per diagonal unit and 24 extra per
+\runin{Flight times in 474.}\phantomsection\label{app:timing}In
+Figure~\ref{fig:252}, count two steps per diagonal unit and 24 extra per
 turn between station marks. The west and north routes to the first
 gate station take $2(21+141)+24=348$ and $2(96+43+61)+48=448$
 steps. Zeros arrive at $164+348=512$ and $92+448=540$, giving
@@ -338,6 +374,18 @@ The pass absorbs $a$. A clock sets the first offset to $-72$, giving
 $J_2(-72,-56b)=-128b$ and sending $b$ south. A second clock sends
 zero east. In each clock three returning particles produce four.
 Three loop back and one leaves for the circuit.
+
+\input{rectangles}
+
+\section*{Verification}
+Run \code{lake build Audit} in \code{lean/} with Lean~4.37.1.
+The \proofindex{} identifies the checks for Propositions~\ref{prop:42}
+and~\ref{prop:targets}, Lemma~\ref{lem:wave}, the 64- and 40-run
+criteria, and the signal and geometry results. For the masks use
+the \paperlink[18]{intrinsic/intrinsic.pdf}{replays in Section~8 of the article}.
+The disjoint-alphabet bounds and Appendix~E are written proofs.
+Run \repofile{data/binary_radius.py}{\code{python3 data/binary\_radius.py}}
+from the root for the enumeration in Appendix~A.
 
 \input{../shared/acknowledgment}
 Work with Codex during revision led to the extended checks in

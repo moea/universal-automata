@@ -39,7 +39,7 @@ use the following notation.
 | `B` | $L=2h$ | Side measured in operations |
 | `G` | $2L=4h$ | Ticks per simulated step before physical substitution |
 
-Here `G` counts operation ticks. The host delay $G$ in Lemma 5 counts physical steps per step of $U$. In [BalancedSpec.lean](BalancedSpec.lean) the fixed `WaveProgram` determines the operations. `Env` supplies the current states and winning rows.
+Here `G` counts operation ticks. The host delay $G$ in Section 6.1 counts physical steps per step of $U$. In [BalancedSpec.lean](BalancedSpec.lean) the fixed `WaveProgram` determines the operations. `Env` supplies the current states and winning rows.
 
 [Theorem 1](../../papers/intrinsic/intrinsic.pdf#page=4),
 `CA.Balanced.optimal_costs_in_universal_hosts`, chooses **one sequence** of hard
@@ -49,7 +49,7 @@ $C_F>0$ works for every $q\ge4$. One pair of dimensions with
 $w^2,g^2\le C_F D$ suffices for all tables without drift. Every simulation
 of the chosen table, even with drift, has $D\le C_F w^2$ and $D\le C_F g^2$.
 
-The article first derives the bounds using the grouped operation automaton.
+The article applies the transfer argument to the grouped operation automaton.
 The Lean proof uses a fixed simulation of 3506 in $F$ for the upper bound. For the converse
 choose the hard tables of 3506 and simulate $F$ in 3506 with side $a$ and
 delay $b$. [`runsDrift_comp`](BlockLower.lean) sends side, delay and drift
@@ -75,8 +75,8 @@ remain available under their original names.
 
 ### Balanced construction
 
-The construction applies for $q\ge2$. It coexists with the cubic layout
-used for the paper's examples and small-alphabet costs.
+The balanced construction applies for $q\ge2$. The cubic layout in Appendix B
+of the supplement gives smaller blocks for binary targets.
 
 1. [BalancedCost.lean](BalancedCost.lean) takes $k=\lceil\log_2 q\rceil$,
    $C=2k+1$, $m=\min(q,\lfloor\sqrt{qC}\rfloor+1)$ and $\ell=\lceil q/m\rceil$.
@@ -112,13 +112,13 @@ Start with `Runs` in [Basic.lean](Basic.lean). A single substitution has positiv
 | $U$ to physical tiles | [Tiles.lean](Tiles.lean) and [BlinkTiles.lean](BlinkTiles.lean) join the histories on each seam. In addition to the 128 runs, verify that each orientation distinguishes all eight pictures. [The numbered files](Tiles/) cover twelve rules. For 474 start at [Data.lean](../Theorem252/Data.lean) and follow the checked pieces into [Theorem252.lean](../Theorem252.lean). |
 | Thirteen hosts and their exchanges | In [TheoremA.lean](../TheoremA.lean) the witnesses `HostCost.valid252` through `HostCost.valid3832` prove the physical simulation and rule exchange for each row. `rows_valid` combines them. `shared_tiles` checks equality of the complete tables within sets 1 and 6. `thirteen_universal_classes` covers all thirteen classes. `universal_wire_classes` covers the ten wire constructions. `intrinsic_numbered_hosts` gives universality and `printed_costs` gives the costs. |
 
-Section 6.3 states the independent obstruction for still wires. Appendix C of the intrinsic supplement gives its proof. [Signals.lean](Signals.lean) proves the two parts of Theorem 5 as `CA.still_wire_geometry` and `CA.still_wire_independence`. See [Widths.lean](Widths.lean) for the signal classification and [Independence.lean](Independence.lean) for the more general sufficient condition. Both initial live sets must lie in the same filled still pattern.
+Section 6.3 compares three signal mechanisms. Appendix C of the intrinsic supplement states and proves the obstruction for still wires. [Signals.lean](Signals.lean) proves the two parts of Theorem 5 as `CA.still_wire_geometry` and `CA.still_wire_independence`. See [Widths.lean](Widths.lean) for the signal classification and [Independence.lean](Independence.lean) for the more general sufficient condition. Both initial live sets must lie in the same filled still pattern.
 
 The alternative [common clock](Clock/README.md) has a checked cost **given a schedule**. The schedule construction is a written argument.
 
 ### How the two seam lines give a tiling
 
-In the [3506 example](../../papers/intrinsic/optimisations.pdf#page=11), use [`TileSet.pic`](Tiles.lean#L34) for the interior and [`BlinkTiles.seams`](Tiles.lean#L48) for the four ordered pairs of lines. [`Shape.check_sound`](Blocks.lean#L137) gives all seam checks through time $G$ and the masked interior at $G$.
+In the [3506 example](../../papers/intrinsic/optimisations.pdf#page=10), use [`TileSet.pic`](Tiles.lean#L34) for the interior and [`BlinkTiles.seams`](Tiles.lean#L48) for the four ordered pairs of lines. [`Shape.check_sound`](Blocks.lean#L137) gives all seam checks through time $G$ and the masked interior at $G$.
 
 1. [`sharedSeams`](Tiles.lean#L96) identifies the prescribed histories on the two sides of each edge.
 2. In [`assembly_of_runs`](Tiles.lean#L108), [`vert`](Tiles.lean#L130) equates the two columns bit by bit and [`horiz`](Tiles.lean#L139) does the same for rows. One line belongs to the first interior and the other to its neighbour.

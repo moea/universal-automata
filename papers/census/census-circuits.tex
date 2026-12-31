@@ -27,21 +27,20 @@ protected strip of Proposition~\ref{prop:strip110}
 could contain the entire target.
 Complementing the repeated layout and test gives 1785.
 
-\runin{A fixed rectangle.}The transfer above holds for every
-nonempty word. Applying Cook's construction~\cite[Section~1]{cook09}
-with two periodic tails gives a particular word,
-$\mathtt{01101001101000}$, occurring anywhere at any time exactly
-in the halting case. Its image is a $28\times9$ rectangle in 1283
-and the complementary rectangle in 1785. With this compiler the
-count for unrestricted rectangle occurrence reaches 336 classes
-(652 rules). The additional class has no twelve-site guarantee here.
+\runin{A fixed rectangle.}Assuming Cook's compiler as above,
+the image of $w$ is a $28\times9$ halting test in 1283. Use its
+complement in 1785. This pair adds one outer-totalistic class to
+the 335 classes of~\cite[Theorem~1]{companionCensus} for unrestricted
+rectangle occurrence, giving 336 classes (652 rules), including 66
+outer-totalistic classes. The additional class has no twelve-site
+guarantee here.
 For a grid in 1283 read the complemented word at $(2i+2j,4,2k)$
 for $0\le j<14$, $i\in\mathbb Z$, $k\ge0$.
 
 \runin{Space for printing.}Applying Richard's theorem as
 stated~\cite[Definition~1.1 and Theorem~1.2]{richard} gives a logspace
 reduction for a rectangle of unspecified width. Fix a machine recognising
-the halting encodings in \paperlink[30]{census/census.pdf}{Appendix~B of the article}.
+the halting encodings in \paperlink[30]{census/census.pdf}{Appendix~B of the census}.
 Its word is nonempty since some inputs never halt. The unary count for a
 tape half of $m$ ones in~\cite[Section~2.2, Figure~6]{richard}
 would cost $2^m-1$ symbols if printed explicitly, too many for logspace.
@@ -74,7 +73,13 @@ The Lean result
 takes a compiler as a hypothesis. It requires a terminating counter
 program printing two nonempty periods and a middle with Cook's
 equivalence. The space analysis above is separate.
-\paperlink[5]{census/census.pdf}{Theorem~1} uses neither Rule~110 compiler.
+The \paperlink[5]{census/census.pdf}{335-class theorem} is independent
+of both Rule~110 compilers.
+
+Spivack~\cite{spivack} gives a conditional readout at the origin
+assuming a compilation into cyclic tags and five properties of
+Cook's construction. The rectangle transfer here needs a halt word
+whose occurrence anywhere on the line is equivalent to halting.
 
 \needspace{11\baselineskip}
 \section{Point prediction}\label{sec:prediction}
@@ -90,11 +95,20 @@ a state to test after iteration shrinks the word to one cell.
 Here time is explicit, the input is planar and even the target bit
 can be fixed in advance.
 
+Call a host \emph{intrinsically universal} if for every planar
+cellular automaton $f$ there are positive integers $w,G$ and an
+injective assignment of its states to $w\times w$ blocks whose
+substitution $E$ satisfies $F^G E=E f$ on every configuration.
+Thirteen binary cross classes admit such simulations%
+~\cite[Theorem~2]{companionIntrinsic}. On finite changes to a uniform
+plane eleven of them have decidable eventual pattern occurrence%
+~\cite[Section~10]{companionFinite}.
+
+\Needspace{6\baselineskip}
 \begin{proposition}[intrinsic hosts]\label{prop:prediction}
-For every binary radius-one planar host satisfying
-\paperlink[4]{census/census.pdf}{Definition~1 of the article}, point prediction is P-complete under
-logspace many-one reductions, even with $b=1$ fixed. This gives
-at least thirteen classes (26 rules) in our catalogue.
+For every intrinsically universal binary radius-one planar host,
+point prediction is P-complete under logspace many-one reductions,
+even with $b=1$ fixed.
 \end{proposition}
 \begin{proof}
 Evaluate the backward cone in polynomial time. Reduce from circuit
@@ -112,8 +126,8 @@ with any mark and head state. The head writes locally and the next
 site sees the incoming state in its horizontal triple. Complete
 the rule arbitrarily on illegal triples.
 
-By \paperlink[4]{census/census.pdf}{Definition~1 of the article} fix a simulation of this automaton
-with block side $w$ and delay $G$. Some pixel distinguishes $A_0$
+Fix a simulation with block side $w$ and delay $G$.
+Some pixel distinguishes $A_0$
 from $A_1$, hence has colour $j\oplus e$ in the block for $A_j$
 for a fixed bit $e$. Now set $s=e$. This changes only the input.
 At time $T=G p(|x|)$ the pixel of the origin block has colour
@@ -129,7 +143,13 @@ supply the required symbol in logarithmic space. Thus one query
 with $b=1$ suffices for either colour convention.
 \end{proof}
 
-\runin{Other reductions.}In each row below translate the readout to
+\runin{Other reductions.}Intrinsic universality is sufficient for
+this argument. Montealegre and Ríos-Wilson~\cite{majority} also prove
+P-completeness for majority with tie retention (4000) on a torus.
+Rule~4000 fails the broader intrinsic universality test
+of~\cite[Theorem~14]{signed}.
+
+In each row below translate the readout to
 the origin and print just $[-T,T]^2$ with $T$ in unary. Radius one
 makes the exterior irrelevant. Complementing the square for the
 exchanged rule inverts the answer bit at the origin. Use constant time-zero queries for

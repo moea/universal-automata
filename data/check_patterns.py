@@ -126,7 +126,7 @@ def check_towers():
         for name, rows in (("restPic", rest), ("cap0", cap0), ("cap1", cap1)):
             literal = capture(src, rf"^def {name} : Nat := (0x[\da-f]+)$")
             compare(rows, w, h, literal, f"{rule} {name}")
-    print(f"Census Theorem 7 patterns passed for {len(data)} JSON towers and the rule 81 stripe.")
+    print(f"Rule 110 circuit patterns passed for {len(data)} JSON towers and the rule 81 stripe.")
 
 
 if __name__ == "__main__":

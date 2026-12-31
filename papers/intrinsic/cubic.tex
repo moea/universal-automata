@@ -1,64 +1,78 @@
 \subsection{The cubic lookup}\label{app:cubic}
 
-For \paperlink[13]{intrinsic/intrinsic.pdf}{Lemma~$2'$ of the article},
-take $L=2h=4+16q+8q^3$ and $\sigma=h+4q+1$. Each square
-has $L$ operations per side. State $z$ sets both outputs of the
-storage fork at $(4q-1-2z,h+2+2z)$, with all other outputs zero.
-The two waves distribute the central, western, eastern, northern
-and southern symbols $(o,\omega,e,n,s)$ on the bundles $O,W,E,N,S$.
+For small alphabets we can use a row per proposed answer and omit
+the decoder. Keep the street directions, storage and two waves of
+\paperlink[8]{intrinsic/intrinsic.pdf}{Section~5.2 of the article}.
+Here $\mathcal X$ groups $2\times2$ operations per cell.
+
+\begin{lemmavariant}[cubic tables]\label{lem:wave}
+For every $q\ge1$ and every $q$-state cross rule $f$, the automaton
+$\mathcal X$ simulates $f$ with side $L/2$ and time $2L$, where
+$L=L_{\rm c}(q)=4+16q+8q^3$. At reset each square has just the
+two storage outputs for its new state.
+\end{lemmavariant}
+
+\begin{proof}
+Put $h=L/2$, $\sigma=h+4q+1$. State $z$ sets both outputs at
+$(4q-1-2z,h+2+2z)$ and leaves all others zero. The two waves
+distribute the centre and neighbouring states $(o,\omega,e,n,s)$
+on $O,W,E,N,S$. Write $z'=f(o,\omega,e,n,s)$. Each trial digit
+in Table~\ref{tab:lookup} ranges from zero to $q-1$ and carries its row index $r$ or $j$.
+Put $v_{rj}=f(o_r,\omega_r,e_j,n_r,s_j)$.
 
 \begin{table}[htbp]
-\caption{The two cubic lookup tables. Each has $q^3$ rows. Copy the indicated lane, put a veto at every listed column and cross the remaining test columns.}\label{tab:lookup}
+\caption{The cubic tables have $q^3$ rows each. Cross the test lanes
+outside the veto list.}\label{tab:lookup}
 \centering\small
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lllll@{}}
 \toprule
-Table & Row index & Copy & Veto columns & Finish \\\midrule
-A $\to$ & $r=o+q\omega+q^2n$ & $W_\omega$ & $O_i$ for $i\ne o$, $N_i$ for $i\ne n$ & Turn into $T_r$\\
-B $\gets$ & $j=z+qe+q^2s$ & $S_s$ & $E_i$ for $i\ne e$, $T_r$ for $f(o,\omega,e,n,s)\ne z$ & Join into $Z_z$\\
+Table & Row index & $\mathrm{fork}_V$ & Veto columns & Finish \\\midrule
+A $\to$ & $r=o_r+q\omega_r+q^2n_r$ & $W_{\omega_r}$ & $O_i$ for $i\ne o_r$, $N_i$ for $i\ne n_r$ & $\mathrm{turn}_H$ at $T_r$\\
+B $\gets$ & $j=z_j+qe_j+q^2s_j$ & $S_{s_j}$ & $E_i$ for $i\ne e_j$, $T_r$ for $v_{rj}\ne z_j$ & Join at $Z_{z_j}$\\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:lookup} uses trial values. Read $(o,\omega,n)$ from $r$
-and $(z,e,s)$ from $j$ in base $q$, least significant digit first.
-Only the actual triple in A activates a $T_r$. In B, copying $S_s$
-and testing $E$ leaves $q$ rows. Only the row with $z=f(o,\omega,e,n,s)$
-passes the active $T_r$. For $q=1$ all indices vanish and every test
-is a crossing.
+Only A row $r_*=o+q\omega+q^2n$ lights a $T$ lane. In B, the $q$ rows
+with $s_j=s$ and $e_j=e$ reach $T_{r_*}$. There $v_{r_*,j}=z'$, so
+only the row with $z_j=z'$ passes. For $q=1$ all indices vanish
+and every test is a crossing.
 
 \begin{table}[htbp]
-\caption{Wiring for one square. Use $0\le z<q$, $0\le r,j<q^3$, $r=o+q\omega+q^2n$ and $j=z+qe+q^2s$. The operations on each row are in travel order.}\label{tab:plan}
+\caption{Wiring for one square, with $0\le z<q$ and $0\le r,j<q^3$.
+Arrows give street directions. The receiver names $W,E,N,S$
+after the sending neighbours.}\label{tab:plan}
 \centering\small
-\begin{tabular}{@{}llll@{}}
+\begin{tabular}{@{}lll@{\qquad}lll@{}}
 \toprule
-Column & $x$ & Column & $x$\\\midrule
-$W_z$ & $2+2z$ & $N_z$ & $8q+2+2z$\\
-$Z_z$ & $4q-1-2z$ & $T_r$ & $10q+2q^3+1-2r$\\
-$O_z$ & $4q+2z$ & $E_z$ & $h+2q-1-2z$\\
-$D_z$ & $6q+2+2z$ & $S_z$ & $h+4q-1-2z$\\
+Lane $\downarrow$ & Even $x$ & Role & Lane $\uparrow$ & Odd $x$ & Role\\\midrule
+$W_z$ & $2+2z$ & West input & $Z_z$ & $4q-1-2z$ & Storage and reset\\
+$O_z$ & $4q+2z$ & Centre test & $T_r$ & $10q+2q^3+1-2r$ & A row $r$ to B\\
+$D_z$ & $6q+2+2z$ & West and South rows & $E_z$ & $h+2q-1-2z$ & East input\\
+$N_z$ & $8q+2+2z$ & North input & $S_z$ & $h+4q-1-2z$ & South input\\
 \bottomrule
 \end{tabular}
 
 \smallskip
 \begin{tabular}{@{}lll@{}}
 \toprule
-Row & $y$ & Operations\\\midrule
-Own $\to$ & $2+2z$ & Turn from $Z_z$ and into $O_z$.\\
-Store $\to$ & $h+2+2z$ & Turn into $W_z$, copy from $Z_z$, copy to $D_z,S_z$.\\
+Row & $y$ & Operations in scan order\\\midrule
+Own $\to$ & $2+2z$ & $\mathrm{turn}_V$ at $Z_z$, $\mathrm{turn}_H$ at $O_z$.\\
+Store $\to$ & $h+2+2z$ & $\mathrm{turn}_H$ at $W_z$, $\mathrm{fork}_V$ at $Z_z$, $\mathrm{fork}_H$ at $D_z,S_z$.\\
 Clear B & $h+2q+2$ & Stop all $T,E$ lanes.\\
-B $\gets$ & $h+2q+3+2j$ & Copy from $S_s$, test $E,T$, join into $Z_z$.\\
-A $\to$ & $h+2q+2q^3+2+2r$ & Copy from $W_\omega$, test $O,N$, turn into $T_r$.\\
+B $\gets$ & $h+2q+3+2j$ & $\mathrm{fork}_V$ at $S_{s_j}$, test $E,T$, join at $Z_{z_j}$.\\
+A $\to$ & $h+2q+2q^3+2+2r$ & $\mathrm{fork}_V$ at $W_{\omega_r}$, test $O,N$, $\mathrm{turn}_H$ at $T_r$.\\
 Clear A & $L-6q$ & Stop all $W,O,N$ lanes.\\
-West $\gets$ & $L-2q-1-2z$ & Turn into $E_z$, copy from $D_z$.\\
-South $\to$ & $L-2q+2z$ & Turn from $D_z$ and into $N_z$.\\
+West $\gets$ & $L-2q-1-2z$ & $\mathrm{turn}_H$ at $E_z$, $\mathrm{fork}_V$ at $D_z$.\\
+South $\to$ & $L-2q+2z$ & $\mathrm{turn}_V$ at $D_z$, $\mathrm{turn}_H$ at $N_z$.\\
 \bottomrule
 \end{tabular}
 \par\smallskip
 \begin{minipage}{.97\linewidth}\small
-Use the operation conventions of
-\paperlink[8]{intrinsic/intrinsic.pdf}{Section~5.2 of the article}.
-Table~\ref{tab:lookup} specifies the tests. Use a crossing everywhere else.
+Subscripts $H,V$ select the horizontal or vertical input. A fork copies it
+to both exits even for zero, a turn to the perpendicular exit alone. Use Table~\ref{tab:lookup}
+for tests and crossings elsewhere.
 \end{minipage}
 \end{table}
 
@@ -66,51 +80,35 @@ Substitution in Table~\ref{tab:plan} puts the A turn at
 $(10q+2q^3+1-2r,\,h+2q+2q^3+2+2r)$. Its coordinate sum is
 $\sigma+h$, independent of $r$. The outward wave $t-x-y=L-\sigma$
 therefore turns at $3h$, and the return obeys $t+x+y=2L+\sigma$.
-The westward fork at $D_z$ and the northward fork at $S_z$ lie
-on $x+y=\sigma+h$ in the sending square, as required for the
-boundary induction in \paperlink[8]{intrinsic/intrinsic.pdf}{Section~5.2
-of the article}.
+The $\mathrm{fork}_V$ at $D_z$ on West and $\mathrm{fork}_H$ at $S_z$ on Store lie on this
+same diagonal in the sending square. Thus the boundary induction
+and storage-row predicate of Section~5.2 apply with $Y_z=h+2+2z$.
 
-\runin{Checking the invariant.}Use the storage-row predicate of
-\paperlink[8]{intrinsic/intrinsic.pdf}{Section~5.2 of the article},
-with $Y_z=h+2+2z$ and $z'=f(o,\omega,e,n,s)$. Here $Z_{z'}$
+\runin{Checking the invariant.}Here $Z_{z'}$
 receives its returning pulse directly from the winning B row.
-Now let $r_*=o+q\omega+q^2n$ be the actual A row and
-$j=z+qe'+q^2s'$ a trial B row at height $y_j$. The westward output at $x$ on
-that row is 1 precisely under the following conditions.
+The westward output at $x$ on B row $j$ is one exactly when
 \[
 \begin{aligned}
- x(Z_z)<x&\le x(S_{s'}), & t+x+y_j&=2L+\sigma,\\
- s'&=s, & x\le x(E_e)&\ \Longrightarrow\ e'=e,\\
- && x\le x(T_{r_*})&\ \Longrightarrow\ z=f(o,\omega,e',n,s').
+ x(Z_{z_j})<x&\le x(S_{s_j}), & t+x+y_B(j)&=2L+\sigma,\\
+ s_j&=s, & x\le x(E_e)&\ \Longrightarrow\ e_j=e,\\
+ && x\le x(T_{r_*})&\ \Longrightarrow\ z_j=v_{r_*,j}.
 \end{aligned}
 \]
-At the active $T$ column the row pulse has already passed $E$.
-The last condition selects a crossing or a veto, both preserving
-the vertical bit. Even a veto passes the row at inactive columns
-since their input is zero. The eastward A rows test $O_o$ then $N_n$
-in increasing $x$.
+Here $y_B(j)$ is the row height. A pulse reaching $T_{r_*}$ has already passed $E_e$.
+Crossings and vetoes both preserve the vertical bit. At inactive columns
+even a veto passes the row. An A pulse starts if $\omega_r=\omega$,
+then tests $o_r=o$ at $O_o$ and $n_r=n$ at $N_n$ in increasing $x$.
 
-Both $S_z$ and $N_z$ carry a neighbour's symbol and a local copy.
-At the column's coordinate $x$ the vertical output is one exactly
-in the following cases.
-\begin{center}\small
-\begin{tabular}{@{}lllll@{}}
-\toprule
-Column & Source & Lane & Position & Timing\\\midrule
-$S_z\ \uparrow$ & Local & $z=o$ & $y\le Y_z$ & $t+x+y=L+\sigma$\\
-                & South & $z=s$ & $y>Y_z$ & $t+x+y=2L+\sigma$\\\addlinespace
-$N_z\ \downarrow$ & North & $z=n$ & $y<L-6q$ & $t-x-y=L-\sigma$\\
-                & Local & $z=o$ & $y\ge L-2q+2z$ & $t-x-y=-\sigma$\\
-\bottomrule
-\end{tabular}
-\end{center}
-On $S_z$ the fork at $Y_z$ discards the southern input after it
-serves the B rows below, even if $s=o$. On $N_z$ Clear A stops
-the northern input. The local copy from $D_z$ starts farther south,
-leaving the intervening outputs zero even if $n=o$.
+As in the balanced layout, $\mathrm{fork}_H$ at $(x(S_z),Y_z)$ separates
+the local copy above it from the southern input below it. At
+$x=x(S_z)$ the local copy has $z=o$, $y\le Y_z$, $t+x+y=L+\sigma$.
+The incoming one has $z=s$, $y>Y_z$, $t+x+y=2L+\sigma$.
+At $x=x(N_z)$ the northern input has $z=n$, $y<L-6q$,
+$t-x-y=L-\sigma$. The local copy has $z=o$, $y\ge L-2q+2z$,
+$t-x-y=-\sigma$. Thus even when the two symbols agree, the
+segments of each lane are disjoint and all other outputs there vanish.
 
-\runin{Clearing the tables.}Each row copies one input and either fails a test or reaches its
+\runin{Clearing the tables.}Each row pulse either fails a test or reaches its
 designated column. A \textbf{straight} passing only the horizontal bit
 stops $W,O,N$ at $y=L-6q$. Since $x\le10q$, they clear by
 $t\le2L+4q-\sigma<2L$. The same operation stops $T,E$ at
@@ -121,6 +119,10 @@ The sole surviving B pulse turns north at its join, clearing the row.
 The remaining joins pass it on. At $t=2L$ only the two bits at the new
 state position are set. These positions distinguish the $q$ states.
 Grouping operations two by two gives side $L/2$.
+\end{proof}
+
+The same nine operations as in the balanced layout suffice.
+All nine occur for the binary constant-zero rule.
 See \repofile{lean/Universal/Macro.lean}{\code{Macro.lean}} for
 the complete segment predicates \code{hb}, \code{vb}, the output checks
 \code{h\_step}, \code{v\_step} and the four \code{edge\_} lemmas.
@@ -135,7 +137,7 @@ the complete segment predicates \code{hb}, \code{vb}, the output checks
   \makebox[.85em]{\colorbox{black!16}{\makebox[1.4em]{\strut\bfseries #1}}}}
 \begin{tabular}{@{}cc*{8}{c}@{}}
 \toprule
-$j$ & $(z,e,s)$ & \multicolumn{8}{c}{$r=o+2\omega+4n$}\\
+$j$ & $(z_j,e_j,s_j)$ & \multicolumn{8}{c}{$r=o_r+2\omega_r+4n_r$}\\
 \cmidrule(l){3-10}
  & & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7\\\midrule
 0 & 000 & X & D & X & D & X & D & X & X \\
@@ -154,16 +156,15 @@ Rows run from north to south. The columns are in the order a westbound pulse mee
 \[
        (x,y)=(37-2r,\,57+2j).
 \]
-For $k=e+2s$, rows $2k,2k+1$ have one X per column. Its row gives the output bit. Lean checks all 64 entries against the local rule.
+Rows $2k,2k+1$ share $e_j+2s_j=k$. Their one X per column gives the output bit $z_j$. Lean checks all 64 entries against the local rule.
 \end{minipage}
 \end{table}
 
-\runin{A binary update.}Table~\ref{tab:3312} uses $(o,\omega,e,n,s)$.
-For rule~3474 evaluate the neighbours clockwise as $(n,e,s,\omega)$.
-Take $(o,\omega,e,n,s)=(1,0,1,0,0)$. The centre stays live.
-Here $L=100$, $h=50$ and $\sigma=59$. A selects row 1.
-The east and south inputs leave rows 2 and 3 of B, proposing
-zero and one. Figure~\ref{fig:3312} shows their encounters with
+\runin{A binary update.}Take $(o,\omega,e,n,s)=(1,0,1,0,0)$ in
+Table~\ref{tab:3312}. Rule~3474 reads the neighbours clockwise as
+$(n,e,s,\omega)$ and gives $z'=1$. Here $L=100$, $h=50$, $\sigma=59$
+and $r_*=1$. The east and south inputs leave B rows 2 and 3,
+with $z_2=0$ and $z_3=1$. Figure~\ref{fig:3312} shows their encounters with
 $T_1$.\footnote{See the interactive trace at \visualizationurl{intrinsic}.}
 
 \begin{center}
@@ -177,10 +178,10 @@ $T_1$.\footnote{See the interactive trace at \visualizationurl{intrinsic}.}
 \draw[very thick,inward,->] (5.8,0) -- (5.8,3.36);
 \draw[very thick,inward,->] (11.6,1.42) -- (1.35,1.42);
 \draw[very thick,inward,->] (1.35,1.42) -- (1.35,3.36);
-\foreach \x/\lab/\coord/\tick in {0/{fork $W_0$}/2/117,2/{cross $O_1$}/10/125,3.9/{cross $N_0$}/18/133,5.8/turn/35/150}{
+\foreach \x/\lab/\coord/\tick in {0/{$\mathrm{fork}_V$ at $W_0$}/2/117,2/{cross $O_1$}/10/125,3.9/{cross $N_0$}/18/133,5.8/{$\mathrm{turn}_H$}/35/150}{
   \fill[outward] (\x,0) circle (2pt);
   \node[below,align=center] at (\x,-.05) {\lab\\$x=\coord$\\\textcolor{outward}{$t=\tick$}};}
-\foreach \x/\lab/\coord/\tick in {11.6/{fork $S_0$}/57/139,9.5/{cross $E_1$}/51/145}{
+\foreach \x/\lab/\coord/\tick in {11.6/{$\mathrm{fork}_V$ at $S_0$}/57/139,9.5/{cross $E_1$}/51/145}{
   \fill[inward] (\x,1.42) circle (2pt);
   \node[above,align=center] at (\x,1.47) {\lab\\$x=\coord$\\\textcolor{inward}{$t=\tick$}};}
 \fill[inward] (5.8,1.42) circle (2pt);

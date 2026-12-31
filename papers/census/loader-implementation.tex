@@ -1,8 +1,9 @@
 \section{Productions and work tape for the compact loader}\label{app:loader-impl}
-Fix the machine and initial state of \paperlink[14]{census/census.pdf}{Theorem~4}. Its left
-counter has value $l$. The binary right tape $\rho$ has value $r_*$.
-\paperlink[13]{census/census.pdf}{Section~5 of the article} gives the digit schedule and
-the resulting Rule~54 word. Here are the individual deletion-two sweeps.
+For the fixed machine and state of
+\paperlink[14]{census/census.pdf}{Theorem~4} let $l,r_*$ be the
+left and right counter values, with $r_*$ given by the binary tape
+$\rho$. We give the sweeps implementing the
+\paperlink[15]{census/census.pdf}{digit schedule in Section~5.2 of the article}.
 
 \runin{Making room in the alphabet.}Let $\pi$ be the original
 deletion-two productions on $0,\ldots,150$. Each listed $j$ shares
@@ -41,9 +42,9 @@ $\sigma(1)=\mathtt{CZ}$. Each pair of sweeps starts with
   \mathtt{HJ}\,(\mathtt{UL})^l\,\mathtt{00}\,\sigma(x)\,
   \mathtt{PZ}\,(\mathtt{RE})^r\,\sigma(y).
 \]
-Initially $r=0$. A sweep deletes all letters present at its start.
-For odd length the last pair also discards the first output letter,
-which exists since every first deletion here emits a nonempty word.
+Initially $r=0$. As in \paperlink[6]{census/census.pdf}{Lemma~1},
+a sweep on an odd-length word discards the first output letter.
+Each first deletion here has nonempty output.
 The first sweep gives
 \[
   \mathtt{VV}\,(\mathtt{WW})^l\,\mathtt{00}\,\tau(x)\,
@@ -74,13 +75,13 @@ $\mathtt 0$, leaving
 At $r=r_*$ this releases the folded interpreter input. Only loader
 letters and the guard have been active, so no sweep through release
 can select 98. For the time bound see
-\paperlink[13]{census/census.pdf}{Section~5 of the article}.
+\paperlink[15]{census/census.pdf}{Section~5.2 of the article}.
 
 \runin{Compiling to one work tape.}Use one semi-infinite work tape
 with a fixed number of binary tracks. Cap arithmetic at $B$.
 Concatenation adds length bounds, substitution multiplies by at
-most the longest block length and rounding sends $d$ to at most
-$2d+1$. Thus some constant $c$ bounds lengths, indices and partial
+most the longest block length and rounding sends $n_\rho=|\rho|$
+to at most $2n_\rho+1$. Thus some constant $c$ bounds lengths, indices and partial
 sums for all three words and their joint encoding by $c(n+1)$.
 Every positive $B\ge c(n+1)$ suffices. Use $B=(c+1)(n+1)$ even on
 empty input. The printer never stores $r_*$.

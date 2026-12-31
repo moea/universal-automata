@@ -1,11 +1,8 @@
+\needspace{5\baselineskip}
 \subsection{Balancing the two tables}\label{sec:balanced}
-
-A tests west, north and the quotient of the centre state. B tests
-east, south and the remainder, requesting output bits in parallel
-on two vertical lanes, or \emph{rails}, per bit. One more rail starts
-the decoder on the return path. With $m$ quotient indices,
-$\ell=\lceil q/m\rceil$ remainder indices and $C$ rails, the row
-counts are $q^2m$ and $q^2\ell C$, with $q\le m\ell<2q$.
+Write $r,j$ for row indices in A and B. Subscripts $r,j$ mark
+\emph{trial} digits. The indices and $f$ fix the tests when we build
+the square, before any inputs arrive.
 
 \needspace{11\baselineskip}
 \begin{lemma}[balanced tables]\label{lem:balanced}
@@ -26,71 +23,68 @@ $L^2\le2352q^5(\lfloor\log_2 q\rfloor+1)$.
 \end{lemma}
 
 \begin{proof}
-Use the storage forks and wave times of Section~\ref{sec:waves}.
-Write $o=\ell a+b$, with $0\le a<m$
+\runin{Selection.}Write $o=\ell a+b$, with $0\le a<m$
 and $0\le b<\ell$. The two copies of the centre state travel on
 lanes $O_o$ and $J_o$. A tests the quotient $a$ on $O$ and B
 the remainder $b$ on $J$.
 
-\runin{What the tables compute.}For $0\le c<C$ let $\rho_c(z)$ be
+For $0\le c<C$ let $\rho_c(z)$ be
 the signal on rail $c$ for output $z$. Number bits from zero at
 the least significant end. For $i<k$ and $v\in\{0,1\}$ put
 \[
   \rho_{2i+v}(z)=[\text{bit $i$ of $z$ equals $v$}],
   \qquad \rho_{2k}(z)=1 .
 \]
-The digits in a row index are \emph{trial} values. A test vetoes
-each lane it does not allow.
+The trial digits range independently over $0\le a_r<m$, $0\le b_j<\ell$,
+$0\le c_j<C$ and $0\le\omega_r,n_r,e_j,s_j<q$. In each test veto
+forbidden lanes and cross the others.
 \begin{itemize}
-\item A has $q^2m$ rows. Row $r=\omega+q(n+qa)$ copies $W_\omega$, allows
-$O_i$ when $\lfloor i/\ell\rfloor=a$ and $N_i$ when $i=n$, and turns
-north into $T_r$. Exactly one row survives.
-\item B has $q^2\ell C$ rows. Row $j=e+q(s+q(b+\ell c))$ copies
-$S_s$, tests $E,T,J$ in this order and joins into rail $R_c$.
-Allow $E_i$ when $i=e$ and $J_i$ when $i\bmod\ell=b$.
-At the intersection with $T_r$ put a crossing precisely when
+\item A has $q^2m$ rows. Row $r=\omega_r+q(n_r+qa_r)$ starts at
+$W_{\omega_r}$, allows $O_i$ when $\lfloor i/\ell\rfloor=a_r$ and
+$N_i$ when $i=n_r$, then turns north onto $T_r$. Only
+$r_*=\omega+q(n+qa)$ survives.
+\item B has $q^2\ell C$ rows. Row $j=e_j+q(s_j+q(b_j+\ell c_j))$
+starts at $S_{s_j}$, tests $E,T,J$ in order and joins at $R_{c_j}$.
+Allow $E_i$ when $i=e_j$ and $J_i$ when $i\bmod\ell=b_j$.
+At $T_r$ allow the crossing exactly when $\rho_{c_j}(v_{rj})=1$, where
 \[
- \rho_c\!\left(f\bigl((\ell a+b)\bmod q,\omega,e,n,s\bigr)\right)=1.
+ v_{rj}=f\bigl((\ell a_r+b_j)\bmod q,\omega_r,e_j,n_r,s_j\bigr).
 \]
-Put a veto otherwise. The digits $\omega,n,a$ come from $r$ and
-$e,s,b,c$ from $j$, so this test is fixed when we lay out the square.
 \end{itemize}
-The reduction modulo $q$ fills unused entries. For the winning
-A row and any B row passing the $J$ test we have $\ell a+b=o<q$.
-For each $c$ just one B row matches the east, south and remainder
-inputs. Its $T$ test passes precisely when $\rho_c(z')=1$ for the
-required output $z'=f(o,\omega,e,n,s)$.
+Reduction modulo $q$ fills unused entries. For each rail $c$ only
+$j_c=e+q(s+q(b+\ell c))$ matches the east, south and remainder inputs.
+Since $\ell a+b=o<q$, we have $v_{r_*,j_c}=z'=f(o,\omega,e,n,s)$.
+Thus $j_c$ passes $T_{r_*}$ exactly when $\rho_c(z')=1$.
 
 \needspace{13\baselineskip}
 \runin{Why the $J$ test matters.}Take $q=32$, so $m=19$,
 $\ell=2$ and $C=11$. The tables now have $19\cdot32^2$ and
 $22\cdot32^2$ rows. Only 16 of the 19 quotient indices can be active,
 since $\lfloor31/2\rfloor=15$. Set $f(o,\omega,e,n,s)=(o+22)\bmod32$.
-With centre $23$ and four zero neighbours the answer is $13$.
+With centre $23$ and four zero neighbours the answer is $z'=13$.
 The winning A row $r_*=11\cdot32^2$ reports the quotient $11$.
-Consider the two B rows guessing $e'=s'=0$ for rail~7, which asks
-whether bit three is one.
+Rail~7 asks whether bit three is one. Consider its two B rows with $e_j=s_j=0$.
 \begin{center}\small
 \begin{tabular}{@{}cccccc@{}}
 \toprule
-Row $j$ & Trial $b'$ & Centre & Answer & $T_{r_*}$ & $J_{23}$\\\midrule
+Row $j$ & Trial $b_j$ & Trial centre & $v_{r_*,j}$ & $T_{r_*}$ & $J_{23}$\\\midrule
 $14\cdot32^2$ & 0 & 22 & $12=(01100)_2$ & pass & veto\\
 $15\cdot32^2$ & 1 & 23 & $13=(01101)_2$ & pass & pass\\
 \bottomrule
 \end{tabular}
 \end{center}
 Both answers have bit three set. Since $23\bmod2=1$, $J_{23}$ vetoes
-the trial $b'=0$. Without this check the same wrong guess would light
+the trial $b_j=0$. Without this check the same wrong guess would light
 rail~0, contradicting the low bit of $13$.
 
 \runin{Reading the rails.}Each candidate $z$ has a westward decoder
-row. Copy $R_{2k}$, veto on all $R_c$ with $\rho_c(z)=0$ and join
-into $Z_z$. A wrong candidate encounters a lit rail at the highest
+row. Start with $\mathrm{fork}_V$ at $R_{2k}$, veto on all $R_c$ with
+$\rho_c(z)=0$ and join at $Z_z$. A wrong candidate encounters a lit rail at the highest
 bit where it differs from $z'$. The correct candidate reaches its
 join. All tests preserve the rails for the rows farther north.
 Figure~\ref{fig:decode} continues the example.
 
-\begin{figure}[htbp]
+\begin{figure}[tp]
 \centering
 \begin{tikzpicture}[x=.64cm,y=.64cm,>=stealth,font=\small]
   \foreach \c in {0,...,10}{
@@ -120,8 +114,8 @@ fails at bit three. The spacing is schematic.}
 \label{fig:decode}
 \end{figure}
 
-\needspace{6\baselineskip}
-\runin{Wiring.}Table~\ref{tab:balanced} places the lanes and fixes
+\needspace{12\baselineskip}
+\runin{Placement.}Table~\ref{tab:balanced} places the lanes and fixes
 the operations on each row. The Own row forks at $O_z$ and continues east to
 $P_z$. The extra copy descends to Back, travels one step west and
 turns north into $J_z$. The odd Back rows interleave with the even
@@ -140,48 +134,54 @@ Thus the last row can test every $N$ lane before turning, and the
 vertical pulses reach every test before they are cleared.
 
 \begin{table}[htbp]
-\caption{The balanced layout in operation coordinates. Indices start
-at zero. Rows list operations in travel order. A stop passes only the
-horizontal bit. Use a crossing at every unlisted intersection.}
+\caption{The balanced layout in operation coordinates, starting at zero.
+Arrows give street directions. Use a crossing at every unlisted intersection.}
 \label{tab:balanced}
 \centering\small
-\begin{tabular}{@{}llll@{}}
+\begin{tabular}{@{}lll@{\qquad}lll@{}}
 \toprule
-Column & $x$ & Column & $x$\\\midrule
-$W_z$ & $2+2z$ & $Z_z$ & $4q-1-2z$\\
-$O_z$ & $4q+2z$ & $E_z$ & $h+2q-1-2z$\\
-$S_z$ & $h+4q-1-2z$ & & \\
-$R_c$ & $4q+1+2c$ & $D_z$ & $10q+2+2z$\\
-$J_z$ & $8q+1+2z$ & $N_z$ & $12q+2+2z$\\
-$P_z$ & $8q+2+2z$ & $T_r$ & $14q+2M+1-2r$\\
+Lane $\downarrow$ & Even $x$ & Role & Lane $\uparrow$ & Odd $x$ & Role\\\midrule
+$W_z$ & $2+2z$ & West input & $Z_z$ & $4q-1-2z$ & Storage and reset\\
+$O_z$ & $4q+2z$ & Quotient test & $R_c$ & $4q+1+2c$ & Output rail\\
+$P_z$ & $8q+2+2z$ & Centre to Back & $J_z$ & $8q+1+2z$ & Remainder test\\
+$D_z$ & $10q+2+2z$ & West and South rows & $T_r$ & $14q+2M+1-2r$ & A row $r$ to B\\
+$N_z$ & $12q+2+2z$ & North input & $E_z$ & $h+2q-1-2z$ & East input\\
+ & & & $S_z$ & $h+4q-1-2z$ & South input\\
 \bottomrule
 \end{tabular}
 
 \smallskip
 \begin{tabular}{@{}lll@{}}
 \toprule
-Row & $y$ & Operations in travel order\\\midrule
-Own $\to$ & $2+2z$ & Turn from $Z_z$, copy to $O_z$, turn into $P_z$.\\
-Store $\to$ & $h+2+2z$ & Turn into $W_z$, copy from $Z_z$, copy to $D_z,S_z$.\\
+Row & $y$ & Operations in scan order\\\midrule
+Own $\to$ & $2+2z$ & $\mathrm{turn}_V$ at $Z_z$, $\mathrm{fork}_H$ at $O_z$, $\mathrm{turn}_H$ at $P_z$.\\
+Store $\to$ & $h+2+2z$ & $\mathrm{turn}_H$ at $W_z$, $\mathrm{fork}_V$ at $Z_z$, $\mathrm{fork}_H$ at $D_z,S_z$.\\
 Clear rails & $h+2q+2$ & Stop all $R$ lanes.\\
-Decode $\gets$ & $h+2q+3+2z$ & Copy from $R_{2k}$, test bits, join into $Z_z$.\\
+Decode $\gets$ & $h+2q+3+2z$ & $\mathrm{fork}_V$ at $R_{2k}$, test bits, join at $Z_z$.\\
 Clear B & $h+6q+2$ & Stop all $T,E,J$ lanes.\\
-B $\gets$ & $h+6q+3+2j$ & Copy from $S_s$, test $E,T,J$, join into $R_c$.\\
-A $\to$ & $h+6q+2M+2+2r$ & Copy from $W_\omega$, test $O,N$, turn into $T_r$.\\
+B $\gets$ & $h+6q+3+2j$ & $\mathrm{fork}_V$ at $S_{s_j}$, test $E,T,J$, join at $R_{c_j}$.\\
+A $\to$ & $h+6q+2M+2+2r$ & $\mathrm{fork}_V$ at $W_{\omega_r}$, test $O,N$, $\mathrm{turn}_H$ at $T_r$.\\
 Clear A & $L-10q$ & Stop all $W,O,N$ lanes.\\
-West $\gets$ & $L-6q-1-2z$ & Turn into $E_z$, copy from $D_z$.\\
-South $\to$ & $L-6q+2z$ & Turn from $D_z$ and into $N_z$.\\
-Back $\gets$ & $L-4q-1-2z$ & Turn from $P_z$ and into $J_z$.\\
+West $\gets$ & $L-6q-1-2z$ & $\mathrm{turn}_H$ at $E_z$, $\mathrm{fork}_V$ at $D_z$.\\
+South $\to$ & $L-6q+2z$ & $\mathrm{turn}_V$ at $D_z$, $\mathrm{turn}_H$ at $N_z$.\\
+Back $\gets$ & $L-4q-1-2z$ & $\mathrm{turn}_V$ at $P_z$, $\mathrm{turn}_H$ at $J_z$.\\
 \bottomrule
 \end{tabular}
+\par\smallskip
+\begin{minipage}{.97\linewidth}\small
+At each test both coordinates are even in A and odd in B and the decoder.
+Thus $x+y$ is even and the first port in Lemma~\ref{lem:2} is horizontal.
+A veto sends $(H\land\neg V,V)$. Joins have two odd coordinates and
+send $(0,H\lor V)$, with the disjunction travelling north.
+\end{minipage}
 \end{table}
 
 \needspace{6\baselineskip}
 \runin{Timing.}The A rows and the local copy on $P$ travel with
 $t-x-y=L-\sigma$. The winning A row turns onto $T$ and the copy
 turns onto Back at tick $3h$, both on $x+y=\sigma+h$.
-In the sending square the fork from $D_z$ onto West and the fork
-from Store onto $S_z$ lie on this same diagonal at tick $h$.
+In the sending square $\mathrm{fork}_V$ at $D_z$ on West and
+$\mathrm{fork}_H$ at $S_z$ on Store lie on this same diagonal at tick $h$.
 The boundary calculation of Section~\ref{sec:waves} thus puts all
 four inputs to B on the return wave $t+x+y=2L+\sigma$.
 The $P,J$ path, rails and decoder stay inside the square.
@@ -191,31 +191,29 @@ The $P,J$ path, rails and decoder stay inside the square.
 A finishes. Write $Y_0,y_B,y_A$ for the $y$-coordinates of Store~0,
 either trial and the winning A row. Table~\ref{tab:balanced} gives
 $x(S_0)+Y_0=x(T_{r_*})+y_A=\sigma+h$ and $Y_0<y_B<y_A$.
-The trial copies $S_0$ at $3h-(y_B-Y_0)$, passes $E_0$ and meets
+The trial starts on $S_0$ at $3h-(y_B-Y_0)$, passes $E_0$ and meets
 the pulse on $T_{r_*}$ at $3h+(y_A-y_B)$. Ticks below are relative
 to A's turn at $3h$.
 \begin{center}\small
 \begin{tabular}{@{}crrrrr@{}}
 \toprule
-Trial $b'$ & Copy $S_0$ & Pass $E_0$ & Pass $T_{r_*}$ & Test $J_{23}$ & Join $R_7$\\\midrule
+Trial $b_j$ & Start at $S_0$ & Pass $E_0$ & Pass $T_{r_*}$ & Test $J_{23}$ & Join $R_7$\\\midrule
 0 & $-28{,}865$ & $-28{,}801$ & $+38{,}911$ & $+61{,}585$ & ---\\
 1 & $-30{,}913$ & $-30{,}849$ & $+36{,}863$ & $+59{,}537$ & $+59{,}697$\\
 \bottomrule
 \end{tabular}
 \end{center}
-The $b'=1$ trial starts $2\cdot32^2=2{,}048$ ticks earlier.
+The $b_j=1$ trial starts $2\cdot32^2=2{,}048$ ticks earlier.
 Only this trial reaches $R_7$.
 
 \needspace{18\baselineskip}
-\runin{All vertical outputs.}Here is the vertical part of the
-induction in Section~\ref{sec:waves}. Use row names for their
-$y$-coordinates. A downward segment from row $i$ to $j$ has outputs
-$i\le y<j$ and an upward segment has $j<y\le i$. Use $-1,L$ for
+\runin{Checking the invariant.}Use row names for their $y$-coordinates.
+A downward segment from row $i$ to $j$ has outputs $i\le y<j$
+and an upward segment has $j<y\le i$, with the one inclusive
+destination marked below. Use $-1,L$ for
 the rows just outside the square. At a column's coordinate $x$ put
 $\Delta_-=t-x-y$ and $\Delta_+=t+x+y$. For $0\le t\le2L$ a vertical output is
-one exactly on the following segments at the stated time. Here
-$r_*$ denotes the winning A row and $j_c$ the B row with the actual
-$e,s,b$ for rail $c$.
+one exactly on the following segments at the stated time.
 \begin{center}\small
 \begin{tabular}{@{}llll@{}}
 \toprule
@@ -233,41 +231,45 @@ $E_e\uparrow$ & West $e$ & Clear B & $\Delta_+=2L+\sigma$\\
 $T_{r_*}\uparrow$ & A $r_*$ & Clear B & $\Delta_+=2L+\sigma$\\
 $J_o\uparrow$ & Back $o$ & Clear B & $\Delta_+=2L+\sigma$\\
 $R_c\uparrow$ if $\rho_c(z')=1$ & B $j_c$ & Clear rails & $\Delta_+=2L+\sigma$\\
-$Z_{z'}\uparrow$ & Decode $z'$ & Store $z'$ & $\Delta_+=2L+\sigma$\\
+$Z_{z'}\uparrow$ & Decode $z'$ & Store $z'$ (inclusive) & $\Delta_+=2L+\sigma$\\
 \bottomrule
 \end{tabular}
 \end{center}
-The last segment includes its endpoint because Store copies the bit.
-All turns and copies follow Table~\ref{tab:balanced}. In particular
-the West row carries the local symbol west from $D_o$ to the edge,
-and the eastern input from the opposite edge to $E_e$. The ranges
-are disjoint since $x(D_o)<x(E_e)$. The South and Back rows simply
-connect their two turns. A row of A starts only for a correct west
-guess and stops at its first lit veto on $O,N$ or turns onto $T$.
-Thus $T_{r_*}$ alone carries a pulse.
+Store copies the last pulse to both outputs at tick $2L$.
+The horizontal paths follow Table~\ref{tab:balanced}. On West the
+local symbol runs from $D_o$ to the edge and the eastern input from
+the opposite edge to $E_e$. These ranges are disjoint since
+$x(D_o)<x(E_e)$. South and Back each connect two turns.
 
-On $S_z$ the fork at $Y_z$ copies the horizontal input and discards the vertical
-one. If $s=o$, the local pulse leaves this fork at $h$ and the
+On $S_z$ the $\mathrm{fork}_H$ at $Y_z$ discards the vertical input.
+If $s=o$, the local pulse leaves this fork at $h$ and the
 southern pulse stops there at $3h$. On $N_z$ Clear A stops the northern
 pulse above the South row where the local copy enters. The intervening
 outputs stay zero even if $n=o$.
 
-\runin{Where a guess survives.}Let $r_*$ be the winning A row,
-carrying the true $\omega,n,a$. For a B row $j$ with guesses $e',s',b'$
-and rail $c$, put
-$\tilde z=f((\ell a+b')\bmod q,\omega,e',n,s')$.
+\runin{Where a guess survives.}At height $y_A(r)$ the eastbound output is one exactly when
+\[
+\begin{aligned}
+ x(W_{\omega_r})\le x&<x(T_r), & t-x-y_A(r)&=L-\sigma,\\
+ \omega_r&=\omega, & x\ge x(O_o)&\ \Longrightarrow\ a_r=a,\\
+ && x\ge x(N_n)&\ \Longrightarrow\ n_r=n .
+\end{aligned}
+\]
+Thus $T_{r_*}$ alone carries a pulse.
 At height $y_B(j)$ the westbound output is one exactly when
 \[
 \begin{aligned}
- x(R_c)<x&\le x(S_{s'}), & t+x+y_B(j)&=2L+\sigma,\\
- s'&=s, & x\le x(E_e)&\ \Longrightarrow\ e'=e,\\
- && x\le x(T_{r_*})&\ \Longrightarrow\ \rho_c(\tilde z)=1,\\
- && x\le x(J_o)&\ \Longrightarrow\ b'=b .
+ x(R_{c_j})<x&\le x(S_{s_j}), & t+x+y_B(j)&=2L+\sigma,\\
+ s_j&=s, & x\le x(E_e)&\ \Longrightarrow\ e_j=e,\\
+ && x\le x(T_{r_*})&\ \Longrightarrow\ \rho_{c_j}(v_{r_*,j})=1,\\
+ && x\le x(J_o)&\ \Longrightarrow\ b_j=b .
 \end{aligned}
 \]
-For the induction, the source checks $s'=s$. A step west adds a
-condition exactly at a lit test lane. A veto on an unlit lane passes
-the row unchanged, and each test preserves its vertical input.
+Row $j$ starts at $S_{s_j}$ exactly when $s_j=s$. At $E_e$ the pulse
+survives exactly when $e_j=e$. Then $T_{r_*}$ checks the rail bit and $J_o$
+checks $b_j=b$. In either table only lit lanes add conditions.
+A veto on an unlit lane passes the row unchanged, and each test
+preserves its vertical input.
 
 \runin{Decoding and reset.}At the joins all three tests apply, so
 only $j_c$ can inject a pulse into $R_c$. Its trial answer is $z'$.
@@ -283,7 +285,7 @@ At Clear A, $x\le14q$ gives $t\le2L+4q-\sigma<2L$.
 At Clear B and Clear rails, $x+y>\sigma$, so the returning test
 pulses stop before $2L$. The southern input stops at Store at $3h$.
 The outbound paths have already continued into neighbouring squares
-and every trial row has either met its veto or reached its turn or
+and every trial pulse has either met its veto or reached its turn or
 join. At tick $2L$ only the two outputs of
 the storage fork for $z'$ remain.
 Their position distinguishes the new state.

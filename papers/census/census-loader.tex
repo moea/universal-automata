@@ -1,11 +1,10 @@
 \section{Printing the Rule~54 input in logarithmic space}\label{sec:loader}
 
-The obstacle to Richard's logspace requirement~\cite[Definition~1.1]{richard}
-is a tape half represented by a unary counter. Printing that counter
-already costs exponentially many bits, wherever we cut the tails.
-Instead we print two short streams. The tag program reads a digit
-from the first, doubles the counter and adds the digit. The second
-stream tells it when to hand control to the interpreter.
+The original row encodes a tape half by a unary counter
+whose exponential length obstructs Richard's logspace
+requirement~\cite[Definition~1.1]{richard}. We print two short streams.
+One supplies digits for the tag program to build the counter,
+the other tells it when to release the interpreter.
 
 Fix a binary machine $M$ with $s$ states and initial state $i$.
 On input $w$ of length $n$ the head scans the first bit. The left
@@ -85,12 +84,12 @@ Among six controls per state, control $6i+\alpha$ has
 $40(6i+\alpha+1)$ frame zeros. The four further frames encode mark,
 zero, one and boundary. Replacing frame zeros by $01$ and retaining
 ones costs 80 to $480s$ bits for the control and $8,28,48,68$ for
-the four frame types. Thus $d=|\rho|$ satisfies
+the four frame types. Thus $n_\rho=|\rho|$ satisfies
 \[
-             28m+156\ \le d\le\ 48m+480s+76 .
+             28m+156\ \le n_\rho\le\ 48m+480s+76 .
 \]
 The first bit is least significant and the last is one, so
-$r_*=\operatorname{value}(\rho)\ge2^{d-1}$. At two letters per unit
+$r_*=\operatorname{value}(\rho)\ge2^{n_\rho-1}$. At two letters per unit
 and 198 bits per letter the queue has $u\ge396\cdot2^{28m+155}$ data
 slots.
 
@@ -115,9 +114,8 @@ logspace transducer emits only polynomially many bits.
 
 \begin{proof}[Proof of Theorem~\ref{thm:loader}]
 The interpreter starts scanning zero. Its left tape encodes the program,
-so we can print its value $l$ in unary at fixed cost for $M$.
-Two short binary streams build $r_*$. One supplies digits most
-significant first, the other signals release.
+so printing its value $l$ in unary costs a constant for fixed $M$.
+The two streams build $r_*$ most significant digit first.
 
 Fold seventeen letters onto retained letters with identical original
 productions, and use their freed codes for the loader. Folding commutes
@@ -129,10 +127,10 @@ so $r\mapsto2r+b$. At $h'=0$ it repeats. At $h'=1$ the next sweep
 releases the folded interpreter queue
 $\mathtt1(\mathtt{22})^l\mathtt{00}(\mathtt{33})^r$.
 During all these sweeps, including release, only loader letters and the
-guard are active. None can select 98. \paperlink[14]{census/supplement.pdf}{Supplementary Appendix~H} gives
+guard are active. None can select 98. \paperlink[13]{census/supplement.pdf}{Supplementary Appendix~H} gives
 the productions and the parity calculation for each sweep.
 
-\runin{Scheduling the digits and release.}Round $d$ up to the least
+\runin{Scheduling the digits and release.}Round $n_\rho$ up to the least
 power of two $N$. Pad $r_*$ on the left to $N$ digits $b_1,\ldots,b_N$,
 most significant first. Write $j\preceq k$ for inclusion of set bits.
 By Lucas's theorem~\cite{lucas}, $\binom{k}{j}$ is odd exactly when
@@ -173,49 +171,43 @@ at $r=r_*$.
 \runin{Time to release.}After $j$ digits the counter is
 $r_j=\lfloor r_*/2^{N-j}\rfloor$. The two sweeps for the next digit
 take $O(N+l+r_j)$ tag deletions by the word forms in
-\paperlink[14]{census/supplement.pdf}{Supplementary Appendix~H}.
+\paperlink[13]{census/supplement.pdf}{Supplementary Appendix~H}.
 Since $\sum_{j=0}^N r_j<2r_*$, the total including the release sweep
 is $O(N^2+Nl+r_*)$. Release alone processes $r_*$ counter pairs.
 For fixed $M,i$, $l$ is constant and $N=O(n+1)$, so loading costs
 $\Theta(r_*)$ tag deletions, exponential even for an immediate halt.
-Each deletion reads two 198-bit frames besides any padding, giving
-at least $396r_*$ queue reads. This count excludes flight times.
+Each deletion reads at least two 198-bit frames, giving at least
+$396r_*$ queue reads. Variable padding and the flights and collisions
+within a read preclude inferring a comparable upper bound on
+elementary time.
 
 Any deletion-two loader appending at most four letters grows by at
 most two per step. Starting with $O(n+1)$ letters it therefore needs
 $\Omega(r_*)$ deletions to hand over this particular unary queue of
 length $3+2l+2r_*$.
 
-\runin{Changing the program.}Three facts transfer the detector.
-First, $\pi'$ uses the same 198-bit frames, 396 phases and padding.
-The pair argument of Lemma~\ref{lem:signal} applies during loading
-and folded interpretation. The queue reads one at phase~98 exactly
-on halting.
+\runin{Changing the program.}The pair argument of
+Lemma~\ref{lem:signal} applies throughout loading and folded
+interpretation. With unchanged frames and padding and at most four
+letters per production, each appendant still ends in one and has
+weight $1{,}233$. The queue reads one at phase~98 exactly on halting.
 
-Second, the three initial padding tokens supply at least three ones.
-Every production has at most four letters, so the padding calculation
-still gives weight $1{,}233$ and a final one. At the same pitch $P$
-and reset $(8,1242)$, Lemma~\ref{lem:geometry} gives the flights,
-collisions and crossing on the new orbit. In Lean the compact build
-rechecks the checkpoint identities \code{start\_bits} and
-\code{physicalSweepExact} with this seed and program, using the same
+The three initial padding tokens supply three ones. Keeping pitch $P$
+and reset $(8,1242)$ gives the flights, collisions and crossing of
+Lemma~\ref{lem:geometry}. Lean rechecks \code{start\_bits} and
+\code{physicalSweepExact} on this seed and program, reusing the
 local encounter equalities.
 
-Third, the phase test must be checked afresh. Summing the station
-costs gives the new cycle length and offset before phase~98,
+The recurrence of Section~\ref{sec:detector} gives
 \[
              C'=56{,}933{,}154,\qquad D'=20{,}864{,}914.
 \]
-Indexing station $K=106{,}009$ in the consecutive batches
-$p,(p+1)\bmod396$ reproduces the table in Section~\ref{sec:word}
-for every $p$, including 395. Thus its tenth bit vanishes only at
-phase~98. Both programs emit the single letter 99 there. The
-identical padding and reset give the same 165,819 stations at
-the same relative positions. Even $\ell-2=-4KP+7$ lies in this
-batch, at the low bit of the second digit of $\mathtt{c71dc77ef}$.
-The gap and train agree through $h+1$ before the next slot.
-The proof of Theorem~\ref{thm:word} now applies with the same padded
-word and eight probes.
+Station $K$ reproduces the table in Section~\ref{sec:word}
+at all 396 phases, including the wrap from 395 to 0. At phase~98
+both programs emit just letter 99 with identical padding and reset.
+Thus all 165,819 stations agree through the western margin $\ell-2$,
+and the gap and train agree through $h+1$. The proof of
+Theorem~\ref{thm:word} applies with the same padded word and probes.
 
 \runin{What to print.}The initial word has $4N+2l+6$ letters.
 Including padding, the queue length satisfies
@@ -225,7 +217,7 @@ Including padding, the queue length satisfies
     &\le 76{,}032m+396l+760{,}320s+123{,}552 ,
 \end{aligned}
 \]
-using $N\le2d+1$ and the bound on $d$. Cut after cell 3 and before
+using $N\le2n_\rho+1$ and the bound on $n_\rho$. Cut after cell 3 and before
 $4P(u'+1)$. Read the $4PC'$ cells ending at 3 left to right for the
 left period, and one receiver slot of $4P$ cells for the right.
 The middle contains the remaining $4P-4$ cells of slot zero and
@@ -238,7 +230,7 @@ Concatenation uses the first length. Reversal and dropping a head just
 reindex. For unequal substitution blocks rescan, summing prefix
 lengths to locate the block and offset.
 
-Double from one to round up $d$. For $x_{N-k}$ scan $j=k,\ldots,0$.
+Double from one to round up $n_\rho$. For $x_{N-k}$ scan $j=k,\ldots,0$.
 Include bit $j$ of $\rho$ (zero-based, extended by zeros) in the XOR
 if the bitwise AND of $j,k$ is $j$. Complement for $y$. Substitute
 frame pairs, drop the head and reverse the queue. Replace bits by
@@ -248,7 +240,7 @@ and periods and emit the framed result.
 For fixed $M,i$ the loops have constant nesting depth, each with an
 index and accumulator bounded by $O(n+1)$. None stores $r_*$.
 Thus $O(\log(n+2))$ work cells suffice even on empty input
-(\paperlink[14]{census/supplement.pdf}{Supplementary Appendix~H}).
+(\paperlink[13]{census/supplement.pdf}{Supplementary Appendix~H}).
 \end{proof}
 
 \Needspace{14\baselineskip}

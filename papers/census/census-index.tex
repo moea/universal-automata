@@ -1,12 +1,10 @@
 \clearpage
 \section{Finding the witnesses for a given rule}\label{app:witnesses}
 
-This index gives the choices in
-\paperlink[5]{census/census.pdf}{Theorem~1 of the main article}. Look up the representative
-or its colour exchange. On exchanging, complement the start and every
-prescribed colour, leaving coordinates and the bitmap of changes alone.
-The representative is the rule used for the construction and may have
-the larger number. All site counts are achieved bounds.
+For \paperlink[5]{census/census.pdf}{Theorem~1} follow the link on
+\hyperlink{classindex.1}{page~1}. The first number is the representative, even if larger.
+For its exchange complement the start and prescribed colours, keeping
+coordinates and the bitmap of changes. Site counts are achieved bounds.
 
 \subsection{The 296 direct codes}\label{sec:direct-index}
 For \paperlink[12]{census/census.pdf}{Theorem~3} put $P=2^{24}$, $\ell=-4\cdot106{,}009P+9$ and
@@ -17,63 +15,91 @@ $v_*=2P+39{,}977$. The eight prescribed bits are
  \eta_i&0&1&0&0&1&0&1&0
 \end{array}
 \]
-Appendix~\ref{app:direct} gives the column codes and
-Appendix~\ref{app:cuts} the cuts. To look up a rule in Lean or the data files, convert
-with \repofile{papers/wolfram.py}{\code{papers/wolfram.py}}. Rule~2588 has
-\code{host} entry \code{2442} in \repopath{data/staggered.csv}.
-The entry $(h,c)$ means keep rows $c+1-h$ through $c$ between copies
-of the zero-source code. A dash means repeat vertically.
-
-\runin{Reading the table.}For each $i\in S_8$ prescribe $\eta_i$ at
-$(gi,y)$, taking the first row $y$ for even $i$ and the second for odd
-$i$. Invert the bits indicated by the next column. Write $L_y^b$
-for an additional bit $b$ at $(g\ell,y)$ and $(x,y)^b$ for one at
-physical coordinates $(x,y)$. Here $g$ is the number of columns
-per bit. In rule numbers take $u,v,w,z\in\{0,1\}$.
+The \emph{Code} column links to the table or section giving the layout.
+Repeat vertically for a dash in $(h,c)$. Otherwise keep rows
+$c+1-h$ through $c$ between copies of the zero-source code.
+For each $i\in S_8$ prescribe $\eta_i$ at $(gi,y)$ with $g$ columns per bit.
+Use the first $y$ for even $i$, the second for odd $i$, and invert as shown.
+Extra bits $L_y^b$ and $(x,y)^b$ prescribe $b$ at $(g\ell,y)$ and
+$(x,y)$ respectively. In rule numbers $u,v,w,z\in\{0,1\}$.
+% One destination per representative. A named family supplies its membership
+% here, while a literal list doubles as the visible first column.
+\ExplSyntaxOn
+\NewDocumentCommand{\probetargets}{m}
+  {\raisebox{1em}[0pt][0pt]{\clist_map_inline:nn{#1}{\hypertarget{probe:##1}{}}}}
+\ExplSyntaxOff
+\newcommand{\probenums}[1]{\probetargets{#1}#1}
 \begin{center}\small
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}lccccr@{}}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llccccr@{}}
 \toprule
-Representatives & $(h,c)$ & Rows & Invert & Extra bits & Sites\\\midrule
-\multicolumn{6}{@{}l}{\emph{Single columns, $g=1$, repeated vertically}}\\
-Checkerboard except 2588 & --- & $1,0$ & --- & --- & 8\\
-Double rows of the checkerboard & --- & $2,0$ & --- & --- & 8\\
-$52+2u+128v+256w+2048z$ & --- & $3,0$ & --- & --- & 8\\
-1561, 1563, 1817, 2532 & --- & $0,0$ & --- & $L_1^1,L_2^0$ &10\\
-231, 1816, 3864 & --- & $0,0$ & even & see below &11\\
-909, 3186 & --- & $0,0$ & $1,2\bmod4$ & $L_1^0,L_4^1,(0,4)^0$ &11\\
-Remaining 109 single columns & --- & $0,0$ & --- & --- &8\\
+Representatives & Code & $(h,c)$ & Rows & Invert & Extra bits & Sites\\\midrule
+\multicolumn{7}{@{}l}{\emph{Single columns, $g=1$, repeated vertically}}\\
+\probetargets{44, 46, 60, 62, 108, 110, 124, 126, 172, 174, 188, 190, 236, 238, 252,
+  254, 300, 302, 316, 318, 364, 366, 380, 382, 428, 430, 444, 446, 492,
+  494, 508, 510, 556, 558, 572, 574, 620, 622, 636, 638, 684, 686, 700,
+  702, 748, 750, 764, 766, 812, 814, 828, 830, 876, 878, 892, 894, 940,
+  942, 956, 958, 1004, 1006, 1020, 1022}%
+64 vertical copies & \hyperref[sec:clock]{\S\ref*{sec:clock}} & --- & $0,0$ & --- & --- &8\\
+\probenums{217, 219, 473, 475} & \ref{tab:codes54} & --- & $0,0$ & --- & --- &8\\
+\probetargets{198, 212, 214, 220, 222, 230, 244, 246, 390, 398, 422, 454, 462, 468, 470,
+  476, 478, 486, 500, 502, 902, 910, 934, 966, 974, 998, 2246, 2278, 2502,
+  2534}%
+30 using $ab,aabb,a0ab0b$ & \ref{tab:windows} & --- & $0,0$ & --- & --- &8\\
+\probetargets{30, 94, 242, 243, 284, 286, 472, 2078, 2332, 2520, 2521}%
+11 staggered (listed below) & \ref{tab:staggered} & --- & $0,0$ & --- & --- &8\\
+\probetargets{12, 28, 76, 92, 524, 540, 588, 1036, 1052, 1068, 1084, 1100, 1116, 1132,
+  1148, 1548, 1564, 1580, 1596, 1612, 1628, 1644, 1660, 2060, 2076, 2092,
+  2108, 2124, 2140, 2156, 2172, 2572, 2604, 2620, 2636, 2652, 2668, 2684,
+  3084, 3100, 3116, 3132, 3148, 3164, 3180, 3196, 3596, 3612, 3628, 3644,
+  3660, 3676, 3692, 3708}%
+54 checkerboards (omit 2588) & \hyperlink{layout:checker}{\S\ref*{sec:staggered}} & --- & $1,0$ & --- & --- & 8\\
+\probetargets{14, 268, 270, 526, 780, 782, 1038, 1070, 1292, 1294, 1324, 1326, 1550,
+  1582, 1804, 1806, 1836, 1838, 2062, 2094, 2316, 2318, 2348, 2350, 2574,
+  2606, 2828, 2830, 2860, 2862, 3086, 3118, 3340, 3342, 3372, 3374, 3598,
+  3630, 3852, 3854, 3884, 3886}%
+42 doubled checkerboards & \hyperlink{layout:checker}{\S\ref*{sec:staggered}} & --- & $2,0$ & --- & --- & 8\\
+\probetargets{52, 54, 180, 182, 308, 310, 436, 438, 2100, 2102, 2228, 2230, 2356, 2358,
+  2484, 2486}%
+$52+2u+128v+256w+2048z$ & \ref{tab:staggered} & --- & $3,0$ & --- & --- & 8\\
+\probenums{1561, 1563, 1817, 2532} & \ref{tab:windows} & --- & $0,0$ & --- & $L_1^1,L_2^0$ &10\\
+\probenums{231, 1816, 3864} & \ref{tab:staggered} & --- & $0,0$ & even & see below &11\\
+\probenums{909, 3186} & \ref{tab:staggered} & --- & $0,0$ & $1,2\bmod4$ & $L_1^0,L_4^1,(0,4)^0$ &11\\
 \midrule
-\multicolumn{6}{@{}l}{\emph{Single columns, $g=1$, with a cut (Table~\ref{tab:cuts})}}\\
-$2288+2u+8v+256w$ & $5,3$ & $0,0$ & --- & --- &8\\
-821, 3274 & $6,4$ & $0,0$ & --- & $L_{-1}^0$ &9\\
-3266 & $5,2$ & $0,0$ & --- & $L_{-2}^1$ &9\\
-2289, 2291, 2545, 2547 & $6,3$ & $0,0$ & --- & --- &8\\
-372, 373, 2420 & $4,2$ & $1,0$ & even & $L_{-1}^1$ &9\\
-1674, 1675, 3722 & $4,2$ & $1,0$ & even & --- &8\\
-1249, 1251, 1505 & $4,2$ & $1,0$ & even & --- &8\\
-2588, 2590, 2844 & $4,2$ & $1,0$ & even & $L_{-1}^0$ &9\\
-2297, 2299, 2553, 2555 & $7,2$ & $0,0$ & --- & --- &8\\
-1953, 2142 & $5,2$ & $0,0$ & even & $L_{-1}^1$ &9\\
+\multicolumn{7}{@{}l}{\emph{Single columns, $g=1$, with a cut}}\\
+\probetargets{2288, 2290, 2296, 2298, 2544, 2546, 2552, 2554}%
+$2288+2u+8v+256w$ & \ref{tab:cuts} & $5,3$ & $0,0$ & --- & --- &8\\
+\probenums{821, 3274} & \ref{tab:cuts} & $6,4$ & $0,0$ & --- & $L_{-1}^0$ &9\\
+\probenums{3266} & \ref{tab:cuts} & $5,2$ & $0,0$ & --- & $L_{-2}^1$ &9\\
+\probenums{2289, 2291, 2545, 2547} & \ref{tab:cuts} & $6,3$ & $0,0$ & --- & --- &8\\
+\probenums{372, 373, 2420} & \ref{tab:cuts} & $4,2$ & $1,0$ & even & $L_{-1}^1$ &9\\
+\probenums{1674, 1675, 3722} & \ref{tab:cuts} & $4,2$ & $1,0$ & even & --- &8\\
+\probenums{1249, 1251, 1505} & \ref{tab:cuts} & $4,2$ & $1,0$ & even & --- &8\\
+\probenums{2588, 2590, 2844} & \ref{tab:cuts} & $4,2$ & $1,0$ & even & $L_{-1}^0$ &9\\
+\probenums{2297, 2299, 2553, 2555} & \ref{tab:cuts} & $7,2$ & $0,0$ & --- & --- &8\\
+\probenums{1953, 2142} & \ref{tab:cuts} & $5,2$ & $0,0$ & even & $L_{-1}^1$ &9\\
 \midrule
-\multicolumn{6}{@{}l}{\emph{Pairs, $g=2$, first three from Table~\ref{tab:codes54}, last four from Table~\ref{tab:spacer}}}\\
-604, 606, 860, 862 & $6,1$ & $-2,-2$ & all & $L_{-4}^1,L_{-1}^0$ &10\\
-564, 692, 820, 948 & --- & $0,0$ & all & $L_2^1$ &9\\
-628, 630, 884, 886 & $6,4$ & $0,0$ & all & $L_{-1}^1,L_3^1$ &10\\
-$737+2u+16v+256w+2048z$ & --- & $4,1$ & --- & $L_3^1,(1,0)^1$ &10\\
-1670, 3718 & --- & $4,2$ & all & $(1,4)^0$ &9\\
-1308 & --- & $6,0$ & --- & $L_1^0$ &9\\
-1489, 1491 & $10,4$ & $2,0$ & --- & $L_{-2}^0$ &9\\
+\multicolumn{7}{@{}l}{\emph{Pairs, $g=2$}}\\
+\probenums{604, 606, 860, 862} & \ref{tab:codes54} & $6,1$ & $-2,-2$ & all & $L_{-4}^1,L_{-1}^0$ &10\\
+\probenums{564, 692, 820, 948} & \ref{tab:codes54} & --- & $0,0$ & all & $L_2^1$ &9\\
+\probenums{628, 630, 884, 886} & \ref{tab:codes54} & $6,4$ & $0,0$ & all & $L_{-1}^1,L_3^1$ &10\\
+\probetargets{737, 739, 753, 755, 993, 995, 1009, 1011, 2785, 2787, 2801, 2803, 3041,
+  3043, 3057, 3059}%
+$737+2u+16v+256w+2048z$ & \ref{tab:spacer} & --- & $4,1$ & --- & $L_3^1,(1,0)^1$ &10\\
+\probenums{1670, 3718} & \ref{tab:spacer} & --- & $4,2$ & all & $(1,4)^0$ &9\\
+\probenums{1308} & \ref{tab:spacer} & --- & $6,0$ & --- & $L_1^0$ &9\\
+\probenums{1489, 1491} & \ref{tab:spacer} & $10,4$ & $2,0$ & --- & $L_{-2}^0$ &9\\
 \bottomrule
 \end{tabular}
 \end{center}
+The eleven staggered rules are 30, 94, 242, 243, 284, 286, 472, 2078, 2332, 2520, 2521.
 In 231, 1816 and 3864 omit the sample at $\ell$ and add
 $L_2^0,L_4^0,(4,0)^1,(5,1)^1$. Test triples at offsets four and five
 with the two shared bits identified. All eight decoded bits must use
 one source origin (\paperlink[22]{census/census.pdf}{Section~8.1 of the article}).
 
 \clearpage
-\runin{Checking a cut in 2588.}The checkerboard of Section~\ref{sec:staggered}
+\runin{\phantomsection\label{ex:2588}The nine sites for 2588 and 2846.}The checkerboard of Section~\ref{sec:staggered}
 carries data in every row, so no horizontal cut isolates it.
 Use the height-four code of Table~\ref{tab:cuts} instead. At even times read down from row zero.
 The even and odd columns are $\mathtt{0}A\mathtt{10}$ and
@@ -81,25 +107,27 @@ $a\mathtt{110}$, where $a$ is the source bit and $A=1-a$. Keep
 $-1\le y\le2$. At odd times the columns become $A\mathtt{001}$
 and $\mathtt{1}a\mathtt{01}$. In both phases rows 2 and 3 are
 independent of the source, as are $-2$ and $-1$. The cut therefore
-survives every tick. Read $1-\eta_i$ in row one for even $i$ and
-$\eta_i$ in row zero for odd $i$. The ninth cell at $(\ell,-1)$
-must be dead. It tests a boundary row at the intended alignment.
+survives every tick. In $S_8$ order take heights \code{01101100}
+and colours \code{00100110}, then add a dead cell at $(\ell,-1)$.
+For 2846 use the same sites with colours \code{11011001} and a live ninth cell.
 
-The \repofile{lean/Rule54/SparseTables.lean}{probe lists} give the
-coordinates. The \repofile{lean/Rule54/SparseCatalogue.lean}{catalogue}
-chooses the cut whenever available. Its 43 cut and 253 periodic
-witnesses use at most eleven sites each.
+The \repofile{lean/Rule54/SparseCatalogue.lean\#L12-L20}{catalogue}
+selects 43 cuts and 253 periodic codes. Convert with
+\repofile{papers/wolfram.py}{\code{papers/wolfram.py}}.
+For 2588 (file identifier 2442) \repofile{data/staggered.csv\#L31}{\code{staggered.csv}}
+gives the periodic checkerboard. Use the
+\repofile{lean/Rule54/BandTables.lean\#L43}{band} and its
+\repofile{lean/Rule54/SparseTables.lean\#L60}{nine probes} for this witness.
 
 \subsection{The 26 circuits}\label{sec:circuit-index}
-Use the row of the representative in
-Table~\ref{tab:tower54} for
-$W,H,G,d,p,v$ and the row of the \emph{same rule} in
-Table~\ref{tab:guards} for the guards.
+For the same representative take
+$W,H,G,d,p,v$ from Table~\ref{tab:tower54} and guards from Table~\ref{tab:guards}.
 Prescribe $v\oplus\eta_i$ at $(p-Wi,H-1)$ and use the listed
 guard coordinates with $H$ subtracted from each height.
 In 131 use all three additions in \paperlink[20]{census/census.pdf}{Figure~5 of the article} and both
 live and dead guards, giving twelve sites. The two-addition version
-in Proposition~\ref{prop:two81} is a different simulation.
+in \paperlink[2]{census/rule110.pdf}{Proposition~1 of the Rule~110
+note}~\cite{rule110note} is a different simulation.
 
 \runin{Reconstructing a circuit.}For the 25 still-wire rules use
 \repopath{lean/Rule54/Circuits/towers.json}. Under \code{circuits}
@@ -133,11 +161,11 @@ the independent boundary checks in the article.
 
 For rule~3344 use entry \code{3232}, layout \code{3216} and delay $d=33$.
 The guard pair $(17,47),(190,51)$ becomes $(17,-513),(190,-509)$.
-Use the histories for rule~3344 in the
-\repofile{lean/Rule54/CircuitMasks.lean}{displacement test}. With eight data sites and two live
-guards every still-wire witness has ten sites. The
+The \repofile{lean/Rule54/CircuitMasks.lean}{displacement test}
+uses this rule's own histories. Eight data sites and two live guards
+suffice on all still wires. The
 \repofile{lean/Rule54/Circuits/replay_452.py}{594 replay}
-works through the complete test for one host.
+runs the complete test for one host.
 
 \subsection{The thirteen intrinsic hosts}\label{sec:alarm-index}
 For 474, 595, 603, 3248, 3250, 3256, 3258, 3474, 3482, 3504, 3506,
@@ -146,7 +174,7 @@ Choose a pixel distinguishing the alarm from blank. For block side
 $w$ and delay $g$, the vertical radius is one, so use spacing
 $w\lceil(w+2g-2)/w\rceil$. Read the alarm colour twice, then the
 blank colour twice. The same pixel in three horizontally adjacent
-blocks gives the separate grid test of \paperlink[26]{census/census.pdf}{Section~10 of the article}.
+blocks gives the separate grid test of \paperlink[25]{census/census.pdf}{Section~10 of the article}.
 
 \runin{Cumulative counts.}At budgets $4,8,9,10,11,12$ the
 \repofile{lean/Rule54/ObserverCounts.lean}{class counts}

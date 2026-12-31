@@ -1,32 +1,22 @@
-There are $q^{q^5}$ labelled cross rules. How many bits must a binary
-host devote to one of them? At a given side $w$, writing out the code
-uses $qw^2$ bits, one square per symbol. Even at a prescribed delay
-and translation, comparing $qw^2$ with $q^5\log_2 q$ would only force
-area of order $q^4\log q$. Worse, if we include the delay and
-translation in the description, neither has a prescribed bound.
-
-We construct a family in which two symbol blocks determine the
-rule. A shared orbit of uniform planes recovers the remaining blocks.
-Commutation lets us compare orbits with different delays and shifts.
-Two markers then ensure that distinct target rules cannot commute.
+There are $q^{q^5}$ labelled cross rules. Even at a prescribed delay
+and translation, counting all $qw^2$ bits of a binary code would
+only force area of order $q^4\log q$. We allow unbounded delays and
+shifts, yet for a large family it suffices to count two blocks.
 
 \needspace{8\baselineskip}
-\runin{The binary bound.}Let $F$ be a binary host whose
-horizontal offsets have absolute value at most $R$. Use the square blocks
-of Definition~\ref{def:1} and write $F^gE=\tau_d Ef$, where $\tau_d$
-translates its argument by $d=(d_x,d_y)$ host cells, so
-$(\tau_d c)(p+d)=c(p)$. Either require
-$d=0$ throughout or allow each simulation its own fixed translation per
-round. Suppose $F$ simulates every labelled $q$-state cross rule under
-the chosen convention, with $q\ge4$. Then one target forces
+\runin{The bound.}Let $F$ have alphabet $A$ and horizontal radius
+at most $R$. Allow each simulation to choose a fixed drift $d$ in
+host cells, so $F^g E=\tau_d E f$, with $(\tau_d c)(p+d)=c(p)$.
+We can also require $d=0$ throughout. Suppose $F$ simulates every
+labelled $q$-state cross rule under the chosen convention, $q\ge4$.
+Put $k_A=\lceil\log_2 |A|\rceil$. One target forces
 \begin{equation}\label{eq:block-lower}
-  \bigl((q-2)^5-q\bigr)\lfloor\log_2 q\rfloor
-  \le 2w^2+\lfloor\log_2 w\rfloor \le 3w^2,
-  \qquad w+|d_x|\le Rg
+ ((q-2)^5-q)\lfloor\log_2 q\rfloor
+ \le 2k_Aw^2+\lfloor\log_2 w\rfloor\le(2k_A+1)w^2,
+ \qquad w+|d_x|\le Rg
 \end{equation}
-in every such simulation, with no cap on the delay $g$.
-In particular $q^5\lfloor\log_2 q\rfloor\le110w^2$, since
-$(q-2)^5-q\ge(q/2)^5-q^5/256=7q^5/256$.
+in every such simulation. For binary hosts $k_A=1$, giving
+$2w^2+\lfloor\log_2 w\rfloor\le3w^2$ on the right.
 
 \runin{A family of incompatible rules.}Use ordinary symbols $0,\ldots,q-3$ and two markers $\#,p$.
 On any cross containing a marker, output $p$ if the west neighbour
@@ -65,19 +55,22 @@ codes. With this common encoding $E$, the targets $f,f'$ satisfy
 Injectivity gives $f f'=f'f$, so $f=f'$. We can therefore omit
 both delay and translation from the count.
 
-Choose a simulation of minimum side for each member of the family,
-and let $b$ be the largest of these minima. Counting pairs of binary
-blocks by side gives
+For any integer $b\ge1$, at most
+$\sum_{j=1}^b |A|^{2j^2}\le b\,2^{2k_A b^2}$ members have a
+simulation of side at most $b$. Take $b$ to be the largest minimum
+side in the family. The count now covers all $q^{(q-2)^5-q}$ members.
+Take logarithms and round $\log_2 q$ down. The left side is now
+integral, so we may round $\log_2 b$ down too. Since
+$\lfloor\log_2 b\rfloor\le b^2$, a target attaining $b$ satisfies
+the area bound in~\eqref{eq:block-lower}. As
+$(q-2)^5-q\ge(q/2)^5-q^5/256=7q^5/256$, this gives
 \[
-  q^{(q-2)^5-q}\le \sum_{j=1}^b 2^{2j^2}\le b\,2^{2b^2}.
+ D_q\le C_A w^2,\qquad C_A=\lceil256(2k_A+1)/7\rceil
+ \quad\text{($110$ for binary hosts).}
 \]
-Use $q\ge 2^{\lfloor\log_2 q\rfloor}$ on the left, take binary
-logarithms and round the right side down. This gives the area bound
-in~\eqref{eq:block-lower} for a target attaining $b$, since every
-simulation of that target has $w\ge b$.
 
 \needspace{7\baselineskip}
-\runin{Propagation.}Suppose $d_x\le0$. Change the column immediately
+\runin{Propagation.}Every member of the family satisfies the second bound. Suppose $d_x\le0$. Change the column immediately
 east of the origin from $0$ to $1$ on the zero plane. The answer at
 the origin changes from $1$ to $0$. Take a leftmost pixel where the
 two symbol blocks differ, say in column $i$. At reset the two runs
@@ -85,15 +78,3 @@ differ in column $i+d_x$ of the host, yet every initial difference
 lies in column $w+i$ or farther east. In $g$ steps information travels
 at most $Rg$ columns, so $Rg\ge w-d_x$. For $d_x>0$ change the western
 column and use a rightmost differing pixel to get $Rg\ge w+d_x$.
-
-\runin{Any fixed alphabet (written extension).}For a host with
-alphabet $A$ under the same simulation hypothesis, the orbit,
-noncommutation and propagation arguments apply verbatim. Only
-the number of pairs changes. Put $k_A=\lceil\log_2 |A|\rceil$.
-Then
-\[
- q^{(q-2)^5-q}\le b\,|A|^{2b^2}\le 2^{(2k_A+1)b^2}.
-\]
-Using $(q-2)^5-q\ge7q^5/256$ as before, a target attaining $b$
-forces $D_q\le C_A w^2$ and $w+|d_x|\le Rg$, where
-$C_A=\lceil256(2k_A+1)/7\rceil$. For a binary host $C_A=110$.

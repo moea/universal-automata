@@ -1,13 +1,15 @@
 import {defineConfig} from 'vite'
 import {readFileSync} from 'node:fs'
-// Include each supplement alongside its article in the static build.
+// Include each supplement and note alongside its article in the static build.
 const papers = [
   'papers/finite-start/finite-start.pdf',
   'papers/finite-start/supplement.pdf',
   'papers/intrinsic/intrinsic.pdf',
   'papers/intrinsic/optimisations.pdf',
   'papers/census/census.pdf',
-  'papers/census/supplement.pdf'
+  'papers/census/supplement.pdf',
+  'papers/census/rule110.pdf',
+  'papers/census/clock.pdf'
 ]
 const bundled = ['three','lucide','@fontsource-variable/inter','@fontsource/ibm-plex-mono']
 export default defineConfig({

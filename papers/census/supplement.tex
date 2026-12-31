@@ -1,25 +1,23 @@
 \input{../shared/article-preamble}
 \hypersetup{pdftitle={Constructions and Witnesses for the Planar Pattern-Occurrence Census},pdfauthor={Moe Aboulkheir}}
-% Continue the theorem numbering of the main article.
-\setcounter{theoremx}{6}
 \begin{document}
 \title[Constructions and Witnesses for the Planar Pattern-Occurrence Census]{Constructions and Witnesses for the\\ Planar Pattern-Occurrence Census}
 \input{../shared/byline}
 
 \begin{abstract}
 We index the witnesses for all 335 classes in the
-\paperlink{census/census.pdf}{planar pattern-occurrence census}
-and give the Rule~54 tests, layouts, collision tables and loader
-(Appendices~\ref{app:separate}--\ref{app:marker}).
-Appendix~\ref{app:limit-proofs} treats decidability.
-Appendices~\ref{sec:rule110}--\ref{sec:prediction} cover Rule~110 and point prediction.
+\paperlink{census/census.pdf}{planar pattern-occurrence census}.
+Appendices~\ref{sec:clock}--\ref{app:452} give layouts and guard checks,
+\ref{app:encounters}--\ref{app:marker} give Rule~54 collisions, the loader
+and a shorter marker, and~\ref{app:limit-proofs} proves two limitations.
 \end{abstract}
 \maketitle
 
 \input{census-directory}
 \clearpage
 
-\section{Where to read a simulated cell}\label{sec:clock}
+\appendix
+\section{Counting layouts and reading a simulated cell}\label{sec:clock}
 
 Our rules use the centre and its four edge neighbours. Wolfram's bit
 order~\cite[p.~928]{nks} from least to most significant is
@@ -28,71 +26,34 @@ survival (S) depend on the live neighbour count, distinguishing
 adjacent (2a) and opposite (2o) pairs. On the line $(\ell,m,r)$
 selects bit $4\ell+2m+r$ of the rule number~\cite{wolfram83}.
 
-Let $a_k$ be generation $k$ of the source row $a$, and $F$ the host
-map. In $C_a$ repeat one $W\times H$ block at $(Wj,-Hk)$ for
-$j\in\mathbb Z$, $k\ge0$, measuring right and down from its top left.
-At $(Wj,H)$ put a cap of the same size chosen by $a(-j)$, reversing
-source order. Leave $y\ge2H$ dead. Starting after $d$ ticks, move
-up one block and across $s$ columns every $G$ ticks. Read at offset
-$p$ on the bottom edge, with colour $v$ for zero and XOR denoted
-by $\oplus$.
-\begin{equation}\label{eq:read}
- a_k(i)=v\oplus F^{Gk+d}(C_a)\bigl(W(sk-i)+p,\ H-1-Hk\bigr)
- \qquad (i\in\mathbb Z,\ k\ge0).
-\end{equation}
-For the exchanged rule complement $C_a$ and $v$.
+\runin{Three layouts for 162 classes.}Each row below fixes six of the
+twelve entries. The rest are arbitrary. A vertical copy repeats each bit
+down its entire column (\paperlink[17]{census/census.pdf}{(1) of the article}).
+For the two staggered layouts see Section~\ref{sec:staggered}.
+\begin{center}\small
+\begin{tabular}{@{}lllr@{}}
+\toprule
+Layout & On & Off & New classes\\\midrule
+Vertical copy & B1, B2o, S2o & B0, S3, S4 & 64\\
+Checkerboard & B1, B2o & B0, S0, B3, B4 & 56\\
+Checkerboard with doubled rows & B1, B2o & B0, S1, B2a, B3 & 42\\
+\bottomrule
+\end{tabular}
+\end{center}
+Each staggered layout shares eight rules with the vertical copy.
+The two staggered layouts share sixteen, including two common
+to all three. Thus the last row adds $64-8-16+2=42$ rules.
+No exchange of a listed rule is in the union. Indeed, both rules
+would need B2o on, forcing S2o off in both and excluding vertical
+copies. Both would then have B3 off, forcing S1 on and excluding
+doubled rows. Two checkerboards are impossible since B4 off forces
+S0 on in the exchange.
 
+The directory gives one witness per class. In 604 it uses a pair
+of columns and in 2588 a different staggered code, since these
+choices also admit finite bands (Appendix~\ref{app:cuts}).
 
-\section{Two added cells in rule 131}\label{sec:two81}
-
-Start with the 78 black sites of Naszvadi's component~\cite{naszvadi21}
-in \paperlink[20]{census/census.pdf}{Figure~5 of the article}.
-Translate by $(128k,64j)$ for $k\ge0$, $j\in\mathbb Z$. In lane $j$
-fill columns $0,1$ from $64j+2$ to $64j+4$ and set $(2,64j+3)$ to
-$a(-j)$. All other sites start dead. With $(x,y)=(Y+16,131-X)$
-each block is $64\times128$. In figure coordinates read
-$(128k+4,3-64i)$ at time $516k+4$.
-
-\begin{proposition}[two additions]\label{prop:two81}
-The original layout runs Rule~110. Adding $(30,22)$ and $(49,20)$
-per component gives Rule~54 with the same timing. Complement
-starts and readout for rule~1775.
-\end{proposition}
-\begin{proof}
-Use signed time $u=t-516k$. For $\ell,m,r$ centred at $-j$ in
-generation $k$ the left seam carries $m$ and $r\oplus m$, the
-right $\ell$ and $m\oplus\ell$. The bottom depends only on $m$.
-The top copies the bottom history for the output at $u-516$.
-Matching both lines of each seam supplies each block with the
-prescribed boundary inputs.
-
-With two additions a late pulse can mean zero. On the
-\repofile{data/stripe81.py}{eight-lane cylinder} $\mathtt{00010111}$
-the outputs agree at 520, yet at 521 the binary history wrongly
-predicts a live cell at $(131,451)$ in lane 7.
-
-Use symbols $0,1,2$ for silence, a prompt pulse and a pulse four ticks
-late. Only 1 decodes to one. In increasing source order allow 2 only
-immediately after 1. Start binary. Apply $m\oplus(\ell\lor r)$ to the
-decoded bits. Emit 1 for a one, 2 on $\mathtt{011},\mathtt{211},\mathtt{200}$
-and 0 otherwise. This preserves legality. Indeed, if a triple
-emits 2, the preceding triple has form $x01$, $121$ or $120$ and
-emits 1. Delay the live port history by four ticks for 2. The first
-lateral channel carries the middle pulse. The second fires on unequal
-symbols, four ticks late if neither is prompt.
-
-Lean checks both seam lines through step 534 for
-\repofile{lean/Universal/Stripe81/Finite.lean}{8 binary} and
-\repofile{lean/Universal/Stripe81/TwoFinite.lean}{17 legal ternary}
-triples, both caps and a blank block. At $u=4$ offset 19 reads
-the decoded middle bit. Unused blocks alternate until a common
-start at zero. From 528 the seams depend only on parity and the
-framed block repeats after six steps, extending~\eqref{eq:read}
-indefinitely with $s=v=0$.
-\end{proof}
-
-\clearpage
-\input{clock-proof}
+\input{census-readout}
 \input{census-index}
 \input{direct-witnesses}
 \input{host-guards}
@@ -102,220 +63,5 @@ indefinitely with $s=v=0$.
 \input{loader-implementation}
 \input{census-marker}
 \input{limit-proofs}
-
-\needspace{22\baselineskip}
-\section{Twenty-six circuits for Rule 110}\label{sec:rule110}
-Write $F_{110}$ for the global map of Rule~110. Its local function is
-$f(\ell,m,r)=(m\lor r)\land\neg(\ell\land m\land r)$.
-\begin{theoremx}[Rule~110 on single-use circuits]\label{thm:D}
-The 26 rules of Table~\ref{tab:110} and their exchanges run Rule~110
-forever from every starting row with readout~\eqref{eq:read}.
-\end{theoremx}
-
-\begin{table}[!ht]
-\caption{Rule~110 layouts. Each pair lists the host and its exchange.
-Parameters are for the host. Complement the layout and $v$ for the exchange.
-The delay $d$ is 4 in rule~131, 14 in rule~3098 and 199 elsewhere.}\label{tab:110}
-\centering\small
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}rr@{$\times$}lrrrr@{\qquad}rr@{$\times$}lrrrr@{}}
-\toprule
-Rules & \multicolumn{2}{c}{Block} & $G$ & $s$ & $p$ & $v$ &
-Rules & \multicolumn{2}{c}{Block} & $G$ & $s$ & $p$ & $v$ \\\midrule
-131/1775 & 64 & 128 & 516 & 0 & 19 & 0 & 3120/3954 & 180 & 828 & 1392 & 0 & 8 & 1 \\
-594/3135 & 190 & 874 & 1474 & $-1$ & 9 & 0 & 3122/3698 & 180 & 864 & 1434 & 0 & 8 & 1 \\
-1082/3667 & 200 & 980 & 1580 & $-1$ & 9 & 1 & 3128/3922 & 180 & 864 & 1450 & $-1$ & 8 & 1 \\
-1618/3131 & 200 & 1180 & 1902 & $-1$ & 11 & 0 & 3130/3666 & 200 & 1180 & 1952 & 0 & 9 & 1 \\
-1650/3123 & 170 & 918 & 1504 & $-1$ & 9 & 0 & 3216/3946 & 180 & 900 & 1462 & $-1$ & 9 & 1 \\
-1696/4003 & 170 & 748 & 1250 & $-1$ & 8 & 1 & 3218/3690 & 200 & 1200 & 1902 & 0 & 10 & 1 \\
-1698/3747 & 170 & 748 & 1258 & $-1$ & 8 & 1 & 3344/3960 & 180 & 918 & 1512 & 0 & 9 & 1 \\
-1704/3971 & 170 & 748 & 1262 & $-1$ & 8 & 1 & 3346/3704 & 180 & 846 & 1408 & 0 & 8 & 1 \\
-1706/3715 & 170 & 714 & 1224 & $-1$ & 8 & 1 & 3352/3928 & 200 & 1280 & 2030 & 0 & 10 & 1 \\
-3088/3962 & 180 & 990 & 1668 & 0 & 9 & 1 & 3354/3672 & 200 & 1120 & 1825 & 0 & 10 & 1 \\
-3090/3706 & 180 & 882 & 1446 & $-1$ & 8 & 1 & 3376/3952 & 180 & 792 & 1302 & $-1$ & 8 & 1 \\
-3096/3930 & 200 & 1240 & 2010 & $-1$ & 15 & 1 & 3378/3696 & 180 & 792 & 1322 & $-1$ & 8 & 1 \\
-3098/3674 & 200 & 1120 & 1823 & 0 & 10 & 1 & 3472/3944 & 220 & 1078 & 1712 & $-1$ & 11 & 1 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-
-\runin{Reconstructing the start.}For 131 use Section~\ref{sec:two81}.
-In \repopath{data/rule110.json} find each other host by its
-\code{rule} identifier. For rule~3376, run
-\repofile{papers/wolfram.py}{\mbox{\code{python3 papers/wolfram.py 3376}}}
-from the repository root to get \code{3744}.
-Each row lists dead and live cells as \code{.} and \code{\#}.
-Move the last $q$ rows of \code{block} to its top, with $q=10$
-in 3096 and $q=5$ elsewhere. Prepend a copy of these rows to
-\code{foot} and pad below with dead rows to height $H$ for the zero cap.
-For the one cap apply each \code{signal} triple $(y,x,b)$ by setting
-row $y+q-H$, column $x$ of the cap to $b$, indexing from zero.
-The \repofile{data/check_patterns.py}{pattern checker} compares all
-three pictures with the Lean literals.
-
-For example, in 3376 read cell~0 at $(8,791)$ at step 199 and $(-172,-1)$ at
-step 1,501. A dead cell then means $a_1(0)=1$. Relative to the
-\repofile{data/README.md}{distributed pattern} these sites have heights
-$791-q=786$ and $-1-q=-6$.
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=.91\linewidth]{figures/fig-rule110.pdf}
-\caption{One block in rule~3376, with the circuit and physical layout
-at the same scale. Signals run to the right. Top and bottom wires
-join adjacent blocks. At the first veto the marked input $m$ blocks
-$r$, giving the orange wire $P$. Zigzags delay signals.
-\repofile{papers/census/figures/fig-rule110.pdf}{Open the full-size vector drawing}.}\label{fig:14}
-\end{figure}
-
-
-\begin{proof}[Proof of Theorem~\ref{thm:D}]
-Proposition~\ref{prop:two81} covers 131. The other 25 layouts use
-still wires one to three cells wide, seven splits, five vetoes and two
-disjoint merges (Figure~\ref{fig:14}). A split duplicates a pulse.
-A veto computes $a\land\neg b$ with $b$ arriving first to block $a$.
-A disjoint merge joins mutually exclusive pulses.
-
-Let $c(j)$ be the bit entering block $j$ from below. Set
-$(r,m,\ell)=(c(j),c(j+1),c(j+2))$ since caps reverse source order.
-The block receives $m$ and $R(j+1)=m\land\ell$ from its right
-and sends $r$ and $R(j)=r\land m$ to its left.
-Sending $r$ requires no incoming message and sending $R(j)$ needs
-only $m$. Write $R=R(j)$.
-\[
-\begin{aligned}
- P&=r\land\neg m,& Q&=P\lor m=r\lor m,& R&=r\land\neg P=r\land m,\\
- X&=Q\land\neg R=r\oplus m,& T&=Q\land\neg X=r\land m,&
- Y&=T\land\neg R(j+1).
-\end{aligned}
-\]
-Both merges are disjoint, at $Q$ and at the Rule~110 output
-$X\lor Y$ with $Y=r\land m\land\neg\ell$. Recomputing $T$ avoids
-crossing the path from $m$ through $Q,X$ to the output. A fork
-from $R$ to $Y$ would connect $R(j)$ and $R(j+1)$ across this path,
-as the endpoints alternate on the boundary.
-
-
-The output enters column $j$ in fifteen layouts and $j+1$ in ten.
-These positions are $j+1+s$ for the respective shifts $s=-1,0$.
-Thus if $c(j)=a_k(sk-j)$, the output for $m$ appears at the
-correct column in row $k+1$.
-
-\emph{Physical verification.}
-At tick $t$ block row $k$ uses local time $u=\max(0,t-Gk)$.
-Zero is silent. A one has one initial form and up to two later forms
-differing in timing or trace. In each host's
-\href{\repourl/tree/\reporev/lean/Universal/D}{certificate}, decision trees on the
-incoming symbols prescribe the left seam $V_j$, bottom seam $D_j$,
-left cap seam $C_j$ and next-row symbol $N_j$ above block $j$.
-Write $D'_j$ for the bottom history computed on the new row $N$.
-The four histories of block $j$ are
-\[
- V_j(u),\qquad V_{j+1}(u),\qquad D_j(u),\qquad
- D'_j(\max(0,u-G))
-\]
-in left, right, bottom and top order. The cap uses $C_j,C_{j+1}$,
-a dead lower seam and $D_j$ above, all at global time. Adjacent
-prescriptions therefore agree, including while the upper block waits.
-
-The \repofile{lean/Universal/Climb.lean}{tower checker} enumerates
-the three or four adjacent symbols each check reads. There are
-8 to 97 block cases and 8 or 16 cap cases per host. In 3098 the
-first and later alphabets give $2^4+3^4=97$ block cases. Check
-that $N_j$ belongs to the later alphabet and decodes to
-\[
- f\bigl(c(j+1-s),c(j-s),c(j-1-s)\bigr).
-\]
-At $d$ the bottom edge must show $v\oplus c(j)$ at offset $p$.
-With the frame fixed at local time zero, one step must preserve
-the block. This justifies waiting for any number of ticks.
-
-Evolve blocks and caps separately, checking both lines of each seam.
-The \code{L} field of the host's \code{tower} gives a time $L\ge G$
-by which every seam must be constant. Require the framed picture
-at $L+2$ to equal that at $L$. In \repofile{lean/Universal/D/R452.lean}{594}
-the eight block cases use $G=1{,}474$, $L=1{,}481$ and
-$(d,p,v)=(199,9,0)$. There are only three left histories. When
-$r=0$ both lateral messages vanish, independently of $m$.
-When $r=1$ the second message distinguishes $m=0$ from $m=1$.
-Here $N_j=f(c(j+2),c(j+1),c(j))$.
-For example, $(c(j),c(j+1),c(j+2))=(1,0,0)$ yields $f(0,0,1)=1$.
-From tick 1,474 the top seam follows the bottom history for a one.
-
-A two-step return is needed in general.
-On all ones in 3098, site $(9,1116)$ in every row-zero block still
-oscillates from step 1,839. As in Proposition~\ref{prop:two81},
-the shared seams prove simultaneous evolution. Induction from
-$c(j)=a(-j)$ gives~\eqref{eq:read} at every generation.
-\end{proof}
-
-\section{A protected Rule 110 strip in rule 1283}\label{sec:strip110}
-Rule~1283 gives birth at counts zero and four and survival at zero
-and three. In rows $0$ to $20$ encode $a(i)$ by columns $2i,2i+1$.
-For zero write the pairs
-\[
- \mathtt{11},\ \mathtt{01},\ \mathtt{00},\ \mathtt{00},\
- \mathtt{01},\ \mathtt{01},\ \mathtt{10},\ \mathtt{00},\
- \mathtt{11},\ \mathtt{11},\ \mathtt{00}
-\]
-at distances $0,1,\ldots,10$ from row 10 on either side.
-For one erase the left cell in the central pair and the right cell
-in each adjacent pair. Call the strip $S(a)$.
-
-\begin{proposition}[protected strip]\label{prop:strip110}
-If a plane agrees with $S(a)$ throughout the strip, after two
-steps it agrees there with $S(F_{110}(a))$.
-At time $2k$ the cell $(2i,10)$ has state $1-a_k(i)$.
-\end{proposition}
-\begin{proof}
-First repeat the strip vertically. Three consecutive column pairs
-determine the middle pair after two steps. Updating all 42 sites
-on each triple $\mathtt{000}$ through $\mathtt{111}$ gives the
-code for $0,1,1,1,0,1,1,0$ respectively. Initially and after one
-step, rows 0 and 20 are dead and rows 1 and 19 live.
-With arbitrary exterior, an edge cell therefore sees one or two
-live neighbours. Both counts forbid birth. The first step agrees
-throughout the strip with the periodic calculation, and the same
-argument applies to the second. Iterate in pairs of steps.
-\end{proof}
-
-Complementing gives rule~1785. This protection concerns the cells
-\emph{inside} the strip. An exterior chosen freely could itself
-contain a target pattern. Section~\ref{sec:repeated110} uses a
-different encoding repeated vertically for unrestricted occurrence.
-
-\section{Transferring Rule~110 halt words}\label{sec:cook}
-
-The main article obtains grid tests for all the hosts of
-Table~\ref{tab:110} via Rule~54. Rule~110 also covers the strip in
-rule~1283. Cook's compiler~\cite[Section~1]{cook09} computes a Rule~110
-row with two periodic tails on which $w=\mathtt{01101001101000}$
-occurs somewhere at some time exactly when the source machine halts.
-Place this row in the caps of Theorem~\ref{thm:D}.
-Both tails repeat in whole blocks. The finite middle, periodic
-upper half-plane and uniform lower half-plane complete a finite
-description of the start.
-
-For $i,k\in\mathbb Z$ take spacetime origin
-\[
-              \bigl(W(sk-i)+p,\ H-1-Hk,\ Gk+d\bigr).
-\]
-Since $0\le d<G$, nonnegative time is equivalent to $k\ge0$.
-At offset $(-Wj,0)$ require $v\oplus w_j$ for $0\le j<14$.
-By~\eqref{eq:read} these fourteen tests hold simultaneously exactly
-when the word starts at $i$ in generation $k$. On the strip use
-origin $(2i,10,2k)$, offsets $(2j,0)$ and colours $1-w_j$.
-One may initialise the exterior dead. Complement prescribed colours
-and starts for the exchanges.
-
-\runin{Proofs.}See the \proofindex{}, the
-\repofile{lean/TheoremD.lean}{parameter checks}, the
-\repofile{lean/Rule54/Shield.lean}{strip proof} and the conditional
-\repofile{lean/Rule54/CookTransfer.lean}{circuit} and
-\repofile{lean/Rule54/ShieldTransfer.lean}{strip} transfers.
-
-\input{census-circuits}
-
 \input{../shared/article-references}
 \end{document}

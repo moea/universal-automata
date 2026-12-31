@@ -1,13 +1,12 @@
 \subsection{Direct codes}\label{sec:direct-guards}
-A translate can read the right bits from the wrong columns.
-We need \emph{one source origin} for all eight.
-In 390 the code repeats $ab$ down each column, where
-$a$ is the source bit and $b$ its right neighbour. Translating the
-eight probes in row zero by $(X,Y)$ reads from $X$ if $Y$ is even
-and $X+1$ otherwise. Either origin proves halting.
+A translate must recover all eight bits at \emph{one source origin}.
+In 390, translating the eight probes in row zero by $(X,Y)$ reads
+from $X$ for even $Y$ and $X+1$ for odd $Y$, since each column
+alternates the source bit $a$ with its right neighbour $b$.
+Either origin proves halting.
 
 \runin{A false hit.}In the family of sixteen rules in
-\paperlink[8]{census/supplement.pdf}{Supplementary Table~3}, row zero mixes the two origins.
+\paperlink[7]{census/supplement.pdf}{Supplementary Table~3}, row zero mixes the two origins.
 The required ones lie at $0$, $u=2P-4$ and $v=2P+J-7$. At time zero
 the host reads the right neighbour in even columns and the current
 bit in odd ones. A source row with ones only at $1,u+1,v$ therefore
@@ -15,10 +14,11 @@ passes all eight probes, yet its extreme ones are just $v-1$ apart.
 This counterexample to the decoding rule need never arise from the compiler.
 
 Taking height three at even offsets and zero at odd ones cancels
-the stagger of \paperlink[6]{census/supplement.pdf}{Supplementary Section~C.1}. All eight now read the same letter
-of \code{a0ab0b}, at index $Y+3(X+t)$ modulo six in generation $t$.
-At alignment this is $a$. At any match it is $a$ or $b$, since a
-constant row cannot supply both colours.
+the stagger of \paperlink[6]{census/supplement.pdf}{Supplementary Section~C.1}.
+All eight probes now select the same position in the column code
+\code{a0ab0b}, at index $Y+3(X+t)$ modulo six in generation $t$.
+At alignment they select $a$. At any match they all select $a$ or
+all select $b$, since a constant row cannot supply both colours.
 
 \runin{A common test for all 296 codes.}Use $g=1$ or 2 columns per site
 and $g$ ticks per generation. The code repeats after $q\in\{1,2,4\}$
@@ -59,8 +59,8 @@ meeting these necessary conditions the finite check proves
 The actual triples therefore give all eight bits at $X+\delta$,
 proving halting.
 
-\paperlink[4]{census/supplement.pdf}{Supplementary Appendix~B} lists the probes for each host.
-\paperlink[8]{census/supplement.pdf}{Supplementary Appendix~D}
+\paperlink[3]{census/supplement.pdf}{Supplementary Appendix~B} lists the probes for each host.
+\paperlink[7]{census/supplement.pdf}{Supplementary Appendix~D}
 works through a wrong phase, an intermediate tick and a pair of
 inconsistent neighbours.
 
@@ -70,9 +70,9 @@ the \hyperref[cor:filled-square]{square test} in Section~\ref{sec:planar-logspac
 
 \subsection{Circuits}\label{sec:circuit-guards}
 
-Use \paperlink[9]{census/supplement.pdf}{Supplementary Table~5}, with the three-addition stripe for rule~131.
+Use \paperlink[8]{census/supplement.pdf}{Supplementary Table~5}, with the three-addition stripe for rule~131.
 For each $i\in S_8$ prescribe $v\oplus \eta_i$ at $(p-Wi,H-1)$. Add the guards
-of \paperlink[9]{census/supplement.pdf}{Supplementary Table~6} one block higher.
+of \paperlink[8]{census/supplement.pdf}{Supplementary Table~6} one block higher.
 On any source row a match on $S_8$ at position $z$ in generation
 $k$ gives the translate
 \[
@@ -82,17 +82,11 @@ Equation~\eqref{eq:read} supplies the data. The block above has signed
 local time $d-G<0$, so the guards see the idle picture, in its even
 phase for rule~131.
 
-In \hyperref[ex:594-guards]{rule~594},
-$(W,H,s,G,d)=(400,560,-1,1378,16)$. For $(z,k)=(0,1)$ the shift
-$(-400,-560)$ takes $(10,559)$ to $(-390,-1)$ at step 1,394.
-All eight sites and both guards shift together
-(\paperlink[11]{census/supplement.pdf}{Supplementary Appendix~F}).
-
 \runin{Why the guards fix the displacement.}All eight data sites
-share a residue modulo $(W,H)$ but carry both colours. A residue
-that always has the same colour is therefore impossible. We can
-even forget the time on still wires. In 131 we retain just its parity,
-since $G=516$ keeps all clocks in phase, including waiting blocks.
+lie in one physical row at one residue modulo $(W,H)$. This residue
+must supply both colours within one layer type. We can forget time
+on still wires. In 131 we retain parity since $G=516$ keeps all
+clocks in phase, including waiting blocks.
 
 Let $B_b$ contain the residues where colour $b$ appears in any of
 the eight block histories at any time in the group, and $C_b$
@@ -103,8 +97,7 @@ dead on wires and alternates from dead in 131. Put
  D=(B_0\cap B_1)\cup(C_0\cap C_1),\qquad
  E_b=B_b\cup C_b\cup U_b .
 \]
-The data require both colours at one residue in one physical row,
-hence within one layer type. The translate residue $a$ must satisfy
+The translate residue $a$ must satisfy
 \[
  a+(p,H-1)\in D,\qquad
  a+(x,y)\in E_b\quad\text{for each guard of colour $b$ at }(x,y-H).
@@ -144,29 +137,21 @@ colours are required, excluding constant readings.
 Invert the shift at a surviving translate $(X,Y)$. The layer gives
 $k=-Y/H$. Site $i$ lies in block column $X/W-i$, so after XOR with
 $v$ it gives the bit at $sk-(X/W-i)=z+i$ with $z=sk-X/W$.
-In 594 the shift gives back $k=1$ and $z=-1+1=0$. The ten sites
-on wires and twelve on the stripe thus recover $S_8$ at one origin
-and time, proving halting for either compiled row.
+The ten sites on wires and twelve on the stripe thus recover $S_8$
+at one origin and time, proving halting for either compiled row.
+\paperlink[10]{census/supplement.pdf}{Supplementary Appendix~F}
+works through \hyperref[ex:594-guards]{rule~594} from cap to square.
 
 \subsection{Four collinear cells in the intrinsic hosts}\label{sec:alarm}
-Ollinger's survey~\cite[pp.~202--203, Theorem~9]{ollinger08} states
-that pattern occurrence is undecidable for intrinsically universal
-automata. The question takes a pattern and a \emph{finite configuration}
-as inputs, as on the line in~\cite[Theorem~11]{fourstates}.
-If \emph{finite} means a finite change to a quiescent uniform plane,
-the planar implication in Theorem~9 fails. In eleven of our intrinsic
-classes the problem is decidable even on finite changes to either
-uniform plane~\cite[Section~10]{companionFinite}. This argument is
-specific to the plane.
-
-The survey itself notes that block substitution can turn a finite
-configuration into an ultimately periodic one. The block for a blank
-can tile a nonuniform background. Ollinger's
-talk~\cite[p.~25]{ollingerslides} explicitly permits ultimately
-periodic starts. The proposition below fixes a doubly periodic
-exterior and a single four-site pattern before varying the input.
-The general tiled format also allows infinite seams between distinct
-periodic regions, as in rule~594.
+Ollinger~\cite[pp.~202--203, Theorem~9]{ollinger08} states that
+pattern occurrence on \emph{finite configurations} is undecidable
+for intrinsically universal automata (see also~\cite[Theorem~11]{fourstates}
+on the line). The survey notes that encoding a finite configuration
+can give an ultimately periodic start, explicitly permitted
+in~\cite[p.~25]{ollingerslides}. Indeed the blank block can tile a
+nonuniform plane. Requiring a uniform exterior would invalidate the
+planar implication. In eleven of our intrinsic classes occurrence on
+finite changes to either uniform plane is decidable~\cite[Section~10]{companionFinite}.
 
 The alternating diamond of~\cite[Section~7.1]{companionIntrinsic} gives
 a fully prescribed square whose corner can be fixed without drift.
@@ -203,8 +188,12 @@ colours $a,b$ in the alarm and blank blocks. Read $a,a,b,b$ down
 one column at spacing $D$, spanning $3D+1\le3(B+w-1)+1$ cells.
 \par\smallskip\noindent
 \begin{minipage}{.61\linewidth}
-After a first halt at $(x,0)$, $k$ simulated steps set alarms at
-$(x,1)$ through $(x,k)$, leaving lower rows blank. For $k=m+1$
+The first halted head at $(x,0)$ sends no instruction and
+alarms create no heads. After $k\ge1$
+further rounds the positive rows are blank except for alarms at
+$(x,1),\ldots,(x,k)$. Indeed alarms spread only southwards,
+and horizontal triples touching one give blank off its column.
+For $k=m+1$
 read the pixel in block rows $1,1+m,1+2m,1+3m$. The first two
 see the alarm and the last two see blank.
 
