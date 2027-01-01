@@ -1,61 +1,106 @@
-\Needspace{10\baselineskip}
-\subsection{Cutting the code down to a band}\label{sec:finite}
-In the vertical copy for rule~766 a single bit changes a whole column.
-Whether another encoding permits finite changes remains open. In 43 direct codes, including the totalistic
-rules 1953 and 2142, we can confine the input to a horizontal band.
+\subsection{Confining the input to a band}\label{sec:finite}
+With constant columns a single source bit changes a whole column of
+the host. For the 43 rules of $\mathsf{Dir}_{\mathrm b}$, among them
+the totalistic rules 1953 and 2142, the input can be confined to
+finitely many heights.
 
-\runin{\phantomsection\label{ex:2142}Cutting a column.}In rule~2142
-each source bit determines a five-cell column depending also on
-column parity. Read down from row zero.
-\begin{center}\small
-\setlength{\tabcolsep}{10pt}
-\begin{tabular}{@{}rcccc@{}}
-\toprule
- & \multicolumn{2}{c}{Even column} & \multicolumn{2}{c}{Odd column} \\
-\cmidrule(lr){2-3}\cmidrule(lr){4-5}
-Row & Bit 0 & Bit 1 & Bit 0 & Bit 1 \\\midrule
-0 & 1&0&0&1\\
-1 & 1&0&0&1\\
-2 & 0&0&1&1\\\midrule
-3 & 1&1&0&0\\
-4 & 0&0&1&1\\\bottomrule
-\end{tabular}
-\end{center}
-Changing zero to one in an even column replaces \code{11010} by
-\code{00010}. Only rows 0 and 1 change. At every step rows 2 and 3
-give \code{01} in even columns and \code{10} in odd ones. Cut between
-them and one period higher, keeping rows $-2$ through 2. In rule~1953
-the column types exchange at odd steps. Both sides change phase
-together, preserving the cuts.
+\begin{definition}[cut heights and bands]\label{def:band}
+Let $E_0,E_1$ be a direct encoding of vertical period $V$ for a rule
+with global map $F$, and let $\mathbf 0$ be the row of zeros. A
+\emph{cut height} of the encoding is an integer $\widehat Y$ with
+$\widehat Y+1-V\le0\le\widehat Y$ such that, for every row $a$ and
+every $T\ge0$, the configurations $F^T(E_0(a))$ and
+$F^T(E_0(\mathbf 0))$ agree at the heights $\widehat Y$ and
+$\widehat Y+1$. For a cut height $\widehat Y$, the \emph{band} of a
+row $a$ is the configuration $E^{\mathrm b}(a)$ that equals $E_0(a)$
+at the heights $\widehat Y+1-V\le Y\le\widehat Y$ and
+$E_0(\mathbf 0)$ at all other heights.
+\end{definition}
 
-\runin{Why the cut works.}For vertical period $h$ keep the input
-code in the band $c+1-h\le y\le c$ containing row zero. Use the code
-of the all-zero row elsewhere. Suppose both evolutions agree at
-every host step on rows $c,c+1$, hence also on $c-h,c+1-h$. Each boundary
-cell then reads the same colour across the cut as in its uncut
-plane, proving the splice correct by induction. The colours may
-vary with column and time.
+\begin{lemma}[cutting an encoding]\label{lem:cut}
+Let $\widehat Y$ be a cut height of a direct encoding $E_0,E_1$ of
+vertical period $V$ for a rule with global map $F$. Then, for every
+row $a$ and every $T\ge0$, the configuration $F^T(E^{\mathrm b}(a))$
+equals $F^T(E_0(a))$ at the heights
+$\widehat Y+1-V\le Y\le\widehat Y$ and $F^T(E_0(\mathbf 0))$ at all
+other heights.
+\end{lemma}
+\begin{proof}
+By periodicity the orbits of $E_0(a)$ and $E_0(\mathbf 0)$ agree at
+the heights $\widehat Y-V$ and $\widehat Y+1-V$ as well. A cell next
+to one of the two cuts therefore has, across the cut, a neighbour in
+the same state as in its own configuration without cuts. The claim
+follows by induction on $T$. The states at the four heights may vary
+with the column and with $T$.
+\end{proof}
 
-\paperlink[9]{census/supplement.pdf}{Supplementary Appendix~E}
-specifies $h,c$ for the 33 one-step and ten two-step codes.
-Check both boundaries for every column residue and all eight triples
-(32 five-bit windows for overlapping codes), including the intermediate step.
+\begin{proposition}[band rules]\label{prop:bands}
+Every rule of $\mathsf{Dir}_{\mathrm b}$ has a direct encoding of
+Rule~54 with a cut height. For 33 of these rules $g=1$, and for the
+other ten $g=2$.
+\end{proposition}
+\begin{proof}
+The encodings and cut heights are listed in \supp{app:cuts}. The
+encoding is that of Theorem~\ref{thm:F} except for the rules 1953, 2142
+and 2588. For them that encoding has no cut height, because every height
+depends on the row, and it is replaced by one of vertical period five,
+five and four, respectively.
+The agreement at the heights $\widehat Y$ and $\widehat Y+1$ is
+verified for every column type and all eight source triples, or all
+32 windows of five bits for the encoding in which a column depends
+on two adjacent bits, and for $g=2$ also at the host steps between
+two generations. These checks are part of the formal proof and are
+reproduced by a separate program (Table~\ref{tab:lean}).
+\end{proof}
 
-\runin{Which code is used?}The layout can depend on which
-occurrence problem we are transferring.
-\begin{center}\small
-\begin{tabular}{@{}llll@{}}
-\toprule
-Rule & \hyperref[cor:direct-queries]{One probe per site} &
-Theorems~\ref{thm:F} and~\ref{thm:direct-transfer} &
-Theorem~\ref{thm:planar-logspace}\\\midrule
-604 & Checkerboard & Periodic column pair & Cut column pair\\
-2588 & Checkerboard & Checkerboard & Height-four band\\
-\bottomrule
-\end{tabular}
-\end{center}
-Section~\ref{sec:direct-guards} checks translations across the cuts.
-In rule~628 take the source period \code{0010100100}. Repeating
-the band vertically creates a false match for the band probes
-at step one with translation $(1,3)$
-(\paperlink[9]{census/supplement.pdf}{Supplementary Appendix~E}).
+\begin{example}[rule~2142]\label{ex:2142}
+For rule~2142 each source bit determines a column of period five
+that also depends on the parity of the column: an even column has the
+word $\mathtt{11010}$ for the bit zero and $\mathtt{00010}$ for the
+bit one, and an odd column $\mathtt{00101}$ and $\mathtt{11101}$.
+Changing a bit thus changes the heights 0 and 1 only. At every host
+step the heights 2 and 3 show $\mathtt{01}$ in even columns and
+$\mathtt{10}$ in odd ones. Hence $\widehat Y=2$ is a cut height, and
+the input occupies the heights $-2\le Y\le2$. For rule~1953 the two
+column types are exchanged at odd steps; both sides of a cut change
+phase together, and the same cut height applies.
+\end{example}
+
+\begin{remark}\label{rem:628}
+A pattern that is a sound test on a band need not be one on the
+periodic encoding, and conversely. For rule~628 and the row of period
+$\mathtt{0010100100}$, repeating the band vertically creates a false
+match of the sparse pattern of the band, at host step one and
+translate $(1,3)$ (\supp{ex:628}). The sparse patterns of
+Proposition~\ref{prop:sparse} are therefore verified on the bands
+themselves, including translates across the cuts.
+\end{remark}
+
+\subsection{The range of the search}\label{sec:searched}
+\begin{proposition}[one column and at most two column types]\label{prop:searched}
+Exactly 258 classes have a direct encoding of Rule~54 with $g=1$ and
+$q\in\{1,2\}$ and some vertical period $V$. They are represented by
+rule~604 and the rules of $\mathsf{Dir}\setminus\mathsf{Dir}_{\mathrm p}$
+other than 909, 2297, 2299, 2553, 2555 and 3186.
+\end{proposition}
+\begin{proof}
+For $q=2$ a line of an encoding is given by four functions of the source
+triple, one for each parity of $i$ and each phase, that is, by one of
+$2^{32}$ quadruples. Condition~(b) of Definition~\ref{def:dir} for a
+line involves only this line and the two adjacent ones, and only windows
+of five source bits. A quadruple can therefore be tested for being the
+middle one of three lines, and the encodings correspond to the closed
+walks in the graph whose vertices are the pairs of adjacent lines. By~(c)
+the walk has to pass, for each of the four functions, a line in which it
+is $\mu$ or $\bar\mu$. All closed walks in a strongly connected component
+can be combined, so it suffices to inspect the components. A program
+does this for one rule of each of the $2{,}080$ classes
+(Table~\ref{tab:lean}); it is not formally verified.
+\end{proof}
+
+The other 38 classes come from searches in three families of encodings
+of a special form, with $g=1$ and $q=4$ or with $g=2$, which are defined
+in \supp{sec:families}. Within each family the search was exhaustive, for
+all vertical periods. We have not searched the other encodings with
+$q=4$ or $g=2$, nor any with larger $q$ or $g$, so 296 is a lower bound
+for the number of classes that have a direct encoding.

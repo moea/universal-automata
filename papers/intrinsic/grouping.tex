@@ -1,0 +1,570 @@
+\subsection{Grouping the simulated automaton}\label{sec:grouping}
+
+Theorems~\ref{thm:universal-cost} and~\ref{thm:typical} give each
+simulated state its own block. We now let one block encode a rectangle
+of simulated cells. For $n_x,n_y\ge1$ the \emph{packing} of
+$c\in S^{\mathbb Z^2}$ has at $(X,Y)$ the rectangle
+$(i,j)\mapsto c(n_xX+i,n_yY+j)$ with $0\le i<n_x$ and $0\le j<n_y$.
+The \emph{$n_x\times n_y$ grouping} of a global map $f$ is its
+conjugate by the packing. The grouping of a $q$-state von Neumann rule
+is a von Neumann rule on $q^{n_xn_y}$ states. A simulation of the
+grouping with blocks of side $w$ uses $w^2/(n_xn_y)$ cells of the
+simulator for each simulated cell. In the bulking
+preorders~\cite{bulking1,bulking2} grouping rescales the simulated
+automaton in space and keeps its time step.
+
+\begin{theoremx}[costs under grouping]\label{thm:grouped}
+Every shift-free universal cellular automaton $F$ admits a constant
+$C_F>0$ with the following properties for all $q\ge2$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item For every rule in $\mathcal V_q$ there are $n_x,n_y\ge1$ such
+that $F$ has a shift-free simulation of its $n_x\times n_y$ grouping
+with a block side $w$ and a slowdown $g$ satisfying
+\[
+ w^2\le C_F\lfloor\log_2 q\rfloor\,n_xn_y,\qquad
+ w^2\le C_FD_q,\qquad g^2\le C_FD_q,\qquad n_xn_y\le C_Fq^5 .
+\]
+\item Every simulation by $F$ of an $n_x\times n_y$ grouping of a
+global map on configurations over $q$ states, with blocks of side $w$
+and any shift, satisfies $\lfloor\log_2 q\rfloor\,n_xn_y\le C_Fw^2$.
+\end{enumerate}
+\end{theoremx}
+
+\begin{theoremx}[block area and slowdown under grouping]\label{thm:grouped-area}
+There are rules $\hat f_q\in\mathcal V_q$, one for each $q\ge2$, such
+that every two-dimensional cellular automaton $F$ admits a constant
+$C_F>0$ with the following property for all $q\ge2$. Every simulation
+by $F$ of an $n_x\times n_y$ grouping of $\hat f_q$, for any
+$n_x,n_y\ge1$, with blocks of side $w$, slowdown $g$ and any shift,
+satisfies
+\[
+ D_q\le C_F\min\{w^2,g^2\}.
+\]
+The bound $D_q\le C_Fg^2$ holds more generally for every simulation by
+$F$, with slowdown $g$, of a power $\tilde f^T$ of such a grouping
+$\tilde f$, where $T\ge1$ is arbitrary.
+\end{theoremx}
+
+\begin{corollary}[joint optimality]\label{cor:group-size}
+Let $F$ be shift-free universal, and let $\hat f_q$ be the rules of
+Theorem~\ref{thm:grouped-area}. There is a constant $C_F>0$ with the
+following properties for all $q\ge2$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item Some grouping of $\hat f_q$ has a shift-free simulation by $F$
+within all four bounds of Theorem~\ref{thm:grouped}(i).
+\item Every simulation by $F$ of an $n_x\times n_y$ grouping of
+$\hat f_q$, with blocks of side $w$ and any shift, satisfies
+$\lfloor\log_2 q\rfloor\,n_xn_y\le C_Fw^2$ and
+$D_q\le C_F\min\{w^2,g^2\}$, where $g$ is its slowdown. If it
+uses at most $a\lfloor\log_2 q\rfloor$ cells of $F$ for each simulated
+cell, where $a>0$, then $q^5\le C_Fa\,n_xn_y$.
+\end{enumerate}
+\end{corollary}
+\begin{proof}
+Part~(i) and the first inequality of~(ii) are
+Theorem~\ref{thm:grouped}, and the second is
+Theorem~\ref{thm:grouped-area}. If
+$w^2\le a\lfloor\log_2 q\rfloor\,n_xn_y$, the bound $D_q\le C_Fw^2$ gives
+$D_q\le C_Fa\lfloor\log_2 q\rfloor\,n_xn_y$, and we divide by
+$\lfloor\log_2 q\rfloor$.
+\end{proof}
+
+For the rules $\hat f_q$ one simulation thus attains the optimal orders
+of the area per simulated cell, of the area of a block, of the slowdown
+and, among the simulations with $O(\log q)$ cells per simulated cell, of
+the number of cells in a group (Table~\ref{tab:grouping}). The rules
+$\hat f_q$ are chosen for this purpose. We do not know whether almost
+all rules satisfy the bounds of Theorem~\ref{thm:grouped-area}, as they
+do for one block per state.
+
+\begin{table}[htbp]
+\caption{Orders of the costs in a shift-free universal automaton. The
+bounds marked $\hat f_q$ hold for the rules of
+Theorem~\ref{thm:grouped-area}, the last one for simulations with
+$O(\log q)$ cells per simulated cell.}\label{tab:grouping}
+\centering\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+ & One block per state & \multicolumn{2}{l}{Grouping}\\\cmidrule(l){3-4}
+Cost & Worst case & Every rule & Lower bound\\\midrule
+Cells per simulated cell & $\Theta(q^5\log q)$ & $O(\log q)$ & $\Omega(\log q)$, every rule\\
+Area of a block & $\Theta(q^5\log q)$ & $O(q^5\log q)$ & $\Omega(q^5\log q)$, $\hat f_q$\\
+Slowdown & $\Theta(q^{5/2}\sqrt{\log q})$ & $O(q^{5/2}\sqrt{\log q})$ & $\Omega(q^{5/2}\sqrt{\log q})$, $\hat f_q$\\
+Simulated cells in a block & $1$ & $O(q^5)$ & $\Omega(q^5)$, $\hat f_q$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{lemma}[sorting automaton]\label{lem:mesh}
+There is a cellular automaton $\mathcal S$ on the von Neumann
+neighbourhood with the following property. For every $q\ge2$ and every
+rule in $\mathcal V_q$ there are $n_x,n_y,w\ge1$ such that $\mathcal S$
+has a shift-free simulation of the $n_x\times n_y$ grouping of the rule
+with blocks of side $w$ and slowdown $121w$, and
+\[
+ w^2\le512\lfloor\log_2 q\rfloor\,n_xn_y,\qquad w^2\le2^{37}D_q,\qquad
+ n_xn_y\le2^{37}q^5 .
+\]
+The automaton $\mathcal S$ has fewer than $2^{609}$ states.
+\end{lemma}
+
+\input{figures/fig-slots}
+
+\begin{proof}
+The automaton looks up the next states of all cells of a group at once.
+It sorts the requests of the cells together with the entries of the
+transition table, lets equal keys share their values and sorts back. The
+supplement~\supp[23]{app:sorting}{Appendix~G}
+gives the complete local rule, the program and the proofs.
+
+\emph{Records.} Let $f$ be the rule and put
+$\beta=\lfloor\log_2 q\rfloor+1$. A block is a square of side $w$,
+divided into \emph{slots} of one column and $\eta$ rows, where $\eta$
+is a power of two with $64\beta<\eta\le128\beta$
+(Figure~\ref{fig:slots}). There are $m=w/\eta$ rows of slots. Even rows
+belong to simulated cells and odd rows to entries of the transition
+table, so that $n_x=w$, $n_y=m/2$ and $w^2=2\eta\,n_xn_y$. Each slot
+holds a \emph{record}, written in binary from top to bottom: a tag, a
+key, an address and a value. The key of an entry is its list of five
+arguments, and its value is the value of $f$. The key of a simulated
+cell consists of its state and those of its four neighbours, and its
+value is zero. The address is the position of the slot. Addresses and
+entries are also stored in a layer that never changes. For $w$ we take
+a power of four such that $\sqrt w$ divides $m$ and the $q^5$ entries
+fit into the $mw/2$ slots in odd rows. Up to a constant factor the
+least such $w$ will do, which gives the three inequalities.
+
+\emph{Commands.} With a fixed number of states a cell can neither store
+a program of length proportional to $w$ nor count its steps. The
+program is carried instead by $120$ streams of commands, which have
+period $w$ in every column and move south by one row per step. A marker
+moves with them. Whenever it reaches a cell, the cell turns to the next
+stream, and at the last of $121$ visits it returns to rest. Row $y$ of
+a block thus executes a program of up to $120w$ commands, starting at
+step $y$. At step $121w$ all cells are at rest and the streams are in
+their original position.
+
+\emph{Comparisons.} All cells of a row execute the same command
+simultaneously, and the row below follows one step later. A single
+command can therefore compare the records of two adjacent columns while
+it runs down the slots from the most significant bit. Each cell
+combines its bit and that of its partner with the outcome received from
+the north, and takes over the bit of its partner if the records are to
+be exchanged. A new comparison can start at every step, so that
+$w+2$ commands sort all rows by odd--even transposition. In the columns
+the records must be copied over $\eta$ rows for each round, and
+$(m+2)(3\eta+2)\le4w$ commands sort all columns.
+
+\emph{Sorting.} We use the rotatesort of Marberg and
+Gafni~\cite{marberggafni}, as described in~\cite[Section~5]{nigamsahni}.
+It sorts a mesh in snake order, in which odd rows run backwards, by
+seven sorts of all columns, six of all rows and four fixed permutations
+inside rows or columns, which we carry out as sorts by destinations
+stored in the tags. To see why a constant number of phases suffices,
+call a record \emph{small} if
+its key lies below a fixed threshold, and put $\lambda=\sqrt w$. Sort
+the columns, rotate row $i$ by $i$ places within each group of
+$\lambda$ adjacent columns, and sort the columns again. Every column
+has received nearly equal shares from the columns of its group, and
+their numbers of small records differ by at most $\lambda$. Rotate row
+$i$ by $i$ groups and sort the columns. Now all columns of the block
+agree up to $2\lambda$, and all rows outside three bands of $\lambda$
+rows are constant. The same balancing inside the bands, with rows and
+columns exchanged, leaves at most six rows that are not constant. If
+adjacent rows are sorted in opposite directions, and then the columns,
+this number is halved and rounded up. After three such rounds one row
+remains, and a last sort of the rows completes the order.
+
+\emph{One batch of lookups.} After the sort by keys, and by addresses
+among equal keys, the records with one key are consecutive in snake
+order, and one of them belongs to an entry. In further rounds of
+comparisons, without exchanges, partners with equal keys take the
+bitwise disjunction of their values. Four such phases, along rows,
+columns, rows and columns, bring the value of the entry to all records
+with its key. Indeed, if these records lie in two adjacent rows, the
+phases follow the snake through its turn, and if they lie in more, some
+row consists of such records only. Then the keys are cleared and the
+records are sorted by address. The addresses are distinct and number
+the slots in snake order, so every record returns to its slot, with the
+value of $f$ at its original key.
+
+\emph{Restoration.} Before the first sort the program fills the
+registers with the records. The states of the north and south
+neighbours may come from the next block, whose rows execute the same
+commands $w$ steps earlier or later. They are therefore copied twice,
+$w$ commands apart. At the end the values
+are written into the state bits of the simulated cells, and all other
+registers are cleared. At step $121w$ the configuration is, cell by
+cell, the encoding of the successor of the simulated configuration.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:grouped}]
+\textup{(i)} The automaton $F$ has a shift-free simulation of
+$\mathcal S$ with some block side $w_1$ and slowdown $g_1$. By
+Lemmas~\ref{lem:composition}(i) and~\ref{lem:mesh}, $F$ simulates a grouping
+of the given rule with blocks of side $w_1w$ and slowdown $121g_1w$,
+where $w$ satisfies the inequalities of Lemma~\ref{lem:mesh}.
+
+\textup{(ii)} The $q^{n_xn_y}$ rectangles of states have distinct
+blocks, so $q^{n_xn_y}\le|A|^{w^2}$.
+\end{proof}
+
+\runin{Size of the constant.}For a concrete $F$ the constant in~(i) is
+enormous, because $F$ simulates $\mathcal S$ by way of the transition table
+of~$\mathcal S$. In Banks' rule 3506, Theorem~\ref{thm:optimal} gives
+$w_1^2\approx10^{926}$ and thus about $10^{929}\log_2 q$ cells for each
+simulated cell. This is below the area of a single block only for
+$q>10^{184}$. If the table is
+moved past all cells of a block, sorting is not needed, and the automaton
+that does this has only $138{,}240$
+states~\supp[30]{lem:conveyor}{Lemma~G.10}. In rule 3506 each
+simulated cell then occupies about $10^{35}\log_2 q$ cells, but the
+slowdown has order at least $q^5\log q$.
+
+Sorting on a mesh in time proportional to its side is due to Thompson
+and Kung~\cite{thompsonkung}, and random access reads at the same cost
+to Nassimi and Sahni~\cite{nassimisahni}. Their processors store and
+compare whole keys. Thompson~\cite{thompsonsorting} already sorts on meshes of bit-serial
+processors. New here is a uniform cellular realisation. One finite set of
+states serves all $q$, the program moves through the cells, and every round
+restores the encoding exactly.
+
+\runin{Encodings at a corner.}It remains to prove
+Theorem~\ref{thm:grouped-area}. In Section~\ref{sec:optimal} two blocks
+determine a coding map because a uniform orbit visits every state, and
+the slowdown is bounded because a difference has to cross the block of
+a neighbour. Neither argument applies to a grouping. It has
+$q^{n_xn_y}$ states, and its blocks may be much larger than the slowdown
+and hold results prepared in advance. Take, for example, the rules that
+apply a permutation $\pi$ of the states to each cell separately. One
+automaton simulates them all with slowdown~$1$: for each bit of a state
+$v$ the block contains a closed track with this bit of $v$, $\pi(v)$,
+$\pi^2(v),\ldots$, and at every step each bit moves by one cell along
+its track. Inside a block nothing forces the simulator to consult the
+transition table. We therefore consider a corner at which four blocks
+meet, and rules for which every value near the corner can be changed
+from two sides. If the same change can come from either of two blocks,
+its effect is confined to the cells near both of them, and hence near
+the corner.
+
+Let $F$ simulate the power $\tilde f^T$, $T\ge1$, of a grouping
+$\tilde f$ of a rule $f$ with slowdown $g$ and shift $d$. We compose the packing with the
+encoding and obtain a map $E$ on the configurations of $f$, the
+\emph{encoding of} $f$, with
+\begin{equation}\label{eq:corner}
+ F^gE=\tau_dEf^T .
+\end{equation}
+The origin is a corner of a rectangle and of its block. The signs of
+$x$ and $y$, where $0$ counts as positive, divide each plane into four
+\emph{quadrants}, which we call north-west, south-west, north-east and
+south-east. No rectangle and no block meets two quadrants. Hence the
+cells of $E(c)$ in a quadrant depend only on the cells of $c$ in the
+same quadrant. Besides~\eqref{eq:corner} and the injectivity of $E$,
+the bound on the slowdown uses only this property. The numbers $n_x$,
+$n_y$ and $w$ do not enter.
+
+\runin{A family that displays its transition table.}Let $q_1\ge2$. The
+states are a \emph{value} $v$ and an \emph{active value} $v^*$ for each
+$0\le v<q_1$, the \emph{pullers}
+$\mathrm N_2,\mathrm N_1,\mathrm W_2,\mathrm W_1$, the \emph{counters}
+$i_2,i_1$, the \emph{movers} $j_2,j_1$ and a blank, $2q_1+9$ states in
+all. The family has one member $f_\psi$ for each map
+$\psi:\{0,\ldots,q_1-1\}^5\to\{0,\ldots,q_1-1\}$. With
+$v^+=\min\{v+1,q_1-1\}$ it is given as follows.
+\begin{center}\small
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{.78\textwidth}@{}}
+\toprule
+State & Next state\\\midrule
+value $o$ & $\psi(o,\omega,e,n,s)$ if the west and north neighbours are
+values $\omega$ and $n$ and the east and south neighbours are active
+values $e^*$ and $s^*$; otherwise $o^+$ if some neighbour is $i_1$;
+otherwise $o$\\
+$\mathrm N_2$, $\mathrm N_1$ & $\mathrm N_1$ and $v^*$, respectively, if
+the north neighbour is a value $v$; otherwise unchanged\\
+$\mathrm W_2$, $\mathrm W_1$ & $\mathrm W_1$ and $v^*$, respectively, if
+the west neighbour is a value $v$; otherwise unchanged\\
+$i_2$ & $i_1$\\
+$i_1$, $j_2$, $j_1$, $v^*$ & blank\\
+blank & $j_1$ if the west or north neighbour is $j_2$; otherwise $i_1$
+if one of them is $j_1$; otherwise blank\\
+\bottomrule
+\end{tabular}
+\end{center}
+Let $[z]_{x,y}$ be the configuration with the state $z$ in the cell
+$(x,y)$ that is blank elsewhere. We add configurations whose nonblank
+cells are disjoint. The proof uses the patterns
+\begin{equation}\label{eq:patterns}
+\begin{aligned}
+ \mathrm{SE}_0(v)&=[v]_{0,0}, &
+ \mathrm{NE}(n,e)&=[n]_{0,-1}+[e]_{1,-1},\\
+ \mathrm{SE}_a(v)&=[v]_{0,0}+[\mathrm N_a]_{1,0}+[\mathrm W_a]_{0,1}
+ \quad(a=1,2), &
+ \mathrm{SW}(\omega,s)&=[\omega]_{-1,0}+[s]_{-1,1},
+\end{aligned}
+\end{equation}
+each of which lies in one quadrant (Figure~\ref{fig:readout}).
+The following holds in every member and for all values.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item $\mathrm{SE}_a(v)+[i_1]_{0,-1}$ and $\mathrm{SE}_a(v)+[i_1]_{-1,0}$
+become $\mathrm{SE}_a(v^+)$ in one step.
+\item $\mathrm{NE}(v,e)+[i_1]_{-1,-1}$ and $\mathrm{NE}(v,e)+[i_1]_{0,0}$
+become $\mathrm{NE}(v^+,e)$ in one step.
+\item $\mathrm{NE}(n,v)+[i_1]_{1,0}+[i_1]_{0,1}$ becomes
+$\mathrm{NE}(n,v^+)$ in one step, and
+$\mathrm{NE}(n,v)+[j_2]_{-1,-2}$ does so in three.
+\item The mirror images of (b) and (c) in the diagonal hold for
+$\mathrm{SW}$. In particular $\mathrm{SW}(\omega,v)+[j_2]_{-2,-1}$
+becomes $\mathrm{SW}(\omega,v^+)$ in three steps.
+\item $\mathrm{SE}_1(o)+\mathrm{NE}(n,e)+\mathrm{SW}(\omega,s)$ becomes
+$\mathrm{SE}_0(\psi(o,\omega,e,n,s))+\mathrm{NE}(n,e)+\mathrm{SW}(\omega,s)$
+in two steps.
+\end{enumerate}
+The results are fixed points and therefore persist. In~(c) the movers
+occupy $(0,-2)$ and $(-1,-1)$ after one step and turn into counters at
+$(1,-2)$ and $(-1,0)$. Of these only the first has a neighbour with a
+value, which is $v$ at $(1,-1)$. If $i_1$ is replaced by $i_2$ in the
+configurations of (a) to~(d) with counters, or $\mathrm{SE}_1$ by
+$\mathrm{SE}_2$ in~(e), one more step precedes, which restores the
+configuration listed.
+
+\input{figures/fig-readout}
+
+\begin{lemma}[localisation]\label{lem:localisation}
+Let $F$ have radius at most $R\ge1$ and simulate a power
+$\tilde f_\psi^T$, $T\ge1$, of a grouping $\tilde f_\psi$ of $f_\psi$ with slowdown $g$ and shift
+$d=(d_x,d_y)$, and let $E$ be the encoding of $f_\psi$. Put
+$r=Rg$. Then $|d_x|<r$ and $|d_y|<r$. For each
+$a$ the configurations $E(\mathrm{SE}_a(v))$ with different $v$ differ
+only in cells with $0\le x,y<2r$. The configurations
+$E(\mathrm{NE}(n,e))$ differ among themselves only in cells with
+$-6r\le x,y<6r$, and so do the configurations $E(\mathrm{SW}(\omega,s))$.
+\end{lemma}
+\begin{proof}
+Let $c$ and $c'$ differ in one quadrant $\mathcal Q$ only, and let $f_\psi^{\kappa T}$
+map them to $X$ and $X'$. By~\eqref{eq:corner} the state of
+$E(X)$ in a cell $p$ is that of $F^{\kappa g}E(c)$ in $p+\kappa d$. It
+depends on $E(c)$ in the square $p+\kappa d+[-\kappa r,\kappa r]^2$ only. If $E(X)$ and $E(X')$
+differ in $p$, then $E(c)$ and $E(c')$ differ in this square, and hence
+\begin{equation}\label{eq:cause}
+ (p+\kappa d+[-\kappa r,\kappa r]^2)\cap\mathcal Q\ne\varnothing .
+\end{equation}
+Facts (a) to~(d) provide such pairs for two patterns in which one value
+is $v^+$ and $v$, respectively. Here $c$ contains a counter or a mover
+and $c'$ does not.
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Patterns & \multicolumn{2}{l}{Quadrant $\mathcal Q$ and number $\kappa$}\\\midrule
+$\mathrm{SE}_a(v)$ & north-east, $\kappa=1$ & south-west, $\kappa=1$\\
+$\mathrm{NE}(v,e)$, $\mathrm{SW}(v,s)$ & north-west, $\kappa=1$ & south-east, $\kappa=1$\\
+$\mathrm{NE}(n,v)$, $\mathrm{SW}(\omega,v)$ & north-west, $\kappa=3$ & south-east, $\kappa=1$\\
+\bottomrule
+\end{tabular}
+\end{center}
+We first bound $d$. As $E$ is injective, $E(\mathrm{SE}_0(0))$ and
+$E(\mathrm{SE}_0(1))$ differ in some cell $(x,y)$, which lies in the
+south-east quadrant. By~\eqref{eq:cause} the north-east quadrant gives
+$y+d_y\le r-1$ and the south-west one $x+d_x\le r-1$, so that
+$d_x,d_y\le r-1$. Likewise $E(\mathrm{NE}(0,0))$ and
+$E(\mathrm{NE}(1,0))$ differ in a cell with $y\le-1$, and the
+south-east quadrant gives $y+d_y\ge-r$, so that $d_y\ge-r+1$. The
+patterns $\mathrm{SW}(0,0)$ and $\mathrm{SW}(1,0)$ give $d_x\ge-r+1$.
+
+With these bounds the same inequalities become $0\le x,y\le2r-2$ for
+$\mathrm{SE}_a$. For $\mathrm{NE}$ the south-east quadrant gives
+$y\ge-2r+1$. The north-west quadrant gives
+$x+\kappa d_x\le\kappa r-1$ with $\kappa\le3$, hence $x\le6r-4$, and the case of $\mathrm{SW}$ is
+symmetric. Patterns with arbitrary values are joined by increments of
+one value.
+\end{proof}
+
+\begin{lemma}[read-out]\label{lem:readout}
+Let $Z_0$ be the blank configuration,
+\begin{align*}
+ Z_1&=\mathrm{SE}_0(0)+\mathrm{NE}(0,0)+\mathrm{SW}(0,0)+[i_1]_{-1,-1}, &
+ Z_2&=\mathrm{SE}_1(0)+[i_1]_{0,-1},\\
+ Z_3&=\mathrm{SE}_2(0)+[i_2]_{0,-1}+[i_2]_{-1,-1}, &
+ Z_{3+a}&=[i_a]_{1,0}+[i_a]_{0,1}\quad(a=1,2).
+\end{align*}
+Let $F$ have radius at most $R\ge1$. Suppose that $F$ simulates
+$\tilde f_\psi^T$ with slowdown $g$ and shift $d$ and
+$\tilde f_{\psi'}^{T'}$ with slowdown $g'$ and shift $d'$, where
+$T,T'\ge1$ and $\tilde f_\psi$ and $\tilde f_{\psi'}$ are groupings of
+$f_\psi$ and $f_{\psi'}$, possibly of different dimensions. Let $E$ and $E'$ be
+the encodings of $f_\psi$ and $f_{\psi'}$. Then $\psi=\psi'$ in each of
+the following cases.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $g=g'$, $d=d'$, and for $0\le i\le5$ the configurations $E(Z_i)$
+and $E'(Z_i)$ agree in all cells with $-8Rg\le x,y<8Rg$.
+\item $T=T'=1$, and $E(Z_i)=E'(Z_i)$ for $0\le i\le5$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Put $r=Rg$ and write $B(\rho)$ for the set of cells with
+$-\rho\le x,y<\rho$.
+Call a configuration $c$ \emph{agreed} if $E(c)$ and $E'(c)$ agree
+in $B(8r)$ in case~(i), and everywhere in case~(ii). Since $E$ and $E'$
+respect the quadrants and $Z_0$ is agreed, a configuration is agreed if
+and only if each of its four quadrants is, with the other three blank.
+
+\textup{(i)} Let $c$ be agreed and suppose that
+$f_\psi^{\kappa T}(c)=X$ and $f_{\psi'}^{\kappa T'}(c)=X'$. Then
+\begin{equation}\label{eq:agree}
+ E(X)\text{ and }E'(X')\text{ agree in }B((8-2\kappa)r)\qquad(1\le\kappa\le3),
+\end{equation}
+because their states in $p$ are those of $F^{\kappa g}E(c)$ and
+$F^{\kappa g}E'(c)$ in $p+\kappa d$, which depend on the square
+$p+\kappa d+[-\kappa r,\kappa r]^2$, and
+$|d_x|,|d_y|<r$. We claim that $\mathrm{SE}_0(v)$, $\mathrm{SE}_1(v)$,
+$\mathrm{NE}(n,e)$ and $\mathrm{SW}(\omega,s)$ are agreed for all
+values. For the value zero they are quadrants of $Z_1$ and $Z_2$.
+Let one value be raised from $v$ to $v^+$ in a pattern that is already
+known to be agreed. By (a) to~(d) both members do this in one step,
+starting from this pattern and a quadrant of $Z_1$, $Z_2$ or $Z_4$.
+By~\eqref{eq:agree} the encodings of the new pattern agree in
+$B(6r)$. Outside $B(6r)$ they are those of the old pattern, by
+Lemma~\ref{lem:localisation}, and agree as well. So the border that
+is lost in each round is always recovered.
+
+Now let $v=\psi(o,\omega,e,n,s)$ and $v'=\psi'(o,\omega,e,n,s)$. The
+configuration $\mathrm{SE}_1(o)+\mathrm{NE}(n,e)+\mathrm{SW}(\omega,s)$
+is agreed. By~(e) and~\eqref{eq:agree} with $\kappa=2$, the states of
+$E(\mathrm{SE}_0(v))$ and $E'(\mathrm{SE}_0(v'))$ agree in the cells
+of $B(4r)$ in the south-east quadrant. Since $\mathrm{SE}_0(v')$ is
+agreed, those of $E(\mathrm{SE}_0(v))$ and $E(\mathrm{SE}_0(v'))$ agree
+there too. By Lemma~\ref{lem:localisation} they agree in all other
+cells, and injectivity gives $v=v'$.
+
+\textup{(ii)} Put $P=\tau_{-d}F^g$ and $P'=\tau_{-d'}F^{g'}$ as in the
+proof of Lemma~\ref{lem:two-blocks}. These maps commute,
+$PE=Ef_\psi$ and $P'E'=E'f_{\psi'}$. Suppose that $c$ is agreed and
+that both members map it to the same configuration, which is also
+agreed. Then $PE(c)=P'E(c)$, hence $P^\kappa E(c)=P'^\kappa E(c)$ for all
+$\kappa$, and so $E(f_\psi^\kappa(c))=E'(f_{\psi'}^\kappa(c))$. We start from the
+configurations of (a) to~(d) with $i_2$ in place of $i_1$. The first
+step restores $i_1$ in both members, and the second raises the value. It
+follows as in~(i) that $\mathrm{SE}_a(v)$ for $0\le a\le2$, $\mathrm{NE}(n,e)$ and
+$\mathrm{SW}(\omega,s)$ are agreed for all values. Finally, let $c$ be
+$\mathrm{SE}_2(o)+\mathrm{NE}(n,e)+\mathrm{SW}(\omega,s)$. Its first
+image has $\mathrm{SE}_1(o)$ in place of $\mathrm{SE}_2(o)$ in both
+members. Its third images $X$ and $X'$ have $\mathrm{SE}_0(v)$ and
+$\mathrm{SE}_0(v')$, with $v$ and $v'$ as above. Since $X'$ is agreed,
+$E(X)=E'(X')=E(X')$, and injectivity gives $v=v'$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:grouped-area}]
+We take the reference simulator $F_0$ with state set $A$, radius at most
+$R\ge1$ and $k_A=\lceil\log_2|A|\rceil$. Let it simulate a power
+$\tilde f_\psi^T$ of a grouping of a member $f_\psi$ with slowdown $g$ and
+shift $d$. By Lemmas~\ref{lem:localisation} and~\ref{lem:readout}(i), $\psi$
+is determined by $g$, by $d$ with $|d_x|,|d_y|<Rg$ and by six squares of
+side $16Rg$. Hence at most
+\[
+ \sum_{g\le\bar g}(2Rg)^2\,2^{1536k_AR^2g^2}\le2^{1541k_AR^2\bar g^2}
+\]
+members have such a simulation with $g\le\bar g$, for any grouping and
+any $T$.
+
+Now let $T=1$, and let the blocks have side $w$. The configurations
+$Z_i$ are blank outside the cells with $-2\le x,y<2$. Outside the cells
+with $-2w\le x,y<2w$ every $E(Z_i)$ therefore agrees with $E(Z_0)$,
+which has period $w$ in both directions. So $w$ and the six squares of
+side $4w$ around the origin determine all $E(Z_i)$ and, by
+Lemma~\ref{lem:readout}(ii), $\psi$. At most
+\[
+ \sum_{w\le\bar w}2^{96k_Aw^2}\le2^{97k_A\bar w^2}
+\]
+members thus have a grouping with a simulation of side $w\le\bar w$.
+
+There are $q_1^{q_1^5}\ge2^{D_{q_1}}$ members. Let $\bar w$ and
+$\bar g$ be largest with $97k_A\bar w^2\le D_{q_1}-2$ and
+$1541k_AR^2\bar g^2\le D_{q_1}-2$. The two counts cover at most half of the
+members. For any other member every simulation of a grouping has
+$w>\bar w$, and every simulation of a power of a grouping has
+$g>\bar g$, so that $D_{q_1}\le98k_Aw^2$ and $D_{q_1}\le1542k_AR^2g^2$. For $q\ge13$ let
+$q_1=\lfloor(q-9)/2\rfloor$. Then $q\le7q_1$ and
+$D_q\le7^5\cdot4\,D_{q_1}$. Let $\hat f_q$ be this member on $q$
+states, where every further state is fixed and acts on its neighbours
+like a blank. A simulation of a grouping of $\hat f_q$ restricts to
+the $2q_1+9$ states of the family, which gives
+\[
+ D_q\le6{,}588{,}344\,k_Aw^2,\qquad D_q\le103{,}665{,}576\,k_AR^2g^2
+\]
+for $F_0$. For $q<13$ any rule $\hat f_q$ satisfies these
+inequalities, since $w,g\ge1$ and $D_q<2^{20}$. Groupings and their powers
+are global maps, so Lemma~\ref{lem:composition}(iii) transfers the bounds to
+every $F$.
+\end{proof}
+
+\runin{Computability.}The rules $\hat f_q$ can be computed from $q$. For the
+bound on $g$, the proof of Lemma~\ref{lem:readout}(i) derives the squares of
+all patterns, and then $\psi$, from $g$, $d$ and six squares by applying
+$F_0$. Every choice of these data with $g\le\bar g$ thus yields at most one
+$\psi$. For the bound on $w$, a side $w\le\bar w$ leaves finitely many
+$n_x,n_y$, because $q_1^{n_xn_y}\le|A|^{w^2}$. As in
+Lemma~\ref{sec:common-target}, one tests all coding maps on the torus of
+$8\times8$ blocks, where the patterns and their first images fit and the
+proof of Lemma~\ref{lem:readout}(ii) applies unchanged. We take the
+lexicographically first $\psi$ that neither search finds.
+
+\runin{Simulating many steps at once.}If $T$ grows with $q$, the bound on
+$g$ in Theorem~\ref{thm:grouped-area} says little about the slowdown $g/T$
+for each simulated step. The following bound does not become weaker. For
+$q\ge16$ let $p=2^{\lfloor\lfloor\log_2 q\rfloor/4\rfloor}\ge2$, and identify
+$p^4\le q$ states with quadruples over $\{0,\ldots,p-1\}$. Let
+$\varrho_q\in\mathcal V_q$ be the rule that moves the four components of each
+state by one cell per step, to the east, west, north and south,
+respectively, where further states act like the quadruple $0$ of zeros.
+
+\begin{proposition}[slowdown per simulated step]\label{prop:per-step}
+Let $F$ have at most $2^k$ states and radius at most $R$. If $F$ simulates
+a power $\tilde\varrho_q^{\,T}$, $T\ge1$, of a grouping of $\varrho_q$,
+$q\ge16$, with slowdown $g$, blocks of any side and any shift, then
+\[
+ T^2\lfloor\log_2 q\rfloor\le7kR^2g^2 .
+\]
+\end{proposition}
+\begin{proof}
+Let the grouping have rectangles of $n_x\times n_y$ cells, and let $w$ be
+the side of the blocks, $d$ the shift and $E$ the encoding of
+$\varrho=\varrho_q$ as in~\eqref{eq:corner}. We show that
+\begin{equation}\label{eq:per-step}
+ Tw\le Rg\,n_x,\qquad Tn_x\log_2p\le kRg\,w .
+\end{equation}
+The product of these inequalities is $T^2\log_2p\le kR^2g^2$, and
+$\lfloor\log_2q\rfloor\le7\log_2p$.
+
+\emph{Distance.} Let $c$ be $0$ except that the two components that move
+east and west are $1$ at the origin. Let $\kappa\ge1$. After $\kappa n_x$
+rounds, that is $\kappa n_xT$ steps of $\varrho$, these two values are in
+the rectangles $(\kappa T,0)$ and $(-\kappa T,0)$. Since the coding map is
+injective, the encodings of the resulting configuration and of the
+configuration $\underline0$ differ in both blocks, hence in two columns
+whose distance exceeds $2\kappa Tw-w$. Up to a common translation they arise
+in $\kappa n_xg$ steps of $F$ from two configurations that differ in one
+block only. Therefore $2\kappa Tw-w<w+2R\kappa n_xg$, and $\kappa\to\infty$
+gives the first inequality.
+
+\emph{Flow.} Suppose that $d_y\ge0$, and let $K\ge1$. Consider the
+$p^{TKn_x}$ configurations $c$ that are $0$ except for the components moving
+south in the cells with $0\le x<Kn_x$ and $-T\le y<0$. In $\varrho^T(c)$
+these values are in the rows $0\le y<T$. No block meets both half-planes
+$y<0$ and $y\ge0$, so the configurations $E(\varrho^T(c))$ differ from each
+other in the half-plane $y\ge0$. As $d_y\ge0$, so do the configurations
+$F^gE(c)=\tau_dE(\varrho^T(c))$. But the configurations $E(c)$ agree there,
+and therefore the half-plane at step $g$ is determined by the $R$ rows
+$-R\le y<0$ at the steps $0,\ldots,g-1$. Outside $Kw+2Rg$ columns these rows
+do not depend on $c$. Hence $TKn_x\log_2p\le kRg(Kw+2Rg)$, and $K\to\infty$
+gives the second inequality. If $d_y<0$, we use the component that moves
+north and the half-plane $y<0$.
+\end{proof}
+
+The bound has the right order for these rules. If $q=2^{4b^2}$, the
+$16$-state automaton in which each of four bits moves like a component of
+$\varrho_q$ simulates $\varrho_q$ with $w=g=b$, because each component
+fits into the $b\times b$ bits of its layer. For $q\ge32$ one rule can also
+contain $\hat f_{q'}$ and $\varrho_{q''}$ with $q'+q''=q$ on disjoint sets of states.
+It satisfies $g\ge c_F\max\{\sqrt{D_q},T\sqrt{\log q}\}$ for all groupings
+and all $T$. In the other direction, Theorem~\ref{thm:grouped} with $T=1$
+gives a slowdown of $O(\sqrt{D_q})$ per simulated step. For large $T$ the
+orders between $\sqrt{\log q}$ and $\sqrt{D_q}$ remain open.

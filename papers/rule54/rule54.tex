@@ -1,184 +1,283 @@
 \input{../shared/article-preamble}
 \input{../shared/citation-order}
-\newtheorem*{compilerlemma}{Compiler lemma}
-\hypersetup{pdftitle={A Fixed Halting Word and Linear-Size Inputs for Elementary Rule 54},pdfauthor={Moe Aboulkheir}}
+\input{local}
+\externaldocument[S-]{supplement}
+\hypersetup{pdftitle={A Halting Word for Elementary Cellular Automaton Rule 54},pdfauthor={Moe Aboulkheir}}
 \begin{document}
 % Initialise the small math fonts before pdfTeX applies expansion.
 {\small\sbox0{$q$}}
-\title[A Fixed Halting Word for Elementary Rule 54]{A Fixed Halting Word and Linear-Size Inputs for Elementary Rule 54}
+\title[A Halting Word for Rule 54]{A Halting Word for Elementary Cellular Automaton Rule~54}
 \input{../shared/byline}
-\thanks{Technical supplement \rulesupptitle~\cite{rule54supp}.}
 
 \begin{abstract}
-Fix a periodic left tail, a periodic right tail, both absolute
-phases and a word in elementary Rule~54. Given only the finite middle
-of the starting row, does the word occur anywhere at any time?
-We construct tails and a word for which this problem is complete
-for the computably enumerable languages under logspace many-one
-reductions with a linear number of output bits. The same reduction works for
-eight marked sites of the word. They span $7{,}114{,}177{,}158{,}185$
-cells.
-
-Vukovic detects halting by locating and decoding a checkpoint.
-We recognise a single queue read from a passing train and the unused
-part of the program. On his rows the word and the eight probes match
-at a unique place and time on halting and never otherwise.
-
-For an explicit tape word $w$, including trailing zeros, every choice
-of cuts on Vukovic's row leaves $2^{\Omega(|w|)}$ middle bits. Our program
-builds the unary counter during loading and preserves the unique signal.
-For a fixed recogniser, the printer maps an $n$-bit description of a
-machine and its tape to $O(n+1)$ middle bits using $O(\log(n+2))$ work
-cells. Loading takes $2^{\Theta(n)}$ elementary Rule~54 steps before
-the interpreter starts.
-Lean~4 checks the collision tables, both occurrence tests and the
-input construction. Section~\ref{sec:10} identifies the written proofs,
-including uniqueness.
+Vukovic proved that the elementary cellular automaton Rule~54 is weakly
+Turing universal. Machines and inputs are encoded in finite
+segments between two fixed periodic tails, and halting is detected by
+decoding the orbit at times that the simulation determines. We
+change the simulated tag system so that halting becomes the occurrence
+of a fixed word and the segments, whose length was exponential, become
+short. There are a word of 304 cells and two periodic tails such that every
+machine has a logarithmic-space transducer
+that maps its inputs to segments of linear length, and the word occurs in
+the orbit if and only if the machine halts, and then exactly once. Hence
+this occurrence problem is complete for the computably enumerable
+languages, and Rule~54 is Turing universal in Richard's sense, which
+requires such a local halting event. At the match the tape of the halted
+machine can be decoded from the row. For a machine with $s$ states that
+halts after $T$ steps on an input of length $n$ the word occurs after at
+most $2^{p(s,n,T)}$ steps, where $p$ is a fixed polynomial, and for a fixed
+machine after at least $2^{\Omega(n+T)}$ steps. On Vukovic's own
+configurations halting is equivalent to the occurrence of a word of about
+$7\cdot10^{12}$ cells, and of eight of its cells. The
+collision analysis and the occurrence theorems are checked in Lean~4, for
+the short word including uniqueness.
 \end{abstract}
 \maketitle
 \pdfbookmark[1]{\contentsname}{contents}
-{\small\tableofcontents}
+\tableofcontents
 
-\section{Halting on a fixed background}\label{sec:languages}
+\section{Introduction}\label{sec:languages}
 
-On the rows of Vukovic~\cite{rule54}, three zeros at prescribed spacings
-detect halting on a fixed spacetime grid. On a nonhalting run they
-already occur off the spatial grid at time zero and on it after one
-step. We show how eight bits determine the alignment and how to
-meet Richard's logarithmic-space criterion for Turing
-universality~\cite[Definition~1.1]{richard}.
+Rule~54 is the elementary cellular automaton that replaces a bit $b$
+with left and right neighbours $b_-,b_+$ by $b\oplus(b_-\lor b_+)$.
+Like Rule~110, it supports particles that travel through a periodic
+background and interact when they collide. Boccara et
+al.~\cite{boccara} identified these particles and analysed their
+collisions, Martin~\cite{martin54} inferred from the background which
+particles and interactions are possible, Mart\'{\i}nez et al.\
+described the gliders by regular expressions~\cite{martinez}, derived
+logic gates from their collisions~\cite{martinezlogic} and reported
+collisions that they survive like solitons~\cite{martinezsoliton}, and
+Redeker~\cite{redeker} found all collisions of two particles and
+showed that they create no other particle. Wolfram asked whether
+Rule~54 could be universal~\cite[p.~697]{nks54}, and later accounts
+record that no proof was known~\cite[Section~2.6]{martinezzenil},
+\cite[p.~40]{redeker}. The reversible system that statistical mechanics
+calls Rule~54~\cite{bobenko93,bucarule54} is a different one. For Rule~110
+the question was answered by Cook~\cite{cook04}, who simulated cyclic
+tag systems by gliders on a periodic background.
 
-Write $R$ for the synchronous rule on $\{0,1\}^{\mathbb Z}$ given by
-\[
- R(a)_i=a_i\oplus(a_{i-1}\lor a_{i+1}),
-\]
-where $\oplus$ denotes exclusive or. These are the bits of
-$54$ in elementary rule order~\cite{wolfram83}. A pattern prescribes
-bits at finitely many offsets. It \emph{occurs} if they agree at
-one integer translate in $R^k(a)$ for some $k\ge0$, including time
-zero. A word prescribes every bit of an interval.
+Vukovic~\cite[Theorem~1.1]{vukovic54} recently proved that Rule~54 is
+\emph{weakly} Turing universal, and verified the proof formally. The
+word refers to initial configurations that repeat a constant word on each
+side of the input. A binary machine and its input are
+compiled into a tape of the universal machine with 15 states of Neary
+and Woods~\cite{nearywoods}, then into a tag system with deletion
+number two, a binary cyclic tag system and finally an initial
+configuration of Rule~54 with two periodic tails, which depend neither on
+the machine nor on the input. An observer that is computed from the
+machine samples the orbit at a sequence of times and decodes the
+configurations of the machine, and the machine halts if and only if a
+bounded test on these samples succeeds for some bound.
 
-\runin{Languages of finite middles.}Fix periodic rows $\lambda_-,\lambda_+$
-in absolute coordinates. Write the binary word $v$ from cell 4,
-using $\lambda_-$ at $i<4$ and $\lambda_+$ at $i\ge4+|v|$. The phase of
-$\lambda_+$ stays fixed as the cut moves. The language of a pattern
-consists of the middles giving an occurrence. Enumerate positive
-instances by increasing bounds on time and translation. Each bit
-at time $k$ depends only on the $2k+1$ initial cells centred there.
+We use the stronger definition of
+Richard~\cite[Definition~1.1]{richard}. A cellular automaton is Turing
+universal if halting of a Turing machine on an input reduces, in
+logarithmic space, to the occurrence of a finite word in the orbit of a
+configuration with periodic tails, where the two periods may depend on
+the input and the word on the machine. Halting must thus be visible as
+a local event, and the initial configuration must have a short
+description. For Rule~110, Cook proposed detecting a new glider when
+the tag system stops appending symbols~\cite[p.~11]{cook04}. For the
+compiler of~\cite{cook09} Cook states that the word $01101001101000$
+occurs if and only if the machine halts, and likewise a word of 15 bits
+in the sequence of states of a single cell~\cite[Section~1]{cook09}.
+Vukovic's theorem gives neither of the two properties. It does not claim
+a locally recognisable halting signal, and leaves the question
+open~\cite[Sections~1 and~7]{vukovic54}.\footnote{This is repeated in the
+\href{https://github.com/SpectralOP/rule54/issues/1\#issuecomment-7523629318}{reply
+of 8~December 2026} in issue~1 of the repository
+of~\cite{vukovic54}.} And the initial configuration stores a
+counter in unary, so that its non-periodic part is exponentially long
+in the input and no logarithmic-space transducer prints it.
 
-\runin{\phantomsection\label{src:binary}The source language.}A binary machine
-has $s>0$ states numbered from zero. An instruction writes a bit,
-moves one site left or right and enters a state. A missing instruction
-halts, possibly at time zero. Two finite bit lists, nearest first,
-flank the scanned bit on a doubly infinite tape with zeros beyond them.
+\subsection{Results}
+We obtain both properties by changing the tag system in two places. There
+are a word $\varpi$ of 304 cells and two fixed periods such that every
+binary machine with a start state has a logarithmic-space transducer
+that maps each input to a word of linear length, and the machine halts
+on the input if and only if $\varpi$ occurs, at any position and time,
+in the orbit of the configuration formed by this word and the two
+periods (Theorem~\ref{thm:loader}). On halting $\varpi$ occurs exactly
+once. The constant in
+the length is exponential in the size of the compiled machine, and a
+further modification makes it linear (Proposition~\ref{prop:both}).
 
-Prefix each positive $j$-digit binary integer by $j-1$ zeros. Write
-$s$, then the two entries for each state in order, bit zero first.
-Write $0$ for a missing entry, otherwise $1$ followed by the write
-bit, direction bit (zero for left) and successor number plus one.
-Append the initial state plus one, scanned bit and both lists, left
-first, prefixing each list by its length plus one. Let $\mathcal H$ be the
-language of exact encodings of halting instances~\cite{computability}.
-Extra bits, missing fields and out-of-range state numbers are invalid.
+Consequently, for suitable periodic tails, the set of finite words that
+lead to an occurrence of $\varpi$ is complete for the computably
+enumerable languages under logarithmic-space many-one reductions of
+linear output length (Theorem~\ref{cor:fixed54}). The periods and the
+target, which Richard's definition allows to vary, are thus fixed, and
+Rule~54 is Turing universal in his sense (Corollary~\ref{cor:richard}).
+From the row of the match the tape of the halted machine can be decoded
+without knowledge of the time or the machine
+(Proposition~\ref{prop:tape}).
 
-\runin{\phantomsection\label{app:interpreter}One binary recogniser.}Fix a
-binary machine $U$ that recognises $\mathcal H$ on tapes of the form
-$e(x)=uB(x_1)\cdots B(x_n)$, with a fixed two-block prefix $u$
-and distinct nonblank blocks $B(0),B(1)$ of fixed positive length.
-The machine enumerates pairs of instances and step bounds. It halts
-if an instance has encoding $x$ and halts within its bound. Thus $U$
-runs forever on malformed strings. Section~\ref{sec:compact}
-implements this search on the block encoding.
+Vukovic's configurations themselves are treated in
+Section~\ref{sec:original}, on which the preceding results do not
+depend. In their orbits no
+collision with a single stationary word is specific to halting
+(Remark~\ref{rem:single}), and we use
+a much longer word. There are a word $\eta$ of
+$7{,}114{,}177{,}158{,}185$ cells and eight of its cells such that, for
+every machine and input, the machine halts if and only if $\eta$
+occurs, and if and only if the eight cells occur with their values in
+$\eta$. On halting both patterns occur exactly
+once, at the same position and time (Theorem~\ref{thm:word}).
+When the times are restricted to multiples of four and the positions to
+an arithmetic progression, three cells suffice (Theorem~\ref{thm:E}).
+Every presentation of such a configuration by two periodic tails and a
+finite word needs a word of $2^{\Omega(n)}$ cells on an input of $n$
+bits (Proposition~\ref{prop:output}), which no logarithmic-space
+transducer prints. Theorem~\ref{thm:marked-row} states the construction
+for $\eta$ in the form used by a companion
+paper~\cite{companionCensus}.
 
-\begin{theoremx}[fixed backgrounds and fixed targets]\label{cor:fixed54}
-There are two periodic backgrounds with fixed absolute phases, a word
-$\eta$ and a set $S_8$ of eight offsets in it such that the languages
-of finite middles for $\eta$ and for $\eta|_{S_8}$ are both
-$\Sigma^0_1$-complete under logspace many-one reductions of linear
-output length. A single transducer uses $O(\log(|x|+2))$ work cells
-on every binary string $x$ to print a middle $v_x$ of $O(|x|+1)$ bits
-for which
-\[
- x\in\mathcal H\quad\Longleftrightarrow\quad
- \eta\text{ occurs}\quad\Longleftrightarrow\quad
- \eta|_{S_8}\text{ occurs}.
-\]
-On these printed rows both tests fail for malformed strings.
-For $x\in\mathcal H$ they match at the same unique place and time.
-\end{theoremx}
+\subsection{Method and limits}
+We keep the compiler, both tag encodings, the layout and the collision
+tables of~\cite{vukovic54}, and restate its arguments on the sweeps of the tag
+system, the encounters of
+one read and the checkpoints, with the source named in each proof. New are
+the characterisation of halting by one read
+(Lemmas~\ref{lem:signal} and~\ref{sec:single-signal}), the description of
+all rows between two checkpoints (Lemma~\ref{lem:geometry}(b)), the
+patterns of Sections~\ref{sec:short} and~\ref{sec:original} and the
+whole of Section~\ref{sec:loader}.
 
-\begin{proof}
-Apply Theorem~\ref{thm:loader} to $U$ on $e(x)$ for fixed periods,
-$O(|x|+1)$ middle bits and uniqueness on halting. The left period ends at cell 3 and
-the right starts at a multiple of its length
-(\hyperref[sec:cuts]{Section~\ref*{sec:construction}}),
-fixing both phases. Print just the middle, rescanning $x$ for bits
-of $e(x)$.
+In the cyclic tag system the machine halts exactly when a one is read
+from the queue at one particular phase. We call this read the halting
+read (Section~\ref{sec:detector}). In the layout
+every read sends a train of particles from the queue to the unused
+part of the program, and the length of the train encodes the bit.
+The first change concerns the production that is applied at the halting read.
+It makes one stationary word of the program specific to this phase, and at least
+five particles reach this word only if the bit read
+is a one. The word $\varpi$ shows both
+(Section~\ref{sec:short}, Figure~\ref{fig:short}). That no other row
+contains it requires a statement about every elementary step of every collision
+(Lemma~\ref{lem:terminal}), which we prove by a recursion over overlapping
+blocks of cells and confirm by a direct
+simulation. The second change replaces the
+unary counter in the initial queue by two binary words, from which new
+letters of the tag system, the loader, build the counter without
+producing a halting read (Section~\ref{sec:loader}).
 
-For any computably enumerable binary language fix a machine that
-halts exactly on its members presented as $(0x_1)\cdots(0x_n)1$.
-The final one marks the end even for $n=0$ or $x_n=0$. Start on
-the first bit. The two list lengths are $0$ and $2n$. A logarithmic
-counter suffices to print their prefixes and the tape bits, giving a
-reduction to $\mathcal H$ with $O(n+1)$ output bits. Compose by rescanning.
-Finite cones give membership as above.
-\end{proof}
+The simulation is slow. Padding in the cyclic tag system grows by a
+factor of 93 in each pass over the tag word, so the number of steps of
+Rule~54 is exponential in the number of moves of the universal machine.
+For a fixed machine that halts after $T$ steps on an input of
+length $n$, the match occurs after at least $2^{\Omega(n+T+1)}$ and at most
+$2^{O((T+1)^2(n+T+1)^4)}$ steps (Corollary~\ref{cor:slowdown}).
+Hence we obtain no bound on the complexity of predicting Rule~54. The
+decoding of the tape does not give the state. Uniqueness of the match is
+proved only for the configurations that our transducers print and for
+those of~\cite{vukovic54}. Section~\ref{sec:10}
+states which parts are checked in Lean~4~\cite{lean4}. The collision
+tables, the implementation of the transducer, the proofs on running
+times and on the second loader, the proof of Lemma~\ref{lem:terminal}
+and a guide to the formal development are in a
+supplement~\cite{rule54supp}, which we cite by its appendices, lemmas
+and tables.
 
-We make no uniqueness claim for arbitrary middles.
+\subsection{Related work}\label{sec:related}
+Kari~\cite{kari05} and Ollinger~\cite{ollingerhandbook} survey
+decidability questions and universality for cellular automata. In the
+preliminary version of his survey, Ollinger declines
+to fix a formal definition of Turing
+universality, and reports that Davis~\cite{davis56} called a Turing
+machine universal if it has maximal recursive
+degree~\cite[p.~109]{ollingerjac}. Theorem~\ref{cor:fixed54} is a
+completeness statement of this kind. Ollinger also distinguishes fixed
+backgrounds from periodic
+parts that depend on the simulated tag
+system~\cite[p.~113]{ollingerjac}. Universality with a constant word
+repeated on each side of the input is called
+weak~\cite[Section~3.1]{woodsnearysurvey}. For Rule~110, Cook observes
+that a universal machine leaves a fixed repeating pattern on each
+side, and he names as undecidable whether a given glider ever appears
+from a given finite segment between
+them~\cite[p.~11 and Section~4.6]{cook04}. Neary and
+Woods~\cite[Section~3]{nwweak09} describe the two repeated words.
+Larsson~\cite[Theorem~6]{larsson13} states as Cook's theorem that it is
+undecidable whether Rule~110, started from a finite word between two
+periodic parts, ever produces a given binary word, and names
+$01101001101000$ as such a word. For Rule~54 weak
+universality with two fixed tails is the theorem of
+Vukovic~\cite[Theorem~1.1]{vukovic54}. Theorem~\ref{cor:fixed54} adds to
+it that the observer is a fixed word and that the reduction is
+computable in logarithmic space.
+Cook's word of 14 cells for Rule~110 is much shorter than $\varpi$. Cook
+describes it as the shortest word that occurs for the first time in a
+collision which happens only on halting~\cite[Section~1]{cook09}. Our
+halting read involves no new particle. It differs from a read of a zero
+at the same phase only in the length of a train, and $\varpi$ shows a
+whole station, which identifies the phase, and five particles of the
+train, which identify the bit.
 
-\runin{From a checkpoint to a word.}Vukovic's Rule~54 simulator~\cite{rule54}
-already fixes the two
-\href{https://github.com/SpectralOP/rule54/blob/2be37e794e10230edf76c3546af7b595976b7c4c/lean/Rule54Lean/Layout.lean\#L37-L55}{periodic tails}
-and their
-\href{https://github.com/SpectralOP/rule54/blob/2be37e794e10230edf76c3546af7b595976b7c4c/lean/Rule54Lean/Stations.lean\#L69-L91}{absolute phases}.
-His theorem
-\href{https://github.com/SpectralOP/rule54/blob/2be37e794e10230edf76c3546af7b595976b7c4c/lean/Rule54Lean/HonestHalts.lean\#L117-L125}{\code{physical\_halting\_iff}}
-quantifies over a checkpoint index and a decoding budget. He leaves
-local recognition open~\cite{rule54reply}. We first replace the checkpoint
-by a word test on his rows, then change the program and initial queue
-to make the middle printable in logarithmic space.
-\begin{center}\small
-\begin{tabular}{@{}lll@{}}
-\toprule
-Starting row & Halting test & Source\\\midrule
-Original & Locate and decode a checkpoint & Vukovic~\cite{rule54}\\
-Original & Three sites on a fixed grid & Theorem~\ref{thm:E}\\
-Original & Word or eight sites anywhere & Theorem~\ref{thm:word}\\
-New program & Same word and eight sites & Theorem~\ref{thm:loader}\\
-New program & Three sites on a new grid & Theorem~\ref{thm:marked-row}(i)\\
-\bottomrule
-\end{tabular}
-\end{center}
-We use Vukovic's interpreter compiler~\cite{u15compiler}, both tag
-encodings and the Rule~54 layout and collision tables~\cite{rule54}.
-For the new row $A(e(x))$ we add a loader at the deletion-two stage.
-\[
-\begin{gathered}
- x\ \longmapsto\ \langle U,e(x)\rangle\
- \xrightarrow{\text{compiler}}\ \text{15-state interpreter on two tape halves}\\
- \xrightarrow{\text{with loader}}\ \text{deletion-two tag system}\
- \xrightarrow{\text{weighted code}}\ \text{binary cyclic tag system}\
- \xrightarrow{\text{layout}}\ A(e(x)).
-\end{gathered}
-\]
-At one phase a read of the bit~1 signals a halt. Four probes at
-the ends of a passing train identify its length, hence the bit.
-Three more locate the first unused program station. The last probe
-reads the phase from a station farther west. We track every flight
-and collision between checkpoints (Section~\ref{sec:geometry}) to
-exclude accidental matches (Section~\ref{sec:word}).
+Richard separates Turing universality from intrinsic universality, the
+ability to simulate every cellular automaton in space and time, which
+implies it~\cite[p.~143]{richard}. Our results say nothing about
+intrinsic universality of Rule~54. Sch\"ule~\cite[Section~2.2]{schuele}
+states the problem in which both periods, the segment and the target word are the input,
+attributes it to Cook, and records after Wolfram that Rule~54 is
+suspected to be universal in this sense. Lindgren and
+Nordahl~\cite[Section~2]{lindgrennordahl} compare finite changes to
+quiescent and to periodic backgrounds.
 
-Richard allows input-dependent periods and a machine-dependent
-target~\cite[Definition~1.1]{richard}. Here all three are fixed.
-Section~\ref{sec:loader} replaces an exponentially long unary
-counter in the initial queue by two short streams. The new program
-must both build the counter and avoid signalling during loading.
+Sutner~\cite[pp.~228--229]{sutner} restricts the observer of an orbit
+to a word function that is computable in constant space, and calls a
+process complete if some observer extracts a complete computably
+enumerable language. Delvenne, K\r{u}rka and
+Blondel~\cite[arXiv version, Section~4, p.~9]{delvennefi} ask whether
+some orbit, observed through a given clopen partition, produces a
+finite word accepted by a given automaton. Here the observer searches all translates of a fixed target in one orbit.
+Baburin et al.~\cite[full version, Appendix~A, Definition~30]{baburin}
+adapt the synchronous criterion of Durand and R\'oka~\cite{durandroka}
+and require the output to be recovered at the \emph{earliest} match.
+On our configurations the first match is the only one. Hanson and
+Crutchfield~\cite[Sections~3--5]{hanson} recognise the particles of
+Rule~54 by finite-state filters that synchronise with the background,
+whereas our pattern is a fixed set of cells.
 
+Cocke and Minsky~\cite{cockeminsky} proved universality of tag systems
+with deletion number two. Their simulation stores the tape in unary
+and is therefore exponentially
+slow~\cite[Section~1]{woodsnearysurvey}, and the tag system
+of~\cite{vukovic54} stores the tape in unary as well. In the cyclic
+tag systems of Neary and Woods~\cite[Section~3.1, p.~141]{predict110}
+the halt state has an appendant that reproduces it.
+Neary~\cite[proof of Lemma~9]{neary15} uses that this appendant is
+appended if and only if the simulated machine halts, and obtains a
+binary tag system that halts exactly then.
+Halava~\cite[Section~2.1, Lemma~1 and proof, pp.~3--4]{halava}
+verifies that construction. He detects halting by the read of a one at a
+distinguished instruction of the cyclic tag system and
+excludes a second such read while the rest of the queue is consumed.
+Lemmas~\ref{lem:signal} and~\ref{sec:single-signal} establish these
+two properties for the program of~\cite{vukovic54}, in which, unlike in Halava's,
+unused instructions cannot have empty appendants. Two devices of our loader are
+those of Cook and Neary~\cite[Lemma~11]{cookneary19}. In their tag system
+with deletion number two a letter is replaced by two or by three letters,
+so that the parity of the position carries a bit to the rest of the word,
+and the input contains precomputed parity bits that stop the process
+after the right number of rounds. Their counter depends on the \emph{length} of the data, whereas our loader needs
+the \emph{value} in unary, for which the bits have to be
+delivered in order (Lemma~\ref{lem:schedule}). Woods and Neary~\cite[Theorem~1]{woodsnearyfocs} simulate
+Turing computations of time $t$ in $\operatorname{poly}(t)$ steps of
+a tag system, at the price of an alphabet multiplied by the number of
+cyclic appendants~\cite[arXiv version, proof of Theorem~3,
+step~(iii)]{woodsnearyfocs}, and Neary and
+Woods~\cite[Theorem~1]{predict110} proved that prediction of Rule~110
+is P-complete for times given in unary. Section~\ref{sec:open} states
+what a polynomial simulation in Rule~54 would require.
+
+\input{prelim}
 \input{signal}
 \input{geometry}
-\input{word}
+\input{short}
 \input{loader}
-\input{marked}
+\input{complete}
+\input{original}
 \input{verification}
 \input{../shared/acknowledgment}
 \input{../shared/article-references}

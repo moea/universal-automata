@@ -7,6 +7,9 @@ a different cyclic program, and (for the loader) a different seed.
 Use --keep to inspect the generated sources and changes.patch.
 The planar replay uses a check.py --occurrence build. It imports the
 original census and the compact bank in the same kernel environment.
+The programs early, combined and combined2 change one production. Given the
+certificates of interior/replay.py (--interior), their replays also prove
+that a word of 304 cells occurs if and only if the machine halts.
 """
 import argparse
 from contextlib import nullcontext
@@ -20,6 +23,7 @@ import tempfile
 from typing import NamedTuple
 
 from check import HERE, check, verified_sources, write_sources
+from interior import replay as certificates
 from kernel.replay import defer_reports
 
 TEMPLATES = HERE / "variants"
@@ -52,7 +56,7 @@ RULES = {"Rule54Lean." + name: count for name, count in {
     "StationBounds": 1, "Stations": 2, "Ports": 5, "Clearance": 3,
     "TraceFlights": 2, "PhysicalPorts": 5, "Itinerary": 5, "SignedRoute": 2,
     "PhysicalSweep": 1, "Store": 3}.items()}
-RULES.update(ReadPhase=2, Physical=1)
+RULES.update(ReadPhase=2, Physical=1, TerminalReads=2, TerminalOrbit=3)
 
 
 class Bank(NamedTuple):
@@ -67,7 +71,20 @@ BANKS = {
     "early": Bank(False, True, "EarlyRules", "SourceMachine.earlyRules"),
     "loader": Bank(True, False, "LogspaceSchedule", "Detector.Loader.rules"),
     "combined": Bank(True, True, "CombinedRules", "Detector.Combined.rules"),
+    # Both counters are loaded from binary digits. The replay keeps the module
+    # names of the loader and takes four of them from the templates below.
+    "loader2": Bank(True, False, "LogspaceSchedule", "Detector.Loader.rules"),
+    "combined2": Bank(True, True, "CombinedRules", "Detector.Combined.rules"),
 }
+
+# Sources that replace a module of the same name in one replay.
+OVERRIDES = {"loader2": {
+    "LogspaceLoader": "TwoLoader.lean", "LogspaceSchedule": "TwoSchedule.lean",
+    "LogspaceSize": "TwoSize.lean", "LogspaceCompile": "TwoCompile.lean"}}
+OVERRIDES["combined2"] = OVERRIDES["loader2"]
+# The bank model has one compact seed. Each replay supplies its own.
+CHOICE = {"loader2": "loader", "combined2": "combined"}
+PRINTER = {"loader2": "TwoPrinter", "combined2": "TwoPrinter"}
 
 # Only these modules specialise proofs to a numeric slot. Match the slot
 # itself, independent of how it is cast, negated or used in a coordinate.
@@ -90,7 +107,11 @@ def adapt(module, text, program):
         # All three replayed proofs use the same model as the original.
         # Lean checks the entire bank, marker and seed against this choice.
         edit("abbrev profile : BankModel.Choice := .original",
-             f"abbrev profile : BankModel.Choice := .{program}")
+             f"abbrev profile : BankModel.Choice := .{CHOICE.get(program, program)}")
+    if program in OVERRIDES and module == "LogspaceSignal":
+        # Both tape rays must fit the common stream width.
+        edit("(hw : (UniversalCheckpoint.initialTape M z).right.length ≤ 2^m)",
+             "(hw : Fits (UniversalCheckpoint.initialTape M z) m)", 2)
     if module == "QueueTransfer":
         # The prefix reconstructs the row from three explicit words.
         edit("import Pairs\nimport Universal.Plane\n", "")
@@ -205,13 +226,37 @@ def compact_namespace(module, text):
     return text[:start] + header + text[start:] + "\nend Compact\n"
 
 
-def replay(cache, out, program):
+def halting_word(program, build, selected, out, env):
+    """Prove the word of 304 cells for a program with the changed production.
+    Return the names for the audit."""
+    build("TerminalHalting")
+    build("SingleCompact" if BANKS[program].compact else "SingleDirect")
+    entry = "Terminal" + program.capitalize()
+    selected[entry] = TEMPLATES / f"{entry}.lean"
+    check(entry, TEMPLATES, out, env)
+    names = ("``Detector.Terminal.transport", "``Detector.Terminal.writing",
+             "``Detector.Terminal.subtract_word", "``Detector.Terminal.low_none",
+             "``Detector.Terminal.high_once", "``Detector.Terminal.high_occurs",
+             "``Detector.Terminal.marked", "``Detector.Terminal.decides")
+    if BANKS[program].compact:
+        names += ("``Detector.Loader.Signal.single", "``Detector.Loader.tape_fixed",
+                  "``Detector.Combined.tape_word", "``Detector.Combined.prefixes")
+    else:
+        names += ("``Detector.EarlyMarker.halting", "``Detector.EarlyMarker.single",
+                  "``Detector.Early.word")
+    return entry, names
+
+
+def replay(cache, out, program, interior=None):
     planar = program == "planar"
     profile = "loader" if planar else program
     loader = BANKS[profile].compact
     upstream = cache / "upstream"
     verified_sources(upstream, out)
     paths = (out, cache / "main/.lake/build/lib/lean", cache / "proofs/replay", upstream / ".verify")
+    if interior:
+        certificates.same_sources(interior)
+        paths += (interior,)
     if planar:
         proofs = cache / "proofs"
         if not all((proofs / f"{m}.olean").is_file() for m in ("PlanarRows", "AlarmPrinter")):
@@ -225,7 +270,7 @@ def replay(cache, out, program):
 
     @lru_cache(None)
     def build(module):
-        if module in {"Instance", "LiteralWord", "ShortLiteral"}:
+        if module in {"Instance", "LiteralWord", "ShortLiteral", "TerminalWord"}:
             if module == "ShortLiteral":
                 build("LiteralWord")
             # Compile the same reference file as the original program.
@@ -238,6 +283,8 @@ def replay(cache, out, program):
         name = module.replace(".", "/")
         upstream_module = module.startswith("Rule54Lean.")
         src = (upstream if upstream_module else HERE) / (name + ".lean")
+        if module in OVERRIDES.get(profile, {}):
+            src = TEMPLATES / OVERRIDES[profile][module]
         if not src.is_file():
             return module
         original = src.read_text()
@@ -274,12 +321,20 @@ def replay(cache, out, program):
         return
     if loader:
         build("TuringLogspace")
-        selected["LoaderPrinter"] = TEMPLATES / "LoaderPrinter.lean"
-        check("LoaderPrinter", TEMPLATES, out, env)
+        printer = PRINTER.get(program, "LoaderPrinter")
+        selected[printer] = TEMPLATES / f"{printer}.lean"
+        check(printer, TEMPLATES, out, env)
     (out / "changes.patch").write_text("".join(changes[k] for k in sorted(changes)))
     entry = program.capitalize() + "Audit"
-    selected[entry] = TEMPLATES / f"{entry}.lean"
-    check(entry, TEMPLATES, out, env)
+    if (TEMPLATES / f"{entry}.lean").is_file():
+        selected[entry] = TEMPLATES / f"{entry}.lean"
+        check(entry, TEMPLATES, out, env)
+        imports, names = [entry], ()
+    else:
+        imports, names = [PRINTER[program]], ()
+    if interior:
+        entry, names = halting_word(program, build, selected, out, env)
+        imports.append(entry)
     source = (TEMPLATES / "Audit.lean").read_text()
     marker = "let names := #["
     if source.count(marker) != 1:
@@ -290,34 +345,50 @@ def replay(cache, out, program):
     if loader:
         extra += ("\n    ``Detector.Loader.middle_linear, ``Detector.Loader.Printable.to_turing,"
                   "\n    ``Detector.Loader.tape_words,")
-        if program == "combined":
+        if program == "combined2":
+            extra += "\n    ``Detector.Loader.middle_exact,"
+        elif program == "combined":
             extra += ("\n    ``Detector.Combined.emission, ``Detector.Combined.first_signal,"
                       "\n    ``Detector.Combined.offsets, ``Detector.Combined.tape_both,")
         else:
             extra += "\n    ``Detector.Loader.tape_both, ``Detector.Loader.tape_serialized, ``Detector.Loader.tape_eight,"
+        if program == "loader2":
+            extra += "\n    ``Detector.Loader.middle_exact,"
+    extra += "".join(f"\n    {name}," for name in names)
     selected["Audit"] = out / "Audit.lean"
-    selected["Audit"].write_text(f"import {entry}\nimport Variant.CommonWord\n" +
+    selected["Audit"].write_text("".join(f"import {m}\n" for m in imports) +
+                                 "import Variant.CommonWord\n" +
                                  source.replace(marker, marker + extra))
     result = check("Audit", out, out, env)
     if "Variant axioms:" not in result:
         raise SystemExit("Missing variant axiom report")
     write_sources(out, program, selected)
+    if interior:
+        print(f"Verified the halting word of 304 cells for the program {program}.")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("program", choices=["early", "loader", "combined", "planar"])
+    parser.add_argument("program", choices=["early", "loader", "combined", "planar", "loader2", "combined2"])
     parser.add_argument("--reuse", type=Path, required=True)
     parser.add_argument("--keep", type=Path, help="new directory for generated files")
     parser.add_argument("--compare", type=Path, metavar="DIR",
                         help="check target hashes against the original proofs/ directory "
                              "(loader) or the early build directory (combined)")
+    parser.add_argument("--interior", type=Path, metavar="DIR",
+                        help="build of interior/replay.py, for the halting word of 304 cells "
+                             "(early, combined, combined2)")
     args = parser.parse_args()
-    if args.compare and args.program not in {"loader", "combined"}:
-        parser.error("--compare applies only to loader and combined")
+    if args.interior and not BANKS.get(args.program, BANKS["loader"]).short:
+        parser.error("--interior applies only to early, combined and combined2")
+    if args.program == "combined2" and not args.interior:
+        parser.error("combined2 requires --interior")
+    if args.compare and args.program not in {"loader", "combined", "loader2"}:
+        parser.error("--compare applies only to loader, loader2 and combined")
     if args.keep:
         args.keep.mkdir()
     with (nullcontext(args.keep) if args.keep else tempfile.TemporaryDirectory()) as work:
-        replay(args.reuse.resolve(), Path(work).resolve(), args.program)
+        replay(args.reuse.resolve(), Path(work).resolve(), args.program,
+               args.interior and args.interior.resolve())
         if args.compare:
             compare_targets(Path(work), args.compare)

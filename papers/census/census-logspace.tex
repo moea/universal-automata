@@ -1,100 +1,150 @@
-\subsection{One encoder for all three tests}\label{sec:planar-logspace}
+\subsection{Descriptions, counts and completeness}\label{sec:planar-logspace}
 
 \begin{proof}[Proof of Theorem~\ref{thm:planar-logspace}]
-Print $c_x=C_r(e(x))$, where $C_r(z)$ encodes the row $A(z)$ or
-gives the alarm layout for $U$ on tape word $z$.
-Sections~\ref{sec:transfer}--\ref{sec:circuit-squares} prove the three
-equivalences in 322 classes. Proposition~\ref{prop:four} proves them
-in the other thirteen. Exchange complements
-the start and target colours. Malformed inputs give valid planes
-on which all three tests fail.
+For a tape word $z$ let $\mathsf{enc}_r(z)$ be the configuration
+$c_r(A(z))$ of Definition~\ref{def:layout} if
+$r\in\mathsf{Dir}\cup\mathsf{Cir}$, with the row $A(z)$ of
+Definition~\ref{def:marked}, and the encoding of the configuration of
+the alarm automaton for the machine $U$ on the tape word $z$ if
+$r\in\mathsf{Uni}$. The transducer prints
+$c_x=\mathsf{enc}_r(e(x))$. For $r\in\mathsf{Dir}\cup\mathsf{Cir}$
+the equivalence of~(i) and~(ii) follows from
+Theorem~\ref{thm:marked-row}(i), Lemma~\ref{lem:readout} and
+Proposition~\ref{prop:grid}. By Theorem~\ref{thm:marked-row}(ii) and
+Lemma~\ref{lem:square-dir} or~\ref{lem:square-cir}, (i) implies~(iv)
+for the squares of these lemmas; (iv) implies~(iii), because the
+square contains the sparse pattern; and (iii) implies~(i) by
+Proposition~\ref{prop:sparse}(ii) or Lemma~\ref{lem:square-cir}(ii)
+and Theorem~\ref{thm:marked-row}(iii). For $r\in\mathsf{Uni}$ the
+three equivalences are Proposition~\ref{prop:four}. For $r^*$ the
+initial configuration and the patterns are complemented. Since
+$x\in\mathcal H$ if and only if $U$ halts on $e(x)$, a string that
+describes no instance yields a valid description on which all three
+tests fail.
 
-\Needspace{7\baselineskip}
-\runin{Tiled starts.}The two tails and the finite middle of $A(z)$
-give three vertical strips in an uncut direct code. Move each
-cut one source site into the corresponding tail so that triples
-outside the middle strip stay in that tail. A common multiple of
-the tail and column periods gives a fixed horizontal period there.
-In a circuit only the caps carry input, in a band only the band
-itself. Split a fixed-height strip into three in the same way
-and add the two tiled half-planes above and below. This works
-also with the reversed order of the caps. Proposition~\ref{prop:four}
-already gives five rectangles for the alarm.
+\emph{Tiled descriptions.} In a direct encoding without a band, the
+two tails and the finite middle of $A(z)$ give three vertical strips.
+Each cut is moved one source site into the adjacent tail, so that the
+source triples outside the middle strip lie within one tail. A common
+multiple of the period of the tail and of the horizontal period of
+the column types is then a horizontal period of the strip, and by
+Remark~\ref{rem:tails} the tile of the strip does not depend on $z$. In a circuit only the caps
+depend on the input, and in a band only the heights of the input.
+There the lines of these heights are divided into three in the same
+way, and the two half-planes above and below are tiled rectangles,
+five in all. Proposition~\ref{prop:four} gives five rectangles for
+the alarm automaton.
 
-\runin{Bitmaps.}Take $B_r=C_r(\varepsilon)$.
-Here $\varepsilon$ is the empty \emph{tape word}. The empty
-description gives $c_\varepsilon=C_r(u)$ with $|u|>0$.
-By the fixed phases of the marked row theorem only triples meeting
-$[4,4+\max\{|v(z)|,|v(\varepsilon)|\})$ or caps reading
-that interval can change in the bands and circuits. In 594 all
-changes lie on row 575. A vertical period of $B_r$ would repeat
-a live circuit cell into the blank half-plane.
+\emph{Bitmaps.} Let $r$ represent one of the 82 classes and put
+$c^{\mathrm{ref}}_r=\mathsf{enc}_r(\varepsilon)$ for the empty tape
+word $\varepsilon$. This is not the configuration $c_\varepsilon$ of
+the empty input, which is $\mathsf{enc}_r(e(\varepsilon))$ with a
+nonempty tape word $e(\varepsilon)$. By
+Remark~\ref{rem:tails}, $\mathsf{enc}_r(z)$ and
+$c^{\mathrm{ref}}_r$ can differ, in the bands and circuits, only in
+the columns of source sites whose triple meets the interval
+$[4,\,4+\max\{|v(z)|,|v(\varepsilon)|\})$ and in the caps for this
+interval. For rule~594, for instance, all differences lie at height
+575. For $r\in\mathsf{Uni}$ they lie in finitely many blocks at
+height zero of the alarm automaton. In all 82 classes there is a
+constant $\kappa_r>0$ such that $\mathsf{enc}_r(z)$ and
+$c^{\mathrm{ref}}_r$ differ only at sites whose coordinates have
+absolute values at most $\kappa_r(|z|+1)$ and $\kappa_r$, and the
+bitmap is their difference on this rectangle.
 
-In the thirteen alarm layouts the fixed program and empty input
-use finitely many blocks in one row. Thus $B_r$ differs from the
-doubly periodic blank tiling $T_r$ on a fixed finite set.
-To switch to $T_r$, enlarge each bitmap to cover that set and
-XOR it with $B_r\oplus T_r$. The start $c_x$ is unchanged.
+\emph{Resources.} The middle tile, or the bitmap, has bounded height
+and width $O(n+1)$, and all other tiles have a fixed size, so with
+$O(\log(n+2))$ bits for the headers either description has $O(n+1)$
+bits. The transducer computes each entry from its index
+(\supp{app:printing}) and rescans $x$ to obtain the bits of $e(x)$.
+The indexed access of Definition~\ref{def:marked}(b) and lookups in
+tables of fixed size suffice, and the coordinates and loop counters
+occupy logarithmic space.
 
-In all 82 classes choose a constant $K_r>0$ so that the changes
-from $B_r$ lie in $|X|\le K_r(|z|+1)$, $|Y|\le K_r$.
-Print the bitwise difference there.
+\emph{Counts.} Replacing each rule of
+$\mathsf{Dir}\cup\mathsf{Cir}\cup\mathsf{Uni}$ by the smaller of $r$
+and $r^*$ gives $296+26+13=335$ distinct numbers. Twenty of these
+rules are their own complements, all of them in $\mathsf{Dir}$, and
+twelve of the twenty are in $\mathsf{Dir}_{\mathrm b}$. This gives
+$2\cdot335-20=650$ rules, and $2(43+26+13)-12=152$ rules with
+bitmaps. The sparse pattern has at most ten sites for the 296 rules
+of $\mathsf{Dir}$ (Proposition~\ref{prop:sparse}), for the 25
+still-wire rules (Lemma~\ref{lem:square-cir}) and for the thirteen
+rules of $\mathsf{Uni}$, where it has four. Only the class of 131 and
+1775 exceeds ten, which leaves 334 classes and 648 rules.
 
-\runin{Resource bounds.}The middle tile or bitmap has bounded height
-and width $O(n+1)$. All other tiles have fixed size. Including
-$O(\log(n+2))$ bits for headers, either description takes $O(n+1)$ bits.
-Compute each entry by index in absolute residue order, rescanning
-$x$ to obtain the bits of $e(x)$. The indexed access of the marked
-row theorem and fixed-size lookups suffice. The coordinates
-and loop counters use logarithmic space. See
-\paperlink[12]{census/supplement.pdf}{Supplementary Appendix~G}
-for the order at negative cuts. The constants can be large.
-In 594 the verified printer uses a horizontal period
-$400(4PC')(4P)\simeq1.026\times10^{26}$ columns for the two tails.
-The smaller common multiple $400(4PC')\simeq1.528\times10^{18}$
-also suffices. These are widths of particular tiles.
-
-\runin{Counting.}Replace each representative in the directory by
-$\min(r,r^*)$. The three lists are disjoint and have no repetitions.
-Of the $296+26+13=335$ entries, twenty are fixed by exchange,
-all direct. Twelve of the twenty admit the designated cuts.
-This gives $2\cdot335-20=650$ rules in total and
-$2(43+26+13)-12=152$ with bitmaps.
-All 296 direct codes, the 25 still-wire circuits and the thirteen
-alarms use at most ten sites. Omitting only the pair 131, 1775
-leaves 334 classes and 648 rules at that bound.
+The three tests on one configuration, the numbers of sites, the
+validity of the partitions, the reconstruction of $c_x$ from the
+bitmap and the bounds on space and output are part of the formal
+proof (Table~\ref{tab:lean}).
 \end{proof}
 
-Eight sites suffice in 256 classes and nine in 279
-(\paperlink[4]{census/supplement.pdf}{Supplementary Section~B.3}).
-These bounds measure support. In rule~594 the ten probes span
-$400(h-\ell)+1=2{,}845{,}670{,}863{,}273{,}601$ columns.
+\begin{remark}[complementary outputs]\label{rem:complement}
+If a rule $r$ is its own complement, then so is $4095-r$, whose global map
+is $c\mapsto\neg F_r(c)$. Since $F_r$ commutes with complementation,
+the orbits of a configuration under the two rules agree up to
+complementation at odd host steps. The twenty rules of this kind
+among the 335 representatives form ten such pairs, such as 1953 and
+2142, so the count of 335 classes contains ten pairs of classes that
+hardly differ.
+\end{remark}
 
-\Needspace{12\baselineskip}
-\begin{corollary}[logspace completeness]\phantomsection\label{cor:logspace}
-In the formats of Section~\ref{sec:languages}, the occurrence
-language of each of the three fixed tests above is
-$\Sigma^0_1$-complete under logspace many-one reductions on tiled
-planes. The same holds on bitmaps for the corresponding reference
-planes $B_r$ in the 82 classes of Theorem~\ref{thm:planar-logspace}.
+\begin{remark}[references]\label{rem:references}
+For $r\in\mathsf{Uni}$ the reference
+$c^{\mathrm{ref}}_r$ differs from the doubly periodic blank reference
+$c^{\mathrm{bl}}_r$ of Definition~\ref{def:blank} on a fixed finite
+set, which holds the fixed program and the empty tape word; by
+Proposition~\ref{prop:four} the configurations $c_x$ are also
+described by bitmaps of bounded height and $O(n+1)$ bits over
+$c^{\mathrm{bl}}_r$.
+\end{remark}
+
+\begin{remark}[sizes]\label{rem:sizes}
+The sparse pattern has at most eight sites in 256 of the classes and
+at most nine in 279 (\supp{tab:cumulative}). These numbers measure
+the support and not the diameter: for rule~594 the ten sites span
+$400(h-\ell)+1=2{,}845{,}670{,}863{,}273{,}601$ columns. The bound
+$O(n+1)$ on the descriptions likewise hides large constants: for
+rule~594 the verified transducer uses tiles of width
+$400(4PC')(4P)\approx1.026\times10^{26}$ for the two tails.
+\end{remark}
+
+\begin{corollary}[logspace completeness]\label{cor:logspace}
+For each of the 650 rules of Theorem~\ref{thm:planar-logspace}, the
+occurrence language of each of its three tests on tiled descriptions
+is $\Sigma^0_1$-complete under logspace many-one reductions. For each
+of the 152 rules with bitmaps the same holds for the occurrence
+languages on bitmaps over $c^{\mathrm{ref}}_r$, and for the 26 rules
+$r$ with $r$ or $r^*$ in $\mathsf{Uni}$ also on bitmaps over
+$c^{\mathrm{bl}}_r$.
 \end{corollary}
 \begin{proof}
-For a computably enumerable language choose a machine that, started
-on the first symbol of $(0x_1)\cdots(0x_n)1$, halts exactly when
-$x$ belongs to the language. The final one distinguishes the end
-from another pair, even for empty input or a final zero.
-The table and initial state are fixed. The two list lengths are
-$0$ and $2n$. A logarithmic counter suffices to print their
-\hyperref[src:binary]{prefixes} and the tape bits, giving an
-instance of $O(n+1)$ bits. Compose with Theorem~\ref{thm:planar-logspace}
-by rescanning to regenerate each requested bit.
-All outputs are valid. Section~\ref{sec:languages} proves membership
-for both formats.
+The languages are computably enumerable by
+Lemma~\ref{lem:membership}. The reduction of an arbitrary computably
+enumerable language to $\mathcal H$ is that of~\cite[proof of
+Theorem~36]{companionRule54}. Let such a language be given, and choose a binary machine that halts, when
+started on the first symbol of the tape word
+$(0x_1)\cdots(0x_n)1$, if and only if $x=x_1\cdots x_n$ belongs to
+the language. The final one distinguishes the end of the word from a
+further pair, also for the empty input and for an input ending in
+zero. The table and the initial state of this machine are fixed, and
+the two lists of the instance have the lengths $0$ and $2n$. A
+transducer with a logarithmic counter prints the length prefixes of
+Section~\ref{sec:2.5} and the tape bits, which gives an instance of
+$O(n+1)$ bits that is in $\mathcal H$ if and only if $x$ is in the
+language. Composing with a transducer of
+Theorem~\ref{thm:planar-logspace}, or for bitmaps over
+$c^{\mathrm{bl}}_r$ with that of Proposition~\ref{prop:four}, and
+rescanning to regenerate each requested bit, gives a logspace
+reduction all of whose outputs are valid descriptions.
 \end{proof}
 
-\runin{Periodic alternatives.}On periodic layouts apply
-Theorem~\ref{thm:direct-transfer} to $\widehat\eta$ restricted to
-$[\ell-1,h+1]$ with $I=S_8\cup\{4,5\}$. By parts (ii) and (iii)
-of the marked row theorem this gives a separate halting test on
-at most $10\cdot24=240$ sites. The \hyperref[cor:direct-queries]{one-probe
-corollary} gives eight in 236 classes. Neither argument checks cuts.
+\begin{remark}[a conditional extension]\label{rem:conditional}
+For the rules 1283 and 1785 the transfer of any nonempty word of
+Rule~110 to a filled rectangle has been checked in
+Lean~\cite[Section~3.1]{rule110note}. Together with Cook's
+compiler~\cite[Section~1]{cook09} this adds one class to the 335,
+conditionally on that compiler~\cite[Section~3]{rule110note}
+(Table~\ref{tab:lean}). Theorem~\ref{thm:planar-logspace} does not
+depend on Rule~110.
+\end{remark}

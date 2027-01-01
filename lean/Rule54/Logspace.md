@@ -7,12 +7,12 @@ Repeat the outer two indefinitely. The fixed word must occur somewhere in
 this row's orbit, at any position and any nonnegative time, exactly on
 halting inputs.
 
-[Rule 54 Theorem 1](../../papers/rule54/rule54.pdf#page=2) composes this row printer with a [fixed interpreter](../Computability/Interpreter.lean) for **complete machine descriptions**. The same row supports the full word and its eight-site restriction. [Census Theorem 5](#literal-rectangles-for-arbitrary-binary-inputs)
+[Rule 54 Theorem 36](../../papers/rule54/rule54.pdf#page=23) composes this row printer with a [fixed interpreter](../Computability/Interpreter.lean) for **complete machine descriptions**. With the changed production the target is the [word of 304 cells](interior/README.md). With the original production the row supports the long word and its eight-site restriction. [Census Theorem 7.2](#literal-rectangles-for-arbitrary-binary-inputs)
 fixes a printer per host and covers every bit string.
 
 **What does linear length buy?** The loader builds the right counter during
 the evolution. The left counter is still unary and depends on the fixed
-machine. For the [one-state machine](../../papers/finite-start/supplement.pdf#page=12)
+machine. For the [one-state machine](../../papers/finite-start/supplement.pdf#page=10)
 with a blank tape, the same 8,071-bit stack used by the finite-start
 loader gives [more than $2^{8105}$ middle cells](../../papers/rule54/implementation.tex).
 This is an example for that machine, before compiling the fixed interpreter.
@@ -28,15 +28,16 @@ The simulated head starts at the left edge of a block. This preliminary
 encoding and the simulation by a fixed binary machine are written
 arguments. The tape printer is checked from the binary input onward.
 
-The compiler used for the fixed-grid test in Theorem 2 requires exponential output.
-In Theorem 4 a second program loads the right counter during the evolution. It uses
+The compiler used for the fixed-grid test in Theorem 44 requires exponential output.
+In Theorem 22 and Corollary 51 a second program loads the right counter during the evolution. It uses
 **a different left periodic background** and a linear-length seed per
 fixed source machine. The [separate Lean replay](variants.py) verifies
 the resulting elementary Rule 54 orbit and the unrestricted target word.
 Lean checks the printer down to individual transitions on a single work
 tape. [`Detector.Loader.tape_both`](variants/LoaderAudit.lean) fixes the
 machine and initial control before choosing one transducer and two nonempty
-periods. For every input it identifies the exact output packet, bounds the
+periods. The theorem [`tape_fixed`](variants/LoaderPrinter.lean) shows that the
+two periods do not depend on the machine. For every input it identifies the exact output packet, bounds the
 middle length and proves both halting equivalences on the decoded row.
 The word and the [eight probes](Unrestricted.md#the-eight-elementary-bits)
 can match at different times and positions. The separate statements
@@ -49,7 +50,7 @@ with two extra bits on the left and one on the right, independently of
 either program period. Reflected circuits need the second bit on the left.
 On a halt, `compact_display` combines this equality with
 [LoaderAlignment](LoaderAlignment.lean) to locate the entire padded word
-on [the marked row](../../papers/rule54/rule54.pdf#page=16).
+on [the marked row](../../papers/rule54/rule54.pdf#page=29).
 
 ## Why changing the cuts cannot rescue the published compiler
 
@@ -479,7 +480,7 @@ Rule 54, the machine model, transducer semantics and packet format.
 ### Literal rectangles for arbitrary binary inputs
 
 [`CA.Weak.Literal.theorem_L`](../Computability/TheoremL.lean) proves
-all three guarantees of census Theorem 5. For each of **650 rules in
+all three guarantees of census Theorem 7.2. For each of **650 rules in
 335 exchange classes**, one logspace transducer prints at most five
 tiled rectangles using $O(n+1)$ bits on every $n$-bit input. Each of
 three fixed observations on that start is equivalent to membership in
@@ -565,18 +566,23 @@ kernel build in `BUILD`.
 python3 -B lean/Rule54/check.py --reuse "$BUILD"
 python3 -B lean/Rule54/variants.py loader --reuse "$BUILD"
 python3 -B lean/Rule54/variants.py combined --reuse "$BUILD"
+python3 -B lean/Rule54/variants.py loader2 --reuse "$BUILD"
 python3 -B lean/Rule54/logspace.py
 ```
 
 The first command checks both space bounds and runs
 [270 small tape executions](TuringTests.lean) against the writer semantics.
-The next two check the compact program with each marker.
+The next two check the compact program with each marker. The fourth
+checks the program that loads both counters from binary digits
+([Rule 54 Proposition 29](../../papers/rule54/rule54.pdf#page=20),
+[`tape_both`](variants/Loader2Audit.lean)).
 The Python program tests literal pair deletion, checks the stream
 calculation on longer vectors by linearity and reconstructs the modified
-station program. See [Unrestricted.md](Unrestricted.md) for the two
+station program, for both loaders. The word of 304 cells needs the
+[interior replay](interior/README.md#run-the-checks) as well. See [Unrestricted.md](Unrestricted.md) for the two
 other programs and the scope of the planar transfers.
 
-### Checking census Theorem 5
+### Checking census Theorem 7.2
 
 Start at the repository root with the [two Lean toolchains and build
 prerequisites](README.md#reproduce-from-the-repository-root). For a

@@ -1,210 +1,219 @@
-\section{Freezing block sets and deciding occurrence on tiled starts}\label{app:limit-proofs}
-\subsection{Independent choices of blocks}
-In \paperlink[20]{census/census.pdf}{Proposition~3 of the article}, the four birth-free rules and
-their exchanges cannot simulate bit flip by an injective block code.
-The obstruction extends to disjoint nonempty block sets per bit if independent
-choices are valid and shifted rounds preserve validity. Encode one
-marked bit per period square using one block per symbol. The finite
-quotient settles since each site changes at most once. Zero drift
-then precludes a flip. With drift, observations $2WH$ rounds apart
-force the marked plane by disjointness to be invariant under a nonzero
-whole-block displacement. Choose a period exceeding both absolute
-components in blocks.
+\section{Rules without births and decidable occurrence}\label{app:limit-proofs}
+\subsection{Rules without births}\label{sec:freezing}
+Four of the circuit classes of the article are not intrinsically
+universal. The obstruction is known. These rules are freezing up to
+complementation, and each cell changes at most once. Becker et al.\ prove
+that no freezing automaton simulates all freezing automata by
+injective block codes~\cite[Theorem~1]{freezing}, and that none with
+one change per cell on the von Neumann neighbourhood does so even when
+the block of a cell may depend on a finite
+context~\cite[Theorem~6]{freezing}; see
+also~\cite[Proposition~11]{signed}. We state the elementary instance
+with a formal proof (Table~\ref{tab:repo}).
 
-\subsection{Deciding occurrence on tiled starts}\label{sec:decidable}
-
-On finite changes to either uniform plane,
-the square test applies to 784 classes (1,536 rules).
-The diamond adds twenty classes (40 rules),
-totalling 804 (1,576 rules)~\cite[Theorem~3]{companionFinite}.
-All 49 matches with the article's 335 classes (90 rules) pass
-the square test. They comprise eleven alarm hosts, the 25
-still-wire circuits and thirteen direct codes.
-We now add five classes by tests that work even on arbitrary
-tiled starts. Each of the five can propagate a change at the
-origin to $(t,0)$ at every tick $t$, hence lies outside both
-confinement lists.
-
-For the four affine rules, only the western neighbour of
-$(t+1,0)$ can have changed at time $t$. Flipping it flips the output.
-
-\begin{lemma}[affine rules]\label{lem:affine}
-For 1172, 2923, 2726 and 1369, occurrence is decidable given a
-tiled plane, a finite pattern and a spacetime grid.
-None of these rules is weakly computationally universal.
-\end{lemma}
-
-
+\begin{proposition}[rules without births]\label{prop:2}
+The rules 3088, 3090, 3120 and 3122 and their complements are not
+intrinsically universal, either in the sense of \main{def:1} or in the
+general sense of \main{def:general}.
+\end{proposition}
 \begin{proof}
-Over $\mathbb F_2$ write $F(c)=Ac+b$, where $A$ adds the four
-neighbours and $a$ times the centre. The four rules in order have
-$(a,b)=(0,0),(0,1),(1,0),(1,1)$. Squaring $A$ doubles each shift
-since the mixed terms cancel. Thus each parity class evolves in two
-ticks by the same rule with constant $(1+a)b$. Only 1369 changes,
-to 2726. Call the resulting rule $F'$.
-
-Write $S_{ij}c(x,y)=c(2x+i,2y+j)$. Reading the low bits $i,j,k$
-of position and time replaces $(F,c)$ by $(F',S_{ij}F^k c)$ since
-\[
- S_{ij}F^{2t+k}c=(F')^t S_{ij}F^k c.
-\]
-For a pattern, start one copy per prescribed site, translating the
-input by its offset. Feed all copies the same digits of the anchor
-and time. Test all prescribed bits together.
-
-These copies have finitely many possible states. Take $p>0$ a common
-multiple of all tile widths and heights and $R>0$ greater than every
-absolute cut coordinate after translation. On either axis identify
-coordinates if equal or congruent modulo $p$ in the same tail outside
-$[-R,R]$. Each initial plane is constant on products of these classes.
-Each digit step preserves this property. It reads coordinates $2x+d$
-with $-1\le d\le2$, so equivalent coordinates stay equivalent.
-The square $[-R-p,R+p]^2$ thus determines each copy's entire plane.
-On signed spatial inputs the final high parts are $0$ or $-1$ and
-the final time is zero. This gives a binary automaton for matches.
-
-To search the grid, include both signs of each generator and use
-nonnegative coefficients. Start a carry $v$ at the grid base.
-Choose the low bit of each coefficient and add the corresponding
-generator sum $d$ to $v$. Read $(v+d)\bmod 2$ and replace $v$ by
-$\lfloor(v+d)/2\rfloor$ coordinatewise. The carry stays bounded by
-the largest absolute coordinate of the base and possible sums $d$.
-At any stage we may set all remaining coefficients to zero. Accept
-then if the carry time is nonnegative and the residual test holds at
-the carry. Every finite path specifies such coefficients, and every
-grid point has a finite expansion. Reachability in this finite graph
-decides occurrence. Composing with an encoder of \paperlink[5]{census/census.pdf}{Definition~2 of the article}
-would decide halting.
+These four rules have no births, so the set of live cells of a
+configuration can only decrease. Let $f$ be the automaton that
+complements every cell, and suppose that $f$ is simulated with blocks
+of size $w_1\times w_2$, encoding $E$ and translation
+$\nu\in\mathbb Z^2$ per generation. Then
+$E(f^k(c))(i)\le E(c)(i+k\nu)$ for all configurations $c$, sites $i$
+and $k\ge0$. If $\nu=0$, the case $k=1$ applied to both states
+shows that the two blocks are equal. If $\nu\ne0$, take
+$k=2w_1w_2$. Then $f^k(c)=c$, and the sites $i$ and $i+k\nu$ have
+equal positions in distinct blocks. As the states of these two blocks
+can be chosen independently, the two blocks are again equal,
+contradicting injectivity. Complementing all states gives the
+statement for the complements.
 \end{proof}
 
-For automatic spacetime diagrams on the line see Rowland and
+\subsection{Decidable occurrence on tiled configurations}\label{sec:decidable}
+On finite perturbations of either uniform configuration the first
+criterion of~\cite{companionFinite} applies to 784 classes (1,536
+rules) and its second criterion to twenty more classes (40 rules),
+804 classes (1,576 rules) in all~\cite[Theorem~11.3]{companionFinite}.
+This section gives decision procedures on
+arbitrary tiled configurations for 26 classes, five of which satisfy
+neither criterion: in each of the five, a change at the origin
+reaches the site $(T,0)$ at every time $T$.
+
+\begin{lemma}[affine rules]\label{lem:affine}
+For each of the rules 1172, 2923, 2726 and 1369 it is decidable
+whether a given test has a hit on a given tiled configuration, with
+the pattern and the grid as part of the input. Hence for none of these
+rules are there a test and a total computable map from instances to
+tiled configurations such that the test has a hit if and only if the
+instance halts.
+The four rules form three classes: 2923 is the complement of 1172, and
+the other two are their own complements.
+\end{lemma}
+
+\begin{proof}
+Over the field with two elements, $F(c)=\Lambda c+b$, where
+$\Lambda$ adds the four neighbours, and for the rules 2726 and 1369
+also the centre, and the constant $b$ is $0$ for the rules 1172 and
+2726 and $1$ for 2923 and 1369. Squaring $\Lambda$ doubles each
+translation, because the mixed terms cancel. Hence on each residue
+class of the sites modulo two the map $F^2$ acts as a rule of the
+same form, with the same constant if the centre is not added and with
+the constant zero if it is. This is the same rule except for 1369,
+which becomes 2726. Let $F'$ denote the resulting rule.
+
+For bits $b_1,b_2,b_3$ put
+$(\Delta_{b_1b_2}c)(X,Y)=c(2X+b_1,2Y+b_2)$. Then
+\[
+ \Delta_{b_1b_2}F^{2T+b_3}c=(F')^T\,\Delta_{b_1b_2}F^{b_3}c ,
+\]
+so reading the lowest binary digits $b_1,b_2,b_3$ of a site and a
+time replaces the pair $(F,c)$ by $(F',\Delta_{b_1b_2}F^{b_3}c)$. For
+a pattern we run one copy of this reduction for each of its sites,
+with the input translated by the offset of the site, give all copies
+the same digits of the translate and the time, and test all
+prescribed states together at the end.
+
+The copies have finitely many possible states. Let $\Pi>0$ be a
+common multiple of all widths and heights of tiles, and let $N>0$
+exceed the absolute value of every coordinate of a cut after
+translation. In each coordinate we identify two values if they are
+equal, or if they are congruent modulo $\Pi$ and lie on the same side
+outside $[-N,N]$. Each configuration that arises is constant on
+products of these classes, and each step of the reduction preserves
+this property, because it uses the values $2X+j$ with $-1\le j\le2$
+and equivalent values remain equivalent. The square
+$[-N-\Pi,N+\Pi]^2$ therefore determines the configuration of each
+copy. On signed inputs the digits beyond the highest are $0$ or $-1$
+for sites, and the final time is zero. This gives a finite automaton
+that reads the digits and accepts if and only if the pattern occurs.
+
+To search a grid, we include both signs of each generator and use
+nonnegative coefficients. A carry starts at the base point of the
+grid. At each step the lowest bit of each coefficient is chosen, the
+corresponding sum of generators is added to the carry, the lowest
+digits of the result are read, and the carry is halved, coordinate by
+coordinate, rounding down. The carry stays bounded by the largest
+absolute coordinate of the base point and of the possible sums. At
+any stage all remaining coefficients may be set to zero, and the
+search then accepts if the time component of the carry is
+nonnegative and the pattern occurs at the carry. Every finite path
+specifies coefficients, and every point of the grid has a finite
+expansion. Reachability in this finite graph decides the test.
+Composing the decision procedure with a map as in the lemma would
+decide halting.
+
+The decision procedures were checked in Lean
+(Table~\ref{tab:repo}); the formal version of the second statement
+assumes the undecidability of the source problem and effective
+composition.
+\end{proof}
+
+Moore~\cite[Section~3]{moore98} predicts additive automata on the line
+in logarithmic parallel time, and Bruyère et al.~\cite{bruyere} survey
+the sets of integers that finite automata recognise from their digits
+in a fixed base. For the automaticity of spacetime diagrams of such
+rules on the line see Allouche et al.~\cite{allouche97}, Rowland and
 Yassawi~\cite[Corollary~3.15]{rowlandyassawi} and
-Nesme~\cite[Theorem~3]{nesme}. Lean checks the planar rectangle and
-grid tests. The exclusion in \code{CA.Affine.not\_weak} assumes
-source undecidability and effective composition.
+Nesme~\cite[Theorem~3]{nesme}. In each of the four rules only the
+western neighbour of $(T+1,0)$ can have changed at time $T$ after a
+change at the origin, and changing it changes the output, so that
+neither criterion of~\cite{companionFinite} applies.
 
-Exchange pairs 1172 with 2923 and fixes the other two. Adding these
-three classes to the confinement count gives 807 classes (1,580 rules).
+\begin{proposition}[disjunctions]\label{prop:walk}
+For the rules 4092 and 4094 and their complements 2304 and 2048 it is
+decidable whether a given test has a hit on a given tiled
+configuration. Neither criterion of~\cite{companionFinite} applies
+to these two classes.
+\end{proposition}
+\begin{proof}
+Rule~4092 takes the disjunction of the four neighbours, and rule~4094
+includes the centre. A site $i$ is therefore live at time $T$ if and
+only if a walk of length $T$ reaches it from a site $i'$ that is live
+initially. For rule~4094 a walk may wait, so the condition is
+$\lVert i-i'\rVert_1\le T$. For rule~4092 it is in addition
+$\lVert i-i'\rVert_1\equiv T\pmod2$, since each step reverses parity
+and a shortest path can be extended by steps that return.
 
-\runin{Disjunctions.}Rule~4092 takes the disjunction of the four
-neighbours. Rule~4094 includes the centre. Thus site $z$ is live at
-time $t$ exactly when a walk of length $t$ reaches it from an initially
-live $u$. In rule~4094 waiting is allowed, so $d=\lVert z-u\rVert_1\le t$
-suffices. In rule~4092 also require $d\equiv t\pmod2$, since each step
-reverses parity and two-step returns extend any shortest path.
+On a tiled configuration the set of live sites is a finite
+disjunction of bounds of rectangles and congruences of tiles.
+Quantifying over $i'$ defines the state at $(i,T)$ in Presburger
+arithmetic. For a test one requires this predicate at each site that
+is prescribed to be live and its negation at each site prescribed to
+be dead, at a common point of the grid, and quantifies the
+coefficients of the grid with $T\ge0$. The resulting sentence is
+decidable~\cite{presburger29,presburger}. Complementing the configuration and the
+pattern gives the same procedure for the complements. The procedure was
+checked in Lean (Table~\ref{tab:repo}). Both rules carry a single
+live cell at the origin to $(T,0)$ at time $T$.
+\end{proof}
 
-On a tiled start the live set is a finite disjunction of rectangle
-bounds and tile congruences. Quantifying over $u$ therefore defines
-the colour at $z,t$ in Presburger arithmetic. At a common grid anchor
-require this predicate at each prescribed one and its negation at
-each zero. Quantify the grid coefficients with $t\ge0$ to obtain a
-decidable sentence~\cite{presburger}. Complementing the start and
-pattern gives the same test for 2304 (from 4092) and 2048 (from 4094).
-
-Both rules carry a single live cell at the origin to $(t,0)$ at tick $t$.
-They raise the decidable count on uniform exteriors to at least
-\textbf{809 classes (1,584 rules)}.
-
-\runin{Pointwise rules.}Constants 0 and 4095 form one class.
-Identity (3634) and negation (461) are self-exchanges. The initial
-colour, time zero and parity suffice. All four pass the square test.
+Lemma~\ref{lem:affine} raises the number of classes with decidable
+occurrence on finite perturbations of uniform configurations from 804
+to 807 (1,580 rules), and Proposition~\ref{prop:walk} raises it to at
+least 809 (1,584 rules).
 
 \subsection{Sixteen classes with short orbits}\label{app:short-orbits}
+The classes of this and the next section satisfy a criterion
+of~\cite{companionFinite}, so only tiled configurations are new here.
+The proofs were carried out in Lean (Table~\ref{tab:repo}); we indicate
+the ideas.
 
-For each representative below the global map satisfies $F^4=F^2$
-on every configuration. Exchanging colours conjugates the map and
-preserves the identity. We give the shorter identities that imply it.
-
-\begin{center}\small
-\begin{tabular}{@{}ll@{}}
-\toprule
-Representatives & Identity\\ \midrule
-2, 18, 50, 530, 562, 1586 & $F^2=F$\\
-16, 48, 528, 560, 1584, 3632 & $F^3=F^2$\\
-1, 3 & $F^3=F$\\
-258, 3602 & $F^3=F^2$\\
-\bottomrule
-\end{tabular}
-\end{center}
-
-\runin{Deletion.}The first two rows have no births. In the first
-row, deleting neighbours preserves every allowed survival case, so
-each survivor of the first tick survives forever. In the second row
-the same closure holds provided at least one live neighbour remains.
-Adjacent survivors therefore sustain each other forever, while
-isolated survivors die at the next tick.
-
-\runin{NOR.}For 1 take the closed cross and for 3 the four neighbours.
-Then $F(A)$ consists of sites whose neighbourhood misses the live set
-$A$. Symmetry gives $A\subseteq F^2(A)$. Apply the order-reversing
-$F$ to this inclusion and apply the inclusion itself to $F(A)$.
-The two inclusions give $F^3(A)=F(A)$.
-
-\runin{Rule 258.}Birth requires four live neighbours and survival
-requires isolation. No dead site in an image has four live neighbours.
-Indeed, if the centre was dead, all four would have had to survive,
-forcing its birth. If it was live, all four would have had to be born,
-forcing its survival. Thus births cease after one tick. The second
-tick leaves only isolated sites, which persist.
-
-\runin{Rule 3602.}There are no births. Death requires exactly two
-opposite live neighbours. Suppose a site dies on the third tick with
-east and west live. At least one of north and south, say north, must
-have died on the second tick, or the centre would already have died.
-North then had the centre as one neighbour, so its other live neighbour
-was directly above it. Northeast and northwest were dead after tick one.
-Neither could have died on that tick, since each had two adjacent live
-neighbours initially. Thus north already had exactly the vertical pair
-at time zero and would have died on the first tick, a contradiction.
-Rotation covers the other orientation.
-
-\runin{Testing the grid.}Use $p,R$ as in the affine proof. At tick
-$k$ each axis still has period $p$ on either tail beyond $[-R-k,R+k]$
-by locality. Enlarge this interval by the largest absolute pattern
-offset. Matching is constant on products of central singletons and
-tail residue classes. For $k=0,1$ intersect each matching product
-with the grid at time $k$, and for $k=2,3$ at times $k+2j$, $j\ge0$.
-Each intersection asks for integer coefficients satisfying linear
-equalities, inequalities and congruences. This covers all times.
+\begin{proposition}[short orbits]\label{prop:short}
+The global map satisfies $F^2=F$ for the rules 2, 18, 50, 530, 562 and
+1586, $F^3=F^2$ for 16, 48, 258, 528, 560, 1584, 3602 and 3632, and
+$F^3=F$ for 1 and 3. Hence $F^4=F^2$ for these sixteen rules and their
+complements, and for each of them it is decidable whether a given test
+has a hit on a given tiled configuration.
+\end{proposition}
+\begin{proof}[Idea of the proof]
+Fourteen of the rules have no births, or none after the first step for
+258, and no cell dies after the second step. For 1 and 3 the map $F$
+reverses the inclusion of sets $Q$ of live cells, and
+$Q\subseteq F^2(Q)$, which gives $F^3=F$. In view of $F^4=F^2$ a test concerns the configurations at
+the times 0 to 3 only, the last two along arithmetic progressions. At
+each of these times the configuration is periodic in either coordinate
+outside a computable interval, and whether the pattern occurs at a point
+of the grid is a question about linear equations, inequalities and
+congruences in integers.
+\end{proof}
 
 \subsection{Two classes decided by the spread of equal pairs}\label{app:equal-pairs}
+\begin{proposition}[equal pairs]\label{prop:frozen}
+For the rules 3888 and 207, each of which is its own complement, it is
+decidable whether a given test has a hit on a given tiled
+configuration.
+\end{proposition}
+\begin{proof}[Idea of the proof]
+For rule~3888 let $Q_T$ be the set of sites that have an edge
+neighbour in the same state at time $T$. Two equal neighbours remain
+equal, and every other site changes its state. Hence $Q_T$ is the set of
+sites at distance at most $T$ from $Q_0$ in the $\ell^1$ metric, and a
+site at distance $j$ from $Q_0$ changes $\min(j,T)$ times. This is
+definable in Presburger arithmetic from the tiles. Rule~207 gives the
+complementary configuration at odd times.
+\end{proof}
 
-For rule 3888 let $A_t$ be the set of sites with an equal edge neighbour
-at time $t$. Each equal pair persists. A site outside $A_t$ adjacent to
-it flips into agreement with that neighbour. If none of its neighbours
-is in $A_t$, all five flip together and the centre still disagrees with
-all four. Hence $A_t$ is exactly the closed taxicab $t$-neighbourhood
-of $A_0$. Global complementation commutes with this rule, so rule 207
-has the same sets $A_t$ and complements the picture at odd times.
-
-Write $H(z,k)$ for the existence of a site of $A_0$ within distance
-$k$ of $z$. For each prescribed site $z$ and time $t$ the number $d$
-of flips under 3888 is characterised by
-\[
- 0\le d\le t,\qquad (d=t\ \lor\ H(z,d)),\qquad
- (d=0\ \lor\ \neg H(z,d-1)).
-\]
-These conditions also give $d=t$ on a checkerboard. Test the initial
-bit at $z$ toggled $d$ times for 3888 or $d+t$ times for 207.
-Each test is Presburger-definable since membership in $A_0$ uses
-only five tile lookups. Quantify a separate $d$ for each offset but
-use the same grid anchor and time throughout.
-
-\runin{Executable test.}The Lean procedure reads the grid digits as
-in the affine proof. For each site it guesses the low bit of $d$ at
-each step. Two walks with waiting test $H(z,d)$ and $H(z,d-1)$.
-The state records the borrow in $d-1$, the comparison of the digits
-of $d$ and $t$ read so far, and the carry for the toggle count.
-Each new unequal pair of digits supersedes the previous comparison.
-When the grid coefficients run out, the remaining nonnegative time
-carry bounds the remaining high part of every $d$. Thus a search of
-the finite graph with all successor choices decides the joint test.
-Lean verifies the \repofile{lean/Rule54/ShortDecision.lean}{short-orbit test}
-and the \repofile{lean/Rule54/FrozenDecision.lean}{first-arrival test}.
-
-\runin{Total on tiled starts.}The sixteen short-orbit classes and
-the two equal-pair classes already satisfy confinement.
-Together with the three pointwise classes, three affine classes and
-two disjunction classes, they give \textbf{26 classes (46 rules)}
-with decidable grid occurrence on all tiled starts. These are
-disjoint from \paperlink[15]{census/census.pdf}{Theorem~5 of the article}.
+\begin{corollary}[tiled configurations]\label{cor:tiled}
+For the rules of 26 classes (46 rules) it is decidable whether a
+given test has a hit on a given tiled configuration, with the pattern
+and the grid as part of the input. These classes are disjoint from
+those of \main{thm:planar-logspace}.
+\end{corollary}
+\begin{proof}
+The classes are the sixteen of Proposition~\ref{prop:short},
+the two of Proposition~\ref{prop:frozen}, the three of
+Lemma~\ref{lem:affine}, the two of Proposition~\ref{prop:walk} and
+three classes of rules that act on each cell separately: the constant
+rules 0 and 4095, which form one class, the identity, rule 3634, and
+the rule 461 that complements every cell, which are their own complements. For the
+last three classes the initial state of a site, whether the time is
+zero, and its parity determine the state. The sixteen classes with
+short orbits, the two classes of Proposition~\ref{prop:frozen} and
+the last three are already among the 804 classes that satisfy one of
+the two criteria of~\cite{companionFinite}. A class with a decidable
+occurrence problem on tiled configurations cannot have a
+$\Sigma^0_1$-complete occurrence language.
+\end{proof}

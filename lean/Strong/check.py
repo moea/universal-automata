@@ -24,14 +24,20 @@ ROOTS = ("Examples", "AuditStrong")
 SERIAL_ROOTS = ("SerialExample", "SerialAudit")
 SERIAL_RESULTS = [f"CA.SerialLine.Planar.{name}"
                   for name in ("even", "even_dual", "any_tick", "any_tick_dual")]
+# The zone controller on the same diagonal. Its first hit is polynomial.
+ZONE_ROOTS = ("ZoneAudit",)
+ZONE_RESULTS = [f"CA.ZoneLine.Planar.{name}"
+                for name in ("any_tick", "any_tick_dual", "first_time", "time_bound",
+                             "radius_bound", "polynomial_hit", "time_limit", "start_bound")]
 
 
-def declarations(rule, serial=False):
-    namespace = "SerialLine" if serial else "Strong"
-    roots = [f"CA.{namespace}.{test}{host}" for test in ("rule", "anyTick")
+def declarations(rule, serial=False, zone=False):
+    namespace = "ZoneLine" if zone else "SerialLine" if serial else "Strong"
+    tests = ("rule", "anyTick", "polynomial") if zone else ("rule", "anyTick")
+    roots = [f"CA.{namespace}.{test}{host}" for test in tests
              for host in (rule, EXCHANGE[rule])]
-    if serial:
-        roots.append("CA.SerialLine.Planar.marker_family")
+    if serial or zone:
+        roots.append(f"CA.{namespace}.Planar.marker_family")
     return roots
 
 
@@ -47,7 +53,13 @@ def check_manifest():
             or MANIFEST["serial"]["hosts"] != hosts(True)
             or MANIFEST["serial"]["public_import"] != "SerialPair"
             or MANIFEST["serial"]["roots"] != list(SERIAL_ROOTS)
-            or MANIFEST["serial"]["declarations"] != SERIAL_RESULTS):
+            or MANIFEST["serial"]["declarations"] != SERIAL_RESULTS
+            or MANIFEST["zone"]["hosts"] != [
+                {"rule": rule, "exchange": exchange, "declarations": declarations(rule, True, True)}
+                for rule, exchange in EXCHANGE.items()]
+            or MANIFEST["zone"]["public_import"] != "ZonePair"
+            or MANIFEST["zone"]["roots"] != list(ZONE_ROOTS)
+            or MANIFEST["zone"]["declarations"] != ZONE_RESULTS):
         raise SystemExit("manifest.json and the finite-start build targets disagree")
 
 
@@ -56,6 +68,7 @@ class Module:
     name: str
     source: Path
     output: Path
+    base: Path | None = None    # a second build whose modules this one may import
 
     @property
     def target(self):
@@ -93,8 +106,11 @@ def generate(rule, out):
     return files
 
 
-def source_manifest(rule, serial, graph, out, upstream):
-    """Record the selected local sources, including generated specializations."""
+def source_manifest(rule, serial, graph, out, upstream, zone=False):
+    """Record the selected local sources, including generated specializations.
+
+    The zone build lists its own modules. It shares all others with the serial
+    build of the same rule."""
     sources = {}
     for module in graph:
         if module.output != out:
@@ -103,26 +119,44 @@ def source_manifest(rule, serial, graph, out, upstream):
         path = f"generated/{src.name}" if src.parent == out else str(src.relative_to(HERE))
         sources[module.name] = dict(path=path, imports=list(module.imports()),
                                     sha256=hashlib.sha256(src.read_bytes()).hexdigest())
-    layout = "serial" if serial else "nine"
+    layout = "zone" if zone else "serial" if serial else "nine"
     program = f"Strong/{layout}/Rule{rule}"
     info = dict(program=program, rule=rule, exchange=EXCHANGE[rule], layout=layout,
                 toolchain=(upstream / "lean-toolchain").read_text().strip(),
                 upstream=pinned.REV, upstream_sha256=pinned.DIGEST,
-                roots=SERIAL_ROOTS if serial else ROOTS, declarations=declarations(rule, serial),
+                roots=ZONE_ROOTS if zone else SERIAL_ROOTS if serial else ROOTS,
+                declarations=declarations(rule, serial, zone),
                 sources=sources)
     payload = (json.dumps(info, indent=2, sort_keys=True) + "\n").encode()
     (out / "sources.json").write_bytes(payload)
     print(f"{program} sources.json SHA-256 {hashlib.sha256(payload).hexdigest()}", flush=True)
 
 
-def plan(rules, work, base, reuse, serial=False):
-    """Follow both roots per rule. Share only the imported prerequisite libraries."""
+def common_modules(one, two):
+    """Names with equal sources and equal local imports in two source maps."""
+    known = {}
+
+    def same(name):
+        if name not in known:
+            known[name] = name not in two if name not in one else (
+                name in two and one[name].read_bytes() == two[name].read_bytes()
+                and all(map(same, Module(name, one[name], HERE).imports())))
+        return known[name]
+
+    return {name for name in one if same(name)}
+
+
+def plan(rules, work, base, reuse, serial=False, designs=("doubling", "zone")):
+    """Follow the roots per rule. Share only the imported prerequisite libraries.
+
+    The zone build also shares every module of the serial build of its rule
+    that does not depend on the layout."""
     upstream = base / "upstream"
     main = base / "main/.lake/build/lib/lean"
     machine = upstream / ".verify"
     graph = {}
 
-    def visit(name, files, out):
+    def visit(name, files, out, shared=(), other=None):
         package = name.split(".")[0]
         if package in ("Lean", "Std", "Init"):
             return None
@@ -137,11 +171,12 @@ def plan(rules, work, base, reuse, serial=False):
         else:
             if name not in files:
                 raise SystemExit(f"Missing {name} in {out.name}")
-            module = Module(name, files[name], out)
+            module = Module(name, files[name], other) if name in shared \
+                else Module(name, files[name], out, other)
         if module not in graph:
             graph[module] = []
             for dep in module.imports():
-                child = visit(dep, files, out)
+                child = visit(dep, files, out, shared, other)
                 if child is not None:
                     graph[module].append(child)
         return module
@@ -151,13 +186,22 @@ def plan(rules, work, base, reuse, serial=False):
         if serial:
             from Serial.build import generate_serial
             files = generate_serial(rule, out)
-            roots = SERIAL_ROOTS
+            roots = SERIAL_ROOTS if "doubling" in designs else ()
         else:
             files = generate(rule, out)
             roots = ROOTS
         for root in roots:
             visit(root, files, out)
         source_manifest(rule, serial, graph, out, upstream)
+        if serial and "zone" in designs:
+            from Zone.build import generate_zone
+            own = work / f"Zone{rule}"
+            zone = generate_zone(rule, own)
+            shared = common_modules(files, zone)
+            zone.update((name, files[name]) for name in shared)
+            for root in ZONE_ROOTS:
+                visit(root, zone, own, shared, out)
+            source_manifest(rule, serial, graph, own, upstream, zone=True)
     return graph, (main, machine)
 
 
@@ -208,6 +252,8 @@ def check(module, libraries, env):
     dest = module.output
     module.target.parent.mkdir(parents=True, exist_ok=True)
     search = libraries if dest in libraries else (dest, *libraries)
+    if module.base:
+        search = (dest, module.base, *libraries)
     root = module.source.parents[module.name.count(".")]
     label = module.name if dest in libraries else f"{dest.name}/{module.name}"
     print(f"Checking {label}", flush=True)
@@ -239,7 +285,14 @@ def check(module, libraries, env):
         required.extend(f"{name} " for name in SERIAL_RESULTS)
         if not all(marker in report for marker in required):
             raise SystemExit(f"Incomplete serial audit for {label}\n{report}")
-    if module.name in ("OneState", "Examples", "AuditStrong", *SERIAL_ROOTS):
+    if module.name == "ZoneAudit":
+        rule = int(dest.name.removeprefix("Zone"))
+        required = ["Encoder axioms #[", "Combined axioms #[", "Zone audit passed"]
+        required.extend(f"Auditing {name}" for name in declarations(rule, True, True))
+        required.extend(f"{name} " for name in ZONE_RESULTS)
+        if not all(marker in report for marker in required):
+            raise SystemExit(f"Incomplete zone audit for {label}\n{report}")
+    if module.name in ("OneState", "Examples", "AuditStrong", *SERIAL_ROOTS, *ZONE_ROOTS):
         print(f"{label}\n{report}", end="", flush=True)
 
 
@@ -269,11 +322,16 @@ def main():
     inputs.add_argument("--reuse", type=Path, help="trust prerequisites from a retained Strong or Rule54 build")
     parser.add_argument("--keep", type=Path, help="write the new build to an unused directory and retain it")
     parser.add_argument("--serial", action="store_true", help="check the one-diagonal installation")
+    parser.add_argument("--controller", choices=("doubling", "zone"),
+                        help="with --serial, check one controller only (default both)")
     parser.add_argument("--rule", type=int, choices=EXCHANGE, help="check one pair only (default both)")
     parser.add_argument("--jobs", type=int, default=4, help="maximum parallel Lean processes (default 4)")
     args = parser.parse_args()
     if args.jobs < 1:
         parser.error("--jobs must be positive")
+    if args.controller and not args.serial:
+        parser.error("--controller requires --serial")
+    designs = (args.controller,) if args.controller else ("doubling", "zone")
     if args.keep and args.keep.exists():
         parser.error("--keep requires a new directory")
     if args.reuse and not (args.reuse / "upstream").is_dir():
@@ -293,10 +351,14 @@ def main():
             pinned.prepare(args.source, temp, upstream)
         env = dict(os.environ, ELAN_TOOLCHAIN=(upstream / "lean-toolchain").read_text().strip())
         subprocess.run(["lean", "--version"], env=env, check=True)
-        graph, libraries = plan(rules, work, base, bool(args.reuse), args.serial)
+        graph, libraries = plan(rules, work, base, bool(args.reuse), args.serial, designs)
         replay(graph, args.jobs, libraries, env)
         for rule in rules:
             design = "single-diagonal" if args.serial else "nine-diagonal"
+            if args.serial and "zone" in designs:
+                print(f"Verified the zone controller and its polynomial first hit for {rule} and {EXCHANGE[rule]}.")
+            if args.serial and "doubling" not in designs:
+                continue
             print(f"Verified {design} finite-start simulations and axiom audits for {rule} and {EXCHANGE[rule]}.")
 
 

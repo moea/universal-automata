@@ -1,0 +1,99 @@
+\subsection{Gates and modules of the still-wire circuits}\label{sec:gates}
+This section describes the gates and the modules of the 25 still-wire
+rules, in the notation of \main{sec:circuit-assembly}. No proof depends
+on it. A wire consists of live cells at rest, and a signal \emph{burns} it
+at one cell per host step (\main{sec:tower54}).
+
+\begin{figure}[htbp]
+\centering
+\input{figures/fig-gates}
+\caption{Gates of rule~1696, in (a) to (d), and of rule~3088, in (e)
+and (f), each at three host steps. Live cells are black, and cells that
+were live at the start are grey when dead. A circle marks a hole, a dead
+cell with four live neighbours at the start; it is a white dot once the
+hole is filled. Burning starts from below in~(a), from the left in~(b)
+and~(e), from the right in~(c), from below and later from the right
+in~(d), and from both sides in~(f). The diamond marks the cell that
+decides in an XOR junction.}\label{fig:gates}
+\end{figure}
+
+In rule~1696, which is B3/S23, three wires cannot simply meet in a cell.
+It would have three live neighbours, still two after one of the wires has burnt, and so it would
+survive and stop the signal. The gates of rule~1696 contain
+\emph{holes} instead, dead cells with four live neighbours
+(Figure~\ref{fig:gates}). A hole is at rest since B4 is off. When one
+of its neighbours burns, three remain and the hole is filled, because
+B3 is on. Any of these three that already had three live neighbours now
+has four and dies, because S4 is off, while one that had at most two
+survives. A hole thus passes a signal on to some of its neighbours and
+not to others.
+
+In a split~(a) the signal fills the first hole, the cell above it dies,
+and the wires on both sides burn, the left one after a second hole has
+been filled. In a merge~(b) the signal from one side fills the holes
+above and below the centre. The cell above the upper one has then four
+live neighbours and dies, and the exit burns. The first cell of the opposite
+wire keeps its two live neighbours and survives, so nothing returns on
+that side. In a veto~(c) the signal from the right fills the hole at the
+end of its wire, the cell above this hole dies and the exit burns. If
+the second signal has come before~(d), it has burnt the cells to the
+left of this hole and below it. Two live neighbours are left, one of
+which burns with the wire on the right. The hole is then not filled, the
+cell above it survives and the exit stays at rest.
+
+An XOR junction compares two times of arrival. Rule~3088 is B/S134:
+there are no births, and a live cell with two live neighbours dies.
+Its wires have width two, and each of their cells has three live
+neighbours, or two once the cells before it have burnt. In the junction
+one cell, marked in~(e) and~(f), has three live neighbours, one of
+which burns with the signal from the left and another with the signal
+from the right. After one signal alone it has two live neighbours and
+dies, and the exit burns. If both signals come together it loses both
+neighbours in the same host step, keeps one and survives, because S1 is
+on, and the exit stays at rest. The other rules have gates of the same
+four kinds in other shapes.
+
+\subsubsection*{Modules with an XOR junction}
+The eight rules marked with a dagger in \main{tab:circuits} have XOR
+junctions. Their modules duplicate $\rho$ and $\mu$ and combine the
+inner pair to obtain $(\rho,\partial_j,\mu,\partial_{j+1})$. Further
+splits and gates on adjacent wires give
+\[
+ (\rho,\partial_j,\partial_j,\partial_j,\mu,\mu,\partial_{j+1})
+ \longmapsto(\rho,\partial_j,\partial_j,\rho,\lambda)
+ \longmapsto(\rho,\partial_j,\partial_j,\lambda\land\neg\rho)
+ \longmapsto(\rho,\partial_j,\mu^+).
+\]
+Indeed $\partial_j\oplus\mu=\rho$, $\mu\oplus\partial_{j+1}=\lambda$
+and $\partial_j\oplus(\lambda\land\neg\rho)=\mu\oplus(\rho\lor\lambda)$.
+The last gate must be an exclusive or, since both of its inputs are
+one when $\rho=0$ and $\mu=\lambda=1$. The module uses five splits,
+four XOR junctions and one veto, in which the earlier signal $\rho$
+stops $\lambda$. In an XOR junction a signal that comes alone also
+burns the wire of the absent one, which is not used again.
+
+\subsubsection*{Modules with vetoes and merges}
+The modules of the other seventeen rules use nine splits, seven
+vetoes and two merges (\main{fig:module1696}). They form the
+signals
+\[
+ \varsigma_1=\rho\land\neg\mu,\qquad
+ \varsigma_2=\rho\land\neg\varsigma_1,\qquad
+ \varsigma_3=\varsigma_1\lor\mu,\qquad
+ \partial_j=\varsigma_3\land\neg\varsigma_2 .
+\]
+Since $\varsigma_1$ excludes $\mu$, the merge gives
+$\varsigma_3=\rho\lor\mu$, and $\varsigma_2=\rho\land\mu$, hence
+$\varsigma_3\land\neg\varsigma_2=\rho\oplus\mu$. To avoid crossings
+the module forms $\varsigma_2=\varsigma_3\land\neg\partial_j$ and
+$\varsigma_1=\varsigma_3\land\neg\mu$ again after sending $\partial_j$
+to the left. It finishes with
+\[
+ \varsigma_4=\partial_{j+1}\land\neg\varsigma_1,\qquad
+ \varsigma_5=\varsigma_1\lor\varsigma_4,\qquad
+ \mu^+=\varsigma_5\land\neg\varsigma_2 .
+\]
+The second merge gives $\varsigma_5=\varsigma_1\lor\partial_{j+1}$.
+Thus $\mu^+=\rho\lor\lambda$ for $\mu=0$ and
+$\mu^+=\neg\rho\land\neg\lambda$ for $\mu=1$. The two inputs of a
+merge must produce the same output timing.

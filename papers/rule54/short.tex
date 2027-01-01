@@ -1,0 +1,203 @@
+\section{The halting word}\label{sec:short}
+
+We now give a word that occurs in an orbit exactly when there is a halting
+read. It must show a station, which identifies the phase, and a part of the
+train, which identifies the bit. In the program of the interpreter no
+single station is specific to phase~98 (Remark~\ref{rem:single}). In the
+changed program one is, because of the following property.
+
+\begin{lemma}[the changed production]\label{lem:changed}
+In the changed program the appendant of phase~98 begins with $00001$, and
+no other appendant does.
+\end{lemma}
+\begin{proof}
+An appendant $\alpha_p$ begins with $0^j1$ if $[j]$ is the first
+letter of the production of $p\le150$, and with more than 150 zeros if
+this production is empty or $p>150$. By Definition~\ref{def:tag} the
+shift letter of state zero is the first letter of a production of
+$\pi$ only if an instruction writes a one, moves left and enters state
+zero. The interpreter has no such
+instruction~\suppref{Table}{tab:u15}.
+\end{proof}
+
+\begin{definition}[halting word]\label{def:short}
+The \emph{halting word} $\varpi=\varpi_0\cdots\varpi_{303}$ is
+the word of 76 digits
+\[
+ \varpi=\hex c\,\hex7^{27}\,\hex{c7e1f70e1}\ \hex{dd}\
+        (\hex{11d11ddd})^4\,\hex{11d11}.
+\]
+\end{definition}
+
+It consists of the terminal for 1 with parameter $\vartheta=18$
+(Table~\ref{tab:stations}), of two digits of background and of the
+train $G_5$. It thus occurs when a train of at least five particles has
+approached this terminal up to two digits. In a batch the parameter of
+a terminal before the last bit is $14$ plus the weight of the bits
+before its own, so the terminal for 1 with $\vartheta=18$ belongs to an
+appendant that begins with $00001$. Figure~\ref{fig:short} shows the
+word at the moment when it occurs.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=.42\linewidth]{terminal.png}
+\caption{The match of the halting word. Time runs downwards from
+1100 to 1612 steps after the beginning of the encounter, and the window
+shows the digits $-28$ to $131$ relative to the terminal. A cell is
+black if it differs from the background. The terminal is on the left
+and the train $G_{16}$ arrives from the right. The grey frame marks
+the 304 cells of $\varpi$ in the row after 1252 steps.}\label{fig:short}
+\end{figure}
+
+\subsection{The encounters that show the word}
+The main step is a finite computation. Each encounter of
+Table~\ref{tab:route} is an instance of one of fourteen equalities
+\[
+ R^{4t}[\Sigma,W@y]=[\Sigma',W'@y'] ,
+\]
+where $[\Sigma,W@y]$ is the configuration that consists of the station
+$\Sigma$ at digit zero, the moving word $W$ with anchor $y$ and the
+background. For the parameters that the supplement
+allows~\supprefs{Tables}{tab:transport}{tab:writer} these are $32{,}052$
+encounters, $3738$ of them subtractions. The following
+lemma concerns all their rows, also those at times that are not multiples
+of four. It involves the prefix $\varpi'=\varpi_0\cdots\varpi_{284}$, which
+ends with the first cell of the fifth particle, and ten cells of the
+terminal.
+
+\begin{lemma}[encounters that show the halting word]\label{lem:terminal}
+Let
+\[
+ S_{10}=\{0,4,21,108,109,112,115,119,122,123\},
+\]
+and let $t$ be the duration of an encounter that begins with
+$[\Sigma,W@y]$.
+\begin{enumerate}[label=(\alph*)]
+\item In the $32{,}050$ encounters in which $\Sigma$ is not the
+terminal for 1 with $\vartheta=18$, the pattern $\varpi|_{S_{10}}$ occurs in
+no row $R^s[\Sigma,W@y]$ with $0\le s<4t$.
+\item If $\Sigma$ is this terminal, then $W$ is $G_4$ or $G_{16}$ and
+$t=2048$. For $W=G_4$ the word $\varpi'$ occurs in none of these rows.
+\item For $W=G_{16}$ each of the words $\varpi'$ and $\varpi$ occurs in
+exactly one of these rows, that with $s=1252$, and there only at position
+zero.
+\end{enumerate}
+\end{lemma}
+
+The train $G_4$ arrives at this terminal when the bit removed by the read
+is zero, and $G_{16}$ when it is one. The proof
+in~\suppref{Appendix}{app:marker} reduces the lemma to $7279$ small rows,
+which are checked by the kernel of Lean. A short independent program evolves each of the $32{,}052$ rows with the
+local rule and confirms the lemma (Section~\ref{sec:10}).
+
+\subsection{Occurrences and halting reads}
+\begin{proposition}[occurrences of the halting word]\label{prop:short}
+Let $a$ be the initial configuration of a program
+$\alpha_0,\ldots,\alpha_{395}$ as in Definition~\ref{def:layout} and of
+a queue that contains at least three ones. Suppose that $\alpha_{98}$
+begins with $00001$ and that no other appendant of the program does.
+\begin{enumerate}[label=(\alph*)]
+\item For every halting read $i$ the word $\varpi$ has exactly one match
+$(t,X)$ in the orbit of $a$ with $4t_i\le t<4t_{i+1}$. It satisfies
+$4\mid t$ and $X=4(L_i-2051)P$.
+\item Every match of the word $\varpi'=\varpi_0\cdots\varpi_{284}$ in the
+orbit of $a$ is one of the matches in~(a).
+\end{enumerate}
+Consequently each prefix of $\varpi$ of at least 285 cells has the same
+matches as $\varpi$, exactly one for each halting read.
+\end{proposition}
+\begin{proof}
+Let $\varpi'$ occur in $R^{4t+\nu}(a)$ at
+position $X$, where $0\le\nu<4$. By
+Lemma~\ref{lem:geometry}(b) the tick $t$ belongs to a flight or to an
+encounter. We show that the first case is impossible and that in the
+second case the encounter is that of the terminal for 1 with parameter
+$18$ and the train $G_{16}$.
+
+\emph{Flights.} For $4\le j\le280$ let $\varpi^+_j$ be the cell $X+j$
+four steps later, which $\varpi'$ determines. Evaluating the local
+rule gives
+\begin{equation}\label{eq:flight}
+ \varpi^+_{152}\ne\varpi_{152},\qquad
+ \varpi^+_{145}\ne\varpi_{149},\qquad
+ \varpi^+_{149}\ne\varpi_{145},\qquad
+ \varpi^+_{157}\ne\varpi_{153}.
+\end{equation}
+The probes meet at most one station, and at
+least two digits of background separate this station from the moving
+word. Since $R^4$ commutes with
+$R^\nu$, four steps leave the cells near the station unchanged and move
+those near the word by four cells. More precisely, let $c$ be a digit
+of the background between the two whose neighbour against the direction
+of motion is also background, and put $r=4c-X$. Then the cells $X+j$
+with $j\le r$ belong to the western side and those with $j\ge r+3$ to
+the eastern side.
+If the station is absent or outside the range of the
+probes, all of them belong to one side. By~\eqref{eq:flight} the
+cell $X+152$ is not at rest, the cell $X+145$ does not move west, and
+the cells $X+149$ and $X+157$ do not move east.
+\begin{itemize}[nosep]
+\item If a word west of the station moves west, then $r<145$ and
+$152<r+3$.
+\item If a word east of the station moves east, then $r<152$ and
+$157<r+3$.
+\item If a word west of the station moves east, then $r<149$ and
+$152<r+3$.
+\item If a word east of the station moves west, then $143\le r\le151$.
+\end{itemize}
+The first three cases are impossible, and so are the cases in which all
+cells rest or all move. In the last case the word moves west towards the
+station $\Sigma$ of the next encounter. The gap between them has at
+most four digits, because the bounds on $r$ hold for every choice
+of $c$. The set $S_{10}$ has offsets
+of at most $123\le r-20$, so these probes and their cones over $\nu$
+steps lie in $\Sigma$ or to the west of it. There the present row
+agrees with the row at the beginning of the encounter, so
+$\varpi|_{S_{10}}$ occurs $\nu$ steps after the encounter has begun. By
+Lemma~\ref{lem:terminal}(a) $\Sigma$ is then the terminal for 1 with
+$\vartheta=18$. The encounter with this terminal begins when the train
+has its anchor $16\vartheta+64=352$ digits east of the first digit of
+$\Sigma$, and before that the anchor lies farther east. As $\Sigma$ has
+37 digits, the gap has at least $315$ digits, a contradiction.
+
+\emph{Encounters.} Let the encounter begin at tick $t'$. Outside the
+cone of its words the row is at rest, and up to the cones of the
+neighbouring stations it is a translate of a row of the isolated
+encounter. These two ranges overlap in more than 285 cells. If all
+probes lie in the first, then $\varpi^+_{152}=\varpi_{152}$, in
+contradiction to~\eqref{eq:flight}. Hence $\varpi'$ occurs in the
+isolated encounter after $4(t-t')+\nu$ steps.
+By Lemma~\ref{lem:terminal}
+the station is then the terminal for 1 with $\vartheta=18$, the train
+is $G_{16}$, $4(t-t')+\nu=1252$, and $X$ is the first cell of the
+terminal. In particular $\nu=0$. Let the terminal belong to the bit
+$b_j$ of the appendant of read $i$. Since $\delta_k+2=1233$ by
+Lemma~\ref{lem:batches}(a), we have $j<k$ and $\delta_j=12$. As $\delta_j$ is
+eight plus the weight of $b_1\cdots b_{j-1}$, the appendant begins with
+$00001$, and $i\bmod396=98$ by hypothesis. The train that reaches this
+terminal is $G_4$ if $\beta_i=0$ and $G_{16}$ if
+$\beta_i=1$ (Section~\ref{sec:route}). Hence $\beta_i=1$, and read
+$i$ is a halting read.
+
+\emph{The match.} Conversely let read $i$ be a halting read. The appendant
+$\alpha_{98}$ has weight $1233$ and begins with $00001$, of weight 14,
+so its fifth bit is not the last. This bit has $\delta_5=12$ and a terminal
+with parameter $18$, which the train $G_{16}$ reaches once during read
+$i$~\suppref{Lemma}{lem:oneread}.
+By Lemma~\ref{lem:terminal}(c) the word $\varpi$ has one match in
+this encounter, at the first cell of the terminal. By
+Definition~\ref{def:layout} the first four bits of $\alpha_{98}$
+contribute $415$, $410$, $410$ and $409$ stations to the batch, and 406
+subtractors and a candidate precede the terminal of the fifth bit. The
+terminal is therefore in slot $L_i-2051$. This proves (a) and~(b), and
+the last assertion follows because $\varpi$ and its prefixes restrict
+to $\varpi'$.
+\end{proof}
+
+The proposition applies to the configuration of the changed
+program and of the queue of the original configuration of an instance. By
+Lemmas~\ref{lem:signal}, \ref{sec:single-signal} and~\ref{lem:changed}
+the word $\varpi$ occurs in its orbit if and only if the machine halts, and
+then exactly once. The next section shortens the middle of this
+configuration. By~(b) the last 19 cells of $\varpi$ are not needed. We keep them, so that the
+word consists of whole digits and whole particles.

@@ -1,0 +1,169 @@
+\section{The formal development}\label{app:formal}
+This appendix describes the Lean development to which the status table of
+the article refers~\mainref{Table}{tab:status}. A file without a
+directory belongs to the directory \repopath{lean/Rule54} of the
+repository.
+
+\emph{Versions and trust.} The builds of Table~\ref{tab:builds} use
+Lean~4.23.0, the version of~\cite{vukovic54}, and the build Printed also
+Mathlib~\cite{mathlib}. They fetch the revision of~\cite{vukovic54} given
+with Table~\ref{tab:sources}. Every theorem
+named in the article or in the \proofindex{} depends at most on the axioms
+\code{propext}, \code{Classical.choice} and \code{Quot.sound}, which the
+build scripts verify. The development of~\cite{vukovic54} evaluates the
+encounters with \code{native\_decide} and thus also trusts the Lean
+compiler. Ours evaluates them with the kernel
+(\repopath{lean/Rule54/kernel/README.md}). For each case it reconstructs,
+from the witnesses of~\cite{vukovic54}, two evaluations of the rule on
+overlapping windows that together determine the outgoing words and their
+positions. As in~\cite{vukovic54}, the cases are combined in 56 groups,
+with separate proofs for stationary words and for subtractors. What has to
+be trusted are the Lean kernel and the statements. The build scripts run
+no independent implementation of the kernel.
+
+\emph{Commands.} From the root of the repository the builds are run by
+\begin{quote}\small\raggedright
+\code{python3 -B lean/Rule54/check.py -{}-keep B}\\
+\code{python3 -B lean/Rule54/interior/replay.py -{}-reuse B -{}-out B/interior}\\
+\code{python3 -B lean/Rule54/variants.py NAME -{}-reuse B -{}-interior B/interior}
+\end{quote}
+Here \code{B} is a new directory. The first command gives the build
+Joint, the second Interior, and the third the build whose name in lower
+case is \code{NAME}. For Loader, Loader2 and Planar the last option is
+omitted. The build Printed is described in
+\repopath{lean/Rule54/Logspace.md}.
+
+\begin{table}[!t]
+\centering\small
+\caption{The builds of the formal development.}\label{tab:builds}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.11\linewidth}>{\raggedright\arraybackslash}p{.40\linewidth}>{\raggedright\arraybackslash}p{.43\linewidth}@{}}
+\toprule
+Build & Subject & Files\\\midrule
+Joint & program of the interpreter: \mainref{Section}{sec:detector},
+ \mainref{Section}{sec:geometry} and~\mainref{Section}{sec:original} &
+ \code{TagDetector.lean}, \code{Complete.lean}, \code{Physical.lean},
+ \code{ShortDetector.lean}, \code{ShortTables.lean}\\
+Combined & compact program (\mainref{Theorem}{thm:loader}) &
+ \code{variants/TerminalCombined.lean}\\
+Combined2 & program of \mainref{Proposition}{prop:both} &
+ \code{variants/TerminalCombined2.lean}, \code{variants/TwoPrinter.lean}\\
+Early & changed program (\mainref{Section}{sec:short}) & \code{variants/TerminalEarly.lean},
+ \code{EarlyMarker.lean}\\
+Interior & rows within the encounters (\mainref{Lemma}{lem:terminal}),
+ used by the builds Combined, Combined2 and Early &
+ \repopath{lean/Rule54/interior/replay.py}\\
+Loader, Loader2 & the programs of \mainref{Theorem}{thm:loader} and
+ \mainref{Proposition}{prop:both} with the production $[99]$
+ (\mainref{Corollary}{cor:long}) &
+ \code{variants/LoaderAudit.lean}, \code{variants/Loader2Audit.lean}\\
+Planar & comparison of the program of the interpreter with the compact
+ program (\mainref{Theorem}{thm:marked-row}) & \code{variants/PlanarAudit.lean}\\
+Printed & the machine $U$ of \mainref{Lemma}{app:interpreter}, using
+ Mathlib~\cite{mathlib} & \repopath{lean/Computability/Interpreter.lean}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{Main theorems of the builds.} In the build Joint,
+\code{Detector.full\_geometry} describes all configurations of the orbit,
+\code{Detector.rule54\_fixed\_grid} is the criterion by three cells, and
+\code{Detector.Unrestricted.Short.eight} and
+\code{Detector.Unrestricted.contiguous} are those by $\eta|_{S_8}$ and by
+$\eta$. The builds Combined and
+Combined2 each end with a theorem \code{tape\_word}. It states that
+there are two words such that for every binary machine and state one
+logarithmic-space transducer prints a configuration between them in
+whose orbit $\varpi$ occurs if and only if the machine halts, and then
+exactly once. The theorem \code{prefixes} gives the same for each
+prefix of at least 285 cells. For the long word the builds Loader and
+Loader2 end with a theorem \code{tape\_both}, in which halting is
+equivalent to the occurrence of $\eta$ and, separately, to the
+occurrence of $\eta|_{S_8}$. The theorem \code{middle\_exact} gives the
+length of the middle, for the value of $N$ in
+\mainref{Proposition}{prop:both}. In \code{tape\_both} the two periods are
+chosen after the machine. That they are the same for all machines is the
+second theorem \code{tape\_fixed} of these builds. In the build Planar,
+\code{same\_observers} identifies the patterns of the two programs,
+and \code{compact\_display} gives an occurrence of the padded word at
+a tick and at a position divisible by four. The sweeps of both loaders
+are instances of one lemma on tag systems with deletion number two and
+a guard, \code{TagLoader.run\_sweep2}
+(\repopath{lean/Rule54/TagLoader/Main.lean}), and the function
+\code{Detector.Literal.bit} (\repopath{lean/Rule54/LiteralWord.lean})
+computes $\widehat\eta_j$ from $j$.
+
+\emph{The short word.} The proofs for $\varpi$ extend the development
+of~\cite{vukovic54} at the revision of Table~\ref{tab:sources}, none of
+whose files is changed. Its encounters, its layout, its compiler and
+the induction over reads are used as they are. The change of the
+production, the statement about the halting read, the rows within the
+encounters and the argument on flights are new. The certificates of
+\mainref{Lemma}{lem:terminal} are generated from the witnesses of~\cite{vukovic54} and checked by the
+Lean kernel without further trusted computation. They take about
+14~minutes of processor time and 2.6~gigabytes on disk, and
+each of the builds Combined, Combined2 and Early takes about four
+minutes more. As a test, the same procedure was applied to the
+exceptional terminal. The kernel rejects the resulting certificate. For
+subtractions with $k>40$ the formal statement concerns
+$\varpi_0\cdots\varpi_{284}$ in place of $\varpi|_{S_{10}}$, which is
+what the proof of \mainref{Proposition}{prop:short} requires.
+
+\begin{table}[!t]
+\centering\small
+\caption{Definitions and theorems of the formal development
+of~\cite{vukovic54}, at its revision \code{2be37e7}, on which the text
+relies. Modules are files of its directory
+\code{lean/Rule54Lean}.}\label{tab:sources}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Item & Module and lines\\\midrule
+Periodic tails that do not depend on the machine &
+ \upsrc{Layout}{37}{55}; \upsrc{Stations}{69}{91}\\
+Theorem \code{physical\_halting\_iff} on checkpoints &
+ \upsrc{HonestHalts}{117}{125}\\
+Weighted code (\mainref{Definition}{def:weighted}) & \upsrc{Weighted}{14}{48}\\
+Table \code{u15} of the interpreter & \upsrc{SourceMachine}{98}{112}\\
+Theorem \code{universal\_simulation} of the compiler
+ (\mainref{Lemma}{lem:compiler}) & \upsrc{U15Universal}{117}{125}\\
+Initial tape of the interpreter & \upsrc{UniversalCheckpoint}{37}{45}\\
+Contents of the right tape half & \upsrc{Clockwise}{179}{185}\\
+Controls of a state & \upsrc{U15Universal}{9}{12}\\
+Codes of the controls and of the symbols & \upsrc{U15BiTag}{10}{17}\\
+Replacement of each zero by $01$ & \upsrc{U15Print}{7}{8}\\
+Encounters & \upsrc{Manifest}{104}{115}\\
+Combination of the cases of the encounters & \upsrc{BulkCases}{51}{109}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{Computations.} Six scripts and one program in C++ recompute the finite
+data from the definitions. \code{phase.py} computes the appendants and the station counts of
+the program of the interpreter (\mainref{Lemma}{lem:batch98}).
+\code{observer.py} computes the stations of \mainref{Lemma}{lem:stationK} and
+carries out both searches of Table~\ref{tab:align}, including the fact
+that the offset 43 is the only suitable third offset in its range.
+\code{logspace.py} checks \mainref{Lemma}{lem:folding}, runs the two loaders
+of \mainref{Section}{sec:loader} on small inputs, and computes the station
+counts of their programs and the stations that
+\mainref{Proposition}{rem:general} requires. \code{terminal.py} checks
+\mainref{Remark}{rem:single}, the hypothesis of \mainref{Proposition}{prop:short}
+and the index 2051 for the three changed programs, the
+inequalities~(\ref*{M-eq:flight}) and the two encounters of the terminal for
+1 with parameter~18. \code{encounters.py} checks the lengths and the
+margins of the encounters and the three evolutions of
+Proposition~\ref{prop:onecell}. The program \code{direct.cpp} simulates all
+$32{,}052$ encounters of Tables~\ref{tab:transport} and~\ref{tab:writer},
+including the $3738$ subtractions, without tables of blocks and without
+sharing results between cases. It evolves each row with the local
+rule, 64 cells at a time, tests every step for the pattern $\varpi|_{S_{10}}$,
+or for $\varpi'$ and $\varpi$ in the two exceptional encounters, and
+compares the last row with the one in the table. A flight is abbreviated
+only after one of its ticks has been computed, and only while at least 40
+digits of background separate the moving word from the station. The
+program confirms \mainref{Lemma}{lem:terminal} and all entries of the
+tables in about four minutes of processor time. Finally
+\repopath{papers/rule54/spacetime.py} evolves the configuration of
+\mainref{Example}{ex:collision} and the encounter that shows $\varpi$, and
+draws \mainref{Figure}{fig:collision} and \mainref{Figure}{fig:short}.

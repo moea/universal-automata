@@ -1,0 +1,220 @@
+\section{Formal verification}\label{app:verification}
+
+The formal proofs are checked by Lean~4.37.1, as described in
+\art[32]{sec:10}{Section~8 of the article}.
+Tables~\ref{tab:sup-declarations} and~\ref{tab:sort-declarations} name
+the formal statements for the results of this supplement, and the \proofindex{} of the repository
+lists all declarations. The lower bounds of
+Proposition~\ref{prop:disjoint} and
+Propositions~\ref{prop:rect-occurrence} and~\ref{prop:constant} are proved on
+paper only. The program
+\repofile{papers/intrinsic/figures/draw.py}{\ident{papers/intrinsic/figures/draw.py}}
+draws Figures~\ref{fig:tile}, \ref{fig:layout} and~\ref{fig:squares},
+Table~\ref{tab:squares} and Figures~3 and~7 of the article from the
+data of the formal development, and first repeats the runs that they
+describe.
+
+In the names of files, declarations and programs, the formal
+development numbers the rules differently. The thirteen representatives
+have the following identifiers.
+\begin{center}\small
+\begin{tabular}{@{}l*{13}{@{\hspace{7.2pt}}r}@{}}
+\toprule
+Rule & 3506 & 3514 & 3504 & 3512 & 3250 & 3258 & 3256 & 3248 & 3474 & 3482 & 474 & 595 & 603\\
+Identifier & 3824 & 3832 & 3760 & 3768 & 3792 & 3800 & 3736 & 3728 & 3312 & 3320 & 252 & 453 & 461\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\runin{Independent replays.}The programs of Table~\ref{tab:programs} replay
+parts of the construction outside Lean. The first computes both outputs of
+every intersection after one round on a torus of $3\times3$ blocks. It
+covers every neighbourhood of the central cell for one rule with $q=2$
+and one with $q=3$, and optionally $1{,}331$ neighbourhoods for
+$q=11$, which cover both remainders. For $q=2$ and $q=3$ it can also
+compare all bits at every step with the list in Appendix~\ref{sec:invariant},
+for random configurations. The third repeats the runs of
+\art[27]{lem:5}{Lemma~6.6 of the article} for the thirteen representatives,
+including the seam of Example~6.8 and the run of a gate shown in
+Appendix~\ref{app:gate-replay}.
+
+\begin{table}[htbp]
+\caption{Programs that replay parts of the constructions. The Python
+programs require version~3.10 or later and are run from the root of the
+repository with \code{python3 -B}, with assertions enabled. Theorems and
+lemmas are those of the article.}\label{tab:programs}
+\centering\footnotesize
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.46\textwidth}>{\raggedright\arraybackslash}p{.50\textwidth}@{}}
+\toprule
+Program & Replays\\\midrule
+\repofile{data/replay_balanced.py}{\ident{data/replay_balanced.py}} & the balanced layout of Lemma~5.1; the option \ident{--remainder} adds $q=11$, and \ident{--every-step} checks all steps\\
+\repofile{data/replay_rotations.py}{\ident{data/replay_rotations.py}} & the 832 runs of Lemma~6.5, for the squares of Table~\ref{tab:squares} and for the rotations of Figure~\ref{fig:squares}\\
+\repofile{data/replay_tiles.py\#L110}{\ident{data/replay_tiles.py}} & the runs of Lemma~6.6; \repofile{data/README.md}{\ident{data/README.md}} lists drawings of the tiles and the tests of the timing stations of rule 474\\
+\repofile{data/replay_plain.py}{\ident{data/replay_plain.py}} & the $1{,}280$ runs of Lemma~6.6 for the ten rules with wires, from the plain data files described below, using NumPy\\
+\repofile{data/search/grouping/mesh_automaton.py}{\ident{data/search/grouping/mesh_automaton.py}} & the automaton of Lemma~3.16 for $q=2$, using NumPy; Table~\ref{tab:sort-declarations} lists a second program for square blocks\\
+\repofile{data/search/grouping/family.py}{\ident{data/search/grouping/family.py}} & facts (a) to~(e) of Section~3.4 for two and three values\\
+\repofile{data/search/grouping/deduction.py}{\ident{data/search/grouping/deduction.py}} & the deductions in Lemmas~3.17 and~3.18(i) for $q_1\le4$ and $Rg\le2$, using NumPy; \ident{counting.py} in the same directory checks the inequalities in the proof of Theorem~3.14\\
+\repofile{data/synthesize.py}{\ident{data/synthesize.py}} & a SAT search for the squares of the veto in Lemma~6.5, run from \ident{lean/} with the argument \ident{vetoA} or \ident{vetoB} for the order of the ports, which prints the four squares stored in Lean\\
+\repofile{lean/Rule54/check.py}{\ident{lean/Rule54/check.py}} & the formal part of Proposition~7.1, together with the simulation of Rule~54 of a companion paper; requires Lean 4.37.1 and 4.23.0, and fetches the pinned sources of~\cite{u15compiler} unless a path to a local copy is appended\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\runin{Data files for the tiles.}The directory \ident{data/tiles/} of the
+repository contains the tiles of the thirteen representatives as text. For
+the rules with wires each file gives $W$, $G$ and, for all four parities of
+the coordinates, the rows of the gate and of the pass at rest, with
+\texttt{\#} for a live cell, and the cells changed by each output bit. For rules
+595 and 603 the files list the live cells of both tiles at even coordinates,
+from which the others arise by rotation, and for rule 474 the cells that
+differ from the background. The file
+\repofile{data/tiles/seams.json}{\ident{data/tiles/seams.json}} gives every seam
+history. At step $t$ the seam is the picture number $t\bmod p$ of a list of $p$
+pictures, where $p$ is one, two or four, changed in the cells listed for~$t$.
+The file \repofile{data/README.md}{\ident{data/README.md}} describes all formats.
+
+\runin{Format of the tile data in Lean.}For a rule with wires, a mask has one
+bit for each cell of the tile and of its frame. With $W=69$, the cell
+$(x,y)$ is bit $71(y+1)+x+1$. The masks \ident{rest}, \ident{hm} and
+\ident{vm} are the pattern at rest and the two output masks in the
+proof of \art[27]{lem:5}{Lemma~6.6 of the article}. The vertical seams
+at rest are given by \ident{V0}, and entry $t$ of \ident{V1} lists the
+cells that differ from it at time $t$ when the bit is $1$, with
+indices from zero and missing entries equal to zero. The fields
+\ident{U0} and \ident{U1} do the same for horizontal seams. In the run
+of Appendix~\ref{app:gate-replay}, the left seam is therefore
+\ident{V0} changed by the entries of \ident{V1}, the right seam is
+\ident{V0} for an odd column and an even row, shifted left by $69$
+bits, the top seam is \ident{U0} for even coordinates, and the bottom
+seam is \ident{U0} for an even column and an odd row, shifted left by
+$69\cdot71$ bits. The cells named there are the bits $1846$ (frame),
+$3119$, $3191$, $4729$ and $4801$ (outputs) and $1591$ (kind).
+
+For rules 595 and 603 the cells listed in \ident{cols}, for vertical
+seams, or in \ident{rows}, for horizontal seams, deviate from the seam
+at rest, and a missing list is empty. For rule 474 the masks are
+differences from the first phase of the background. A seam at time $t$
+is the phase $t\bmod4$ of \ident{backV} or \ident{backU}, changed in
+the cells listed for its orientation, bit and time in \ident{signalV}
+or \ident{signalU}. This applies to the bit $0$ as well. The marks
+between which flights are measured are those of the function
+\ident{hardware}, and \ident{junction} computes the exits of a
+station.
+
+\subsection{The automaton with 34 states}\label{app:alarm}
+\art[29]{prop:periodic}{Proposition~7.1 of the article}
+allows any machine whose halting problem is $\Sigma^0_1$-complete. The
+formal proof uses the interpreter with 15 states of Neary and
+Woods~\cite[Table~16]{nearywoods}. Two tape symbols, 15 control states or no
+head, and two alarms give $2(15+1)+2=34$ states. In rule 3506 the
+balanced layout for this automaton has $L=241{,}540$, hence blocks of
+side $w=216{,}661{,}380$ and slowdown $g=882{,}587{,}160$. Thus a
+square of side $2g+2w=2{,}198{,}497{,}080$ suffices for the pattern, even at a
+fixed position. Their Table~16 leaves the
+instruction for $u_{10}$ on $b$ undefined, while their description of
+halting names $c$~\cite[pp.~121 and~123 of the authors'
+copy]{nearywoods}. We follow the table and encode $b$ by $1$.
+
+An instance consists of a finite two-symbol Turing machine, its
+initial control state and a finite description of its tape. For an
+instance $\theta$ let $A_\theta$ be the row with the compiled tape and
+a single head of the interpreter in state $0$ at the origin, and let
+$T$ be the update of the row without alarms. Using the compiler
+of~\cite{u15compiler}, the formal development proves
+\[
+ \theta\text{ halts}\quad\Longleftrightarrow\quad
+ \exists n\ge0,\ i\in\mathbb Z,\quad
+ (T^n A_\theta)(i)\text{ has a head with no defined instruction}.
+\]
+Until the first such event the row of the tape follows $T$ and every
+other row stays blank. At that event the next step produces alarm~$0$
+in place of the head. Hence the first alarm occurs exactly when the
+instance halts. Lean also contains a separate test with four cells, in which an
+automaton with 33 states spreads one alarm state along a vertical ray.
+
+\subsection{The squares of the thirteen operations}\label{app:squares}
+\art[25]{lem:2}{Lemma~6.5 of the article} replaces each intersection of
+$\mathcal X$ by a square of $13\times13$ tiles of $U$.
+Figure~\ref{fig:squares} shows the squares for even coordinates. A clockwise
+quarter turn of a square exchanges horizontal and vertical bits and gives a
+square for the same operation at the parities $(i,j)\mapsto(j,1-i)$. The $13$
+squares and their rotations therefore suffice for the lemma, whose proof
+describes the $832$ runs that have to be checked. The formal proof uses the
+$52$ squares of Table~\ref{tab:squares}, of which $33$ differ from these
+rotations. The program \ident{replay_rotations.py} checks both collections.
+
+\input{figures/fig-squares}
+
+\begin{table}[htbp]
+\caption{Results of this supplement and their formal statements or
+programs. Files are given relative to the directory \ident{lean/} of
+the repository, except for the two programs, which are run from its
+root with \ident{python3}.}\label{tab:sup-declarations}
+\centering\footnotesize
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.27\textwidth}>{\raggedright\arraybackslash}p{.38\textwidth}>{\raggedright\arraybackslash}p{.29\textwidth}@{}}
+\toprule
+Result & Declaration & File\\\midrule
+Proposition~\ref{prop:42} & \ident{CA.Radius37.bound}, \ident{CA.Radius37.binary} & \repofile{lean/Universal/Radius37.lean}{\ident{Universal/Radius37.lean}}\\
+\quad with 42 states & \ident{CA.Radius42.bound} & \repofile{lean/Universal/Radius42.lean}{\ident{Universal/Radius42.lean}}\\
+Proposition~\ref{prop:disjoint}, enumeration & & \repofile{data/binary_radius.py}{\ident{data/binary_radius.py}}\\
+Lemma~\ref{lem:wave} & \ident{CA.street_vn_exact} & \repofile{lean/Universal/Plane.lean}{\ident{Universal/Plane.lean}}\\
+\quad segments and steps & \ident{hb}, \ident{vb}, \ident{h_step}, \ident{v_step}, and four lemmas named \ident{edge_}\ldots & \repofile{lean/Universal/Macro.lean}{\ident{Universal/Macro.lean}}\\
+Table~\ref{tab:3312}, Figure~\ref{fig:3312} & \ident{CA.WaveExample.lookup3312}, \ident{example_update} & \repofile{lean/Universal/WaveKinds.lean}{\ident{Universal/WaveKinds.lean}}\\
+Corollary~\ref{cor:compact-tables} & \ident{CA.Compact.street_vn_exact}, \ident{eight_examples} & \repofile{lean/Universal/Compact.lean}{\ident{Universal/Compact.lean}}\\
+\quad the 26 simulators & \ident{CA.Compact.host_vn_exact} & \repofile{lean/Universal/CompactHosts.lean}{\ident{Universal/CompactHosts.lean}}\\
+Corollary~\ref{cor:V} & \ident{CA.SmallStreet.small_universal} & \repofile{lean/Universal/SmallStreet.lean}{\ident{Universal/SmallStreet.lean}}\\
+Proposition~\ref{prop:both-kinds} & \ident{CA.SmallStreet.noSingleKind}, \ident{noSingleKindU} & \repofile{lean/Universal/SmallStreet.lean}{\ident{Universal/SmallStreet.lean}}, \repofile{lean/Universal/Single.lean}{\ident{Single.lean}}\\
+Proposition~\ref{prop:runs64} & \ident{CA.SmallStreet.universal_64_runs} & \repofile{lean/Universal/SmallStreet.lean}{\ident{Universal/SmallStreet.lean}}\\
+Proposition~\ref{prop:runs40} & \ident{CA.SmallStreet.Storage.two_pictures} & \repofile{lean/Universal/Checker.lean}{\ident{Universal/Checker.lean}}\\
+\quad checkerboard rule & \ident{CA.SmallStreet.Checker.universal_64_states} & \repofile{lean/Universal/Checker.lean}{\ident{Universal/Checker.lean}}\\
+Proposition~\ref{prop:targets} & \ident{CA.SmallStreet.Six.universal_six} & \repofile{lean/Universal/Six.lean}{\ident{Universal/Six.lean}}\\
+ & \ident{CA.SmallStreet.Four.universal_four} & \repofile{lean/Universal/Four.lean}{\ident{Universal/Four.lean}}\\
+Lemma~\ref{lem:1} & \ident{CA.Widths.signal_rules} & \repofile{lean/Universal/Widths.lean}{\ident{Universal/Widths.lean}}\\
+Theorem~\ref{thm:B} & \ident{CA.still_wire_geometry}, \ident{CA.still_wire_independence} & \repofile{lean/Universal/Signals.lean}{\ident{Universal/Signals.lean}}\\
+Remark~\ref{rem:independence} & \ident{CA.Independence.count} & \repofile{lean/Universal/Independence.lean}{\ident{Universal/Independence.lean}}\\
+Table~\ref{tab:squares} & \ident{CA.cell13} & \repofile{lean/Universal/CrossingData.lean}{\ident{Universal/CrossingData.lean}}\\
+Tiles of Appendix~\ref{app:wire-gates} & fields \ident{rest}, \ident{hm}, \ident{vm}, \ident{V0}, \ident{V1}, \ident{U0}, \ident{U1} & \repofile{lean/Universal/Tiles/T3824.lean}{\ident{Universal/Tiles/T3824.lean}}, \repofile{lean/Universal/Tiles/T3728.lean}{\ident{T3728.lean}}, \repofile{lean/Universal/Tiles/T3312.lean}{\ident{T3312.lean}}, \repofile{lean/Universal/Tiles/T3320.lean}{\ident{T3320.lean}}, likewise for the other rules with wires\\
+Tiles of Appendix~\ref{app:alternating} & fields \ident{cols}, \ident{rows} & \repofile{lean/Universal/Tiles/T453.lean}{\ident{Universal/Tiles/T453.lean}}, \repofile{lean/Universal/Tiles/T461.lean}{\ident{T461.lean}}\\
+Tiles of Appendix~\ref{subsec:252} & fields \ident{backV}, \ident{backU}, \ident{signalV}, \ident{signalU} & \repofile{lean/Theorem252/Data.lean}{\ident{Theorem252/Data.lean}}\\
+\quad routes and stations & functions \ident{hardware}, \ident{junction} & \repofile{data/search/rule252/layout.py\#L110}{\ident{data/search/rule252/layout.py}}\\
+Proposition~\ref{prop:invariant} & \ident{CA.Balanced.h_step}, \ident{CA.Balanced.v_step} & \repofile{lean/Universal/BalancedMacro.lean}{\ident{Universal/BalancedMacro.lean}}\\
+Appendix~\ref{app:alarm} & \ident{AlarmMachine.stop} & \repofile{lean/Rule54/AlarmMachine.lean\#L160}{\ident{Rule54/AlarmMachine.lean}}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\caption{Results of Appendix~\ref{app:sorting} and their formal
+statements, with files relative to the directory \ident{lean/}. The last
+three lines are programs in the directory \ident{data/search/} of the
+repository, with their arguments. Those in Python require NumPy, and the
+one in C++ is compiled with the options \code{-O3 -std=c++17}.}\label{tab:sort-declarations}
+\centering\footnotesize
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.27\textwidth}>{\raggedright\arraybackslash}p{.38\textwidth}>{\raggedright\arraybackslash}p{.29\textwidth}@{}}
+\toprule
+Result & Declaration & File\\\midrule
+Lemma~\ref{lem:sort-size} & \ident{CA.Mesh.geo_facts}, \ident{mesh_costs} & \repofile{lean/Universal/MeshCost.lean}{\ident{Universal/MeshCost.lean}}\\
+Rule of $\mathcal S$ & \ident{CA.Mesh.exec}, \ident{CA.Mesh.rule} & \repofile{lean/Universal/MeshCell.lean}{\ident{Universal/MeshCell.lean}}\\
+\quad order of execution & \ident{CA.Mesh.round_run}, \ident{reg_step} & \repofile{lean/Universal/MeshCell.lean}{\ident{Universal/MeshCell.lean}}\\
+Lemma~\ref{lem:sort-compare} & \ident{CA.Mesh.ripple} & \repofile{lean/Universal/MeshRecord.lean}{\ident{Universal/MeshRecord.lean}}\\
+Lemma~\ref{lem:sort-round} & \ident{CA.Mesh.Trace.copies} & \repofile{lean/Universal/MeshProgram.lean}{\ident{Universal/MeshProgram.lean}}\\
+Lemma~\ref{lem:sort-line} & \ident{CA.Mesh.rounds_threshold} & \repofile{lean/Universal/MeshLine.lean}{\ident{Universal/MeshLine.lean}}\\
+Lemma~\ref{lem:sort-rotation} & \ident{CA.Mesh.rotation} & \repofile{lean/Universal/MeshSum.lean}{\ident{Universal/MeshSum.lean}}\\
+Proposition~\ref{prop:sort-sort} & \ident{CA.Mesh.fullsort_sorted} & \repofile{lean/Universal/MeshSort.lean}{\ident{Universal/MeshSort.lean}}\\
+\quad the program $\mathsf Z$ & \ident{CA.Mesh.does_sort} & \repofile{lean/Universal/MeshPhase.lean}{\ident{Universal/MeshPhase.lean}}\\
+Lemma~\ref{lem:sort-share}, Proposition~\ref{prop:sort-batch} & \ident{CA.Mesh.flood_good}, \ident{batch_value} & \repofile{lean/Universal/MeshBatch.lean}{\ident{Universal/MeshBatch.lean}}\\
+Lemma~\ref{lem:sort-load} & \ident{CA.Mesh.load_rep} & \repofile{lean/Universal/MeshLoad.lean}{\ident{Universal/MeshLoad.lean}}\\
+One round of $\mathcal S$ & \ident{CA.Mesh.mesh_round} & \repofile{lean/Universal/MeshSim.lean}{\ident{Universal/MeshSim.lean}}\\
+Lemma~\ref{lem:conveyor} & \ident{CA.Conveyor.conveyor_runs} & \repofile{lean/Universal/ConveyorTable.lean}{\ident{Universal/ConveyorTable.lean}}\\
+\quad one round & \ident{CA.Conveyor.round} & \repofile{lean/Universal/Conveyor.lean}{\ident{Universal/Conveyor.lean}}\\
+\quad Table~\ref{tab:conveyor} & \ident{CA.Conveyor.cell_count}, \ident{cellCode_full} & \repofile{lean/Universal/ConveyorTable.lean}{\ident{Universal/ConveyorTable.lean}}\\
+\midrule
+Lemma~\ref{lem:conveyor} & \code{2,1,0,5,2 3,2,0,3,1} & \repofile{data/search/grouping/stream_conveyor.py}{\ident{grouping/stream_conveyor.py}}\\
+Automaton $\mathcal S$, oblong blocks, $q=2$ & none; \code{-{}-negative} runs two faulty programs, which must fail & \repofile{data/search/grouping/mesh_automaton.py}{\ident{grouping/mesh_automaton.py}}\\
+Automaton $\mathcal S$, square blocks & \code{2 1 38 38 2 1 1} for $q=2$ and side $1{,}444$; \code{4 2 52 52 1 1 3} for $q=4$ and side $2{,}704$ & \repofile{data/search/grouping/square.cpp}{\ident{grouping/square.cpp}}\\
+\bottomrule
+\end{tabular}
+\end{table}

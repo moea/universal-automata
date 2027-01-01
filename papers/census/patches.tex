@@ -1,0 +1,82 @@
+\subsection{Transfer of aligned words}\label{sec:display}
+\main{cor:direct-queries} does not cover the 60 rules of
+$\mathsf{Dir}\setminus\mathsf{Dir}_1$. For all 296 rules we have the
+following two implications. They do not amount to a transfer, and no
+result of the article depends on them.
+
+\begin{definition}[selected patches]\label{def:patch}
+Let $r\in\mathsf{Dir}$ with its encoding, and let $\omega$ be a word
+on an interval $[i_0-1,i_1+1]$. For $i_0\le i\le i_1$ the
+\emph{patch} of $i$ is the filled $g\times V$ rectangle that
+$E_0(a)$ shows with top left corner $(gi,0)$, for every row $a$ that
+agrees with $\omega$ at $i-1$, $i$ and $i+1$. For
+$I\subseteq[i_0,i_1]$ the \emph{selected patches} of $\omega$ and $I$
+form the pattern on the union of the rectangles of the patches of all
+$i\in I$.
+\end{definition}
+
+The patch of $i$ is well defined by \main{def:dir}, part~(a).
+
+\begin{theoremx}[direct transfer]\label{thm:direct-transfer}
+Let $r\in\mathsf{Dir}$ with its encoding. Let $i_0\le4$ and
+$i_1\ge5$ be integers, let $\omega$ be a word on $[i_0-1,i_1+1]$ with
+$\omega_3\omega_4\omega_5\omega_6=\mathtt{0011}$, and let
+$I\subseteq[i_0,i_1]$ contain $4$ and $5$. Then for every row $a$:
+\begin{enumerate}[nosep,label=(\roman*)]
+\item if $a_{4t}(4\zeta+i)=\omega_i$ for some $t\ge0$,
+$\zeta\in\mathbb Z$ and all $i\in[i_0-1,i_1+1]$, then the selected
+patches of $\omega$ and $I$ occur in $F_r^{\,T}(E_0(a))$ for some
+$T\ge0$;
+\item if the selected patches of $\omega$ and $I$ occur in
+$F_r^{\,T}(E_0(a))$ at some translate for some $T\ge0$, then there
+are $k\ge0$ and $\zeta\in\mathbb Z$ with $a_k(\zeta+i)=\omega_i$ for
+every $i\in I$.
+\end{enumerate}
+The same holds for $r^*$ with complemented states.
+\end{theoremx}
+
+\begin{proof}
+(i) At host step $4gt$ and translate $(4g\zeta,0)$ the column types
+and the phase are as at time zero, because $q$ divides four, and the
+bits of $\omega$ at $i_0-1$ and $i_1+1$ supply every triple that
+determines a selected patch.
+
+(ii) Let the patches occur at host step $gk+\theta$ and translate
+$(g\zeta+\theta',Y)$ with $0\le\theta,\theta'<g$. The alignment is
+described by the five parameters
+\[
+    k\bmod2,\qquad \theta,\qquad \theta',\qquad \zeta\bmod q,\qquad Y\bmod V.
+\]
+For a triple $(\lambda,\mu,\rho)$ of bits let
+$\Phi_i(\lambda,\mu,\rho)$ be the patch of $i$ when the source triple
+at $i$ is $(\lambda,\mu,\rho)$, and let
+$\Phi'_i(\lambda',\mu',\rho')$ be the filled $g\times V$ rectangle
+that the host shows at this alignment in the position of the patch of
+$i$ when the source triple at $\zeta+i$ in generation $k$ is
+$(\lambda',\mu',\rho')$. The latter is a function of this triple: for
+$g=1$ by the form of the encodings, and for $g=2$ because each pair
+of columns depends on its own bit alone at the start of a generation,
+so that even for $\theta=\theta'=1$ its last cell depends at most on
+the second column of the next pair. Two finite checks are made for
+every rule and alignment (Table~\ref{tab:repo}). First, an alignment
+is retained only if there are bits $b_1,b_2,b_3,b_4$ with
+\[
+ \Phi_4(0,0,1)=\Phi'_4(b_1,b_2,b_3),\qquad
+ \Phi_5(0,1,1)=\Phi'_5(b_2,b_3,b_4),
+\]
+as must be the case when the patches of 4 and 5 occur, because the
+source triples at $\zeta+4$ and $\zeta+5$ overlap. Secondly, for every
+retained alignment, every column type of $i$ and all triples with
+$\mu\ne\mu'$, we have
+$\Phi_i(\lambda,\mu,\rho)\ne\Phi'_i(\lambda',\mu',\rho')$. Hence every
+selected patch forces the middle bit $a_k(\zeta+i)=\omega_i$, with the
+same $\zeta$ and $k$ for all $i\in I$.
+\end{proof}
+
+Conclusion~(ii) does not give the aligned occurrence of~(i). For
+constant columns, $i_0=4$, $i_1=5$ and $I=\{4,5\}$, let $a$ repeat
+$\mathtt{0011}$ from site zero. The row alternates with the repetition of
+$\mathtt{1100}$, so in every generation $4t$ the four bits from
+a site $4\zeta+3$ on are $\mathtt{1001}$; yet the selected patches,
+translated by $(1,0)$, match $\mathtt{01}$ at the columns 5 and 6 at
+time zero.

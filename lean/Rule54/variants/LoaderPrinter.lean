@@ -71,4 +71,30 @@ theorem tape_for {n k : Nat} (M : Tag.Machine (Fin n)) (i : Fin n) (bitsAt : Fin
   · rw [read_encoded]
     exact Short.eight M (i,inputTape w)
 
+/-- The two outer words do not depend on the machine either. -/
+theorem tape_fixed : ∃ l r : List Bool, l ≠ [] ∧ r ≠ [] ∧
+    ∀ (n : Nat) (M : Tag.Machine (Fin n)) (i : Fin n) (w : List Bool),
+      let words := unpack (packet (encoded M (i,inputTape w)).spatial)
+      words.1 = l ∧ words.2.2 = r ∧
+      words.2.1.length ≤ 67108864 * (76032 * w.tail.length +
+        (396 * bits (machineLeft M) + 760320*n + 123552) + 1) ∧
+      (CA.Weak.Words.restore words).read =
+        Stations.bit 0 (UniversalCheckpoint.initialTape M (i,inputTape w)) := by
+  obtain ⟨l,_,r,_,_,layout⟩ := CA.Weak.PrintLayout.decomposition
+  have h := periods_nonempty (CA.Weak.queueWords [true])
+  rw [layout] at h
+  refine ⟨l,r,h.1,h.2,fun n M i w => ?_⟩
+  dsimp only
+  rw [unpack_packet, CA.Weak.Words.restore_spatial]
+  have periods : (encoded M (i,inputTape w)).spatial.1 = l ∧
+      (encoded M (i,inputTape w)).spatial.2.2 = r := by
+    change (CA.Weak.queueWords (inputSeed M i w)).spatial.1 = l ∧
+      (CA.Weak.queueWords (inputSeed M i w)).spatial.2.2 = r
+    cases he : inputSeed M i w with
+    | nil => exact (seed_nonempty M i w he).elim
+    | cons b bs => rw [layout]; exact ⟨rfl,rfl⟩
+  refine ⟨periods.1,periods.2,?_,read_encoded M (i,inputTape w)⟩
+  simpa only [CA.Weak.Words.spatial,List.length_ofFn,inputTape,List.length_nil,Nat.zero_add]
+    using middle_linear M (i,inputTape w)
+
 end Detector.Loader

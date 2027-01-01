@@ -194,6 +194,14 @@ a third tests the middle row. Position and time modulo two contributed
 Including intermediate truth tables in the two-tick spacer search
 added 21. The spacer is restored at even physical times.
 
+These searches fix a family of rows. For one column per source site, one
+tick per step and dependence on position and time modulo two,
+[column_codes.cpp](column_codes.cpp) admits every
+function of the source triple and every vertical period, and finds exactly
+258 classes. [check_column_search.py](check_column_search.py)
+runs it together with the searches above and compares the union with the
+296 classes of the census (about a minute).
+
 ```sh
 out=$(mktemp -d)
 c++ -std=c++17 -O3 period2.cpp -o "$out/period2"

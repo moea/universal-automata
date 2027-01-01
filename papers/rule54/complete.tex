@@ -1,0 +1,115 @@
+\section{Completeness and universality}\label{sec:compact}
+
+\subsection{A fixed machine}
+The transducer of Theorem~\ref{thm:loader} contains the word
+$\lambda(M)$. To obtain one transducer for all instances with an output
+of linear length, we apply the theorem to a single machine that
+recognises the halting language $\mathcal H$ of
+Section~\ref{sec:machines}. A transducer that reads $M$, $q_0$ and $w$
+and uses Proposition~\ref{prop:both} would serve as well, but the bound on
+its output is quadratic in the number of states of $M$.
+
+\begin{lemma}[fixed recogniser]\label{app:interpreter}
+There are a binary machine $U$ with an initial state, distinct binary words
+$B(0),B(1)$ of equal length, neither of which consists of zeros only, and a
+word $u$ of twice this length such that, for every binary word $x$, the
+machine $U$ halts on $e(x)=uB(x_1)\cdots B(x_{|x|})$ from its initial
+state if and only if $x\in\mathcal H$.
+\end{lemma}
+\begin{proof}
+A machine can enumerate the pairs of an instance and a number of
+steps, and halt when it finds an instance with code $x$ that halts
+within that number of steps. The formal construction
+(Section~\ref{sec:10}) obtains such a machine from the compiler of
+partial recursive functions to Turing machines in the library
+Mathlib~\cite{mathlib}, which builds on Carneiro's formalisation of
+these functions~\cite{carneiro19}. The input of the machine is the integer with binary expansion
+$1x$. The translation to one tape gives a marked separator followed by
+$1x$, and coding each tape symbol by a word of a fixed length, with zeros
+for the blank, gives $U$ and its initial state. The separator and the
+leading one form $u$.
+
+The string $1001011$ is the code of the machine with one state and no
+instruction, scanning zero between empty lists, which halts at once.
+The string of seven zeros has the same length and is not a code, so
+$B(0)\ne B(1)$. Neither $10010110$ nor $10010111$ is a code, and
+appending a bit that is coded by zeros would not change the tape.
+Hence both $B(0)$ and $B(1)$ contain a one.
+\end{proof}
+
+\subsection{Completeness}
+\begin{theoremx}[fixed tails and a fixed target]\label{cor:fixed54}
+Let $\varpi$ be the word of 304 cells of Definition~\ref{def:short}.
+There are periodic configurations $\tau_-,\tau_+$ such that the
+occurrence language of $\varpi$ for $\tau_-,\tau_+$ is
+$\Sigma^0_1$-complete under logspace reductions of linear output
+length. More precisely, there is a transducer that on every binary
+word $x$ uses $O(\log(|x|+2))$ work cells and prints a word $v_x$ of
+$O(|x|+1)$ bits such that
+\[
+ x\in\mathcal H\quad\Longleftrightarrow\quad
+ v_x\in\mathcal L(\tau_-,\tau_+,\varpi).
+\]
+If $x\in\mathcal H$, then $\varpi$ has exactly one match in the orbit
+of $\tau_-\langle v_x\rangle\tau_+$.
+\end{theoremx}
+
+We make no claim about the number of matches for words $v$ that the
+transducer does not print.
+
+\begin{proof}
+Let $a_-,a_+$ be the periods of Theorem~\ref{thm:loader}, which are the
+same for all machines, and let $\tau_-$ and $\tau_+$ be the periodic
+configurations of Lemma~\ref{lem:enumerable}(a) for them. By the proof
+of Theorem~\ref{thm:loader}, $4+|v(w)|$ is a multiple of $|a_+|=4P$, so
+that $A(w)=\tau_-\langle v(w)\rangle\tau_+$ for every machine, state and
+input $w$, by Lemma~\ref{lem:enumerable}(a).
+
+\emph{Completeness.} Occurrence languages are computably enumerable
+(Lemma~\ref{lem:enumerable}(b)). Let $\mathcal A$ be a computably
+enumerable language of binary words. There is a binary machine that,
+started on the first bit of $w_x=(0x_1)\cdots(0x_n)1$, halts if and only
+if $x=x_1\cdots x_n\in\mathcal A$. The final one marks the end of the
+word, also when $n=0$ or $x_n=0$. By Theorem~\ref{thm:loader} for this
+machine, $x\mapsto v(w_x)$ reduces $\mathcal A$ to the occurrence
+language of $\varpi$ for $\tau_-,\tau_+$. Its transducer runs the one of
+the theorem on $w_x$ and prints only the middle. It computes each bit of
+$w_x$ from $x$ when it is needed, so the bounds on space and length are
+preserved.
+
+\emph{The language $\mathcal H$.} Apply Theorem~\ref{thm:loader} to the
+machine $U$ of Lemma~\ref{app:interpreter} and its initial state, and
+put $v_x=v(e(x))$. The equivalence and the uniqueness of the match
+follow from that theorem and from Lemma~\ref{app:interpreter}. The
+transducer again computes the bits of $e(x)$ when they are needed, with a
+counter of $O(\log(|x|+2))$ bits. Since $|e(x)|=O(|x|+1)$, the bounds
+follow.
+\end{proof}
+
+The same holds for the longer pattern of Section~\ref{sec:original} with
+another left tail, by Corollary~\ref{cor:long}.
+
+\begin{corollary}[Turing universality]\label{cor:richard}
+Rule~54 is Turing universal in the sense of
+Richard~\cite[Definition~1.1]{richard}. Moreover, there are nonempty
+binary words $a_-,a_+$ such that for every Turing machine with a finite
+tape alphabet there is a transducer that uses logarithmic space and
+prints, for every input of $n$ symbols, a binary word $v$ of $O(n+1)$
+bits such that the machine halts on the input if and only if the word
+$\varpi$ of Definition~\ref{def:short} occurs in the orbit of
+${}^\omega a_-\,v\,a_+^\omega$.
+\end{corollary}
+\begin{proof}
+A binary machine simulates the given machine as follows. Each tape
+symbol is coded by a word of a fixed length, the blank by zeros and the
+other symbols by distinct nonzero words. For a binary input alphabet
+the words $01$ and $10$ distinguish the two input symbols from the
+blank, also at the end of the input. Starting on the first bit of a
+code word, the binary machine reads the word with its finite control
+and returns. If no instruction is defined for the symbol, it halts.
+Otherwise it rewrites the word and moves to the first bit of the
+neighbouring code word on the required side, or stays if the head does
+not move. The statement follows from Theorem~\ref{thm:loader} for this
+binary machine, whose transducer obtains the bits of the coded
+input by rescanning the input.
+\end{proof}

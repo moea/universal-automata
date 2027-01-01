@@ -1,113 +1,171 @@
-\needspace{8\baselineskip}
 \subsection{One cell per tile}\label{sec:targets}
 
-\begin{proposition}\label{prop:targets}
-There are intrinsically universal cross rules with six and with four states in which a fixed bit at each site selects a pass or a gate. Both simulate every binary cross rule with blocks of side 1,300 and 4,200 host ticks per target step. The six-state rule also simulates the 64-state checkerboard rule below with $2\times2$ blocks and two ticks per target step.
+In this section a tile is a single cell that recovers the directions
+of its row and column from its neighbourhood. We first reduce the
+number of bits per tile by keeping the signals of $U_1$ on a
+checkerboard.
+
+\runin{Visibility of the state.}For a von Neumann rule with $q>0$
+states the cubic layout has side $13L$ in tiles and takes $42L$ steps,
+and both numbers are multiples of four. The storage fork of the state
+$z$ is at $(X,Y)=(4q-1-2z,h+2+2z)$. Its square of $13\times13$ tiles
+has a gate at the north exit $(u,v)=(13X+6,13Y)$. In the block of a
+state $z_0$ this gate holds a bit $1$ exactly when $z_0=z$, so these
+bits suffice for injectivity.
+
+\runin{The checkerboard rule.}Consider the operation on configurations
+of $U_1$ that keeps the kinds and the signals on the tiles of one
+parity of $x+y$ and sets all other signals to $0$. It commutes with a
+step of $U_1$ if the parity alternates from step to step, because both
+inputs of a tile come from the opposite parity and inputs $0$ give
+outputs $0$. We start with the odd parity. Every north exit above has
+odd $u$ and even $v$, so all stored bits are kept.
+
+Two steps of this restricted dynamics define a von Neumann rule with
+64 states, four bits for the kinds and two bits for the signals of a
+$2\times2$ square of tiles. Indeed, the second step of the odd tiles
+stays within the square, so the pair of steps needs only the square
+and its four neighbours. We call it the \emph{checkerboard rule}. By
+the two preceding paragraphs it has shift-free simulations of all von
+Neumann rules, with the blocks of the cubic layout, and it is
+therefore shift-free universal.
+
+\begin{proposition}[a criterion with 40 runs]\label{prop:runs40}
+Let $F$, $W$, $G$, the patterns and the seam histories be as in
+Proposition~\ref{prop:runs64}, except that the patterns need not be
+distinct. Suppose that the conditions of that proposition hold in the
+$2\cdot4\cdot5=40$ runs in which the tile holds $0$, or holds $1$ and
+receives the inputs $(0,0)$. Suppose further that, at an odd column
+and an even row, the patterns of a gate holding $0$ and of a gate
+holding $1$ differ in some cell of the tile. Then $F$ is shift-free
+universal.
+\end{proposition}
+\begin{proof}
+On the checkerboard a tile holding $1$ receives only zeros, so the 40
+runs cover every case that occurs in the restricted dynamics, and the
+argument of
+\art[27]{prop:seam}{Proposition~6.7 of the article}
+shows that $F$ follows it on the encodings of the cubic layout. A cell
+in which the two patterns of the gate differ, at the north exit of the
+storage fork of $z=z_0$, distinguishes the blocks of the composite
+simulation. This proves universality directly, without an encoding of
+every configuration of $U$.
+\end{proof}
+
+\begin{proposition}[six and four states]\label{prop:targets}
+There are shift-free universal von Neumann rules with six and with
+four states in which a fixed bit of each cell selects a pass or a
+gate. Both have shift-free simulations of every two-state von Neumann
+rule with blocks of side $1{,}300$ and slowdown $4{,}200$. The rule
+with six states also has a shift-free simulation of the checkerboard
+rule with blocks of side two and slowdown two.
 \end{proposition}
 
-\begin{proof}
-Each tile recovers its directions locally. Call the variable coordinate
-of its state the \emph{tag}.
+Two states suffice for shift-free universality, as rule 3506 shows. The two
+rules are of interest because one of their cells is a tile of $U$, so that
+little has to be verified. Earlier automata with three or four states on this
+neighbourhood serve other purposes, namely computation or construction from
+finite configurations~\cite[Chapters~VI and~VIII]{banksthesis}\cite{serizawa} and
+a universal computer with four states~\cite{nouraikashef}.
 
-\runin{Where the state is visible.}For a cross rule with $q>0$ states the
-cubic layout has side $13L$ in tiles and duration $42L$, both
-multiples of four. The storage fork for $z$ is at
-$(X,Y)=(4q-1-2z,h+2+2z)$. Its $13\times13$ implementation has a gate
-at the north exit $(u,v)=(13X+6,13Y)$. On the block for $a$ this gate
-shows a one exactly when $a=z$, so retaining these signals suffices
-for injectivity.
-
-\runin{A checkerboard.}Keep the kinds and retain signals on just one parity of $x+y$, setting the rest to zero. This commutes with a step of $V$ if we switch parity at each step. Both inputs come from the opposite parity and zero inputs give zero outputs. Start with odd parity. Every north exit above has odd $u$ and even $v$, so all the stored bits survive.
-
-Sampling every two steps gives a 64-state cross rule with four kind
-bits and two signal bits. The second update of the odd tiles stays
-within the cell, so the pair of updates needs only the central cell
-and its four neighbours.
-
-This reduces the test of Appendix~\ref{sec:small} to $2\cdot4\cdot5=40$
-runs with the same seam and reset conditions. Each oriented kind
-needs five cases since a tile displaying one receives only zeroes.
-For intrinsic universality one distinction suffices. At odd column
-and even row the gate pictures for $00$ and $11$ must differ inside
-the tile. Such a pixel at exit $z=a$ distinguishes the composite blocks.
-This proves universality directly without encoding every configuration of $U$.
-
-\begin{center}
-\begin{minipage}{.48\linewidth}
-\textbf{Six states.} Write $i,j$ for column and row parity and $d=i\oplus j$.
-By the street directions, $j$ selects the horizontal predecessor and
-$i$ the vertical one. The main input takes its predecessor's signal.
-The other takes it only from a gate and reads zero from a pass.
-\end{minipage}\hfill
-\begin{minipage}{.51\linewidth}\centering\small
+\begin{table}[htbp]
+\caption{Predecessors and tags in the rule with six
+states.}\label{tab:six}
+\centering\small
 \begin{tabular}{@{}cccccc@{}}
 \toprule
- & & \multicolumn{2}{c}{Predecessor} & \multicolumn{2}{c}{Centre tag}\\
+ & & \multicolumn{2}{c}{Predecessor} & \multicolumn{2}{c}{Tag of the centre}\\
 \cmidrule(lr){3-4}\cmidrule(l){5-6}
-$(i,j)$ & $d$ & Main & Other & Idle & Signalling\\\midrule
+$(i,j)$ & $\theta$ & Main & Other & Idle & With a signal\\\midrule
 $(0,0)$ & 0 & west  & north & 0 & 1\\
 $(0,1)$ & 1 & north & east  & 2 & 1\\
 $(1,0)$ & 1 & south & west  & 2 & 0\\
 $(1,1)$ & 0 & east  & south & 0 & 2\\
 \bottomrule
 \end{tabular}
-\end{minipage}
-\end{center}
-If all four neighbours have the same tag $0$ or $2$, they are idle.
-The two in even columns would signal with tag $1$, so the common tag
-must be the idle tag $2(1-d)$ of all four. Return $2d$.
+\end{table}
 
-Otherwise a neighbour signals and checkerboard parity forces the centre
-to be idle. Its tag gives $2d$. A signalling neighbour has tag $2d$
-in an odd column and tag $1$ in an even column. Thus $i=0$ if
-a horizontal neighbour has tag $2d$ or a vertical neighbour has tag $1$,
-and $i=1$ otherwise. Now $j=i\oplus d$. A neighbour signals if its
-tag differs from $2(1-d)$. Apply the tile operation and encode its result.
-Each parity distinguishes both signal values. This simulates the
-checkerboard with side two and time two.
-
-\needspace{12\baselineskip}
-\runin{Four states.}Start at $t=1$ and advance $t$ modulo four each step.
-Tile $(x,y)$ has age $t-x-y-2xy\pmod4$. A horizontal step along a
-street increases $x+y+2xy$ by $(-1)^y(1+2y)\equiv1\pmod4$, and
-similarly for a vertical step. Hence each predecessor is one age
-ahead of the centre and each successor one behind. Only age zero
-shows the signal $s$. Write $s'$ for its new value.
-\begin{center}\small
+\begin{table}[htbp]
+\caption{Ages and tags in the rule with four
+states.}\label{tab:four}
+\centering\small
 \begin{tabular}{@{}ccccc@{}}
 \toprule
-Age & Centre tag & Predecessor age & Successor age & Next tag\\\midrule
-0 & $d\oplus s$ & 1 & 3 & $j$\\
-1 & $j$ & 2 & 0 & $d$\\
-2 & $d$ & 3 & 1 & $j$\\
-3 & $j$ & 0 & 2 & $d\oplus s'$\\
+Age & Tag of the centre & Age of the predecessors & Age of the successors & Next tag\\\midrule
+0 & $\theta\oplus\chi$ & 1 & 3 & $j$\\
+1 & $j$ & 2 & 0 & $\theta$\\
+2 & $\theta$ & 3 & 1 & $j$\\
+3 & $j$ & 0 & 2 & $\theta\oplus\chi'$\\
 \bottomrule
 \end{tabular}
-\end{center}
-Storage exits start at age zero. Since $h=2+8q+4q^3\equiv2\pmod4$,
-$X+Y=\sigma=h+4q+1$ and $v$ is even, $u+v+2uv\equiv13\sigma+6\equiv1\pmod4$.
-Thus the tag and parity recover each stored bit. Ages repeat across
-blocks and after a round.
+\end{table}
 
-Hats denote the local rule's guesses. Use the centre tag $\hat\jmath$
-to select the horizontal predecessor $H$. Let $c$ be the opposite
-neighbour's tag. Put $\hat d=1-c$ and use $\hat\imath=\hat\jmath\oplus\hat d$
-to select the vertical predecessor. If the opposite vertical neighbour
-also has tag $c$, read each selected predecessor as signalling when its
-tag differs from $c$, compute the tile output $\hat s'$ and return
-$\hat d\oplus\hat s'$. If the test fails, complement the south tag
-when $H$ has tag $\hat\jmath$ and the north tag otherwise.
+\begin{proof}
+In both rules a state consists of the fixed bit for the kind and a
+variable coordinate, called the \emph{tag}.
 
-At age three both successors have age two and tag $1-d$, so the
-guesses are correct and $\hat s'=s'$. At ages zero and two the
-horizontal tags are $j$ and the vertical tags $1-j$, forcing the
-second branch to return $j$ even if $\hat\jmath\ne j$. At age one
-$\hat\jmath=j$ and both predecessors have tag $1-d$. If $\hat d\ne d$,
-the vertical neighbours swap roles and the test fails. Success
-therefore reads two zeros and returns $d$. On failure $H$ has tag $j$
-exactly when $i=1$, so the rule complements the vertical predecessor's
-tag and again returns $d$. This proves the update at every age.
-Lean also checks both tag updates on all local cases. Both
-constructions retain block side $13L$ and $42L$ ticks per target step for the original
-alphabet, with $L=100$ at $q=2$.
+\emph{Six states.} Let $i$ and $j$ be the parities of the column and
+the row of a cell and $\theta=i\oplus j$. By the directions of the
+rows and columns, $j$ selects the horizontal predecessor and $i$ the
+vertical one. The main input takes the signal of its predecessor. The
+other input takes it only from a gate and is $0$ after a pass.
+Table~\ref{tab:six} lists the tags, which take the values $0,1,2$.
+
+If all four neighbours have the same tag $0$ or $2$, they are idle:
+the two neighbours in even columns would have the tag $1$ if they
+carried a signal. The common tag is then the idle tag $2(1-\theta)$
+of all four, and the rule returns $2\theta$.
+
+Otherwise some neighbour carries a signal, and by the parity of the
+checkerboard the centre is idle. Its tag gives $2\theta$. A neighbour
+with a signal has the tag $2\theta$ in an odd column and the tag $1$
+in an even column. Thus $i=0$ if a horizontal neighbour has the tag
+$2\theta$ or a vertical neighbour has the tag $1$, and $i=1$
+otherwise, and $j=i\oplus\theta$. A neighbour carries a signal if its
+tag differs from $2(1-\theta)$. The rule applies the operation of the
+tile to these signals and encodes the result. Both parities
+distinguish the two values of a signal. This is a simulation of the
+checkerboard rule with blocks of side two and slowdown two.
+
+\emph{Four states.} Let time start at $t=1$ and be counted modulo
+four. The tile $(x,y)$ has the \emph{age} $t-x-y-2xy\pmod4$. A
+horizontal step along a row increases $x+y+2xy$ by
+$(-1)^y(1+2y)\equiv1\pmod4$, and similarly for a vertical step. Hence
+each predecessor is one age ahead of the centre and each successor
+one age behind. Only a tile of age zero shows its signal $\chi$, whose
+new value is denoted by $\chi'$ (Table~\ref{tab:four}).
+The storage exits start at age zero. Indeed, since
+$h=2+8q+4q^3\equiv2\pmod4$, $X+Y=\sigma=h+4q+1$ and $v$ is even, we
+have $u+v+2uv\equiv13\sigma+6\equiv1\pmod4$. Thus the tag and the
+parity recover each stored bit. The ages repeat across blocks and
+after a round.
+
+The local rule cannot see the parities and works with assumed values,
+which we mark with hats. It takes the tag of the centre as
+$\hat\jmath$, which selects a horizontal neighbour as predecessor.
+Let $c$ be the tag of the opposite horizontal neighbour,
+$\hat\theta=1-c$ and $\hat\imath=\hat\jmath\oplus\hat\theta$, which
+selects a vertical neighbour as predecessor. If the opposite vertical
+neighbour also has the tag $c$, the rule regards each selected
+predecessor as carrying a signal when its tag differs from $c$,
+computes the output $\hat\chi'$ of the tile and returns
+$\hat\theta\oplus\hat\chi'$. Otherwise it returns the complement of the
+tag of the south neighbour when the selected horizontal predecessor
+has the tag $\hat\jmath$, and the complement of the tag of the north
+neighbour when it does not.
+
+At age three both successors have age two and the tag $1-\theta$, so
+the assumed values are correct and $\hat\chi'=\chi'$. At ages zero and two
+the horizontal neighbours have the tag $j$ and the vertical ones the
+tag $1-j$, which forces the second branch to return $j$ even if
+$\hat\jmath\ne j$. At age one $\hat\jmath=j$ and both predecessors
+have the tag $1-\theta$. If $\hat\theta\ne\theta$, the vertical
+neighbours exchange their roles and the test fails. A successful test
+therefore reads two zeros and returns $\theta$. When the test fails,
+the selected horizontal predecessor has the tag $j$ exactly when
+$i=1$, so the rule complements the tag of the vertical predecessor
+and again returns $\theta$. This proves the step at every age. Both rules
+for the tags are also verified formally on all local cases. Both
+constructions keep the block side $13L$ and the slowdown $42L$ of the
+cubic layout for the original states, with $L=100$ for $q=2$.
 \end{proof}

@@ -40,14 +40,14 @@ will be used to transfer unrestricted word occurrence.
 of Rule~110~\cite{cook04}. Ollinger~\cite{ollinger08} asked about
 intrinsic universality. Péter Naszvadi reported simulations in 3506
 (256 steps per generation)~\cite{naszvadi17}, in 131 and its
-exchange~\cite{naszvadi21}, and in 3474 (512 cells wide, using
+complement~\cite{naszvadi21}, and in 3474 (512 cells wide, using
 Layz Boi's B34/S0134V components~\cite{layz3312})~\cite{naszvadi25}.
 Naszvadi confirmed in personal communication that the December 2025
 unit cell for 3474 already used the \code{P32n} crossover he described
 in January 2026~\cite{naszvadi26}.
 Layz Boi also posted single-use circuits with eight neighbours%
 ~\cite{layzboi}. Of these patterns we verify the one for 131 and
-its exchange, extending it from six lanes to arbitrary rows.
+its complement, extending it from six lanes to arbitrary rows.
 
 \runin{Rules and notation.}Each host updates the square grid
 synchronously from the centre and its four edge neighbours.
@@ -58,8 +58,8 @@ Wolfram's order~\cite[p.~928]{nks},
 \]
 B and S denote birth and survival, V the von Neumann neighbourhood.
 The neighbour count distinguishes
-opposite (o) and adjacent (a) pairs. Exchanging colours conjugates
-the rule by bitwise complement. Rule~110 on the line has local map
+opposite (o) and adjacent (a) pairs. Complementation, which exchanges
+the two states, turns a rule into its \emph{complement}. Rule~110 on the line has local map
 $f(\ell,m,r)=(m\lor r)\land\neg(\ell\land m\land r)$ and global map
 $F_{110}$. Rule~54 uses $m\oplus(\ell\lor r)$, where $\oplus$ is XOR.
 
@@ -70,20 +70,21 @@ $F_{110}$. Rule~54 uses $m\oplus(\ell\lor r)$, where $\oplus$ is XOR.
 Use Naszvadi's 78-site component (Figure~\ref{fig:stripe}) in each lane.
 Translate by $(128k,64j)$ for $k\ge0$, $j\in\mathbb Z$. In lane $j$
 fill columns $0,1$ from $64j+2$ to $64j+4$ and set $(2,64j+3)$ to
-$a(-j)$. All other sites start dead. With $(x,y)=(Y+16,131-X)$
+$a(-j)$ in the coordinates $(X',Y')$ of the figure. All other sites start dead. With $(x,y)=(Y'+16,131-X')$
 each block is $64\times128$. In figure coordinates read
 $(128k+4,3-64i)$ at time $516k+4$.
 
 \runin{Timing on the cylinder.}Naszvadi~\cite{naszvadi21} reports
 512 steps per generation. In the \repofile{data/stripe81.py}{six-lane
 replay} of \code{100000}, the first even steps with any live lane
-at $Y=64j+3$, $X=128,256,384$ are $512,1028,1544$. From the marker
+at $Y'=64j+3$, $X'=128,256,384$ are $512,1028,1544$. From the marker
 to the first arrival takes 512 steps, then each interval is 516.
-At step 1024 both $X=256$ and $X=258$ give \code{000000}.
+At step 1024 both $X'=256$ and $X'=258$ give \code{000000}.
 Generation two in increasing lane order is \code{111000}.
 
 \begin{figure}[htbp]
 \centering
+\providecommand{\stripeunits}{blocks}%
 \input{figures/fig-stripe81}
 \caption{One component in rule~131. Black cells implement Rule~110.
 Adding $(30,22)$ and $(49,20)$ gives Rule~54 with a delayed pulse
@@ -129,26 +130,26 @@ triples, both caps and a blank block. At $u=4$ offset 19 reads
 the decoded middle bit. Unused blocks alternate until a common
 start at zero. From 528 the seams depend only on parity and the
 framed block repeats after six steps, extending~\eqref{eq:read}
-indefinitely with $s=v=0$.
+indefinitely with $s=\chi=0$.
 \end{proof}
 
 \needspace{22\baselineskip}
 \subsection{Common readout and assembly}
 \begin{theoremx}[Rule~110 on single-use circuits]\label{thm:D}
-The 26 rules of Table~\ref{tab:110} and their exchanges run Rule~110
+The 26 rules of Table~\ref{tab:110} and their complements run Rule~110
 forever from every starting row with readout~\eqref{eq:read}.
 \end{theoremx}
 
 \begin{table}[!ht]
-\caption{Rule~110 layouts. Each pair lists the host and its exchange.
-Parameters are for the host. Complement the layout and $v$ for the exchange.
+\caption{Rule~110 layouts. Each pair lists the host and its complement.
+Parameters are for the host. For the complement, complement the layout and $\chi$.
 The delay $d$ is 4 in rule~131, 14 in rule~3098 and 199 elsewhere.}\label{tab:110}
 \centering\small
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}rr@{$\times$}lrrrr@{\qquad}rr@{$\times$}lrrrr@{}}
 \toprule
-Rules & \multicolumn{2}{c}{Block} & $G$ & $s$ & $p$ & $v$ &
-Rules & \multicolumn{2}{c}{Block} & $G$ & $s$ & $p$ & $v$ \\\midrule
+Rules & \multicolumn{2}{c}{Block} & $G$ & $s$ & $p$ & $\chi$ &
+Rules & \multicolumn{2}{c}{Block} & $G$ & $s$ & $p$ & $\chi$ \\\midrule
 131/1775 & 64 & 128 & 516 & 0 & 19 & 0 & 3120/3954 & 180 & 828 & 1392 & 0 & 8 & 1 \\
 594/3135 & 190 & 874 & 1474 & $-1$ & 9 & 0 & 3122/3698 & 180 & 864 & 1434 & 0 & 8 & 1 \\
 1082/3667 & 200 & 980 & 1580 & $-1$ & 9 & 1 & 3128/3922 & 180 & 864 & 1450 & $-1$ & 8 & 1 \\
@@ -254,7 +255,7 @@ that $N_j$ belongs to the later alphabet and decodes to
 \[
  f\bigl(c(j+1-s),c(j-s),c(j-1-s)\bigr).
 \]
-At $d$ the bottom edge must show $v\oplus c(j)$ at offset $p$.
+At $d$ the bottom edge must show $\chi\oplus c(j)$ at offset $p$.
 With the frame fixed at local time zero, one step must preserve
 the block. This justifies waiting for any number of ticks.
 
@@ -263,7 +264,7 @@ The \code{L} field of the host's \code{tower} gives a time $L\ge G$
 by which every seam must be constant. Require the framed picture
 at $L+2$ to equal that at $L$. In \repofile{lean/Universal/D/R452.lean}{594}
 the eight block cases use $G=1{,}474$, $L=1{,}481$ and
-$(d,p,v)=(199,9,0)$. There are only three left histories. When
+$(d,p,\chi)=(199,9,0)$. There are only three left histories. When
 $r=0$ both lateral messages vanish, independently of $m$.
 When $r=1$ the second message distinguishes $m=0$ from $m=1$.
 Here $N_j=f(c(j+2),c(j+1),c(j))$.
@@ -333,12 +334,12 @@ For $i,k\in\mathbb Z$ take spacetime origin
               \bigl(W(sk-i)+p,\ H-1-Hk,\ Gk+d\bigr).
 \]
 Since $0\le d<G$, nonnegative time is equivalent to $k\ge0$.
-At offset $(-Wj,0)$ require $v\oplus w_j$ for $0\le j<14$.
+At offset $(-Wj,0)$ require $\chi\oplus w_j$ for $0\le j<14$.
 By~\eqref{eq:read} these fourteen tests hold simultaneously exactly
 when the word starts at $i$ in generation $k$. On the strip use
 origin $(2i,10,2k)$, offsets $(2j,0)$ and colours $1-w_j$.
 One may initialise the exterior dead. Complement prescribed colours
-and starts for the exchanges.
+and starts for the complements.
 
 \runin{Proofs.}See the \proofindex{}, the
 \repofile{lean/TheoremD.lean}{parameter checks}, the

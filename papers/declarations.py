@@ -79,8 +79,10 @@ def environments(joint, nine, serial, main, library, effective, mathlib):
     common = [*libs(joint), joint / "proofs/replay"]
     proofs = joint / "proofs"
     yield "Joint", "Audit", [proofs, *common], toolchain, {"Joint", "Occurrence"}
-    for variant in ("Early", "Loader", "Combined", "Planar"):
+    for variant in ("Early", "Loader", "Loader2", "Combined", "Combined2", "Planar"):
         paths = [joint / variant.lower(), *common]
+        if variant in ("Early", "Combined", "Combined2"):
+            paths.append(joint / "interior")
         if variant == "Planar":
             paths.append(proofs)
         yield variant, "PlanarAudit" if variant == "Planar" else "Audit", paths, toolchain, {variant}
@@ -102,7 +104,7 @@ def export(joint, nine, serial, main, library, effective, mathlib):
             # Printed imports both Rule54 basenames and qualified Computability modules.
             if audit == "Main" or file.startswith("Computability/"):
                 module = file.replace("/", ".")
-            elif audit in {"Early", "Loader", "Combined"} and "/variants/" not in file:
+            elif audit in {"Early", "Loader", "Loader2", "Combined", "Combined2"} and "/variants/" not in file:
                 module = "Variant." + module
             elif audit == "Serial" and "/Rule" in file and f"/Rule{build[-3:]}/" not in file:
                 continue

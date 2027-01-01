@@ -1,18 +1,24 @@
-\clearpage
-\section{Column codes for Rule~54}\label{app:direct}
-Use the constant-column formula of \paperlink[10]{census/census.pdf}{Theorem~3} in the article.
-For the other codes write $a$ for the current bit, $l,b$ for its left
-and right neighbours, $R$ for the Rule~54 update, and $F$ for the host
-update. With $g=1$ or 2 columns per bit, source generation $k$
-uses phase $k\bmod2$ at host step $T=gk$. The grid reads at $k=4t$
-for grouped tick $t$.
+\section{Column encodings of Rule~54}\label{app:direct}
+This appendix lists the direct encodings of \main{thm:F} other than
+the constant columns of \main{eq:family54}. Throughout,
+$(\lambda,\mu,\rho)$ is the source triple at a site,
+$g\in\{1,2\}$ the number of columns per source site, and generation
+$k$ is encoded with phase $k\bmod2$ at host step $T=gk$.
+
+\subsection{Encodings that depend on one source bit}
+Table~\ref{tab:codes54} lists thirty encodings in which the columns
+of a site depend on its own bit only.
 
 \begin{table}[htbp]
-\caption{Thirty codes using one source bit per block. Read each string downwards from row zero. Strips have a dead exterior. All other strings repeat vertically. Start an alternating code on the even step. A slash separates the left and right columns of a pair.}\label{tab:codes54}
+\caption{Thirty encodings in which the columns of a site depend on
+its own bit. Each word is read downwards from height zero. A strip
+lies between dead lines; all other words are repeated vertically.
+Where two phases are listed the first is used at even generations. A
+slash separates the left and right columns of a pair.}\label{tab:codes54}
 \centering\small
 \begin{tabular}{@{}llcc@{}}
 \toprule
-Rules & Layout & Source 0 & Source 1 \\\midrule
+Rules & Kind & Bit 0 & Bit 1 \\\midrule
 2288, 2290, 2296, 2298 & Strip & \code{010} & \code{111} \\
 2544, 2546, 2552, 2554 & Strip & \code{010} & \code{111} \\
 3274 & Strip & \code{0111} & \code{1011} \\\midrule
@@ -28,17 +34,20 @@ Rules & Layout & Source 0 & Source 1 \\\midrule
 \end{tabular}
 \end{table}
 
-With B0 and B1 off, two dead rows isolate successive strips.
-The first eight rules thus also admit periodic columns
-$(\code{01000},\code{11100})$ and 3274 admits
-$(\code{011100},\code{101100})$ for zero and one. Rule~821 uses the
-same start as 3274, even for one strip. For bitwise negation $N$,
-inspection gives $F_{821}=NF_{3274}$ and self-exchange of 3274 gives
-$NF_{3274}=F_{3274}N$. Hence $F_{821}^T=N^TF_{3274}^T$ on every plane.
-For 217, 219, 473 and 475 the odd picture shifts the even one down two
-rows. The update commutes with this shift and two shifts give a period,
-so one phase check suffices. The last twelve rules need restore the
-code only at even host steps $T=2k$ (Figure~\ref{fig:pair54}).
+When B0 and B1 are off, two dead lines separate successive strips.
+The first eight rules of the table therefore also have the periodic
+column words \code{01000} and \code{11100} for zero and one, and
+rule~3274 has \code{011100} and \code{101100}. Rule~821 has the same initial
+configuration as 3274, also for a single strip: if $N$ denotes
+complementation of all cells, then $F_{821}=NF_{3274}$ by inspection
+of the two rules, and $NF_{3274}=F_{3274}N$ because 3274 is its own
+complement, so that $F_{821}^{\,T}=N^TF_{3274}^{\,T}$ on every
+configuration. For the rules 217, 219, 473 and 475 the encoding of
+odd generations is that of even generations shifted down by two
+lines. The update commutes with this shift and two shifts are a
+period, so it suffices to verify one phase. The last twelve rules of
+the table restore the encoding only at even host steps $T=2k$
+(Figure~\ref{fig:pair54}).
 
 \begin{figure}[htbp]
 \centering
@@ -73,40 +82,75 @@ code only at even host steps $T=2k$ (Figure~\ref{fig:pair54}).
 \bitrow{11110000001111}
 \bitrow{00000000000000}}
 \)
-\caption{Rule~604 runs Rule~54. One vertical period is shown. Dark cells are live. Starting with a single one in a row of zeros, the seven bits shown change from \code{0001000} to \code{0011100}. Read the first row in pairs, with two dark cells for zero and two pale cells for one. The code need only be restored at even steps.}\label{fig:pair54}
+\caption{Rule~604 runs Rule~54. One vertical period is shown, with
+live cells dark. From a row with a single one, the seven bits shown
+change from $\mathtt{0001000}$ to $\mathtt{0011100}$. The line of
+height zero is read in pairs, with two dark cells for zero and two
+pale cells for one. The encoding is restored only at even host
+steps.}\label{fig:pair54}
 \end{figure}
-\runin{Columns depending on neighbours.}For source triple $(l,a,b)$
-the column $ab$ copies the row at even heights and shifts it left one
-site at odd heights. One horizontal neighbour then appears three times
-and the other once, with roles reversed on alternate rows. By symmetry
-Rule~54 requires birth at counts 1, 3 and 4 and survival only at 0.
-Count 2 never occurs, leaving four free bits in
-$390+8u+32v+64w+512z$. Four choices occur in~\paperlink[10]{census/census.pdf}{(2)},
-leaving twelve.
+
+\subsection{Columns that depend on a neighbouring bit}
+With the column word \cw{ab} the lines of even height copy the row
+and those of odd height show it shifted left by one site. One
+horizontal neighbour of a cell then appears three times among its
+four neighbours and the other once, with the roles exchanged on
+alternate lines. By symmetry Rule~54 requires birth for 1, 3 and 4
+live neighbours and survival for none only. Two live neighbours never
+occur, which leaves the four cases free that distinguish the rules
+of $390+\langle8,32,64,512\rangle$. Four of these rules belong
+to \main{eq:family54}, and twelve remain.
 
 \begin{table}[htbp]
-\caption{Thirty-five further classes. For the current source triple
-$(l,a,b)$ put $B=1-b$ and $p=(1-a)\land(l\lor b)$. Repeat the word
-down the central column from row zero. In the alternating case
-complement the entire word, including its constant digits, at odd
-generations. We list each class once.}\label{tab:windows}
+\caption{Thirty-five further classes, each listed once, with the
+column word of every site. In the alternating case the entire word,
+including its constant letters, is complemented at odd
+generations.}\label{tab:windows}
 \centering\small
 \begin{tabular}{@{}lll@{}}
 \toprule
 Word & Phase & Representatives\\\midrule
-$ab$ & fixed & 390, 398, 422, 454, 462, 486, 902, 910, 934, 966, 974, 998\\
-$aabb$ & fixed & 212, 214, 220, 222, 244, 246, 468, 470, 476, 478, 500, 502\\
-$a0ab0b$ & fixed & 198, 230, 2246, 2278, 2502, 2534\\
-$a1aB0B$ & fixed & 2532\\
-$a1aB0B$ & alternating & 1561, 1563, 1817\\
-$ap110$ & fixed & 3266\\
+\cw{ab} & fixed & 390, 398, 422, 454, 462, 486, 902, 910, 934, 966, 974, 998\\
+\cw{aabb} & fixed & 212, 214, 220, 222, 244, 246, 468, 470, 476, 478, 500, 502\\
+\cw{a0ab0b} & fixed & 198, 230, 2246, 2278, 2502, 2534\\
+\cw{a1aB0B} & fixed & 2532\\
+\cw{a1aB0B} & alternating & 1561, 1563, 1817\\
+\cw{ap110} & fixed & 3266\\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Only $ap110$ uses the left bit. Its second row precomputes births
-in the first. In rule~3266 the separating zero sees live neighbours only
-above or below. B0, B1 and B2o are off, so either copy can be removed
-and even one strip $ap11$ with dead exterior works.
+Only \cw{ap110} uses the left bit: its letter $\beta$ anticipates the
+births of the line above it. In rule~3266 the separating zero has
+live neighbours only above or below. Since B0, B1 and B2o are off,
+either copy can be removed, and even the word \cw{ap11} between dead
+lines is an encoding.
 
 \input{staggered}
+\input{patches}
+\subsection{The restricted searches}\label{sec:families}
+By \main{prop:searched} the direct encodings with $g=1$ and $q\le2$ are
+exhausted. Encodings with $g=1$, $q=4$ or with $g=2$ were searched in
+the following families, in which every line is of one of finitely many
+kinds and the vertical period is arbitrary. In each family the encodings
+correspond to closed walks in a graph whose vertices are two adjacent
+lines, or four in family~(b), and the search decides for every rule
+whether there is one.
+\begin{enumerate}[nosep,label=(\alph*)]
+\item \emph{$g=1$, $q=4$.} A line shows one of the letters
+$\mathtt0,\mathtt1,\mu,\bar\mu,\rho,\bar\rho$ at every site, or its
+complement at the sites with $\lfloor(i+1)/2\rfloor+jk$ odd, where $k$
+is the generation and $j\in\{0,1\}$ is the same for all lines. This
+family has six classes that have no encoding with $q\le2$: those of 909,
+2297, 2299, 2553, 2555 and 3186.
+\item \emph{$g=2$.} In each line both columns of a site are functions of
+its own bit, the same for all sites and generations. This gives twelve
+classes.
+\item \emph{$g=2$, with spacers.} In each line the left column of a site
+is a function of its own bit and of $(i+k)\bmod2$, and the right column
+is constant. This gives 93 classes, 21 of them new.
+\end{enumerate}
+The families (b) and~(c) give the 32 rules of
+$\mathsf{Dir}_{\mathrm p}$ other than 604. Every class found in any of
+the searches is represented in $\mathsf{Dir}$. Table~\ref{tab:repo} names
+a program that repeats them all.

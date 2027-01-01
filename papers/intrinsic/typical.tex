@@ -1,107 +1,161 @@
-\subsection{Lower bounds for almost all tables}\label{sec:typical}
+\subsection{Lower bounds for almost all rules}\label{sec:typical}
 
-The marker family occupies only a fraction $q^{(q-2)^5-q-q^5}$ of all
-tables. For a uniformly random rule on a uniform plane each new
-symbol exposes a fresh diagonal entry. Starting at zero, the probability
-of seeing all $q$ symbols before a repeat is only $(q-1)!/q^{q-1}$.
-Instead, colour the plane by $x+2y\bmod5$. Each cross sees every
-residue exactly once. On this quotient a typical orbit visits every
-symbol, and the action on all five-site configurations determines
-the table.
+The marker family is only a fraction $q^{(q-2)^5-q-q^5}$ of
+$\mathcal V_q$. For a uniformly random rule each new state on a
+uniform orbit exposes a fresh diagonal entry, and the probability that
+the orbit of $\underline 0$ visits all $q$ states before it repeats is
+only $(q-1)!/q^{q-1}$. We therefore replace uniform configurations by
+configurations that are constant on the classes of $x+2y\bmod5$. The
+von Neumann neighbourhood of a cell meets every class exactly once. A
+typical orbit of such configurations visits every state, and the
+action of a rule on all of them determines its transition table.
+
+Throughout this subsection $q\ge1024$, $N=q^5$ and
+$\nu=\lfloor q^2/4\rfloor$, and $F$ is a cellular automaton with a set
+$A$ of at least two states and horizontal radius at most $R$. As
+before, $k_A=\lceil\log_2|A|\rceil$. The bound $1024=4^5$ only
+simplifies the estimates, and we have not tried to lower it. For a word $\zeta$ of length
+five over $\{0,\ldots,q-1\}$ let $c_\zeta(x,y)=\zeta_{x+2y\bmod5}$. A rule
+maps $c_\zeta$ to another configuration of this form, and at a cell of
+class $i$ it reads the entry
+\[
+ (\zeta_i,\zeta_{i-1},\zeta_{i+1},\zeta_{i-2},\zeta_{i+2}),
+\]
+with indices modulo five. Two words give a common entry exactly when
+one is a cyclic rotation of the other, and a nonconstant word gives
+five distinct entries, since five is prime. Let
+$\zeta_0=\mathtt{00001}$, which reads all five placements of a
+single~$1$. The \emph{list} of a rule $f$ consists of the words
+$\zeta_1,\ldots,\zeta_\nu$ with $f^i(c_{\zeta_0})=c_{\zeta_i}$. A list is
+\emph{retained} if the words $\zeta_0,\ldots,\zeta_\nu$ are nonconstant
+and pairwise distinct up to rotation, and every state occurs among the
+$5\nu$ letters of $\zeta_1,\ldots,\zeta_\nu$.
+
+\begin{lemma}[five-cell orbits]\label{lem:five-cells}
+Every retained list is the list of exactly $q^{N-5\nu}$ rules, and at
+most $2q^{N-1}$ rules in $\mathcal V_q$ have a list that is not
+retained.
+\end{lemma}
+\begin{proof}
+A retained list specifies exactly $5\nu$ distinct entries, those read
+on $c_{\zeta_0},\ldots,c_{\zeta_{\nu-1}}$, and leaves the others free.
+Hence exactly $q^{N-5\nu}$ rules have this list. Distinct lists
+belong to disjoint sets of rules, so the number of rules with a
+retained list is $q^{N-5\nu}$ times the number of retained lists.
+Among all $q^{5\nu}$ lists of $\nu$ words, the fraction of lists that
+are not retained is at most
+\[
+ \frac{\nu q+5(\nu+1)\nu}{q^5}+q(1-1/q)^{5\nu}\le\frac{2}{q}.
+\]
+Indeed, each new word must avoid $q$ constant words and five rotations
+of each earlier word, there are at most $\nu(\nu+1)$ pairs of indices,
+each exclusion fixes five letters, and $\nu q+5(\nu+1)\nu\le q^4$. The
+last term is bounded using $5\nu\ge q^2$, $(1-1/q)^q\le1/2$ and
+$2^q\ge q^2$. Hence at least $(1-2/q)q^N$ rules have a retained list.
+\end{proof}
+
+\begin{lemma}[seven blocks]\label{lem:seven-blocks}
+Let $f$ and $f'$ be rules with the same retained list. Suppose that
+$F$ simulates both with blocks of the same side, each with its own
+slowdown and shift, and that the two coding maps agree on the states
+$0$ and $1$ and on the five letters of $\zeta_1$. Then the two coding
+maps are equal.
+\end{lemma}
+\begin{proof}
+The two encodings agree on $c_{\zeta_0}$ and on its common image
+$c_{\zeta_1}$. As in the proof of Lemma~\ref{lem:two-blocks}, the maps
+$\tau_{-d}F^g$ of the two simulations commute, so the encodings agree
+on $c_{\zeta_i}$ for every $i\le\nu$. Every state occurs in some
+$\zeta_i$, and the block of a cell holding it is the block of that
+state under both coding maps.
+\end{proof}
+
+\begin{lemma}[rules sharing a coding map]\label{lem:sharing}
+For each coding map, at most $4^N$ rules in $\mathcal V_q$ have a
+simulation by $F$ with this coding map, whatever the slowdown and the
+shift.
+\end{lemma}
+\begin{proof}
+Let $\mathcal K$ be the set of the $N$ configurations $E(c_\zeta)$,
+and call a map $P=\tau_{-d}F^g$ \emph{admissible} if it comes from a
+simulation of some rule $f$ with the given coding map, so that
+$PE=Ef$. An admissible $P$ maps $\mathcal K$ into $\mathcal K$, and its
+restriction to $\mathcal K$ determines $f$, because the origin reads
+all $N$ entries as $\zeta$ varies. We show that this restriction is
+determined by two subsets of $\mathcal K$.
+
+Fix a set $\mathcal J$ that is the image $P(\mathcal K)$ of some
+admissible map, and among the admissible maps with this image fix one,
+$P_0=\tau_{-d_0}F^{g_0}$, of least slowdown $g_0$. Every admissible
+$P$ with $P(\mathcal K)=\mathcal J$ factors as
+\[
+   P=\Psi P_0,\qquad \Psi=\tau_{d_0-d}F^{g-g_0},\qquad
+   \Psi(\mathcal J)=\mathcal J .
+\]
+Since $\mathcal J$ is finite, $\Psi$ permutes $\mathcal J$, and the
+permutations obtained in this way commute with one another. Let
+$\Gamma$ be the group they generate, and fix one point $x_O$ in each
+orbit $O$ of $\Gamma$ on $\mathcal J$. With $P$ we associate the set
+$\mathcal Y=\{\Psi x_O:O\text{ an orbit}\}$. Since $\Psi\in\Gamma$,
+the point $\Psi x_O$ lies in $O$, so it is the unique point of
+$\mathcal Y\cap O$, and $\mathcal Y$ determines $\Psi x_O$ for every
+orbit. Every point of $O$ has the form $\chi x_O$ with
+$\chi\in\Gamma$, and $\Psi(\chi x_O)=\chi(\Psi x_O)$ because $\Gamma$
+is commutative. Thus $\mathcal Y$ determines $\Psi$ on $\mathcal J$
+and hence $P=\Psi P_0$ on $\mathcal K$. The rule $f$ is therefore
+determined by the pair $(\mathcal J,\mathcal Y)$ of subsets of
+$\mathcal K$, and there are at most $2^N\cdot2^N$ such pairs.
+\end{proof}
+
+\begin{lemma}[witnesses]\label{lem:witnesses}
+Call a choice of states for the centre, west, north and south an
+\emph{east witness} of a rule if the rule returns $0$ when the east
+neighbour is $0$ and returns $1$ when it is $1$, and define west
+witnesses likewise. All but a fraction $1/q^2$ of the rules in
+$\mathcal V_q$ have both an east and a west witness, and every
+simulation of such a rule by $F$, with blocks of side $w$, slowdown
+$g$ and shift $d$, satisfies $w+|d_x|\le Rg$.
+\end{lemma}
+\begin{proof}
+The $q^4$ pairs of entries tested for an east witness are disjoint, so
+the fraction of rules without an east witness or without a west
+witness is at most $2(1-q^{-2})^{q^4}\le 2^{1-q^2}\le 1/q^2$. Suppose
+that $d_x\le0$, and consider two configurations that differ only in
+the cell east of the origin, where they hold $0$ and $1$, and that
+form an east witness at the origin. Their successors hold $0$ and $1$
+at the origin, so the blocks of $0$ and $1$ carry both the initial and
+the final difference. As in the proof of
+Proposition~\ref{prop:block-lower}, the least column in which these
+two blocks differ gives $Rg\ge w-d_x$. For $d_x>0$ a west witness and
+the greatest such column give $Rg\ge w+d_x$.
+\end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:typical}]
-Put $N=q^5$ and $m=\lfloor q^2/4\rfloor$. First fix any binary host $F$
-of horizontal radius at most $R$. We show that at most $4q^{N-1}$ of
-the $q^N$ tables admit a simulation violating either bound
+We first show that at most $4q^{N-1}$ rules in $\mathcal V_q$ have a
+simulation by $F$ that violates one of the bounds
 \[
-  D_q<10w^2, \qquad w+|d_x|\le Rg .
+  D_q<10k_Aw^2, \qquad w+|d_x|\le Rg .
 \]
-
-\runin{Five-site orbits.}For a word $z$ of length five, set
-$c_z(x,y)=z_{x+2y\bmod5}$. A step sends $c_z$ to another such plane.
-At residue $i$ the table query is
+Let $\bar w$ be the largest integer with $10k_A\bar w^2\le D_q$. By
+Lemmas~\ref{lem:seven-blocks} and~\ref{lem:sharing}, a rule with a
+retained list and a simulation with blocks of side at most $\bar w$ is
+determined by the side, seven blocks padded to side $\bar w$, the list
+and one of at most $4^N$ alternatives. The number of such rules is
+therefore at most
 \[
- (z_i,z_{i-1},z_{i+1},z_{i-2},z_{i+2})
+ \bar w\,2^{7k_A\bar w^2}\,q^{5\nu}\,4^N
+ \le q^{3+7N/10+5\nu+N/5}\le q^{N-1}.
 \]
-with indices modulo five. Two words share a query exactly when
-one is a cyclic rotation of the other. A nonconstant word makes
-five distinct queries since five is prime. Start at $z_0=\mathtt{00001}$,
-which queries all five placements of a single one.
+Here $\bar w\le q^3$ and $10k_A\bar w^2\le N\log_2 q$ give
+$2^{7k_A\bar w^2}\le q^{7N/10}$, while $4^N\le q^{N/5}$ since $q\ge2^{10}$,
+and $4+5\nu\le N/10$. Together with
+Lemmas~\ref{lem:five-cells} and~\ref{lem:witnesses}, the fraction of
+rules that violate one of the two bounds is at most
+$2/q+1/q+1/q^2\le4/q$.
 
-Consider all lists $z_1,\ldots,z_m$ of possible answers, before
-choosing a rule. Discard a list if one of $z_0,\ldots,z_m$ is
-constant, two of them agree up to rotation, or some symbol is absent
-from the $5m$ new positions. The fraction discarded is at most
-\[
- \frac{mq+5(m+1)m}{q^5}+q(1-1/q)^{5m}\le\frac{2}{q}.
-\]
-For each new word we exclude $q$ constants and five rotations per
-earlier word. There are at most $m(m+1)$ pairs of indices. Each exclusion
-fixes five positions, and $mq+5(m+1)m\le q^4$. For the last term use $5m\ge q^2$,
-$(1-1/q)^q\le1/2$ and $2^q\ge q^2$.
-
-Each retained list specifies exactly $5m$ distinct table entries,
-those queried by $z_0,\ldots,z_{m-1}$. The other entries are free.
-Thus exactly $q^{N-5m}$ tables realise each retained list. These sets
-are disjoint by determinism, so at most $2q^{N-1}$ tables have a
-discarded orbit.
-
-\runin{Seven blocks determine the code given the list.}Record the
-side, the list, the blocks for zero and one and the five blocks of
-the first image. Two simulations with this record agree on the
-encoded start and its first image after undoing drift. As in
-Section~\ref{sec:optimal}, their corrected powers commute, so they
-agree throughout the orbit. Reading an aligned block at an occurrence
-of each symbol recovers the entire code.
-
-\runin{How many tables can share a code?}Fix the code. Let $U$ be
-the $N$ encoded planes $E(c_z)$. A corrected power $P=\tau_{-d}F^g$
-implementing a target maps $U$ into $U$. Its restriction determines the
-table, since the origin reads all $N$ ordered inputs as $z$ varies.
-
-For each attainable image $S=P(U)$ fix a power $P_0$ of least delay
-$g_0$ with that image. Write $d_0$ for its drift. Every power $P$
-with image $S$ factors as
-\[
-   P=Q P_0,\qquad Q=\tau_{d_0-d}F^{g-g_0},\qquad Q(S)=S .
-\]
-Thus the restrictions of the $Q$ to $S$ are commuting permutations.
-For this $S$ fix one representative $x_O$ per orbit $O$ of the group
-they generate. Record two subsets of $U$, namely $S$ and $B=\{Qx_O\}_O$.
-The unique point of $B\cap O$ gives $Qx_O$. As $h$ ranges over the
-group, $Q(hx_O)=h(Qx_O)$ recovers $Q$ throughout $S$. This determines
-$P=QP_0$ on $U$. Hence at most $4^N$ tables share the code, regardless
-of delay or drift.
-
-\runin{Counting small blocks.}Let $b$ be the largest integer with
-$10b^2\le D_q$. Pad each recorded block to side $b$. Counting sides,
-seven blocks, lists and tables per code in that order, we bound the
-number of tables with a retained list and a simulation of side at most $b$ by
-\[
- b\,2^{7b^2}\,q^{5m}\,4^N
- \le q^{3+7N/10+5m+N/5}\le q^{N-1}.
-\]
-Indeed $b\le q^3$ and $10b^2\le N\log_2 q$ give
-$2^{7b^2}\le q^{7N/10}$. Also $4^N\le q^{N/5}$ since $q\ge2^{10}$,
-and $4+5m\le N/10$.
-
-\runin{Propagation.}For each setting of the four other inputs,
-ask whether changing the east input from zero to one changes the
-output from zero to one. These $q^4$ pairs of entries are disjoint.
-The fraction of tables with no such witness in at least one of
-the east and west directions is at most
-$2(1-q^{-2})^{q^4}\le 2^{1-q^2}\le 1/q^2$.
-For $d_x\le0$ use an east witness and change only the eastern site.
-As in Section~\ref{sec:optimal}, the leftmost pixel distinguishing the
-two blocks forces $Rg\ge w-d_x$. For positive drift use a west
-witness and the rightmost such pixel. The total exceptional fraction
-is at most $2/q+1/q+1/q^2\le4/q$.
-
-\runin{One family for all hosts.}Take $G_q$ to be the tables
-satisfying both bounds for rule~3506. By Theorem~\ref{thm:A} this
-binary host of radius one simulates any fixed finite-alphabet host
-$H$ with some side $a$ and delay $b'$. A simulation in $H$ of a
-member of $G_q$ therefore gives one in 3506 with side $aw$, delay
-$b'g$ and drift $ad$. Hence $D_q<10a^2w^2$ and
-$a(w+|d_x|)\le b'g$. Take $C_H=10\max\{a^2,(b')^2\}$.
+Now let $\mathcal T_q$ consist of the rules all of whose simulations
+by the reference simulator $F_0$ satisfy both bounds, where $A$ is the
+state set of $F_0$ and $R\ge1$. They satisfy
+$D_q<10k_AR^2\min\{w^2,g^2\}$, and Lemma~\ref{lem:composition}(iii)
+gives the theorem for every simulator.
 \end{proof}

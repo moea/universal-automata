@@ -40,7 +40,7 @@ noncomputable def sites (layout : Layout) (host : Host) (M : Machine (Fin N)) (z
   | .serial, .r453 => _root_.Strong.Serial453.CA.SerialLine.Planar.anySites M z
   | .serial, .r461 => _root_.Strong.Serial461.CA.SerialLine.Planar.anySites M z
 
-/-- Finite-start Theorem 1 and its even-sampling consequence on the same list. -/
+/-- Finite-start Theorem 1.2 and its even-sampling consequence on the same list. -/
 structure Reduction (r d : Nat) (s : Sites) (halts : Prop) : Prop where
   even : halts ↔ ∃ t, run r (2*t) (draw s) 0 0 = true
   anyTick : halts ↔ ∃ t, run r t (draw s) 0 0 = true

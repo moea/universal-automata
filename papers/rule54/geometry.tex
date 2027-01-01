@@ -1,286 +1,241 @@
-\Needspace{12\baselineskip}
-\section{Accounting for every time between reads}\label{sec:geometry}
+\section{Flights and collisions between two reads}\label{sec:geometry}
 
-Boccara et al.~\cite{boccara} analyse particles and collisions in
-Rule~54. Mart\'{\i}nez et al.\ give regular expressions for
-gliders~\cite{martinez} and use their collisions to implement logic
-gates~\cite{martinezlogic}. Redeker~\cite{redeker} classifies pairwise
-interactions on a periodic background. Hanson and
-Crutchfield~\cite[Sections~3--5]{hanson} use finite-state filters to
-synchronise with that background and recognise particles.
-Here a fixed set of bits must identify one read. Even if it recognises
-the right particles in flight, we must exclude false positives during
-collisions and between successive grouped ticks.
+A pattern that is to detect halting must not occur during a collision.
+We therefore describe the row at every tick. Throughout this section
+$\alpha_0,\ldots,\alpha_{395}$ is a program as in
+Definition~\ref{def:layout}, $a$ is its initial configuration with a
+queue that contains at least three ones, and $\beta_i$ is the bit
+removed by read $i$ of the cyclic tag system, so that
+$\beta_0\cdots\beta_{n_\beta-1}$ is the queue. The original
+configuration of an instance is of this kind, by
+Lemma~\ref{lem:signal} and because each of the three pads that close
+its queue contains a one. The checkpoints and the passage from one to
+the next are those of~\cite[Proposition~5.2]{vukovic54}. The
+description of the rows at all other times is new.
 
-A \emph{record} is the word $T_2$ or $T_{18}$ for a queue bit 0 or 1,
-placed at a slot origin or five digits east of it. Call a row
-\emph{quiet to radius $r$} if every digit different from $\mathtt d$
-lies within $r$ digits of some slot origin. In flight we superimpose
-one moving word on a stationary row. Its \emph{anchor} is the position
-of its first digit. The westbound train $B_n$ of amplitude $n\ge1$
-consists of $n$ copies of $\mathtt{11d11}$ separated by $\mathtt{ddd}$.
-It has length $8n-3$.
+\subsection{The encounters of one read}\label{sec:route}
+Table~\ref{tab:route} follows the moving word of
+Figure~\ref{fig:layout} through one read. We first explain the words that
+occur in it.
 
-On the grid of Theorem~\ref{thm:E} the train probes lie 161,087
-and 171,083 digits east of a slot origin. The far probe clears
-the collision bound $40{,}010+131{,}072$ by one digit. In flight
-both zeros require a word spanning at least $9{,}996+1=9{,}997$
-digits. Only $B_{1250}$ qualifies. We also need it to cross the
-gap east of the first unused station on every read of one.
-
-\needspace{10\baselineskip}
-\begin{lemma}[flights and collisions]\label{lem:geometry}
-Use the layout above with a finite queue
-containing at least three ones. Let the 396 appendants each have
-weight $1{,}233$ and end in one. Assemble each batch at pitch $P$,
-resetting $(d,u)$ to $(8,1242)$ and using the stations and recurrence
-above, starting at phase zero. At every grouped tick at least one
-description applies.
-\begin{enumerate}[label=(\roman*),nosep]
-\item At most 131,072 ticks have elapsed since a row quiet to radius 40,010.
-\item A word of at most 9,989 digits is in flight.
-\item A train $B_{1250}$ is in flight on a read of one, with anchor
-$a$ satisfying $LP\le a<QP$ for the program and receiver fronts $L,Q$
-of that read.
-\end{enumerate}
-In (ii) and (iii) the stationary row is quiet to radius 4,096. In (iii)
-it agrees with the initial program throughout slots $j\le L$,
-including the background between stations. The station at $L$
-starts with $\mathtt{c7c3}$. For $L<j<Q$ the slot is empty or holds
-a record, so its first digit is $\mathtt d$ or $\mathtt f$.
-
-At checkpoint tick $t_i$, $i$ reads are complete and the receiver
-in slot $Q-1$ has just launched the next command. Here $L,Q$ are
-the first unused program and receiver slots. If read
-$i$ removes a one, its final westward flight before the first
-subtraction has a fixed stationary row as in (iii), with $L,Q$ taken
-at $t_i$. For each integer $z$ from $LP+161{,}087$ to
-$(L+1)P-200{,}000$, exactly one tick in $[t_i,t_{i+1})$
-has a $B_{1250}$ in flight with anchor $z$. These ticks are
-successive on that final flight, in decreasing order of $z$.
-\end{lemma}
-
-\begin{proof}
-\runin{Local equalities.}For each encounter the transport and writing
-tables of~\cite{rule54} give the outgoing word, its anchor and
-what remains at the station
-(\paperlink[3]{rule54/supplement.pdf}{Supplementary Appendix~A}).
-For each case in the collision batches, two jumps on overlapping
-windows verify the complete input and output words and their
-positions. Finite propagation extends the equality to the whole
-line on background $\mathtt d$.
-
-We must show that each outgoing word reaches the next station
-with the prescribed alignment and account for every intervening
-tick. We induct on reads for any queue and program as in the lemma.
-For the original seed, Lemma~\ref{lem:signal} and the three padding
-tokens give the hypotheses.
-
-\Needspace{5\baselineskip}
-\runin{Checkpoint invariant.}At tick $t_i$ the following data describe
-the whole row.
-\begin{itemize}[nosep]
-\item Slots $j\le L$ carry the untouched program, starting at $L$ with
-the batch for $i\bmod396$. Slots $j\ge Q$ hold unused receivers.
-\item If the current queue is $x_1\ldots x_r$, its records occupy
-slots $Q-1>j_1>\cdots>j_r>L$, in that order from east to west.
-Record $k$ is $T_{2+16x_k}$ at $j_kP+o_k$, with $o_k=0$ or 5.
-At least three of the bits are ones. All other slots between the banks
-are empty, including $Q-1$.
-\item The only moving word is the read command $Y$ departing west
-from the consumed receiver at $Q-1$, with anchor
-$(Q-1)P+19-65{,}536$. All remaining digits are $\mathtt d$.
-\end{itemize}
-The initial trigger moves east for $8{,}388{,}593$ ticks to the first
-receiver, which takes $65{,}536$ ticks to launch $Y$. This gives
-$t_0=8{,}454{,}129$, $L=0$, $Q=N_q+2$ and $j_k=N_q+1-k$, $o_k=0$.
-
-\runin{Advancing the invariant.}The read command consumes the head
-$x=x_1$ and leaves at least two records. The first survivor converts
-the raw response to $B_{1242+8x}$, which passes the others unchanged.
-This leaves a flight from the last record to the first subtractor.
-
-For each appendant bit $b$, subtractors reduce the incoming amplitude
-$u+xd$ to $\beta_b+xd$. A candidate and a terminal turn the signal
-east. They leave a new record west of all older records if $x=1$,
-and none if $x=0$. The eastward signal passes the older records and
-consumes one receiver. Before the last bit the receiver sends back
-a signal which the records normalise to amplitude $u'+xd'$. At the
-last bit a zero read consumes one extra receiver. Thus, for $s$
-stations and $a$ appendant bits, the fronts become $L-s$ and
-$Q+a+1-x$. The new command leaves the last consumed receiver at the
-prescribed offset. At least three ones remain because the appendant
-ends in one. The induction on appendant bits and the individual
-encounters are in
-\paperlink[2]{rule54/supplement.pdf}{Supplementary Appendix~A}.
-
-\runin{A complete collision.}Take the first appendant bit of phase~98,
-a zero, on a read of one. Of the 415 stations, the first 412 remove
-three units each from $B_{1250}$, leaving $B_{14}$. At the next,
-$Q_5=\mathtt{c71dc77ef}$, incoming $B_{14}$ starts at digit 11
-relative to the station. Expand the digits, high bit first. Apply
-$m\oplus(l\lor r)$ to all triples 256 times, dropping both endpoints
-each time. Regroup the remaining 992 bits. The equality is
+Let $\beta$ be the bit removed by the read. For a bit $b$ of the
+appendant with amplitude data $(\delta,\mu)$ let $\gamma=2$ if it is the
+last bit and $\gamma=6$ otherwise, so that the terminal of this bit has
+the parameter $\vartheta=\gamma+\delta$. The train arrives at the stations of the
+bit with amplitude $\mu+\beta\delta$, and the subtractors leave
 \[
- \mathtt d^{128}\,Q_5\,\mathtt d^2 B_{14}\,\mathtt d^{128}
- \quad\longmapsto\quad
- \mathtt d^{51}B_9\,\mathtt d^{128}.
+ \mu^-=1+3b+\beta\delta .
 \]
-The initial disturbance lies in digits $[0,119]$. The output covers
-$[-64,183]$, its entire cone after 64 grouped ticks. Thus $Q_5$
-vanishes and $B_9$ departs at digit $-13$. The candidate and terminal
-retain the record $T_2$ at offset 5. The reply has amplitude six,
-so the receiver returns amplitude $1241-6=1235=u'+d'$.
+Thus one or four particles remain if $\beta=0$, and $\delta$ more if
+$\beta=1$. The word that reaches the terminal is, for $b=1$, this train
+$G_4$ or $G_{4+\delta}$. For $b=0$ it has been changed by the candidate
+into the single digit $\hex1$ or the word $\hex{1dddddd}\,G_\delta$. We
+denote it by $G^\downarrow_b$ if $\beta=0$ and by $G^\uparrow_b$ if
+$\beta=1$.
 
-\runin{Coverage between checkpoints.}Each encounter changes only
-the named station and the moving word. Indeed, the incoming packet
-is within $40{,}000$ digits of the stationary word and the encounter
-takes $c\le131{,}072$ ticks. The output interval and its backward
-cone miss every other station since
+\emph{Westbound forms.} A receiver sends out the \emph{uniform train} of
+amplitude $k$, and the record that the read command $Y$ consumes sends
+out a \emph{raw train}. These are the words
 \[
-       5+40{,}000+2\cdot131{,}072+4{,}096<P.
+ \overline G_k=\hex1^{4k},\qquad \widetilde G_k=\hex{11d}\,\hex1^{4k-2},
 \]
-At entry the row is quiet to radius $40{,}010$, giving (i) throughout
-those $c$ ticks. Between encounters the next occupied slot in the
-direction of motion is exactly the destination just described.
-To see why the two encounters join, let $e,a$ be departure and
-arrival anchors relative to their respective slot origins, $p$ the
-packet length and $r,r'$ the exclusive right endpoints of the two
-stationary words in the same coordinates. Appendix~A gives
+and the first record that they pass turns them into $G_k$.
+
+\emph{Eastbound forms.} The \emph{eastward encoding} $\mathcal E(W)$ of a word $W$ over
+$\{\hex1,\bg\}$ has one digit for each pair of consecutive digits of
+the word $\bg\,W\,\bg$, and hence one digit more than $W$. The pairs
+$\bg\bg$, $\bg\hex1$, $\hex1\bg$ and $\hex{11}$ give the digits
+$\bg$, $\hex c$, $\hex5$ and $\hex4$. We write $E_k=\mathcal E(G_k)$, so
+that the trigger is $E_2$. If $\beta=1$, the terminal returns
+$\mathcal E(\overline G_\gamma)$, which leaves the candidate in place. If
+$\beta=0$, it returns $\mathcal E(\Phi_b)$ for a word $\Phi_b$ of about
+$4\vartheta$ digits $\hex1$, which erases the candidate and leaves it as
+$\mathcal E(\Psi_b)$ for a similar word
+$\Psi_b$~\suppref{Table}{tab:replies}. The candidate if $\beta=1$, and the
+next older record if $\beta=0$, turns the word into $E_{\mu^+}$ with
 \[
- \begin{array}{ccl}
-  &\text{departure}&\text{arrival}\\
-  \text{west}&e+p+1<0&r'\le a-1\\
-  \text{east}&r\le e-2&a+p<0 .
- \end{array}
+ \mu^+=\gamma+(1-\beta)(\delta+1+9b).
 \]
-Omit the departure test for an empty slot. The packet starts at
-least two blank digits clear of any word left behind. One tick
-before arrival the destination gap is still at least two digits,
-one more than required at entry. No radius-one neighbourhood then
-sees both words. Thus a flight of $f$ ticks translates the packet
-one digit per tick on $[0,f)$, reaching the prescribed entrance at $f$.
-The following collision covers $[f,f+c)$ and its endpoint starts
-the next flight. This applies also to the initial trigger.
+Before the last bit the first receiver that $E_{\mu^+}$ reaches sends the
+uniform train of amplitude $1241-\mu^+$, which is the amplitude required
+for the next bit.
 
-By \paperlink[3]{rule54/supplement.pdf}{Appendix~A.2}, every packet
-except $B_{1250}$ has at most 9,989 digits, giving (ii).
-The full train occurs only on a read of one before the first subtraction.
-That subtraction takes three units. Further subtractions decrease
-the amplitude, and subsequent westbound returns have amplitude
-at most $1241-6=1235$. Until that first subtraction the program
-is intact, and slots $L<j<Q$ remain empty or hold records.
-The departure and arrival anchors of the long train lie in
-$[LP,QP)$, hence so do all intermediate anchors. This gives (iii).
+The fourteen kinds of encounter, and the proof that they follow each other
+in this way, are in the supplement~\supprefs{Tables}{tab:transport}{tab:writer},
+\suppref{Lemma}{lem:oneread}. Both come from~\cite[Proposition~3.1 and
+Appendix~A]{vukovic54}.
 
-\runin{\phantomsection\label{ex:encounter}Forcing the crossing.}
-On a read of one the westernmost survivor $T_k$ in slot $j\ge L+1$
-receives $B_{1250}$ since at least one other record survives.
-Its entrance is $|T_k|+2=k+6$ past the record origin,
-displaced by $o=0$ or 5 from the slot origin.
-\paperlink[3]{rule54/supplement.pdf}{Transport row T1} keeps $T_k$
-and after 65,536 ticks gives the outgoing anchor
-\[
- a=jP+e,\qquad e=o+k+7-65{,}536.
-\]
-Even at $o=5$, $k=18$ the train clears the slot since
-$e+9{,}997+1\le-55{,}508$. The next station is the charge-three
-subtractor at $L$, with entrance $LP+14$. From departure time $t$
-to arrival $t+m$ the anchor is $a-v$ at $t+v$, $0\le v\le m$.
-Since $a\ge(L+1)P-200{,}000$ and $a-m=LP+14$, each required
-anchor $z$ occurs once on this flight, at $t+(a-z)$.
-Every earlier flight of $B_{1250}$ in $[t_i,t_{i+1})$
-ends at a record in a slot $j\ge L+1$, with arrival anchor
-strictly above $(L+1)P$. All later flights in the interval
-carry shorter words. This proves uniqueness within the read.
-
-Each read takes finitely many encounters since the queue and the
-appendant are finite. The head encounter alone takes $65{,}536$
-ticks. Thus $t_i\ge i$, so the induction through checkpoint $t_{u+1}$
-covers any proposed observation tick $u$. The observer never needs
-to compute a checkpoint.
-\end{proof}
-
-\subsection{Recognising the read}
-Assume the hypotheses of Lemma~\ref{lem:geometry} and compute
-$C=S(396)$ and $D=S(98)$ for the program in use. Thus the same
-proof applies after changing the table of appendants.
-\begin{lemma}[observation]\label{lem:observe}
-Choose an integer distance $\Delta$ in digits with $161{,}087\le \Delta\le P-200{,}000$.
-The following three bits are simultaneously zero at some grouped
-tick and some slot $k=-D-jC$ if and only if the queue reads a one
-at phase~98.
-\begin{center}\small
-\begin{tabular}{@{}llcl@{}}
+\begin{table}[!t]
+\centering\small
+\caption{The encounters of one read that removes a bit $\beta$, at the queue,
+at the stations of one bit $b$ of
+the appendant, and at the receivers. A passage through
+the records is repeated until no record remains ahead. The first column
+gives the rows of the tables in the
+supplement~\cite{rule54supp}.}
+\label{tab:route}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{.235\linewidth}%
+>{\raggedright\arraybackslash}p{.235\linewidth}%
+>{\raggedright\arraybackslash}p{.38\linewidth}@{}}
 \toprule
-Digit position & Bit tested & Cell offset from $x_j=4kP+3$ & Purpose \\\midrule
-$kP$ & weight one & $0$ & Identify the front station \\
-$kP+\Delta$ & weight four & $4\Delta-2$ & Find the start of a train \\
-$kP+\Delta+9{,}996$ & weight four & $4\Delta+39{,}982$ & Find its end \\
+Rows & Arrival & Effect on the station & Next flight \\
+\midrule
+5 & $E_2$ at the first unused receiver & receiver consumed & $Y$ west to the first record of the queue\\
+3 & $Y$ at that record & record consumed & $\widetilde G_{1242+8\beta}$ west to the next record\\
+1 & $\widetilde G_{1242+8\beta}$ or $G_{1242+8\beta}$ at a record & record kept & $G_{1242+8\beta}$ west to the next record or to the program\\
+\midrule
+7 & $G_k$ at a subtractor of charge $c$ & subtractor consumed & $G_{k-c}$ west to the next subtractor or candidate\\
+1 & $G_{\mu^-}$ at the candidate for 1 & $T_{18}$ kept & $G_{\mu^-}$ west to the terminal\\
+8, 9 & $G_{\mu^-}$ at the candidate for 0 & prefix $\hex{c7ee1}$ removed,
+$T_2$ kept at offset 5 & $G^\downarrow_0$ if $\beta=0$, $G^\uparrow_0$ if $\beta=1$, west to the terminal\\
+10, 11 & $G^\downarrow_b$ or $G^\uparrow_b$ at the terminal & terminal consumed &
+$\mathcal E(\Phi_b)$ if $\beta=0$, $\mathcal E(\overline G_\gamma)$ if $\beta=1$, east to the candidate\\
+12, 13 & that word at the candidate & erased if $\beta=0$, kept if $\beta=1$ &
+$\mathcal E(\Psi_b)$ if $\beta=0$, $E_\gamma$ if $\beta=1$, east to the older records\\
+14, 2 & $\mathcal E(\Psi_b)$ or $E_{\mu^+}$ at a record & record kept &
+$E_{\mu^+}$ east to the next record or receiver\\
+\midrule
+4 & $E_{\mu^+}$ at a receiver, before the last bit & receiver consumed &
+$\overline G_{1241-\mu^+}$ west to the records\\
+1 & $\overline G_k$ or $G_k$ at a record & record kept &
+$G_k$ west to the next record or to the next bit of the batch\\
+6 & $E_{1243}$ at a receiver, last bit and $\beta=0$ & receiver consumed &
+$E_2$ east to the next receiver\\
 \bottomrule
 \end{tabular}
-\end{center}
+\end{table}
+
+\subsection{The rows between two reads}
+\begin{definition}[quiet rows, flights and fronts]\label{def:quiet}
+A configuration is \emph{quiet to radius $k$} if every digit different
+from $\bg$ lies within $k$ digits of the origin of some slot. A word
+$W$ is \emph{in flight} in a configuration, with anchor $y$ and over a
+configuration $a'$, if the configuration consists of $W$ on the digits
+$y,\ldots,y+|W|-1$ and agrees with $a'$ elsewhere. We call $a'$ the
+\emph{stationary row}. The \emph{receiver front} $\Omega_i$ at read
+$i$ is defined by $\Omega_0=n_\beta+2$ and
+$\Omega_{i+1}=\Omega_i+|\alpha_{i\bmod396}|+1-\beta_i$.
+\end{definition}
+
+\begin{definition}[checkpoint rows]\label{def:checkpoint}
+A configuration is a \emph{checkpoint row} of read $i$ if it has the
+following three properties, where $L=L_i$ and $\Omega=\Omega_i$.
+\begin{enumerate}[label=(\arabic*),nosep]
+\item The slots $j\le L$ agree with $a$, and the slots $j\ge\Omega$
+hold receivers.
+\item The records of the queue after $i$ reads lie in distinct slots
+strictly between $L$ and $\Omega-1$, in the order of the queue from
+east to west. The record of a bit $b$ is $T_{2+16b}$, at the origin of
+its slot or five digits east of it. At least three of these bits are
+ones. All other slots between the fronts are empty, including slot
+$\Omega-1$.
+\item The read command is in flight with anchor
+$(\Omega-1)P+19-65{,}536$. All remaining digits are $\bg$.
+\end{enumerate}
+\end{definition}
+
+\begin{definition}[encounters and flights in the orbit]\label{def:kinds}
+Let $t$ be a tick.
+\begin{enumerate}[label=(\roman*),nosep]
+\item It belongs to an \emph{encounter} if at some tick $t'\le t$ a word $W$
+is in flight over a stationary row, $W$ and a station $\Sigma$ of
+this row have the relative position in which a row of the tables of
+encounters~\supprefs{Tables}{tab:transport}{tab:writer} begins, and
+$t-t'$ is less than the duration of this encounter.
+\item It belongs to a \emph{flight} if at tick $t$ a word $W$ is in flight
+over a stationary row, towards the station of the next encounter and with
+no other station before it, and at least two digits of
+background separate $W$ from every station.
+\end{enumerate}
+In both cases the stationary row consists of stations in different slots,
+each at the origin of its slot or, if it is a record, possibly five digits
+east of it.
+\end{definition}
+
+\begin{lemma}[flights and collisions]\label{lem:geometry}
+\begin{enumerate}[label=(\alph*)]
+\item There are ticks $t_0<t_1<\cdots$, the \emph{checkpoints}, with
+$t_0=8{,}454{,}129$ and $t_i\ge i$, such that $R^{4t_i}(a)$ is a
+checkpoint row of read $i$ for every $i$.
+\item Every tick $t$ belongs to an encounter or to a flight. If
+$t_i\le t<t_{i+1}$, the encounter is one of those of read $i$ in
+Table~\ref{tab:route}, and a flight leads from one of them to the next.
+\end{enumerate}
 \end{lemma}
 
-\begin{proof}
-Within a digit the weight-four bit is the second cell, two places
-before the weight-one bit. Thus the last offset is 684,330 cells
-at $\Delta=161{,}087$ digits and 33,594,414 cells at $\Delta=P/2$.
-We claim no optimality.
+\begin{example}[a complete encounter]\label{ex:collision}
+If an appendant begins with a zero and $\beta=1$, its first 412
+subtractors remove three particles each from $G_{1250}$
+and leave $G_{14}$. At the next station, $Q_5=\hex{c71dc77ef}$, the
+train $G_{14}$ arrives with its anchor at digit 11 relative to the
+station. Applying the local rule 256 times to the cells of these
+digits, which removes both end cells each time, gives
+\[
+ \bg^{128}\,Q_5\,\bg^2\,G_{14}\,\bg^{128}
+ \quad\longmapsto\quad
+ \bg^{51}\,G_9\,\bg^{128}.
+\]
+The words initially occupy the digits $[0,119]$, and the output
+covers $[-64,183]$, all that they can influence in 64 ticks. Thus
+$Q_5$ disappears and $G_9$ leaves with anchor $-13$
+(Figure~\ref{fig:collision}).
+\end{example}
 
-\begin{center}
-\begin{minipage}{\linewidth}
-\captionsetup{type=figure}
-\begin{minipage}[c]{.49\linewidth}
+\begin{figure}[ht]
 \centering
-\begin{tikzpicture}[x=.95cm,y=-.82cm,>=stealth,font=\small]
- \filldraw[fill=black!10,draw=black!60]
-   (0,0) -- (1.65,0) -- (5.2,2.4) -- (0,2.4) -- cycle;
- \draw[->] (0,0) -- (0,3.18) node[below right]{grouped tick};
- \draw[->] (0,0) -- (6.85,0) node[above left]{digit};
- \draw[dotted,thick] (4.34,-.08) -- (4.34,2.44);
- \draw[dashed,thick] (5.55,-.08) -- (5.55,2.98);
- \node[above] at (0,0) {$0$};
- \node[above] at (1.65,0) {$40{,}010$};
- \node[above] at (4.34,-.08) {$\Delta$};
- \node[right] at (5.55,2.02) {$\Delta+9{,}996$};
- \node[align=center] at (1.65,1.55) {possible\\disturbance};
- \node[below right] at (0,2.4) {$131{,}072$};
- \draw[->] (5.2,2.67) -- (5.55,2.67);
- \node[below left] at (5.25,2.65) {one digit};
-\end{tikzpicture}
-\captionsetup{margin=0pt,justification=raggedright}
-\caption{A collision at a slot for the smallest allowed $\Delta$. The
-far probe (dashed) lies one digit beyond the possible disturbance.
-Distances from the slot origin are schematic.}\label{fig:collision-margin}
-\end{minipage}\hfill
-\begin{minipage}[c]{.48\linewidth}
-During a collision, Lemma~\ref{lem:geometry} puts each disturbed
-digit within $40{,}010+131{,}072=171{,}082$ digits of a slot origin
-by radius-one propagation (Figure~\ref{fig:collision-margin}).
-The far probe is at least $161{,}087+9{,}996=171{,}083$ digits from
-this origin and at least $200{,}000-9{,}996$ from the next.
-It therefore sees $\mathtt d=1101$ with second bit one.
-\end{minipage}
-\end{minipage}
-\end{center}
-In flight both train probes are more than 4,096 digits from any slot
-origin. To cover both zeros the moving word must span at least 9,997
-digits. Only $B_{1250}$ is long enough, and it fits exactly, with
-anchor $kP+\Delta$ and both end digits $1=0001$.
+\includegraphics[width=.46\linewidth]{collision.png}
+\caption{The encounter of Example~\ref{ex:collision}. Time runs
+downwards for 256 steps, and the window shows the digits $-30$ to
+$129$. A cell is black if it differs from the cell of the background
+at the same place and time. The subtractor $Q_5$, on the left, removes
+five of the fourteen particles of the train $G_{14}$ and disappears,
+and $G_9$ continues to the west.}\label{fig:collision}
+\end{figure}
 
-Now $LP\le kP+\Delta<QP$ gives $L\le k<Q$. The train lies east of
-$kP$. Only $k=L$ gives zero there, since $\mathtt c=1100$ ends in zero
-and $\mathtt f=1111$, $\mathtt d=1101$ in one. Thus $L=k=-D-jC$
-gives phase~98, and $B_{1250}$ implies a read of one by
-Lemma~\ref{lem:geometry}. Conversely, on every read of one at
-phase~98 the last flight before the first subtraction crosses
-$LP+\Delta$ with the station intact, giving the three zeros
-in Figure~\ref{fig:crossing}.
-\end{proof}
+\begin{proof}[Proof of Lemma~\ref{lem:geometry}]
+\emph{Encounters.} The tables of the
+supplement~\supprefs{Tables}{tab:transport}{tab:writer} give for each
+encounter the incoming and the outgoing word, their anchors, the
+duration and the word that remains. Each row is an equality between two
+configurations, verified by computation for all values of its
+parameters (Section~\ref{sec:10}). It remains to show that each outgoing word reaches
+the next station at the required anchor, and to account for every
+tick in between. We argue by induction on reads.
 
-\begin{proof}[Proof of Theorem~\ref{thm:E}]
-Apply Lemma~\ref{lem:observe} with $\Delta=161{,}087$ and then
-Lemma~\ref{lem:signal}. The two train offsets in elementary cells
-are $4\Delta-2=644{,}346$ and $4\Delta+39{,}982=684{,}330$.
+\emph{The first checkpoint.} The trigger moves east for
+$8{,}388{,}593$ ticks to the first receiver, which takes $65{,}536$
+ticks to send the read command. The row is then a checkpoint row of
+read zero, with $t_0=8{,}454{,}129$.
+
+\emph{From one checkpoint to the next}~\cite[Proposition~5.2]{vukovic54}.
+Let the row at $t_i$ be a checkpoint row, and write $L=L_i$,
+$\Omega=\Omega_i$ and $\beta=\beta_i$. By~\suppref{Lemma}{lem:oneread}
+the encounters of read $i$ are those of Table~\ref{tab:route}, provided
+that each outgoing word reaches its next station, and they end with a
+checkpoint row of read $i+1$ at some tick $t_{i+1}>t_i$. If $\beta=1$,
+the candidates of the appendant remain as records, west of all older
+records. At least three ones remain in the queue, because a read of a
+one appends a word that ends in one.
+
+\emph{All ticks.} An encounter changes only its station and the moving
+word. Indeed the incoming word lies within $40{,}000$ digits of the
+station, the encounter takes at most $131{,}072=2^{17}$
+ticks~\suppref{Lemma}{lem:lengths} and every station has fewer than
+$4096$ digits, so the
+outgoing word and its cone in the past miss every other station,
+because $5+40{,}000+2\cdot131{,}072+4096<P$. Between two encounters the next
+occupied slot in the direction of motion is that of the next
+encounter. By~\suppref{Lemma}{lem:clearances} a moving word leaves at
+least two digits of background behind it, and one tick before it
+arrives the gap to its destination is still two digits, one more than
+the encounter requires. No neighbourhood of radius one then contains
+digits of both words, so a flight translates the moving word by one
+digit per tick and brings it to the required anchor. The same holds
+for the trigger.
+
+\emph{The bound on the checkpoints.} A read consists of finitely many
+encounters, and the encounter with the record of $\beta_i$ alone takes
+$65{,}536$ ticks. Hence $t_i\ge i$. Every tick $t$ therefore precedes
+the checkpoint $t_{t+1}$, and the induction covers all ticks.
 \end{proof}

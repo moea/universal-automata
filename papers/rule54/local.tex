@@ -1,0 +1,54 @@
+% Local conventions of the Rule 54 article and its supplement.
+% They override the shared preamble without changing it.
+\usepackage{xr,refcount,placeins}
+
+% One counter for every numbered statement.
+\makeatletter
+\def\forgettheorem#1{%
+  \expandafter\let\csname #1\endcsname\@undefined
+  \expandafter\let\csname end#1\endcsname\@undefined
+  \expandafter\let\csname c@#1\endcsname\@undefined
+  \expandafter\let\csname the#1\endcsname\@undefined
+  \expandafter\let\csname theH#1\endcsname\@undefined
+  \expandafter\let\csname p@#1\endcsname\@undefined
+  \expandafter\let\csname cl@#1\endcsname\@undefined}
+\forgettheorem{lemma}\forgettheorem{proposition}
+\forgettheorem{corollary}\forgettheorem{definition}
+\makeatother
+\theoremstyle{plain}
+\newtheorem{lemma}[theoremx]{Lemma}
+\newtheorem{proposition}[theoremx]{Proposition}
+\newtheorem{corollary}[theoremx]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theoremx]{Definition}
+\newtheorem{remark}[theoremx]{Remark}
+\newtheorem{example}[theoremx]{Example}
+
+% The formal development of the base construction, at the revision we use.
+\newcommand{\upurl}{https://github.com/SpectralOP/rule54/blob/2be37e794e10230edf76c3546af7b595976b7c4c}
+% #1 module below lean/Rule54Lean, #2 first line, #3 last line
+\newcommand{\upfile}[3]{\href{\upurl/lean/Rule54Lean/#1.lean\#L#2-L#3}{\code{Rule54Lean/#1.lean}, lines #2--#3}}
+% A declaration of our development: #1 file below lean/ without extension, #2 name.
+\newcommand{\decl}[2]{\repofile{lean/#1.lean}{\code{#2}}}
+
+% Cross-references between the article (prefix M-) and the supplement (prefix S-).
+% #1 kind, #2 label. The link goes to the page of the other document.
+% #1 optional further text, #2 kind, #3 label: prints [1, Kind N#1].
+\DeclareRobustCommand{\supplink}[2]{\paperlink[\getpagerefnumber{S-#1}]{rule54/supplement.pdf}{#2}}
+\newcommand{\suppref}[3][]{\cite[\supplink{#3}{#2~\ref*{S-#3}}#1]{rule54supp}}
+% Two labels of the same kind: prints [1, Kinds N and N'].
+\newcommand{\supprefs}[3]{\cite[#1~\supplink{#2}{\ref*{S-#2}} and~\supplink{#3}{\ref*{S-#3}}]{rule54supp}}
+\newcommand{\mainref}[2]{\paperlink[\getpagerefnumber{M-#2}]{rule54/rule54.pdf}{#1~\ref*{M-#2}}}
+
+% Words of the layout are written in hexadecimal digits.
+\newcommand{\hex}[1]{\mathtt{#1}}
+\newcommand{\bg}{\mathtt d}
+% The map that replaces a binary word by its prefix sums modulo two, and the shift.
+\newcommand{\pre}{\operatorname{pre}}
+\newcommand{\sh}{\operatorname{sh}}
+% Values of the two tape halves of the interpreter.
+\newcommand{\lv}{\bar\lambda}
+\newcommand{\rv}{\bar\rho}
+% A row of the table of sources: module of the formal development of the base
+% construction, first line, last line.
+\newcommand{\upsrc}[3]{\href{\upurl/lean/Rule54Lean/#1.lean\#L#2-L#3}{\code{#1}, #2--#3}}

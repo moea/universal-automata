@@ -1,118 +1,149 @@
-\section{Encoding instances and printing tiled rectangles}\label{app:printing}
+\section{Input formats and tiled descriptions}\label{app:printing}
 
-\runin{\phantomsection\label{app:interpreter}One interpreter.}To recognise $\mathcal H$ with the
-\paperlink[4]{census/census.pdf}{encoding of Section~2.4 of the article},
-enumerate pairs of instances and step budgets.
-Accept a string $x$ on finding a pair whose instance serialises to
-$x$ and halts within the budget. The comparison includes both list
-lengths and every bit. A malformed string therefore runs forever,
-as does a valid description of a nonhalting computation.
+\subsection{The recogniser}\label{app:interpreter}
+The set $\mathcal H$ of \main{sec:2.5} is recognised by a search that
+enumerates pairs of an instance and a step budget and accepts a
+string $x$ when it finds an instance whose description is $x$ and
+which halts within the budget. The comparison includes both list
+lengths and every bit. On a string that describes no instance the
+search runs forever, as it does on a description of a nonhalting
+instance.
 
-Give this search the integer with binary expansion $\mathtt1x$.
-Removing the leading one recovers $x$ including all its zeros.
-Mathlib's compilation of partial recursive functions to stack machines
-puts the digits on the initial stack low bit first. Translation to a
-single tape reverses the stack, giving a marked separator, the leading
-one and $x$ in order. Encoding symbols in $b$-bit blocks ($b>0$,
-zero block reserved for blank) preserves halting. Thus
-\code{CA.Effective.fixed\_interpreter} gives a single binary machine
-$U$ and initial state recognising $\mathcal H$ on
+The search receives the integer with binary expansion $\mathtt1x$,
+from which $x$ is recovered, with all its zeros, by removing the
+leading one. The compilation of partial recursive
+functions~\cite{carneiro19} to stack machines in
+Mathlib~\cite{mathlib} puts the digits on the initial stack with the low bit
+first. The translation to a single tape reverses the stack and gives
+a marked separator, the leading one and $x$, in this order. Encoding
+each symbol by a word of $b>0$ bits, with the zero word reserved
+for the blank symbol, preserves halting. This yields a single binary
+machine $U$ and an initial state that recognise $\mathcal H$ on the
+tape words
 \[
                    e(x)=u\,B(x_1)\cdots B(x_n),
        \qquad |u|=2b,\quad |B(0)|=|B(1)|=b .
 \]
-Even $e(\varepsilon)$ contains the two initial blocks. Trailing
-zeros survive because the digit zero is a different letter from
-blank. The encoder prints $e(x)$ by substitution, without computing
-the integer or conducting the search.
+This is part of the formal proof (Table~\ref{tab:repo}). The word
+$e(\varepsilon)$ still contains the word $u$, and trailing
+zeros of $x$ are not lost, because the digit zero is a letter
+different from the blank. The transducer prints $e(x)$ by
+substitution; it neither computes the integer nor conducts the
+search.
 
-\runin{\phantomsection\label{app:records}Rectangles.}Print the number of rectangles, then for each
-the lower and upper $x$ bounds, then the lower and upper $y$ bounds,
-the tile width and height and the tile in row order. Both intervals
-are half open. Tag an unbounded endpoint by $10$, a nonnegative one
-by $00$ and a negative one by $01$. Use the \paperlink[4]{census/census.pdf}{integer code of Section~2.4} for
-the count and positive dimensions, and follow each finite tag by
-the code for the magnitude plus one. At $(x,y)$ read the tile of
-width $a$ and height $b$ in column $x\bmod a$, row $y\bmod b$.
-Indices start at zero even when the cuts are negative. A negative
-tag requires nonzero magnitude. Reject empty rectangles, inconsistent
-dimensions, unused tags, trailing bits or any failure of unique coverage.
+\subsection{Descriptions of rectangles}\label{app:records}
+A tiled description consists of the number of rectangles followed by
+one record for each. A record gives the lower and upper bounds of
+the columns, then those of the heights, then the width and the height
+of the tile, and then the tile line by line. Both intervals are half
+open. An
+endpoint is preceded by a tag, $\mathtt{10}$ if it is infinite,
+$\mathtt{00}$ if it is nonnegative and $\mathtt{01}$ if it is
+negative. The count and the positive dimensions use the code for
+positive integers of \main{sec:2.5}, and each finite tag is followed
+by the code of the absolute value plus one. The state at $(X,Y)$ in a
+rectangle with a tile of size $w_1\times w_2$ is the entry in
+column $X\bmod w_1$ and line $Y\bmod w_2$ of the tile; indices start at
+zero also when the bounds are negative. A description is valid only
+if every negative tag has a nonzero absolute value, no rectangle is
+empty, the dimensions are consistent, no other tag occurs, no bits
+follow, and every site is covered exactly once.
 
-\runin{\phantomsection\label{app:pixels}From three words to pixels.}Write $v=v(z)$ for the middle of $A(z)$ in the
-\paperlink[15]{census/census.pdf}{marked row theorem of Section~6.1}.
-Put $T=4+|v|$, $p_-=4PC'$ and $p_+=4P$. Write $a_-$
-for the left period ending at site 3 and $a_+$ for the right
-period starting at site $T$.
-Read site $x$ from $a_-,v,a_+$ at the respective zero-based indices
+\subsection{From three words to cells}\label{app:pixels}
+Let $v(z)$ be the middle of the row $A(z)$ of \main{def:marked},
+$a_-$ the word repeated in its left tail, of length $4PC'$, whose
+last copy ends at site 3, and $a_+$ the word repeated in its right
+tail, of length $4P$, whose first copy starts at site
+$4+|v(z)|$. The bit of $A(z)$ at site $i$ is the letter of $a_-$,
+$v(z)$ or $a_+$ with the index, counted from zero,
 \[
- (x-4)\bmod p_-\quad(x<4),\qquad x-4\quad(4\le x<T),\qquad
- (x-T)\bmod p_+\quad(x\ge T).
+\begin{cases}
+ (i-4)\bmod4PC' & \text{if } i<4,\\
+ i-4 & \text{if } 4\le i<4+|v(z)|,\\
+ (i-4-|v(z)|)\bmod4P & \text{if } i\ge4+|v(z)|.
+\end{cases}
 \]
-At host column $x$ use the triple centred at $\lfloor x/g\rfloor$
-in a direct code (the zero triple outside a band), or the bit at
-$-\lfloor x/W\rfloor$ for a circuit cap.
+The states of the host in column $X$ are determined, in a direct
+encoding, by the source triple centred at $\lfloor X/g\rfloor$, with
+the zero triple at the heights outside the input of a band, and for
+the cap of a circuit by the bit at $-\lfloor X/W\rfloor$.
 
-\runin{\phantomsection\label{app:print-cuts}Cuts for both orientations.}Let $d=g$ or $W$
-be the block width and $q$ the column period in source sites
-($q=1$ in circuits). Split at $\pm A$, where $p$ is a common multiple
-of $dq,dp_-,dp_+$ and $A\ge d(|v|+5)$ a multiple of $p$.
-Since $T=4+|v|$, outside $[-A,A)$ even the whole source triple
-lies in one tail. Shifting by $p$ within either side preserves
-the block offset, column type and triple. Lean takes $p=dq p_-p_+$
-and $A=d(|v|+5)p$. Here $q\mid4$ and $p_+\mid p_-$, so $p=dp_-$
-and rounding $d(|v|+5)$ up to a multiple of $p$ also suffice.
+\subsection{Vertical cuts}\label{app:print-cuts}
+Let $W_0$ be the number of columns of a source site, which is $g$
+for a direct encoding and the width $W$ of a module for a circuit,
+and let $q$ be the horizontal period of the column types, with $q=1$
+for circuits. Let $\Pi$ be a common multiple of $W_0q$, $4PC'W_0$ and
+$4PW_0$, and let $N_0\ge W_0(|v(z)|+5)$ be a multiple of $\Pi$.
+The plane is cut at the columns $\pm N_0$. Since the right tail
+starts at site $4+|v(z)|$, every source triple that determines a
+column outside $[-N_0,N_0)$ lies in one tail, and a shift by
+$\Pi$ within either side preserves the position among the columns of
+a source site, the column type and the triple. The Lean proof takes
+$\Pi=W_0q(4PC')(4P)$ and $N_0=W_0(|v(z)|+5)\Pi$. As $q$ divides four
+and $4P$ divides $4PC'$, the smaller values $\Pi=4PC'W_0$ and
+$N_0$ equal to $W_0(|v(z)|+5)$ rounded up to a multiple of $\Pi$
+would suffice.
 
-The tile widths are $p,2A,p$. Take one vertical period for uncut
-codes. For bands and circuits choose a fixed multiple $h$ of the
-exterior vertical period $t$ so that $[-h,h)$ contains the band
-or the caps and two tower levels. Print all $2h$ rows there.
-Each remaining half-plane uses one fixed $p\times t$ tile.
+The three tiles have the widths $\Pi$, $2N_0$ and $\Pi$. For a
+periodic encoding they have the height of one vertical period. For
+bands and circuits, let $V_0$ be the vertical period of the cells
+above and below the input, and $M_0$ a fixed multiple of $V_0$ such
+that the heights $[-M_0,M_0)$ contain the input of the band, or the
+caps and two layers. All $2M_0$ heights are part of the three middle
+tiles, and each of the two remaining half-planes has one fixed tile
+of size $\Pi\times V_0$.
 
-For column residue $i$ sample the left and right tiles at $i-A-p$
-and $i+A$. For the middle tile sample at $i$ if $i<A$ and $i-2A$
-otherwise. These positions have the required residues since
-$p\mid A$. Similarly use $j-h-t$, $j+h$ in the exterior and
-$j$ or $j-2h$ in the strip for row residue $j$.
+The entry of a tile for the column residue $i$ is the state at
+column $i-N_0-\Pi$ for the left tile and $i+N_0$ for the right tile.
+For the middle tile it is the state at column $i$ if $i<N_0$ and at
+$i-2N_0$ otherwise. These columns have the required residues because
+$\Pi$ divides $N_0$. In the same way the entry for the residue $j$
+of the height is taken from the heights $j-M_0-V_0$ and $j+M_0$ for
+the two half-planes and from $j$ or $j-2M_0$ for the middle tiles.
 
-\runin{\phantomsection\label{app:print-alarm}Intrinsic hosts.}The 15-state interpreter~\cite{u15compiler}
-starts in state zero scanning zero. Its program to the left
-is fixed by $U$. Write $i$ for the initial state of $U$,
-$\alpha$ for the first bit of $z$ (zero when empty)
-and $\beta_1,\ldots,\beta_m$ for the remaining bits.
-The interpreter's right list, nearest first, is
+\subsection{Intrinsically universal classes}\label{app:print-alarm}
+The 15-state interpreter~\cite[Table~16]{nearywoods} starts in state zero
+scanning zero. Its program, to the left of the head, is fixed by $U$.
+Let $j_0$ be the number of the initial state of $U$, let $z_1$ be the
+first bit of the tape word $z$, or zero if $z$ is empty, and let
+$z_2,\ldots,z_{|z|}$ be its other bits. The right list of the
+interpreter, nearest first, is
 \[
- \rho=(01)^{40(6i+\alpha+1)}F_0
-          F_{1+\beta_1}\cdots F_{1+\beta_m}F_3,
- \qquad F_j=(01)^{10j+3}11 .
+ (\mathtt{01})^{40(6j_0+z_1+1)}\,\mathsf F_0\,
+          \mathsf F_{1+z_2}\cdots\mathsf F_{1+z_{|z|}}\,\mathsf F_3,
+ \qquad \mathsf F_j=(\mathtt{01})^{10j+3}\mathtt{11} .
 \]
-After the initial control and marker, each digit uses 28 or 48
-bits, followed after the last digit by 68 boundary bits.
-The lengths depend only on the corresponding digits. A pair
-of counters locates any requested bit in one scan of $z$.
+After the initial control and the marker, each bit thus contributes
+28 or 48 bits, and the last is followed by 68 boundary bits. The
+lengths depend only on the corresponding bits, so two counters locate
+any requested bit in one scan of $z$.
 
-For block side $w$, split the rows
-$[0,w)$ at $-wL_0$ and $w(1+|\rho|)$ where $L_0$ and $\rho$ are
-the left list length and right list of the 15-state interpreter.
-In the middle tile put the scanned block first, then the right list,
-then the left list in reverse order. This is again absolute residue
-order. The other four rectangles repeat the blank block. The
-middle includes column zero even for empty lists.
+For block side $w$, the heights $[0,w)$ are cut at the columns
+$-wn_{\mathrm L}$ and $w(1+n_{\mathrm R})$, where $n_{\mathrm L}$ and
+$n_{\mathrm R}$ are the lengths of the left and right lists of the
+interpreter. The middle tile holds the block of the scanned cell
+first, then the blocks of the right list and then those of the left
+list in reverse order, which is the order of absolute residues. The
+other four rectangles have the blank block as their tile. The middle
+rectangle contains column zero even if both lists are empty.
 
-\runin{\phantomsection\label{app:print-bitmap}Bitmap.}For $K_r$ in \paperlink[18]{census/census.pdf}{Section~6.5 of the article}
-put $h=K_r+1$ and $A=h(|z|+1)$. Print one rectangle record
-without a count on $[-A,A)\times[-h,h)$, in the middle tile's
-residue order. The record contains the XOR with the fixed
-reference. On arbitrary inputs require a finite nonempty
-rectangle with one bit per cell and no trailing data.
+\subsection{Bitmaps}\label{app:print-bitmap}
+With the constant $\kappa_r$ of the proof of \main{thm:planar-logspace} put
+$M_1=\kappa_r+1$ and $N_1=M_1(|z|+1)$. The bitmap is one record of a
+rectangle, without a count, on $[-N_1,N_1)\times[-M_1,M_1)$, with its
+entries in the residue order of the middle tile. Its content is the
+sum modulo two of the configuration and the fixed reference. A string
+is a valid bitmap only if it describes a finite nonempty rectangle
+with one bit for each cell and nothing after it.
 
-\runin{\phantomsection\label{app:print-cost}Cost.}Headers take $O(\log(n+2))$ bits for $n=|x|$.
-In Lean,
-\code{Generates.tabulate} turns indexed access into a writer and
-\code{Generates.comp} lets it query intermediate words by length
-and index. Each intermediate word has $O(n+1)$ bits, so a fixed
-number of registers bounded by $O(n+1)$ suffices. Write
-their binary expansions on separate tracks of one work tape.
-A logarithmic number of cells per register suffices, even when
-resuming a suspended computation after querying a digit of an
-intermediate word. See the
-\paperlink{rule54/supplement.pdf}{implementation details}~\cite{rule54supp}.
+\subsection{Space and length}\label{app:print-cost}
+The headers have $O(\log(n+2))$ bits for an input $x$ of $n$ bits. In
+the Lean proof one lemma turns indexed access into a transducer and
+another lets it request symbols of intermediate words by length and
+index (Table~\ref{tab:repo}). Each intermediate word
+has $O(n+1)$ bits, so a fixed number of registers with values bounded
+by $O(n+1)$ suffices. Their binary expansions are kept on separate
+tracks of the one work tape, and a logarithmic number of cells for
+each register suffices, also when a suspended computation is resumed
+after a digit of an intermediate word has been obtained. The
+implementation is described in~\cite{rule54supp}.

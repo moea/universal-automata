@@ -1,89 +1,143 @@
-\Needspace{8\baselineskip}
-\section{Verification, comparisons and open questions}\label{sec:10}
+\section{Formal verification and computations}\label{sec:10}
 
-\runin{Collision checks.}In \href{https://github.com/SpectralOP/rule54/issues/1}{issue~1},
-cappallo reports independent collision checks and 240 runs on synthetic queues.
-Vukovic~\cite{rule54reply} reports a separate \href{https://github.com/SpectralOP/rule54/blob/716fcc37f624146709fd19ac904a30124b7fa701/KERNEL-AUDIT-NOTES.txt}{kernel verification}.
-Our Lean~4~\cite{lean4} \repofile{lean/Rule54/kernel/README.md}{kernel replay}
-reconstructs jumps from Vukovic's witnesses~\cite{rule54} and checks
-boundary words by exact base-16 encoding.
-Lean \href{https://github.com/SpectralOP/rule54/blob/2be37e794e10230edf76c3546af7b595976b7c4c/lean/Rule54Lean/BulkCases.lean\#L51-L109}{combines}
-28,314 cases in 56 batches with proofs for stationary words
-and subtractors to support both checkpoint inductions.
+Part of this paper is checked in Lean~4~\cite{lean4}, part consists of
+finite computations by scripts, and part is proved only in the text.
+Table~\ref{tab:status} gives the status of every lemma, proposition,
+theorem, corollary and remark of this paper and its supplement. The
+\proofindex{} of the repository lists the Lean declarations for each
+result that has any. Sutner~\cite[p.~228]{sutner} remarked that it would
+be challenging to present Cook's proof for Rule~110 in a form that a
+proof checker can verify. For Rule~54 this has been done
+in~\cite{vukovic54} and here. Forster et
+al.~\cite{coqundecidable} collect machine-checked undecidability proofs
+by reductions. Here the chain of reductions ends in the
+orbits of a single cellular automaton.
 
-\runin{Scope of the audits.}The \proofindex{} identifies the audit
-for each result. Joint covers the
-\repofile{lean/Rule54/Complete.lean}{orbit between reads},
-the \repofile{lean/Rule54/Physical.lean}{train crossings},
-the \repofile{lean/Rule54/ShortDetector.lean}{unrestricted test}
-and the size bound for the original row. Loader proves that the
-interpreter starts without any earlier signal. Printed verifies the
-fixed recogniser. On each printed row,
-\repofile{lean/Rule54/variants/LoaderAudit.lean}{\code{tape\_both}}
-proves two equivalences. Halting is equivalent to an occurrence of
-the word and, separately, to a match on the eight probes.
-In the \repofile{lean/Rule54/variants/PlanarAudit.lean}{Planar audit},
-\code{same\_observers} identifies the probes and padded word across
-the two programs. On halting, \code{compact\_display} gives an
-aligned occurrence of the padded word. Python checks design choices
-such as the uniqueness of offset 43 in its search range.
+Every program has its own initial configurations, so the proofs from the
+encounters to the occurrence of the patterns are elaborated once for each
+program, in a separate \emph{build} of the development.
+\suppref{Appendix}{app:formal} describes the builds and gives the
+versions, the commands, the axioms and the parts of~\cite{vukovic54} that
+are used. All proofs are checked by the Lean kernel, without compiled
+evaluation, and use only the three standard axioms of Lean.
 
-\runin{Written arguments.}Lean gives a crossing on each read of one.
-We prove uniqueness of this crossing at $LP+P/2$ (Lemma~\ref{lem:geometry})
-and of the \hyperref[sec:single-signal]{signal} in the text.
-The \hyperref[cor:every-match]{corollary} extends each probe match
-to the padded word at the same place and time. Written proofs also
-cover generality of Lemma~\ref{lem:geometry}, the
-\hyperref[sec:release-time]{time bounds}, finite alphabets,
-composition with $e(x)$ and completeness.
+\begin{table}[!t]
+\centering\small
+\caption{Status of the results, by their numbers. The second part belongs to
+Section~\ref{sec:original} and the third to the supplement. The names are those
+of the builds~\suppref{Table}{tab:builds}. ``Scripts'' marks a finite computation
+that is not repeated in Lean.}\label{tab:status}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.205\linewidth}>{\raggedright\arraybackslash}p{.36\linewidth}>{\raggedright\arraybackslash}p{.385\linewidth}@{}}
+\toprule
+Result & Checked in Lean & Proved only in the text\\\midrule
+\ref{lem:enumerable}, \ref{prop:loading}, \ref{lem:moves},
+ \ref{cor:slowdown}, \ref{rem:cost} & --- & all\\
+\ref{lem:batches} & (c), Joint & (a) and (b), (c) for other programs\\
+\ref{lem:compiler} & in~\cite{vukovic54} & the form of $\rho$\\
+\ref{sec:single-signal} & Early & for the original program\\
+\ref{lem:geometry}, \ref{lem:kinds}, \ref{lem:crossing} & each build, for
+ its program and queues, with \ref{lem:geometry}(b) in the form of
+ \ref{lem:kinds} or for the rows of the encounters &
+ uniqueness of the crossing, other programs and queues\\
+\ref{lem:signal}, \ref{lem:changed} & Early, \ref{lem:signal} also Joint & ---\\
+\ref{lem:terminal} & Interior & (a) for subtractions with $k>40$\\
+\ref{prop:short} & Combined, Combined2 and Early &
+ the position $X$ and the read, other programs\\
+\ref{thm:loader} & Combined & ---\\
+\ref{lem:schedule} & within the proof of Lemma~\ref{lem:loading} & the statement itself\\
+\ref{lem:folding}, \ref{lem:loading} & Joint, \ref{lem:folding} also Combined2 & ---\\
+\ref{prop:both} & Combined2 and Loader2 & ---\\
+\ref{prop:tape} & the form of $z'$, in~\cite{companionFinite} & all else\\
+\ref{app:interpreter} & Printed & properties of $B(0)$ and $B(1)$\\
+\ref{cor:fixed54}, \ref{cor:richard} & by Theorem~\ref{thm:loader} and Lemma~\ref{app:interpreter} &
+ composition with $w_x$ and $e(x)$, completeness, finite alphabets\\
+\midrule
+\ref{lem:batch98} & $\alpha_{98}$, $C$ and $D$, Joint & the batch of $\alpha_{98}$ (scripts)\\
+\ref{rem:single} & --- & all (scripts)\\
+\ref{lem:observe}, \ref{thm:E}, \ref{lem:stationK}, \ref{prop:output} & Joint & ---\\
+\ref{thm:word} & the equivalence, Joint & uniqueness of the match\\
+\ref{rem:grid} & --- & all\\
+\ref{rem:general} & each build, for its program & uniqueness, other programs\\
+\ref{cor:long} & Loader, Loader2 & uniqueness of the match, $v(w)$ and $a_+$ as for $[4]$\\
+\ref{rem:marked-phases}, \ref{thm:marked-row} & for every machine and input, Planar &
+ properties of $B(0)$ and $B(1)$, composition with $e(x)$\\
+\midrule
+\supprefs{Lemmas}{lem:lengths}{lem:clearances} & within the proof of Lemma~\ref{lem:geometry} &
+ positions, durations, margins (scripts)\\
+\suppref{Lemma}{lem:oneread} & Joint & the closed form of Table~\ref{tab:route}\\
+\suppref{Proposition}{prop:onecell} & --- & all (scripts)\\
+\suppref{Lemma}{lem:worktape} & logarithmic space, Joint & the explicit bounds\\
+\suppref{Corollary}{cor:short-marker} & Combined and Early & uniqueness of the match\\
+\suppref{Lemma}{lem:align} & within the proof of Proposition~\ref{rem:general} & ---\\
+\bottomrule
+\end{tabular}
+\end{table}
 
-\runin{Which parts of the test are fixed?}
-Wolfram~\cite[p.~697]{nks54} asked whether Rule~54 could be universal.
-Mart\'{\i}nez et al.~\cite[Section~2.6]{martinezzenil} reviewed the
-glider evidence. Schüle~\cite[Section~2.2]{schuele} lists Rule~54
-as a candidate for word occurrence with both periods and target supplied.
-Ollinger~\cite[p.~113]{ollingerjac} distinguishes fixed backgrounds
-from tails encoding the simulated program. In
-Theorem~\ref{cor:fixed54} only the middle varies across machines and inputs.
+\emph{Encounters.} The fourteen kinds of
+encounter~\supprefs{Tables}{tab:transport}{tab:writer} comprise
+$32{,}052$ cases. The $3738$ subtractions are treated by translation, and the
+other $28{,}314$ cases take up to $131{,}072$ ticks. As
+in~\cite[Section~4.1]{vukovic54} they are evaluated by the method of
+Gosper~\cite{gosper84}, which composes long evolutions of overlapping windows
+from shorter ones and evaluates equal windows once. In this way long
+encounters can be replayed in the kernel, whereas the formal proof
+of~\cite{vukovic54} relies on compiled evaluation. Two other checks
+of the same tables have been reported, one by Vukovic in the Lean kernel
+and one by a reader, with 240 runs on synthetic queues.\footnote{Both are reported in
+\href{https://github.com/SpectralOP/rule54/issues/1}{issue~1} of the
+repository of~\cite{vukovic54}, the first in the
+\href{https://github.com/SpectralOP/rule54/issues/1\#issuecomment-7523629318}{reply
+of 8~December 2026} and in the file
+\href{https://github.com/SpectralOP/rule54/blob/716fcc37f624146709fd19ac904a30124b7fa701/KERNEL-AUDIT-NOTES.txt}{\code{KERNEL-AUDIT-NOTES.txt}}.}
 
-For Rule~110 Cook proposed detecting a new glider when a tag
-system stops appending symbols~\cite[p.~11]{cook04}. His later
-compiler specifies a 14-bit word~\cite[Section~1]{cook09}.
-Neary and Woods~\cite[Section~3]{nwweak09} describe fixed Rule~110
-tails for a fixed cyclic tag program.
-Lindgren and Nordahl~\cite[Section~2]{lindgrennordahl} compare
-finite changes to quiescent and periodic backgrounds.
+\emph{Scope.} For the programs of the builds, Lean proves the
+description of all configurations of the orbit
+(Lemmas~\ref{lem:geometry}(b) and~\ref{lem:kinds}), the existence of the crossing and the
+equivalence of a halting read with the occurrence of each pattern. For
+$\varpi$ it also proves that there is at most one halting read and one
+match. For $\eta$ this uniqueness is proved in the text, as are the bounds on the
+running time and the extension of Lemma~\ref{lem:geometry},
+Proposition~\ref{prop:short} and
+the results of Section~\ref{sec:original} to every program and
+queue satisfying their hypotheses.
 
-\runin{Observation.}Sutner~\cite[pp.~228--229]{sutner} asks
-what the observer may compute. Delvenne, K\r{u}rka and
-Blondel~\cite[arXiv version, Section~4, p.~9]{delvenne} ask whether
-some orbit observed through a given clopen partition produces a finite
-word accepted by a given automaton. Here the input specifies one orbit
-and we search all spatial translates of a fixed target.
-Baburin et al.~\cite[full version, Appendix~A,
-Definition~30]{baburin} adapt Durand and Róka's synchronous
-test~\cite{durandroka}, requiring output recovery at the
-\emph{earliest} match. On our compiled rows the first match is
-the only one. It certifies halting without recovering the output.
+\emph{Computations.} Six scripts repeat the finite computations that the proofs
+cite~\suppref{Appendix}{app:formal}. Lemma~\ref{lem:terminal} and the
+tables of encounters are confirmed by a separate program,
+\repofile{lean/Rule54/direct.cpp}{\code{direct.cpp}}, that
+evolves the full row of each of the $32{,}052$ encounters with the local rule.
 
-\runin{Simulation time.}Cocke and Minsky~\cite{cockeminsky} proved universality
-for deletion number two. Woods and Neary~\cite[Theorem~1]{woodsneary06}
-simulate time-$t$ Turing computations in $\operatorname{poly}(t)$
-tag deletions. Their construction multiplies the alphabet size by the
-number of cyclic appendants~\cite[arXiv version, proof of Theorem~3,
-step~(iii)]{woodsneary06}. Neary and Woods~\cite[Theorem~1]{predict110}
-proved Rule~110 prediction P-complete for time given in unary.
+\section{Open problems}\label{sec:open}
 
-For each fixed machine, can a fixed 151-letter tag program on
-these stations reach step $t$ or signal an earlier halt within
-$\operatorname{poly}(n+t)$ deletions, including loading? Allow productions
-of length at most four and a logspace printer for $O(n+1)$ middle bits on
-$n$ input bits. Require a logspace decoder for the state, head and
-tape from the current tag word alone at each simulated step, including
-zero. Polynomial time in Rule~54 would also require control of padding
-reads (Section~\ref{sec:release-time}).
-Without a time bound, can changing only the original seed suffice?
-
-Can a fixed word detect halting from finite support in Rule~54?
-On Vukovic's rows, can one grid site suffice, or fewer than eight
-sites without the grid?
+\begin{enumerate}[leftmargin=2.2em]
+\item \emph{Polynomial time.} Is there a fixed word whose occurrence in
+orbits of Rule~54 expresses halting in the sense of
+Theorem~\ref{thm:loader}, such that it occurs after a number of steps
+that is polynomial in the length of the input and the running time of the
+machine? For the present construction the tag
+system would have to load its input and simulate the machine in polynomially many
+steps with productions of at most four letters, and the number of reads
+spent on pads would have to be controlled (Section~\ref{sec:release-time}).
+\item \emph{The program of the interpreter.} Without a bound on the
+time, can a middle of linear size be achieved by changing only the
+queue of the original configuration?
+\item \emph{Finite support.} Is there a fixed word that detects
+halting in orbits of Rule~54 that start from configurations with
+finitely many ones? Lindgren and
+Nordahl~\cite[p.~302]{lindgrennordahl} state, without proof, that an
+argument of Codd excludes this for simulations of the kind that they consider. In
+Codd's argument, which concerns the plane, every nonempty configuration grows
+without bound, so there is no stationary
+tape~\cite[Propositions~1 and~6]{codd}. Rule~54 has the same property,
+but a fixed word as the observer does not presuppose such a tape.
+\item \emph{Fewer cells.} What is the least length of a word that can
+replace $\varpi$ in Theorem~\ref{thm:loader}, and what is the least length
+of a word with the property of Theorem~\ref{thm:word} for the original
+configurations? Do fewer than eight cells suffice in a pattern that is
+searched for at every position and time? A single cell suffices if its position is restricted to a
+one-sided progression~\suppref{Proposition}{prop:onecell}. Does one cell
+suffice for a two-sided progression, as in Theorem~\ref{thm:E}?
+\item \emph{Intrinsic universality.} Can Rule~54 simulate every cellular
+automaton in the sense of~\cite{ollingerjac}?
+\end{enumerate}

@@ -1,12 +1,12 @@
 # Halting by unrestricted pattern occurrence
 
-This guide connects Theorems 3–5 of the [Rule 54 paper](../../papers/rule54/rule54.pdf)
+This guide connects Theorems 22, 49 and 54 of the [Rule 54 paper](../../papers/rule54/rule54.pdf)
 to the transfer theorems and census in the [planar paper](../../papers/census/census.pdf).
 The question is whether a single finite pattern can recognise halting when
 the observer is allowed **every nonnegative elementary time and every
 integer translation**. In the plane both coordinates are unrestricted.
 All specified cells must match at the same time. The planar pattern and input plan are fixed per host. The logspace
-printer in Theorem 4 is fixed per machine and initial state.
+printer in Theorem 22 is fixed per machine and initial state.
 
 ## Results
 
@@ -19,12 +19,13 @@ printer in Theorem 4 is fixed per machine and initial state.
 | All unconditional families | At most 12 cells in 335 classes (650 rules) | [`CA.Weak.sparse_bound`](SparseCount.lean) |
 | With a fixed exterior | The same bound in 82 classes (152 rules) | [`CA.Weak.sparse_finite_bound`](SparseCount.lean) |
 | 1283 and 1785, assuming Cook | A 28 by 9 rectangle, bringing the totals to 336 classes and 652 rules | [`Unrestricted110.unrestricted`](Unrestricted110.lean), [`unrestricted_lower_bound`](UnrestrictedCount.lean) |
-| Shorter program marker | Eight or 19 bits spanning 137,539,656,746 cells | [Early program](EarlyRules.lean) and [separate replay](variants.py) |
+| Changed production 98 → 4, program marker | **One contiguous word of 304 cells**, with exactly one match on halting | [`Combined.tape_word`](variants/TerminalCombined.lean) and [proof guide](interior/README.md) |
+| The same programs, eight-site test | Eight or 19 bits spanning 137,539,656,746 cells | [Early program](EarlyRules.lean) and [separate replay](variants.py) |
 | Compact input loader | Logarithmic workspace per fixed machine and initial control, with the same eight probes as the original row | [`Loader.tape_both`](variants/LoaderAudit.lean) and [proof guide](Logspace.md) |
 
 The transfer in §§3–4 of the planar paper works on both the original and compact
 Rule 54 rows in the direct and circuit classes. For these hosts,
-[Census Theorem 5(iii)](../Computability/TheoremL.lean) uses the compact loader
+[Census Theorem 7.2(iii)](../Computability/TheoremL.lean) uses the compact loader
 with the original marker. The [combined construction](variants/CombinedAudit.lean) gives
 one logspace printer whose output works for both the 137,539,656,746-bit
 word and the eight probes with the shorter span.
@@ -39,8 +40,10 @@ a starting row.
 |---|---|---|---|
 | `original` (Joint) | 99 | Original compiler | [`literal_occurrence`](CommonWord.lean) |
 | `loader` | 99 | Compact counter | [`tape_both`](variants/LoaderAudit.lean) |
+| `loader2` | 99 | Both counters from binary digits | [`tape_both`](variants/Loader2Audit.lean) |
 | `early` | 4 | Original compiler | [Row and probe checks](variants/EarlyAudit.lean) and [occurrence audit](variants/Audit.lean) |
-| `combined` | 4 | Compact counter | [`tape_both`](variants/CombinedAudit.lean) |
+| `combined` | 4 | Compact counter | [`tape_word`](variants/TerminalCombined.lean) for 304 cells and [`tape_both`](variants/CombinedAudit.lean) |
+| `combined2` | 4 | Both counters from binary digits | [`tape_word`](variants/TerminalCombined2.lean) |
 
 The first two builds compile [LiteralWord.lean](LiteralWord.lean) unchanged.
 It imports neither program. It expands the literal real token 99 and
@@ -61,10 +64,10 @@ padded interval the station index is between 0 and 106,009, so no bit
 can depend on another phase. The theorem `padded_literal` covers the
 whole interval, including two extra bits on the left and one on the right. Then
 `target_literal` identifies the finite word as a function on indices.
-This is why the new loader can keep the target from Theorem 3 even though
+This is why the new loader can keep the target from Theorem 49 even though
 its program period changes.
 
-The last two builds use [ShortLiteral.lean](ShortLiteral.lean) with
+The builds `early`, `combined` and `combined2` use [ShortLiteral.lean](ShortLiteral.lean) with
 real token 4, the same padding token, 165,534 stations and indices
 0 through 2,049. They replay the same pointwise argument on the shorter
 interval. [`Combined.first_signal`](CombinedRules.lean) relates the two
@@ -106,7 +109,7 @@ growing alarm supplies the first two samples while the next two are
 still blank.
 
 [`alarm_witness`](FourCells.lean#L357) derives the geometry, encoding and
-observers from intrinsic universality. The proof of Proposition 2 in the
+observers from intrinsic universality. The proof of Proposition 6.11 in the
 census paper takes just a simulation of the 33-state alarm automaton
 with specified side and delay. On the aligned grid the centre alone
 suffices. The two flanks give the same test format as the other hosts.
@@ -130,7 +133,7 @@ discarding the margins, each residue pair modulo $w$ occurs in two
 rows $w$ apart. At least one lies outside the tape strip. On a nonhalting
 run, periodicity would therefore make the evolved alarm plane a translate
 of the blank plane, contradicting the alternation of the alarm. This proves
-the halting reduction of [Proposition 2 of the intrinsic universality article](../../papers/intrinsic/intrinsic.pdf#page=19)
+the halting reduction of [Proposition 7.1 of the intrinsic universality article](../../papers/intrinsic/intrinsic.pdf#page=29)
 for any intrinsically universal host. The usual computability argument
 for completeness remains external.
 
@@ -263,7 +266,7 @@ bands wherever available. On the same starts as before, 231, 1816 and
 can drop the guard at $(\ell,1)$. [ObserverCounts](ObserverCounts.lean)
 counts 334 classes (648 rules) with at most ten sites across all
 families. Only the stripe for 131 and 1775 uses twelve. The
-[full-block proof](DirectOccurrence.lean#L100) for Theorem 4 uses the
+[full-block proof](DirectOccurrence.lean#L100) for Theorem S4 of the census uses the
 overlap of the triples at offsets 4 and 5. The [forward implication](DirectOccurrence.lean#L107)
 transfers an aligned display. The [reverse implication](DirectOccurrence.lean#L130)
 recovers the masked source bits from a host hit at any time and position.
@@ -291,7 +294,7 @@ as a finite list of signed offsets and colours, plus a fixed input table.
 106,009 in all 396 phases of the original program. Only phases 41, 92
 and 98 differ from the charge-three subtractor. At index 2,049 in the
 short-marker version, only phase 98 differs. The script also replays
-the two alignment tests in §4 of the
+the two alignment tests in Section 8.5 of the
 Rule 54 paper. The train end offsets are 0, 7, −2 and 5 at the four phases.
 For the station, probes 0 and 12 leave 38 of 648 cases. Only offset 43
 among the 48 bits of the aligned subtractor singles out the intended case.
@@ -313,12 +316,12 @@ the first signal.
 
 ## Common input for the planar tests
 
-[Census Theorem 5](../Computability/TheoremL.lean) strengthens the two separate counts.
+[Census Theorem 7.2](../Computability/TheoremL.lean) strengthens the two separate counts.
 [PlanarRows](PlanarRows.lean) fixes a stamp and both tests before the
 source row is chosen. The [compact loader](LoaderAlignment.lean) supplies
 the aligned row for all direct and circuit classes. In the thirteen
 intrinsic classes the [alarm](AlarmGrid.lean) supplies both tests.
-Census Theorem 5(iv) looks for a [fully specified square pattern](SquareTest.lean)
+Census Theorem 7.2(iv) looks for a [fully specified square pattern](SquareTest.lean)
 on the same start at any time and position.
 The [packet theorem](PlanarLogspace.lean) allows a separate printer per
 machine and state. The [final printer](Logspace.md#literal-rectangles-for-arbitrary-binary-inputs)
@@ -339,14 +342,22 @@ python3 -B lean/Rule54/check.py --reuse "$BUILD" --occurrence --jobs 2
 python3 -B lean/Rule54/variants.py planar --reuse "$BUILD"
 python3 -B lean/Rule54/variants.py early --reuse "$BUILD"
 python3 -B lean/Rule54/variants.py loader --reuse "$BUILD"
+python3 -B lean/Rule54/variants.py loader2 --reuse "$BUILD"
 python3 -B lean/Rule54/variants.py combined --reuse "$BUILD"
+python3 -B lean/Rule54/interior/replay.py --reuse "$BUILD" --out "$BUILD/interior"
+python3 -B lean/Rule54/variants.py combined2 --reuse "$BUILD" --interior "$BUILD/interior"
 python3 -B lean/Rule54/observer.py
+python3 -B lean/Rule54/terminal.py
+python3 -B lean/Rule54/encounters.py
 python3 -B lean/Rule54/logspace.py
 python3 -B data/check_circuit_occurrence.py
 ```
 
-For the literal output of census Theorem 5, [retain the planar build and
-check the printers with Mathlib](Logspace.md#checking-census-theorem-5).
+With `--interior "$BUILD/interior"` the replays `early` and `combined` also
+prove the word of 304 cells. See the [guide to these checks](interior/README.md).
+
+For the literal output of census Theorem 7.2, [retain the planar build and
+check the printers with Mathlib](Logspace.md#checking-census-theorem-72).
 
 Each variant builds its own modules under `Variant/` in a fresh directory.
 Use `--keep NEW_DIRECTORY` to inspect the generated Lean sources and
@@ -365,6 +376,15 @@ and [LoaderAudit](variants/LoaderAudit.lean) check the exact starting rows.
 quantifies one printer before either test. Both compact builds use
 [LoaderPrinter](variants/LoaderPrinter.lean) for the linear length bound
 and the tape machines.
+
+The `loader2` replay is the `loader` replay with four modules replaced:
+[TwoLoader](variants/TwoLoader.lean), [TwoSchedule](variants/TwoSchedule.lean),
+[TwoSize](variants/TwoSize.lean) and [TwoCompile](variants/TwoCompile.lean)
+stand in for `LogspaceLoader`, `LogspaceSchedule`, `LogspaceSize` and
+`LogspaceCompile`. Its sweeps come from the [abstract loader](TagLoader/Main.lean)
+through a map of alphabets. [Loader2Audit](variants/Loader2Audit.lean) checks
+the exact starting row and [TwoPrinter](variants/TwoPrinter.lean) gives the
+length bound of Rule 54 Proposition 29. It also compiles `LiteralWord` unchanged.
 
 Each retained build records a `sources.json` manifest with the program
 label, pinned upstream revision and digest, and SHA-256 hashes of the

@@ -1,0 +1,43 @@
+% One counter for all results, numbered within sections. This overrides
+% the independent counters of the shared preamble for this paper and its
+% supplement only.
+\makeatletter
+\@for\resultenv:=lemma,proposition,corollary,theoremx,definition\do{%
+  \expandafter\let\csname\resultenv\endcsname\relax
+  \expandafter\let\csname end\resultenv\endcsname\relax
+  \expandafter\let\csname c@\resultenv\endcsname\relax
+  \expandafter\let\csname the\resultenv\endcsname\relax
+  \expandafter\let\csname theH\resultenv\endcsname\relax
+  \expandafter\let\csname p@\resultenv\endcsname\relax
+  \expandafter\let\csname cl@\resultenv\endcsname\relax}
+\makeatother
+\theoremstyle{plain}
+\newtheorem{theoremx}{Theorem}[section]
+\newtheorem{lemma}[theoremx]{Lemma}
+\newtheorem{proposition}[theoremx]{Proposition}
+\newtheorem{corollary}[theoremx]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theoremx]{Definition}
+\newtheorem{example}[theoremx]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theoremx]{Remark}
+
+% Cross-references between the article and its supplement. The first
+% argument is the page of the target and the second its label in the other
+% document; both are kept up to date from the other document's .aux file.
+\DeclareRobustCommand{\supplink}[2]{\paperlink[#1]{intrinsic/optimisations.pdf}{#2}}
+\newcommand{\supp}[3][1]{\cite[\supplink{#1}{#3}]{alphabetsupp}}
+\newcommand{\art}[3][1]{\paperlink[#1]{intrinsic/intrinsic.pdf}{#3}}
+% File names and Lean identifiers, broken only after a slash, dot or underscore.
+\makeatletter
+\DeclareRobustCommand{\ident}{\begingroup
+  \def\UrlBreaks{\do\/\do\.\do\_}\def\UrlBigBreaks{}\def\UrlNoBreaks{}%
+  \urlstyle{tt}\ident@}
+\def\ident@#1{\nolinkurl{#1}\endgroup}
+\makeatother
+
+% Let a tall table share its page with text.
+\renewcommand{\topfraction}{.9}
+\renewcommand{\bottomfraction}{.6}
+\renewcommand{\textfraction}{.08}
+\renewcommand{\floatpagefraction}{.88}

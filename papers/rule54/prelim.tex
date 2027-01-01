@@ -1,0 +1,377 @@
+\section{Preliminaries}\label{sec:prelim}
+
+We write $\mathbb N=\{0,1,2,\ldots\}$. Intervals are intervals of
+integers. Words are finite, $|z|$ is the length of a word $z$,
+$\varepsilon$ is the empty word and $z^k$ is $z$ repeated $k$ times.
+Positions in a word are counted from zero, and the letters of a word
+that is written $z_1\cdots z_k$ from one. For a binary word
+$z=z_0\cdots z_{k-1}$ we put $\bar z=\sum_jz_j2^j$.
+
+\subsection{Rule 54 and the occurrence problem}\label{sec:ca}
+A \emph{configuration} is an element of $\{0,1\}^{\mathbb Z}$ and its
+entries are \emph{cells}. \emph{Rule~54} is the map $R$ on
+configurations given by
+\[
+ R(a)_j=a_j\oplus(a_{j-1}\lor a_{j+1}),
+\]
+where $\oplus$ is exclusive or. Its local rule has number 54 in the
+numbering of Wolfram~\cite{wolfram83}. The \emph{orbit} of $a$ is the
+sequence $(R^t(a))_{t\in\mathbb N}$, and $R^t(a)$ is its \emph{row} at
+time $t$, that is after $t$ \emph{steps}. The cell $R^t(a)_j$ depends
+only on the cells $a_{j-t},\ldots,a_{j+t}$. The \emph{cone} of a cell
+over a given time consists of the cells that can influence it, or be
+influenced by it, within that time.
+
+\begin{definition}[patterns and occurrence]\label{def:occurrence}
+A \emph{pattern} is a map $\chi$ from a finite set of integers, its
+\emph{offsets}, to $\{0,1\}$. Its \emph{span} is the number of cells
+of the shortest interval that contains its offsets. A \emph{word on an
+interval} is a pattern whose offsets form that interval. A pattern
+$\chi$ \emph{occurs} in a configuration $a$ at \emph{position}
+$X\in\mathbb Z$ if $a_{X+j}=\chi_j$ for every offset $j$. It
+\emph{occurs in the orbit} of $a$ if it occurs in $R^t(a)$ at some
+position $X$ for some $t\in\mathbb N$. The pair $(t,X)$ is then a
+\emph{match}, and the cells $X+j$ are the \emph{probes} of the match.
+\end{definition}
+
+\begin{definition}[periodic tails and occurrence languages]\label{def:language}
+A configuration $\tau$ is \emph{periodic} if $\tau_{j+k}=\tau_j$ for
+some $k>0$ and all $j$. For periodic configurations $\tau_-,\tau_+$
+and a binary word $v$, the configuration
+$\tau_-\langle v\rangle\tau_+$ agrees with $\tau_-$ on the cells
+$j<4$, carries $v$ on the cells $4,\ldots,3+|v|$ and agrees with
+$\tau_+$ on the cells $j\ge4+|v|$. We call $v$ its \emph{middle} and
+the two periodic parts its \emph{tails}. The \emph{occurrence
+language} of a pattern $\chi$ for $\tau_-,\tau_+$ is
+\[
+ \mathcal L(\tau_-,\tau_+,\chi)=\{v\in\{0,1\}^*:
+   \chi\text{ occurs in the orbit of }\tau_-\langle v\rangle\tau_+\}.
+\]
+For nonempty binary words $a_-,a_+$ we write
+${}^\omega a_-\,v\,a_+^\omega$ for the configuration with middle $v$
+on the same cells, copies of $a_-$ to its left, the last of which ends
+at cell~3, and copies of $a_+$ to its right, the first of which starts
+at cell $4+|v|$. We call $a_-$ and $a_+$ the \emph{periods} of this
+configuration.
+\end{definition}
+
+The middle begins at cell~4 because, in the layout of
+Section~\ref{sec:layout}, cell~3 is the last cell of the periodic part
+on the left.
+
+\begin{lemma}[tails and enumerability]\label{lem:enumerable}
+\begin{enumerate}[label=(\alph*),nosep]
+\item Let $\tau_-$ be the periodic configuration that consists of
+copies of $a_-$, one of which ends at cell~3, and $\tau_+$ the
+periodic configuration that consists of copies of $a_+$, one of which
+starts at cell~0. If $4+|v|$ is a multiple of $|a_+|$, then
+${}^\omega a_-\,v\,a_+^\omega=\tau_-\langle v\rangle\tau_+$.
+\item Every occurrence language is computably enumerable.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) The two configurations agree on the cells up to $3+|v|$. To the
+right, $\tau_+$ has a copy of $a_+$ starting at every multiple of
+$|a_+|$, hence at cell $4+|v|$. (b) Whether $(t,X)$ is a match of a
+pattern in the orbit of $\tau_-\langle v\rangle\tau_+$ depends on
+finitely many cells of this configuration, which are computable from
+$v$, $t$ and $X$. Hence the words $v$ that admit a match can be
+enumerated.
+\end{proof}
+
+\subsection{Machines, transducers and reductions}\label{sec:machines}
+\phantomsection\label{src:binary}A \emph{binary machine} has $s>0$
+states, numbered from zero, and a doubly infinite tape of bits. An
+instruction writes a bit, moves the head one cell to the left or right
+and enters a state. The machine halts when no instruction is defined
+for the current state and scanned bit, possibly at time zero. An
+\emph{instance} consists of a machine, an initial state, a scanned bit
+and two finite lists of bits, the contents of the tape to the left and
+to the right of the head, nearest bit first. All other cells are zero.
+
+Instances are coded by binary strings. A positive integer whose
+binary expansion has $j$ bits is coded by $j-1$ zeros followed by this
+expansion. The code of an instance consists of the code of $s$; for
+each state in order, its two table entries, first for scanned bit
+zero, where a missing instruction is coded by $0$ and an instruction by
+$1$ followed by the bit written, the direction ($0$ for left) and the
+code of the number of the successor plus one; the code of the number
+of the initial state plus one; the scanned bit; and the two lists,
+left first, each preceded by the code of its length plus one. A string
+with extra bits, a missing field or a state number out of range is not
+a code. Let $\mathcal H$ be the set of codes of instances whose
+machine halts~\cite{computability}.
+
+For a machine $M$, a state $q_0$ of $M$ and a word $w$ of $n$ bits,
+we say that \emph{$M$ halts on $w$ from $q_0$} if it halts when
+started in state $q_0$ on the first bit of $w$, with the empty list on
+the left and the remaining $m=\max(n-1,0)$ bits of $w$ on the right.
+On the empty word the whole tape is zero. Thus $M$ behaves in the same
+way on $w$ and on $w0$, but the two inputs give different lists.
+
+A \emph{transducer} is deterministic. It has a finite control, a
+read-only input tape with two endmarkers, one semi-infinite work tape
+over a finite alphabet, initially blank, and a write-only binary
+output. In each step it reads the two scanned symbols and a flag that
+marks the first cell of the work tape, writes one work symbol, moves
+each head by at most one cell and emits at most one bit. Its
+\emph{space} is the number of work cells that it visits. When it
+prints several words, each bit $b$ is written as $0b$ and each word is
+closed by a one.
+
+Bounds are stated in terms of the length $n$ of an input and hold for
+every $n\ge0$. We therefore write $O(n+1)$ and $O(\log(n+2))$, and use
+$\Omega$ and $\Theta$ in the same way. The implied constants do not
+depend on the input. A \emph{logspace reduction of linear output
+length} from a language $\mathcal A$ to a language $\mathcal B$ is a
+map $f$ with $x\in\mathcal A\Leftrightarrow f(x)\in\mathcal B$ that a
+transducer computes in space
+$O(\log(n+2))$ with $|f(x)|=O(n+1)$. A language is
+\emph{$\Sigma^0_1$-complete} under such reductions if it is computably
+enumerable and every computably enumerable language of binary words
+reduces to it in this way.
+
+\subsection{Tag systems and the weighted code}\label{sec:tag}
+A \emph{tag system} with deletion number two consists of a finite
+alphabet and a \emph{production} $\pi(j)$, a word over the alphabet,
+for each letter $j$. A step applies to a word of at least two letters.
+It deletes the first two letters and appends the production of the
+first. A \emph{sweep} is the sequence of steps that deletes all
+letters of the current word. Productions are appended behind the old
+letters, so a sweep applies the productions of the letters at
+positions $1,3,5,\ldots$ of the old word, counted from one. We say
+that it \emph{selects} these letters.
+
+A binary \emph{cyclic tag system} consists of \emph{appendants}
+$\alpha_0,\ldots,\alpha_{k-1}\in\{0,1\}^*$. It acts on a binary word,
+the \emph{queue}, and a \emph{phase} $p$. A \emph{read} removes the
+first bit of the queue, appends $\alpha_p$ if that bit is one and
+replaces $p$ by $p+1\bmod k$. Reads are numbered from zero and the
+system starts at phase zero, so read $i$ takes place at phase
+$i\bmod k$. All cyclic tag systems below have 396 appendants.
+
+\begin{definition}[weighted code~\cite{vukovic54}]\label{def:weighted}
+Let $\pi$ be a tag system on the letters $0,\ldots,150$ whose
+productions have at most four letters. The \emph{frame} of a letter
+$j$ is the word of 198 bits with a single one, at position $j$. A
+\emph{pad} of type $k\in\{0,\ldots,4\}$ consists of two halves of 198
+bits. It has $1+23(4-k)$ ones, placed at the right ends of the halves,
+of which the second receives up to 47 ones before the first receives
+any. The \emph{cyclic program} of $\pi$ has the 396 appendants
+$\alpha_0,\ldots,\alpha_{395}$, where $\alpha_p$ consists of the frames
+of the $k$ letters of $\pi(p)$ followed by a pad of type $k$ if
+$p\le150$, and of a pad of type zero if $p>150$. The \emph{weighted
+code} of a tag word consists of the frames of its letters followed by
+three pads of type four. The \emph{weight} of a binary word is the
+number of its zeros plus ten times the number of its ones.
+\end{definition}
+
+The ones of a pad lie at positions 151 to 197 of its halves, and a pad
+of type four has a single one, the last bit of its second half.
+
+\subsection{The layout}\label{sec:layout}
+We recall the layout of~\cite{vukovic54}, with its terms. That
+construction has a parameter, the gap, which we set to zero, and we use
+neither its optional padding nor a translation. \emph{Digit} $j$ of
+a configuration consists of the cells $4j,\ldots,4j+3$ and is written
+as a hexadecimal digit in typewriter type, most significant bit first,
+so that the digit $\hex1$ stands for the cells $0001$. A \emph{tick}
+is four steps of $R$. The map $R^4$ acts on digits with radius one and
+fixes the \emph{background}, the configuration all of whose digits are
+$\bg=1101$. In the usual terms, digits and ticks are the cells and the
+steps of the fourth iterate of $R$ after grouping cells into blocks of
+four, and the stations and moving words below are particles at rest and
+in motion. The \emph{pitch} is $P=2^{24}$ digits. \emph{Slot} $k$
+consists of the digits $kP,\ldots,(k+1)P-1$, and digit $kP$ is its
+\emph{origin}. A slot is \emph{empty} if all its digits are $\bg$.
+
+A \emph{station} is a word of digits that $R^4$ leaves unchanged when
+it is surrounded by the background. Unless stated otherwise it begins
+at the origin of a slot. A \emph{moving word} travels through the
+background by one digit per tick, to the west or to the east, and its
+\emph{anchor} is the position of its first digit. An \emph{encounter}
+is the collision of a moving word with a station. It may change the
+moving word, and it may leave the station in place, change it or
+remove it. In the last case we say that the station is \emph{consumed}.
+Table~\ref{tab:stations} lists the stations and moving words that
+occur below. A \emph{reply} is a word that a terminal sends east when
+it is consumed. The \emph{record} $T_{2+16b}$ stores a bit $b$ of the
+queue. The \emph{train} $G_k$ of \emph{amplitude} $k\ge1$ consists of
+$k$ copies of $\hex{11d11}$, its \emph{particles}, separated by
+$\hex{ddd}$, and has $8k-3$ digits. A \emph{subtractor} $Q_c$ of
+\emph{charge} $c\in\{3,4,5\}$ removes $c$ particles from a train of
+larger amplitude and is consumed.
+
+\begin{table}[ht]
+\centering\small
+\caption{Stations and moving words of the layout
+of~\cite{vukovic54}. The terminals depend on a parameter
+$\vartheta$.}\label{tab:stations}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Name & Word & Role\\\midrule
+Record $T_j$ & $\hex{f8}\,\hex7^{\,j}\,\hex{e1}$ &
+  $T_2$ and $T_{18}$ store the queue bits 0 and 1\\
+Subtractor $Q_3$ & $\hex{c7c3f77777ef}$ & removes three particles from a train\\
+Subtractor $Q_4$ & $\hex{c71f870eee1}$ & removes four particles from a train\\
+Subtractor $Q_5$ & $\hex{c71dc77ef}$ & removes five particles from a train\\
+Candidate for 0 & $\hex{c7ee1}\,T_2$ & is erased or becomes the record $T_2$\\
+Candidate for 1 & $T_{18}$ & is erased or becomes a record\\
+Terminal for 0 & $\hex f\,\hex7^{\,2\vartheta-2}\,\hex{e1c7ef}$ & sends a reply east\\
+Terminal for 1 & $\hex c\,\hex7^{\,2\vartheta-9}\,\hex{c7e1f70e1}$ & sends a reply east\\
+Receiver & $\hex{c38771df}\,\hex7^{\,2473}$ &
+  is consumed by a reply and sends a word west\\\midrule
+Train $G_k$ & $(\hex{11d11ddd})^{k-1}\,\hex{11d11}$ & carries the amplitude $k$ west\\
+Read command & $\hex{11ddd11d}\,\hex1^{4958}$ & travels west and consumes a record\\
+Trigger & $\hex{c45c45ddc45c45}$ & travels east and starts the first read\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{definition}[batches and the initial configuration]\label{def:layout}
+Let $\alpha=b_1\cdots b_k$ be a binary word of weight $1233$ that
+ends in one. Its \emph{amplitude data} are the pairs $(\delta_j,\mu_j)$,
+$1\le j\le k$, given by
+\[
+ (\delta_1,\mu_1)=(8,1242),\qquad \delta_{j+1}=\delta_j+1+9b_j,\qquad
+ \mu_{j+1}=1235-\delta_{j+1}.
+\]
+The \emph{batch} of $\alpha$ is the sequence of stations that
+consists, for $j=1,\ldots,k$ in turn, of
+$\lfloor(\mu_j-1-3b_j)/3\rfloor$ subtractors, all of charge three
+except the last, which has charge $3+((\mu_j-1-3b_j)\bmod3)$, then of
+the candidate for $b_j$ and of the terminal for $b_j$ with parameter
+$\vartheta=\delta_j+6$ if $j<k$ and $\vartheta=\delta_k+2$ if $j=k$.
+
+A \emph{program} is a sequence $\alpha_0,\ldots,\alpha_{395}$ of such
+words. Let $D_p$ be the number of stations in the batches of
+$\alpha_0,\ldots,\alpha_{p-1}$. The \emph{station counts} of the
+program are $C=D_{396}$ and $D=D_{98}$, and its \emph{program front}
+at read $i$ is the slot
+\begin{equation}\label{eq:front}
+ L_i=-D_{i\bmod396}-\lfloor i/396\rfloor\,C .
+\end{equation}
+The \emph{initial configuration} of the program and of a binary word
+$\beta_0\cdots\beta_{n_\beta-1}$, the \emph{queue}, is the following
+configuration. The slots $0,-1,-2,\ldots$ hold, one station per slot,
+the batches of $\alpha_0,\alpha_1,\ldots,\alpha_{395},\alpha_0,\ldots$
+in this order. Slot $n_\beta-j$ holds the record $T_{2+16\beta_j}$ for
+$0\le j<n_\beta$. Every slot from $n_\beta+1$ on holds a receiver. The
+trigger has its anchor at digit $n_\beta P+P/2$. All other digits are
+$\bg$.
+\end{definition}
+
+\begin{lemma}[batches]\label{lem:batches}
+Let $\alpha=b_1\cdots b_k$ and $(\delta_j,\mu_j)$ be as in
+Definition~\ref{def:layout}.
+\begin{enumerate}[label=(\alph*),nosep]
+\item We have $k\ge2$, and $\delta_j\ge8$ and $\delta_j+1+9b_j\le1231$ for
+$j<k$, and $(\delta_k,\mu_k)=(1231,4)$. Consequently $\mu_j-1-3b_j\ge4$ for
+$j<k$ and $\mu_k-1-3b_k=0$.
+\item The batch of $\alpha$ begins with at least 412 subtractors, the
+first of which is $Q_3$. Its last bit contributes only a candidate and
+a terminal.
+\item For a program, $0=D_0<D_1<\cdots<D_{396}=C$. The program front
+$L_i$ belongs to $\{-D-jC:j\in\mathbb Z\}$ if and only if
+$i\bmod396=98$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+By induction $\delta_j$ is eight plus the weight of $b_1\cdots b_{j-1}$.
+The last bit is a one, of weight ten, and the weight of $\alpha$ is
+$1233$. Hence $k\ge2$, $\delta_k=8+1223$ and $\mu_k=4$, and
+$\delta_j+1+9b_j=\delta_{j+1}\le1231$ for $j<k$. For $1<j<k$ this gives
+$\mu_j-1-3b_j=1234-\delta_j-3b_j\ge4+6b_j$, and for $j=1$ the amount is
+$1241-3b_1$. This proves~(a). The first bit therefore contributes
+$\lfloor(1241-3b_1)/3\rfloor\ge412$ subtractors, of which all but the
+last have charge three, and~(b) follows. For~(c), every batch is
+nonempty, so the numbers $D_p$ increase. If $L_i=-D-jC$, then
+$D_{i\bmod396}\equiv D_{98}$ modulo $C$. Both numbers lie in $[0,C)$,
+so $i\bmod396=98$. The converse is immediate.
+\end{proof}
+
+\input{layout}
+
+\emph{A read in outline} (Figure~\ref{fig:layout}). The initial
+configuration simulates the cyclic tag system of its program on its
+queue~\cite{vukovic54}. The
+records between the program and the receivers hold the queue, with its
+first bit $\beta$ in the easternmost record. A read command from a
+receiver consumes this record, and a train of amplitude $1242+8\beta$
+continues to the first unused station of the program, which at read
+$i$ is in slot $L_i$. There the batch of the current appendant is used
+up bit by bit. For the bit $b_j$ the subtractors reduce the amplitude
+from $\mu_j+\beta\delta_j$ to $1+3b_j+\beta\delta_j$, and the candidate and
+the terminal send a reply east. The candidate remains as a record of
+$b_j$ if $\beta=1$, which appends the appendant to the queue, and is
+erased if $\beta=0$. The reply consumes the first unused receiver,
+which sends a train of amplitude $\mu_{j+1}+\beta\delta_{j+1}$ for the
+next bit or, after the last bit, the next read command.
+Table~\ref{tab:route} lists these encounters with the words that occur in
+them.
+
+\subsection{The compiled machine}\label{sec:compiled}
+The \emph{interpreter} is the binary machine with 15 states
+of~\cite{vukovic54}. Its table is~\cite[Table~16]{nearywoods} and is
+reproduced in~\suppref{Table}{tab:u15}. We number its states from
+zero. A \emph{tape half} of the interpreter is a binary word $z$ that
+is read outwards from the head, and $\bar z$ is its \emph{value}.
+
+\begin{lemma}[compiler; Vukovic~\cite{vukovic54}]\label{lem:compiler}
+For every binary machine $M$ there is a binary word
+$\lambda=\lambda(M)$ with the following property. Let $M$ start in
+state $q_0$ scanning a bit $b$, with lists $z_L$ and $z_R$ to the
+left and right of the head, nearest bit first. Let
+\[
+ \rho=(01)^{40(6q_0+b+1)}F_0\,F(z_R)\,F_3\,F(z_L^{\mathrm{rev}}),
+ \qquad F_j=(01)^{10j+3}11 ,
+\]
+where $F(z)=F_{1+z_1}\cdots F_{1+z_k}$ for a list $z=z_1\cdots z_k$
+and $z_L^{\mathrm{rev}}$ is $z_L$ reversed. Then $M$ halts if and only
+if the interpreter halts when started in state zero scanning zero,
+with left tape half $\lambda$ and right tape half $\rho$.
+\end{lemma}
+
+The word $\lambda(M)$ codes the instructions of $M$ and is described
+in~\suppref{Appendix}{app:example}. We do not reprove this lemma. It is the halting theorem of the
+compiler in the formal development of~\cite{vukovic54}, with the gap
+equal to zero~\suppref{Table}{tab:sources}. The
+interpreter simulates each step of $M$ by a positive number of its own
+steps, in a variant of the method of Neary and
+Woods~\cite{nearywoods}. The development
+does not state the form of $\rho$ as a theorem. We obtained it by
+unfolding five definitions. The right half consists of a control for
+the state and the scanned bit, a mark, the right list, a boundary and
+the reversed left list. Each state has six controls, of which the
+first two belong to the scanned bits zero and one. The control with
+index $6q_0+b$ is coded by $40(6q_0+b+1)$ zeros, and the mark, the
+bits zero and one and the boundary are coded by $0^{10j+3}11$ for
+$j=0,1,2,3$. Finally each zero is replaced by $01$.
+
+For an instance we write $\lambda$ and $\rho$ for the two tape halves
+of Lemma~\ref{lem:compiler}, $\lv$ and $\rv$ for their values and
+$n_\rho=|\rho|$. Table~\ref{tab:notation} collects the notation that
+is used in more than one section.
+
+\begin{table}[ht]
+\centering\small
+\caption{Notation.}\label{tab:notation}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}ll@{\quad}ll@{}}
+\toprule
+$R$ & Rule~54 & $M,q_0,s$ & machine, start state, number of states\\
+$\tau_\pm$, $a_\pm$, $v$ & tails, their periods, middle & $w,n,m$ & input word, $|w|$, $\max(n-1,0)$\\
+$\bg$, $P$ & background digit, pitch $2^{24}$ & $\lambda,\rho$ & tape halves of the interpreter\\
+$T_j$, $G_k$, $Q_c$ & record, train, subtractor & $\lv,\rv,n_\rho$ & their values, $|\rho|$\\
+$\alpha_p$, $(\delta_j,\mu_j)$ & appendant, amplitude data & $\pi$, $[j]$ & production, letter with code $j$\\
+$b_j$, $x_j$ & bits of an appendant, of $\rv$ & $\theta$, $\vartheta$ & head letter, parameter of a terminal\\
+$D_p$, $C$, $D$ & station counts & $N$ & number of bits loaded per counter\\
+$\beta_i$, $n_\beta$ & bit of read $i$, length of the queue & $A(w)$ & compact configuration\\
+$L_i,\Omega_i$ & fronts at read $i$ & $T$, $k$ & steps of $M$, of the interpreter\\
+$t_i$ & checkpoint of read $i$ & $\mathcal H$, $U$, $e(x)$ & halting language, its machine, its input\\
+$\varpi$, $S_{10}$ & halting word, ten offsets & $\eta,\widehat\eta,S_8$ & long word, padded word, eight offsets\\
+$\tilde\pi$ & tag system with $\tilde\pi(98)=[4]$ & $\Delta,\ell,h,J,K$ & constants of Section~\ref{sec:original}\\
+\bottomrule
+\end{tabular}
+\end{table}

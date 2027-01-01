@@ -88,7 +88,7 @@ and 13 [combined](Strong.lean) audit entries and the eight
 For membership and the abstract completeness of K alone, run
 `python3 -B lean/Computability/check.py --mathlib "$MATHLIB"` without building Strong.
 
-For [Theorem 5 of the census](../../papers/census/census.pdf#page=15),
+For [Theorem 7.2 of the census](../../papers/census/census.pdf#page=25),
 use [printed.py](../Rule54/printed.py) with the same Mathlib checkout
 and a retained Rule 54 build. If `$JOINT` already contains both
 the occurrence and planar proofs, run only the last command.

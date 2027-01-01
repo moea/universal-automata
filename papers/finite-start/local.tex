@@ -1,0 +1,59 @@
+% Local conventions of the finite-start article and its supplement.
+% They override the shared preamble without changing it.
+\usepackage{xr,refcount,longtable}
+
+% One counter for all numbered statements, restarted in every section.
+\makeatletter
+\@for\resultenv:=lemma,proposition,corollary,theoremx,definition\do{%
+  \expandafter\let\csname\resultenv\endcsname\relax
+  \expandafter\let\csname end\resultenv\endcsname\relax
+  \expandafter\let\csname c@\resultenv\endcsname\relax
+  \expandafter\let\csname the\resultenv\endcsname\relax
+  \expandafter\let\csname theH\resultenv\endcsname\relax
+  \expandafter\let\csname p@\resultenv\endcsname\relax
+  \expandafter\let\csname cl@\resultenv\endcsname\relax}
+\makeatother
+\theoremstyle{plain}
+\newtheorem{theoremx}{Theorem}[section]
+\newtheorem{lemma}[theoremx]{Lemma}
+\newtheorem{proposition}[theoremx]{Proposition}
+\newtheorem{corollary}[theoremx]{Corollary}
+\newtheorem*{shortform}{Theorem~\ref*{thm:polynomial}, short form}
+\theoremstyle{definition}
+\newtheorem{definition}[theoremx]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theoremx]{Remark}
+
+% Titles of the article and of its supplement.
+\newcommand{\articletitle}{Finite-Start Halting Detection in Two-State Cellular Automata with the von Neumann Neighbourhood}
+\newcommand{\supplementtitle}{Routing, Encoding and Memory Bounds for Finite-Start Halting Detection}
+
+% Cross-references between the article (prefix M-) and the supplement (prefix
+% S-). Numbers and pages come from the .aux file of the other document.
+% \suppref{Appendix}{label} prints [n, Appendix A.1]; \mainref{Lemma}{label}
+% prints Lemma 4.2 with a link to the page of the article.
+\DeclareRobustCommand{\supplink}[2]{\paperlink[\getpagerefnumber{S-#1}]{finite-start/supplement.pdf}{#2}}
+\newcommand{\suppref}[2]{\cite[\supplink{#2}{#1~\ref*{S-#2}}]{finitesupp}}
+\newcommand{\mainlink}[2]{\paperlink[\getpagerefnumber{M-#1}]{finite-start/finite-start.pdf}{#2}}
+\newcommand{\mainref}[2]{\mainlink{#2}{#1~\ref*{M-#2}}}
+\newcommand{\maineq}[1]{\mainlink{#1}{\textup{(\ref*{M-#1})}}}
+
+% A declaration of the formal development: file below lean/ without its
+% extension, then the name that is printed.
+\newcommand{\decl}[2]{\repofile{lean/#1.lean}{\code{#2}}}
+% A file below lean/, printed with its path and without the extension.
+\newcommand{\leanfile}[1]{\repofile{lean/#1.lean}{\nolinkurl{#1}}}
+\newcommand{\strongfile}[1]{\repofile{lean/Strong/#1}{\nolinkurl{#1}}}
+% The imported compiler, at the revision that is used.
+\newcommand{\upurl}{https://github.com/SpectralOP/rule54/blob/2be37e794e10230edf76c3546af7b595976b7c4c}
+\newcommand{\updecl}[2]{\href{\upurl/lean/Rule54Lean/#1.lean}{\code{#2}}}
+
+% Notation used in both documents.
+\newcommand{\F}{F_r}
+\newcommand{\Ln}{\mathcal L}          % one step of Rule 90
+\newcommand{\reg}[1]{\mathsf{#1}}     % a register of a controller
+\newcommand{\qm}[1]{\left[#1\right]}
+\renewcommand{\topfraction}{.9}
+\renewcommand{\bottomfraction}{.6}
+\renewcommand{\textfraction}{.08}
+\renewcommand{\floatpagefraction}{.85}

@@ -1,101 +1,107 @@
 \input{../shared/article-preamble}
 \input{../shared/citation-order}
-\hypersetup{pdftitle={Smaller Alphabets and Tile Sets for Intrinsic Simulation},pdfauthor={Moe Aboulkheir}}
-\theoremstyle{plain}
-\newtheorem{lemmavariant}{Lemma}
-\renewcommand{\thelemmavariant}{2$'$}
+\hypersetup{pdftitle={The Cost of Intrinsic Simulation in Two-Dimensional Cellular Automata: Supplement},pdfauthor={Moe Aboulkheir}}
+\input{results}
 \begin{document}
 % Initialise URL fonts before pdfTeX uses them at smaller sizes in the figures.
 {\small\setbox0=\hbox{\nolinkurl{https://hdl.handle.net}}}
-\title[Smaller Alphabets and Tile Sets]{Smaller Alphabets and Tile Sets for Intrinsic Simulation}
+\title[The Cost of Intrinsic Simulation: Supplement]{The Cost of Intrinsic Simulation\\
+in Two-Dimensional Cellular Automata: Supplement}
 \input{../shared/byline}
 \begin{abstract}
-For each binary rule of Manhattan radius at most three, we construct
-a 37-state cross automaton that simulates it with one host cell per
-target cell and three host ticks per target step. The final transition depends
-on the target rule. With a compact cubic lookup, rule 3506 simulates
-every binary cross rule using square blocks of side $78{,}936$
-and $321{,}552$ host ticks per target step.
-We also give two fixed intrinsically universal cross automata with
-six and four states. Each simulates every binary cross rule with
-blocks of side 1,300 and 4,200 ticks per target step. For a new host,
-64 local runs certify the projected street automaton. A 40-run test establishes universality
-by retaining the cubic storage signal on one checkerboard parity.
-We also classify two gap signals and prove the restriction on
-components of still wires.
+This supplement contains the proofs, coordinates and data omitted from the
+article, and further constructions with fewer states and shorter
+verifications. It gives the complete rule and the correctness proof of the
+automaton with a fixed number of states that sorts records and simulates
+groups of cells, the invariant of the balanced lookup, and the squares and
+tiles of the two-state simulators. A compact cubic lookup lets Banks'
+automaton simulate every two-state von Neumann rule with blocks of side
+$78{,}936$ and slowdown $321{,}552$. For each two-state automaton whose
+neighbourhood lies within $\ell_1$ distance three, we construct a simulator
+with 37 states on the von Neumann neighbourhood. We give shift-free
+universal von Neumann rules with six and with four states, and two criteria
+that certify a new simulator by 64 and by 40 local runs. We also classify two
+signals that travel as gaps in wires, prove a restriction on the fixed points
+of twelve rules, and show that shift-free universality is undecidable in the
+plane.
 \end{abstract}
 \maketitle
+\pdfbookmark[1]{\contentsname}{contents}
+\tableofcontents
 
-\runin{Conventions.}This supplement accompanies
-\paperlink{intrinsic/intrinsic.pdf}{\emph{Optimal Costs of Exact Square-Block Simulation and Thirteen Universal Classes of Two-State Isotropic Cellular Automata}}~\cite{companionIntrinsic}.
-We use \paperlink[3]{intrinsic/intrinsic.pdf}{Definition~1} of the main article.
-Each target symbol has a distinct square block of side $w$, using
-$w^2$ host cells per encoded target cell.
-Replacing symbols by blocks defines $E$. For host $F$ and target $f$,
-one target step takes $g$ host ticks if $F^g(E(c))=E(f(c))$ for every configuration $c$,
-with $w,g>0$. A host is intrinsically universal if it simulates every
-planar cellular automaton with a finite alphabet and finite neighbourhood.
-The cross consists of a site and its four nearest neighbours.
+This supplement accompanies the article \emph{The Cost of Intrinsic
+Simulation in Two-Dimensional Cellular
+Automata}~\cite{companionIntrinsic}, referred to as the article. Its theorems
+use the following parts: the cubic layouts of Appendix~\ref{app:cubic} for
+\art[29]{cor:compact}{Corollaries~6.10 and~6.11 of the article}, the devices of
+Appendix~\ref{app:devices} and the squares of Appendix~\ref{app:squares} for
+\art[24]{thm:A}{Theorem~6.1}, the invariant of Appendix~\ref{app:layout} for
+\art[20]{lem:balanced}{Lemma~5.1}, and Appendix~\ref{app:sorting} for
+\art[12]{lem:mesh}{Lemma~3.16}. Proposition~\ref{prop:42}, the criteria in
+Appendices~\ref{sec:small} and~\ref{sec:targets}, the theorem of
+Appendix~\ref{sec:8} and the two results of Appendix~\ref{sec:complements} are
+mentioned there without being used in a proof. The article does not use the remaining results: the lower bound in
+Appendix~\ref{sec:disjoint}, Propositions~\ref{prop:both-kinds}
+and~\ref{prop:targets} and the classification of signals in
+Appendix~\ref{sec:4}.
 
-\hyperref[app:records]{Appendix~A} changes how a cross collects
-distant symbols. \hyperref[app:small]{Appendix~B} gives the cubic
-lookup and uses its stored bits to certify smaller tile sets.
-\hyperref[sec:4]{Appendix~C} classifies signals on still wires.
-\hyperref[app:devices]{Appendix~D} follows a bit through each type of
-gate. \hyperref[sec:rect]{Appendix~E} extends the cost and occurrence
-arguments to rectangles with drift. Numbering continues from the article.
+We use the definitions and notation of the article, in particular von Neumann
+rules and their numbering, simulation with blocks of side $w$, slowdown $g$ and
+shift $d$, and shift-free universality
+(\art[4]{def:1}{Definition~2.1 of the article}).
 
-\setcounter{proposition}{2}
-\setcounter{lemma}{4}
-\setcounter{definition}{2}
-\setcounter{theoremx}{4}
 \appendix
 \section{Sharing registers for large neighbourhoods}\label{app:records}
-For a binary rule reading two sites at distance three, the path reduction
-of \paperlink[14]{intrinsic/intrinsic.pdf}{Section~5.4} takes
-$2+2\cdot2^2=10$ states and three steps. For dense neighbourhoods
-we can share storage between paths.
+For a two-state automaton that reads two cells at distance three, the
+reduction of
+\art[23]{prop:radius}{Proposition~5.3 of the article}
+takes $2+2\cdot2^2=10$ states and three steps. For dense
+neighbourhoods the walks can share registers.
 
-Choose $D_0=\{0\},D_1,\ldots,D_r$ with $D_r$ covering the requested
-offsets and $D_{i+1}\subseteq D_i+C$ for the unit cross $C$.
-Store the symbols at offsets $D_i$. For $u\in D_{i+1}$ choose
-$u=v+w$ with $v\in D_i,w\in C$. Read field $v$ at neighbour $w$.
-Apply the target directly at step $r$. For a $q$-symbol target this
-uses $\sum_{i<r}q^{|D_i|}$ states. Taking entire Manhattan balls
-gives $|D_i|=1+2i(i+1)$.
+Let $\Lambda_i$ be the $\ell_1$ ball of radius $i$, so that
+$\Lambda_1$ is the von Neumann neighbourhood, and let
+$\Phi_0=\{0\},\Phi_1,\ldots,\Phi_{\bar r}$ be sets of offsets such
+that $\Phi_{\bar r}$ contains the neighbourhood of the simulated
+automaton and $\Phi_{i+1}\subseteq\Phi_i+\Lambda_1$. After $i$ steps
+a cell stores a \emph{record} of the states at the offsets in
+$\Phi_i$, with one \emph{field} for each offset: for
+$u\in\Phi_{i+1}$, written as $u=v+\nu$ with $v\in\Phi_i$ and
+$\nu\in\Lambda_1$, it reads the field $v$ of its neighbour at $\nu$.
+The simulated rule is applied directly at step $\bar r$. For a
+simulated automaton with $q$ states this uses
+$\sum_{i<\bar r}q^{|\Phi_i|}$ states. With entire balls,
+$|\Phi_i|=|\Lambda_i|=1+2i(i+1)$.
 
-For the full radius-three diamond let $D_1$ consist of the four unit arms and $D_2$ of the four doubled arms and the two horizontal unit arms. A cross of these six-symbol records covers the diamond. This construction takes $q+q^4+q^6$ states, giving 82 for a binary target, compared with 8,226 for whole balls. We can save further states by storing sums and sharing states between phases.
+For the ball $\Lambda_3$, one may take for $\Phi_1$ the four unit
+arms and for $\Phi_2$ the four doubled arms and the two horizontal
+unit arms. The von Neumann
+neighbourhood of these records with six fields covers the ball. This
+construction takes $q+q^4+q^6$ states, that is $82$ for $q=2$,
+compared with $8{,}226$ for entire balls. Further states are saved by
+storing sums and by sharing states between the phases.
 
 \begin{proposition}[radius three]\label{prop:42}
-For each $q$-state target with offsets of Manhattan norm at most
-three, there is a cross automaton that simulates it with one host cell
-per target cell and three ticks per target step. Its alphabet has $q^5+(q-1)q^2+1$ states for
-$q\ge2$, and $q$ states otherwise. A binary target needs at most 37.
+Let $f$ be a cellular automaton with $q$ states whose offsets have
+$\ell_1$ norm at most three. There is an automaton on the von Neumann
+neighbourhood that has a shift-free simulation of $f$ with blocks of
+side one and slowdown three. It has $q^5+(q-1)q^2+1$ states if
+$q\ge2$, and $q$ states otherwise. For $q=2$ this is $37$.
 \end{proposition}
-The third update evaluates the chosen target rule. For comparison,
-Section~\ref{sec:disjoint} proves a lower bound of 42 states in the
-binary case when the first two updates are translation invariant, all
-three phase alphabets are disjoint full products of bits and the final
-cross must recover the entire radius-three diamond. The construction
-below shares states between phases.
-\begin{proof}
-For $q\le1$ the identity rule suffices. Otherwise identify the alphabet with $\mathbb Z/q\mathbb Z$. Denote the original symbols by their displacements from the site under consideration. Thus $O$ is the centre, $W$ is one step west and $WNN$ one west and two north. The three successive records are
-\[
-  O,\qquad (W,E,N+S),\qquad (WW,EE,SS,W+NN,NW+E).
-\]
-The first step reads the neighbours directly. At step two the west field at the east neighbour gives $O$. Subtract it from the sums at $N$ and $S$ to recover $NN$ and $SS$. The remaining symbols are available directly.
 
-At step three, fields 1--3 of the five records give the fifteen lettered
-sites. Use fields $A_P,B_P$ (4 and 5 at displacement $P$) to recover
-sites 1--10 in order.
-\begin{center}
+The third step evaluates the local rule of $f$, and only this step
+depends on $f$. Proposition~\ref{prop:disjoint} below shows that 42
+states are necessary for $q=2$ when the three phases use disjoint sets
+of states. The construction shares states between the phases.
+
+\begin{figure}[htbp]
+\centering
 \begin{minipage}{.45\linewidth}\centering
 \begin{tikzpicture}[x=1cm,y=-.61cm]
   \foreach \x/\y/\p in {-2/-1/WWN,2/-1/EEN,
     -3/0/WWW,-2/0/WW,-1/0/W,1/0/E,2/0/EE,3/0/EEE,
     -2/1/WWS,0/1/S,2/1/EES,-1/2/WSS,0/2/SS,1/2/ESS,0/3/SSS}{
     \fill[blue!9] (\x-.49,\y-.49) rectangle (\x+.49,\y+.49);
-    \node[font=\scriptsize,inner sep=0pt] at (\x,\y) {$\p$};}
+    \node[font=\scriptsize,inner sep=0pt] at (\x,\y) {$\mathrm{\p}$};}
   \foreach \x/\y/\k in {-1/-2/1,0/-2/2,0/0/3,-1/-1/4,0/-1/5,
     1/-1/6,1/1/7,0/-3/8,-1/1/9,1/-2/10}{
     \fill[orange!20] (\x-.49,\y-.49) rectangle (\x+.49,\y+.49);
@@ -106,154 +112,315 @@ sites 1--10 in order.
 \renewcommand{\arraystretch}{1.25}
 \begin{tabular}{@{}r@{\enspace}l@{\quad}r@{\enspace}l@{}}
 \toprule
-\textbf{1} & $WNN=A_W-WW$ & \textbf{6} & $NE=B_N-WNN$\\
-\textbf{2} & $NN=A_O-W$ & \textbf{7} & $SE=B_S-W$\\
-\textbf{3} & $O=B_W-WWN$ & \textbf{8} & $NNN=A_N-NW$\\
-\textbf{4} & $NW=B_O-E$ & \textbf{9} & $SW=A_S-N$\\
-\textbf{5} & $N=B_E-EE$ & \textbf{10} & $ENN=A_E-O$\\
+\textbf{1} & $\mathrm{WNN}=\lambda_{\mathrm{W}}-\mathrm{WW}$ & \textbf{6} & $\mathrm{NE}=\mu_{\mathrm{N}}-\mathrm{WNN}$\\
+\textbf{2} & $\mathrm{NN}=\lambda_{\mathrm{O}}-\mathrm{W}$ & \textbf{7} & $\mathrm{SE}=\mu_{\mathrm{S}}-\mathrm{W}$\\
+\textbf{3} & $\mathrm{O}=\mu_{\mathrm{W}}-\mathrm{WWN}$ & \textbf{8} & $\mathrm{NNN}=\lambda_{\mathrm{N}}-\mathrm{NW}$\\
+\textbf{4} & $\mathrm{NW}=\mu_{\mathrm{O}}-\mathrm{E}$ & \textbf{9} & $\mathrm{SW}=\lambda_{\mathrm{S}}-\mathrm{N}$\\
+\textbf{5} & $\mathrm{N}=\mu_{\mathrm{E}}-\mathrm{EE}$ & \textbf{10} & $\mathrm{ENN}=\lambda_{\mathrm{E}}-\mathrm{O}$\\
 \bottomrule
 \end{tabular}
 \end{minipage}
-\end{center}
-This reconstructs the entire diamond, so we can read any list of offsets, including repetitions, apply the target rule and encode the resulting symbol. Cancellation works also for composite $q$. With disjoint alphabets the construction uses $q+q^3+q^5$ states, or 42 when $q=2$.
+\caption{The $\ell_1$ ball of radius three around a cell. The fifteen
+states with names are read from the first three fields of the five
+records. The ten numbered states are then obtained from the fourth
+and fifth fields.}\label{fig:radius3}
+\end{figure}
 
-\runin{Recognising the phase.}Encode a symbol $z$ by the triple $(1,0,z)$. Identify each triple $(0,v,r)\ne(0,0,0)$ with the five-tuple $(0,v,r,0,0)$. This leaves the $q^5$ five-tuples, the $(q-1)q^2$ triples with nonzero first field and the zero triple.
+\begin{proof}
+For $q\le1$ the identity suffices. Otherwise we identify the state
+set with $\mathbb Z/q\mathbb Z$ and denote the states of the initial
+configuration by their displacements from the cell under
+consideration. Thus $\mathrm O$ is the state of the cell itself,
+$\mathrm W$ that of the cell one step west and $\mathrm{WNN}$ that of
+the cell one step west and two steps north. The three successive
+records are
+\[
+  \mathrm O,\qquad (\mathrm W,\mathrm E,\mathrm N+\mathrm S),\qquad
+  (\mathrm{WW},\mathrm{EE},\mathrm{SS},\mathrm W+\mathrm{NN},\mathrm{NW}+\mathrm E).
+\]
+The first step reads the neighbours directly. At the second step the
+west field of the east neighbour is $\mathrm O$. Subtracting it from
+the sums held by the north and south neighbours gives $\mathrm{NN}$
+and $\mathrm{SS}$, and the remaining states are available directly.
 
-If all five states on the cross are five-tuples, perform step three. Otherwise read the triples and compare the east field of the west neighbour with the west field of the east neighbour. On encoded symbols these are 0 and 1, so perform step one when they differ. On first-step records both equal $O$, so perform step two when they agree.
+At the third step, the first three fields of the five records give
+the fifteen states named in Figure~\ref{fig:radius3}. For a
+displacement $\delta\in\{\mathrm O,\mathrm W,\mathrm E,\mathrm N,\mathrm S\}$
+let $\lambda_\delta$ and $\mu_\delta$ be the fourth and fifth fields
+of the record at $\delta$. The figure lists how the ten numbered
+states are obtained, in this order. This determines the entire ball,
+so that any list of offsets, including repetitions, can be read and
+the local rule of $f$ applied. The subtractions are valid also for
+composite $q$. With disjoint state sets for the three phases the
+construction uses $q+q^3+q^5$ states, which is $42$ when $q=2$.
 
-It remains to check that a cross of first-step records cannot pass the five-tuple test. If it did, all five west fields would be zero. At the west neighbour the east field would then be zero, since it equals the west field at the east neighbour. Its third field would also vanish, being the sum of the west fields at the north and south neighbours. This gives the zero triple, which we kept separate. Thus the updates are unambiguous on every encoded orbit. Complete the rule arbitrarily on unused crosses.
+To recognise the phase, a state $z$ of $f$ is encoded as the triple
+$(1,0,z)$, and each triple $(0,v,r)\ne(0,0,0)$ is identified with the
+five-tuple $(0,v,r,0,0)$. There remain the $q^5$ five-tuples, the
+$(q-1)q^2$ triples with nonzero first field and the zero triple.
+
+If all five states of the neighbourhood are five-tuples, the rule
+performs step three. Otherwise it reads the triples and compares the
+east field of the west neighbour with the west field of the east
+neighbour. On encoded states these are $0$ and $1$, so it performs
+step one when they differ. On records of the first step both equal
+$\mathrm O$, so it performs step two when they agree.
+
+It remains to show that a neighbourhood of records of the first step
+cannot consist of five-tuples. If it did, all five west fields would
+be zero. The east field of the west neighbour would then be zero,
+since it equals the west field of the east neighbour. Its third field
+would also vanish, being the sum of the west fields of the north and
+south neighbours. This is the zero triple, which was kept separate.
+Hence the steps are unambiguous on the orbit of every encoded
+configuration. The rule is arbitrary on all other neighbourhoods.
 \end{proof}
 
-\subsection{Lower bounds for disjoint alphabets}\label{sec:disjoint}
-Suppose the first two updates are translation invariant, the
-alphabets for symbols and both records are disjoint full products,
-and the final cross determines the whole diamond. Let $q\ge2$.
+\subsection{Lower bounds for disjoint state sets}\label{sec:disjoint}
 
-\runin{Unmodified symbols.}To recover the axial extremities, the
-first record must store all four unit arms and the second all four
-doubled arms. The crosses about the latter miss the centre and its
-four diagonal neighbours. One more cross cannot cover all five.
-Thus four and six fields respectively are necessary.
+We consider constructions in three steps of the following form. A
+first map, applied at every cell, computes a record from the states in
+the von Neumann neighbourhood of the cell. A second map computes a
+second record from the five first records in that neighbourhood. The
+five second records in the neighbourhood must then determine all $25$
+states in the ball $\Lambda_3$ around the cell.
 
-\runin{Linear records.}Over a field, five second-step fields are
-necessary since the five final sites must supply rank 25. Suppose
-two first-step fields suffice, with convolution kernels $A,B$ on
-the cross. The last two steps see just 26 field values on the
-radius-two diamond. At each of the five final sites commutativity
-gives the relation $B(Ac)-A(Bc)=0$. If either kernel is nonzero,
-these five relations are independent. In a proposed dependence,
-retain a channel with nonzero kernel. Choose the lexicographically
-last translate with nonzero coefficient. Its last supported entry
-cannot occur in an earlier translate. Thus the rank is at most 21.
-The zero kernels clearly fail. For linear maps modulo $q$, restrict
-inputs to multiples of $q/p$ for a prime divisor $p$ and apply the
-same argument over the field of order $p$.
+\begin{proposition}[disjoint records]\label{prop:disjoint}
+Let $q\ge2$, and consider a construction of this form.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item If every field of a record is the state at a fixed offset, then
+the first record has at least four fields and the second at least
+six.
+\item If the records are linear over $\mathbb Z/q\mathbb Z$, then the
+first record has at least three fields and the second at least five.
+\item If $q=2$, with arbitrary maps, then the first record has at
+least three bits and the second at least five.
+\end{enumerate}
+In particular, an automaton for $q=2$ whose states, first records and
+second records form disjoint sets, each consisting of all words of
+bits of a fixed length, has at least $2+2^3+2^5=42$ states.
+\end{proposition}
+\begin{proof}
+\textup{(i)} To recover the ends of the four arms, the first record
+must store all four unit arms and the second all four doubled arms.
+The von Neumann neighbourhoods of the latter miss the centre and its
+four diagonal neighbours, and one further neighbourhood cannot cover
+all five.
 
-\runin{Nonlinear binary records.}Write $B_i$ for the radius-$i$
-diamond. The first update must distinguish all assignments on $B_3$
-by its 13 records on $B_2$, since all later information at the centre
-factors through them. Suppose each record has at most two bits.
-For each centre value $c$ the update $F_c$ colours the 16 four-bit
-arm words with at most four colours. Flipping an axial extremity
-of $B_3$ can affect only one record on $B_2$, whose other inputs
-are arbitrary. Thus words differing in one bit have different colours.
+\textup{(ii)} Suppose first that $q$ is prime, so that the records are
+linear over a field. Five fields are necessary at the second step,
+since the five last cells must supply rank $25$. Suppose that two
+fields suffice at the first step, with convolution kernels
+$\kappa_1,\kappa_2$ on the von Neumann neighbourhood. If both kernels
+are zero, the records carry no information. Otherwise, the last two
+steps see only $26$ field values on the $\ell_1$ ball of radius two.
+At each of the five last cells commutativity gives the relation
+$\kappa_2(\kappa_1c)-\kappa_1(\kappa_2c)=0$. These five relations are
+independent: in a supposed dependence, consider a field with nonzero
+kernel and the lexicographically last translate with nonzero
+coefficient, whose last supported entry cannot occur in an earlier
+translate. Thus the rank is at most $21<25$. For composite $q$ the
+same argument applies over the field of order $p$, for a prime
+divisor $p$ of $q$, after restricting the inputs to multiples of
+$q/p$.
 
-A \repofile{data/binary_radius.py}{Python check} outside Lean
-enumerates the $110{,}155$ such colourings with words 0 and 1 assigned
-colours 0 and 1, possible by relabelling. Put $c$ at all eight sites
-of distance two. For two inputs agreeing on $B_2$ the five inner
-records agree and the other eight use only $F_c$. Seven pairs of
-25-bit masks and their reflections, rotations and complements give
-collisions for all but 14 normalised colourings. The masks need only
-specify the arms of those eight sites, since none is an arm of another.
+\textup{(iii)} The first step must distinguish all assignments on $\Lambda_3$ by its $13$
+records on $\Lambda_2$, since all later information at the centre
+factors through them. Suppose that each record has at most two bits.
+For each state $c$ of the centre, the first step then colours the $16$
+words of four bits on the arms with at most four colours. Call this
+colouring $\Gamma_c$. Changing the end of an arm of $\Lambda_3$ can
+affect only one record on $\Lambda_2$, whose other inputs are
+arbitrary. Hence words differing in one bit have different colours.
 
-Keep $F_0$ normalised and allow all 24 relative colour permutations
-for $F_1$. Nine further pairs and their transforms give a collision on
-all of $B_2$ in each of the $14^2\cdot24=4{,}704$ cases. The transforms
-supply test inputs without assuming symmetry of the update.
+A computer enumeration (Appendix~\ref{app:verification}) finds
+$110{,}155$ such colourings in which the words $0$ and $1$ have the
+colours $0$ and $1$, which may be assumed after relabelling. Let all
+eight cells at distance two hold $c$. For two inputs that agree on
+$\Lambda_2$ the five inner records agree and the other eight use only
+$\Gamma_c$. Seven pairs of masks of $25$ bits, with their reflections,
+rotations and complements, give collisions for all but $14$ normalised
+colourings. The masks need only specify the arms of those eight cells,
+since none is an arm of another. With $\Gamma_0$ normalised and all
+$24$ relative permutations of the colours allowed for $\Gamma_1$, nine
+further pairs and their transforms give a collision on all of
+$\Lambda_2$ in each of the $14^2\cdot24=4{,}704$ cases. The transforms
+supply test inputs and do not assume any symmetry of the rule.
 
-Thus three first-step bits are necessary. The five final records must
-convey 25 bits, so each needs at least five bits. With disjoint full
-binary alphabets this forces $2+2^3+2^5=42$ states.
-Proposition~\ref{prop:42} saves five by sharing two symbol states and
-three triples. The bound leaves open records with five to seven
-first-step values and methods tailored to the target function.
-We make no optimality claim for 37 states.
+Thus three bits are necessary at the first step. The five last records
+must convey $25$ bits, so each needs at least five bits.
+\end{proof}
 
-\section{The cubic lookup and smaller tile sets}\label{app:small}
+Proposition~\ref{prop:42} saves five states by sharing two states of
+$f$ and three triples between the phases. The bound leaves open
+records with five to seven values at the first step and methods
+adapted to the simulated rule. We make no claim of optimality for 37
+states.
+
+\section{The cubic lookup and smaller sets of tiles}\label{app:small}
 
 Recall the street automaton $U$
-(\paperlink[15]{intrinsic/intrinsic.pdf}{Definition~2}).
-Even rows run east and odd rows west. Even columns run south and
-odd columns north. Each tile has a fixed kind and sends one bit
-along each street. At $(x,y)$ the main input $a$ is horizontal
-when $x+y$ is even and vertical otherwise. Write $b$ for the other
-input. Listing the main output first, a pass sends $(0,b)$ and a gate sends
-$(\gamma,\gamma)$ with $\gamma=a\land\neg b$. A cell of $U$ groups a $2\times2$
-square of tiles and so has $8^4$ possible states.
+(\art[25]{def:5}{Definition~6.3 of the article}).
+Even rows run east and odd rows west, even columns run south and odd
+columns north. Each tile has a fixed kind and two bits, one on its row
+and one on its column. At $(x,y)$ the main input $a$ is horizontal
+when $x+y$ is even and vertical otherwise, and $b$ is the other input.
+With the main output listed first, a pass outputs $(0,b)$ and a gate
+outputs $(\gamma,\gamma)$ with $\gamma=a\land\neg b$. A cell of $U$
+is a $2\times2$ square of tiles and so has $8^4$ states.
 
 \input{cubic}
 
-\needspace{13\baselineskip}
 \subsection{One bit per tile}\label{sec:small}
 
-For the rest of Appendix~B we use the original layout of
+For the rest of this appendix we use the layout of
 Lemma~\ref{lem:wave}, including its storage coordinates.
 
-After one step of $U$ a pass shows $(0,s)$ and a gate $(s,s)$
-in port order $(a,b)$. Keep just the kind and $s$. This gives a
-street automaton $V$ with $4^4=256$ states per cell. Write $I$ for
-restoring the missing bit and $P$ for discarding it. Then $PI=1$,
-$IPU=U$ and $V=PUI$, so $IV=UI$.
+After one step of $U$ a pass holds $(0,\chi)$ and a gate
+$(\chi,\chi)$, in port order $(a,b)$, for some bit $\chi$, which we
+call the \emph{signal} of the tile. Keeping only the kind and the
+signal defines an automaton $U_1$ with $4^4=256$ states. Let $\varepsilon$ be the map that restores the
+missing bit and $\varrho$ the map that discards it. Then
+$\varrho\varepsilon$ is the identity, $\varepsilon\varrho U=U$ and
+$U_1=\varrho U\varepsilon$, so that $\varepsilon U_1=U\varepsilon$.
 
-\begin{corollary}
-$V$ is intrinsically universal. The costs of the cubic layout still apply.
+\begin{corollary}\label{cor:V}
+The automaton $U_1$ is shift-free universal, with the block sides and
+slowdowns of the cubic layout.
 \end{corollary}
 \begin{proof}
-By the path reduction of \paperlink[14]{intrinsic/intrinsic.pdf}{Section~5.4}
-it suffices to simulate cross rules. Every cubic two-wave start
-has a predecessor at the operation level. Feed $11$ to the active
-storage forks and $00$ elsewhere. The prescribed predecessor
-outputs are distinct and can be set independently. By the \paperlink[16]{intrinsic/intrinsic.pdf}{operation tile lemma}
-every encoded plane is thus an image under $U^{21}$, so $IP$ fixes
-it. This need not hold for arbitrary outputs. In the even--even
-\textbf{join} $(a\lor b,0)$ with old outputs $01$, the gate at
-$(6,12)$ shows unequal bits, which $IP$ changes. On the encoded
-blocks $P$ retains injectivity and $IV=UI$ preserves simulation times.
+By
+\art[23]{prop:radius}{Proposition~5.3 of the article}
+it suffices to simulate von Neumann rules. Every encoded
+configuration of the cubic layout has a predecessor in $\mathcal X$:
+the active storage forks receive $(1,1)$ and all other intersections
+$(0,0)$, and these prescribed outputs of the predecessors are at
+distinct places and can be set independently. By
+\art[25]{lem:2}{Lemma~6.5 of the article}
+every encoded configuration is therefore an image under $U^{21}$, so
+$\varepsilon\varrho$ fixes it. This need not hold for arbitrary bits:
+in the join $(a\lor b,0)$ at even coordinates with old outputs
+$(0,1)$, the gate at $(6,12)$ holds unequal bits, which
+$\varepsilon\varrho$ changes. On the blocks, $\varrho$ remains
+injective, and $\varepsilon U_1=U\varepsilon$ preserves the slowdown.
 \end{proof}
 
-\runin{Both kinds are needed.}With passes alone, each signal in $V$
-enters a main port and dies. In $U$ an initial main-output 1 can
-survive one extra step via the other port. With gates alone, after
-one step both outputs agree and a 1 requires a 1 at the main
-predecessor. Four predecessor steps return to the same tile, so
-signal sets can only shrink every four steps. Consider the uniform
-configurations of the surjective cycle $0\to1\to2\to0$. All encodings
-are images after a positive number of steps, so the obstruction in
-$V$ also applies to $U$. Four simulated rounds advance this cycle
-by one, forcing the three signal sets to contain one another
-cyclically, contrary to injectivity.
+\begin{proposition}[both kinds are necessary]\label{prop:both-kinds}
+Let $f$ be the cellular automaton on three states that applies the
+cyclic permutation $0\mapsto1\mapsto2\mapsto0$ in every cell. In every
+shift-free simulation of $f$ by $U$ or by $U_1$, the blocks contain
+tiles of both kinds.
+\end{proposition}
+\begin{proof}
+The kinds do not change, so the encodings of the three uniform
+configurations have the same kinds. These encodings are distinct and
+are permuted cyclically by the $g$ steps of a round. In particular
+each is the image of a configuration under arbitrarily many steps.
 
-\needspace{6\baselineskip}
-\runin{A smaller test.}For $W,G>0$ fix one family of seam
-histories as in \paperlink[17]{intrinsic/intrinsic.pdf}{Section~6.1}
-of the article. Use the sender's old output on the street in question,
-so the main output of a pass always selects zero. Supply the outer
-lines and check the computed inner borders from tick 0 to tick $G$.
-At $G$ require exact reset of each $W\times W$ picture.
-For $V$ the kind, orientation, displayed bit and input pair give
-$2\cdot4\cdot2\cdot4=64$ runs. Four distinct pictures per orientation
-ensure injectivity. In each of the thirteen hosts the 64 runs leave
-the same rule entries free as the 128.
+With passes alone, every signal in $U_1$ enters a main port at the
+next step and disappears. In $U$ a bit $1$ at a main output can
+initially survive one further step through the other port. Hence
+after two steps all bits are $0$, and the three encodings coincide.
+
+With gates alone, after one step both outputs of a tile agree, and a
+bit $1$ requires a bit $1$ at the main predecessor. Four steps to main
+predecessors return to the same tile, so the set of tiles holding $1$
+can only shrink every four steps. Four rounds advance the cycle by
+one. The three sets of tiles holding $1$ therefore contain one another
+cyclically and are equal, contrary to injectivity.
+\end{proof}
+
+\begin{proposition}[a criterion with 64 runs]\label{prop:runs64}
+Let $F$ be a cellular automaton on the von Neumann neighbourhood and
+let $W,G$ be positive integers. Suppose that the following data are
+given.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item For each of the four parities of the coordinates of a tile, four
+distinct patterns of $W\times W$ cells, one for each kind and each
+value of the bit of a tile of $U_1$.
+\item A family of seam histories as in
+\art[27]{prop:seam}{Proposition~6.7 of the article},
+indexed by the bit that the sending tile holds on the row or column
+crossing the edge. At the main output of a pass this bit is $0$.
+\end{enumerate}
+Suppose that in each of the $2\cdot4\cdot2\cdot4=64$ runs, one for each
+kind, each pair of parities, each bit of the tile and each pair of
+incoming bits, the cells of the square along each edge follow the
+inner line of the corresponding history at every time from $0$ to $G$,
+and that at time $G$ the square shows the pattern of the new state of
+the tile. Then $F$ has a shift-free simulation of $U_1$ with blocks of
+side $2W$ and slowdown $G$, and $F$ is shift-free universal.
+\end{proposition}
+\begin{proof}
+The proof of
+\art[27]{prop:seam}{Proposition~6.7 of the article}
+applies with $U_1$ in place of $U$: each run supplies the outer lines
+and computes the inner ones, and the two runs at an edge use the same
+history. The four distinct patterns for each pair of parities make
+the coding map injective. Universality follows from
+Corollary~\ref{cor:V}.
+\end{proof}
+
+In each of the thirteen representatives of
+\art[24]{thm:A}{Theorem~6.1 of the article}
+the 64 runs leave the same entries of the rule unused as the 128 runs.
 
 \input{targets}
 
-\needspace{9\baselineskip}
 \input{wires}
 
-\section{Gate layouts and verification}\label{app:devices}
+\section{Gate layouts and their verification}\label{app:devices}
 
-\subsection{Signals on still wires}\label{app:wire-gates}
+\phantomsection\label{sec:still-wires}%
+Figure~\ref{fig:carriers} shows the three ways in which the tiles
+carry a bit. In the ten rules with wires a bit $1$ is a gap that
+travels along a band of live cells, and a bit $0$ leaves the wire
+intact. In rules 595 and 603 a bit $1$ is a particle that moves
+diagonally, by one cell on each axis every two steps, and a bit $0$
+leaves the alternating background undisturbed.
+
+In rule 474 a particle arrives for either bit. At the gate with even
+coordinates, the west input $a$ arrives at step $164-128a$ and the
+north input $b$ at step $92-56b$. Only the input $(a,b)=(1,0)$ brings a
+signal close enough to a clock pulse to advance both outputs, which
+then arrive early (bit $1$). Otherwise they arrive late (bit $0$).
+Appendix~\ref{subsec:252} describes the three timing stations and
+derives the flight times.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=.32cm,y=-.32cm,>=stealth,font=\small]
+  \node at (4,-1.5) {3506 \quad Gap};
+  \foreach \x in {0,...,7} \foreach \y in {0,1,2}
+    \fill[blue!70!black] (\x,\y+.5) rectangle ++(.9,.9);
+  \foreach \x/\y in {3/1,4/0}
+    \fill[white] (\x,\y+.5) rectangle ++(.9,.9);
+  \draw[thick,->] (2.95,.05)--(5.3,.05);
+  \node at (4,6.1) {Live wire};
+  \begin{scope}[shift={(17,0)}]
+    \node at (2,-1.5) {603 \quad Particle};
+    \foreach \x/\y in {0/1,1/0,1/2,2/1,2/3,3/2,3/4}
+      \fill[blue!70!black] (\x,\y) rectangle ++(.9,.9);
+    \draw[thick,->] (3.5,.5)--(5.3,2.3);
+    \node at (2,6.1) {Deviations at phase zero};
+  \end{scope}
+  \begin{scope}[shift={(29,0)}]
+    \node at (4,-1.5) {474 \quad Arrival time};
+    \foreach \b/\y/\x/\t in {1/.8/1.8/36,0/3.3/8.2/164}{
+      \draw[->] (0,\y)--(10,\y);
+      \node[left] at (0,\y) {bit $\b$};
+      \fill[blue!70!black] (\x,\y) circle (2pt);
+      \node[above,font=\scriptsize] at (\x,\y) {$\t$};}
+    \node at (4,6.1) {Steps to west input};
+  \end{scope}
+\end{tikzpicture}
+\caption{Carriers of a bit: a gap in a wire of live cells (rule 3506),
+a particle on an alternating background (rule 603, cells that deviate
+from the background at phase zero) and the time of arrival of a
+particle (rule 474, steps until the west input arrives).}\label{fig:carriers}
+\end{figure}
+
+\subsection{Signals on wires}\label{app:wire-gates}
 \begin{figure}[!htbp]
 \centering
 \begin{minipage}[c]{.61\textwidth}
@@ -261,208 +428,195 @@ the same rule entries free as the 128.
 \end{minipage}\hfill
 \begin{minipage}[c]{.355\textwidth}
 \captionsetup{margin=0pt,justification=raggedright}
-\caption{Set~1 at rest, with both bits 0. In the even--even tile $a$
-enters from the west and $b$ from the north. The next tile is turned
-by a quarter turn, offsetting the exits. The thick lines are wires.
-Dead ends absorb signals or supply a constant 0. A 1 changes two cells
-near its exit.}\label{fig:11}
+\caption{The tiles of set~1 at rest, with both bits $0$. In the tile
+at even coordinates $a$ enters from the west and $b$ from the north.
+The next tile is rotated by a quarter turn, which offsets the exits.
+The thick lines are wires. Dead ends absorb signals or supply a
+constant $0$. A bit $1$ changes two cells near its exit.}\label{fig:11}
 \end{minipage}
 \end{figure}
 
-The width-three hosts $3248+8i+256j+2k$, $i,j,k\in\{0,1\}$,
-vary the bits B2o, B4 and S0.
-At $j=k=1$ turning off S2o gives the width-four hosts $3474+8i$.
+A tile, a seam or a device is \emph{at rest} when all the bits that
+it carries are $0$. The simulators with wires of width three are the rules
+$3248+8i+256j+2k$ with $i,j,k\in\{0,1\}$, which vary the cases B2o, B4
+and S0. For $j=k=1$, removing S2o gives the simulators $3474+8i$ with
+wires of width four.
 
-At the gate in Figure~\ref{fig:11}, $b$ vanishes and takes $a$ with it.
-Only a lone $a$ reaches the splitter, giving $a\land\neg b$ at both exits.
-It jumps a gap in 3506 and turns down in 3248
-(Figure~\ref{fig:gate-comparison}). In 3474 and 3482 it spreads
-into both arms and continues right. These tiles require S2o off and S0 on.
-In 3472 and 3480 isolated cells die, ruling out this layout.
+At the gate in Figure~\ref{fig:11}, $b$ disappears and takes $a$ with
+it. Only $a$ without $b$ reaches the splitter, which gives
+$a\land\neg b$ at both exits. The signal jumps a gap in rule 3506 and
+turns down in rule 3248 (Figure~\ref{fig:gate-comparison}). In rules
+3474 and 3482 it spreads into both arms and continues to the right.
+These tiles require S2o to be absent and S0 to be present. In rules
+3472 and 3480 isolated cells die, which excludes this layout.
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=\textwidth]{figures/fig-gate-comparison.pdf}
-\caption{The signals meet at the corner of Figure~\ref{fig:11} in 3506 and just above the gap in 3248. Dark cells are live, pale cells dead. Orange marks changes from rest.}\label{fig:gate-comparison}
+\begin{tikzpicture}
+\node[anchor=south west,inner sep=0] (cmp) at (0,0) {\includegraphics[width=\textwidth]{figures/fig-gate-comparison.pdf}};
+\begin{scope}[x={(cmp.south east)},y={(cmp.north west)}]
+\fill[white] (.312,.925) rectangle (.400,1.03);
+\fill[white] (.780,.925) rectangle (.850,1.03);
+\end{scope}
+\end{tikzpicture}
+\caption{The signals meet at the corner of Figure~\ref{fig:11} in
+rule 3506 (left) and just above the gap in rule 3248 (right). Dark cells are live
+and pale cells dead. Orange marks the cells that differ from
+rest.}\label{fig:gate-comparison}
 \end{figure}
 
-\runin{Replay of one gate in 3506.}\phantomsection\label{app:gate-replay}For the seam in
-\paperlink[17]{intrinsic/intrinsic.pdf}{Section~6.1} take the
-\repofile{lean/Universal/Tiles/T3824.lean}{even--even gate in \code{T3824.lean}},
-$W=69$, old outputs $00$ and inputs $(a,b)=(1,0)$.
-Including the frame, local $(x,y)$ occupies bit $71(y+1)+x+1$.
-The left seam at time $t$ is \code{V0} XOR entry $t$ of \code{V1}
-(indices from zero, missing entries zero). Step~2 clears bit
-$71\cdot26=1846$ at $(-1,25)$. The other seams stay at rest.
-Use odd--even \code{V0} shifted left by 69 bits on the right,
-even--even \code{U0} at the top and even--odd \code{U0} shifted left
-by $69\cdot71$ bits at the bottom.
+\runin{One run of a gate in rule 3506.}\phantomsection\label{app:gate-replay}%
+We describe one of the 128 runs of
+\art[27]{prop:seam}{Proposition~6.7 of the article}
+for the gate at even coordinates in rule 3506, with $W=69$, old
+outputs $(0,0)$ and inputs $(a,b)=(1,0)$. Positions are counted from
+$(0,0)$ at the top left of the tile, so that the cells adjacent to the
+tile, its \emph{frame}, have a coordinate $-1$ or $69$. The run starts
+from the pattern of the gate with both bits $0$. Only the frame is
+supplied, from the four seam histories, and rule 3506 is applied to
+the cells of the tile. On the left seam the incoming bit $1$ first
+shows at step~2, when the cell $(-1,25)$ of the frame is dead. The
+other three seams stay at rest. The computed border agrees with all
+four histories at the times $0$ to $87$, and at time $87$ the tile
+shows the pattern of the gate with both bits $1$.
 
-From \code{rest}, supply only the outer frame. Check the computed borders
-against all four seams at times 0 through 87, applying 3506 throughout
-the interior. At 87 require \mbox{\code{rest} XOR \code{hm} XOR \code{vm}}.
+At the end only the four cells $(65,42)$, $(66,43)$, $(42,65)$ and
+$(43,66)$ differ from rest. The first and the third are the output
+cells. Both are now dead, which encodes the outputs $(1,1)$. The cell
+$(28,21)$ remains dead and identifies the gate.
 
-\needspace{4\baselineskip}
-\runin{Reading the result.}Only bits 3119 and 3191 (horizontal) and
-4729 and 4801 (vertical) change from rest. Bits 3119 and 4729 are the
-output cells $(65,42)$ and $(42,65)$. Both are now dead, encoding $11$.
-Bit 1591 at $(28,21)$ remains dead, identifying the gate.
+Figure~\ref{fig:tile} prints the whole pattern with its frame, so that
+the run can be repeated from the page. Keep the frame fixed, except that
+the cell $(-1,25)$ is dead at step~2 and the cell $(-1,26)$ at step~3,
+and apply B34/S012o34 to the $69\times69$ cells of the tile for 87 steps.
+Without the two exceptions the tile does not change at any step.
 
-\needspace{10\baselineskip}
-\runin{After the collision.}Keep the even--even gate and old outputs
-$00$. At tick $t$ compare the whole $W\times W$ tile with \code{rest},
-excluding the frame and counting from $(0,0)$ at the top left.
-Inputs $00,01,11$ leave no differences. For $10$ the signal in
-flight occupies just the sites listed. The full output check is at $G$.
-\begin{center}\small
-\begin{tabular}{@{}llrrl@{}}
+\input{figures/fig-tile}
+
+\runin{The signal after the collision.}For the same gate and old
+outputs $(0,0)$, Table~\ref{tab:collision} compares the whole
+$W\times W$ tile with the tile at rest at a step $t$. The inputs
+$(0,0)$, $(0,1)$ and $(1,1)$ leave no differences. For $(1,0)$ the
+signal occupies exactly the cells listed. The complete verification
+of the outputs is at step $G$.
+\begin{table}[htbp]
+\caption{Cells that differ from rest at step $t$ for the inputs
+$(a,b)=(1,0)$.}\label{tab:collision}
+\centering\small
+\begin{tabular}{@{}lrrl@{}}
 \toprule
-Rule & Masks & $t$ & $G$ & Sites differing from rest for $10$\\\midrule
-3506 & \repofile{lean/Universal/Tiles/T3824.lean}{\code{T3824}} & 42 & 87 & $(37,27),(38,26)$\\
-3248 & \repofile{lean/Universal/Tiles/T3728.lean}{\code{T3728}} & 50 & 101 & $(25,40),(26,39)$\\
-3474, 3482 & \repofile{lean/Universal/Tiles/T3312.lean}{\code{T3312}},
-\repofile{lean/Universal/Tiles/T3320.lean}{\code{T3320}} & 63 & 121 & $(49,43),(50,44),(51,43)$\\
+Rule & $t$ & $G$ & Cells that differ from rest\\\midrule
+3506 & 42 & 87 & $(37,27),(38,26)$\\
+3248 & 50 & 101 & $(25,40),(26,39)$\\
+3474, 3482 & 63 & 121 & $(49,43),(50,44),(51,43)$\\
 \bottomrule
 \end{tabular}
-\end{center}
+\end{table}
 
 \subsection{Particles on alternating backgrounds}\label{app:alternating}
 \input{particles}
 
-\runin{Parity.}In 603 the particle
-$H=\{(0,1),(1,0),(1,2),(2,1),(2,3),(3,2),(3,4)\}$
-moves by $(1,1)$ in two ticks from phase zero. Resting devices have
+\runin{Parity.}In rule 603 the particle
+$\Pi=\{(0,1),(1,0),(1,2),(2,1),(2,3),(3,2),(3,4)\}$
+moves by $(1,1)$ in two steps from phase zero. Devices at rest have
 period four. A splitter with one exit blocked corrects one branch
-modulo two. In 595 put $H'=H\setminus\{(2,3),(3,4)\}$.
-In $H\to H'\to H\to H'\to(H,H)$ the first two conversions change
-both coordinate parities relative to free flight. The last two
-restore them on each branch.
+modulo two. In rule 595 let $\Pi'=\Pi\setminus\{(2,3),(3,4)\}$. In the
+sequence $\Pi\to\Pi'\to\Pi\to\Pi'\to(\Pi,\Pi)$ the first two
+conversions change the parities of both coordinates relative to free
+flight, and the last two restore them on each branch.
 
 \input{rule252}
 
-\runin{Ports in 474.}In phase zero the particle centred at even
-coordinates $(x,y)$ and moving in direction $(i,j)\in\{-1,1\}^2$
-differs from the background at $(x-i,y),(x,y-j),(x-i,y-j)$.
+\runin{Ports in rule 474.}In phase zero the particle centred at even
+coordinates $(x,y)$ and moving in the direction $(i,j)\in\{-1,1\}^2$
+differs from the background at $(x-i,y)$, $(x,y-j)$ and $(x-i,y-j)$.
 It advances by $(2i,2j)$ in four steps. In $[-320,320)^2$ the west
-input crosses $(-320,0)$ in direction $(1,1)$ at $164-128a$ and
-the north input crosses $(0,-320)$ in direction $(-1,1)$ at $92-56b$.
-For column and row parities $00,01,11,10$ rotate clockwise about
-the origin by $0,1,2,3$ quarter turns respectively. The unrotated
-south and east exits are $(0,320)$ and $(320,0)$.
+input crosses $(-320,0)$ in the direction $(1,1)$ at step $164-128a$
+and the north input crosses $(0,-320)$ in the direction $(-1,1)$ at
+step $92-56b$. For the parities $(0,0),(0,1),(1,1),(1,0)$ of column
+and row the tile is rotated clockwise about the origin by $0,1,2,3$
+quarter turns, respectively. Before rotation the south and east exits
+are $(0,320)$ and $(320,0)$.
 
-\runin{Flight times in 474.}\phantomsection\label{app:timing}Figure~\ref{fig:252}
-draws paths to station centres. Measure flights between the entrance
-and exit marks in \repofile{data/search/rule252/layout.py\#L197}{\code{hardware}},
-where $(x,y)=(r-s,r+s)$. For instance the west route of the gate runs
+\runin{Flight times in rule 474.}\phantomsection\label{app:timing}%
+Figure~\ref{fig:252} draws the paths to the centres of the stations.
+Flights are measured between an entrance mark and an exit mark of
+each station, in diagonal coordinates $(\xi,\zeta)$ with
+$(x,y)=(\xi-\zeta,\xi+\zeta)$. For instance, the west route of the
+gate is
 \[
 \begin{aligned}
- (r,s)&:\quad (-160,160)\to(-139,160)\to(-139,19),\\
+ (\xi,\zeta)&:\quad (-160,160)\to(-139,160)\to(-139,19),\\
  (x,y)&:\quad (-320,0)\to(-299,21)\to(-158,-120).
 \end{aligned}
 \]
-The entrance mark is 22 columns west of the first station centre
-$(-136,-120)$. Count two steps per diagonal unit and 24 extra per
-turn. The west and north routes to the first
-gate station take $2(21+141)+24=348$ and $2(96+43+61)+48=448$
-steps. Zeros arrive at $164+348=512$ and $92+448=540$, giving
-offsets $-128a,28-56b$ relative to 512. The next two reference
-times are $512+148+52=712$ and $712+148+544=1{,}404$.
-Both exit routes take 428 steps, so add the final offsets to
+The entrance mark is 22 columns west of the centre $(-136,-120)$ of
+the first station. A flight takes two steps per diagonal unit and 24
+further steps per turn. The west and north routes to the first station
+of the gate thus take $2(21+141)+24=348$ and $2(96+43+61)+48=448$
+steps. A bit $0$ arrives at $164+348=512$ and at $92+448=540$, which
+gives the offsets $-128a$ and $28-56b$ relative to 512. The next two
+reference times are $512+148+52=712$ and $712+148+544=1{,}404$. Both
+exit routes take 428 steps, so the final offsets are added to
 $1{,}404+148+428=1{,}980$. In the pass, the southbound particle
 arrives at $540+148+1{,}336-128b=1{,}860+164-128b$.
 
-\needspace{7\baselineskip}
-\runin{Timing stations.}At each numbered station measure times
+\runin{Timing stations.}At each numbered station, times are measured
 by extending free flight to fixed marks. For close arrivals the exit
-times swap and advance by 56 steps. For the eleven pairs used in the
-two tiles, \repofile{data/search/rule252/layout.py\#L110}{\code{junction}}
-checks that entrances at $t+d_1,t+d_2$ give exits at $t+148$
-plus the components of
+times are exchanged and advanced by 56 steps. For the eleven pairs
+of arrival times used in the two tiles, a direct computation
+(Appendix~\ref{app:verification}) shows that entrances at $t+\delta_1$
+and $t+\delta_2$ give exits at $t+148$ plus the components of
 \[
- J(d_1,d_2)=
+ J(\delta_1,\delta_2)=
  \begin{cases}
-   (d_2-56,d_1-56)& |d_1-d_2|\in\{0,16,28\},\\
-   (d_1,d_2)& |d_1-d_2|\in\{72,100,156\}.
+   (\delta_2-56,\delta_1-56)& |\delta_1-\delta_2|\in\{0,16,28\},\\
+   (\delta_1,\delta_2)& |\delta_1-\delta_2|\in\{72,100,156\}.
  \end{cases}
 \]
 
-\needspace{11\baselineskip}
-\runin{How the gate computes.}Each of the first two stations forwards
-its second output $J_2$
-and discards the first. Clocks supply offsets $44$ and $-28$ at
-stations 2 and 3, giving
+\runin{The computation of the gate.}Each of the first two stations
+forwards its second output $J_2$ and discards the first. Clocks supply
+the offsets $44$ and $-28$ at stations 2 and 3, which gives
 \[
- u=J_2(-128a,28-56b),\qquad
- v=J_2(u,44),\qquad
- (s,e)=J(v,-28).
+ \delta'=J_2(-128a,28-56b),\qquad
+ \delta''=J_2(\delta',44),\qquad
+ (\delta_{\rm S},\delta_{\rm E})=J(\delta'',-28).
 \]
-\begin{center}\small
+Table~\ref{tab:gate252} lists the values. Only for the inputs $(1,0)$
+does station 2 see a small difference, $44-28=16$. Each exit then
+comes $148-56=92$ steps after the opposite entrance, at the offsets
+$44+92=136$ and $28+92=120$ from the same reference. Thus
+$\delta''=120-148=-28$. Adding $1{,}404+148+428=1{,}980$ to the last
+two columns gives $1{,}860+164-128\gamma$ and $1{,}860+92-56\gamma$.
+Both exits therefore send $\gamma=a\land\neg b$ in time for the next
+round.
+\begin{table}[htbp]
+\caption{Offsets in the gate of rule 474.}\label{tab:gate252}
+\centering\small
 \begin{tabular}{@{}ccrrrr@{}}
 \toprule
-$a$ & $b$ & $u$ & $v$ & south $s$ & east $e$ \\ \midrule
+$a$ & $b$ & $\delta'$ & $\delta''$ & south $\delta_{\rm S}$ & east $\delta_{\rm E}$ \\ \midrule
 0 & 0 & $-56$ & 44 & 44 & $-28$ \\
 0 & 1 & $-56$ & 44 & 44 & $-28$ \\
 1 & 0 & 28 & $-28$ & $-84$ & $-84$ \\
 1 & 1 & $-28$ & 44 & 44 & $-28$ \\
 \bottomrule
 \end{tabular}
-\end{center}
-Only on input $10$ does station 2 see a small gap, $44-28=16$.
-Each exit then comes $148-56=92$ steps after the opposite entrance,
-at offsets $44+92=136$ and $28+92=120$ from the same reference.
-Thus $v=120-148=-28$. Adding $1{,}404+148+428=1{,}980$ to the last two columns
-gives $1{,}860+164-128\gamma$ and $1{,}860+92-56\gamma$. Both exits therefore
-send $\gamma=a\land\neg b$ on time for the next round.
+\end{table}
 
-The pass absorbs $a$. A clock sets the first offset to $-72$, giving
-$J_2(-72,-56b)=-128b$ and sending $b$ south. A second clock sends
-zero east. In each clock three returning particles produce four.
-Three loop back and one leaves for the circuit.
+The pass absorbs $a$. A clock sets the first offset to $-72$, which
+gives $J_2(-72,-56b)=-128b$ and sends $b$ south. A second clock sends
+$0$ east. In each clock three returning particles produce four, of
+which three return and one leaves for the circuit.
 
 \input{rectangles}
 
-\section*{Verification}
-With Lean~4.37.1 run \code{lake build Audit} in \code{lean/}.
+\input{layout}
 
-The \proofindex{} identifies the checks for Propositions~\ref{prop:42}
-and~\ref{prop:targets}, Lemma~\ref{lem:wave}, the 64- and 40-run
-criteria, and the signal and geometry results.
-For the \hyperref[cor:compact-tables]{compact layout},
-\repofile{lean/Universal/Compact.lean}{\code{Universal/Compact.lean}}
-checks the eight operations and the simulation in $\mathcal X$ and $U$.
-\repofile{lean/Universal/CompactHosts.lean}{\code{Universal/CompactHosts.lean}} checks the costs for all 26 binary hosts.
-For the masks use
-the \paperlink[22]{intrinsic/intrinsic.pdf}{replays in Section~8 of the article}.
-The disjoint-alphabet bounds and Appendix~E are written proofs.
-Run \repofile{data/binary_radius.py}{\code{python3 data/binary\_radius.py}}
-from the root for the enumeration in Appendix~A.
+\input{sorting}
 
-\needspace{11\baselineskip}
-\runin{The 34-state alarm target.}\phantomsection\label{app:alarm}
-\paperlink[19]{intrinsic/intrinsic.pdf}{Proposition~2} permits any
-machine with a $\Sigma^0_1$-complete halting language. For the
-numerical bound in \paperlink[22]{intrinsic/intrinsic.pdf}{Section~8},
-the Lean proof uses the 15-state interpreter of Neary and
-Woods~\cite[Table~16]{nearywoods}. In the authors' copy, Table~16
-on p.~121 leaves $u_{10}$ on $b$ undefined. The halting description
-on p.~123 says $c$. We follow the table, encoding $b$ by 1.
-
-A source instance $z$ consists of a finite binary Turing machine,
-its initial control state and a finite tape description.
-Let $A_z$ be the row with its compiled tape and a single interpreter
-head in state 0 at the origin. Write $T$ for the row update without
-alarms. The theorem
-\repofile{lean/Rule54/AlarmMachine.lean\#L160}{\code{AlarmMachine.stop}}
-uses \code{U15Universal.universal\_simulation}~\cite{u15compiler}
-to prove
-\[
- z\text{ halts}\quad\Longleftrightarrow\quad
- \exists n\ge0,\ i\in\mathbb Z,\quad
- (T^n A_z)(i)\text{ has a head with no defined instruction}.
-\]
-Until the first such event the tape row follows $T$ and every other
-row stays blank. At that event the next update issues alarm~0 in
-place of the head. Hence the first alarm occurs exactly when $z$ halts.
+\input{verification}
 
 \input{../shared/acknowledgment}
 Work with Codex during revision led to the extended checks in

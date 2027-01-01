@@ -11,7 +11,7 @@ The [intrinsic paper](../papers/intrinsic/intrinsic.pdf) uses the tiles below. T
 | [`tiles/252.json`](tiles/252.json) | Intrinsic supplement §D.3, Rule 474 on the four-phase background. [Device coordinates and clock routes](search/rule252/layout.py) · [Certificate generator](search/rule252/generate.py) |
 | [`tiles/453.txt`](tiles/453.txt) | Intrinsic supplement §D.2, Rule 595 on the alternating plane. [Device coordinates and routes](search/layout453.py) · [Interactive local replay](461.html#595) |
 | [`tiles/461.txt`](tiles/461.txt) | Intrinsic supplement §D.2, Rule 603 on the alternating plane. [Interactive local replay](461.html) |
-| [`staggered.csv`](staggered.csv) | [Census Theorem 3](../papers/census/census.pdf#page=10), 146 alternating column witnesses and 21 paired witnesses |
+| [`staggered.csv`](staggered.csv) | [Census Theorem 3.3](../papers/census/census.pdf#page=8), 146 alternating column witnesses and 21 paired witnesses |
 | [`tiles/tiles_3824.json`](tiles/tiles_3824.json) | Intrinsic supplement §D.1, rules 3506, 3514, 3504 and 3512 |
 | [`tiles/tiles_3792.json`](tiles/tiles_3792.json) | Intrinsic supplement §D.1, rule 3250 |
 | [`tiles/tiles_3800.json`](tiles/tiles_3800.json) | Intrinsic supplement §D.1, rule 3258 |
@@ -19,14 +19,14 @@ The [intrinsic paper](../papers/intrinsic/intrinsic.pdf) uses the tiles below. T
 | [`tiles/tiles_3728.json`](tiles/tiles_3728.json) | Intrinsic supplement §D.1, rule 3248 |
 | [`tiles/tiles_3312.json`](tiles/tiles_3312.json) | Intrinsic supplement §D.1, rules 3474 and 3482 |
 | [`rule110.json`](rule110.json) | [Rule 110 note, Theorem 1](../papers/census/rule110.pdf#page=3), the original 25 Rule 110 towers |
-| [`towers.json`](../lean/Rule54/Circuits/towers.json) | [Census Theorem 2](../papers/census/census.pdf#page=7), the Rule 54 blocks and caps for the same 25 hosts |
+| [`towers.json`](../lean/Rule54/Circuits/towers.json) | [Census Theorem 4.7](../papers/census/census.pdf#page=14), the Rule 54 blocks and caps for the same 25 hosts |
 | [`stripe81.py`](stripe81.py) | The 26th host in both circuit constructions, with separate Rule 54 and Rule 110 stripes |
 | [`stripe81-54.rle`](stripe81-54.rle) | [Eight-lane Rule 54 example in rule 131 for Golly](#rule-131-on-a-cylinder) |
 | [`not-proved/`](not-proved/) | Experimental examples that no theorem depends on |
 
 **Timed particles in Rule 474.** Each tile has side 640 and takes 1,860 ticks. One cell of the street automaton consists of four such tiles. In [252.json](tiles/252.json), `tiles` is keyed by column and row parity, so `"10"` means odd column and even row. Each orientation gives both `gate` and `pass` with their output bits set to zero. The two outgoing particles are present even for zero. Changing a bit moves the corresponding particle.
 
-To reconstruct the [timing calculation](../papers/intrinsic/optimisations.pdf#page=14) in §D.3, list each path's arrival times for inputs `00, 01, 10, 11`. Subtract the first component to remove common delays. When combining two paths, restore their relative delay and check each pair against the tested station cases. For the folded returns count two ticks per diagonal unit and 24 extra per turn. The [layout](search/rule252/layout.py) lists every turn.
+To reconstruct the [timing calculation](../papers/intrinsic/optimisations.pdf#page=18) in §D.3, list each path's arrival times for inputs `00, 01, 10, 11`. Subtract the first component to remove common delays. When combining two paths, restore their relative delay and check each pair against the tested station cases. For the folded returns count two ticks per diagonal unit and 24 extra per turn. The [layout](search/rule252/layout.py) lists every turn.
 
 The phase-zero background has live cells exactly where both coordinates are even. The four entries of `background` give the repeating 2 × 2 squares at successive phases, with bit index `x % 2 + 2*(y % 2)`. The lists in `rest`, `h` and `v` give sites to toggle using the zero-based index `640*y + x`, starting at the top left. The three `mark` pairs give the (x, y) coordinates where the horizontal bit, vertical bit and gate flag can be read. This example recovers the even-even gate with output bits 10.
 
@@ -87,6 +87,10 @@ The last command independently checks the [staggered witnesses](staggered.csv) a
 
 **Wire tiles in `tiles_*.json`.** `W` is the side of a tile in cells and `G` the number of steps. `tiles` has four entries, one for each orientation; the key `"10"` means odd column, even row. In each, `rest` gives the pattern of each of the two kinds (`pass`, `gate`) with both bits 0. `h` and `v` list the cells (row, column) that change when the bit shown along the row, or along the column, is 1.
 
+**Seam histories in `seams.json`.** The file is keyed by rule number, in Wolfram's numbering as in the paper, and gives `W`, `G` and the identifier used in Lean. `vertical` and `horizontal` have one entry for each pair of parities. The vertical seam `"10"` lies at the left edge of a tile in an odd column and an even row, and the horizontal seam `"10"` at its top edge. A seam consists of two lines of `W+2` cells. A cell is written as `[position, side]`. The side is 0 for the line outside the tile and 1 for its first line, and position 1 is the first cell of the tile. Each entry has a list `pictures` of the cells that are live at rest and a list of changes for each bit, `"0"` and `"1"`. At step `t` the seam is `pictures[t % len(pictures)]` with the cells listed under `t` changed. Steps without changes are omitted. The bit is the one that crosses the seam in this round.
+
+[export_seams.py](export_seams.py) writes this file from the Lean data, and `python3 -B data/export_seams.py --check` compares the two. [replay_plain.py](replay_plain.py) checks all 1,280 runs of the ten rules with wires from `tiles_*.json` and `seams.json` alone. It needs NumPy and takes a few seconds.
+
 Use each orientation as supplied. Some are independent drawings. For example, in rule 3250 the clockwise rotation of the even-even pass differs from its next orientation at 234 cells. There are still only two logical kinds.
 
 In 3250 and 3258 the gates agree but the passes differ at 55 cells and use opposite settings of B2o. Both depend on S0 in the turns, splitters and gates. In 3256 there are no isolated cells at rest, but B2o supplies births as a signal passes. A random search for 3248 found two signals that destroy one another in a turn. SAT supplied the second approach.
@@ -135,13 +139,13 @@ assert (H,V) = saved pair
 
 Run [`python3 -B data/replay_tiles.py`](replay_tiles.py) from the repository root with Python 3.10 or newer and assertions enabled. The changed bit counts relative to `H0,V0` at steps 0, 1, 20 and 21 are (1, 2), (10, 12), (10, 12) and (1, 2). The script checks every exit and the final picture. It also reads the [physical tile literals](../lean/Universal/Tiles/) and [Rule 474 data](../lean/Theorem252/Data.lean), replays 128 runs per rule, checks seam histories and reset, compares unused rule entries with the [64-run test in §B.2 of the intrinsic supplement](../papers/intrinsic/optimisations.pdf#page=7) and prints the changes along the 3506 vertical seam. The seam coordinates are (row including frame, column within seam).
 
-For the [worked 3506 gate](../papers/intrinsic/optimisations.pdf#page=11), the replay also checks the stride of 71, the change at bit 1846 at step 2, both output masks and the complete interior at step 87. With old outputs 00 and inputs 10, the changed bits relative to the resting gate are 3119, 3191, 4729 and 4801.
+For the [worked 3506 gate](../papers/intrinsic/optimisations.pdf#page=14), the replay also checks the stride of 71, the change at bit 1846 at step 2, both output masks and the complete interior at step 87. With old outputs 00 and inputs 10, the changed bits relative to the resting gate are 3119, 3191, 4729 and 4801.
 
 Run [the scalar street checker](replay_rotations.py) with `python3 -B data/replay_rotations.py`. It checks all 832 runs for the 52 supplied triples, then repeats with four rotations of each of the 13 even-even triples. A clockwise turn sends `(x,y)` to `(12-y,x)` and column and row parities `(i,j)` to `(j,1-i)`. The two families differ at 33 triples. Lean uses the supplied triples. With `--generators-only` the checker replays just the 208 even-even cases and checks the north exit of the rotated storage fork.
 
 ### Replaying the balanced layout
 
-Run [`python3 -B data/replay_balanced.py`](replay_balanced.py) to check one full round of the balanced lookup on a three-by-three torus of blocks. The replay builds the gates from the coordinates in the article and checks both outputs everywhere against a fresh encoding of the updated plane. It tests one rule per alphabet, covering all 32 binary and 243 ternary central crosses. Add `--remainder` to check 1,331 selected eleven-state crosses, including both possible remainders and the partially used final quotient. The proof for arbitrary rules and planes is in [BalancedPlane.lean](../lean/Universal/BalancedPlane.lean).
+Run [`python3 -B data/replay_balanced.py`](replay_balanced.py) to check one full round of the balanced lookup on a three-by-three torus of blocks. The replay builds the gates from the coordinates in the article and checks both outputs everywhere against a fresh encoding of the updated plane. It tests one rule per alphabet, covering all 32 binary and 243 ternary central crosses. Add `--remainder` to check 1,331 selected eleven-state crosses, including both possible remainders and the partially used final quotient. Add `--every-step` to compare every bit at every step, for two and three states, with the list in Appendix F of the intrinsic supplement. The proof for arbitrary rules and planes is in [BalancedPlane.lean](../lean/Universal/BalancedPlane.lean).
 
 ### Regenerating the veto witnesses
 
@@ -241,4 +245,4 @@ For these fifteen rules, up to exchange, we found a working set of single-use pa
 
 ## Ordered circuits
 
-The [ordered circuit searches](search/README.md#ordered-circuit-minima) give the gate counts and replay commands. Of the 25 JSON towers in [census Theorem 2](../papers/census/census.pdf#page=7), seventeen use eighteen operations. In the other eight a timed XOR junction allows a shorter circuit. The [generator](../lean/Rule54/Circuits/generate.py) expands the selected pictures and [computes seam histories](../lean/Rule54/Circuits/films.cpp). The [Lean proof](../lean/Rule54/Climb54.lean) checks the resulting physical layouts on all eight triples and assembles the full evolution. Rule 131 uses the separate stripe above.
+The [ordered circuit searches](search/README.md#ordered-circuit-minima) give the gate counts and replay commands. Of the 25 JSON towers in [census Theorem 4.7](../papers/census/census.pdf#page=14), seventeen use eighteen operations. In the other eight a timed XOR junction allows a shorter circuit. The [generator](../lean/Rule54/Circuits/generate.py) expands the selected pictures and [computes seam histories](../lean/Rule54/Circuits/films.cpp). The [Lean proof](../lean/Rule54/Climb54.lean) checks the resulting physical layouts on all eight triples and assembles the full evolution. Rule 131 uses the separate stripe above. [draw_circuit54.py](draw_circuit54.py) draws the circuit of rule 1696 and close-ups of its gates for the article, after checking both against a simulation. Add `--check` to compare the two figures with the data.

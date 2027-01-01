@@ -1,0 +1,535 @@
+\section{Halting on the original configurations}\label{sec:original}
+
+We now show that halting is an occurrence event in the orbits of Vukovic's own
+configurations as well. Nothing in
+Sections~\ref{sec:short} to~\ref{sec:compact} depends on this. The pattern is
+a much longer word than $\varpi$, or eight of its cells.
+
+\subsection{The stations of phase 98}\label{sec:batch98}
+\begin{lemma}[the batch of phase 98]\label{lem:batch98}
+In the program of the interpreter,
+\[
+ \alpha_{98}=0^{99}\,1\,0^{273}\,1^{23}\,0^{151}\,1^{47}.
+\]
+The batch of $\alpha_{98}$ has $165{,}819$ stations, and it begins
+with 412 subtractors $Q_3$, one subtractor $Q_5$, the candidate for
+zero and a terminal. The station counts of the program are
+$C=56{,}897{,}671$ and $D=20{,}829{,}431$.
+\end{lemma}
+\begin{proof}
+The production $\pi(98)=[99]$ gives the frame of the letter 99
+followed by a pad of type one, which has 70 ones, 47 in its second
+half and 23 in its first. The first bit of $\alpha_{98}$ is a zero. By
+Definition~\ref{def:layout} it contributes
+$\lfloor1241/3\rfloor=413$ subtractors, the last of charge
+$3+(1241\bmod3)=5$, a candidate and a terminal. The three numbers
+result from evaluating Definition~\ref{def:layout} for the 396
+appendants, a computation that Section~\ref{sec:10} describes.
+\end{proof}
+
+If read $i$ is a halting read, then $i\bmod396=98$, and the program
+front $L_i$ is a slot $-D-jC$ by Lemma~\ref{lem:batches}(c). But no encounter
+with a single station is specific to halting reads.
+
+\begin{remark}[single encounters at phase 98]\label{rem:single}
+By Definition~\ref{def:layout} the pair $(\delta_j,b_j)$ determines the
+stations that belong to the bit $b_j$ of an appendant, and hence, for a
+read of a one, all encounters with these
+stations~\supprefs{Tables}{tab:transport}{tab:writer}. In the program
+of the interpreter every pair $(\delta_j,b_j)$ of $\alpha_{98}$ is also a
+pair of $\alpha_0$, of $\alpha_{92}$ or of $\alpha_p$ for every $p>150$
+(Section~\ref{sec:10}). Ones are read at all these phases in the orbit of
+every original configuration, whether the machine halts or not. At phase
+zero this happens whenever a guard is
+selected, and at phases greater than 150 in every pad. The letter $[92]$ is
+the left counter letter of state~9, so a one is read at phase~92 when the
+interpreter is in this state with a left tape half of nonzero value. This
+happens in every run, because the interpreter searches for an instruction of $M$
+at least once and passes through state~9 whenever it has found
+one~\suppref{Appendix}{app:release-cost}. A word that occurs during an encounter with one
+station at a halting read therefore occurs in the orbit of every original
+configuration.
+\end{remark}
+
+\subsection{The crossing of the full train}\label{sec:crossing}
+A pattern that identifies the phase must therefore show more than one
+station. We let it show the train of a read of a one at a moment when it is
+far from every station. Let $a$ be as in
+Section~\ref{sec:geometry}.
+
+\begin{definition}[three kinds of rows]\label{def:rowkinds}
+A row of the orbit of $a$ at a tick is
+\begin{enumerate}[label=(\roman*),nosep]
+\item \emph{near a collision} if at most $131{,}072$ ticks earlier the
+row was quiet to radius $40{,}010$;
+\item a \emph{short flight} if a word of at most $9989$ digits is in
+flight over a stationary row that is quiet to radius $4096$;
+\item a \emph{full flight of read $i$}, where $\beta_i=1$, if the train
+$G_{1250}$ is in flight with an anchor $y$ such that
+$L_iP\le y<\Omega_iP$, over a stationary row that is quiet to radius
+$4096$, agrees with $a$ on all slots $j\le L_i$ and in which each
+slot $j$ with $L_i<j<\Omega_i$ is empty or holds a record at digit
+$jP$ or $jP+5$.
+\end{enumerate}
+\end{definition}
+
+The constants come from the encounters~\cite[Lemma~5.1]{vukovic54}. The train
+$G_{1250}$ has $9997$ digits and $G_{1249}$ has $9989$. In
+a full flight of read $i$ the station in slot $L_i$ is $Q_3$, by
+Lemma~\ref{lem:batches}(b), and the first digit of every slot strictly
+between the fronts is $\bg$ or $\hex f$.
+
+\begin{lemma}[three kinds of rows]\label{lem:kinds}
+For every tick $t$ the row $R^{4t}(a)$ is near a collision, a
+short flight, or a full flight of a read $i$ with $t_i\le t<t_{i+1}$.
+\end{lemma}
+
+\begin{lemma}[the crossing]\label{lem:crossing}
+Let $\beta_i=1$. For each integer $y$ with
+$L_iP+161{,}087\le y\le(L_i+1)P-200{,}000$, exactly one tick in
+$[t_i,t_{i+1})$ is a full flight of read $i$ with anchor $y$. These
+ticks are consecutive, $y$ decreases by one from each to the next, and
+the stationary row is the same for all of them.
+\end{lemma}
+
+The bounds on $y$ exclude collisions. The bound $200{,}000$ is the one
+that~\cite[Section~5]{vukovic54} gives for the anchors at which words
+leave a slot.
+
+\begin{proof}[Proof of Lemmas~\ref{lem:kinds} and~\ref{lem:crossing}]
+\emph{The three kinds.} We apply Lemma~\ref{lem:geometry}(b). Let an
+encounter begin at tick $t'$. It lasts at most $131{,}072$ ticks, and its moving word
+lies within $40{,}000$ digits of its
+station~\suppref{Lemma}{lem:lengths}, which begins at most five digits from the
+origin of its slot. So the row at
+tick $t'$ is quiet to radius $40{,}010$, and the rows during the encounter
+are near a collision. Now let $t$ belong to a flight. Stations have fewer than
+$4096$ digits, so the stationary row
+is quiet to radius $4096$. By the same lemma every moving word other than
+$G_{1250}$ has at most $9989$ digits, so its flights are short
+flights. Consider a read $i$, and write $\beta=\beta_i$, $L=L_i$ and
+$\Omega=\Omega_i$. The train $G_{1250}$ occurs only when $\beta=1$ and before
+the first subtraction, because that subtraction removes three
+particles, later ones decrease the amplitude further, and the trains
+that are sent afterwards have amplitude at most $1241-6=1235$. Until
+the first subtraction the slots $j\le L$ agree with $a$ and the slots
+strictly between the fronts are empty or hold records. The anchors of
+$G_{1250}$ at its departures and arrivals lie in $[LP,\Omega P)$, and
+hence so do all anchors in between. Its flights are therefore full
+flights of read $i$.
+
+\emph{The crossing.} Let $\beta=1$.
+We first consider the flights. The westernmost remaining record $T_j$, in a slot $k\ge L+1$ and
+$o\in\{0,5\}$ digits east of its origin, receives $G_{1250}$, since at
+least one other record remains to its east.
+By~\suppref[, row~1]{Table}{tab:transport} the record is kept, and
+after $65{,}536$ ticks the train leaves with anchor
+\[
+ y_0=kP+o+j+7-65{,}536 .
+\]
+It clears the slot even for $o=5$ and $j=18$, since then
+$y_0+9997+1\le kP-55{,}508$. The next station is the subtractor in
+slot $L$, which the train must reach with anchor $LP+14$. During this
+flight the anchor takes each value from $y_0$ down to $LP+14$ once, at
+consecutive ticks, and $y_0\ge(L+1)P-200{,}000$. Every earlier flight
+of $G_{1250}$ in $[t_i,t_{i+1})$ ends at a record in a slot east of
+$L$, with an anchor greater than $(L+1)P$, and all later flights
+in this interval carry shorter words. It remains to exclude the rows
+during an encounter. In these all digits different from $\bg$ lie
+within $40{,}010+131{,}072=171{,}082$ digits of slot origins. In a full flight with an
+anchor $y$ as in Lemma~\ref{lem:crossing}, the last digit of the train
+lies at least $161{,}087+9996=171{,}083$ digits east of the origin of
+slot $L$ and at least $200{,}000-9996$ digits west of the next. This
+proves the lemma.
+\end{proof}
+
+\subsection{Detection by three cells}\label{sec:three}
+In a full flight with anchor $L_iP+\Delta$, three cells are zero: one
+in the subtractor $Q_3$ of slot $L_i$ and one at each end of the
+train. We call them the \emph{station probe}, the \emph{near probe}
+and the \emph{far probe}, and the last two the \emph{train probes}. When the
+time is a tick and the three
+cells are placed relative to the origin of a slot, they are zero only
+then.
+
+\begin{lemma}[observation]\label{lem:observe}
+Let $C$ and $D$ be the station counts of the program of $a$, and let
+$\Delta$ be an integer with $161{,}087\le\Delta\le P-200{,}000$. The
+cyclic tag system has a halting read if and only if there are a tick $t$ and
+an integer $j$ such that, with $k=-D-jC$, the following three cells of
+$R^{4t}(a)$ are zero: the last cell of digit $kP$, the second cell of
+digit $kP+\Delta$ and the second cell of digit $kP+\Delta+9996$.
+\end{lemma}
+
+These three probes are the cells $4kP+3$, $4kP+4\Delta+1$ and
+$4kP+4\Delta+39{,}985$. We do not claim that the range of $\Delta$ is optimal.
+
+\begin{proof}
+Suppose that the three cells are zero at some tick, and apply
+Lemma~\ref{lem:kinds}. If the row is near a collision, every
+digit different from $\bg$ lies within
+$171{,}082$ digits of the origin of a slot, since
+$R^4$ has radius one. The far probe
+is at least $161{,}087+9996=171{,}083$ digits from the origin of
+slot $k$ and at least $200{,}000-9996$ digits from the next. It is
+therefore the second cell of a digit $\bg=1101$, a one. Hence a word is
+in flight. Both train probes are more than $4096$ digits from every
+slot origin, where the stationary row is $\bg$, so both lie in digits
+of the moving word, which must span at least $9997$ digits. The row
+is therefore a full flight of a read $i$, and the train $G_{1250}$ has
+its anchor at digit $kP+\Delta$, with the digit $\hex1=0001$ at both
+train probes.
+
+Now $L_iP\le kP+\Delta<\Omega_iP$ gives $L_i\le k<\Omega_i$, and the
+train lies east of digit $kP$. Of the possible first digits $\hex c$,
+$\hex f$ and $\bg$ of slot $k$, only $\hex c=1100$ ends in zero, so
+$k=L_i$. Then $L_i=-D-jC$, so read $i$ takes place at phase~98 by
+Lemma~\ref{lem:batches}(c), and it is a halting read because $\beta_i=1$.
+
+Conversely, at a halting read $i$ Lemma~\ref{lem:crossing} gives a full
+flight with anchor $L_iP+\Delta$, in which slot $L_i=-D-jC$ holds
+$Q_3$. The three cells are then zero, as the last cell of $\hex c=1100$ and the
+second cells of two digits $\hex1=0001$.
+\end{proof}
+
+\begin{theoremx}[three cells at restricted times and positions]\label{thm:E}
+Let $a$ be the original configuration of an instance, and let
+$P=2^{24}$, $C=56{,}897{,}671$ and $D=20{,}829{,}431$. The machine of
+the instance halts if and only if there are $j\in\mathbb Z$ and
+$t\in\mathbb N$ such that, with $k=-D-jC$, the three cells
+\[
+    4kP+3,\qquad 4kP+644{,}349,\qquad 4kP+684{,}333
+\]
+are zero in $R^{4t}(a)$.
+\end{theoremx}
+
+\begin{proof}
+By Lemma~\ref{lem:signal} the machine halts if and only if there is a
+halting read, and by Lemma~\ref{lem:batch98} the station counts of the
+program are $C$ and $D$. Lemma~\ref{lem:observe} with
+$\Delta=161{,}087$ gives the statement, since $4\Delta+1=644{,}349$
+and $4\Delta+39{,}985=684{,}333$.
+\end{proof}
+
+The theorem restricts the times to multiples of four
+and the positions to a progression. If $j$ is restricted to $\mathbb N$ as well, a single
+cell suffices, namely $4P(-D-413-jC)+46$, which is one in $R^{4t}(a)$ for some
+$t,j\in\mathbb N$ if and only if the machine
+halts~\suppref{Proposition}{prop:onecell}.
+
+\begin{remark}\label{rem:grid}
+Both restrictions are necessary for these three cells. In every original
+configuration the cells 12, $644{,}358$ and $684{,}342$ are zero at time
+zero, and for $k=-D$ the three cells of the theorem are zero
+after one step, when the background has become $0010$.
+\end{remark}
+
+\subsection{A long halting word and eight of its cells}\label{sec:word}
+We now remove the two restrictions of Theorem~\ref{thm:E}. The pattern
+observes the train at the distance $\Delta=P/2$ from the program
+front and uses eight cells in place of three.
+
+\begin{definition}[long halting word]\label{def:eta}
+Let $J=4\cdot9996=39{,}984$ and $K=106{,}009$, and
+\[
+ \ell=-4KP+9,\qquad h=2P+J+1 .
+\]
+Let $a^\ast$ be the configuration in which, for $0\le k<165{,}819$,
+slot $-k$ holds the station with index $k$ of the batch of
+$\alpha_{98}$ of Lemma~\ref{lem:batch98}, counted from zero, the train
+$G_{1250}$ has its anchor at digit $P/2$, and all other digits are
+$\bg$. The \emph{long halting word} $\eta$ is the word on $[\ell,h]$ with
+$\eta_j=a^\ast_j$, and the \emph{padded word} $\widehat\eta$ is the word
+on $[\ell-2,h+1]$ with $\widehat\eta_j=a^\ast_j$. The \emph{eight-cell
+pattern} $\eta|_{S_8}$ is the restriction of $\eta$ to the set of
+offsets
+\[
+ S_8=\{\ell,\ 0,\ 12,\ 43,\ 2P-4,\ 2P,\ 2P+J-7,\ h\}.
+\]
+\end{definition}
+
+The word $\eta$ has $h-\ell+1=7{,}114{,}177{,}158{,}185$ cells, and
+this is also the span of $\eta|_{S_8}$. The definition involves only
+the stations with indices $0,\ldots,K$ of the batch, since cell
+$\ell-2$ is cell~7 of the station with index $K$ and cell $h+1$ lies
+before digit $P$. Table~\ref{tab:probes} gives the values of $\eta$ on
+$S_8$. They are cells of the subtractors $Q_3$ and $Q_5$, of the
+background and of the two ends of the train.
+
+\begin{table}[ht]
+\centering\small
+\caption{The eight-cell pattern $\eta|_{S_8}$.}\label{tab:probes}
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+Offset $j$ & $\ell$ & $0$ & $12$ & $43$ & $2P-4$ & $2P$ & $2P+J-7$ & $h$\\
+$\eta_j$ & 0 & 1 & 0 & 0 & 1 & 0 & 1 & 0\\
+$j\bmod 4$ & 1 & 0 & 0 & 3 & 0 & 0 & 1 & 1\\
+Word in $a^\ast$ & $Q_5$ & $Q_3$ & $Q_3$ & $Q_3$ & $\bg$ & $G_{1250}$ & $G_{1250}$ & $G_{1250}$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Every row of the orbit of the background has period four, so two of
+its cells at the same residue modulo four are equal. The pattern
+therefore contains three pairs of offsets at equal residues with
+opposite values, one pair at the station and one at each end of the
+train. The offset 43 fixes the alignment with the station, and the
+offset $\ell$ identifies phase~98. It lies far to the west because the
+programs at phases 92 and 98 agree on their first $106{,}008$ unused
+stations.
+
+\subsection{Occurrences of the long word}
+\begin{proposition}[occurrences and halting reads]\label{rem:general}
+Let $a$ be the initial configuration of a program
+$\alpha_0,\ldots,\alpha_{395}$ as in Definition~\ref{def:layout} and
+of a queue that contains at least three ones. Suppose that
+$\alpha_{98}$ is the word of Lemma~\ref{lem:batch98} and that, for
+$0\le p<396$, cell~9 of the station that lies $K$ slots west of the
+first station of the batch of $\alpha_p$ is zero if and only if
+$p=98$. Then the following hold.
+\begin{enumerate}[label=(\alph*)]
+\item If read $i$ is a halting read, there is exactly one tick $t$ such that
+$\widehat\eta$ occurs in $R^{4t}(a)$ at position $4L_iP$.
+\item If $\eta|_{S_8}$ occurs in $R^t(a)$ at position $X$, then
+$4\mid t$, there is a halting read $i$ with $X=4L_iP$, and $\widehat\eta$
+occurs in $R^t(a)$ at position $X$.
+\end{enumerate}
+Consequently the patterns $\widehat\eta$, $\eta$ and $\eta|_{S_8}$
+have the same matches in the orbit of $a$, exactly one for each
+halting read.
+\end{proposition}
+
+\begin{proof}
+\emph{Existence in (a).} Let read $i$ be a halting read.
+Lemma~\ref{lem:crossing} gives a full flight of read $i$ with anchor
+$L_iP+P/2$. Its stationary row agrees with $a$ on the slots
+$j\le L_i$, which hold the batch of $\alpha_{98}$ from slot $L_i$
+westwards, since $i\bmod396=98$. The train and the background fill the
+digits from the end of the station in slot $L_i$ to the cell
+$4L_iP+h+1$, which lies before the next slot. Hence the row agrees
+with $a^\ast$, translated by $4L_iP$ cells, on $[\ell-2,h+1]$, so that
+$\widehat\eta$ occurs at position $4L_iP$, at a tick.
+
+\emph{Three digits off the background.} For (b), let $\eta|_{S_8}$
+occur in $R^t(a)$ at position $X$, write $t=4t'+\nu$ with
+$0\le\nu<4$, and consider the row at tick $t'$. In each of the pairs
+of offsets $(0,12)$, $(2P-4,2P)$ and $(2P+J-7,h)$ the two offsets have
+the same residue modulo four and opposite values in $\eta$. If every
+digit with a cell within three cells of one of the two probes were
+$\bg$ at tick $t'$, the two probes would be equal $\nu$ steps later.
+For a pair of offsets $j<j'$ there is therefore a digit $g\ne\bg$ at
+tick $t'$ with $X+j-6\le4g\le X+j'+3$. Let $g_1,g_2,g_3$ be such digits
+for the three pairs, from west to east. Then $g_2-g_1$ differs from
+$P/2$ by at most seven, and
+\[
+ J-16\le4(g_3-g_2)\le J+14,\qquad\text{so}\qquad 9992\le g_3-g_2\le9999 .
+\]
+
+\emph{The full train.} By Lemma~\ref{lem:kinds} the row at tick
+$t'$ is of one of three kinds. Near a collision all digits different
+from $\bg$ lie within $171{,}082$ digits of slot origins, which is
+impossible for $g_1$ and $g_2$. Hence a word is in flight over a
+stationary row that is quiet to radius $4096$. Two digits of the
+stationary row that differ from $\bg$ are at most $8192$ digits
+apart if they belong to the same slot and at least $P-8192$ apart
+otherwise. Hence $g_2$ or $g_3$ is a digit of the moving word. This
+word has at most $9997$ digits and cannot contain $g_1$ as well, so
+$g_1$ lies within $4096$ digits of the origin of a slot $k$, and
+$|X-4kP|\le16{,}400$. Then $g_2$ and $g_3$ lie where the stationary row
+is $\bg$, and both are digits of the moving word, which thus has at
+least $g_3-g_2+1\ge9993$ digits, more than a short flight allows.
+The row is therefore a full flight of a read $i$.
+
+\emph{Alignment.} Let $y$ be the anchor of the train. The first and the
+last digit of the train begin at the cells $4y$ and $4y+J$. Since $g_2$
+and $g_3$ are digits of the train,
+\[
+ 4y\le4g_2\le X+2P+3,\qquad X+2P+J-13\le4g_3\le4y+J,
+\]
+so that $-3\le X+2P-4y\le13$. Within these bounds only finitely many
+positions remain, relative to the train and to slot $k$. Two finite
+searches, over the positions and over the words that slot $k$ can hold,
+show that $\nu=0$, $k=L_i$, $X=4L_iP$ and
+$y=L_iP+P/2$~\suppref{Lemma}{lem:align}.
+
+The probe at the offset $\ell$ is cell~9 of the
+station $K$ slots west of slot $L_i$, which is as in $a$. Slot $L_i$
+holds the first station of the batch of $\alpha_p$ with
+$p=i\bmod396$, so $\eta_\ell=0$ gives $p=98$ by hypothesis. Since
+$\beta_i=1$ in a full flight of read $i$, this read is a halting read.
+As in the first part of the proof, $\widehat\eta$ occurs at
+position $X$.
+
+\emph{Uniqueness in (a).} Let $\widehat\eta$ occur in $R^{4t}(a)$ at
+position $4L_iP$. By the proof of~(b) the row is a full flight of a
+read $i'$ with $L_{i'}=L_i$, hence of read $i$, with anchor
+$L_iP+P/2$, and $t_i\le t<t_{i+1}$ by Lemma~\ref{lem:kinds}. By
+Lemma~\ref{lem:crossing} there is exactly one such tick. The last
+assertion follows from (a) and (b), because $\widehat\eta$ restricts
+to $\eta$ and to $\eta|_{S_8}$ and the program fronts of distinct
+reads are distinct.
+\end{proof}
+
+\begin{lemma}[the station with index $K$]\label{lem:stationK}
+In the program of the interpreter, let $0\le p<396$ and
+consider the station that lies $K$ slots west of the first station of
+the batch of $\alpha_p$. \phantomsection\label{tab:stationK}It is the subtractor $Q_5$ for $p=98$, the
+candidate for one for $p=92$, the candidate for zero for $p=41$ and
+the subtractor $Q_3$ for every other $p$. Its cell~9 is therefore zero
+if and only if $p=98$.
+\end{lemma}
+\begin{proof}
+For each $p$ the numbers of stations of the successive bits of
+$\alpha_p$, which Definition~\ref{def:layout} determines, are
+subtracted from $K$ until the next number exceeds the remainder. The
+remainder is then the index of the station among those of that bit.
+Two batches suffice for every $p$, also from phase 395 to phase 0.
+This is a finite computation (Section~\ref{sec:10}). Cell~9 is the
+second cell of the third digit. The four words begin with
+$\hex{c71}$, $\hex{f87}$, $\hex{c7e}$ and $\hex{c7c}$
+(Table~\ref{tab:stations}), and of the digits $\hex1=0001$,
+$\hex7=0111$, $\hex e=1110$ and $\hex c=1100$ only the first has a
+zero in second place.
+\end{proof}
+
+\begin{theoremx}[halting on the original configurations]\label{thm:word}
+Let $a$ be the original configuration of an instance, and let $\eta$
+and $S_8$ be as in Definition~\ref{def:eta}. The machine of the instance halts
+if and only if the word $\eta$ occurs in the orbit of $a$, and if and only if
+the eight-cell pattern $\eta|_{S_8}$ occurs in it.
+If the machine halts, then $\eta|_{S_8}$, $\eta$ and $\widehat\eta$ have
+exactly one match $(t,X)$ each in the orbit of $a$, the same for all three, and
+$4\mid t$ and $4\mid X$.
+\end{theoremx}
+\begin{proof}
+The appendants of the program of $a$ have weight $1233$ and end in
+one (Lemma~\ref{lem:signal}), and the three pads of its queue contain
+ones. By Lemmas~\ref{lem:batch98} and~\ref{lem:stationK} the program
+satisfies the two hypotheses of Proposition~\ref{rem:general}. Hence
+each of the two patterns occurs if and only if there is a halting read, that is,
+by Lemma~\ref{lem:signal}, if and only if the machine halts. By
+Lemma~\ref{sec:single-signal} there is then exactly one halting read, and the
+last assertion is that of the proposition.
+\end{proof}
+
+\subsection{The length of the middle}\label{sec:size}
+Since the tails of the original configurations do not depend on the
+instance~\cite[Theorem~1.1]{vukovic54}, Theorem~\ref{thm:word} gives an
+occurrence language with fixed tails that is complete under computable
+reductions. The following bound excludes a reduction in logarithmic space
+without a change of the program, however the tails are chosen. In Cook's compiler
+for Rule~110 one can add states to the source
+machine so that it writes its own input~\cite[Section~1.2]{cook09}, but
+here the machine is fixed.
+
+\begin{proposition}[size of the original configuration]\label{prop:output}
+Let $a$ be the original configuration of the instance in which a binary
+machine $M$ starts on a word $w$ of length $n$ from a state $q_0$, and let
+$m=\max(n-1,0)$. Suppose that a translate of $a$ agrees with
+a periodic configuration on all cells to the left of an interval and
+with a periodic configuration on all cells to its right. Then the
+interval has at least $2^{28m+155}$ cells. Consequently no transducer
+that halts on every input and uses $O(\log(n+2))$ work cells prints
+the cells of such an interval for every $w$.
+\end{proposition}
+
+\begin{proof}
+The last bit of $\rho$ is a one and $n_\rho\ge28m+156$
+by~\eqref{eq:nrho}, so $\rv\ge2^{28m+155}$. The tag
+word contains two letters for each unit of $\rv$, and a letter is
+coded by 198 bits. The queue of $a$ therefore has
+$n_\beta\ge396\cdot2^{28m+155}$ bits.
+
+Consider the third cell of the first digit of each slot, that is the
+cell $4Pj+2$ of slot $j$. It is one for $1\le j\le n_\beta$, because
+records begin with the digit $\hex f$, and zero for $j>n_\beta$ and
+for the multiples $j\le0$ of $C$, because receivers and the subtractor
+$Q_3$ that begins each cycle of the program begin with $\hex c$. If
+the part of $a$ to the left of the interval, with some period $k$,
+contained this cell of slot $C$, it would agree there and at the cell
+of slot $C-Ck$, which lies $4PC$ periods to the left. Similarly the
+part to the right, with period $k'$, cannot contain the cell of slot
+$n_\beta$, because that of slot $n_\beta+k'$ lies $4P$ periods to the
+right. The interval therefore contains these cells of the slots
+$C,\ldots,n_\beta$ and has at least
+$4P(n_\beta-C)+1\ge2^{28m+155}$ cells. A translation moves all these
+cells by the same amount.
+
+A transducer with a fixed number of control states and work symbols
+that uses $j$ work cells has at most $(n+2)\,2^{O(j+1)}$
+configurations on an input of length $n$, since the output does not
+influence the computation. If it halts, it repeats no configuration,
+so in logarithmic space it prints only polynomially many bits.
+\end{proof}
+
+\subsection{The long word and the loader}\label{sec:long}
+\begin{corollary}[the long word on compact configurations]\label{cor:long}
+Let the compact program be formed with the production $[99]$ of the
+letter $[98]$ in place of $[4]$. Then Theorem~\ref{thm:loader} holds
+with the word $\eta$ of Definition~\ref{def:eta} in place of $\varpi$,
+and also with the eight-cell pattern $\eta|_{S_8}$. On halting the two
+matches coincide. The words $v(w)$ and $a_+$ are the same as for the
+production $[4]$, and the station counts of this program are
+\[
+ C'=56{,}933{,}154,\qquad D'=20{,}864{,}914.
+\]
+\end{corollary}
+\begin{proof}
+Folding fixes the letters $0,98,99,100$ and their productions, so that
+Lemmas~\ref{lem:signal} and~\ref{sec:single-signal} hold for the
+initial word $\Lambda(\xi,\zeta,0)$ as in the proof of
+Theorem~\ref{thm:loader}. The appendant $\alpha_{98}$ is that of the
+program of the interpreter, and the second hypothesis of
+Proposition~\ref{rem:general} holds by a finite computation over the
+396 phases, which also gives the station counts
+(Section~\ref{sec:10}). Proposition~\ref{rem:general} now takes the
+place of Proposition~\ref{prop:short}. The queue and the receivers do
+not depend on the production of $[98]$, and slot zero holds the
+subtractor $Q_3$ in both cases.
+\end{proof}
+
+With both counters built as in Proposition~\ref{prop:both}, the same
+holds, and the program has the station counts $C''=57{,}010{,}449$ and
+$D''=20{,}913{,}332$.
+
+\subsection{Marked configurations}\label{sec:marked}
+A companion paper~\cite{companionCensus} transfers the pattern
+$\eta|_{S_8}$ to other cellular automata and uses the construction of
+Corollary~\ref{cor:long} in the following form, which repeats the constants of
+Definition~\ref{def:eta}. The length $n_0$ of $\eta$ is used only there.
+
+\begin{definition}[marked systems]\label{def:marked}
+{\def\markedrowpart{1}\input{../shared/marked-row}}
+\end{definition}
+
+\begin{remark}\label{rem:marked-phases}
+Let a compiled system be given.
+{\def\markedrowpart{3}\input{../shared/marked-row}}
+\end{remark}
+
+\begin{theoremx}[marked configurations]\label{thm:marked-row}
+{\def\markedrowpart{2}\input{../shared/marked-row}}
+\end{theoremx}
+\begin{proof}
+Take $U$, $B(0)$, $B(1)$ and $u$ from
+Lemma~\ref{app:interpreter}, which gives~(a), and apply
+Corollary~\ref{cor:long} to $U$ and its initial state for arbitrary
+input words $z$. The three words $a_-,v(z),a_+$ have the stated
+lengths and positions, $4+|v(z)|=4P(n_\beta'+1)$, and the
+transducer computes the length of $v(z)$ and any bit of it. This
+gives~(b). The values in~(c) are those of Table~\ref{tab:probes}, and
+$\eta_3,\ldots,\eta_6$ are the last cell of the digit $\hex c$ and the
+first three cells of the digit $\hex7$ of $Q_3$.
+
+By the proof of Corollary~\ref{cor:long}, the configuration $a_x$
+satisfies the hypotheses of Section~\ref{sec:geometry} and of
+Proposition~\ref{rem:general}, its program has the station counts $C'$
+and $D'$, and there is a halting read if and only if $U$ halts on $e(x)$.
+Hence Lemma~\ref{lem:observe} with $\Delta=161{,}087$ gives~(i). If
+$x\in\mathcal H$, Proposition~\ref{rem:general}(a) gives an occurrence
+of $\widehat\eta$ at a tick and at a position that is divisible by
+four, which is~(ii).
+Statement~(iii) is part of Corollary~\ref{cor:long}. It holds at all
+times, including those of loading.
+\end{proof}
+

@@ -1,4 +1,4 @@
-"""Check both ordered Rule 54 circuits of census Theorem 2 on all eight triples.
+"""Check both ordered Rule 54 circuits of census Theorem 4.7 on all eight triples.
 
 The side message is XOR. The shorter circuit can also use a physical XOR
 junction. The separate Lean certificates check the layouts and timing.

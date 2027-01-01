@@ -1,6 +1,8 @@
 """Check generated route spans in isolation against a trusted Strong build.
 
 DIR/Rule453 and DIR/Rule461 contain HTable.lean and Atlas.lean from serial_routes.py.
+With --zone they must come from serial_routes.py --zone. The link and span counts
+of the tables are compared with the chosen controller before Lean starts.
 Use only trusted generated Lean sources. The check covers paths between the
 recorded endpoints, pairwise separation of route trips and the local coordinates
 and times at the memory. Use check.py --serial to include the circuit and global assembly proofs.
@@ -14,6 +16,7 @@ import shutil
 import tempfile
 
 import check
+from Serial.design import DOUBLING, ZONE
 
 COMMON = Path(__file__).resolve().parent / "Common"
 
@@ -111,8 +114,8 @@ end CA.Fabric.Path
 """
 
 
-def combine(count, batches):
-    lines = [*(f"import {name}" for name in batches), "import SameBus", "import SerialCuts",
+def combine(count, batches, cuts="SerialCuts"):
+    lines = [*(f"import {name}" for name in batches), "import SameBus", f"import {cuts}",
              "import Lean.Elab.Command", "import Lean.Util.CollectAxioms",
              "namespace CA.Fabric.Path", "namespace Zones", "open Table",
              "set_option maxRecDepth 30000", "set_option maxHeartbeats 0",
@@ -123,10 +126,24 @@ def combine(count, batches):
     for i in range(count - 1):
         lines += ["  rcases hw with rfl|hw", f"  · exact verified{i}"]
     lines.append(f"  rw [hw]; exact verified{count-1}")
-    return "\n".join(lines) + SEPARATION
+    return "\n".join(lines) + SEPARATION.replace("SerialCuts.", f"{cuts}.")
 
 
-def plan(rule, source, work, build):
+def check_layout(table, design):
+    """Refuse tables that were routed for another controller."""
+    rows = re.findall(r"^  ⟨(\d+),", table.read_text(), re.M)
+    found = len(set(rows)), len(rows)
+    if found == (design.links, design.spans):
+        return
+    links, spans = found
+    told = f"{table} has {links} links and {spans} spans"
+    for other, advice in ((DOUBLING, "without --zone"), (ZONE, "with --zone")):
+        if found == (other.links, other.spans):
+            raise SystemExit(f"{told}, the {other.title} layout. Run this check {advice}.")
+    raise SystemExit(f"{told}, but the {design.title} layout has {design.links} and {design.spans}.")
+
+
+def plan(rule, source, work, build, design=DOUBLING):
     host = f"Rule{rule}"
     dest = work / host
     dest.mkdir()
@@ -135,13 +152,15 @@ def plan(rule, source, work, build):
         path = source / host / f"{name}.lean"
         if not path.is_file() or list(check.Module(name, path, dest).imports()) != [dep]:
             raise SystemExit(f"Expected a generated {path} importing {dep}")
+        if name == "HTable":
+            check_layout(path, design)
         shutil.copyfile(path, dest / path.name)
-    proof_sources(dest)
+    proof_sources(dest, COMMON.parent / f"{design.cuts}.lean")
     modules = {p.stem: check.Module(p.stem, p, dest) for p in dest.glob("*.lean")}
     return {m: [modules[d] for d in m.imports() if d in modules] for m in modules.values()}
 
 
-def proof_sources(dest):
+def proof_sources(dest, cuts=COMMON.parent / "SerialCuts.lean"):
     host = dest.name
     table = (dest / "HTable.lean").read_text()
     numbers = re.findall(r"^def piece(\d+) : List Span :=", table, re.M)
@@ -150,14 +169,14 @@ def proof_sources(dest):
         raise SystemExit(f"{host} requires consecutive nonempty piece numbering from zero")
     print(f"{host}: checking {count} table pieces", flush=True)
     shutil.copyfile(COMMON / "HScan.lean", dest / "HScan.lean")
-    shutil.copyfile(COMMON.parent / "SerialCuts.lean", dest / "SerialCuts.lean")
+    shutil.copyfile(cuts, dest / cuts.name)
     (dest / "SameBus.lean").write_text(same_bus(count))
     batches = []
     for i in range(0, count, 3):
         name = f"RouteZones{i}"
         batches.append(name)
         (dest / f"{name}.lean").write_text(zone_batch(range(i, min(count, i+3))))
-    (dest / "RouteAudit.lean").write_text(combine(count, batches))
+    (dest / "RouteAudit.lean").write_text(combine(count, batches, cuts.stem))
 
 
 def main():
@@ -165,6 +184,8 @@ def main():
     parser.add_argument("dir", type=Path, help="generated route data")
     parser.add_argument("--base", required=True, type=Path, help="retained prerequisite build")
     parser.add_argument("--build", required=True, type=Path, help="retained Strong host objects")
+    parser.add_argument("--zone", action="store_true",
+                        help="the routes are those of the zone controller, from serial_routes.py --zone")
     parser.add_argument("--rule", type=int, choices=check.EXCHANGE, help="check one host only")
     parser.add_argument("--jobs", type=int, default=4, help="maximum concurrent Lean processes")
     args = parser.parse_args()
@@ -181,10 +202,11 @@ def main():
         env = dict(os.environ, ELAN_TOOLCHAIN=(base / "upstream/lean-toolchain").read_text().strip())
         graph = {}
         for rule in rules:
-            graph.update(plan(rule, args.dir.resolve(), work, args.build.resolve()))
+            graph.update(plan(rule, args.dir.resolve(), work, args.build.resolve(),
+                              ZONE if args.zone else DOUBLING))
         check.replay(graph, args.jobs, libs, env)
         for rule in rules:
-            print(f"Rule {rule} verified spans, pairwise route separation, memory contacts and axioms.")
+            print(f"Rule {rule} {'zone' if args.zone else 'serial'} layout: verified spans, pairwise route separation, memory contacts and axioms.")
 
 
 if __name__ == "__main__":

@@ -1,65 +1,145 @@
-\clearpage
-\section{Moving the western marker}\label{app:marker}
-In \paperlink[10]{rule54/rule54.pdf}{Theorem~3} the first 106,008
-unused stations agree in phases 92 and 98. We can distinguish them
-earlier in the bank by changing what happens after a signal.
+\section{Two exclusion arguments for the halting words}\label{app:marker}
+This appendix proves~\mainref{Lemma}{lem:terminal}, by which the word
+$\varpi$ occurs in no row of any encounter, except once when a train of sixteen
+particles meets the terminal for 1 with parameter $18$, and completes the
+proof of~\mainref{Proposition}{rem:general}. At the
+terminal just mentioned $\delta=12$, $\gamma=6$ and $\kappa=352$ in the notation of
+Table~\ref{tab:writer}, and the duration is $2048$ ticks.
 
-\begin{corollary}[shorter span]\phantomsection\label{cor:short-marker}
-With either the original or the compact seed, a change to one production
-reduces the span of the eight probes to $137{,}539{,}656{,}746$ cells.
-The same shorter word works for both seeds.
-\end{corollary}
-\begin{proof}
-In either program replace the production $98\mapsto99$ by $98\mapsto4$.
-Only a one at phase~98 uses this production, so queues agree up to
-the first signal. After the signalling sweep, erasing pads leaves
-$[4][0]^2$. The shift $[4]$ emits $[3]^2$. Guards and counter letters
-produce only guards and counter letters, and folding preserves this set.
-Thus a second signal is impossible.
+\begin{proof}[Proof of~\mainref{Lemma}{lem:terminal}]
+Parts (b) and~(c) concern two configurations, whose rows are computed
+and searched one after the other. Part~(a) concerns the remaining
+$28{,}312$ cases of rows 1 to~6 and 8 to~14 and the $3738$ subtractions of
+row~\route{7}. It is a finite computation for the Lean kernel, whose
+organisation we describe. The direct simulation mentioned after the lemma
+is described in Appendix~\ref{app:formal}.
 
-The western bank changes from time zero. The recurrence gives
-165,534 stations in the batch, 285 fewer.
-The same weights and final bits preserve the route bounds.
-The phase~98 station offset is unchanged, and each cycle is
-285 stations shorter. For the compact program this gives
-$C'=56{,}932{,}869$.
-In both programs station 2,049 has charge four at phase~98 and
-three otherwise. Its third digit has high bit zero only at phase~98.
-Thus only the western probe moves in \paperlink[10]{rule54/rule54.pdf}{Theorem~3}, to
-$\ell'=-4\cdot2{,}049P+8$. The batch, gap and train agree across
-seeds on $[\ell',h]$. Only the fixed western period changes in
-\paperlink[12]{rule54/rule54.pdf}{Theorem~4}, preserving the printing bounds.
+\emph{Intervals.} The cells of a row in an interval determine, $s$
+steps later, the cells of the interval without the $s$ outermost ones
+at either end. We call an interval of a row \emph{clear for $n$ steps}
+if for no $s<n$ the pattern $\varpi|_{S_{10}}$ occurs in this smaller
+interval $s$ steps later. The ten offsets span 124 cells, so if two
+intervals are clear for $n$ steps and overlap in at least $2n+125$
+cells, their union is clear for $n$ steps.
+
+\emph{Recursion.} Vukovic evaluates an encounter with a table of
+blocks~\cite{vukovic54}. For two adjacent blocks of $2^{k+1}$ digits an
+entry of the table gives the $2^{k+1}$ digits in the middle after $2^k$
+ticks. We use the same entries. A pair of adjacent blocks of $2^{k+2}$
+digits consists of four blocks of half the size. For the first $2^k$
+ticks it is covered by the two triples of consecutive half blocks, and
+for the next $2^k$ ticks by the triple of blocks that the table gives
+after $2^k$ ticks. A triple of adjacent blocks is covered by its two
+pairs, which overlap in the middle block. When the time is so advanced
+that the overlap no longer suffices, the seam between the pairs is
+covered by a triple of half blocks that the table gives after $2^k$
+ticks. Thus the statement that a pair of blocks is clear is reduced to
+triples of half the size and half the time.
+
+\emph{Smallest triples.} The recursion ends at triples of blocks of 32
+digits, which must be clear for 16 ticks. Such a triple is a row of 384
+cells. It is stored as one integer, its 64 rows are computed by bit
+operations, and each row is searched for the ten cells at all
+positions at once. Large parts of different encounters coincide, and
+all cases together lead to only $7279$ different smallest triples.
+
+\emph{Subtractions.} Row~\route{7} is evaluated for $c<k\le40$. Let
+$k>40$. The cells of a translate of $S_{10}$ depend, over at most $256$
+steps, on at most 160 consecutive digits at the beginning of the
+encounter. If these digits end before the end of $G_{40}$, whose length
+is $317$, the cells are the same as for $k=40$. Otherwise the digits do
+not meet $Q_c$, and the cells are those of a train in flight. The train
+has period eight digits, so the same ten values then occur after the
+same number of steps for $k=40$.
 \end{proof}
 
-\runin{Two planar tests.}The census~\cite{companionCensus} uses
-the original marker. In planar rules~909 and 3186 the staggered
-columns~\cite{circuitsupp} repeat $XYYX$, displaced by two columns
-at odd steps in 3186. With $a$ the source bit, $b$ its right neighbour
-and capitals their complements, the vertical periods from row zero are
-\[
- X=\code{a1Ab0BA0aB1b},\qquad Y=\code{A0aB1ba1Ab0B}.
-\]
-The census requires a one at $(\ell,4)$ and a zero at $(0,4)$.
-At alignment $\ell\equiv1\bmod4$ selects $Y$.
-Moving that one to $(\ell',4)$ fails since $\ell'\equiv0\bmod4$
-selects $X$, whose row 4 is zero.
+The ten cells of $S_{10}$ lie in the terminal and therefore cannot
+distinguish $G_4$ from $G_{16}$. The other cells of $\varpi$ make this
+distinction and exclude the rows in which a word is in flight. The
+formal proof covers each encounter and each subtraction that the
+layout uses (\mainref{Section}{sec:10}).
 
-For either marker place the one at $(h,4)$ instead, since
-$h\equiv1\bmod4$. Keep the zero at $(0,4)$ and test the eight
-source bits in row zero, complementing exactly at offsets congruent
-to 1 or 2 modulo four. The new western bit is therefore tested as zero.
+\begin{corollary}[eight cells of smaller span]\label{cor:short-marker}
+Let $a$ be a compact configuration (\mainref{Definition}{def:compact}),
+or the initial configuration of the program
+of~\mainref{Lemma}{lem:changed} and of the queue of the original
+configuration of an instance. Let
+$\ell'=-4\cdot2049P+8$, let $\eta'$ be the word on $[\ell',h]$ that is
+defined as $\eta$ in~\mainref{Definition}{def:eta}, with the batch of
+$\alpha_{98}$ in the program of $a$, and let $S_8'$ be the set $S_8$
+with $\ell'$ in place of $\ell$. Then $\eta'$ and $\eta'|_{S_8'}$ have
+the same matches in the orbit of $a$, exactly one for each halting read. The
+pattern $\eta'|_{S_8'}$ has span $137{,}539{,}656{,}746$, and $\eta'$
+is the same word for both programs.
+\end{corollary}
+\begin{proof}
+In both programs the station $2049$ slots west of the first station of
+a batch is the subtractor $Q_4$ at phase~98 and $Q_3$ at all other
+phases, and the first cell of its third digit is zero only at
+phase~98. This is a finite computation.\footnote{It is carried out by
+the scripts \repopath{lean/Rule54/observer.py} and
+\repopath{lean/Rule54/logspace.py}.} It replaces the second hypothesis
+of~\mainref{Proposition}{rem:general}, whose proof uses $\alpha_{98}$
+otherwise only through the stations on $[\ell,h]$. The batch of
+$\alpha_{98}$, the background and the train are the same for both
+programs on $[\ell',h]$.
+\end{proof}
 
-Count $x$ from the start of $XYYX$ in the current phase.
-At $y=1,4\bmod6$ the probes at 0 and 12 see equal constants.
-At $y=2,5\bmod6$ the sites $(0,0),(0,4)$ see the same letter.
-Both pairs require opposite colours. At the remaining heights the
-guards read constants, leaving just $(x,y)=(0,0),(0,3),(2,6),(2,9)$
-modulo $(4,12)$. Undoing the complements recovers the eight bits at
-a common source shift of $0,1,0,1$, respectively. Conversely the
-aligned display has $(x,y)=(0,0)$ and gives all ten bits. The local
-script \code{lean/Rule54/observer.py} checks all 48 alignments for
-each marker. The Lean census tables use the original guards.
+The last lemma is used in the proof
+of~\mainref{Proposition}{rem:general}(b).
 
-An \paperlink{census/clock.pdf}{alternative proof with nineteen
-probes} uses a separate background clock. It works with either
-marker and either seed.
+\begin{lemma}[alignment]\label{lem:align}
+Let $a$ be as in~\mainref{Proposition}{rem:general}. Let the row
+$R^{4t'}(a)$ be a full flight of read $i$ with anchor $y$, and let
+$0\le\nu<4$. Suppose that $\eta|_{S_8}$ occurs in $R^{4t'+\nu}(a)$ at a
+position $X$ with $-3\le X+2P-4y\le13$ and $|X-4kP|\le16{,}400$ for an
+integer $k$. Then $\nu=0$, $k=L_i$, $X=4L_iP$ and $y=L_iP+P/2$.
+\end{lemma}
+
+\begin{table}[ht]
+\centering\small
+\caption{Results of the two exhaustive searches in the proof of
+Lemma~\ref{lem:align}, for each residue $\nu$ of the time
+modulo four. The second and third rows count pairs.}\label{tab:align}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Residue $\nu$ & 0 & 1 & 2 & 3\\\midrule
+Only $X'$ for which the four train probes have the values of $\eta$ & 0 & 7 & $-2$ & 5\\
+Pairs $(\Sigma,j)$ with the values of $\eta$ at the offsets 0, 12 & 14 & 5 & 13 & 6\\
+Pairs $(\Sigma,j)$ with the values of $\eta$ at the offsets 0, 12, 43 & 1 & 0 & 0 & 0\\\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}
+Put $X'=X+2P-4y$. The first and the last particle of the train begin
+$J-16$ cells apart, and for $-3\le X'\le13$ the probes at the offsets
+$2P-4$ and $2P$ and those at the offsets $2P+J-7$ and $h$ depend only on
+the particle at their end and on the background. Relative to the first
+cell of this particle, the first two are the cells $X'-4$ and $X'$, and
+the last two are the cells $X'+9$ and $X'+17$. Evolving one particle
+$\hex{11d11}$ on the background for $\nu$ steps and testing the 17 values
+of $X'$ shows that the four probes have the values $1,0,1,0$ for exactly
+one $X'$ for each $\nu$ (Table~\ref{tab:align}). In each case
+$X'+\nu\equiv0\pmod4$, and therefore $X+\nu\equiv0\pmod4$.
+
+The bounds on $X-4kP$ and on $X'$ place $y$ strictly between $kP$ and
+$(k+1)P$, so $L_i\le k<\Omega_i$. By~\mainref{Definition}{def:rowkinds},
+slot $k$ contains one of six words $\Sigma$: the subtractor $Q_3$, the
+empty word, or one of the records $T_2$ and $T_{18}$ preceded by zero or
+five digits $\bg$. Put $X''=X-4kP$. The probes at the offsets 0 and 12
+have opposite values and equal residues modulo four, so one of them lies
+within three cells of $\Sigma$. Since $X''\equiv-\nu\pmod4$, it suffices
+to consider $X''=4j-\nu$ with $-12\le j\le|\Sigma|+1$, which gives 648
+triples $(\nu,\Sigma,j)$. Evolving each of the six words on the
+background for $\nu$ steps shows that the probes at the offsets 0 and 12
+have the values of $\eta$ for $14+5+13+6=38$ of these triples, and that
+the probe at the offset 43 then has the value of $\eta$ only for
+$\Sigma=Q_3$ and $(\nu,X'')=(0,0)$ (Table~\ref{tab:align}). Hence
+$\nu=0$, $X=4kP$ and slot $k$ holds $Q_3$, which gives $k=L_i$. For
+$\nu=0$ the first search gives $X'=0$, so $y=L_iP+P/2$.
+\end{proof}
+
+Both searches are finite computations (Appendix~\ref{app:formal}). Among
+the 48 cells of $Q_3$, the offset 43 is the only third offset that
+eliminates all 37 other triples, for the first two offsets and the range
+of $j$ as chosen.

@@ -159,7 +159,7 @@ private theorem recode_marker (a : Symbol) : recode a = 98 ↔ a = marker := by
     exact h
   · rintro rfl; rfl
 
-private theorem clear_scan {u v : List Symbol} (h : Clear u v) {xs : List Token}
+theorem clear_scan {u v : List Symbol} (h : Clear u v) {xs : List Token}
     (hx : project xs = u.map recode) :
     ∃ n ys, segment (queue xs) (queue ys) n ∧ project ys = v.map recode ∧ (n=0 → u=v) := by
   induction h generalizing xs with

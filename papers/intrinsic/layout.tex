@@ -1,0 +1,282 @@
+\section{The invariant of the balanced layout}\label{app:layout}
+
+This appendix lists every bit of the balanced layout at every step and
+thereby completes the proof of
+\art[20]{lem:balanced}{Lemma~5.1 of the article}. The notation is that
+of Sections~4.2 and~5 of the article: $f$ is a
+rule in $\mathcal V_q$, the numbers $k,K,m,\ell,M,h$ and $L=2h$ are
+those of Lemma~5.1, and the bundles and the tables I and~II are those
+of Section~4.2. The coordinates of all wires and rows, and the
+operations on each row, are those of
+\art[22]{tab:balanced}{Table~4 of the article}. We write $x(\cdot)$ for
+the coordinate of a vertical wire, $Y_z=h+2+2z$ for the height of the
+row Store $z$ and $\sigma=x(\mathsf{St}_z)+Y_z=h+4q+1$.
+
+\runin{Placement.}The
+odd rows Back interleave with the even rows South, and the odd columns
+of $\mathsf{Ra}$ share the range of the even columns of $\mathsf{Ce}$.
+Since $k<q$, we have $x(\mathsf{Ra}_{2k})<x(\mathsf{Re}_0)$.
+
+Each table has room for $M$ rows, and unused positions are crossings.
+As $r$ increases, row $r$ of table~I moves south and its column
+$\mathsf{Tu}_r$ moves west. Put $\Delta=M-q^2m\ge0$. For the last row
+$r=q^2m-1$ the table gives
+\[
+ y(\text{Clear~I})-\max_r y(\text{I}_r)=2+2\Delta,\qquad
+ \min_r x(\mathsf{Tu}_r)-\max_z x(\mathsf{No}_z)=3+2\Delta .
+\]
+Hence the last row tests every wire of $\mathsf{No}$ before it turns,
+and the vertical pulses reach every test before they are stopped.
+Similarly, the last row of table~II is at most $h+6q+2M+1$, at least one row
+north of the first row of table~I. On each row of table~II the bundles occur from
+east to west in the order
+$\mathsf{So},\mathsf{Ea},\mathsf{Tu},\mathsf{Re},\mathsf{Ra}$.
+
+\runin{The two wavefronts.}Write $\Delta_-=t-x-y$ and
+$\Delta_+=t+x+y$. In the coordinates of the receiving square, the
+west and north inputs start at $x+y=\sigma-L$. At step $h$ the pulse
+of the centre turns east on Own at $x+y=\sigma-h$. Thus all three
+inputs of table~I travel on $\Delta_-=L-\sigma$.
+
+In the coordinates of the square containing them, the forks and turns
+of \art[22]{eq:turns}{equation~(8) of the article} lie at
+$x+y=\sigma+h$. At $\mathsf{Di}_z$ on West and at $\mathsf{So}_z$ on Store the input has
+$\Delta_-=-\sigma$, so the westbound and northbound branches start at
+step $h$ with $\Delta_+=L+\sigma$. On entry from the east or south the
+change of origin adds $L$. At the two local turns the input has
+$\Delta_-=L-\sigma$, so at step $3h$ the copy of the centre on
+$\mathsf{Pa}$ turns west and the selected row of table~I turns north on
+$\mathsf{Tu}$. Thus all four inputs of table~II travel on
+$\Delta_+=2L+\sigma$. A pulse on a row of table~II that passes the test of the
+east input meets the selected column at $(x,y)$ at step
+$2L+\sigma-x-y$, and this wavefront reaches the storage diagonal
+$x+y=\sigma$ at step $4h=2L$.
+
+\subsection{The invariant}\label{sec:invariant}
+
+Let $(o,\omega,e,n,s)$ be the states of a cell and of its
+neighbours in the encoded configuration, with $o=\ell\alpha+\beta$,
+and let $z'=f(o,\omega,e,n,s)$. The rows $r_*$ and $j_c$ are those of
+Lemma~4.2 of the article, and $y_{\rm I}(r)$, $y_{\rm II}(j)$ and
+$y_{\rm West}(z)$ are the heights of row $r$ of table~I, row $j$ of
+table~II and the row West $z$.
+Tables~\ref{list:boundary} to~\ref{list:horizontal} list segments of
+wires with the wavefront on which their bit is $1$. A segment includes
+its source and excludes its destination. In Table~\ref{list:vertical}
+the heights $-1$ and $L$ lie just outside the square, and a column
+that occurs twice stands for the union of its segments. In
+Table~\ref{list:horizontal} an interval such as
+$[\mathsf{St}_o,\mathsf{Pa}_o)$ means $x(\mathsf{St}_o)\le x<x(\mathsf{Pa}_o)$.
+
+\begin{table}[htbp]
+\caption{Bits crossing the boundary of a square. Each line gives the
+output of the sender at step $t$ and the intersection that reads it at
+step $t+1$, each in the coordinates of its own
+square.}\label{list:boundary}
+\centering\small
+\begin{tabular}{@{}lllll@{}}
+\toprule
+From & Sender & Receiver & Sender wave & Receiver wave\\\midrule
+West & $(L-1,Y_\omega)$ & $(0,Y_\omega)$ & $\Delta_-=-\sigma$ & $\Delta_-=L-\sigma$\\
+North & $(x(\mathsf{No}_n),L-1)$ & $(x(\mathsf{No}_n),0)$ & $\Delta_-=-\sigma$ & $\Delta_-=L-\sigma$\\
+East & $(0,y_{\rm West}(e))$ & $(L-1,y_{\rm West}(e))$ & $\Delta_+=L+\sigma$ & $\Delta_+=2L+\sigma$\\
+South & $(x(\mathsf{So}_s),0)$ & $(x(\mathsf{So}_s),L-1)$ & $\Delta_+=L+\sigma$ & $\Delta_+=2L+\sigma$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\caption{Vertical outputs equal to $1$.}\label{list:vertical}
+\centering\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Column & From & To & Time\\\midrule
+$\mathsf{St}_o\uparrow$ & Store $o$ & Own $o$ & $\Delta_+=\sigma$\\
+$\mathsf{Di}_o\downarrow$ & Store $o$ & South $o$ & $\Delta_-=-\sigma$\\
+$\mathsf{No}_o\downarrow$ & South $o$ & $L$ & $\Delta_-=-\sigma$\\
+$\mathsf{So}_o\uparrow$ & Store $o$ & $-1$ & $\Delta_+=L+\sigma$\\
+$\mathsf{We}_\omega\downarrow$ & Store $\omega$ & Clear~I & $\Delta_-=L-\sigma$\\
+$\mathsf{Ce}_o\downarrow$ & Own $o$ & Clear~I & $\Delta_-=L-\sigma$\\
+$\mathsf{No}_n\downarrow$ & $0$ & Clear~I & $\Delta_-=L-\sigma$\\
+$\mathsf{Pa}_o\downarrow$ & Own $o$ & Back $o$ & $\Delta_-=L-\sigma$\\
+$\mathsf{So}_s\uparrow$ & $L-1$ & Store $s$ & $\Delta_+=2L+\sigma$\\
+$\mathsf{Ea}_e\uparrow$ & West $e$ & Clear~II & $\Delta_+=2L+\sigma$\\
+$\mathsf{Tu}_{r_*}\uparrow$ & I $r_*$ & Clear~II & $\Delta_+=2L+\sigma$\\
+$\mathsf{Re}_o\uparrow$ & Back $o$ & Clear~II & $\Delta_+=2L+\sigma$\\
+$\mathsf{Ra}_c\uparrow$ if $\rho_c(z')=1$ & II $j_c$ & Clear rails & $\Delta_+=2L+\sigma$\\
+$\mathsf{St}_{z'}\uparrow$ & Decode $z'$ & Store $z'$ (inclusive) & $\Delta_+=2L+\sigma$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\caption{Horizontal outputs equal to $1$ on the distribution rows and
+at the storage fork.}\label{list:horizontal}
+\centering\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Row & Horizontal range & Time & Source\\\midrule
+Store $o$ & $[\mathsf{St}_o,L)$ & $\Delta_-=-\sigma$ & Local storage\\
+Store $\omega$ & $[0,\mathsf{We}_\omega)$ & $\Delta_-=L-\sigma$ & West neighbour\\
+Store $z'$ & $\{\mathsf{St}_{z'}\}$ & $t=2L$ & Decoder\\
+Own $o$ & $[\mathsf{St}_o,\mathsf{Pa}_o)$ & $\Delta_-=L-\sigma$ & Local storage\\
+South $o$ & $[\mathsf{Di}_o,\mathsf{No}_o)$ & $\Delta_-=-\sigma$ & Local copy to south\\
+West $o$ & $[0,\mathsf{Di}_o]$ & $\Delta_+=L+\sigma$ & Local copy to west\\
+West $e$ & $(\mathsf{Ea}_e,L)$ & $\Delta_+=2L+\sigma$ & East neighbour\\
+Back $o$ & $(\mathsf{Re}_o,\mathsf{Pa}_o]$ & $\Delta_+=2L+\sigma$ & Local remainder\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\needspace{8\baselineskip}
+\begin{definition}[predicted bits]\label{list:tests}
+A bit of the square is \emph{predicted} at step $t$ if it is a
+vertical output on a segment of Table~\ref{list:vertical} or a
+horizontal output on a segment of Table~\ref{list:horizontal}, at a
+step $t$ on the wavefront given there, or if it is the eastbound
+output on a row of table~I, or the westbound output on a row of
+table~II or on a decoder row, at an intersection and a step that
+satisfy the condition of that row. The \emph{condition of row $r$ of
+table~I} at $(x,y_{\rm I}(r))$ and step $t$ is
+\[
+\begin{aligned}
+ x(\mathsf{We}_{\omega_r})\le x&<x(\mathsf{Tu}_r), & t-x-y_{\rm I}(r)&=L-\sigma,\\
+ \omega_r&=\omega, & x\ge x(\mathsf{Ce}_o)&\ \Longrightarrow\ \alpha_r=\alpha,\\
+ && x\ge x(\mathsf{No}_n)&\ \Longrightarrow\ n_r=n .
+\end{aligned}
+\]
+The \emph{condition of row $j$ of table~II} at $(x,y_{\rm II}(j))$ and step $t$ is
+\[
+\begin{aligned}
+ x(\mathsf{Ra}_{c_j})<x&\le x(\mathsf{So}_{s_j}), & t+x+y_{\rm II}(j)&=2L+\sigma,\\
+ s_j&=s, & x\le x(\mathsf{Ea}_e)&\ \Longrightarrow\ e_j=e,\\
+ && x\le x(\mathsf{Tu}_{r_*})&\ \Longrightarrow\ \rho_{c_j}(v_{r_*,j})=1,\\
+ && x\le x(\mathsf{Re}_o)&\ \Longrightarrow\ \beta_j=\beta .
+\end{aligned}
+\]
+The \emph{condition of the decoder row of $z$} at $x$ and step $t$ is
+that $\Delta_+=2L+\sigma$,
+$x(\mathsf{St}_z)<x\le x(\mathsf{Ra}_{2k})$ and
+\[
+  \forall c<K,\quad x\le x(\mathsf{Ra}_c)\ \text{and}\ \rho_c(z')=1
+                 \ \Longrightarrow\ \rho_c(z)=1 .
+\]
+\end{definition}
+
+A pulse on a test row is thus present exactly as long as it has passed
+every test up to and including the current intersection. In
+particular, at the first veto on a wire that carries a pulse, the
+horizontal output is $0$.
+
+\begin{proposition}[invariant]\label{prop:invariant}
+Let $q\ge2$ and $f\in\mathcal V_q$, and let $\mathcal X$ start from
+the encoding of an arbitrary configuration of $f$ in the balanced
+layout. At every step $0\le t\le2L$ and in every square, a bit equals
+$1$ if and only if it is predicted at step $t$ in the sense of
+Definition~\ref{list:tests}. In particular, at step $2L$ the bits
+equal to $1$ are the two outputs of the storage fork of the new state
+$z'$ of each cell.
+\end{proposition}
+
+The bits that pass between adjacent squares are those of
+Table~\ref{list:boundary}. There the change of origin adds $L$ to the
+wavefront coordinate and the step itself preserves it. For instance,
+the output of the southern square is at $(x(\mathsf{So}_s),L)$ in the
+coordinates of the receiver at step $t$, and its move to
+$(x(\mathsf{So}_s),L-1)$ at step $t+1$ leaves $\Delta_+$ unchanged. Since
+$L$ is even, the directions and the order of the ports agree across the
+boundary.
+
+\subsection{Proof of the invariant}\label{sec:reset}
+\begin{proof}[Proof of Proposition~\ref{prop:invariant}]
+The proof is by induction on $t$, for all squares simultaneously. At
+$t=0$ the only segments that have started are the two from the storage
+fork. Table~\ref{list:boundary} pairs each incoming bit with an
+outgoing bit of a neighbour, and Tables~\ref{list:vertical}
+and~\ref{list:horizontal} with Definition~\ref{list:tests} give $0$ at
+every other exit of a square. It remains to verify the step at each
+kind of intersection.
+
+\emph{Crossings, turns and forks.} At a crossing each bit advances by
+one intersection and keeps its wavefront coordinate. A turn copies the
+selected input to the perpendicular output and sets the other output
+to $0$. A fork copies the selected input to both outputs. These rules
+give the sources and destinations of the segments, and the changes of
+wavefront coordinate at Own, West, Back, $\mathsf{So}$ and $\mathsf{Tu}$
+computed in the previous paragraphs. For instance, Own feeds
+$\mathsf{Ce}_o$ and continues to $\mathsf{Pa}_o$, and the latter pulse
+travels south to Back and turns west, then north one column later on
+$\mathsf{Re}_o$. The two turns on South move the local copy from
+$\mathsf{Di}_o$ to $\mathsf{No}_o$.
+
+Even when $\omega=o=z$, the incoming pulse on Store turns south before
+it reaches the storage fork, since
+$x(\mathsf{We}_z)\le2q<2q+1\le x(\mathsf{St}_z)$. Likewise on West, if
+$e=o=z$ then $x(\mathsf{Di}_z)\le12q<h+1\le x(\mathsf{Ea}_z)$. Hence the
+incoming and outgoing segments on both rows in
+Table~\ref{list:horizontal} are disjoint.
+
+\emph{The storage fork.} The horizontal pulse from storage arrives at
+$(x(\mathsf{So}_o),Y_o)$ at step $h$, since
+$x(\mathsf{So}_o)-x(\mathsf{St}_o)=h$, and the fork copies it east and
+north. Suppose that $s=o$. The pulse from the south then travels up
+the same column from below and supplies table~II on its way. It reaches
+that fork at step
+\[
+  2L+\sigma-x(\mathsf{So}_o)-Y_o=2L-h=3h .
+\]
+By then the eastbound bit is $0$. The fork selects this $0$, outputs
+two zeros and discards the vertical bit. If $s\ne o$, the pulse from
+the south meets the fork on Store $s$ at the same step, and its
+horizontal input is again $0$, because the local output used row $o$
+and a pulse from the west would have turned at $\mathsf{We}_s$. On
+$\mathsf{No}_n$ the stop at Clear~I separates the input from the north
+from the local output on $\mathsf{No}_o$, even when $n=o$.
+
+\emph{Tests.} At a test at $(x,y)$ both predecessors have coordinate
+sum $x+y-1$ on the first wavefront and $x+y+1$ on the second. Hence
+the pulse on the row and the pulse on the wire are due at the same
+step. A veto outputs $(\mathrm H\land\neg\mathrm V,\mathrm V)$. It
+preserves the vertical bit for all later tests, even when it stops the
+row, and it passes $\mathrm H$ unchanged on a wire without a pulse. On
+a wire with a pulse it adds exactly the corresponding clause of
+Definition~\ref{list:tests}. The rows start at forks on $\mathsf{We}$,
+$\mathsf{So}$ and $\mathsf{Ra}_{2k}$, so the same argument covers a row
+whose pulse never starts. Only row $r_*$ reaches its turn on
+$\mathsf{Tu}_{r_*}$.
+
+\emph{Joins.} A join outputs $(0,\mathrm H\lor\mathrm V)$. By
+Lemma~4.2 of the article only row $j_c$ can supply the rail
+$\mathsf{Ra}_c$, and it does so exactly when $\rho_c(z')=1$. The other
+joins on that rail pass its vertical pulse north. Each decoder row
+tests the rails in descending order, and only the decoder row of $z'$
+supplies its join on $\mathsf{St}_{z'}$. The pulse travels north to
+Store $z'$, whose fork copies it to both outputs at step $2L$. This
+completes the induction.
+
+\emph{Restoration.} At Clear~I, $x\le14q$ gives
+$t\le2L+4q-\sigma<2L$. At Clear~II and Clear rails, $x+y>\sigma$, so
+the returning pulses stop before step $2L$. The input from the south
+stops at Store at step $3h$. The outbound pulses have passed into the
+neighbouring squares, and the pulse of every row of a table has either
+stopped at a veto or reached its turn or join. At step $2L$ only the
+two outputs of the storage fork of $z'$ are $1$. The configuration is
+therefore the encoding of the next configuration, and the coding map
+is injective because the forks of distinct states are at distinct
+positions.
+\end{proof}
+
+\subsection{The layout for two states}\label{sec:example2}
+Figure~\ref{fig:layout} shows the whole layout for $q=2$ and one round. The
+pulse stored at the fork of the state $0$, in the row Store $0$, is copied in
+the first sweep to the four neighbours, to $\mathsf{Ce}$ and to $\mathsf{Pa}$.
+With the pulses arriving on $\mathsf{We}_1$ and $\mathsf{No}_1$ it selects row
+$r_*=3$ of table~I, which turns north on $\mathsf{Tu}_3$. In the second sweep
+the rows of table~II with $s_j=1$ start at $\mathsf{So}_1$, and those with
+$e_j=0$ pass $\mathsf{Ea}$. Of these three rows the one for rail $0$ stops at
+$\mathsf{Tu}_3$, since the new state is $1$. The others reach the rails $1$
+and $2$, and the decoder row of the state $1$ returns a pulse to its storage
+fork. For this size the cubic layout of Appendix~\ref{app:cubic} is smaller,
+with $L=88$.
+
+\input{figures/fig-layout}

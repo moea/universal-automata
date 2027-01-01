@@ -1,6 +1,6 @@
 # Finding a pattern anywhere in the 26 Rule 54 circuit simulations
 
-Theorem 1 of the [planar paper](../../papers/census/census.pdf) gives the general transfer. For each of the 26 hosts of [census Theorem 2](../../papers/census/circuits54.tex), the following argument transfers **any fixed finite Rule 54 pattern containing both colours**. The host pattern has two extra cells on the 25 still-wire layouts and four extra cells on the rule 131 stripe. The argument uses the existing initial planes. Occurrences may start anywhere at any time, including zero.
+Theorem 5.2 of the [planar paper](../../papers/census/census.pdf) gives the general transfer. For each of the 26 hosts of [census Theorem 4.7](../../papers/census/circuits54.tex), the following argument transfers **any fixed finite Rule 54 pattern containing both colours**. The host pattern has two extra cells on the 25 still-wire layouts and four extra cells on the rule 131 stripe. The argument uses the existing initial planes. Occurrences may start anywhere at any time, including zero.
 
 The Lean theorem [`cataloguePatterns`](../../lean/Rule54/CircuitCatalogue.lean) fixes a single encoding and set of guards per host before the starting row or query is chosen. It covers both colour orientations. The result has three parts.
 
@@ -17,7 +17,7 @@ Take the block width $W$, height $H$, generation time $G$, delay $d$, read colum
 * Specify $v\oplus h_\delta$ at $(p-W\delta,H-1)$ for each source offset.
 * For every triple $(x,y,b)$ of this host in `GUARDS`, prescribe $b$ at $(x,y-H)$. The coordinates $(x,y)$ are local to the unused block immediately above the origin block. For example, in 594 the two extra live cells have offsets $(200,-512)$ and $(234,-506)$.
 
-If the source occurrence starts at $Z$ in generation $k$, use the host translate $((sk-Z)W,-kH)$ at time $Gk+d$. [Theorem 2](../../papers/census/census.pdf#page=7) gives the read bits. The upper block has local time $d-G<0$ and shows the untouched block. For 131 the clock is even. The check confirms the guard values in that picture.
+If the source occurrence starts at $Z$ in generation $k$, use the host translate $((sk-Z)W,-kH)$ at time $Gk+d$. [Theorem 4.7](../../papers/census/census.pdf#page=14) gives the read bits. The upper block has local time $d-G<0$ and shows the untouched block. For 131 the clock is even. The check confirms the guard values in that picture.
 
 For example, ask for a one at offset zero and a zero at offset seven. In rule 594, $W=400$, $H=560$, $p=10$ and $v=0$. Test for a one at $(10,559)$ and a zero at $(-2790,559)$, together with the two live guards above. Any hit of these four sites recovers two bits seven positions apart in the same Rule 54 generation. The guard positions stay fixed if we change the two offsets or add more data sites.
 

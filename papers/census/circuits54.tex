@@ -1,122 +1,108 @@
-\subsection{Readout and assembly}\label{sec:tower54}
+\subsection{The simulation theorem}\label{sec:tower54}
 
 \begin{theoremx}[Rule~54 on single-use circuits]\label{thm:tower54}
-The 26 rules of \paperlink[8]{census/supplement.pdf}{Supplementary Table~5} and their exchanges run
-Rule~54 forever from every starting row with readout~\eqref{eq:read}.
-The same blocks and caps work for all source rows.
+Every rule $r\in\mathsf{Cir}$ has a circuit
+(Definition~\ref{def:circuit}) with the parameters of
+Definition~\ref{def:cir}: the readout~\eqref{eq:read} holds for every
+row $a$, every $i\in\mathbb Z$ and every $k\ge0$. The complemented
+circuit is a circuit for $r^*$.
 \end{theoremx}
 
-Take $a_k=R^k(a)$ and $C=C(a)$ in~\eqref{eq:read}. Caps occupy rows
-$H$ through $2H-1$ above a dead half-plane. On still wires $s=-1$.
-In rule~131 use $s=0$ and the three additions of Figure~\ref{fig:stripe81}.
+For rule~131 the theorem is Proposition~\ref{prop:131}. The modules
+and caps of the 25 still-wire rules are given as data
+(Table~\ref{tab:lean}); \supp{sec:circuit-index} explains the format and
+prints the module and the cap of rule~1696. They are built from wires and four kinds of gates: a \emph{split}
+duplicates a signal, a \emph{veto} of one signal by another lets the
+first pass if and only if the second is absent, a \emph{merge} joins
+two signals that are never both present, and an \emph{XOR junction}
+cancels two signals that arrive together. The gates are taken from the
+Rule~110 circuits of~\cite[Theorem~1]{rule110note}. For the complements
+of the rules 3088 and 3090, a duplicator and an \textsc{xor} gate of
+this kind, built from wires that carry a signal once, are due to Goles
+et al.~\cite[Section~4.3]{goles} (Section~\ref{sec:10}).
+\supp{sec:gates} describes the gates and the two designs of the modules
+by the signals on their wires. These descriptions, like the next
+paragraph, serve the reader only; the proof at the end of the section
+relies on the data and not on them.
 
-\runin{Two still-wire circuits.}Eight rules have an XOR junction for
-coincident pulses. Duplicate $r,m$ and XOR the inner pair to get
-$(r,X,m,Q)$. Further splits and gates on adjacent wires give
-\[
- (r,X,X,X,m,m,Q)\longmapsto(r,X,X,r,\ell)
- \longmapsto(r,X,X,\ell\land\neg r)\longmapsto(r,X,b).
-\]
-Indeed $X\oplus m=r$, $m\oplus Q=\ell$ and
-$X\oplus(\ell\land\neg r)=m\oplus(r\lor\ell)$. The last gate
-needs XOR since both inputs are one when $r=0$, $m=\ell=1$.
-This uses five splits, four XORs and one veto (the earlier pulse
-$r$ blocks $\ell$).
+\subsubsection*{Wires}
+Rule~1696 is B3/S23. Its module, one of the four smallest of the
+still-wire rules, is shown in Figure~\ref{fig:module1696}. Its wires are
+lines of live cells of width one. A cell of a resting wire has two live
+neighbours and survives, and a dead cell beside it has only one. The
+cap for input one lacks one cell of the wire. The next cell then has a
+single live neighbour and dies, and so on: the wire \emph{burns} at one
+cell per host step and leaves dead cells behind. Thus live means
+\emph{not yet burnt}, for a wire that will carry a one as well as for
+one that carries a zero, and no third state is needed for waiting. The
+price is that each wire is used once, and that an absent signal is not
+distinguished from a late one. In a veto the second signal must
+therefore arrive first, which is arranged by the lengths of the wires.
+The module of Figure~\ref{fig:module1696} sends $\rho$ and
+$\partial_j=\rho\oplus\mu$ to the left and computes $\mu^+$ from $\rho$,
+$\mu$ and $\partial_{j+1}$ with nine splits, seven vetoes and two merges.
 
-The other seventeen use \repofile{data/circuit54.py}{nine splits,
-seven vetoes and two disjoint merges}. Put
-\[
- P=r\land\neg m,\qquad A=r\land\neg P,\qquad U=P\lor m,\qquad X=U\land\neg A.
-\]
-Since $P$ excludes $m$, the merge gives $U=r\lor m$ and
-$A=r\land m$, hence $X=r\oplus m$. To avoid crossings, recompute
-$A=U\land\neg X$ and $P=U\land\neg m$ after sending $X$ left. Finish with
-\[
- Y=Q\land\neg P,\qquad Z=P\lor Y,\qquad b=Z\land\neg A.
-\]
-The disjoint merge gives $Z=P\lor Q$. Thus $b=r\lor\ell$ for
-$m=0$ and $b=\neg r\land\neg\ell$ for $m=1$.
-Both merge inputs must give the same output timing.
+\begin{figure}[!t]
+\centering
+\scalebox{.93}{\input{figures/fig-circuit1696}}
+\caption{The waiting module of rule~1696, with $306\times391$ cells
+drawn to scale, live cells black. An arrow is labelled by the signal
+that the wire carries: the wire burns if and only if this bit is one.
+Squares mark the nine splits, circles the seven vetoes, whose second
+input comes from below, and triangles the two merges. Detours adjust
+the times of arrival. The module computes
+$\mu^+=\mu\oplus(\rho\lor\lambda)$ from $\rho$, $\mu$ and
+$\partial_{j+1}=\mu\oplus\lambda$; \supp{sec:gates} defines the other
+signals.}\label{fig:module1696}
+\end{figure}
 
-The \repofile{lean/Rule54/Circuits/towers.json}{block and cap rows}
-and the decoding instructions in
-\paperlink[4]{census/supplement.pdf}{Supplementary Section~B.2}
-specify the 25 still-wire layouts. They reuse bends and junctions
-from the Rule~110 circuits~\cite[Theorem~1]{rule110note}.
-To propose seam histories we evolve a cylinder three blocks wide
-from each triple of cap inputs. In these histories only $r,m$ affect
-the left seam and only $r$ the bottom seam. To justify them on
-arbitrary rows we check each block against the proposed histories
-for all eight triples.
+\subsubsection*{Seam histories}
+For the still-wire rules the histories of the seams were proposed by
+evolving a cylinder three modules wide from each triple of inputs of
+the caps. Only $\rho$ and $\mu$ affect the left seam of a module and only
+$\rho$ its bottom seam, so we write
+$\mathcal S^{\mathrm v}_{\rho\mu}(\tau)$ for the proposed states of a
+vertical seam and $\mathcal S^{\mathrm h}_{\rho}(\tau)$ for those of a
+horizontal one at local time $\tau$. The proof justifies them for
+arbitrary rows.
 
 \begin{proof}[Proof of Theorem~\ref{thm:tower54}]
-The alternating construction proves~\eqref{eq:read} for 131.
-For the other 25 rules prescribe four histories $V_{rm}$ and two
-$D_r$ on the edges of block $j$ at local time $u$.
+Let $r$ be a still-wire rule with its settling time $T_0$. The four
+seams of module $j$ with the input triple $(\rho,\mu,\lambda)$ and
+the output $\mu^+$ are given the histories
 \[
 \begin{array}{cccc}
 \text{left}&\text{right}&\text{bottom}&\text{top}\\
- V_{rm}(u)& V_{m\ell}(u)&D_r(u)&D_b(\max(0,u-G)).
+ \mathcal S^{\mathrm v}_{\rho\mu}(\tau)& \mathcal S^{\mathrm v}_{\mu\lambda}(\tau)&\mathcal S^{\mathrm h}_{\rho}(\tau)&\mathcal S^{\mathrm h}_{\mu^+}(\max(0,\tau-G))
 \end{array}
 \]
-The cap for $r$ has top edge $D_r(u)$, dead bottom and common side
-history. For all eight triples and both caps the
-\repofile{lean/Universal/Climb.lean}{tower checker} verifies both
-lines of each seam through $L+1$. It checks that an unused block
-stays fixed for one step in its initial frame and that the bottom
-cell at offset $p$ reads $v\oplus r$ at $d$. The seams are constant
-from $L$, and the framed pictures at $L$ and $L+2$ agree. In rule~594 on
-triple $010$ the seams settle by step 1,397, but the interior still
-changes between 1,397 and 1,399
-(\paperlink[10]{census/supplement.pdf}{Supplementary Appendix~F}).
+at local time $\tau$. The exterior state is $\epsilon=0$. The cap for $\rho$ has the top seam
+$\mathcal S^{\mathrm h}_\rho(\tau)$, dead cells below it and a history
+of its sides that is common to both caps. The following finite
+statements, for all eight triples and both caps, are part of the
+formal proof (Table~\ref{tab:lean}). The evolution of the module or cap
+with the prescribed history of its frame reproduces the histories on
+all cells of its seams through local time $T_0+1$. A waiting module is
+unchanged after one step with its frame held fixed. The cell in
+column $p$ of the lowest line of the module shows $\chi\oplus\rho$ at
+local time $d$. The seams are constant from $T_0$ on, and the
+contents of the framed module or cap at $T_0$ and $T_0+2$ agree. The
+last two statements extend the histories to all local times. That the
+seams become constant does not mean that the module does: for
+rule~594 and the triple $(\rho,\mu,\lambda)=(0,1,0)$ the seams are
+constant from local time 1,397, but the content of the module still
+differs between the local times 1,397 and 1,399 (\supp{sec:signal594}).
 
-Set $c_0(j)=a(-j)$ and $c_{k+1}(j)=c_k(j+1)\oplus(c_k(j)\lor c_k(j+2))$.
-With inputs $c_k$ in row $k$, adjacent columns share $V_{m\ell}(u_k)$.
-Successive rows share $D_b(u_{k+1})$ since $b=c_{k+1}(j)$. The caps
-match row zero and the dead half-plane below. Section~\ref{sec:circuit-assembly}
-therefore gives the orbit of $C(a)$. Induction on $k$ gives
-$c_k(j)=R^k(a)(-k-j)$, proving~\eqref{eq:read} at
-$j=-k-i$ and local time $d$.
+Put $\tilde a_0(j)=a(-j)$ and
+$\tilde a_{k+1}(j)=\tilde a_k(j+1)\oplus(\tilde a_k(j)\lor\tilde a_k(j+2))$,
+and let layer $k$ have the inputs $\tilde a_k$. Adjacent modules of a
+layer then prescribe the same history
+$\mathcal S^{\mathrm v}_{\mu\lambda}(\tau_k)$ on their common seam.
+Successive layers prescribe the same history
+$\mathcal S^{\mathrm h}_{\mu^+}(\tau_{k+1})$, because the output of
+module $j$ of layer $k$ is $\tilde a_{k+1}(j)$. The caps match layer
+zero and the dead cells below them. Lemma~\ref{lem:assembly}
+therefore gives the orbit of $C_a$. By induction on $k$,
+$\tilde a_k(j)=a_k(-k-j)$, which is~\eqref{eq:read} for $j=-k-i$ at
+local time $d$.
 \end{proof}
-
-\Needspace{14\baselineskip}
-\runin{Crossing a seam in rule~594.}Start with a single one at
-source site zero. Moving one block right decreases the source index
-by one. In block row zero, columns $-1,0$ see $010,100$ in order
-$r,m,\ell$. The last two bits of $010$ start $100$, so both blocks
-prescribe the seam $V_{10}$. The sketch superposes the four events.
-
-\par\smallskip\noindent
-\begin{minipage}{.44\linewidth}\centering
-\begin{tikzpicture}[x=2.92cm,y=1.03cm,font=\small,
-    dot/.style={circle,fill=blue!55!black,inner sep=1.55pt}]
-  \fill[blue!4] (0,0) rectangle (2,1.9);
-  \draw[black!55] (0,-.68)--(0,2.48) (2,-.68)--(2,2.48)
-    (1,-.68)--(1,2.48) (0,0)--(2,0) (0,1.9)--(2,1.9);
-  \draw[very thick,blue!55!black] (1,0)--(1,1.9);
-  \node[font=\footnotesize] at (.5,-.37) {Column $-1$, bit 0};
-  \node[font=\footnotesize] at (1.5,-.37) {Column 0, bit 1};
-  \node at (.43,1.42) {$010$};
-  \node at (1.59,1.42) {$100$};
-  \node[dot,label=right:{$a(0)$}] at (1.10,.23) {};
-  \node[dot,label=right:{$R(a)(0)$}] at (.1,2.18) {};
-  \foreach \y in {.55,.97}{
-    \node[dot] at (.96,\y) {};
-    \node[dot] at (1.04,\y) {};
-  }
-  \node at (.43,.76) {$V_{10}$};
-  \draw[->,thin] (.65,.76)--(.91,.76);
-\end{tikzpicture}
-\end{minipage}\hfill
-\begin{minipage}{.54\linewidth}\small
-\begin{tabular}{@{}rll@{}}
-\toprule
-Step $T$ & Live sites & Event\\\midrule
-16 & $(10,559)$ & Input read\\
-63 & $(-1,527),(0,527)$ & First pulse\\
-570 & $(-1,430),(0,430)$ & Second pulse\\
-1,394 & $(-390,-1)$ & Output read\\
-\bottomrule
-\end{tabular}
-\end{minipage}
-\par\smallskip

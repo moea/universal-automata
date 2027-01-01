@@ -86,25 +86,28 @@ theorem seed (d : Traffic) (clock : d.W 0 0 = true) (r : Nat) (hr : r ∈ [453,4
 """ + src[src.index("theorem support_bank"):].replace("#print axioms clock_input\n", "")
 
 
-def move():
-    src = source("PortMove").replace("import Loader", "import SerialLoader")
+def move(loader="SerialLoader"):
+    src = source("PortMove").replace("import Loader", f"import {loader}")
     src = src.replace("(clock : d.W 0 = clockWrite)\n    (blank : ∀ i : Index, i≠0 → d.W i 0 = false)",
                       "(clock : d.W 0 0 = true)").replace("seed d clock blank", "seed d clock")
     src = src.replace(" (clock : d.W 0 = clockWrite)", "")
     src = src.replace("rw [Fabric.Relocate.pins,←clock_input d clock i r hr]",
                       "rw [access,Fabric.Relocate.pins,←in_pins d i r hr]")
     for field in ("Index", "row", "extent", "anchor"):
-        src = src.replace("Loader." + field, "SerialLoader." + field)
+        src = src.replace("Loader." + field, f"{loader}." + field)
     return src
 
 
-def generate(rule, out):
+MODULES = ("PortLayout", "SerialLoader", "SerialPorts", "SerialPackets", "SerialPacketCount")
+
+
+def generate(rule, out, loader="SerialLoader", modules=MODULES):
     """Write the shared port modules beside the host-specific gate tables."""
-    for name in ("PortLayout", "SerialLoader", "SerialPorts", "SerialPackets", "SerialPacketCount"):
+    for name in modules:
         path = HERE / f"{name}.lean"
         (out / path.name).write_text(path.read_text())
     (out / "PortBanks.lean").write_text(banks())
     (out / "PortFabric.lean").write_text(fabric())
     (out / "PortPins.lean").write_text(pins())
     (out / "PortFence.lean").write_text(source("PortFence").replace("Lead.bounds ", "Lead.boundsGap "))
-    (out / "PortMove.lean").write_text(move())
+    (out / "PortMove.lean").write_text(move(loader))

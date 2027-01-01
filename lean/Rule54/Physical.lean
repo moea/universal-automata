@@ -33,7 +33,7 @@ private theorem initial (u : List Bool) : Covered u 0 8454129 := by
   rw [history,move _ (by decide),Trajectory.grouped]
   exact .localStep (quiet_at g i (by dsimp [a];omega) (by dsimp [a];omega)) (by omega)
 
-private theorem clearPath {s v : Sites} {e z : Located} {es j}
+theorem clearPath {s v : Sites} {e z : Located} {es j}
     (path : SignedPath e es z) (gaps : GapTrace s e.slot es v j) : ClearPath s e es := by
   induction path generalizing s with
   | nil => trivial
@@ -41,18 +41,18 @@ private theorem clearPath {s v : Sites} {e z : Located} {es j}
     cases gaps with
     | cons _ gap rest => exact ⟨⟨direction,gap⟩,ih rest⟩
 
-private theorem ready_boundary (s : Strip) : Ready (boundary s) := by
+theorem ready_boundary (s : Strip) : Ready (boundary s) := by
   obtain ⟨p,eq,support⟩ := active_has_port
   have same : p=activeP := port_injective eq
   subst p
   have off : (boundary s).offset=0 := located_offset ..
   exact ⟨by omega,activeP,true,false,rfl,support,by rw [off]; exact active_flight⟩
 
-private theorem at_boundary (s : Strip) : departure (stripSites s) (boundary s) = Checkpoint.row s := by
+theorem at_boundary (s : Strip) : departure (stripSites s) (boundary s) = Checkpoint.row s := by
   simp only [departure,boundary,located_slot,located_offset,Int.natCast_zero,Int.add_zero]
   rfl
 
-private theorem cleared {s : Strip} (buf : buffered s) (hv : s.valid)
+theorem cleared {s : Strip} (buf : buffered s) (hv : s.valid)
     (ne : s.data ≠ []) : stripSites s (boundary s).slot = (boundary s).new := by
   obtain ⟨m,hm⟩ := List.exists_mem_of_ne_nil _ ne
   have lo := hv.2.1 m hm

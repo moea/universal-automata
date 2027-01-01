@@ -39,6 +39,17 @@ def rule(i):
     return LOAD[i] if i in LOAD else list(map(fold, ordinary(i)))
 
 
+# Rule 54 Proposition 2 loads the left counter too. Three more duplicate
+# letters give a second switch, and W doubles its pair.
+FOLD2 = {**FOLD, 86: 9, 87: 10, 125: 5}
+P2, I2, F2 = 86, 87, 125
+LOAD2 = {**LOAD, W: [U, L, U, L], P2: [I2, F2], I2: [P2, Z], F2: [P2, Z, U, L]}
+
+
+def rule2(i):
+    return LOAD2[i] if i in LOAD2 else [FOLD2.get(j, j) for j in ordinary(i)]
+
+
 def check_table():
     for i in range(151):
         assert fold(i) not in LOAD
@@ -46,6 +57,13 @@ def check_table():
         assert (i == 98) == (fold(i) == 98)
         assert len(rule(i)) <= 4 and all(0 <= j < 151 for j in rule(i))
     print("All 151 source productions commute with folding. Marker 98 is preserved.")
+    for i in range(151):
+        j = FOLD2.get(i, i)
+        assert j not in LOAD2 and rule2(j) == [FOLD2.get(x, x) for x in ordinary(i)]
+        assert (i == 98) == (j == 98)
+        assert len(rule2(i)) <= 4 and all(0 <= x < 151 for x in rule2(i))
+    assert all(rule2(i) == ordinary(i) for i in (0, 98, 99, 100))
+    print("The same holds with twenty folded letters for both counters.")
 
 
 def stream(bits):
@@ -57,7 +75,7 @@ def loading(x, y, left, right):
             [R, E] * right + stream(y))
 
 
-def sweep(row):
+def sweep(row, rule=rule):
     """Literal deletion of pairs, including a pair straddling the old tail."""
     q = deque(row)
     for _ in range((len(row) + 1) // 2):
@@ -118,6 +136,43 @@ def check_streams():
     print("Zero and basis-vector stream tests passed at widths 16, 32, 64 and 128.")
 
 
+def loading2(x1, x2, y, left, right):
+    return ([H, J] + stream(x1) + [P2, Z] + [U, L] * left + [0, 0] + stream(x2) +
+            [P, Z] + [R, E] * right + stream(y))
+
+
+def check_both(lbits, rbits):
+    """Four blocks: the left digits, a second copy, the right digits and the timing."""
+    n = len(lbits)
+    xl, xr = preload(lbits), preload(rbits)
+    vec = xl + xl + xr + [1-b for b in xr]
+    row = loading2(vec[:n], vec[n:3*n], vec[3*n:], 0, 0)
+    assert len(row) == 8*n + 8
+    left = right = 0
+    for t, (lbit, rbit) in enumerate(zip(lbits, rbits), 1):
+        vec = prefix(vec)
+        assert vec[n-1] == lbit and vec[3*n-1] == rbit and vec[-1] == (t == n)
+        left, right = 2*left + lbit, 2*right + rbit
+        row = sweep(sweep(row, rule2), rule2)
+        assert row == loading2(vec[:n], vec[n:3*n], vec[3*n:], left, right)[int(t == n):]
+    assert vec == xl + [0]*n + xr + [1]*n
+    assert sweep(row, rule2) == [1] + [2, 2]*left + [0, 0] + [3, 3]*right
+
+
+def check_two_counters():
+    runs = 0
+    for n in (1, 2, 4):
+        for lbits in product((0, 1), repeat=n):
+            for rbits in product((0, 1), repeat=n):
+                check_both(lbits, rbits)
+                runs += 1
+    for i in range(9):
+        for j in range(9):
+            check_both([int(i == k) for k in range(8)], [int(j == k) for k in range(8)])
+            runs += 1
+    print(runs, "complete loader runs for both counters passed, with every intermediate pair of sweeps checked.")
+
+
 def emit(w):
     r = 1 + 23*(4-len(w))
     word = "".join("0"*x + "1" + "0"*(197-x) for x in w)
@@ -144,11 +199,9 @@ def stations(word):
     assert d == 1241
 
 
-def check_program():
-    for p in range(396):
-        assert emit(ordinary(p)) == source["word"](p)
+def bank(rule, k):
+    """Station counts of all 396 batches and the station at index k of each phase."""
     # Save only the queried station and the possible offsets in the next phase.
-    k = 106009
     counts, samples = [], []
     for p in range(396):
         bank = stations(emit(rule(p)))
@@ -164,6 +217,14 @@ def check_program():
         if sample is None:
             delta = k - counts[p]
             samples[p] = next(islice(stations(emit(rule((p+1) % 396))), delta, delta+1))
+    return counts, samples
+
+
+def check_program():
+    for p in range(396):
+        assert emit(ordinary(p)) == source["word"](p)
+    k = 106009
+    counts, samples = bank(rule, k)
     assert sum(counts) == 56933154 and sum(counts[:98]) == 20864914
     assert Counter(samples)["c7c3f77777ef"] == 393
     assert [p for p,w in enumerate(samples) if not (int(w[2], 16) & 4)] == [98]
@@ -184,8 +245,17 @@ def check_program():
         assert (int(marker[2], 16) & 8 == 0) == (p == 98)
     print("Combined bank has", sum(combined), "slots. Only phase 98 has bit 8 clear at station 2049.")
 
+    # Loading both counters changes other batches and leaves this table alone.
+    counts2, samples2 = bank(rule2, k)
+    assert sum(counts2) == 57010449 and sum(counts2[:98]) == 20913332
+    assert rule2(98) == [99] and counts2[98] == 165819
+    assert samples2 == samples
+    print("Bank for both counters has", sum(counts2), "slots. Phase 98 starts at", sum(counts2[:98]))
+    print("Station", k, "is the same word as above in all 396 phases.")
+
 
 if __name__ == "__main__":
     check_table()
     check_streams()
+    check_two_counters()
     check_program()

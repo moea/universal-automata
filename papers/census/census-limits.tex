@@ -1,154 +1,133 @@
-\needspace{10\baselineskip}
-\section{How changing the exterior changes decidability}\label{sec:limits}
+\section{Dependence on the reference configuration}\label{sec:limits}
+Theorem~\ref{thm:planar-logspace} gives completeness on finite
+perturbations of a tiled reference. For 42 of the 82 classes the same
+problems are decidable over a uniform reference. For $\mathsf{Uni}$ and
+the doubly periodic blank reference we then bound the number of sites of
+a complete test from below.
 
-\begin{exterior}[separation by the exterior]\label{cor:exterior}
-For 80 rules in 42 of the 82 bitmap classes, all three occurrence
-problems are $\Sigma^0_1$-complete under logspace many-one reductions
-on finite changes to the fixed tiled plane $B_r$. On finite changes
-to either uniform plane, occurrence is decidable even with the
-pattern and grid as inputs.
-\end{exterior}
-The reference determines which initial planes are allowed. The
-corollary compares decision problems and asserts no relation
-between the answers for the same bitmap on different backgrounds.
+\subsection{Uniform and tiled references}\label{sec:uniform}
+\begin{proposition}[separation by the reference]\label{cor:exterior}
+Let $r$ be one of the rules 373, 821, 1674, 3266, 3274 and 3722 of
+$\mathsf{Dir}_{\mathrm b}$, one of the 25 still-wire rules, a rule of
+$\mathsf{Uni}$ other than 595 and 603, or the complement of such a
+rule. These are 80 rules in 42 classes, and for each of them:
+\begin{enumerate}[nosep,label=(\roman*)]
+\item the occurrence languages of the three tests of
+Theorem~\ref{thm:planar-logspace} on bitmaps over the tiled reference
+$c^{\mathrm{ref}}_r$ are $\Sigma^0_1$-complete under logspace
+many-one reductions;
+\item it is decidable whether a given test has a hit on a given
+finite perturbation of either uniform configuration, with the
+perturbation, the pattern and the grid as
+inputs~\cite[Theorem~11.3]{companionFinite}.
+\end{enumerate}
+\end{proposition}
+
+The proposition compares two decision problems. It asserts no
+relation between the answers for the same bitmap over different
+references. Part~(ii) is known, and so is the contrast for the eleven
+classes of $\mathsf{Uni}$~\cite[Section~11.2]{companionFinite}; new are
+part~(i) for the other 31 classes and the contrast that it gives there.
+
 \begin{proof}
-For completeness see Section~\ref{sec:planar-logspace}.
-For decidability use the square test~\cite[Proposition~8]{companionFinite}.
-Let $\beta(0)=\mathrm{B0}$ and $\beta(1)=\mathrm{S4}$ be the uniform
-updates, using case names for output bits. Test
-\[
- 0\in\operatorname{im}\beta\ \Longrightarrow\ \mathrm{B1}=\mathrm{B0},
- \qquad
- 1\in\operatorname{im}\beta\ \Longrightarrow\ \mathrm{S3}=\mathrm{S4}.
-\]
-Enlarge an axis-aligned square enclosing the initial changes
-by one layer. After one step the exterior of the larger square
-is uniform by locality. Thereafter every exterior site has
-at most one neighbour inside. The two implications make its
-next colour independent of this neighbour, since the exterior
-colour now belongs to $\operatorname{im}\beta$.
+Part~(i) is Corollary~\ref{cor:logspace}. The cited theorem applies to
+every rule that satisfies the criterion
+of~\cite[Proposition~11.1]{companionFinite}, in which the name
+of a case stands for its output bit: if B0 or S4 is $0$ then
+$\mathrm{B1}=\mathrm{B0}$, and if B0 or S4 is $1$ then
+$\mathrm{S3}=\mathrm{S4}$. Here B0 and S4 are the updates of the two
+uniform configurations. Under this criterion the perturbation stays in
+a square that is enlarged once, by an argument that Codd gives for
+$\mathrm{B0}=\mathrm{B1}=0$~\cite[Proposition~2, Case~1, pp.~21--22]{codd}
+and Banks applies to rule~3506~\cite[p.~27]{banksthesis}.
 
-Keep the square and exterior colour as one finite state.
-Simulate to repetition. Each distinct frame occurs at a single
-time or on an arithmetic progression. In each frame, the
-positions of either colour are definable in Presburger arithmetic
-by the finite square and its complement. Translate these
-conditions by the prescribed offsets and quantify the integer
-grid coefficients subject to the frame's time condition.
-This decides occurrence~\cite{presburger}.
-
-On the bitmap list both implications hold for direct codes
-373, 821, 1674, 3266, 3274 and 3722, all 25 still-wire circuits,
-all alarm hosts except 595 and 603, and the exchanges. Four of
-the six direct rules are self-exchanges, giving $6+25+11=42$
-classes and $2\cdot42-4=80$ rules.
+The criterion holds for the listed rules and their complements. Four
+of the six rules of $\mathsf{Dir}_{\mathrm b}$ are their own
+complements, which gives $6+25+11=42$ classes and $2\cdot42-4=80$
+rules.
 \end{proof}
-\begin{center}\small
-\setlength{\tabcolsep}{5pt}
-\begin{tabular}{@{}lrrr@{}}
-\toprule
- & Tiled & Bitmap & Separation\\
-Construction & classes / rules & classes / rules & classes / rules\\\midrule
-Direct codes & 296 / 572 & 43 / 74 & 6 / 8\\
-Single-use circuits & 26 / 52 & 26 / 52 & 25 / 50\\
-Alarm on a doubly periodic tiling & 13 / 26 & 13 / 26 & 11 / 22\\\midrule
-Total & \textbf{335 / 650} & \textbf{82 / 152} & \textbf{42 / 80}\\
-\bottomrule
-\end{tabular}
-\end{center}
-For the eleven alarm classes the separation holds even with
-the doubly periodic blank tiling $T_r$. For instance, four
-sites suffice in Banks' rule~3506~\cite{banks70}. The tiled
-exterior in 594 has no vertical period.
 
-\runin{What does a blank block encode?}Ollinger~\cite[pp.~202--203,
-Theorem~9]{ollinger08} states that the pattern problem on \emph{finite
-configurations} is undecidable for intrinsically universal automata
-(see also~\cite[Theorem~11]{fourstates} on the line). The pattern
-there is an input. Undecidability for variable patterns alone does
-not settle the case of a fixed pattern. The survey also notes that
-a finite configuration can encode to an ultimately periodic start,
-explicitly allowed in~\cite[p.~25]{ollingerslides}. See
-also~\cite[p.~104]{ollingerjac}. In the plane copies of the blank
-block can tile a nonuniform periodic exterior. The eleven alarm
-classes above show why one cannot require a uniform exterior in
-the planar implication.
+\begin{remark}[finite configurations]\label{rem:finite}
+Ollinger~\cite[pp.~202--203, Theorem~9]{ollinger08} states that for
+every intrinsically universal automaton it is undecidable whether a
+given pattern occurs in the orbit of a given \emph{finite
+configuration}; for the line see also~\cite[Theorem~11]{fourstates}.
+If this means a finite perturbation of a uniform quiescent
+configuration~\cite[p.~104]{ollingerjac}, the statement fails in the
+plane by part~(ii) of Proposition~\ref{cor:exterior}, for instance for
+Banks' rule~3506. If a finite configuration may be ultimately periodic,
+as in~\cite[p.~25]{ollingerslides}, there is no conflict, and part~(i)
+gives the stronger conclusion for a fixed pattern.
+\cite[Section~11.2]{companionFinite} discusses the two readings in
+detail.
 
-On finite changes to a uniform plane, 595 and 603 admit a fixed-origin
-test with an even first hit whenever the machine halts~\cite[Theorem~1]{companionFinite}.
-These two classes also admit unrestricted four-site tests on either
-uniform background~\cite[Theorem~2]{companionFinite}. Within the 82
-classes this leaves 38 (68 rules) open here for both fixed grids and
-unrestricted occurrence on uniform backgrounds.
+For the two remaining classes of $\mathsf{Uni}$, represented by 595
+and 603, finite perturbations of a uniform configuration admit a
+halting test at a fixed origin~\cite[Theorem~1.2]{companionFinite} and
+unrestricted tests on four sites~\cite[Theorem~7.1]{companionFinite}.
+Within the 82 classes this leaves 38 classes (68 rules) for which the
+complexity of occurrence on finite perturbations of a uniform
+configuration is open. In 30 of them a uniform configuration is a
+fixed point.
+\end{remark}
 
-\runin{Bounds beyond the bitmap list.}The square test covers
-784 classes. The diamond test adds twenty more~\cite[Theorem~3]{companionFinite}.
-Of the 335 classes in Theorem~\ref{thm:planar-logspace},
-49 pass the square test, including seven direct classes where
-our input can alter whole columns. The uniform-start decision
-procedure alone gives no fixed tiled reference for those seven.
-\paperlink[13]{census/supplement.pdf}{Supplementary Appendix~H}
-extends the decidable count on uniform exteriors to at least
-\textbf{809 classes (1,584 rules)}. It also gives decision procedures
-on all tiled starts for \textbf{26 classes (46 rules)}, necessarily
-disjoint from our 335 classes.
+Of the 335 classes of Theorem~\ref{thm:planar-logspace}, 49 satisfy
+the criterion in the proof: the 42 classes of
+Proposition~\ref{cor:exterior} and seven classes of $\mathsf{Dir}$
+outside $\mathsf{Dir}_{\mathrm b}$. Among all $2{,}080$ classes it
+holds for 784~\cite[proof of Theorem~11.3]{companionFinite}, and a
+second criterion there gives 804. With five classes treated in
+\supp{sec:decidable} occurrence is decidable on finite perturbations of
+a uniform configuration in at least 809 classes, and on arbitrary tiled
+configurations in at least 26.
 
-\Needspace{13\baselineskip}
-\runin{How few sites can detect a halt?}For any binary rule,
-unrestricted occurrence of a single colour on a tiled start is
-decidable. At time zero check which tile residues occur in each
-rectangle. If the desired colour is absent, the plane is uniform
-and its orbit has at most two states.
-
-For finite changes to a doubly periodic binary plane, even a
-mixed pair is decidable. Let $d$ point from the required zero to
-the required one. Check for a match at time zero by testing the
-finitely many pairs touching a changed site and one period of
-the reference. Every pair in the reference recurs away from
-the changes. If no match occurs, the bits on each line
-$z+\mathbb Z d$ are nonincreasing in the direction $d$.
-Both tails agree with the same periodic sequence, so the whole
-line is constant and agrees with the reference. Thus the initial
-plane equals the reference. Iterate its finite periodic quotient
-to repetition.
-
-\Needspace{13\baselineskip}
-\begin{corollary}[three or four sites for a mixed test]\phantomsection\label{cor:mixed-size}
-Fix any rule $r$ in the thirteen alarm classes and its doubly
-periodic blank tiling $T_r$ from Section~\ref{sec:planar-logspace}.
-Among fixed mixed patterns whose unrestricted occurrence language
-on bitmaps over $T_r$ is $\Sigma^0_1$-complete under logspace many-one
-reductions, the minimum number of sites is three or four.
-\end{corollary}
-\begin{proof}
-A mixed pattern has at least two sites, and the argument above
-decides occurrence for every mixed pair. The four sites of
-Proposition~\ref{prop:four} prescribe both colours. For this test
-the \hyperref[cor:logspace]{logspace completeness corollary}
-gives hardness on bitmaps over $B_r$. In the reduction of
-Section~\ref{sec:planar-logspace} we can switch to $T_r$ in
-logarithmic space without changing the orbit. Section~\ref{sec:languages}
-gives membership in $\Sigma^0_1$.
-\end{proof}
-For which of these rules can a mixed triple give completeness on
-the same $T_r$? This remains open here. The lower bound uses every
-translate at time zero and leaves monochromatic pairs untreated.
-
-\Needspace{13\baselineskip}
-\subsection{A separation from intrinsic universality}
-Single-use gates can support unbounded computation~\cite{mirage}.
-Four of our circuits also give a separation.
-\begin{proposition}\label{prop:2}
-Rules 3088, 3090, 3120 and 3122 and their exchanges fail
-Definition~\ref{def:1}, even allowing rectangular blocks and a fixed shift.
+\subsection{Tests on few sites}\label{sec:few}
+\begin{proposition}[one and two sites]\label{prop:small}
+Let $F$ be the global map of a two-state planar cellular automaton.
+\begin{enumerate}[nosep,label=(\roman*)]
+\item Unrestricted occurrence of a pattern on one site is decidable
+on tiled configurations.
+\item Unrestricted occurrence of a mixed pattern on two sites is
+decidable on finite perturbations of a doubly periodic configuration.
+\end{enumerate}
 \end{proposition}
 \begin{proof}
-Without births, simulating bit flip $f$ with shift $z$ implies
-$E(f^n(c))(x)\le E(c)(x+nz)$ for all $c,x,n$. If $z=0$ try both
-bits at $n=1$, forcing identical blocks. Otherwise take $n=2WH$
-for $W\times H$ blocks. Then $f^n(c)=c$ and the two sites have
-equal offsets in distinct blocks. Independent bits again force
-equality, contradicting injectivity. Exchange preserves this obstruction.
+(i) One checks at time zero which positions of each tile occur in its
+rectangle. If the required state is absent, the configuration is
+uniform, and the orbit of a uniform configuration has at most two
+elements.
+
+(ii) Let $\delta\in\mathbb Z^2$ be the offset from the site that
+is required to be dead to the site required to be live. Whether the
+pattern occurs at time zero is decided by testing the finitely many
+translates that touch a changed site and the translates in one
+period of the reference; every translate in the reference recurs away
+from the changes. If there is no occurrence at time zero, then along
+every set $i+\mathbb Z\delta$, $i\in\mathbb Z^2$, the states are
+nonincreasing in the direction of $\delta$. In both directions the
+states along such a set eventually agree with the same periodic
+sequence, so they are constant and agree with the reference. Hence
+the configuration equals the reference, and the orbit of a doubly
+periodic configuration is computed on its finite quotient until it
+repeats.
 \end{proof}
 
-\paperlink[12]{census/supplement.pdf}{Supplementary Appendix~H} extends the obstruction to disjoint sets of independently chosen blocks.
+\begin{corollary}[three or four sites]\label{cor:mixed-size}
+Let $r$ or $r^*$ be in $\mathsf{Uni}$. Among the mixed patterns
+whose unrestricted occurrence language on bitmaps over the blank
+reference $c^{\mathrm{bl}}_r$ is $\Sigma^0_1$-complete under logspace
+many-one reductions, the least number of sites is three or four.
+\end{corollary}
+\begin{proof}
+A mixed pattern has at least two sites, and
+Proposition~\ref{prop:small}(ii) excludes two. The four-site pattern
+of Proposition~\ref{prop:four} is mixed, and its occurrence language
+on bitmaps over $c^{\mathrm{bl}}_r$ is $\Sigma^0_1$-complete by
+Corollary~\ref{cor:logspace}.
+\end{proof}
+
+The references of the other 69 classes with
+bitmaps have no vertical period, since this would repeat the input band
+or a live cell of the circuit. For them, as for tiled configurations in
+general, Proposition~\ref{prop:small} excludes only patterns on one site.
+Nor does part~(ii) cover two sites with equal states.

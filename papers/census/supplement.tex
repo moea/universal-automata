@@ -1,99 +1,174 @@
 \input{../shared/article-preamble}
 \input{../shared/citation-order}
 \hypersetup{pdftitle={Constructions and Witnesses for the Planar Pattern-Occurrence Census},pdfauthor={Moe Aboulkheir}}
+\usepackage{placeins}
+\input{census-local}
+% Statements are numbered consecutively, so that no section and statement
+% share a number.
+\counterwithout{theoremx}{section}
+\renewcommand{\theHtheoremx}{\arabic{theoremx}}
+% Items of the article. Each entry gives the label in census.tex, the printed
+% name and the page of census.pdf.
+\maindef{def:1}{Definition}{2.7}{6}
+\maindef{def:dir}{Definition}{3.1}{7}
+\maindef{def:general}{Definition}{6.14}{23}
+\maindef{cor:halting}{Corollary}{6.8}{21}
+\maindef{thm:general}{Theorem}{6.15}{23}
+\maindef{thm:univ-transfer}{Theorem}{6.4}{19}
+\maindef{cor:direct-queries}{Proposition}{3.7}{9}
+\maindef{def:band}{Definition}{3.9}{10}
+\maindef{def:circuit}{Definition}{4.2}{11}
+\maindef{def:dirone}{Definition}{3.6}{9}
+\maindef{def:dirsets}{Definition}{3.2}{8}
+\maindef{def:guards}{Definition}{5.1}{16}
+\maindef{def:marked}{Definition}{7.3}{26}
+\maindef{eq:family54}{}{(1)}{8}
+\maindef{ex:231}{Example}{7.9}{28}
+\maindef{ex:square}{Example}{6.7}{21}
+\maindef{tab:stripe81}{Table}{5}{13}
+\maindef{sec:circuit-assembly}{Section}{4.1}{11}
+\maindef{sec:tower54}{Section}{4.3}{14}
+\maindef{fig:module1696}{Figure}{4}{15}
+\maindef{prop:searched}{Proposition}{3.14}{10}
+\maindef{lem:cut}{Lemma}{3.10}{10}
+\maindef{lem:guarded-rows}{Lemma}{5.4}{17}
+\maindef{lem:square-cir}{Lemma}{7.11}{28}
+\maindef{rem:mixed}{Remark}{3.8}{9}
+\maindef{rem:tails}{Remark}{7.4}{26}
+\maindef{prop:bands}{Proposition}{3.11}{10}
+\maindef{prop:four}{Proposition}{6.11}{22}
+\maindef{prop:sparse}{Proposition}{7.8}{27}
+\maindef{sec:2.5}{Section}{2.5}{5}
+\maindef{tab:circuits}{Table}{4}{11}
+\maindef{thm:F}{Theorem}{3.3}{8}
+\maindef{thm:circuit-patterns}{Theorem}{5.2}{16}
+\maindef{thm:dependence}{Theorem}{6.6}{20}
+\maindef{thm:planar-logspace}{Theorem}{7.2}{25}
+\maindef{thm:tower54}{Theorem}{4.7}{14}
 \begin{document}
 \title[Constructions and Witnesses for the Planar Pattern-Occurrence Census]{Constructions and Witnesses for the\\ Planar Pattern-Occurrence Census}
 \input{../shared/byline}
 
 \begin{abstract}
-The directory links each of the 335 classes in
-\paperlink{census/census.pdf}{the article}~\cite{companionCensus}
-to its witnesses. Appendices~\ref{sec:clock}--\ref{app:452}
-give layouts, probes and checks, \ref{app:printing} the input
-encodings and \ref{app:limit-proofs} a block obstruction and
-decision procedures.
+This supplement to the article \emph{Preserving Pattern Occurrence in
+Planar Cellular Automata}~\cite{companionCensus} contains its data
+and auxiliary proofs: an index of the 335 classes, the encodings and the
+families in which they were searched, the sites of all tests, one
+complete circuit, two worked examples, the binary formats of the inputs,
+an obstruction for rules without births, decision procedures for 26
+classes, encodings that hide halting from finite sets of patterns, and the files of the repository that are cited.
 \end{abstract}
 \maketitle
+\pdfbookmark[1]{\contentsname}{contents}
+\tableofcontents
 
 \input{census-directory}
-\clearpage
 
 \appendix
-\section{Counting layouts and reading a simulated cell}\label{sec:clock}
+\section{Encodings and their counts}\label{sec:clock}
+Notation is that of the article. In particular a site of the host is
+$(X,Y)$ with the height $Y$ increasing downwards,
+$r_0+\langle\,\cdots\rangle$ denotes the set of rules obtained from
+$r_0$ by adding the weights of a subset of the listed cases, and a
+column of an encoding is described by a \emph{column word}, read
+downwards from height zero. The letters of column words are
+$\mathtt0$, $\mathtt1$ and
+\[
+ \mu,\qquad \rho,\qquad \bar\mu,\qquad \bar\rho,\qquad
+ \beta=(1-\mu)\land(\lambda\lor\rho),\qquad \partial=\mu\oplus\rho ,
+\]
+where $(\lambda,\mu,\rho)$ is the source triple of the column. The
+bits of a rule number, from least to most significant, are the
+outputs in the cases B0, S0, B1, B2o, S1, S2o, B2a, B3, B4, S2a, S3,
+S4~\cite[p.~928]{nksbook}.
 
-Our rules use the centre and its four edge neighbours. Wolfram's bit
-order~\cite[p.~928]{nks} from least to most significant is
-B0, S0, B1, B2o, S1, S2o, B2a, B3, B4, S2a, S3, S4. Birth (B) and
-survival (S) depend on the live neighbour count, distinguishing
-adjacent (2a) and opposite (2o) pairs. On the line $(\ell,m,r)$
-selects bit $4\ell+2m+r$ of the rule number~\cite{wolfram83}.
+\subsection{Three encodings for 162 classes}
+Each of the three encodings of Table~\ref{tab:layouts} constrains six
+of the twelve cases of the local rule and leaves the others free.
+Constant columns repeat each source bit down its column, which gives
+the rules \main{eq:family54}. The two checkerboards are described in
+Section~\ref{sec:staggered}.
 
-\runin{Three layouts for 162 classes.}Each row below fixes six of the
-twelve entries. The rest are arbitrary. A vertical copy repeats each bit
-down its entire column (\paperlink[10]{census/census.pdf}{(2) of the article}).
-For the two staggered layouts see Section~\ref{sec:staggered}.
-\begin{center}\small
+\begin{table}[htbp]
+\caption{Three encodings that constrain six cases of the local rule,
+and the numbers of classes they add in this order.}\label{tab:layouts}
+\centering\small
 \begin{tabular}{@{}lllr@{}}
 \toprule
-Layout & On & Off & New classes\\\midrule
-Vertical copy & B1, B2o, S2o & B0, S3, S4 & 64\\
+Encoding & On & Off & New classes\\\midrule
+Constant columns & B1, B2o, S2o & B0, S3, S4 & 64\\
 Checkerboard & B1, B2o & B0, S0, B3, B4 & 56\\
-Checkerboard with doubled rows & B1, B2o & B0, S1, B2a, B3 & 42\\
+Checkerboard with doubled lines & B1, B2o & B0, S1, B2a, B3 & 42\\
 \bottomrule
 \end{tabular}
-\end{center}
-Each staggered layout shares eight rules with the vertical copy.
-The two staggered layouts share sixteen, including two common
-to all three. Thus the last row adds $64-8-16+2=42$ rules.
-No exchange of a listed rule is in the union. Indeed, both rules
-would need B2o on, forcing S2o off in both and excluding vertical
-copies. Both would then have B3 off, forcing S1 on and excluding
-doubled rows. Two checkerboards are impossible since B4 off forces
-S0 on in the exchange.
+\end{table}
 
-\runin{Choosing codes.}\paperlink[10]{census/census.pdf}{Theorem~3}
-uses the column pair of Table~\ref{tab:codes54} for rule~604,
-leaving 55 new checkerboards. The count by code is
+\begin{lemma}[three encodings]\label{lem:three}
+The three sets of 64 rules determined by Table~\ref{tab:layouts}
+contain 162 rules altogether, and no rule of their union is the
+complement of another.
+\end{lemma}
+\begin{proof}
+Each checkerboard shares eight rules with the constant columns. The
+two checkerboards share sixteen rules, two of which belong to all
+three sets. The third set therefore adds $64-8-16+2=42$ rules to the
+$64+56$ rules of the first two. Suppose that a rule and its complement
+both belong to the union. Both have B2o on, which forces S2o off in
+both and excludes constant columns. Both then have B3 off, which
+forces S1 on and excludes doubled lines. Two checkerboards are
+impossible, since B4 off forces S0 on in the complement.
+\end{proof}
+
+\subsection{The encodings used}
+\main{thm:F} uses the pair of columns of Table~\ref{tab:codes54} for
+rule~604, which leaves 55 checkerboards. The 296 rules of
+$\mathsf{Dir}$ are counted by encoding as
 \[
- \underbrace{64}_{\text{copies}}+
+ \underbrace{64}_{\text{constant columns}}+
  \underbrace{30+35}_{\text{Tables~\ref{tab:codes54} and \ref{tab:windows}}}+
  \underbrace{55+42}_{\text{checkerboards}}+
  \underbrace{49+21}_{\text{Tables~\ref{tab:staggered} and \ref{tab:spacer}}}=296.
 \]
-The \hyperref[sec:direct-index]{directory} chooses a layout for all
-three tests. It also replaces the checkerboard for rule~2588 by
-the \hyperref[ex:2588]{height-four code}, leaving 54 checkerboards.
-Both replacements admit cuts (Appendix~\ref{app:cuts}).
+For \main{thm:planar-logspace} three of these encodings, which have no
+cut height, are replaced by encodings with one
+(Appendix~\ref{app:cuts}): the checkerboard for rule~2588 by the
+encoding of period four of Example~\ref{ex:2588}, which leaves 54
+checkerboards, and the encodings of period four for the rules 1953 and
+2142 in Table~\ref{tab:staggered} by those of period five in
+Table~\ref{tab:cuts}. The pair of columns for rule~604 has a cut height
+and is kept. Among the 65
+outer-totalistic classes, 53 use direct encodings, ten use circuits
+and two the alarm automaton (Section~\ref{sec:alarm-index}).
 
-Among the 65 outer-totalistic classes, 53 use direct codes,
-ten use circuits (Table~\ref{tab:tower54}) and two use the column
-alarm (Section~\ref{sec:alarm-index}).
+\subsection{One site per source site}
+\main{cor:direct-queries} uses the shifted-word encodings of
+Table~\ref{tab:oneprobe}, which are checkerboards for both 604 and
+2588. In generation $k$ the host shows at $(i,Y)$ the letter of the
+column word $\psi$ with index $(Y+\sigma i+\iota_k)\bmod|\psi|$, and
+the table lists the shift $\sigma i+\iota_k$. The host pattern has
+the site $(i,(-\sigma i)\bmod|\psi|)$ for each offset $i$ of the
+pattern of the row.
 
-\runin{One probe per site.}The
-\paperlink[11]{census/census.pdf}{corollary in Section~4.1}
-uses the checkerboard for both 604 and 2588. At $(x,y)$ in
-generation $k$ read $c$ at index $(y+\sigma x+t_k)\bmod |c|$,
-with shift $\sigma x+t_k$ as listed and $a,b$ the bits at $x,x+1$.
-Numbers name the first rule of a family in Tables~\ref{tab:codes54}--\ref{tab:staggered}.
-\begin{center}\small
+\begin{table}[htbp]
+\caption{Column words and shifts of the shifted-word encodings
+(\main{def:dirone}) for the 236 rules of $\mathsf{Dir}_1$. A number names the first rule of a family of
+Tables~\ref{tab:codes54}--\ref{tab:staggered}.}\label{tab:oneprobe}
+\centering\small
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lrlc@{\qquad}lrlc@{}}
 \toprule
-Family & Classes & $c$ & Shift & Family & Classes & $c$ & Shift\\\midrule
-Copy & 64 & \code{a} & 0 & 212 & 12 & \code{aabb} & 0\\
-Checkerboard & 56 & \code{0a} & $x+k$ & 198 & 6 & \code{a0ab0b} & 0\\
-Doubled & 42 & \code{00aa} & $2(x+k)$ & 30 & 5 & \code{a00aaa} & $3(x+k)$\\
-2288 & 8 & \code{a1a00} & 0 & 94 & 2 & \code{a0aa} & $2(x+k)$\\
-2289 & 4 & \code{a1a010} & 0 & 242 & 2 & \code{a1a0} & $2x$\\
-217 & 4 & \code{a1a0} & $2k$ & 472 & 3 & \code{a1a0} & $2(x+k)$\\
-390 & 12 & \code{ab} & 0 & 52 & 16 & \code{a0ab0b} & $3(x+k+1)$\\
+Family & Rules & $\psi$ & Shift & Family & Rules & $\psi$ & Shift\\\midrule
+Constant & 64 & \cw{a} & 0 & 212 & 12 & \cw{aabb} & 0\\
+Checkerboard & 56 & \cw{0a} & $i+k$ & 198 & 6 & \cw{a0ab0b} & 0\\
+Doubled & 42 & \cw{00aa} & $2(i+k)$ & 30 & 5 & \cw{a00aaa} & $3(i+k)$\\
+2288 & 8 & \cw{a1a00} & 0 & 94 & 2 & \cw{a0aa} & $2(i+k)$\\
+2289 & 4 & \cw{a1a010} & 0 & 242 & 2 & \cw{a1a0} & $2i$\\
+217 & 4 & \cw{a1a0} & $2k$ & 472 & 3 & \cw{a1a0} & $2(i+k)$\\
+390 & 12 & \cw{ab} & 0 & 52 & 16 & \cw{a0ab0b} & $3(i+k+1)$\\
 \bottomrule
 \end{tabular}
-\end{center}
-Probe $(i,(-\sigma i)\bmod |c|)$ for each offset $i$. The 88 classes
-using $a,ab,aabb$ also transfer monochromatic queries.
+\end{table}
 
-\input{census-readout}
 \input{census-index}
 \input{direct-witnesses}
 \input{host-guards}
@@ -101,6 +176,8 @@ using $a,ab,aabb$ also transfer monochromatic queries.
 \input{census-clock}
 \input{census-printing}
 \input{limit-proofs}
+\input{halting-encodings}
+\input{supplement-files}
 \Needspace{19\baselineskip}
 \input{../shared/article-references}
 \end{document}

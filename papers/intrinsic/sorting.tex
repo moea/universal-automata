@@ -1,0 +1,575 @@
+\section{The sorting automaton}\label{app:sorting}
+
+This appendix completes the proof of
+\art[12]{lem:mesh}{Lemma~3.16 of the article}. The article describes
+the method. We give the dimensions, the complete local rule and the
+program, and then verify one round. Throughout, $q\ge2$ and
+$f\in\mathcal V_q$, and $\beta=\lfloor\log_2 q\rfloor+1$, so that
+$q<2^\beta$.
+
+\subsection{Dimensions}\label{sec:sort-size}
+Put
+\[
+\begin{aligned}
+ u&=\lfloor\log_2\beta\rfloor+7, & p&=\lfloor(5\beta+u+4)/4\rfloor+5,\\
+ \eta&=2^u,\qquad \lambda=2^p, & w&=\lambda^2,\qquad m=w/\eta .
+\end{aligned}
+\]
+
+\begin{lemma}[dimensions]\label{lem:sort-size}
+The number $m$ is even and a multiple of $\lambda$, and
+\[
+\begin{aligned}
+ &64\beta<\eta\le128\beta,\qquad 6p+10\beta\le\eta,\qquad 8\eta\le w,\qquad
+ 64m\le w,\\
+ &q^5\le mw/2,\qquad w^2\le2^{24}\,2^{5\beta}\eta .
+\end{aligned}
+\]
+With $n_x=w$ and $n_y=m/2$ the inequalities of
+\art[12]{lem:mesh}{Lemma~3.16 of the article} hold.
+\end{lemma}
+\begin{proof}
+From $2^{u-7}\le\beta<2^{u-6}$ we get the bounds on $\eta$. Since
+$\lfloor\log_2\beta\rfloor<\beta$, we have $u\le\beta+6$, and the
+definition of $p$ gives $5\beta+u+21\le4p\le5\beta+u+24$. Hence
+$4p-4u\ge5\beta+21-3u\ge2\beta+3>0$, so $u\le p$. Thus $m=2^{2p-u}$ is
+a multiple of $\lambda=2^p$, and even. Moreover
+$6p\le\frac32(6\beta+30)=9\beta+45$ and
+$6p+10\beta\le19\beta+45\le64\beta<\eta$. As $p\ge u\ge7$, we have
+$u+3\le2p$ and $2p-u+6\le2p$, which are the bounds on $8\eta$ and
+$64m$. Finally $mw/2=2^{4p-u-1}\ge2^{5\beta+20}>q^5$ and
+$w^2=2^{4p}\le2^{5\beta+u+24}$.
+
+Now $w^2=2\eta\,n_xn_y$, and $\beta\le2\lfloor\log_2 q\rfloor$ gives
+$\eta\le256\lfloor\log_2 q\rfloor$, which is the first inequality of
+the lemma. With $2^{5\beta}\le(2q)^5$ we get
+$w^2\le2^{24}\cdot32q^5\cdot256\lfloor\log_2 q\rfloor=2^{37}D_q$. Since
+$2\eta\ge\lfloor\log_2 q\rfloor$, this implies $n_xn_y\le2^{37}q^5$.
+\end{proof}
+
+\subsection{Slots and stored layer}\label{sec:sort-layer}
+A block has the cells $(x,y)$ with $0\le x,y<w$. The \emph{slot}
+$(r,x)$, for $0\le r<m$ and $0\le x<w$, consists of the rows
+$y=\eta r+i$ with $0\le i<\eta$ of column $x$, and $i$ is called the
+\emph{level} of the cell. Put
+\[
+ \kappa_1=2p+5\beta,\qquad \kappa_2=6p+5\beta .
+\]
+The levels $0\le i<2p$ of a slot form its \emph{tag}, the levels
+$2p\le i<\kappa_1$ its \emph{key}, the levels $\kappa_1\le i<\kappa_2$
+its \emph{address} and the remaining ones its \emph{value}. Level
+$2p+a\beta+b$ with $0\le a<5$ and $0\le b<\beta$ is bit $b$ of
+\emph{segment} $a$ of the key. Segments $0,\ldots,4$ belong to the
+centre and to its west, east, north and south neighbours, and bits of a
+state are numbered from the least significant. Level
+$\kappa_2+j$ of a value is bit $j\bmod\beta$ of a state if $j<5\beta$
+and is $0$ otherwise, so that a value contains five copies. Tags and
+addresses are numbers, written with the most significant bit at the
+top. Two numbers describe a record in comparisons: its \emph{sorting
+key} is formed by its first $\kappa_2$ bits and its \emph{matching key}
+by its first $\kappa_1$ bits, again with the top bit most significant.
+
+The \emph{snake order} of the slots is the order of the numbers
+\[
+ \operatorname{rk}(r,x)=rw+x\ \ (r\text{ even}),\qquad
+ \operatorname{rk}(r,x)=rw+w-1-x\ \ (r\text{ odd}),
+\]
+which run through $0,\ldots,mw-1$. The stored layer never changes. In a cell at
+level $i$ of slot $(r,x)$ it contains the following data.
+\begin{itemize}
+\item The field and the segment to which $i$ belongs, whether $i=0$,
+the parities of $x$ and $r$, and whether $x=0$, $x=w-1$, $r=0$ and
+$r=m-1$.
+\item In the tag, bit $i$ of each of the three \emph{destinations}
+\[
+\begin{aligned}
+ \delta_1(r,x)&=\lambda\lfloor x/\lambda\rfloor+((x+r)\bmod\lambda),\\
+ \delta_2(r,x)&=\lambda\bigl((\lfloor x/\lambda\rfloor+r)\bmod\lambda\bigr)+(x\bmod\lambda),\\
+ \delta_3(r,x)&=\lambda\lfloor r/\lambda\rfloor+((r+x)\bmod\lambda).
+\end{aligned}
+\]
+\item In the address, the corresponding bit of $\operatorname{rk}(r,x)$.
+\item For odd $r$, a key and a value. Enumerate the $q^5$ tuples
+$(o,\omega,e,n,s)$ in a fixed order from $0$. If
+$\iota=\lfloor r/2\rfloor w+x<q^5$, they are the tuple with number
+$\iota$ and its value $f(o,\omega,e,n,s)$. Otherwise all their bits
+are $0$.
+\end{itemize}
+By Lemma~\ref{lem:sort-size} all fields fit into a slot, the
+destinations and the addresses fit into $2p$ and $4p$ bits, and every
+tuple has a slot.
+
+\subsection{The local rule}\label{sec:sort-rule}
+Besides the stored layer a cell has the registers of
+Table~\ref{tab:sort-registers}, a \emph{phase} in
+$\{0,\ldots,120\}$, a \emph{marker} bit and one command for each of the
+\emph{streams} $1,\ldots,120$. In each step three things happen
+simultaneously, always with the contents before the step.
+\begin{enumerate}[label=\textup{(R\arabic*)},leftmargin=3em]
+\item The marker and the $120$ commands are replaced by those of the
+north neighbour.
+\item If the marker of the cell is $1$, its phase increases by one
+modulo $121$.
+\item If the phase resulting from~(R2) is $\alpha\ge1$, the cell executes
+its command of stream $\alpha$ as prescribed by
+Table~\ref{tab:sort-commands}. In phase $0$ the registers keep their
+contents.
+\end{enumerate}
+
+\begin{table}[htbp]
+\caption{Registers of the sorting automaton.}\label{tab:sort-registers}
+\centering\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Register & Values & Contents\\\midrule
+$z$ & bit & state of the simulated cell, in the key of even slots, otherwise $0$\\
+$c$ & bit & record\\
+$D$, $D'$ & bits & copy moving south, and its value before the last move\\
+$N$ & bit & copy moving north\\
+$C$ & $=$, $<$, $>$ & outcome of a comparison of sorting keys, down to this level\\
+$M$ & bit & $1$ if the matching keys agree down to this level\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\caption{Commands of the sorting automaton. Registers that are not
+mentioned keep their contents. The subscripts $\mathrm N$, $\mathrm S$,
+$\mathrm W$, $\mathrm E$ refer to the neighbour in that
+direction.}\label{tab:sort-commands}
+\centering\small
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{.70\textwidth}@{}}
+\toprule
+Command & Effect\\\midrule
+\textsf{idle} & none\\
+\textsf{copy state} & $D\gets z$, $N\gets z$\\
+\textsf{copy record} & $D\gets c$, $N\gets c$\\
+\textsf{down} & $D\gets D'_{\mathrm N}$, $D'\gets D$\\
+\textsf{up} & $N\gets N_{\mathrm S}$\\
+\textsf{take south} & $c\gets N$ in segment $4$ of even slots\\
+\textsf{take north} & $c\gets D$ in segment $3$ of even slots\\
+\textsf{load} & $c\gets0$ in tags, $c\gets{}$stored bit in addresses and in
+the keys of odd slots. In the keys of even slots $c\gets z$, $c\gets
+z_{\mathrm W}$, $c\gets z_{\mathrm E}$ in segments $0$, $1$, $2$, and $c$ is
+unchanged in segments $3$ and $4$. In values $c\gets{}$stored bit in
+odd slots and $c\gets0$ in even slots.\\
+\textsf{clear tag}, \textsf{clear key} & $c\gets0$ in tags, and in keys, respectively\\
+\textsf{tag}$_j$, $j=1,2,3$ & $c\gets{}$stored bit of $\delta_j$ in tags\\
+\textsf{row}$(\epsilon,\sigma,\mu)$, \textsf{column}$(\epsilon,\mu)$ &
+comparisons, for bits $\epsilon,\sigma,\mu$, as described in the text\\
+\textsf{write} & $z\gets N$ in the keys of even slots\\
+\textsf{reset} & $c,D,D',N,M\gets0$, and $C$ takes the value $=$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\runin{Comparisons.}Consider a cell at level $i$ of slot $(r,x)$.
+Table~\ref{tab:sort-partners} defines its \emph{partner} bit $c^*$ and says whether
+the cell belongs to the \emph{first} or to the \emph{second} of two
+slots. The cell is \emph{passive} under
+$\textsf{row}(\epsilon,\sigma,\mu)$ if $x\equiv\epsilon$ and $x=w-1$, or
+if $x\not\equiv\epsilon$ and $x=0$. It is passive under
+$\textsf{column}(\epsilon,\mu)$ if $r\equiv\epsilon$ and $r=m-1$, or if
+$r\not\equiv\epsilon$ and $r=0$. All congruences are modulo two. Let $c_1$ and $c_2$ be the bits of the first and the
+second slot, that is, $c$ and $c^*$ in this order if the cell belongs
+to the first, and $c^*$ and $c$ otherwise.
+
+\begin{table}[htbp]
+\caption{The partner bit in a comparison, and the place of the cell
+itself.}\label{tab:sort-partners}
+\centering\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Command & Case & $c^*$ & The cell is\\\midrule
+\textsf{row}$(\epsilon,\sigma,\mu)$ & $x\equiv\epsilon$ and $x<w-1$ & $c_{\mathrm E}$ & first, but second if $\sigma=1$ and $r$ is odd\\
+ & otherwise & $c_{\mathrm W}$ & second, but first if $\sigma=1$ and $r$ is odd\\
+\textsf{column}$(\epsilon,\mu)$ & $r\equiv\epsilon$ and $r<m-1$ & $N$ & first\\
+ & otherwise & $D$ & second\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The cell takes the incoming values $(\hat C,\hat M)=({=},1)$ if $i=0$
+and $(\hat C,\hat M)=(C_{\mathrm N},M_{\mathrm N})$ otherwise. Its
+registers become
+\[
+ C=\begin{cases}
+ {<}&\text{if }\hat C={=},\ i<\kappa_2,\ (c_1,c_2)=(0,1),\\
+ {>}&\text{if }\hat C={=},\ i<\kappa_2,\ (c_1,c_2)=(1,0),\\
+ \hat C&\text{otherwise,}
+ \end{cases}
+ \qquad
+ M=\begin{cases}
+ 0&\text{if }i<\kappa_1,\ c_1\ne c_2,\\
+ \hat M&\text{otherwise.}
+ \end{cases}
+\]
+A passive cell keeps $c$. In the others, with the new values of $C$ and
+$M$,
+\[
+ c\gets\begin{cases}
+ c\lor c^*&\text{if }\mu=1,\ i\ge\kappa_2\text{ and }M=1,\\
+ c^*&\text{if this case does not apply and }C={>},\\
+ c&\text{otherwise.}
+ \end{cases}
+\]
+
+There are $27$ commands. The stored layer takes at most $2^{22}$
+values, so $\mathcal S$ has at most
+$2^{22}\cdot(3\cdot2^6)\cdot121\cdot2\cdot27^{120}$ states. We have not tried
+to reduce this number, which does not depend on $q$ or $f$.
+
+\subsection{The program}\label{sec:sort-program}
+The program is a list $\Pi$ of commands, numbered from $0$ and extended
+by \textsf{idle} to length $120w$. We write products for
+concatenation and powers for repetition. The sorts are
+\[
+\begin{aligned}
+ \mathsf R(\sigma,\mu)&=\prod_{j=0}^{w+1}\textsf{row}(j\bmod2,\sigma,\mu),\\
+ \mathsf C(\mu)&=\prod_{j=0}^{m+1}\bigl(\textsf{copy record}\;\textsf{down}^{\eta}\;
+   \textsf{up}^{2\eta}\;\textsf{column}(j\bmod2,\mu)\bigr).
+\end{aligned}
+\]
+With $\mathsf C=\mathsf C(0)$, the permutations and the complete sort are
+\[
+\begin{aligned}
+ \mathsf P_j&=\textsf{tag}_j\;\mathsf R(0,0)\;\textsf{clear tag}\quad(j=1,2),\qquad
+ \mathsf P_3=\textsf{tag}_3\;\mathsf C\;\textsf{clear tag},\\
+ \mathsf Z&=\mathsf C\,\mathsf P_1\,\mathsf C\,\mathsf P_2\,\mathsf C\;\,
+   \mathsf R(0,0)\,\mathsf P_3\,\mathsf R(0,0)\,\mathsf P_2\,\mathsf C\;\,
+   \bigl(\mathsf R(1,0)\,\mathsf C\bigr)^3\,\mathsf R(1,0).
+\end{aligned}
+\]
+Table~\ref{tab:sort-program} lists the parts of $\Pi$. At the start of a
+round, the cell in row $y$ of a block has phase $0$, its marker is $1$
+exactly when $y=0$, and its command of stream $\alpha$ is the one with number
+$(\alpha-1)w+((-y)\bmod w)$ in $\Pi$. The registers other than $z$ have
+the values after \textsf{reset}.
+
+\begin{table}[htbp]
+\caption{The program $\Pi$. The last column counts the
+commands.}\label{tab:sort-program}
+\centering\small
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Part & Commands & Number\\\midrule
+Load & $\textsf{copy state}\;\textsf{down}^{2\eta}\;\textsf{up}^{4\eta}\;\textsf{take south}\;\textsf{idle}^{\,w-6\eta-2}$ & $w$\\
+ & $\textsf{copy state}\;\textsf{down}^{2\eta}\;\textsf{up}^{4\eta}\;\textsf{take north}\;\textsf{load}$ & $6\eta+3$\\
+Sort by key & $\mathsf Z$ & $8(m+2)(3\eta+2)+9(w+2)+8$\\
+Share values & $\mathsf R(1,1)\,\mathsf C(1)\,\mathsf R(1,1)\,\mathsf C(1)$ & $2(m+2)(3\eta+2)+2(w+2)$\\
+Sort by address & $\textsf{clear key}\;\mathsf Z$ & $8(m+2)(3\eta+2)+9(w+2)+9$\\
+Write & $\textsf{copy record}^2\;\textsf{up}^{2(\kappa_2-2p)}\;\textsf{write}\;\textsf{reset}$ & $2(4p+5\beta)+4$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Since $(m+2)(3\eta+2)=3w+2m+6\eta+4\le4w$ by
+Lemma~\ref{lem:sort-size}, and $2(4p+5\beta)\le2\eta$, the program has
+at most $2w+18\cdot4w+20(w+2)+2\eta+24\le120w$ commands.
+
+\subsection{Order of execution}\label{sec:sort-order}
+The marker reaches row $y$ of a block at the steps $y,y+w,y+2w,\ldots$
+of a round. By~(R1) to~(R3) the cells of row $y$ execute command $j$ of
+$\Pi$ at step $y+j$ for $0\le j<120w$. Afterwards they are in phase $0$
+until the round ends at step $121w$. The streams and the marker have
+period $w$ and are then in their initial position.
+
+We describe a block in \emph{program order}, that is, by the contents
+of row $y$ immediately before and after its command $j$, for all $y$
+together. At step $y+j$ the row above has just executed its command $j$
+and the row below is about to execute its command $j-1$. Hence the
+cells see
+\begin{itemize}
+\item in their west and east neighbours the contents before command $j$,
+\item in the north neighbour the contents after command $j$, and
+\item in the south neighbour the contents before command $j-1$.
+\end{itemize}
+In the first row of a block the north neighbour belongs to the block
+above, and $j$ has to be replaced by $j-w$. In the last row the south
+neighbour belongs to the block below, and $j-1$ is replaced by
+$j-1+w$.
+
+Two consequences will be used repeatedly. Under \textsf{down} the
+register $D$ receives the value that $D$ had in the row above before the
+same command, since the row above has stored it in $D'$. Each
+\textsf{down} thus moves $D$ one row south. Under \textsf{up} the
+register $N$ receives the value that $N$ had in the row below two
+commands earlier. If $N$ has not changed for two commands, then
+$2n$ commands \textsf{up} move it $n$ rows north.
+
+\begin{lemma}[one comparison]\label{lem:sort-compare}
+Let all rows of a block execute a command $\textsf{row}(\epsilon,\sigma,\mu)$,
+or a command $\textsf{column}(\epsilon,\mu)$ when $N$ and $D$ contain the records
+of the slots below and above. Then, in program order, every pair of partner slots is
+affected as follows.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item If $\mu=0$, the first slot receives the record with the smaller
+sorting key and the second the other one. Records with equal sorting
+keys stay in place.
+\item If $\mu=1$ and the first sorting key is not larger than the
+second, both slots keep the first $\kappa_2$ bits of their records. If
+the matching keys agree, both values are replaced by their bitwise
+disjunction, and otherwise they do not change.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+The north neighbour has executed the same command, so its registers $C$
+and $M$ are the incoming values. By induction on $i$, after the command
+$C$ compares the numbers formed by the first $\min\{i+1,\kappa_2\}$ bits
+of the two records, and $M=1$ exactly when their first
+$\min\{i+1,\kappa_1\}$ bits agree. Both partners compute the same
+values. Suppose that $C={>}$ at the last level. Above the level at which $C$
+changed, the two records have equal bits. An exchange of the bits from
+this level on is therefore an exchange of the records. All levels
+$i\ge\kappa_2$ lie below the compared ones, and there $C$ and $M$ have
+their final values.
+\end{proof}
+
+\begin{lemma}[one column round]\label{lem:sort-round}
+The commands $\textsf{copy record}\;\textsf{down}^{\eta}\;\textsf{up}^{2\eta}$
+leave the records unchanged. Afterwards $D$ contains in slot $(r,x)$ the
+record of slot $(r-1,x)$ if $r\ge1$, and $N$ contains the record of
+slot $(r+1,x)$ if $r<m-1$.
+\end{lemma}
+\begin{proof}
+The first \textsf{down} follows \textsf{copy record} and does not change
+$N$. Hence both consequences above apply, with $n=\eta$.
+\end{proof}
+
+\subsection{Sorting}\label{sec:sort-sort}
+\begin{lemma}[odd--even transposition]\label{lem:sort-line}
+Let records be placed at the positions $0,\ldots,\nu-1$ of a line. In
+round $j=0,1,\ldots$ compare the records at $i$ and $i+1$ for all
+$i\equiv j\pmod2$ with $i+1<\nu$, and place the one with the smaller key
+at $i$. After $\nu+2$ rounds the keys increase with the position.
+\end{lemma}
+\begin{proof}
+It suffices to show for each threshold that, after these rounds, the
+records with a key below it, called \emph{small}, precede the others.
+Let $h_j(i)$ be the number of small records at positions less than $i$
+before round $j$, and let $Z=h_j(\nu)$, which does not depend on $j$. If
+$i\not\equiv j$ and $0<i<\nu$, round $j$ compares positions $i-1$ and
+$i$, and
+\begin{equation}\label{eq:sort-height}
+ h_{j+1}(i)=\min\{h_j(i-1)+1,\,h_j(i+1)\}.
+\end{equation}
+Otherwise $h_{j+1}(i)=h_j(i)$. By induction on $j$ we have, for
+$0\le i\le\nu$,
+\[
+ 2h_j(i)\ge\min\{2i,\,2Z,\,i+j+Z-\nu-\theta_j(i)\},\qquad
+ \theta_j(i)=\begin{cases}1&\text{if }i\equiv j\pmod2,\\2&\text{otherwise.}\end{cases}
+\]
+For $i=0$ and $i=\nu$ it is clear, and for $j=0$ it follows from
+$h_0(i)\ge Z-(\nu-i)$. In the step, use
+\eqref{eq:sort-height} if $i\not\equiv j$, where the values at $i\pm1$
+have $\theta_j=1$, and $\theta_{j+1}(i)=\theta_j(i)+1$ if $i\equiv j$. For
+$j\ge\nu+2$ we get $2h_j(i)\ge\min\{2i,2Z,i+Z\}=2\min\{i,Z\}$. Since
+always $h_j(i)\le\min\{i,Z\}$, the small records occupy the first $Z$
+positions.
+\end{proof}
+
+By Lemmas~\ref{lem:sort-compare} to~\ref{lem:sort-line} the program
+$\mathsf C$ sorts every column of slots by the sorting key, from north to south.
+The program $\mathsf R(0,0)$ sorts every row from west to east, and
+$\mathsf R(1,0)$ sorts the even rows from west to east and the odd rows
+from east to west. In the last case the line is traversed from the
+east, and since $w$ is even, the pairs of each round are the same.
+
+The programs $\mathsf P_j$ permute the records. In a row the numbers
+$\delta_1(r,\cdot)$ are a permutation of the columns, and so are the numbers
+$\delta_2(r,\cdot)$. In a column the numbers $\delta_3(\cdot,x)$ are a permutation of the
+rows, because $\lambda$ divides $m$. If all tags are zero, $\mathsf P_j$
+writes the destinations into the most significant part of the sorting
+keys, sorts by them and clears them. Thus $\mathsf P_1$ and
+$\mathsf P_2$ move the record of slot $(r,x)$ to column
+$\delta_j(r,x)$ of the same row, and $\mathsf P_3$ moves it to row
+$\delta_3(r,x)$ of the same column.
+
+\begin{lemma}[rotation]\label{lem:sort-rotation}
+Let an array have $\nu$ rows and $\lambda$ columns, and let column $j$
+contain small records exactly in its first $z_j\le\nu$ rows. Rotate row
+$i$ cyclically by $i$ places to the east. Then the number of small
+records in every column lies between $\sum_j\lfloor z_j/\lambda\rfloor$
+and $\sum_j\lfloor z_j/\lambda\rfloor+\lambda$.
+\end{lemma}
+\begin{proof}
+A given column receives from column $j$ the records of the rows $i$ in
+one residue class modulo $\lambda$. Among the rows $i<z_j$ there are
+$\lfloor z_j/\lambda\rfloor$ or $\lfloor z_j/\lambda\rfloor+1$ of them.
+\end{proof}
+
+\begin{proposition}[rotatesort]\label{prop:sort-sort}
+If all tags are zero, the program $\mathsf Z$ permutes the records of a
+block such that afterwards the sorting keys increase in snake order.
+The tags are zero again.
+\end{proposition}
+\begin{proof}
+This is the algorithm of Marberg and Gafni~\cite{marberggafni}, as
+described in~\cite[Section~5]{nigamsahni}. We include a proof. Fix a
+threshold and call the records with a smaller sorting key small. It
+suffices to show that in the end the small records come first in snake
+order.
+
+\emph{Balancing the columns} $(\mathsf C\,\mathsf P_1\,\mathsf C\,\mathsf
+P_2\,\mathsf C)$. After the first sort every column has its small
+records at the top. By Lemma~\ref{lem:sort-rotation}, applied to each
+group $\rho$ of $\lambda$ adjacent columns, after $\mathsf P_1$ and
+$\mathsf C$ the number of small records in every column of the group is
+between $z_\rho$ and $z_\rho+\lambda$, for some number $z_\rho$. The
+program $\mathsf P_2$ rotates row $i$ by $i$ groups and keeps the position
+inside the group. Apply Lemma~\ref{lem:sort-rotation} to the $\lambda$
+columns with the same position inside their groups. Their numbers of
+small records lie between $z_\rho$ and $z_\rho+\lambda$, and
+$\lfloor(z_\rho+\lambda)/\lambda\rfloor=\lfloor z_\rho/\lambda\rfloor+1$. Hence
+every column of the block receives between $Z'$ and $Z'+2\lambda$ small
+records, where $Z'=\sum_\rho\lfloor z_\rho/\lambda\rfloor$.
+
+\emph{Balancing in bands} $(\mathsf R(0,0)\,\mathsf P_3\,\mathsf
+R(0,0)\,\mathsf P_2\,\mathsf C)$. All records are now small in the rows
+above $Z'$, and none is small from row $Z'+2\lambda$ on. Divide the
+rows into bands of $\lambda$. A band is \emph{constant} if its records
+are all small or none is. At most three bands are not constant, since
+they meet the rows $Z',\ldots,Z'+2\lambda-1$. After the row sort the
+small records of each row are on the left. The program $\mathsf P_3$
+rotates column $x$ by $x$ places inside each band. By
+Lemma~\ref{lem:sort-rotation} with rows and columns exchanged, after
+the next row sort the number of small records in every row of band $\rho$
+lies between $y_\rho$ and $y_\rho+\lambda$ for some number
+$y_\rho\le w$, and it is constant in a constant band. Now $\mathsf P_2$
+rotates row $i$ by $i$ groups. A column with position $b$ inside its
+group then receives a small record from a row with $\hat y$ small
+records if the column $\lambda a+b$ from which it comes satisfies
+$\lambda a+b<\hat y$. For the $\lambda$ rows of a band $a$ runs through
+$0,\ldots,\lambda-1$. The band therefore contributes between
+$\lfloor y_\rho/\lambda\rfloor$ and $\lfloor y_\rho/\lambda\rfloor+2$
+small records to each column, and the same number to all columns if it
+is constant. Altogether the columns differ by at most $6$.
+
+\emph{Halving} $((\mathsf R(1,0)\,\mathsf C)^3)$. Suppose that the
+columns are sorted and their numbers of small records lie between $Z''$ and
+$Z''+d$. Then at most the $d$ rows from row $Z''$ on are not constant. After
+$\mathsf R(1,0)$ two adjacent rows have their small records at opposite
+ends. If there are $y$ and $y'$ of them, the two rows together
+contribute $0$ or $1$ small records to every column if $y+y'\le w$, and
+$1$ or $2$ otherwise. We pair the $d$ rows from the top. The
+numbers of small records in the columns then differ by at most
+$\lceil d/2\rceil$. Three repetitions lead from $6$ over $3$ and $2$ to
+$1$.
+
+\emph{The end} $(\mathsf R(1,0))$. At most one row is not constant. The
+last row sort puts its small records first in snake order.
+\end{proof}
+
+\subsection{One batch of lookups}\label{sec:sort-batch}
+\begin{lemma}[sharing values]\label{lem:sort-share}
+Let the sorting keys increase in snake order, and let every value be
+zero or equal to a word $v(K)$ that depends only on the matching key
+$K$ of the record. Then the program
+$\mathsf R(1,1)\,\mathsf C(1)\,\mathsf R(1,1)\,\mathsf C(1)$ leaves the
+first $\kappa_2$ bits of all records unchanged. Every record with a matching key $K$
+that occurs in some record with the value $v(K)$ ends with the value
+$v(K)$.
+\end{lemma}
+\begin{proof}
+First slots precede second slots in snake order, so
+Lemma~\ref{lem:sort-compare}(ii) applies in every round and the keys
+stay in place. Call a record \emph{complete} if its value is
+$v(K)$. A complete record remains complete, and when it is compared
+with a record with the same matching key, both are complete afterwards.
+In the $\nu+2$ rounds on a line of $\nu$ slots, completeness spreads over
+every interval of slots with one matching key, in both directions. Indeed,
+after at most one round of waiting it advances by one slot per round.
+
+Let slot $(r_0,x_0)$ contain a complete record with matching key $K$,
+and let slot $(r,x)$ contain another record with this key. By the order of the
+keys, all slots between the two in snake order have the matching key
+$K$. If $r=r_0$, the first phase reaches the target. If
+$|r-r_0|\ge2$, every row strictly between $r_0$ and $r$ has the matching
+key $K$ throughout. The second phase makes the record in column $x_0$
+of the row next to $r$ complete, the third all records of that row, and
+the fourth the target. If $r=r_0\pm1$, the snake passes from one of the two
+rows to the other in the first or the last column. The first phase reaches this
+column in row $r_0$, the second crosses to row $r$, and the third
+reaches the target.
+\end{proof}
+
+\begin{proposition}[batch of lookups]\label{prop:sort-batch}
+Suppose that all tags are zero, that the address in every slot $(r,x)$ is
+$\operatorname{rk}(r,x)$, that every value is zero or is $v(K)$ for the
+matching key $K$ of its record, and that every matching key that occurs also occurs in a
+record with the value $v(K)$. Then the program
+$\mathsf Z\,\mathsf R(1,1)\,\mathsf C(1)\,\mathsf R(1,1)\,\mathsf
+C(1)\,\textsf{clear key}\,\mathsf Z$ returns every record to its slot, with
+cleared key and with the value $v(K)$ that belongs to its original
+matching key $K$.
+\end{proposition}
+\begin{proof}
+By Proposition~\ref{prop:sort-sort} and Lemma~\ref{lem:sort-share}, all
+records are complete before \textsf{clear key}. After it tags and keys
+are zero, and the sorting key of a record is its address. The addresses
+are the numbers $0,\ldots,mw-1$, each occurring once. The second sort
+arranges them in increasing snake order, so the record with address
+$\operatorname{rk}(r,x)$ ends in slot $(r,x)$.
+\end{proof}
+
+\subsection{One round}\label{sec:sort-one}
+\begin{lemma}[loading]\label{lem:sort-load}
+After the first part of Table~\ref{tab:sort-program} every slot
+contains its record: the tag is zero, the address is
+$\operatorname{rk}(r,x)$, key and value of an odd slot are the stored
+ones, the key of an even slot consists of the states of the simulated
+cell and of its west, east, north and south neighbours, and the value of an
+even slot is zero. The registers $z$ have not changed.
+\end{lemma}
+\begin{proof}
+Only $\textsf{write}$ changes $z$. West and east neighbours are in adjacent
+columns and execute the same commands simultaneously, so \textsf{load}
+fills the segments $0$, $1$ and $2$. The state of the north neighbour
+is stored in segment $3$ of the slot two slots above, that is, $2\eta$
+rows higher, and the state of the south neighbour in segment $4$ of the
+slot $2\eta$ rows lower. All five segments contain copies of the
+state, so it is enough to move the register $z$ by $2\eta$ rows.
+
+The list $\textsf{copy state}\;\textsf{down}^{2\eta}\;\textsf{up}^{4\eta}$
+begins at the commands $0$ and $w$. Inside a block it moves $D$ and $N$ by
+$2\eta$ rows, as in Lemma~\ref{lem:sort-round}. At the upper edge, command $j$ of a
+block meets command $j-w$ of the block above. During the second list of a
+block the block above thus executes the first one, and the
+states of its last rows enter with $D$. So $D$ is correct in all rows
+after the second list. At the lower edge, command $j$ meets
+command $j+w$ of the block below, and $N$ is correct in all rows after the
+first list. The commands \textsf{take south} and
+\textsf{take north} follow these lists, and \textsf{load} leaves the segments $3$
+and $4$ unchanged.
+\end{proof}
+
+\begin{proof}[Proof of Lemma~3.16 of the article]
+Use the dimensions of Lemma~\ref{lem:sort-size}, $n_x=w$ and
+$n_y=m/2$. The block of a group contains the stored layer, the initial
+phases, markers and streams, and in $z$ the states of the simulated
+cells. The cell with coordinates $(x,\rho)$ in the group belongs to
+slot $(2\rho,x)$, and each of the five segments of its key contains its
+state. Distinct groups have distinct blocks.
+
+Consider a round that starts from the encoding of a configuration. By
+Lemma~\ref{lem:sort-load} the program loads the records. Let $v(K)$ be
+five copies of $f(o,\omega,e,n,s)$ if $K$ consists of an empty tag and the
+tuple $(o,\omega,e,n,s)$. The hypotheses of
+Proposition~\ref{prop:sort-batch} are satisfied: every tuple has an odd
+slot, which contains its value, and the key of an unused odd slot is that of the
+tuple $(0,0,0,0,0)$. Hence the record of every even slot ends in this
+slot, with five copies of the next state of the simulated cell as its
+value. The level of a value bit exceeds that of the corresponding key
+bit by $\kappa_2-2p$. In the last part the two commands \textsf{copy
+record} load $N$ for two commands, and
+$\textsf{up}^{2(\kappa_2-2p)}$ moves it up by this distance, inside the slot.
+The command \textsf{write} then replaces the state of every simulated cell by its
+next state, and \textsf{reset} restores all other registers. By
+Section~\ref{sec:sort-order}, at step $121w$ the phases, markers and streams are
+those at the start. The configuration is the encoding of the next
+configuration, and the simulation is shift-free.
+\end{proof}
+
+\input{conveyor}

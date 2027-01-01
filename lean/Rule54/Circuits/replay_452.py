@@ -3,6 +3,8 @@
 The two-line seams below are specified directly in the paper. The general
 checker in data/check_circuit_occurrence.py tests them against the rule and
 the initial pictures, without invoking the cylinder search or a compiler.
+The last step reproduces the two false matches that occur when one of the two
+guards is deleted.
 """
 from itertools import product
 from pathlib import Path
@@ -74,6 +76,26 @@ def main():
         counts.append(len(candidates))
     assert counts == [5089, 51, 1] and candidates == [(0, 0)]
     print("With zero, one and two guards", counts, "survivor", candidates[0])
+
+    # The row repeats 100 from site zero. Before step G the modules above the
+    # lowest layer are at rest. In that layer module -i stands on the cap of source
+    # site i, and its block is named by the bits of the sites i, i - 1 and i - 2.
+    for x, y, t, guards in [(200, -179, 405, (1, 0)), (701, -183, 316, (0, 1))]:
+        assert t < G
+        layer = {}
+        for i in range(3):
+            kind = "".join(str(int((i + d) % 3 == 0)) for d in (0, -1, -2))
+            layer[i] = next(pic for s, pic in enumerate(check["histories"](wire, kind)) if s == t)
+
+        def state(u, v):
+            assert v < H
+            pic = layer[-(u // W) % 3] if v >= 0 else wire.rest
+            return pic >> position(u % W, v % H) & 1
+
+        seen = [state(x + 10 - W * i, y + H - 1) for i in range(3)]
+        assert seen == [1, 1, 0]
+        assert (state(x + 200, y + 48 - H), state(x + 234, y + 54 - H)) == guards
+        print(f"Without one guard: 110 at step {t}, translate {x, y}, guards {guards}")
 
 
 if __name__ == "__main__":

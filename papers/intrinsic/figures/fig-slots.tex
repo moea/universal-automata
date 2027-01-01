@@ -1,0 +1,56 @@
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=-.82cm,>=stealth,font=\footnotesize,
+  cellrow/.style={fill=blue!13},entryrow/.style={fill=black!9},
+  cmd/.style={draw=black!55,fill=orange!22,minimum width=.52cm,minimum height=.22cm,inner sep=0pt},
+  lab/.style={font=\scriptsize}]
+% the block
+\foreach \r in {0,2,4}{\fill[cellrow] (0,.7*\r) rectangle (4.2,.7*\r+.7);}
+\foreach \r in {1,3,5}{\fill[entryrow] (0,.7*\r) rectangle (4.2,.7*\r+.7);}
+\foreach \x in {.3,.6,...,4.0}{\draw[black!22] (\x,0)--(\x,4.2);}
+\foreach \r in {1,...,5}{\draw[black!45] (0,.7*\r)--(4.2,.7*\r);}
+\draw (0,0) rectangle (4.2,4.2);
+\draw[<->] (-.15,0)--(-.15,.7) node[midway,left] {$\eta$};
+\draw[<->] (0,4.37)--(4.2,4.37) node[midway,below] {$w$};
+\node[lab,left] at (-.05,1.05) {entries};
+\node[lab,left] at (-.05,1.75) {cells};
+\node[lab,left] at (-.05,2.45) {entries};
+\draw[thick] (2.1,1.4) rectangle (2.7,2.1);
+\draw[black!55,densely dashed] (2.7,1.4)--(5.4,0) (2.7,2.1)--(5.4,4.2);
+% two slots
+\begin{scope}[shift={(5.4,0)}]
+\foreach \x in {0,.75}{
+  \fill[blue!5] (\x,0) rectangle (\x+.6,4.2);
+  \foreach \y in {.6,2.35,3.15}{\draw (\x,\y)--(\x+.6,\y);}
+  \foreach \y in {.95,1.3,1.65,2.0}{\draw[black!35] (\x,\y)--(\x+.6,\y);}
+  \foreach \l/\y in {o/.775,\omega/1.125,e/1.475,n/1.825,s/2.175}{\node[lab] at (\x+.3,\y) {$\l$};}
+  \draw (\x,0) rectangle (\x+.6,4.2);}
+\node[right] at (1.45,.3) {tag};
+\node[right] at (1.45,1.475) {key};
+\node[right] at (1.45,2.75) {address};
+\node[right] at (1.45,3.68) {value};
+\draw[red!70!black,very thick] (-.07,1.72) rectangle (1.42,1.93);
+\draw[red!70!black,thick,->] (.675,1.95)--(.675,2.33);
+\end{scope}
+% the streams
+\begin{scope}[shift={(9.9,0)}]
+\foreach \k/\x in {1/0,2/.75,{120}/2.0}{
+  \node[lab] at (\x+.26,-.2) {\k};
+  \foreach \i in {0,...,11}{\node[cmd] at (\x+.26,.35*\i+.175) {};}}
+\node at (1.63,2.1) {$\cdots$};
+\foreach \x/\t in {0/0,.75/w}{\node[cmd,fill=red!35,font=\tiny] at (\x+.26,.175) {$\t$};}
+\node[cmd,fill=red!35] at (2.26,.175) {};
+\node[cmd,font=\tiny] at (.26,4.025) {$1$};
+\node[cmd,font=\tiny] at (.26,3.675) {$2$};
+\draw[->,thick] (2.85,1.2)--(2.85,3.0) node[midway,right,align=left] {one row\\per step};
+\draw[<->] (-.18,0)--(-.18,4.2) node[midway,left] {$w$};
+\node[lab,below] at (1.26,4.25) {streams of commands};
+\end{scope}
+\end{tikzpicture}
+\caption{A block of the sorting automaton. Left: its slots of $\eta$
+cells, in rows that alternate between simulated cells and entries of the
+transition table. Middle: one command compares two records as it moves
+down (red). Right: the $120$ streams in one column at the start of a
+round, with the numbers of some commands; the marker accompanies the
+shaded row.}\label{fig:slots}
+\end{figure}

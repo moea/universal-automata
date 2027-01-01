@@ -46,7 +46,7 @@ def drawing(out, name, pieces):
     (out / f"{name}.lean").write_text("\n".join(lines))
 
 
-def generate(rule, out):
+def generate(rule, out, loader="SerialLoader"):
     """Write the geometry modules alongside the generated HTable.lean."""
     table = (out / "HTable.lean").read_text()
     numbers = re.findall(r"^def piece(\d+) : List Span :=", table, re.M)
@@ -54,9 +54,9 @@ def generate(rule, out):
         raise ValueError("Expected table pieces numbered consecutively from zero")
     host = STRONG / f"Rule{rule}"
     aisle = (host / "GateAisle.lean").read_text()
-    aisle = aisle.replace("import PortMove", "import PortMove\nimport SerialLoader")
+    aisle = aisle.replace("import PortMove", f"import PortMove\nimport {loader}")
     for field in ("Index", "row", "anchor", "extent"):
-        aisle = aisle.replace(f"Loader.{field}", f"SerialLoader.{field}")
+        aisle = aisle.replace(f"Loader.{field}", f"{loader}.{field}")
     (out / "GateAisle.lean").write_text(aisle)
     port = (COMMON / "PortGuard.lean").read_text().replace("List.finRange 9", "List.finRange 1")
     (out / "PortGuard.lean").write_text(port)
@@ -65,7 +65,7 @@ def generate(rule, out):
     # The first input wire of the terminal veto carries the alarm. Both
     # loader inputs and the ordinary memory write now use the same alignment.
     reality = (COMMON / "GateReality.lean").read_text().replace("Fin 10", "Fin 2")
-    reality = reality.replace("Loader.separated", "SerialLoader.separated")
+    reality = reality.replace("Loader.separated", f"{loader}.separated")
     reality = reality.replace(" (clock : d.W 0 = Echo.Port.clockWrite)", "")
     reality = reality.replace("handoff a d w h clock m", "handoff a d w h m")
     (out / "GateReality.lean").write_text(reality)
@@ -74,5 +74,5 @@ def generate(rule, out):
     for name in ("Interior", "Patch", "RunBeacon"):
         source = (COMMON / f"{name}.lean").read_text()
         source = source.replace("import GateWorld", "import GateReality")
-        source = source.replace("Fin 10", "Fin 2").replace("Loader.row", "SerialLoader.row")
+        source = source.replace("Fin 10", "Fin 2").replace("Loader.row", f"{loader}.row")
         (out / f"{name}.lean").write_text(source)

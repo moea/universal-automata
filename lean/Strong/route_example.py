@@ -1,4 +1,4 @@
-"""Replay the routes in Appendix B.3 or the feedback and marker checks in §§6–7."""
+"""Replay the routes of the variant with nine diagonals or the feedback and marker checks in §§6–7."""
 
 import argparse
 from collections import Counter

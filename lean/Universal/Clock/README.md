@@ -1,8 +1,8 @@
 # A common clock on the streets
 
-This supplement to [Optimal Costs of Exact Square-Block Simulation and Thirteen Universal Classes of Two-State Isotropic Cellular Automata](../../../papers/intrinsic/intrinsic.pdf) gives an alternative proof of Theorem 4. The paper synchronises two waves by direction. Here every wire, even one that goes to a neighbouring square, has the same delay.
+This supplement to [The Cost of Intrinsic Simulation in Two-Dimensional Cellular Automata](../../../papers/intrinsic/intrinsic.pdf) gives an alternative proof of Theorem 6.4. The paper synchronises two waves by direction. Here every wire, even one that goes to a neighbouring square, has the same delay.
 
-Use **cross**, **fork**, **and** and **join** in the port order of Lemma 3. One operation occupies a square of 13 by 13 primitive tiles. One tick takes 21 steps of $U$. The [formal bound](Bound.lean) assumes a periodic circuit, an injective code, a valid start and a schedule for every configuration. The construction of the schedule from a local rule below is a written argument. To check the routing, costs and [auxiliary facts](Logic.lean), run `lake build Universal.Clock` in `lean/`.
+Use **cross**, **fork**, **and** and **join** in the port order of Lemma 6.5. One operation occupies a square of 13 by 13 primitive tiles. One tick takes 21 steps of $U$. The [formal bound](Bound.lean) assumes a periodic circuit, an injective code, a valid start and a schedule for every configuration. The construction of the schedule from a local rule below is a written argument. To check the routing, costs and [auxiliary facts](Logic.lean), run `lake build Universal.Clock` in `lean/`.
 
 ## How a detour sets the time
 

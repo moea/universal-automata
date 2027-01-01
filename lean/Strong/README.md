@@ -4,7 +4,7 @@
 
 Given a binary Turing machine, its initial state and a two-way infinite tape with finite support, compute a list of live sites on an otherwise dead plane. For each of rules 595 and 603, the origin is live at some time if and only if the machine halts. Exchanging the colours gives 1087 and 1055 respectively. In those rules list the dead sites on a live plane and test the origin for zero.
 
-[Finite-Start Computation](../../papers/finite-start/finite-start.pdf) uses **one memory diagonal** for the clock and tape. Two finite input lanes supply an enable pulse and the initial word. Once loaded, the circuit runs autonomously. The [nine-line benchmark](#optional-nine-line-benchmark) gives a second implementation of the same reductions.
+[The finite-start article](../../papers/finite-start/finite-start.pdf) uses **one memory diagonal** for the clock and tape. Two finite input lanes supply an enable pulse and the initial word. Once loaded, the circuit runs autonomously. The [nine-line benchmark](#optional-nine-line-benchmark) gives a second implementation of the same reductions.
 
 The origin stays dark through both phases of the alternating background until the first halt signal. The 13-site terminal lights the origin ten ticks after nominal entry. The first hit is even, so even sampling suffices on encoded starts. Both pairs occur among the 335 classes of the [Rule 54 bound](../Rule54/README.md).
 
@@ -42,7 +42,7 @@ The [Mathlib supplement](../Computability/Marker.lean) gives completeness
 on arbitrary finite changes to either uniform background.
 
 For a concrete spacing use **L = 2¹⁸⁰ + 1**. This numerical choice comes
-from the written argument in §7.1. The Lean theorem gives a common
+from the written argument after Theorem 7.1. The Lean theorem gives a common
 existential threshold. Run `python3 -B lean/Strong/route_example.py --serial`
 to recompute the bounds, optionally supplying the retained serial build
 directory to compare both route tables. The script encloses straight legs
@@ -254,7 +254,9 @@ Run `python3 -B lean/Strong/serial_example.py` to compare five logical echo trac
 - [SerialStart](Serial/SerialStart.lean) identifies the time-zero plane independently of the signal history. [SerialObserve](Serial/SerialObserve.lean) supplies the common list `anySites` and point query `cellAtAnyTick`. The intermediate absorber layout uses `sites` and `cell`. [SerialCount](Serial/SerialCount.lean) proves the distinct site counts and linear radius bounds.
 - [SerialAudit](Serial/SerialAudit.lean) checks the axiom sets. The encoders use at most `propext` and `Quot.sound`. Proofs may also use `Classical.choice`. Both checks reject additional axioms. The [builder](Serial/build.py) generates a separate import tree for each host, including the tables, paths, contact checks and terminal geometry. The build compares the [Boolean graph](Serial/logic.py) with the checked-in Lean sources before kernel checking.
 
-#### The six signals in §5 of Finite-Start Computation
+#### The six signals of the controller
+
+The article defines the controller in §5, and Appendix E.1 of its [supplement](../../papers/finite-start/supplement.pdf#page=14) prints the netlist. Run `python3 -B papers/finite-start/controller.py` from the repository root to compare both with `LogicTable.lean`.
 
 At each command [`Ready`](Serial/LogicBoundary.lean#L18) relates the active registers to the sweep state and clears the holding bit. The [query schedule](Common/Together.lean#L30) probes in phases 3, 4, 5 and 8 even after the stop latch is set. The latch prevents a second alarm or another instruction launch.
 
@@ -309,11 +311,63 @@ python3 -B lean/Strong/serial_routes.py "$work/routes"
 python3 -B lean/Strong/serial_routes_check.py "$work/routes" --base "$BASE" --build "$BUILD"
 ```
 
+For the routes of the [second controller](#the-second-controller-a-first-hit-at-a-polynomial-tick), give `--zone` to both scripts. The check then uses [ZoneCuts](ZoneCuts.lean) for the contacts at the memory. It stops before Lean starts if the tables belong to the other layout.
+
+```sh
+python3 -B lean/Strong/serial_routes.py "$work/zone-routes" --zone
+python3 -B lean/Strong/serial_routes_check.py "$work/zone-routes" --zone --base "$BASE" --build "$BUILD"
+```
+
 These smaller checks can isolate routing errors. Use `check.py --serial` for the entire reduction, including startup, all subsequent slots and both observers.
+
+### Reading the history back, and reusing a delay
+
+[PairDecode](Common/PairDecode.lean) defines `decodeBit`, which peels the oldest remaining clock pulse off a diagonal. `CA.Diagonal.Pair.Echo.decode_field` proves that on the painted line `field k L t` it returns the parity of the writes in every started slot, and `field_top` and `field_beyond` locate the last live diagonal site at `t+1`. For both hosts, `CA.Echo.Port.decode_execute` applies this to the plane that `execute` produces from real write and probe particles under `AllowedGap`, using `exact_execution_gap`: the diagonal returns `W m` for every slot `m ≤ n`. These statements concern one memory line alone. The corresponding statement for the installed machine at the first hit is in `SerialDecode`, below.
+
+[DelayReuse](Common/DelayReuse.lean) is pure integer arithmetic. `CA.Echo.Reuse.reuse_read` and `reuse_write` show that one power-of-two delay serves several generations of a word when the lag is 1, 2, 5 or 7 modulo twelve, and `between_pows` is the separation step for a dominant long delay. Both modules are imported and audited by [SerialAudit](Serial/SerialAudit.lean).
+
+[SerialDecode](Serial/SerialDecode.lean) carries the decoder to the installed machine. `CA.AnyTick.memory_only` shows that no station, loader lane or route leg has a live site on the memory diagonal, `moved_quiet` that the memory part is the painted line at the phase of the first hit, and `after_entry` that the patched orbit equals the reference orbit there. `CA.SerialLine.Planar.decode_at_hit`, `age_at_hit`, `decode_first` and `decode_row` then read the write history, the age, `T₀` and every frame off the plane at the first hit, with `decode_marked` for the four-site start and `decode_dual` for the exchanged rules.
+
+[SourceValue](Common/SourceValue.lean) goes back to the source machine through the pinned compiler. `Stream15.Value.halt_form` writes out the configuration in which U15 stops, `tape_at_halt` reads the source tape on both sides of the head from the halting frame, and `lost` exhibits two runs with different source states and one halting configuration. `CA.SerialLine.Planar.decode_tape` composes everything into one map from the memory diagonal to the source tape. The decoder definitions are in the audit's list of data, whose axioms must be `propext` and `Quot.sound` alone.
+
+[Quiescent](Common/Quiescent.lean) treats rules that fix the dead plane and give birth on one neighbour: `shadow` for all of them, `arrival` and `ever_live` for the 64 with every birth entry on, and `closed` for the whole orbit of key 62 (Wolfram 460).
+
+[ZoneTiming](Common/ZoneTiming.lean) is integer arithmetic for a controller that keeps one delay inside zones cut out by the clock echoes: `herald`, `park_first`, `park_old`, `stop_first`, `zone_echo` and `alternate_read`.
+
+The modules below verify the zone controller at the level of slots. [Zone](Zone) builds it from gates and installs it on the plane, as the next section describes.
+
+- [ZoneSchedule](Common/ZoneSchedule.lean) defines the slots of one zone and proves that the next zone inherits the invariant, `good_next`.
+- [ZoneStream](Common/ZoneStream.lean) defines the prescribed write stream `WP` from the frames of the interpreter and classifies the writes that a slot of a zone can hear, `contrib`.
+- [ZoneEcho](Common/ZoneEcho.lean), [ZoneHerald](Common/ZoneHerald.lean) and [ZoneData](Common/ZoneData.lean) compute the echo of the prescribed stream in every slot that the controller uses: `hear_clock`, `hear_park`, `hear_stop`, `no_false_herald`, `hear_herald`, `hear_data`, `hear_parked`.
+- [ZoneControl](Common/ZoneControl.lean) is the controller, the device `Dev` with its step `Dev.next`, its run `runDev` and its pins. Every register is a `Bool` or a `Fin`, and the write of a slot is decided in the slot before from the registers alone.
+- [ZoneRun](Common/ZoneRun.lean), [ZoneSegments](Common/ZoneSegments.lean), [ZoneChain](Common/ZoneChain.lean) and [ZoneClosed](Common/ZoneClosed.lean) follow the controller on the replies of the port from one restart of the interpreter to the next.
+- [ZoneTheorem](Common/ZoneTheorem.lean) has the results: `feedback`, `closed_loop`, `admissible`, `physical`, `alarm_iff`, `halt_bound`, and `zone_controller`, which collects them. The alarm slot after `m` moves is below `2^(J0+1) + 2^27·m²`.
+- [ZoneDevice](Common/ZoneDevice.lean) states the pins on the port, `device_on_port`, bounded halting at the level of slots, `within`, and the equivalence with halting of any binary source machine, `zone_universal`. `s0_empty` and `choose_a0_3` give first zones for which every register is empty at the start.
+
+An earlier variant of the controller is run as a program in [zone_controller.py](../../data/search/zone_controller.py).
+
+### The second controller: a first hit at a polynomial tick
+
+Theorem 10.5 of the paper uses a second installation on the same diagonal, with its own gates, routes and initial list. The installation of Theorem 1.2 is unchanged beside it. `check.py --serial` builds both. To build only the second, use a new output directory:
+
+```sh
+python3 -B lean/Strong/check.py --serial --controller zone --jobs 3 --keep <new directory>
+python3 -B lean/Strong/zone_netlist.py
+```
+
+The second command compares the netlist with a reference program and needs no Lean. The build has 1510 devices (729 vetoes, 50 registers, 730 forks and the receiver) and 2242 links, of which 442 and 2240 cross the diagonal. The generator is shared with the first controller and takes its parameters from [design.py](Serial/design.py). [ZoneCuts](ZoneCuts.lean) checks its contacts at the memory, as [SerialCuts](SerialCuts.lean) does for the first.
+
+- [logic.py](Zone/logic.py) writes the gate tables. [ZoneLogicRegs](Zone/ZoneLogicRegs.lean) and [ZoneLogicCount](Zone/ZoneLogicCount.lean) compare them with `Dev.next`, and [ZoneLogicLatch](Zone/ZoneLogicLatch.lean) concludes that the gates follow the device for every state and input: `latched`, `outs`.
+- [ZonePulse](Zone/ZonePulse.lean) chooses the first zone from the length of the first word. [ZoneLoader](Zone/ZoneLoader.lean) and [ZoneStart](Zone/ZoneStart.lean) load the clock, the two park pulses, the word and the enable pulse.
+- [ZoneAssembly](Zone/ZoneAssembly.lean), [ZoneObserve](Zone/ZoneObserve.lean) and [ZoneFinal](Zone/ZoneFinal.lean) install the circuit and read the origin: `reduction`, `any_tick`, `first_time`, `first_even`, `time_bound`.
+- [U15Time](Common/U15Time.lean) and [SourceTime](Common/SourceTime.lean) bound the moves of U15 by the steps of the source machine, `Stream15.Moves.moves`.
+- [ZoneTime](Zone/ZoneTime.lean) has the bounds of Theorem 10.5, `polynomial_hit`, `polynomial_marker` and `start_bound`, and the equivalence used in Corollary 10.6, `time_limit`. [Rule453/ZonePair](Rule453/ZonePair.lean) and [Rule461/ZonePair](Rule461/ZonePair.lean) state them for each host and its colour exchange. [ZoneAudit](Zone/ZoneAudit.lean) audits them.
+
+The logspace bound for the printer of the new list and the membership half of Corollary 10.6 are written proofs in the paper. The decoder of `SerialDecode` is not restated for this installation, and the merged library does not include it.
 
 ## Resource bounds
 
-[Finite-Start Computation](../../papers/finite-start/finite-start.pdf) bounds field spacing and the radius of the initial picture. Appendix D of the [supplement](../../papers/finite-start/supplement.pdf) gives the finite-memory and write-rate bounds and the full residue calculation. Both checker commands run [OptimalAudit](Common/OptimalAudit.lean). Each host audit also checks the concrete loader positions for its memory design.
+Appendix D of the [supplement](../../papers/finite-start/supplement.pdf#page=11) gives the finite-memory and write-rate bounds, the least field spacing and lower bounds for the radius of the initial picture. Both checker commands run [OptimalAudit](Common/OptimalAudit.lean). Each host audit also checks the concrete loader positions for its memory design.
 
 | Result | Checked claims and scope |
 |---|---|

@@ -1,5 +1,8 @@
 """Instantiate the physical assembly lemmas for one serial memory port.
 
+The design gives the counts, wire numbers and loader of one of the two
+controllers of design.py.
+
 Use the common gate, slot, layout and finite-check libraries. The two hosts
 have different pin geometry but the same assignment of signal numbers.
 All generated data and contacts are checked by the Lean kernel.
@@ -9,6 +12,7 @@ from pathlib import Path
 import re
 
 import layout
+from Serial.design import DOUBLING
 
 ROOT = Path(__file__).resolve().parent.parent
 CONTACT_MODULES = {"HContactBase", "HSignals", "GateSystem", "GateRealize", "HDict"}
@@ -71,7 +75,10 @@ class ContactLayout:
 
 
 NINE = ContactLayout(stations=1292, lanes=10, banks=9)
-SERIAL = ContactLayout(stations=657, lanes=2, banks=1)
+
+
+def contact_layout(design):
+    return ContactLayout(stations=design.stations, lanes=design.lanes, banks=design.banks)
 
 
 def specialize(src, *edits):
@@ -101,21 +108,21 @@ def balanced(rows, start=0):
             f"{balanced(rows[n:], start+n)})")
 
 
-def table(routes):
+def table(routes, design=DOUBLING):
     g = routes.g
-    assert ContactLayout(len(g.kind), len(g.lanes), len(g.banks)) == SERIAL
+    assert ContactLayout(len(g.kind), len(g.lanes), len(g.banks)) == contact_layout(design)
     entries = []
     for i, owner in enumerate(g.kind):
         d, rem = divmod(g.when[owner], layout.Q // 65536)
         assert not rem
-        f = routes.ids[layout.End(owner, "side")] if i >= 343 else 0
+        f = routes.ids[layout.End(owner, "side")] if i >= design.first_fork else 0
         entries.append((d, f))
     return f"""import Std
-/-! Owner slots and splitter signals for the serial circuit. -/
+/-! Owner slots and splitter signals for the {design.title} circuit. -/
 namespace CA.Gate.Node.Row
 set_option maxHeartbeats 0
 set_option maxRecDepth 24000
-abbrev stationCount := {SERIAL.stations}
+abbrev stationCount := {design.stations}
 abbrev Index := Fin stationCount
 def entry (i : Index) : Nat × Nat :=
  let j := i.val
@@ -125,32 +132,33 @@ def entry (i : Index) : Nat × Nat :=
 CLOCK = " (clock : d.W 0 = Echo.Port.clockWrite)"
 
 
-def gates(routes, out):
-    (out / "GateTable.lean").write_text(table(routes))
+def gates(routes, out, design=DOUBLING):
+    (out / "GateTable.lean").write_text(table(routes, design))
 
 
-def base_contacts():
-    pre, rest = cut(SERIAL.instantiate("HContactBase"), "def loaderId")
+def base_contacts(design=DOUBLING):
+    pre, rest = cut(contact_layout(design).instantiate("HContactBase"), "def loaderId")
     _, rest = cut(rest, "def load (")
     load, rest = cut(rest, "def readId")
     _, tags = cut(rest, "def portTag")
-    src = pre + "def loaderId (j : Fin 2) := j.val+29\n" + load + """
-def readId (_ : Fin 1) := 31
-def writeId (_ : Fin 1) := 345
-def probeId (_ : Fin 1) := 42
+    reply, write = design.crossings
+    src = pre + f"def loaderId (j : Fin 2) := j.val+{design.first_pin}\n" + load + f"""
+def readId (_ : Fin 1) := {design.reply}
+def writeId (_ : Fin 1) := {design.write}
+def probeId (_ : Fin 1) := {design.probe}
 def crossId (i : Nat) : Nat :=
-  if i=190 then 31 else if i=973 then 345 else 0
+  if i={reply} then {design.reply} else if i={write} then {design.write} else 0
 
 """ + tags
     return specialize(src,
-                      ("Loader.anchor", "SerialLoader.anchor", 1),
+                      ("Loader.anchor", f"{design.loader}.anchor", 1),
                       ("  if i.val=0 then [] else\n    [portTag", "  [portTag", 1))
 
 
-def signals():
-    pre, _ = cut(SERIAL.instantiate("HSignals"), "theorem Alignment.bank_input")
+def signals(design=DOUBLING):
+    pre, _ = cut(contact_layout(design).instantiate("HSignals"), "theorem Alignment.bank_input")
     pre = specialize(pre,
-                     ("Loader.anchor", "SerialLoader.anchor", 1),
+                     ("Loader.anchor", f"{design.loader}.anchor", 1),
                      ("write : ∀ i, i≠0 → ", "write : ∀ i, ", 1))
     return pre + """theorem Alignment.bank_input (h : Alignment s d w)
     (i : Fin 1) (t : Nat) :
@@ -167,18 +175,19 @@ end CA.Fabric.Path
 """
 
 
-def system():
-    return specialize(SERIAL.instantiate("GateSystem"),
-                      ("Loader.lanes", "SerialLoader.lanes", 3), (CLOCK, "", 3),
+def system(design=DOUBLING):
+    return specialize(contact_layout(design).instantiate("GateSystem"),
+                      ("Loader.lanes", f"{design.loader}.lanes", 3), (CLOCK, "", 3),
                       ("h.bank_input clock", "h.bank_input", 1),
                       ("bank_receive _ _ _ h clock", "bank_receive _ _ _ h", 1),
                       ("takes _ _ _ h clock", "takes _ _ _ h", 1))
 
 
-def gate_refs(r, tx):
+def gate_refs(r, tx, design=DOUBLING):
     """The address of the external contact adjoining each route span."""
+    places = contact_layout(design)
     owners = {k: 2*i for i, k in enumerate(r.g.kind)}
-    loaders = {k: SERIAL.first_lane+i for i, k in enumerate(r.g.lanes)}
+    loaders = {k: places.first_lane+i for i, k in enumerate(r.g.lanes)}
     # Sends list the reply before crossings. Receives list the probe and
     # both write particles first. These are the orders in HDict.banks.
     memory = ("reply",) if tx else ("probe", "top", "bottom")
@@ -186,11 +195,11 @@ def gate_refs(r, tx):
     for span in r.spans:
         end = span[5 if tx else 6]
         if isinstance(end, tuple):
-            yield SERIAL.first_bank + len(memory) + r.through.index(end)
+            yield places.first_bank + len(memory) + r.through.index(end)
         elif end.owner in loaders:
             yield loaders[end.owner]
         elif end.owner == "line":
-            yield SERIAL.first_bank + memory.index(end.role)
+            yield places.first_bank + memory.index(end.role)
         else:
             # The contacts omit constant zero. In particular, a register
             # uses only B and so its B contact has index zero.
@@ -198,13 +207,13 @@ def gate_refs(r, tx):
             yield owners[end.owner] + int(second)
 
 
-def references(r):
+def references(r, design=DOUBLING):
     lines = [cut(template("HRef"), "def sender0 :=")[0]]
     for tx, name, side, tags, catalog in (
             (True, "sender", "source", "starts", "allSends"),
             (False, "receiver", "target", "stops", "allReceives")):
-        keys = list(gate_refs(r, tx))
-        assert len(keys) == len(set(keys)) == 976
+        keys = list(gate_refs(r, tx, design))
+        assert len(keys) == len(set(keys)) == design.spans
         flag = str(tx).lower()
         for i in range(0, len(keys), 32):
             k = i // 32
@@ -223,14 +232,14 @@ def references(r):
     return "\n".join(lines + ["end CA.Fabric.Path", ""])
 
 
-def contacts(r, out):
-    (out / "HContactBase.lean").write_text(base_contacts())
-    (out / "HSignals.lean").write_text(signals())
-    (out / "GateSystem.lean").write_text(system())
-    (out / "HDict.lean").write_text(SERIAL.instantiate("HDict"))
-    (out / "HRef.lean").write_text(references(r))
+def contacts(r, out, design=DOUBLING):
+    (out / "HContactBase.lean").write_text(base_contacts(design))
+    (out / "HSignals.lean").write_text(signals(design))
+    (out / "GateSystem.lean").write_text(system(design))
+    (out / "HDict.lean").write_text(contact_layout(design).instantiate("HDict"))
+    (out / "HRef.lean").write_text(references(r, design))
     (out / "GateRealize.lean").write_text(specialize(
-        SERIAL.instantiate("GateRealize"),
+        contact_layout(design).instantiate("GateRealize"),
         (CLOCK, "", 1), ("a d w h clock", "a d w h", 1)))
 
 
@@ -251,10 +260,10 @@ def fixed_parts(rule, out):
         panel + "end CA.Gate.Node.System\n")
 
 
-def observe(out):
+def observe(out, line="SerialLine", name="SerialTerminal"):
     """Use the same detector alteration and colour conjugacy as the nine-line build."""
     _, dual = cut(template("GateUniversal"), "theorem exchange")
     dual, _ = cut(dual, "#print axioms encode")
-    (out / "SerialTerminal.lean").write_text(
-        "import TerminalFacts\n\nnamespace CA.SerialLine.Planar\n"
-        "open Gate Gate.Node CA.AnyTick\n" + dual + "end CA.SerialLine.Planar\n")
+    (out / f"{name}.lean").write_text(
+        f"import TerminalFacts\n\nnamespace CA.{line}.Planar\n"
+        "open Gate Gate.Node CA.AnyTick\n" + dual + f"end CA.{line}.Planar\n")

@@ -1,84 +1,75 @@
 \input{../shared/article-preamble}
 \input{../shared/citation-order}
 \usepackage{upquote}
-\hypersetup{pdftitle={Routing, Encoding and Memory Bounds for Finite-Start Computation},pdfauthor={Moe Aboulkheir}}
-\renewcommand{\thelemma}{S\arabic{lemma}}
-\renewcommand{\theproposition}{S\arabic{proposition}}
-\renewcommand{\theequation}{S\arabic{equation}}
+\input{local}
+\externaldocument[M-]{finite-start}
+\hypersetup{pdftitle={\supplementtitle},pdfauthor={Moe Aboulkheir}}
+\numberwithin{equation}{section}
 \renewcommand{\thefigure}{S\arabic{figure}}
 \renewcommand{\thetable}{S\arabic{table}}
 \begin{document}
-\title[Routing and Memory Bounds for Finite-Start Computation]{Routing, Encoding and Memory Bounds for Finite-Start Computation}
+\title[Routing, Encoding and Memory Bounds]{\supplementtitle}
 \input{../shared/byline}
 \begin{abstract}
-For the two-state isotropic rules 595 and 603, we give the routes
-and clearance bounds that connect a finite controller to a growing
-diagonal memory. A nine-diagonal implementation reduces the spacing
-from 36 slots per tape pair to three. We derive the literal seed
-printed for a one-state machine and give the residue calculation
-that forces a field spacing of at least twelve for the shared clock
-and tape under the stated scheduling hypotheses.
+This supplement contains details of two constructions in which a finite
+controller computes with an unbounded memory on one diagonal of the grid, in the
+two-state cellular automata with rules 595 and 603. We describe the delays and
+routes that connect the gates and the tests that separate them, and we print the
+complete lists of gates of both controllers. For the second controller we also
+give the transition table and prove that it follows its schedule. We write out the
+compiler from Turing machines to a universal machine with 15 states, bound the
+number of moves of this machine and the work space of the encoder, and prove lower
+bounds for the radius of an encoding. In schedules of the form used by the
+first controller, where one diagonal carries a clock and words that are read at
+doubling delays, the fields of a word must be at least twelve slots apart.
 \end{abstract}
 \maketitle
 
-\noindent Supplement to \companion{finite-start}{Finite-Start Computation in
-Two-State Isotropic Cellular Automata on the Square Grid}~\cite{companionFinite}.
-Slot $q$ starts at memory step $\kappa_q=16+qQ$, with $Q=2^{176}$.
-Offset $d$ gives step $s=\kappa_q+d$ and physical tick $t=2s$.
-\paperlink[5]{finite-start/finite-start.pdf}{Section~3} defines the
-seven-site particle $H$ and its orientations. The prefix S marks
-numbering local to this supplement.
+\noindent This is the supplement to \companion{finite-start}{\articletitle}~\cite{companionFinite},
+called \emph{the article} below. We use its notation (\mainref{Table}{tab:notation}).
+Slot $q$ starts at memory step $\kappa_q=16+qQ$ with $Q=2^{176}$, one memory step is two
+ticks, and $S=2^{132}$.
 \tableofcontents
 
 \appendix
-\section{Routing and clearance checks}\label{app:routing}
+\section{Routing and clearance}\label{app:routing}
 
-In each host the single-diagonal panel has 974 links (buses in Lean).
-Two cross the memory, giving 976 spans. Each link has two packed
-delays. We exchange the ports of the 595 veto, which takes the
-positive input first. The parallel design in Appendix~\ref{app:parallel}
-uses the same strips, turns and separation tests with its own route
-tables and a clearance test for each memory line. Both designs use
-spatial scale $S=2^{132}$ and phase spacing $P=Q/65536=2^{160}$.
+The layout of \mainref{Proposition}{prop:installation} has 974 links. Two of them
+cross the memory diagonal, so there are 976 spans. Each link contains two
+adjustable delays. We describe these delays, the routes, the crossings, and the
+tests by which Lean establishes the conditions (C1)--(C7) of
+\mainref{Definition}{def:certificate}. The input and output cuts lie 128 memory steps
+before and after the nominal entry of a station or the centre of a crossing.
+Besides $S$ we use the phase spacing $\varpi=Q/65536=2^{160}$.
 
-As in \paperlink[15]{finite-start/finite-start.pdf}{Section~6.3},
-place cuts 128 steps either side of nominal gate entry $e_q=\kappa_q+\alpha$
-or of a crossing. At station zero $e_0=\kappa_0=16$ and the circulating
-pulse starts in flight.
+\subsection{Delays}\label{app:delays}
 
-\subsection{Delays and handovers}\label{app:delays}
-
-Use $(\xi,\eta)=(x+y,x-y)=(2i,2j)$ along and across the strip.
-At cut $u$ the packet is $(u,u)+H$ in physical coordinates.
-A \emph{strip} from $u$ to $v$ with delay $D\ge0$ delivers either
-bit in $v-u+D$ memory steps. It restores the idle hardware in the
-correct phase and emits a packet at $v$ exactly for a one.
-The idle picture repeats every two memory steps. With transverse
-bound $B$, the support limits at every memory step are
+We use the coordinates $(\xi,\eta)=(x+y,x-y)$. A \emph{strip} from $u$ to $v$
+with delay $D\ge0$ is a part that receives a packet at $(u,u)+H$ and delivers it
+at $(v,v)+H$ after $v-u+D$ memory steps, and that is at rest again in the correct
+phase when the packet is delivered. At rest it repeats with a period of two memory
+steps. A strip has \emph{width} $B$ if its cells satisfy the following bounds at
+all memory steps.
 \[
 \begin{array}{c|cc}
  & \xi & \eta\\\hline
- \text{fixed hardware} &[2u+16,2v-16]&[-2B-100,100]\\
- \text{moving signal} &[2u-11,2v+11]&[-2B-127,127].
+ \text{at rest} &[2u+16,2v-16]&[-2B-100,100]\\
+ \text{packet in transit} &[2u-11,2v+11]&[-2B-127,127]
 \end{array}
 \]
-The first row covers every idle phase. During passage the union of
-the two rows covers the interaction, including changes to the hardware.
+During the passage all cells lie in the union of the two rectangles.
 
 \begin{lemma}[joining strips]\label{lem:strip}
-Strips from $u$ to $v$ and from $v$ to $w$ with common bound $B$
-compose with the same bound and the sum of their delays.
+A strip from $u$ to $v$ and a strip from $v$ to $w$, both of width $B$, form a
+strip from $u$ to $w$ of width $B$ whose delay is the sum of the two delays.
 \end{lemma}
 \begin{proof}
-Start the second strip in the idle phase that puts it at phase zero
-when the first delivers. Until then every site of the active first
-strip has $\xi\le2v+11$, and the idle second strip has $\xi\ge2v+16$.
-At handover the second strip takes the packet. Thereafter the idle
-first strip ends at $2v-16$ and the active second starts no farther
-left than $2v-11$. In each case the gap of five suffices for the
-two-tick calculation of \paperlink[14]{finite-start/finite-start.pdf}{Lemma~4}. Durations add and
-the outer bounds survive. If the total duration is below $Q$, the
-strip can accept another bit after $Q$ steps, since $Q$ is even.
+Start the second strip in the phase in which it is ready when the first one
+delivers. Until then all cells of the first strip have $\xi\le2v+11$, and those of
+the second, which is at rest, have $\xi\ge2v+16$. After the delivery the first
+strip is at rest and ends at $2v-16$, and the second begins at $2v-11$ or later.
+In both cases the distance is at least five, so the two do not interact by the
+argument of \mainref{Lemma}{lem:assembly}. Times and bounds add up as claimed.
 \end{proof}
 
 \begin{figure}[htbp]
@@ -88,7 +79,7 @@ strip can accept another bit after $Q$ steps, since $Q$ is even.
  turnbox/.style={draw=black!65,fill=white,rounded corners=2pt,
  minimum size=6mm,inner sep=1pt,font=\footnotesize}]
 \fill[blue!4] (0,-2.35) rectangle (12.8,.58);
-\foreach \x/\t in {0/i,12.8/512} {
+\foreach \x/\t in {0/u,12.8/512} {
  \draw[black!65,dashed] (\x,-2.35)--(\x,.58);
  \node[above] at (\x,.58) {cut $\t$};
 }
@@ -97,228 +88,255 @@ strip can accept another bit after $Q$ steps, since $Q$ is even.
 \node[turnbox] (b) at (3,-1.85) {$-$};
 \node[turnbox] (c) at (9.8,-1.85) {$+$};
 \node[turnbox] (d) at (9.8,0) {$-$};
-\draw[flight] (0,0)--node[above,black] {$128-i$} (a);
-\draw[flight] (a)--node[left,black] {$r$} (b);
+\draw[flight] (0,0)--node[above,black] {$128-u$} (a);
+\draw[flight] (a)--node[left,black] {$n$} (b);
 \draw[flight] (b)--node[above,black] {$220$} (c);
-\draw[flight] (c)--node[right,black] {$r$} (d);
+\draw[flight] (c)--node[right,black] {$n$} (d);
 \draw[flight] (d)--node[above,black] {$128$} (12.8,0);
 \node[anchor=east] at (-.05,0) {$H$};
 \node[anchor=west] at (12.85,0) {$H$};
 \node[fill=blue!4] at (6.4,0) {$\xi$ increases to the right};
 \node[font=\footnotesize] at (6.4,-.68) {each bend takes 24 steps};
 \end{tikzpicture}
-\caption{An ordinary delay block. The arrows give free flight times
-in memory steps. The $+$ bend turns $H$ into an eleven-site particle
-and the $-$ bend converts
-it back. Both cuts have the same orientation. The drawing is schematic.}
+\caption{An ordinary block of a delay, not to scale. The labels are times of free
+flight in memory steps. A bend $+$ turns $H$ into a particle of eleven cells that flies
+in the transverse direction, and a bend $-$ restores $H$.}
 \label{fig:strip}
 \end{figure}
 
-For $0\le i\le64$ and $128\le r\le B$, the block in
-Figure~\ref{fig:strip} has cuts $i,512$. In $(\xi/2,\eta/2)$ its
-\repofile{lean/Strong/Common/GateLogic.lean}{four bends} displace
-the anchor by $(11,-9),(7,-15),(11,9),(7,15)$. Thus the bends
-advance 36 positions. The two transverse flights cancel in space.
-In time we get
+\runin{Bends.}Let $H^+=H\cup\{(4,3),(4,5),(5,4),(5,6)\}$. Both rules satisfy
+$F_r^2([H^+])=[(1,1)+H^+]$. This particle of eleven cells is used for the transverse flights. Let $T$ be the turn of
+\mainref{Section}{sec:particle}, and let $L$ be the configuration of 16 cells whose rows are printed in Appendix~\ref{app:branch}. Both
+return to themselves after four ticks, and for both rules
+\begin{equation}\label{eq:bends}
+\begin{aligned}
+ F_r^{48}([L\cup((-13,-8)+H)])&=[L\cup((-11,12)+J^{-1}H^+)],\\
+ F_r^{48}([T\cup((-14,-15)+H^+)])&=[T\cup((8,-7)+YH)] .
+\end{aligned}
+\end{equation}
+So $L$ is a bend $+$, and $T$ is not only a turn for $H$ but also a bend $-$. In these 48 ticks no cell leaves the taxicab
+distance 34 and 29 from the origin of the device. We say that a device $A$ is placed at $p$ in frame $R$ if it consists of the
+cells $p+RA$. It starts in the phase $[A]$ or in the phase two ticks later, such that it has the phase
+$[A]$ when the packet arrives.
+
+\runin{Blocks.}The \emph{blocks} are strips of the kind shown in Figure~\ref{fig:strip}. Let
+$0\le u\le64$ and $128\le n\le B$. In the coordinates $(\xi/2,\eta/2)$ the four bends
+displace the packet by $(11,-9)$, $(7,-15)$, $(11,9)$ and $(7,15)$, which
+amounts to 36 positions forward, and the two transverse flights cancel. The total
+time is
 \[
-  (128-i)+2r+220+128+4\cdot24=512-i+60+2r.
+  (128-u)+2n+220+128+4\cdot24=(512-u)+60+2n ,
 \]
-The \repofile{lean/Strong/Common/HStrip.lean}{block check} verifies
-the two cuts and the support bounds in both hosts.
+so the block is a strip from $u$ to $512$ with delay $60+2n$. Table~\ref{tab:bends} gives the places of the four bends. They are relative to the
+origin of the block, which the packet enters at $(u,u)+H$ and leaves at $(512,512)+H$.
 
-\runin{Idle population.}In either host the two
-\repofile{lean/Strong/Common/GateLogic.lean}{resting patterns} at
-$+$ and $-$ have 16 and 10 sites, respectively, or 14 and 10 in the
-\repofile{lean/Strong/Common/GateArms.lean}{other phase}.
-Their supports lie within 12 in each of $(\xi,\eta)$ of
-$(277,5),(277,-47-2r),(753,-53-2r),(753,-1)$ in path order.
-Since $r\ge128$, the four boxes are disjoint and lie in $0<\xi<1024$.
-Successive blocks shift by 1024 in $\xi$. The separation checks below
-keep distinct packed delays disjoint. Thus at tick zero each ordinary
-block accounts for at least 48 fixed live sites.
+\runin{Long delays.}Let $K=2^{88}$, so that $Q=K^2$. A leading stage from $-64$ to
+576 adds a delay of $p=512$ for even $D$ and $p=511$ for odd $D$ (Table~\ref{tab:bends}). The odd delay
+is obtained from a fork whose first output is absorbed by a veto. For
+$511+316K\le D\le2Q$ write
+\[
+ (D-p-60K)/2=Ka+b,\qquad 0\le b<K .
+\]
+Then $128\le a<a+1\le2K$. The leading stage is followed by $K$ blocks, block $j$
+being translated forward by $512j$ for $1\le j\le K$. The first $b$ blocks have
+excursion $n=a+1$ and the others $n=a$. The first has $u=64$, which fits the cut at
+$576$, and the others have $u=0$. By Lemma~\ref{lem:strip} the whole is a strip with
+delay $p+60K+2(Ka+b)=D$ and width $2K$. It advances the packet by
+$S_D=64+512(K+1)$ positions and takes $S_D+D$ steps. The program requires $5D\le4Q$, so
+the duration is less than $Q$. Since the blocks have equal length, the block that
+contains a given cell is found by a division. For a delay of order $K^2$ the cells lie in a
+region of diameter $O(K)$.
 
-\subsection{Paths, delays and separation}\label{app:paths}
+\runin{Cells at rest.}At tick 0 the two kinds of bends have 16 and 10 live cells, or 14 and
+10 in the other phase. They lie within 12 of the points
+$(277,5)$, $(277,-47-2n)$, $(753,-53-2n)$ and $(753,-1)$ in $(\xi,\eta)$. Since $n\ge128$, these
+four sets are disjoint and lie in $0<\xi<1024$, while successive blocks are 1024 apart in $\xi$.
+So every block contains at least $48$ live cells at tick 0, and different blocks have no cell in
+common.
 
-Before translation a track label $(c,h)$ puts the anchor at $(x,y)=(c+h+1,c-h)$, hence $(i,j)=(c+\tfrac12,h+\tfrac12)$.
+\subsection{Routes}\label{app:paths}
 
-\runin{Building a route.}Place device $k$ near $((1000+60k)S,-100S)$ in track coordinates. Extend both contacts of link $b$ in their required directions, turn to private columns and join them at $h=(-200-5b)S$. A turn consumes 256 units on each incident segment. The first displacement below is $(256,256)$ in $(i,j)$. For incoming frame $R$ apply $R$ to each displacement and use outgoing frame $R\circ R'$.
+Before the final translation we describe a position by its \emph{track} $(c,h)$, which stands for
+the cell $(c+h+1,c-h)$, that is, for $(i,j)=(c+\tfrac12,h+\tfrac12)$.
+
+\runin{Corners.}A \emph{corner} is a leg that changes the direction of a packet. It consists of several
+of the devices of \mainref{Table}{tab:gates} and of bends with flights between them, and uses 256
+positions of the incoming and of the outgoing segment. There are four kinds, and Table~\ref{tab:bends} gives
+their devices. For an incoming packet in frame $R$, apply $R$ to the displacement and to the devices. The outgoing frame is $R\circ R'$.
 \begin{center}\small
 \begin{tabular}{@{}lcccc@{}}
 \toprule
-Physical $(\Delta x,\Delta y)$ & $(512,0)$ & $(0,512)$ & $(512,0)$ & $(0,512)$\\
-Frame $R'$ & $Y$ & $J^{-1}$ & $J$ & $X$\\
+Corner & 1 & 2 & 3 & 4\\
+Displacement $(\Delta x,\Delta y)$ & $(512,0)$ & $(0,512)$ & $(512,0)$ & $(0,512)$\\
+$R'$ & $Y$ & $J^{-1}$ & $J$ & $X$\\
 Memory steps & 514 & 520 & 696 & 702\\
 \bottomrule
 \end{tabular}
 \end{center}
 
-Measure offsets from the source slot's $\kappa_q$. Reserve $\theta=kP$
-for shared space. In the first window of Appendix~\ref{app:clearance},
-number incoming links from $5Q/16+16P$ in steps of $16P$. Number gates
-and links in dependency order from $15Q/32+P$ in steps of $P$, with
-the circulating fork at zero. Links into the next slot use the second
-window from $11Q/16+16P$ in steps of $16P$. Before assigning the end
-flights to adjoining devices, let $t_0,t_1$ be the endpoint offsets
-and $L$ the travel time without delays, all in memory steps. Insert
+\begin{table}[tp]
+\centering\small
+\caption{The devices of the corners, of an ordinary block and of the leading stages. Here $T$ is the turn, $+$ and $-$ are
+the bends $L$ and $T$ of~\eqref{eq:bends}, and $A_r$ are the forks of~\eqref{eq:odd}. The step is the memory step at which the packet
+arrives at the device, counted from its entry. The packet enters a corner at $(-256,-256)+H$, a block at $(u,u)+H$ and a leading stage at
+$(-64,-64)+H$.}\label{tab:bends}
+\begin{minipage}[t]{.47\linewidth}\centering
+\begin{tabular}[t]{@{}lllr@{}}
+% devices 1
+\toprule
+Device & Place & Frame & Step\\
+\midrule
+\multicolumn{4}{@{}l@{}}{Corner 1}\\
+$T$ & $(-1,0)$ & $I$ & $245$\\
+\midrule
+\multicolumn{4}{@{}l@{}}{Corner 2}\\
+$+$ & $(-80,-85)$ & $I$ & $163$\\
+$-$ & $(-170,5)$ & $J^{-1}$ & $251$\\
+$T$ & $(-88,87)$ & $Z$ & $339$\\
+\midrule
+\multicolumn{4}{@{}l@{}}{Corner 3}\\
+$T$ & $(87,88)$ & $I$ & $333$\\
+$+$ & $(174,7)$ & $Y$ & $419$\\
+$-$ & $(84,-83)$ & $-Z$ & $507$\\
+\midrule
+\multicolumn{4}{@{}l@{}}{Corner 4}\\
+$+$ & $(8,3)$ & $I$ & $251$\\
+$-$ & $(-82,93)$ & $J^{-1}$ & $339$\\
+$T$ & $(0,175)$ & $Z$ & $427$\\
+$+$ & $(-81,262)$ & $J^{-1}$ & $513$\\
+$-$ & $(-171,172)$ & $-I$ & $601$\\
+\bottomrule
+\end{tabular}
+\end{minipage}\hfill
+\begin{minipage}[t]{.5\linewidth}\centering
+\begin{tabular}[t]{@{}lllr@{}}
+% devices 2
+\toprule
+Device & Place & Frame & Step\\
+\midrule
+\multicolumn{4}{@{}l@{}}{Ordinary block}\\
+$+$ & $(141,136)$ & $I$ & $128-u$\\
+$-$ & $(115-n,162+n)$ & $J^{-1}$ & $152-u+n$\\
+$+$ & $(350-n,403+n)$ & $Z$ & $396-u+n$\\
+$-$ & $(376,377)$ & $Y$ & $420-u+2n$\\
+\midrule
+\multicolumn{4}{@{}l@{}}{Leading stage, $p=512$}\\
+$+$ & $(13,8)$ & $I$ & $64$\\
+$-$ & $(-239,260)$ & $J^{-1}$ & $314$\\
+$+$ & $(252,757)$ & $Z$ & $814$\\
+$-$ & $(504,505)$ & $Y$ & $1064$\\
+\midrule
+\multicolumn{4}{@{}l@{}}{Leading stage, $p=511$, rule 595}\\
+$A_{595}$ & $(0,0)$ & $I$ & $64$\\
+$+$ & $(122,103)$ & $I$ & $176$\\
+$-$ & $(-128,353)$ & $J^{-1}$ & $424$\\
+$+$ & $(261,748)$ & $Z$ & $822$\\
+$-$ & $(504,505)$ & $Y$ & $1063$\\
+\midrule
+\multicolumn{4}{@{}l@{}}{Leading stage, $p=511$, rule 603}\\
+$A_{603}$ & $(10,3)$ & $I$ & $50$\\
+$+$ & $(-160,147)$ & $X$ & $228$\\
+$-$ & $(-70,237)$ & $Z$ & $316$\\
+$T$ & $(-152,319)$ & $J^{-1}$ & $404$\\
+$+$ & $(266,743)$ & $Z$ & $827$\\
+$-$ & $(504,505)$ & $Y$ & $1063$\\
+\bottomrule
+\end{tabular}
+\end{minipage}
+\end{table}
+
+\runin{Layout.}Number the stations by $k$, starting with the receiver at $k=1$, and the links by
+$n$. Station $k$ lies near the track $((1000+60k)S,-100S)$. Extend the two contacts of link $n$ in the
+directions in which the packets fly, turn to two columns that no other link uses, and join them on the row
+$h=(-200-5n)S$.
+
+\runin{Times.}Each link is given a phase $\theta=k\varpi$ with an integer $k$ that no other link has. Links into the
+port or from the port that cross the diagonal have to do so in one of the two windows of
+Appendix~\ref{app:clearance}, and the other phases are assigned in an order compatible with the
+dependence of the signals. Let $t_0$ and $t_1$ be the offsets at which the packet leaves the source and
+has to reach its target, measured from the start of the slot of the source, and let $\ell$ be the time that the route takes without delays. Insert
+the delays
 \[
- D_1=\theta-t_0,\qquad D_2=t_1-\theta-L
+ D_1=\theta-t_0,\qquad D_2=t_1-\theta-\ell
 \]
-on approach and exit. The shared portion runs inside $[\theta,\theta+L]$ and arrival is at $t_1$. Placement gives $L<P/10$ and both delays exceed $Q/100000$. In \code{lean/Strong}, \code{layout.py} chooses columns and phases and \code{road.py} assigns the end flights. The checker tests the resulting legs.
+near the source and near the target. Then the flights between the two delays take place during
+$[\theta,\theta+\ell]$, and the packet arrives at $t_1$. The layout gives $\ell<\varpi/10$, and both delays
+exceed $Q/100000$. So on the parts of the routes where flights of different links intersect, the links use
+disjoint intervals of time.
 
-\runin{Fitting the delay.}Put $K=2^{88}$, so $Q=K^2$.
-The \repofile{lean/Strong/Common/HEntrance.lean}{leading stage}
-has cuts $-64,576$ and adds $p=512$ steps for even $D$ or $511$
-for odd $D$. Write
-\[
- (D-p-60K)/2=Ku+v,\qquad 0\le v<K.
-\]
-Set $B=2K$. For $511+316K\le D\le2Q$ we have $128\le u<u+1\le B$.
-Use Figure~\ref{fig:strip} with excursion $u+1$ for the first $v$
-blocks and $u$ for the remaining $K-v$. Translate block $j$ forward
-by $512j$, numbering from one. Set $i=64$ on the first block, even
-if $v=0$, and $i=0$ thereafter. The first block takes the packet at
-$512+64=576$. All later cuts meet at multiples of 512.
-By Lemma~\ref{lem:strip} the \repofile{lean/Strong/Common/HRepeat.lean}{two runs}
-add $60K+2(Ku+v)$ steps with the same transverse bound. This induction
-needs no enumeration of the blocks. Including the leading stage gives
-forward distance $S'=64+512(K+1)$ and duration $S'+D$.
-The checker requires $5D\le4Q$, so the duration is below $Q$.
-The constant pitch lets a point query locate a block by division.
-
-\runin{Bounds at the two cuts.}For a site $v$, input anchor $z$ and
-input frame $R$, write $(x',y')=R^{-1}(v-z)$,
-$f=x'+y'$ and $u=x'-y'$. Write $f'$ for the forward coordinate
-computed at the output in its own frame. At every memory step the
-hardware at rest satisfies $f\ge16$, $f'\le-16$. During transit the
-whole leg satisfies $f\ge-11$, $f'\le11$. Here are the checks.
-
-A straight flight of $n$ steps has no fixed hardware. Its anchor
-ranges from $f=0$ to $2n$ and $f'=f-2n$. Allow 11 on each side in
-both coordinates for the packet. For a packed delay $f'=f-2S'$.
-The two rows of Appendix~\ref{app:delays}, translated to its input
-cut, give the bounds directly.
-
-For a turn put $\epsilon=1$ for displacement $(512,0)$ in the input
-frame and $\epsilon=-1$ for $(0,512)$. The outgoing frame gives
-$f'=\epsilon u-512$. The
-\repofile{lean/Strong/Common/HCorner.lean}{turn bounds} use radius
-48 around each internal device and 11 along each flight. For the
-four turns in the order above, the fixed region has the following bounds.
+\runin{Conditions at the contacts.}For (C2), let $f$ be the forward coordinate at the input contact, $g$ the
+transverse coordinate $u_x-u_y$ for the same $u$, and $f'$ the forward coordinate at the output contact. A
+free flight of $n$ steps has no cells at rest, and in transit $-11\le f\le2n+11$ and $f'=f-2n$. A delay has
+$f'=f-2S_D$, and the bounds are those of a strip. For a corner let $\epsilon=1$ if the displacement is
+$(512,0)$ and $\epsilon=-1$ if it is $(0,512)$. Then $f'=\epsilon g-512$. The cells at rest satisfy the
+following bounds, which are computed with radius 48 about each device and 11 about each flight.
 \begin{center}\small
 \begin{tabular}{@{}lrrrr@{}}
 \toprule
-Duration & 514 & 520 & 696 & 702\\
+Memory steps & 514 & 520 & 696 & 702\\
 \midrule
-Lower bound on $f$ & 442 & 278 & 494 & 454\\
-Upper bound on $\epsilon u$ & 48 & 224 & 216 & 392\\
+Lower bound for $f$ & 442 & 278 & 494 & 454\\
+Upper bound for $\epsilon g$ & 48 & 224 & 216 & 392\\
 \bottomrule
 \end{tabular}
 \end{center}
-The moving region has $f\ge-11$ and $\epsilon u\le523$, so
-$f'\le11$. For the full box, take $-48\le\epsilon u\le523$ and
-$-11\le f\le538$ for the first two turns or $-11\le f\le736$
-for the other two.
+In transit $f\ge-11$ and $\epsilon g\le523$, hence $f'\le11$. The whole corner lies in
+$-48\le\epsilon g\le523$ and $-11\le f\le538$ for the first two kinds and $-11\le f\le736$ for the other two.
 
-For example, rotate the 514-step turn by $J(x,y)=(y,-x)$. With
-$(a,b)=v-z$, the input has $f=a-b$, $u=-a-b$. The exit is at
-$z+(0,-512)$ in frame $J\circ Y$, giving $f'=-a-b-512$.
-During transit the turn reaches at most $f'=11$ and the next idle
-leg starts at $f'\ge16$. When the next leg is active it stays at
-$f'\ge-11$ and the idle turn ends at $f'\le48-512$.
-
-\runin{Spans.}A span is a nonempty ordered list of legs. A flight
-advances by $R(n,n)$, a turn by its table entry and a delay by
-$R(S',S')$. Each leg has duration $0<n<Q$ and restores its idle
-hardware in phase. At each joint use the exit anchor and frame as
-the next input, add $n$ to the absolute start time and retain the
-signal. Require successive durations to sum to at most $Q$. These
-checks give \repofile{lean/Strong/Common/HClips.lean}{\code{Clipped.handoff}}
-and \repofile{lean/Strong/Common/HCompiler.lean}{\code{Built.meet}}.
-Match the final contact exactly, including time, and check both
-contact lists for missing or extra connections. A one-leg span
-still has both contact checks and all external clearance checks.
-
-The \repofile{lean/Strong/Common/HScan.lean}{scan} compares the
-\repofile{lean/Strong/Common/HEnvelope.lean}{full boxes}
-of nonconsecutive legs within a span and of every pair of legs in
-different spans of the same link, even across a memory crossing.
-Require a gap greater than four in at least one of $\xi,\eta$.
-Generated \repofile{lean/Strong/serial_routes_check.py}{\code{SameBus}}
-runs this scan on the serial table.
-
-\runin{Distinct links.}Pad each leg box by two in $x+y$ and $x-y$
-as in \paperlink[16]{finite-start/finite-start.pdf}{Lemma~5}. For
-each such box $B$ of link $i$ check the rectangle tree as follows.
-\begin{enumerate}
-\item At each branch skip a child if its rectangle misses $B$. Visit every other child. Require every reached leaf to have label $i$.
-\item Unless the leg is eligible for shared space, require a path to a leaf labelled $i$ on which every rectangle contains $B$.
-\end{enumerate}
-Any intersecting box must follow that path and hence have label $i$.
-Thus only eligible flights of distinct links can overlap.
-The \repofile{lean/Strong/Common/Zones.lean}{eligibility test} for a straight
-flight starting at absolute step $g$ and lasting $n$ steps uses
-$k=\lfloor(g-16)/P\rfloor$. Require $0\le k<65536$,
+\runin{Conditions between legs.}For (C3), legs of the same link are compared pairwise. For different links
+the boxes, enlarged by two on each side, are arranged in a tree of rectangles whose leaves carry the
+numbers of the links. For each box $b'$ of link $n$ the program descends the tree and skips a branch if its
+rectangle misses $b'$. Every leaf that it reaches must have label $n$. Flights between the two delays of their link are treated separately. For such a
+flight, which begins at step $g$ and takes $m$ steps, it checks that
 \[
- 16+kP\le g\le g+n\le16+kP+\lfloor P/10\rfloor-1
+ 16+k\varpi\le g\le g+m\le16+k\varpi+\lfloor \varpi/10\rfloor-1
 \]
-and require the owner of $k$ to be link $i$. Each phase has one owner.
-The intervals for different phases stay disjoint under repetition
-every $Q$ steps.
+for the phase $k\varpi$ of its link. All other boxes must in addition be found at a leaf with their own label, which
+shows that the tree contains them.
 
-\needspace{10\baselineskip}
-\subsection{Memory crossings and clearance}\label{app:clearance}
+\subsection{Crossings and clearance}\label{app:clearance}
 
-\runin{Crossings.}The memory line lies at $j=40S$. At $s=\kappa_q+d$ with $0\le d<Q$, these open intervals are empty even with a write at the start of slot $q$.
+\runin{Empty intervals of the memory.}The memory diagonal lies at $j=40S$. At offset $d$ in any slot the
+following intervals of the diagonal are empty, even if a one was written at the start of the slot.
 \begin{center}\small
 \begin{tabular}{@{}lcc@{}}
 \toprule
-Fraction $d/Q$ of slot & Empty positions $i$ & Lower bound on right endpoint\\ \midrule
+$d/Q$ & Empty positions & Right end at least\\ \midrule
 $[5/16,7/16]$ & $1+d-Q/2<i<Q/2-d$ & $Q/16$\\
 $[11/16,13/16]$ & $1+d-Q<i<Q-d$ & $3Q/16$\\
 \bottomrule
 \end{tabular}
 \end{center}
-Apply \paperlink[7]{finite-start/finite-start.pdf}{Section~3.2} to the fresh mark with powers $Q/4$ and $Q/2$, respectively. For older marks the next power of two is at least $Q-d$ steps away. The second site of a mark accounts for the unequal endpoints.
+This follows from \mainref{Section}{sec:diagonal}. For the fresh mark the least power of two that exceeds its
+age is $Q/2$ in the first case and $Q$ in the second. For an older mark it exceeds the age by at least
+$Q-d$. The two cells of a mark cause the asymmetry.
 
-At a crossing labelled $(c,h)$ the packet travels in the $j$ direction across the memory line $j=h$. The
-anchor at the centre is $(c+\tfrac12,h+\tfrac12)$. The packet
-occupies columns $i=c,c+1$. Require $|c|\le Q/32$, a centre at
-least 128 steps inside the window and crossing labels $c$ on this
-line at least four apart, giving separation of at least six in $\xi$.
-A line site within four edges of a packet would satisfy $c-2\le i\le c+3$.
-The anchor moves one unit in $j$ per step and the packet extends at
-most $11/2$ in $j$. Such an encounter would fall within eight steps
-of the centre, with this whole range of $i$ inside the gap.
+\runin{Crossings.}A packet crosses the diagonal in the direction of $j$ on a track with first coordinate $c$ and
+occupies the columns $c$ and $c+1$. The program requires $|c|\le Q/32$, a centre of the crossing at least
+128 steps inside one of the two windows, and crossings on the same diagonal at least four tracks apart. A
+cell of the diagonal within four lattice steps of the packet would have $c-2\le i\le c+3$, and this would happen within
+eight steps of the centre, when this range is empty.
 
-\runin{The two crossings.}On link 190 in \paperlink[15]{finite-start/finite-start.pdf}{Figure~5} the reply crosses on track $c=27S$. Its crossing and nominal entry at the receiving fork have offsets from $\kappa_q$
+There are two crossings. The reply crosses on the track $c=27S$, and one of the two particles of a write on
+$c=-27S$. Their centres have the offsets
 \[
- C=20528P+35S-9992,\qquad D=30776P.
+ t_{\rm c}=20528\varpi+35S-9992\qquad\text{and}\qquad 45552\varpi+50475S\pm7 ,
 \]
-On write arm 973 the track is $c=-27S$ and the crossing time is $45552P+50475S\pm7$ (minus in 595, plus in 603). Since $P/S=2^{28}$, the respective centres are more than 128 steps inside $[20480P,28672P]$ and $[45056P,53248P]$. Both satisfy $32|c|<Q$. The script \repofile{lean/Strong/route_example.py}{\code{route\_example.py}} with \code{-{}-serial} checks both crossings and an overlap between flights on links 0 and 1, separated by phases 45072 and 30721.
+with the minus sign for 595 and the plus sign for 603. Since $\varpi=2^{28}S$, they are more than 128 steps inside the windows
+$[20480\varpi,28672\varpi]$ and $[45056\varpi,53248\varpi]$. The reply reaches the fork that distributes it at the offset
+$t_{\rm f}=30776\varpi$.
 
-\runin{Clearance.}For the last three rows of
-\paperlink[16]{finite-start/finite-start.pdf}{Table~3} use
-$(\xi,\eta)=(x+y,x-y)$. Enlarge the box of a flight's endpoint
-anchors by 11 on all sides. For turns and packed delays use radius
-$2^{106}$ about the starting anchor. These coarser
-\repofile{lean/Strong/Rule453/GateGuard.lean}{guard boxes} cover
-every intermediate picture at memory steps. In the reference
-coordinates of \paperlink[17]{finite-start/finite-start.pdf}{Proposition~6},
-the same script finds $\max(|\xi|,|\eta|)<2^{149}$ throughout all
-$12\,090$ boxes in 595 and $12\,038$ in 603. This gives the route
-bound for the spacing after \paperlink[20]{finite-start/finite-start.pdf}{Theorem~2}.
+\runin{Memory.}Condition (C6) is tested with the interval $[\kappa_0-128,\kappa_0+128)$ for the port and the interval of
+length 256 about the centre of each crossing, all repeated with period $Q$. Outside these times only the
+cells of the diagonal itself are live in $|\eta-\eta_M|\le268$.
 
-\emph{Memory.} Work before translation. Around each line at $\eta=2h$ reserve $|\eta-2h|\le268$ for the line, port and through traffic. A box missing $|\eta-2h|\le272$ is safe. Otherwise require a flight whose box misses $|\eta-2h|\le4$. To exclude accesses and crossings the checker measures phase from $\kappa_0-128=-112$. A flight of duration $n$ starting at absolute step $g$ occupies $[u,u+n)$ where $u=(g+112)\bmod Q$. Require $256\le u$ and $u+n\le Q$ to avoid the access interval $[0,256)$. Each crossing interval $[C-128,C+128)$ relative to $\kappa_q$ becomes $[C,C+256)$ in phase and must also be missed. Only the diagonal itself can then be live in the strip during the flight.
+\runin{Loader.}At $a\ge1$ steps before its delivery a packet of the loader has
+$\eta_L+2-2a\le\eta\le\eta_L+8-2a$. A flight as in the second case of (C5) ends at least 32 steps before the
+next delivery, so $a\ge32$ for all packets that are still in the loader.
 
-\emph{Loader.} In layout coordinates the outlet anchors have
-$\eta=\eta_L+1$ with $\eta_L=-10\,440S$. At $a\ge1$ steps
-before delivery a packet lies in
-$[\eta_L+2-2a,\eta_L+8-2a]$ along this axis. Require the box
-to lie in $\eta>\eta_L+10$. A flight starting at step 16 with
-$n+32\le Q$ may use $\eta\ge\eta_L-12$, since during that
-flight any packet still in the loader has $a\ge32$.
-
-\emph{Panel.} Use the translation of \paperlink[18]{finite-start/finite-start.pdf}{Section~7}. Exclude the reference origin from every leg box. Station $k$ is centred within four of $(120(k-1)S,0)$ plus the offset below. Test radii allow at least four for this error and four for separation.
+\runin{Stations.}The stations are centred within four of the points $(120(k-1)S,0)$ in $(\xi,\eta)$, apart from
+the offset in the next table. The table gives the radii of the square that contains the station while it
+is active and while it is idle, and of the two test squares.
 \begin{center}\small
 \begin{tabular}{@{}lccccc@{}}
 \toprule
@@ -329,53 +347,31 @@ Rule & Offset in $(\xi,\eta)$ & Active & Idle & Active test & Idle test\\
 \bottomrule
 \end{tabular}
 \end{center}
-If a box meets the active test square, it must miss the idle test square. Require a flight with $n+256\le Q$ ending at the station's input cut or starting at its output cut, modulo $Q$. Throughout this flight the station is idle.
+The test squares allow four for the centre and four for the separation. All boxes of legs miss the idle
+test square of the receiver, whose radius is at least 60, and the square $\Delta$ of
+\mainref{Proposition}{prop:installation} lies within $42+4$ of its centre. This gives part (iii) of that
+proposition.
 
-Stations have pitch $120S$ in $\xi$. Loader lanes occupy intervals of width two spaced $12S$ apart in $\xi$. The loader, panel and memory line lie in strips more than four apart in $\eta$. The \repofile{lean/Strong/Serial/geometry.py}{serial geometry generator} specializes \code{PortGuard} for one line and \code{GateAisle} for the two loader lanes. The panel checks use \code{GateGuard} for \repofile{lean/Strong/Rule453/GateGuard.lean}{595} and \repofile{lean/Strong/Rule461/GateGuard.lean}{603}.
+\runin{Extent of the routes.}Consider boxes that contain each leg at all times: for a flight, the box of its two ends
+enlarged by 11, and for corners and delays a square of radius $2^{106}$ about the start. In the reference coordinates
+of \mainref{Section}{sec:receiver} all $12\,090$ boxes for 595 and $12\,038$ boxes for 603 satisfy
+$\max(|\xi|,|\eta|)<2^{149}$. This is the bound used for the explicit spacing after
+\mainref{Theorem}{thm:anywhere}.
 
-\needspace{14\baselineskip}
-\subsection{The installed controller}\label{app:installed}
+\subsection{The two installations}\label{app:installed}
 
-\runin{Abstract state count.}For \paperlink[11]{finite-start/finite-start.pdf}{Proposition~3},
-a sweep waiting for validity stores a U15 state, a direction and a
-bit to write, giving $15\cdot2^2=60$ possibilities. A completed
-sweep stores the state and scan, giving $15\cdot2=30$. While
-processing a triple it stores the state, direction, scan, one of ten
-modes and one of seven prefixes of length at most two. The modes
-are two waiting, four with carry and pending bit, two flushing the
-carry, one padding and one finished. The sweep emits one field at
-a time. Including the stopped state gives at most
-$1+60+30+15\cdot4\cdot10\cdot7=4\,291$ sweep states. Include the
-slot phase modulo twelve, the enable bit, a countdown from 12 to zero
-and the held bit to obtain
-\[
-  4\,291\cdot12\cdot2\cdot13\cdot2=2\,677\,584<2^{22}.
-\]
-The \repofile{lean/Strong/Common/SerialRegister.lean}{mixed-radix encoding}
-assigns the four sweep cases successive ranges. In each product it
-stores indices $i<m$ and $j$ as $i+mj$, recovering them by remainder
-and quotient. The count covers the controller alone.
-A command clears the held bit and
-sets the countdown for the next slot to $d_n-1$, where $d_n$ is the
-first-sample offset. Between commands decrement a positive count.
-At zero take a sample, store the computed bit and reload 11.
-The held bit is due at the port at count six in slot phase 9 or 11.
-
-\runin{Physical installation.}In \paperlink[17]{finite-start/finite-start.pdf}{Proposition~6},
-$\Delta$ has radius 42 about the receiver origin (veto at $a_r$).
-Table~\ref{tab:installation} covers each \repofile{lean/Strong/Serial/build.py}{serial build}
-(\emph{One} in the \repofile{papers/finite-start/builds.md}{source map}).
-From the repository root, retain the build in a new directory
-\code{one} and compare both \code{HTable.lean} files with the regenerated tables.\\
+Table~\ref{tab:installation} names the theorems in which the steps of the proof of
+\mainref{Proposition}{prop:installation} are carried out. The stations and legs for each rule are generated by programs as
+literal tables, and the theorems are checked for these tables. The commands
+\begin{center}\small
+\begin{tabular}{@{}l@{}}
 \code{python3 -B lean/Strong/check.py -{}-serial -{}-keep one}\\
 \code{python3 -B lean/Strong/route\_example.py -{}-serial one}
-
-\needspace{19\baselineskip}
-\runin{Without a retained build.}From the repository root, use Python
-3.10 or later. The first command checks the serial crossings, feedback
-link 382 and guard boxes ($12\,090$ for 595 and $12\,038$ for 603).
-The second regenerates both serial route tables and checks their
-SHA-256 digests against the release manifest.
+\end{tabular}
+\end{center}
+run the whole check and compare the tables that Lean has used, which are kept in the new directory \code{one}, with
+the tables from which the extent of the routes was computed. Without the first command, the tables can be compared with the
+SHA-256 digests of the release as follows.
 {\small
 \begin{verbatim}
 python3 -B lean/Strong/route_example.py --serial
@@ -395,164 +391,122 @@ print(dict(zip(hosts, digests)))
 PY
 \end{verbatim}
 }
-Lean proves the existence of a common spacing threshold for both
-hosts. The explicit spacing $L=2^{180}+1$ uses the route bound of
-Appendix~\ref{app:clearance}. Matching digests identify the tables
-used for that calculation.
 
 \begin{table}[ht]
-\caption{Checks for the single-diagonal installation in each host.}\label{tab:installation}
+\caption{The steps of the proof of \mainref{Proposition}{prop:installation} in Lean. Files are relative to
+\code{lean/Strong}. The entries with the extension \code{.py} are programs that write the Lean file with
+the theorem.}\label{tab:installation}
 \centering\small
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.28\linewidth}>{\raggedright\arraybackslash}p{.68\linewidth}@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.3\linewidth}>{\raggedright\arraybackslash}p{.66\linewidth}@{}}
 \toprule
-Obligation & Witness or check \\
+Step & File and theorem \\
 \midrule
-Size and stations & \repofile{lean/Strong/Serial/SerialHardware.lean}{\code{hardware}} counts the stations and spans and identifies the cut links. \repofile{lean/Strong/Common/GatePanel.lean}{\code{Row.valid}} checks the stations against the serial \repofile{lean/Strong/Serial/StationLayout.lean}{layout}.\\
-Paths and contacts & \repofile{lean/Strong/Common/HCompiler.lean}{\code{Built.meet}} checks joints. In the serial \repofile{lean/Strong/Serial/physical.py}{\code{GateRealize}}, \code{matching} identifies both sets of contacts.\\
-Separation & \repofile{lean/Strong/serial_routes_check.py}{\code{separated}} combines the same-link scan and \code{Zones.safe} for the 976 spans. In the serial \repofile{lean/Strong/Serial/geometry.py}{\code{GateReality}}, \code{full} adds panel, loader and memory.\\
-Feedback and orbit & \repofile{lean/Strong/Serial/SerialFinal.lean}{\code{pins}} supplies the six signals. \repofile{lean/Strong/Serial/SerialAssembly.lean}{\code{installed}} gives the orbit and \repofile{lean/Strong/Serial/SerialObserve.lean}{\code{alarm\_wire}} identifies the halt bit.\\
-Receiver & \repofile{lean/Strong/Common/Interior.lean}{\code{terminal\_only}} isolates station 1. \repofile{lean/Strong/Common/Patch.lean}{\code{local\_at}} translates to its centre. Both use the \repofile{lean/Strong/Serial/geometry.py}{two-lane specialization}.\\
+Numbers of stations and spans & \strongfile{Serial/SerialHardware.lean}: \code{hardware}\\
+Stations satisfy \maineq{eq:part} & \strongfile{Common/GatePanel.lean}: \code{table\_valid}; \strongfile{Serial/StationLayout.lean}: \code{laws}\\
+Contacts, (C1) and (C2) & \strongfile{Common/HCompiler.lean}: \code{Built.meet}; \strongfile{Serial/physical.py}: \code{matching}\\
+Separation of legs, (C3) & \strongfile{serial_routes_check.py}: \code{separated}; \strongfile{Common/ZoneProof.lean}: \code{Zones.safe}\\
+Stations, loader, memory, (C4)--(C7) & \strongfile{Serial/geometry.py}: \code{full}\\
+Signals at the boundary & \strongfile{Serial/SerialFinal.lean}: \code{pins}\\
+Start and orbit & \strongfile{Serial/SerialStart.lean}: \code{initialized}; \strongfile{Serial/SerialAssembly.lean}: \code{installed}\\
+Receiver & \strongfile{Common/Interior.lean}: \code{terminal\_only}; \strongfile{Serial/SerialObserve.lean}: \code{alarm\_wire}, \code{unpatched}\\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\runin{Signal numbers.}\phantomsection\label{app:controller-signals}Of the
-\paperlink[13]{finite-start/finite-start.pdf}{six signals at the end of Section~5},
-signals 29, 30, 31, 42 and 345 match the loader and memory to the panel
-(\repofile{lean/Strong/Serial/SerialPorts.lean}{\code{SerialLoader.alignment}}).
-With the internal contacts this gives the orbit by
-\repofile{lean/Strong/Common/Fabric.lean}{\code{Fabric.compose}} from the start in
-\repofile{lean/Strong/Serial/SerialStart.lean}{\code{initialized}}.
+The installation for \mainref{Theorem}{thm:polynomial} is made by the same programs and
+satisfies the same conditions. Table~\ref{tab:two} compares the two. The fixed delays of the second contain at least
+$48\cdot4484\cdot2^{88}>6.66\cdot10^{31}$ live cells. It is checked by
+\begin{center}\small
+\code{python3 -B lean/Strong/check.py -{}-serial -{}-controller zone -{}-keep two}
+\end{center}
 
-\needspace{9\baselineskip}
-\runin{The reference origin.}In receiver coordinates $-a_r$ lies
-outside $\Delta$. Before replacement this point is live at some even
-tick \repofile{lean/Strong/Serial/SerialAssembly.lean}{exactly when signal~85 is one in some slot}.
-For a pulse with nominal entry $e$, the
-\repofile{lean/Strong/Common/GateClocked.lean}{incoming packet} $A_r(96)$
-covers $-a_r$ at tick $2(e-96)$ via $(0,-1)$ of $YH$ in 595 or $(1,0)$ of
-$\Sigma H$ in 603. Conversely, in the \repofile{lean/Strong/Serial/geometry.py}{two-lane}
-version of \code{GateReality},
-\repofile{lean/Strong/Common/GateReality.lean}{\code{System.sample}}
-excludes the loader, memory and routes at every even tick.
-\repofile{lean/Strong/Common/GatePanel.lean}{\code{Row.dark} and \code{Row.detect}}
-exclude all other stations and require a pulse at station~1.
-The replacement terminal gives its first hit at $p$ at tick $2e+10$.
+\begin{table}[ht]
+\caption{The two installations. Here $b$ is the number of pairs of the first word and $\nu$ the number of ones in
+them. The counts are checked in Lean, except for the numbers of boxes, which the routing program reports.}\label{tab:two}
+\centering\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+ & \mainref{Theorem}{thm:anytick} & \mainref{Theorem}{thm:polynomial}\\
+\midrule
+Vetoes of the circuit & 314 & 729\\
+Registers & 27 & 50\\
+Forks & 315 & 730\\
+Stations with the receiver & 657 & 1510\\
+Links & 974 & 2242\\
+Spans & 976 & 2244\\
+Boxes for 595 and for 603 & 12\,090, 12\,038 & 27\,790, 27\,692\\
+Cells of the loader & $7(1+b+\nu)$ & $7(3+b+\nu)$\\
+Nominal entry of the halt pulse & $\kappa_q+31916\cdot2^{160}$ & $\kappa_q+33934\cdot2^{160}$\\
+\bottomrule
+\end{tabular}
+\end{table}
 
-\runin{The receiver neighbourhood.}For the orbit translated to the
-receiver (\repofile{lean/Strong/Serial/SerialObserve.lean}{\code{unpatched}})
-in
-\paperlink[17]{finite-start/finite-start.pdf}{Proposition~6},
-$\Delta$ fits within $42+4$ of the station 1 test centre in both
-$x+y$ and $x-y$. Route boxes miss the idle test square of radius at
-least 60. Other stations are at least $120S-8$ away with active
-radius at most 344. Appendix~\ref{app:clearance} excludes loader and
-memory, leaving only station 1 throughout $\Delta$ even at startup.
+\subsection{A probe, a reply and a feedback signal}\label{app:trace}
 
-\subsection{Following a probe and a feedback signal}\label{app:trace}
-
-In \paperlink[15]{finite-start/finite-start.pdf}{Figure~5} take $q=1133$.
-Link 396 carries signal 42 of slot $q-1$ to the memory at
-$\kappa_{q-1}+Q-128=\kappa_q-128$. At offset $d$ from $\kappa_q$ the probe in free flight occupies
-$(9998+d,10\,005-d)+YH$ in physical coordinates relative to the write
-site. The middle two positions give the translated interaction
-in~\paperlink[8]{finite-start/finite-start.pdf}{(4)}.
+As an example we give the times and places for the bit that is followed in
+\mainref{Section}{sec:probe}. The positions are relative to the place of writing, and $d$ is the offset from
+$\kappa_q$.
 \begin{center}\small
 \begin{tabular}{@{}lrrrr@{}}
 \toprule
- & Link 396 ends & Probe & Reply & Link 190 starts\\
+ & Port takes the probe & Probe & Reply & Port delivers the reply\\
 \midrule
 $d$ & $-128$ & $-2$ & $5$ & $128$\\
 Anchor & $(9870,10\,133)$ & $(9996,10\,007)$ & $(10\,003,10\,000)$ & $(10\,126,9877)$\\
 \bottomrule
 \end{tabular}
 \end{center}
-Only $y_1=0$ gives the final two positions. Relative to the write site,
-the first contact of link 190 is $((10\,126,9877),Y,144,31)$.
-With $C,D$ from Appendix~\ref{app:clearance}, it uses seven legs
-from $128$ to $C-128$ and nine from $C+128$ to $D-128$.
+The second and the third position are those of \maineq{eq:pass}, translated by $10\,000$. From
+$d=128$ to $t_{\rm c}-128$ the reply passes seven legs, and from $t_{\rm c}+128$ to $t_{\rm f}-128$ nine. Two
+forks distribute it. At the veto that inverts it, the signal is $y_1$. The register $\reg{hold}$ takes
+this value and keeps it for the slots $q+1,\ldots,q+5$, and the last veto of the circuit releases it in slot $q+5$. For
+$y_1=1$ a fork then sends the two particles of a write. At $\kappa_{q+6}-128$ their anchors are
+$(-128,129)$ and $(129,-128)$, and 124 steps later they are at the positions of~\maineq{eq:write}.
 
-The \repofile{lean/Strong/netlist.py}{circuit generator} removes
-unused gates and keeps the original names of the others. The
-\repofile{lean/Strong/Serial/logic.py}{indexed circuit} numbers
-the 314 remaining veto outputs consecutively from 32 to 345.
-Links 192 and 194 carry the raw reply $s_{31}$ through two forks to
-\code{v187}, which outputs $s_{217}=\neg s_{31}$. The output
-$s_{337}$ of \code{v310} drives register \code{hold} on link 963.
-The register retains the bit through release at \code{v319} ($s_{345}$).
-For either value of $y_1$ in \paperlink[10]{finite-start/finite-start.pdf}{Section~4.2},
-the table gives the held bit in each slot $1134\le j\le1138$.
+\runin{A register.}\phantomsection\label{app:controller-signals}A register is a veto with the constant zero on
+its inhibiting input. Its output in slot $q+1$ is the signal that it received on a link from slot $q$. For example,
+consider the link that feeds $\neg p_5$ back into $p_0$. All offsets are measured from $\kappa_q$, also in
+slot $q+1$. The veto that computes $\neg p_5$ starts at $31250\varpi$ and takes 24 steps, so $t_0=31250\varpi+24$. The
+register has nominal entry $t_1=Q+30722\varpi$. The phase of the link is $\theta=45168\varpi$. Its route has five corners,
+one of 514 and four of 520 steps for 595 and four of 520 steps for 603, and takes $\ell=5710S+12$ steps for
+595 and $\ell=5692S+14$ for 603. Hence $D_1=13918\varpi-24$ and $D_2=51090\varpi-\ell$. Since the
+two stations account for the first 104 and the last 128 steps, the link itself runs for
+\[
+ D_1+D_2+\ell-104-128=Q-528\varpi-256
+\]
+steps, from $31250\varpi+128$ to $Q+30722\varpi-128$. It is empty at the start, so $p_0(0)=0$ and
+$p_0(q+1)=\neg p_5(q)$.
+
+\runin{Identifiers.}In the files of the formal development, stations and links are numbered. The links mentioned here
+and in the article have the following numbers.
 \begin{center}\small
-\begin{tabular}{@{}cccccc@{}}
+\begin{tabular}{@{}lrr@{}}
 \toprule
-$y_1$ & $s_{31}(1133)$ & $s_{217}(1133)$ & $s_{337}(1133)$ &
-$s_{28}(j)$ & $s_{345}(1138)$\\
+Link & First controller & Second controller\\
 \midrule
-1 & 0 & 1 & 1 & 1 & 1\\
-0 & 1 & 0 & 0 & 0 & 0\\
+reply, from the port to the first fork & 190 & 442\\
+particle of a write that crosses the memory & 973 & 2240\\
+other particle of a write & 972 & \\
+probe request to the port & 396 & \\
+$\neg p_5$ to the register $p_0$ & 382 & \\
 \bottomrule
 \end{tabular}
 \end{center}
-For $y_1=1$ the fork at the end of link 971 sends two packets
-along links 972 and 973. At $\kappa_{1139}-128$ their anchors
-relative to the write site are $(-128,129)$ and $(129,-128)$.
-After 124 steps they reach the positions in
-\paperlink[8]{finite-start/finite-start.pdf}{(3)}. Four more steps
-give the mark at $\kappa_{1139}$. For $y_1=0$ both arms stay empty.
 
-On the compiled blank tape of Appendix~\ref{app:example}, the same
-probe route gives $s_{217}=0$ at $C_0+13=4\,194\,317$ while
-waiting and $s_{217}=1$ at $C_0+49$ on the first validity bit.
+\subsection{Resting configurations}\label{app:branch}
 
-\runin{A bit across a slot boundary.}In the
-\repofile{lean/Strong/Serial/StationLayout.lean}{wiring}
-of \paperlink[12]{finite-start/finite-start.pdf}{Section~5},
-signals 0 and 1 are constants, 2 through 28 are registers,
-29 through 31 are external inputs and 32 through 345 are veto outputs.
-The first six registers hold $p_0,\ldots,p_5$. Veto \code{v0} uses
-signals 7 and 1 to compute $s_{32}(q)=\neg p_5(q)$. Link 382 feeds
-register 2, giving $s_2(q+1)=s_{32}(q)$. This register is a veto
-with inhibitor zero. Its positive port is
-$(-12,-12)+H$ in 595 and $B_V$ of~\paperlink[6]{finite-start/finite-start.pdf}{(1)} in 603,
-in orientations $H$ and $JH$ respectively.
-
-In track coordinates start at $(2740S-3,-100S+w)$ with
-$w=13$ in 595 or $14$ in 603. Turn at $h=-92S$ into column
-$2758S$, then at $h=-2110S$ towards the receiver. In 595 turn into
-column $1111S$ and at $h=-100S$ turn towards $(1120S-12,-100S)$.
-In 603 turn into column $1120S-3$ and continue to $h=-100S-10$.
-The lengths before rounding corners are $5710S-22$ and $5692S-18$.
-Each turn replaces 512 steps. By Appendix~\ref{app:paths}, one
-514-step turn in 595 and four 520-step turns in each host give
-$L=5710S+12$ and $5692S+14$ respectively before delay.
-
-Measure all offsets in memory steps from $\kappa_q$, even in slot $q+1$.
-Veto \code{v0} begins at $31250P$ and takes 48 ticks (24 steps),
-giving $t_0=31250P+24$. The receiver has nominal entry $t_1=Q+30722P$.
-With $\theta=(45056+7\cdot16)P=45168P$ in the second window,
-Appendix~\ref{app:paths} gives $D_1=13918P-24$ and $D_2=51090P-L$.
-The veto station carries the output another $128-24=104$ steps.
-Link 382 therefore runs from $31250P+128$ to $Q+30722P-128$.
-Removing both end flights gives the duration between cuts,
-\[
- D_1+D_2+L-104-128=Q-528P-256.
-\]
-The link starts empty, giving
-$p_0(0)=0$ and $p_0(q+1)=\neg p_5(q)$.
-
-\subsection{Replaying a fork and an absorber}\label{app:branch}
-
-For the resting supports of \paperlink[6]{finite-start/finite-start.pdf}{Table~2},
-read the hexadecimal rows in order of increasing $y$. Bit $i$ from the low end
-(starting at zero) gives site $(x_0+i,y)$. Omitted sites are dead.
-The first row of the 595 fork thus contains $(22,-7)$ and $(24,-7)$.
+The next table gives the bend $L$ and the devices of \mainref{Table}{tab:gates} that are not printed in the article. Each row of cells is a hexadecimal
+number. Bit $k$ of the number for row $y$, counted from the lowest bit 0, is the state of the cell $(x_0+k,y)$. The rows are in
+order of increasing $y$, and all other cells are dead. So the first row of the fork for 595 consists of $(22,-7)$ and
+$(24,-7)$.
 
 \begin{center}\small
 \begin{tabular}{@{}lrrl@{}}
 \toprule
-Support & $x_0$ & First $y$ & Successive rows\\
+Device & $x_0$ & First $y$ & Rows\\
 \midrule
-Veto $V_{595}(0)$ & $-3$ & $-3$ & \code{14 2a 55 aa 54 2a 14}\\
+Bend $L$, both rules & $0$ & $0$ & \code{08 14 0a 15 2a 14 0a 04}\\
+Veto $G'$, rule 595 & $-3$ & $-3$ & \code{14 2a 55 aa 54 2a 14}\\
 Fork $K_{595}$ & $9$ & $-7$ & \code{0a000 15000 0a800 15400 0a800 05400 02800 00280}\\
  & & $1$ & \code{00540 08280 14140 0a080 15000 0a000 00000 00000}\\
  & & $9$ & \code{00000 00280 00540 00aa0 01550 02aa8 05550 0aaa0}\\
@@ -566,305 +520,561 @@ Fork $K_{603}$ & $-17$ & $-15$ & \code{0000020 0000050 0000028 0000054 0000028 0
 \end{tabular}
 \end{center}
 
-Put $H_R(x,y)=(x,y)+RH$ and $H(x,y)=(x,y)+H$.
-Each resting support returns in four ticks. For the 595 veto,
-the analogue of~\paperlink[6]{finite-start/finite-start.pdf}{(1)} uses $V_{595}(0)$ and the following
-packets in the order inhibitory, positive, output.
+Each of them returns to itself after four ticks. The bend satisfies~\eqref{eq:bends}. The veto for 595 satisfies the analogue
+of~\maineq{eq:veto},
 \[
- H_Y(-10,6),\qquad H(-12,-12),\qquad H_Y(10,-16) .
+\begin{gathered}
+ F_{595}^{48}([G'\cup aG'_-\cup cG'_+])=[G'\cup (c\land\neg a)\,G'_{\rm out}] ,\\
+ G'_-=(-10,6)+YH,\qquad G'_+=(-12,-12)+H,\qquad G'_{\rm out}=(10,-16)+YH .
+\end{gathered}
 \]
-For $c=0,1$ the update of \paperlink[5]{finite-start/finite-start.pdf}{Section~3} gives
+For the forks and $c\in\{0,1\}$,
 \[
 \begin{aligned}
  F_{595}^{96}([K_{595}\cup cH])
-    &= [K_{595}\cup c(H_X(-5,27)\cup H(45,31))],\\
- F_{603}^{40}([K_{603}\cup cH(-10,-3)])
-    &= [K_{603}\cup c(H_X(-13,-8)\cup H_\Sigma(-10,11))] .
+    &= [K_{595}\cup c((-5,27)+XH)\cup c((45,31)+H)],\\
+ F_{603}^{40}([K_{603}\cup c((-10,-3)+H)])
+    &= [K_{603}\cup c((-13,-8)+XH)\cup c((-10,11)+ZH)] .
 \end{aligned}
 \]
 
-\runin{A delay in 595.}Rotate the veto by half a turn to absorb the first
-fork output, giving $G=K_{595}\cup((5,13)-V_{595}(0))$. The sites $(12,14)$
-and $(8,14)$ are only four edges apart, so check $G$ as a single part.
-
-Use local input and output cuts at steps 0 and 48. From $Z_0=G\cup cH$
-compute the exceptions $Z_t$ to $t\bmod2$ through physical tick 96.
-Visit $Z_t$ and its four edge translates. Read each neighbourhood by
-adding membership bits to the background modulo two. Keep a site in
-$Z_{t+1}$ exactly when \paperlink[5]{finite-start/finite-start.pdf}{Table~1}
-returns the old background bit. No other sites can enter $Z_{t+1}$.
+\runin{Forks with one output.}In the delays of odd length the first output of a fork is absorbed by a veto. Let
+\begin{equation}\label{eq:odd}
+\begin{gathered}
+ A_{595}=K_{595}\cup((5,13)-G'),\qquad A_{603}=K_{603}\cup((-9,14)+G),\\
+ F_{595}^{96}([A_{595}\cup cH])=[A_{595}\cup c((45,31)+H)],\\
+ F_{603}^{96}([A_{603}\cup c((-24,-17)+H)])=[A_{603}\cup c((-27,6)+XH)] .
+\end{gathered}
+\end{equation}
+For $A_{595}$ we describe the check in more detail. The cells $(12,14)$ and $(8,14)$ of the two parts
+are only four steps apart, so the union has to be checked as one device. Let $\mathcal E_t$ be the set of cells
+in which the orbit of $[A_{595}\cup cH]$ differs from the uniform orbit at tick $t$.
 \[
 \begin{array}{c|rrrrrr|c}
- &\multicolumn{6}{c|}{|Z_t|\text{ at tick }t} &\displaystyle
-  \max_{0\le t\le96,\ (x,y)\in Z_t}(|x-20|+|y-20|)\\
+ &\multicolumn{6}{c|}{\text{number of cells of }\mathcal E_t\text{ for }t=} &\displaystyle
+  \max_{0\le t\le96,\ (x,y)\in \mathcal E_t}(|x-20|+|y-20|)\\
  c & 0&2&24&48&72&96 &\\ \hline
  0&134&138&134&134&134&134&32\\
  1&141&145&139&145&141&141&43
 \end{array}
 \]
-Compare the final sets site by site. In both cases
-$Z_{96}=G\cup cH(45,31)$. For $c=0$ also check $Z_4=G$.
-The last column puts all discrepancies inside
-the radius-48 bound about $(20,20)$, including at odd ticks.
+In both cases $\mathcal E_{96}=A_{595}\cup c((45,31)+H)$, and for $c=0$ also $\mathcal E_4=A_{595}$. At rest the device lies in
+$14\le x+y\le42$. The incoming packet has $x+y\le7+2k$ at step $k\le0$ and the outgoing one has
+$x+y\ge77+2k$ at step $48+k$ for $k\ge0$, so both are more than four away from it. In this way
+the identity extends by free flight on both sides, and the last column shows that the device never leaves
+the square of radius 48 about $(20,20)$.
 
-\needspace{5\baselineskip}
-For the incident flights use the bound $14\le x+y\le42$ on both
-idle phases $Z_0,Z_2$ for $c=0$. The incoming packet at step $k\le0$
-has $x+y\le7+2k$. The departing packet at step $48+k$ for $k\ge0$
-has $x+y\ge77+2k$. Both gaps exceed four. In the actual delay
-the input flight starts at least 14 steps before the first cut.
-The output then flies 64 steps to the next device, reaching
-$H(109,95)$ at step 112. The handovers count the packet only at the
-receiving part. This establishes the local check used in the longer
-path. The theorems \repofile{lean/Strong/Rule453/GateAdapter.lean}{\code{wideAdapter453}
-and \code{wideAdapter453Local}} check the output and the radius-48 bound.
-\repofile{lean/Strong/Rule453/HDelay.lean}{\code{checkAdapter} and \code{oddPath\_ok}}
-check the incident flights and the complete path.
+The program \repopath{papers/finite-start/devices.py} reads the hexadecimal rows and Table~\ref{tab:bends}, simulates all identities
+of this section and of Section~\ref{app:delays}, and runs the corners, the leading stages and some ordinary blocks for both rules.
 
-\needspace{12\baselineskip}
-\input{parallel}
+\section{A variant with nine diagonals}\label{app:parallel}
 
-\needspace{12\baselineskip}
-\section{The literal encoder}\label{app:encoding}
+The Lean library also contains a design in which the clock has a diagonal of its own and words are stored on two banks of
+four diagonals. It proves \mainref{Theorem}{thm:anytick} with other lists and needs three slots for a pair of bits instead
+of 36. No statement of the article depends on it. We only give the schedule and the result.
 
-For the printer of \paperlink[21]{finite-start/finite-start.pdf}{Section~8.1},
-let $N$ count states and $L$ count bits in the two side lists.
+Each bank carries four bits for a pair: a validity bit, a bit that marks the last pair, and the left and the right bit. Let $T_0$
+be the least power of four that exceeds $6b+48$, and let $T_n=2^nT_0$. Pair $i$ of word $n$ is written in slot
+$T_n+6(n+1)+3i$ to the bank with number $c=T_n\bmod3\in\{1,2\}$. This slot is congruent to $c$ modulo three. The bank is probed in the slots congruent to $2c$, and the clock in every slot. The choice of
+$T_0$ implies that word $n$ is written before slot $3T_n/2$. In a slot $q\equiv2c$ with $2T_n\le q\le5T_n/2$ the
+bank returns the bits that were written in slot $q-T_n$. Indeed, smaller powers of two lead to slots in which this
+bank is not written, $2T_n$ leads to a slot divisible by three, and larger ones to negative slots. So word $n$ is read after
+the command for move $n$ in slot $2T_n$, and each new pair is written six slots after the old pair with the same number is read.
 
-\subsection{Computing stack bits and printing coordinates}\label{app:compiler}
+The controller has 46 registers and its circuit 619 vetoes. The layout has 1292 stations and 1936 links with 161
+crossings (\strongfile{Common/AnyTick.lean}: \code{physical}). The loader has ten lanes and delivers $7(b+2+\nu)$ cells, where $\nu$ is the number of ones in
+the two stacks. All cells of the list lie within distance $2^{160}+2(T_0+3b)Q+204$ of the origin. If U15 halts after $n$
+moves, the first hit is at tick $2(\kappa_{2T_n}+33096\cdot2^{160})+10$. For the blank tape in
+Appendix~\ref{app:example} we have $T_0=2^{16}$ here and $T_0=2^{20}$ for a single diagonal.
 
-\runin{Compiling the two stacks.}The compiler~\cite{u15compiler} orders
-the data symbols as $m,0,1,s$ (mark, zero, one, separator).
-Each source state $p$ has
-\href{https://github.com/SpectralOP/rule54/blob/2be37e794e10230edf76c3546af7b595976b7c4c/lean/Rule54Lean/U15Universal.lean\#L9-L12}{six controls}
-numbered $j=6p+k$. Write $S,F,C$ for seek, fetch and carry.
-For bits $a,d$, each entry below gives the output data followed by the
-next control. The state stays $p$ except where a prime indicates the
-next state $p'$ of the source instruction.
+\section{The encoder}\label{app:encoding}
+
+\subsection{The two lists of the compiler}\label{app:compiler}
+
+This section describes the output of the compiler of \mainref{Lemma}{lem:compiler} and proves the statements of that lemma
+and of \mainref{Corollary}{cor:printer} about its form, length and work space. The description follows the definitions
+in the imported development~\cite{u15compiler}, in particular
+\updecl{U15Universal}{U15Universal}, \updecl{Clockwise}{Clockwise}, \updecl{U15BiTag}{U15BiTag},
+\updecl{U15Layout}{U15Layout} and \updecl{U15Print}{U15Print}.
+
+\runin{The tag system.}A configuration of $M$ is represented by a circular word of \emph{letters}: the marker $m$, which stands before the head,
+the bits $0$ and $1$ of the tape, the separator $s$, a halt letter, and for each state $p<N$ of $M$ six control
+letters. These are $S_0$ and $S_1$ (search for the marker with the scanned bit 0 or 1), $F$ (fetch the next bit), and
+$C_s$, $C_0$, $C_1$ (carry a letter to the left). The control letters are numbered by $6p+k$ with $k=0,\ldots,5$ in this order. A control letter is
+combined with the letter that follows it, and the pair is replaced by the word in the following table, which is appended at the
+other end. The state is $p$ except for primes, which indicate the next state $p'$ of the instruction. Here $d$ and $a$ are bits.
 \begin{center}\small
-\begin{tabular}{@{}clccc@{}}
+\begin{tabular}{@{}lcccc@{}}
 \toprule
-$k$ & Control & $m$ & Bit $d$ & $s$\\\midrule
-$a$ & $S_a$ & $X_a$ & $dS_a$ & $sS_a$\\
-2 & $F$ & $m\,\mathrm{halt}$ & $mS_d$ & $msS_0$\\
-3 & $C_s$ & $smS_0$ & $sC_d$ & $sC_s$\\
-$4+a$ & $C_a$ & $mS_a$ & $aC_d$ & $aC_s$\\
+ & $m$ & bit $d$ & $s$\\\midrule
+$S_a$ & $X_a$ & $d\,S_a$ & $s\,S_a$\\
+$F$ & $m\,\mathrm{halt}$ & $m\,S_d$ & $m\,s\,S_0$\\
+$C_s$ & $s\,m\,S_0$ & $s\,C_d$ & $s\,C_s$\\
+$C_a$ & $m\,S_a$ & $a\,C_d$ & $a\,C_s$\\
 \bottomrule
 \end{tabular}
 \qquad
 \begin{tabular}{@{}lc@{}}
 \toprule
-$M(p,a)$ & \href{https://github.com/SpectralOP/rule54/blob/2be37e794e10230edf76c3546af7b595976b7c4c/lean/Rule54Lean/Clockwise.lean\#L15-L26}{Seek on a mark $X_a$}\\\midrule
-Undefined & $m\,\mathrm{halt}$\\
-$(w,\mathrm{right},p')$ & $wF'$\\
-$(w,\mathrm{left},p')$ & $mC'_w$\\
+$M(p,a)$ & $X_a$\\\midrule
+undefined & $m\,\mathrm{halt}$\\
+$(w,\mathrm{right},p')$ & $w\,F'$\\
+$(w,\mathrm{left},p')$ & $m\,C'_w$\\
 \bottomrule
 \end{tabular}
 \end{center}
-Only $X_a$ requires a rescan of $M$. For example, a left move writing
-$w$ gives the mark followed by control $6p'+4+w$.
-For zero-based indices $i,j$, the
-\href{https://github.com/SpectralOP/rule54/blob/2be37e794e10230edf76c3546af7b595976b7c4c/lean/Rule54Lean/U15BiTag.lean\#L10-L17}{codes}
-for data, control and halt are respectively
+A letter that is not preceded by a control letter is moved to the other end.
+
+\runin{Codes.}The letters $m,0,1,s$ have the numbers $i=0,1,2,3$ and the codes $0^{10i+3}11$. The control letter with number $c$
+has the code $0^{40(c+1)}$, and the halt letter has the code $0^{40(6N+1)+3}11$. An \emph{operation} is the code of a word in the
+table without its first zero. There are $4+24N$ operations, in the following order: the four codes of $m,0,1,s$, for the letters that
+are only moved, and then for each control letter in increasing order the four words for $m,0,1,s$. Each word has at most three
+letters, so an operation has $O(N)$ bits, and the total length $A$ of all operations is $O(N^2)$.
+
+\runin{The program.}For an operation $v$ with $c$ ones let
 \[
- 0^{10i+3}11,\qquad 0^{40(j+1)},\qquad 0^{40(6N+1)+3}11.
+  1^{9-c}\,10\,\mu(v^{\rm rev}),\qquad \mu(0)=0,\quad \mu(1)=10 ,
 \]
-List the four rotations first, each using one data code. Then visit
-controls in increasing $j$ and, for each, the columns $m,0,1,s$ in order.
-Concatenate the symbol codes of each entry to form one operation.
-Drop the first zero of every operation, including the rotations.
-Each of the $4+24N$ operations uses at most three
-codes of length $O(N)$, giving total length $A=O(N^2)$.
+where $v^{\rm rev}$ is $v$ read backwards and $\mu$ is applied to each bit. This word has $|v|+1$ zeros and ten ones. The
+program $g_M$ consists of the words for all operations in reverse order, followed by $111$. So its length is
+$|g_M|=A+11(4+24N)+3$.
 
-For initial state $p$, scan $a$ and side lists $l,r$ nearest first,
-encode the queue $S_a\,m\,r\,s\,l^{\mathrm{rev}}$ using the full codes.
-The initial control has index $6p+a$. The queue takes $O(N+L)$ bits
-before tokenization.
+\runin{The two lists.}Let $z$ have the state $p$, the scanned bit $a$, and the lists $l$ to the left and $r$ to the right of the head, nearest cell
+first. Then the lists of \mainref{Lemma}{lem:compiler} are
+\begin{itemize}
+\item $x$, the word $1100\,\nu_0(g_M)\,1$ read backwards, where $\nu_0(a)=0a$ for each bit $a$, and
+\item $y$, the image of the code of the word $S_a\,m\,r\,s\,l^{\rm rev}$ under the substitution $0\mapsto01$, $1\mapsto1$.
+\end{itemize}
+Here the control letter has number $6p+a$. Both lists end in a one. The list $x$ depends on $M$ only and has $2|g_M|+5=O(N^2)$ bits. The
+code of $S_a\,m\,r\,s\,l^{\rm rev}$ has $O(N+|z|)$ bits, and the substitution at most doubles its length. This proves the last
+two statements of \mainref{Lemma}{lem:compiler}. More precisely, the control letter contributes $80(6p+a+1)$ bits to $y$, the marker 8 and the
+separator 68, and a zero or a one of the lists of $z$ contributes 28 or 48. If $\nu_z$ is the number of ones in these lists, then
+\begin{equation}\label{eq:width}
+ b=\max\{2|g_M|+5,\ 80(6p+a+1)+76+28|z|+20\nu_z\} .
+\end{equation}
 
-The \href{https://github.com/SpectralOP/rule54/blob/2be37e794e10230edf76c3546af7b595976b7c4c/lean/Rule54Lean/U15Layout.lean\#L36-L43}{program} lists blocks in \emph{reverse} operation order. For an operation $v$ with $c$ ones its block is
+\runin{Work space.}To find a bit of $x$ or $y$ with a given number, count the preceding bits of the list from its definition. For $x$ run
+through the operations in reverse order and through the letters and bits of each in reverse order, and read $M$ for the words
+$X_a$. The number $c\le6$ of ones in an operation is determined beforehand from its at most three letters. For $y$ run through $r$
+and $l^{\rm rev}$. In both cases a constant number of counters suffices whose values are bounded by a polynomial in $N+|z|+2$. Beyond the end of the
+list the answer is zero. This proves the claim used for \mainref{Corollary}{cor:printer}.
+
+\runin{The order of the output.}First the thirteen cells of $W-p$ are printed, then the fixed cells in the order of
+\mainref{Section}{sec:list}, omitting those that the terminal replaces, and then the packets of the loader. After the enable packet these are printed
+for $i=0,\ldots,b-1$, one packet for each one among $1,x_i,y_i$. Each packet is printed in the order of increasing $x$ and then $y$ of the cells
+of $H$, before the symmetry and the translation are applied. Multiplication by $Q$ is a shift by 176 binary places. So the coordinates can be printed
+with $O(\log(b+2))$ bits of work space.
+
+\subsection{The number of moves}\label{app:moves}
+
+We prove the bound for the number of moves in \mainref{Theorem}{thm:polynomial}. Let $M$ have $N$ states and halt on $z$ after
+$n$ steps. Put $v=|z|+n+3$ and $V=(n+1)v^2$.
+
+\runin{Letters.}Before each step of $M$ the circular word consists of a control letter $S_a$, the marker, the separator and $k\le|z|+n$ bits. The control
+letter moves once around the word to find the marker. Then, according to the instruction, it fetches the next letter or
+is carried once around the word. So at most $2k+5$ pairs of a control letter and another letter are replaced. The word has at most $3k+8$ letters
+in this time, since each replacement adds at most one, and it is turned once after each replacement. So U15 reads at most
+$(2k+5)(3k+8)\le6(k+3)^2\le6v^2$ letters for one step, and at most $6V$ letters for all steps including the last one.
+
+\runin{One letter.}The longest code of a letter has $\eta=40(6N+1)+3\le283N$ zeros and two ones, and an operation has at most
+$3(\eta+2)$ bits. U15 stores each bit in two cells. The program and the codes that have been read stand to the left of the queue. Suppose that it reads a letter
+whose code has $k$ zeros and whose operation has $o$ bits, that $\mu$ bits lie between this operation and the queue, and that the
+queue has $d$ bits. The head then moves as follows.
+\begin{itemize}
+\item For each of the $k$ zeros it crosses the $\mu$ bits and returns. This takes at most $4\mu+12$ moves.
+\item It crosses the queue once and returns to the operation in at most $4d+2\mu+13$ moves.
+\item For each of the $o$ bits it crosses the $\mu$ bits, at most $2o+3$ bits of the operation and the queue, writes the bit and returns. This takes at most
+$4(\mu+2o+3)+4(d+o+1)+25$ moves.
+\item It removes its marks in at most $2(\mu+2o+3)+10$ moves.
+\end{itemize}
+Together these are at most $(k+o+1)\bigl(12(\mu+d+o)+45\bigr)$ moves.
+
+\runin{The sum.}The program has at most $2^{16}N^2$ bits. So
+$\mu\le2^{16}N^2+6V(\eta+1)+\eta+1$, because every letter that is read adds at most $\eta+1$ bits. The circular word never has more than
+$|z|+3+6V\le7V$ letters, so $d\le7V(\eta+2)$. With $\eta\le283N$ and $V\ge9$ we get
 \[
-  1^{9-c}\,10\,\eta(v^{\mathrm{rev}}),\qquad
-  \eta(0)=0,\quad \eta(1)=10.
+ k+o+1\le1139N,\qquad 12(\mu+d+o)+45\le2^{18}N^2V .
 \]
-Indeed the \href{https://github.com/SpectralOP/rule54/blob/2be37e794e10230edf76c3546af7b595976b7c4c/lean/Rule54Lean/U15Print.lean\#L91-L94}{body} appends the code of the first bit after the body of the remaining bits. Count $c\le6$ by scanning the symbol codes, then read the operation backwards using their run lengths. Each block has $|v|+1$ zeros and ten ones. Appending $111$ gives $A+11\cdot4(6N+1)+3$ program bits.
-
-U15 starts in state zero scanning zero. For program $u$ and gap zero,
-the left list, nearest bit first, is the reversal of
-$1100\,\tau(u)\,1$, where $\tau(a)=0a$ for each bit $a$. The right
-list replaces each queue zero by $01$ and each one by $1$. Thus the
-left length is $2|u|+5$ and tokenization at most doubles the queue
-length. Both lists end in one. Their maximum length is $b=O(N^2+L)$.
-For reverse indexing count the stream first. Trace a requested bit
-through a block or queue symbol to its code and then the source table
-or tape. Each level uses a fixed number of polynomially bounded counters.
-Rescan as needed, returning zero beyond the end.
-
-\runin{Exact width.}Let $h=6p+a$ and let $v$ count the ones in the two
-side lists. After tokenization the initial control costs $80(h+1)$
-bits, the mark and separator cost eight and 68, and a side-list zero
-or one costs 28 or 48. The top bit of each stack is one, so
+U15 reads at most $6V+1\le7V$ letters, including the halt letter. Therefore
 \[
- b=\max\{2|u|+5,\ 80(h+1)+76+28L+20v\}.
+ m\le7V\cdot1139N\cdot2^{18}N^2V<2^{31}N^3V^2 ,
 \]
+which is slightly better than the bound in the theorem. In Lean the bound is \code{moves} in \strongfile{Common/SourceTime.lean}, and
+\code{compiled\_block} in \strongfile{Common/U15Time.lean} treats one letter.
 
-\runin{Printing the list.}Print $W-p$ in the order of
-\paperlink[18]{finite-start/finite-start.pdf}{Section~7.1}, then
-$v-a_r-p$ for each reference site $v$ in order with $v-a_r\notin M_0$.
-The \repofile{lean/Strong/Serial/SerialStart.lean}{fixed part} uses
-constant space. After the enable packet, visit pairs $i=0,\ldots,b-1$
-in order, querying the two stack bits above. Emit one packet by
-\paperlink[18]{finite-start/finite-start.pdf}{(7)} per one in $1\ell_i\rho_i$.
-Within a packet, traverse $H$ by increasing $x$, then $y$, before
-applying $Y$ and translating. The fixed shift by 176 for $Q$,
-translations and sign tests use
-$O(1+\log(b+1))$ bits.
+\subsection{Example with one state}\label{app:example}
 
-\subsection{One state, two initial tapes}\label{app:example}
+The machine with one state that moves right over zeros without changing them and halts on a one has $X_0=0\,F$ and
+$X_1=m\,\mathrm{halt}$. Its four letters $m,0,1,s$ have codes of $5,15,25,35$ bits, and the halt letter has 285. For example, the
+operation for $S_0$ on the marker has $15+120-1=134$ bits. The four operations for the six control letters have together
+$326$, $601$, $496$, $781$, $686$ and $756$ bits, which is $3646$ in total, and the four first operations have $76$. So
+$A=3722$ and $|g_M|=3722+11\cdot28+3=4033$. The list $x$ has $2\cdot4033+5=8071$ bits with $10\cdot28+3+3=286$ ones.
 
-The machine of \paperlink[21]{finite-start/finite-start.pdf}{Section~7.2}
-moves right over blanks without changing them and halts on a one. Compare a
-blank tape with one marked only at the head. In Appendix~\ref{app:compiler}
-put $X_0=0F$ and $X_1=m\,\mathrm{halt}$. The symbols $m,0,1,s$ take
-$5,15,25,35$ bits, control $j$ takes $40(j+1)$ and halt takes 285.
-For example, dropping the first zero of each operation gives
-$15+120-1=134$ bits for $0F$ and $54,64,74$ for $0S_0,1S_0,sS_0$.
-The six \repofile{lean/Strong/Common/OneState.lean}{row sums} in control
-order are $326,601,496,781,686,756$, totalling $3646$.
-Add $4+14+24+34=76$ bits for the four rotations.
-Each of the 28 operations gains 11 bits in the program and the
-program ends in $111$. This gives $3722+11\cdot28+3=4033$ bits.
-The left stack has $2\cdot4033+5=8071$ bits, of which
-$10\cdot28+3+3=286$ are ones (Appendix~\ref{app:compiler}).
-The queues $S_0ms$ and $S_1ms$ take 80 and 120 bits.
-Each queue bit contributes one set bit to the right stack and
-occupies at most two places. Hence $b=8071$ and $T_0=1\,048\,576$
-in both cases. The loader counts are $7(1+8071+286+80)=59\,066$
-and $59\,346$ sites.
-On the same blank input, the Rule~54 construction expands $\ell$
-in unary, giving a finite middle of more than $2^{8105}$
-cells~\cite[Section~5.2]{companionRule54}\cite[Appendix~B.2]{rule54supp}.
+Compare two configurations, the blank tape and the tape with a one under the head only. The codes of $S_0\,m\,s$ and $S_1\,m\,s$ have 80
+and 120 bits. Each bit of the code gives exactly one one in $y$ and at most two bits. Hence $b=8071$ and $T_0=2^{20}$ in both
+cases, and the loader has $7(1+8071+286+80)=59\,066$ and $59\,346$ cells. The first code begins with 43 zeros and the second with 83.
+Since each zero becomes $01$, the lists $y$ differ first in $y_{86}$. This is field 260 of word 0, which the loader delivers in slot
+$2T_0+48+12\cdot260=2\,100\,320$ for the blank tape only.
 
-The first queue starts with 43 zeros, the second with 83. Since
-each zero becomes $01$ and each one stays $1$, the first difference
-is the right bit of pair 86. Only the blank input sends a packet
-at field $3\cdot86+2=260$, in slot $2T_0+48+12\cdot260=2\,100\,320$.
+For comparison, the compact start for Rule~54 on the blank tape has a finite middle part of more than $2^{8105}$ cells, since it writes one of
+the stacks in unary~\cite[Section~6.1]{companionRule54}\cite[Appendix~B.2]{rule54supp}. A second loader there reduces this to about
+$2^{50.6}$ cells~\cite[Remark~33]{companionRule54}.
 
-\section{Storage, write rate and field spacing}\label{app:bounds}
+\section{Bounds for memory, radius and schedules}\label{app:bounds}
 
-\subsection{Storage and write rate}
+\begin{remark}[finite memory]\label{prop:storage}
+A memory that is not finite is necessary for the reduction. Suppose that the controller, including all delays, were a
+deterministic automaton with $s$ states that reads a finite word of length $m$ followed by blanks and emits a pulse if and only if $M$ halts on
+$z$. Then a state would repeat in the slots $m,\ldots,m+s$, so it would suffice to run the first $m+s$ slots to decide halting. One unbounded diagonal
+is enough by \mainref{Proposition}{prop:serial}.
+\end{remark}
 
-\begin{proposition}\label{prop:storage}
-For a fixed deterministic finite-state controller, a seed gives an initial
-state and a finite word over a fixed finite alphabet followed by blanks.
-No total computable map to such seeds reduces halting to an output pulse.
-One unbounded memory diagonal suffices.
-\end{proposition}
-\begin{proof}
-With $s$ states including all bounded delays, a word of length $m$
-forces a repetition among slots $m,\ldots,m+s$ on blank input.
-Testing the first $m+s$ slots would decide halting. Even the doubling
-gaps between clock commands preclude eventual periodicity.
-\paperlink[12]{finite-start/finite-start.pdf}{Proposition~5} supplies the upper bound.
-\end{proof}
+\begin{remark}[write rate]\label{rem:rate}
+In an admissible history no two ones are one or two slots apart. So any $h$ consecutive slots contain at most $\lceil h/3\rceil$
+ones. The history with ones in all multiples of three is admissible and attains this bound. In the histories of
+\mainref{Proposition}{prop:serial} the density of ones tends to zero. At the end of move $n$ at least $2^nT_0$ slots have passed, and
+$O\bigl(\sum_{k\le n+1}(b+2k)\bigr)$ ones have been written.
+\end{remark}
 
-\runin{Burst rate.}In an admissible history no two writes
-of one on the same line differ by a power of two
-(\paperlink[8]{finite-start/finite-start.pdf}{Section~3.4}). Gaps one and two are forbidden, so any $h$
-consecutive slots contain at most $\lceil h/3\rceil$ writes of one.
-Writing at all multiples of three is admissible and has density $1/3$.
-The validity line of the bank being written in Appendix~\ref{app:parallel}
-attains this rate within a word.
+\subsection{The spacing of fields}\label{app:residues}
 
-A particular history may exploit cancellation. With marks at slots
-$0,6,9$, writing a one at 10 violates admissibility but succeeds at
-the isolated port. At $\sigma=10Q-4$ the clock leaves a central gap.
-For $P=Q,4Q$ the support of $L^{P-4}\delta$ runs from $-P+4$ to $P-4$
-in steps of eight by \paperlink[7]{finite-start/finite-start.pdf}{Section~3.2}.
-The two rows therefore cancel throughout the write neighbourhood.
+The fields of a word in \mainref{Lemma}{lem:schedule} are 12 slots apart. The next proposition shows that this is the least possible distance for
+schedules of a similar form, in which a clock mark in slot 0 and all words share one diagonal.
 
-\runin{Limiting rate.}In both layouts the prescribed histories of the
-reference circuit have zero limiting density of writes of one. For an
-infinite run, at any point in sweep $n$ at least $2^n$ slots have elapsed
-and the number of writes so far is $O(\sum_{j=0}^{n+1}(b+2j))$. For fixed
-input the ratio tends to zero even within a burst. In a halting run the
-controller stops writing, so the prescribed history has finite support.
-The bound also holds for the printed start on nonhalting inputs.
-On halting inputs the proof for the printed start ends at the first
-hit and gives no subsequent write bound.
-
-\subsection{Residues of the clock tests}\label{app:residues}
-
-\runin{\paperlink[12]{finite-start/finite-start.pdf}{Proposition~4} and a variant with overlapping words.}
-Word $n$ reserves slots $B_n+di$, $0\le i<f_n$, even after stopping.
-Fix an integer $d>0$, let $B_n,f_n\to\infty$ and require admissibility
-for every assignment of bits. The clock tests form an eventually
-periodic set containing all sufficiently late powers of two. Adding
-any single data write must preserve every test of the clock mark at
-zero. Then $d\ge12$ under either hypothesis below.
-\begin{enumerate}
-\item For some fixed $k,D\in\mathbb N$ and every $n$, $B_{n+1}=B_n+2^{k+n}+D$.
-\item For arbitrarily late distinct words $n,m$, word $n$ is read at
-$B_n+T+di$, $0\le i<f_n$, for a power of two $T$. A potential write
-$z=B_m+dj$, $0\le j<f_m$, lies in $[B_n+T,B_n+T+d(f_n-2)]$
-and must by itself leave all those read samples unchanged.
+\begin{definition}\label{def:spacing}
+Let $d\ge1$. A \emph{schedule with spacing $d$} consists of sequences $B_n$ and $f_n$ of natural numbers that tend to infinity and a set
+$\mathcal T\subseteq\mathbb N$ of \emph{test slots}. The slots $B_n+di$ with $n\ge0$ and $0\le i<f_n$ are the \emph{fields}. We require the
+following.
+\begin{enumerate}[label=(\alph*)]
+\item The number $d$ is not a power of two.
+\item The set $\mathcal T$ is eventually periodic and contains all sufficiently large powers of two.
+\item No test slot follows a field at a distance that is a power of two.
 \end{enumerate}
-Concatenating distinct equal-length binary codewords for the four pairs
-and an end symbol then requires at least 36 slots per pair.
+\end{definition}
 
-\begin{proof}[Proof of {\paperlink[12]{finite-start/finite-start.pdf}{Proposition~4}}]
-Suppose $d<12$. Two adjacent fields may both be one, so admissibility
-excludes powers of two for $d$. Double one modulo $d$ until a residue
-recurs. Let $P_d$ be all residues seen and $C_d$ those on the cycle.
+By (a) two adjacent fields can both carry a one in an admissible history. By (b) the finite controller can recognize the test slots and sees every late echo of
+the clock mark. By (c) and the echo law the bit in any single field has no influence on the test slots.
 
-Take any eventual test period $p$ and $n$ so
-late that $f_n\ge p$ and $B_n$ is past the transient. If
-$B_n\equiv c-2^j\pmod d$ for $c\in C_d$, some tested power equals
-$B_n+2^j+da$ with $a\ge0$. Put $i=a\bmod p$. Periodicity makes
-$B_n+di+2^j$ a test too. A write at field $i$ toggles it by the echo
-law. Thus every late start avoids $C_d-P_d$.
+\begin{proposition}[spacing of fields]\label{prop:stride}
+Consider a schedule with spacing $d$ that satisfies one of the following conditions.
+\begin{enumerate}[label=(\roman*)]
+\item There are $k,c\in\mathbb N$ with $B_{n+1}=B_n+2^{k+n}+c$ for all $n$.
+\item For every $n_0$ there are distinct $n,m\ge n_0$, a power of two $T$ and a field $z$ of word $m$ such that
+$B_n+T\le z\le B_n+T+d(f_n-2)$ and none of the slots $B_n+T+di$ with $0\le i<f_n$ follows $z$ at a distance that is a power of two.
+\end{enumerate}
+Then $d\ge12$. The schedule of \mainref{Lemma}{lem:schedule} has spacing $12$, with the slots of phase 4 and 8 as test slots, and
+satisfies both conditions.
+\end{proposition}
+In (ii) word $n$ is read at delay $T$ while word $m$ is written, and a write must not change what is read.
+\begin{proof}
+Suppose that $d<12$. Consider the residues of the powers of two modulo $d$. Let $P_d$ be the set of all of them, and let $C_d$ be the set of
+those that recur. We claim that $B_n\bmod d$ is not in $C_d-P_d$ for large $n$. Let $\mathcal T$ have period $t$ from some slot on, and let
+$n$ be so large that $f_n\ge t$ and $B_n$ lies beyond this slot. Suppose that $B_n\equiv c-2^j\pmod d$ with $c\in C_d$. Then
+there is a large power of two of the form $B_n+2^j+da$ with $a\ge0$, which is a test slot. Put $i=a\bmod t$. Then $B_n+di+2^j$ is a test slot by
+periodicity, and it follows the field $B_n+di$ at the distance $2^j$, which contradicts (c).
 \begin{center}\small
 \begin{tabular}{@{}lll@{}}
 \toprule
-Spacing $d$ & Recurring residues $C_d$ & Starts outside $C_d-P_d$\\
+$d$ & Recurring residues $C_d$ & Residues outside $C_d-P_d$\\
 \midrule
-$3,5,11$ & All nonzero residues & None\\
-$7$  & $1,2,4$ & None\\
-$9$  & $1,2,4,5,7,8$ & None\\
+$3,5,11$ & all nonzero residues & none\\
+$7$  & $1,2,4$ & none\\
+$9$  & $1,2,4,5,7,8$ & none\\
 $6$  & $2,4$ & $5$\\
 $10$ & $2,4,6,8$ & $9$\\
 \bottomrule
 \end{tabular}
 \end{center}
-For $d=6,10$ every late field has residue $-1$. In case (1) the
-difference $2^{k+n}$ of successive start gaps would be divisible by
-$d$, which has an odd factor greater than one.
+Since $d$ is not a power of two, only $d=6$ and $d=10$ remain, with $B_n\equiv-1\pmod d$ for all large $n$. In case (i) the differences $2^{k+n}+c$
+are then divisible by $d$ for large $n$, and so are the differences $2^{k+n}$ of two successive ones, which is impossible because $d$ has an odd
+factor. In case (ii) there is a power of two $2^e<2d$ with $2^e\equiv T\pmod d$. Since $z\equiv B_n\pmod d$, the slot $z+2^e$ has the form
+$B_n+T+di$, and the bounds for $z$ give $0\le i<f_n$, a contradiction.
 
-In case (2) take a power of two $\delta<2d$ congruent to $T$ modulo
-$d$, from $1,2,4$ for six or $1,2,4,8,16$ for ten. Since
-$z\equiv B_n\pmod d$, the echo at $z+\delta$ hits one of the
-protected read samples, again a contradiction.
-
-Our schedule has $B_n=w_n(0)$, $f_n=3(b+2n)$ and $d=12$.
-\paperlink[11]{finite-start/finite-start.pdf}{Lemma~3}
-gives admissibility and protects the clock in slot phases 4 and 8.
-For (1) take $2^k=2T_0$ and $D=42$. Take
-$T=2T_n=2^{k+n}$ and $z=B_{n+1}=B_n+T+42$ for both hypotheses.
-Eventually $42+24\le12f_n$, and every positive gap $12i-42$ from
-$z$ to a read is divisible by three, excluding an echo.
-
-Five distinct equal-length binary codewords require at least three
-bits each, so successive pair starts are at least $3d\ge36$ slots
-apart. Our code uses $1xy$ for $(x,y)$ and $000$ for the silent
-suffix. Only the first zero validity is trusted. At $d=12$ the three
-fields occupy offsets $0,12,24$ and the next pair starts at 36.
+The schedule of \mainref{Lemma}{lem:schedule} has $B_n=w_n(0)$ and $f_n=3(b+2n)$. Conditions (a)--(c) follow from parts (i) and (ii) of that lemma. Condition
+(i) holds with $2^k=2T_0$ and $c=42$. For (ii) take $T=2T_n$, $m=n+1$ and $z=B_{n+1}=B_n+T+42$. The distances $12i-42$ from $z$ to
+the slots $B_n+T+12i$ are divisible by three.
 \end{proof}
 
-\runin{Why the extra hypothesis matters.}The clock alone allows $d=6$. Take $B_n=6(n+1)^2+5$,
-$f_n=n+1$ and tests in residues 2 and 4 modulo six. These catch every
-power of two after one. Data writes all have residue 5, so their gaps
-are multiples of six and their positive gaps to clock tests have
-residue 3 or 5. Neither can be a power of two. This gives no tape
-recovery protocol. Joint coding of pairs, irregular times and
-correction for data echoes also fall outside the bound.
+A code with a fixed number of bits for each of the four pairs and for the end of the word needs three bits, so 36 slots for a pair are optimal for such codes in
+these schedules. Without the conditions (i) and (ii) the statement is false. Take $d=6$, $B_n=6(n+1)^2+5$, $f_n=n+1$ and the residues 2 and 4 modulo six as test
+slots. All fields have residue 5, and the distances to test slots have residue 3 or 5. This schedule protects the clock but provides no way
+to read the words. Codes that treat several pairs together, irregular times and schedules that read many words at one delay, as in
+\mainref{Section}{sec:polynomial} and Section~\ref{app:blocks}, are not covered by the proposition.
+
+\subsection{Schedules that reuse a delay}\label{app:blocks}
+
+We consider schedules that read many words at the same delay. \emph{Generation} $k$ of a word is written in slots $t_k+f$, where
+the offsets $f$ of the fields are multiples of 12 and less than a bound $\ell_k$, the \emph{extent} of the word. It is read at a delay
+$\lambda^{(k)}$ that is a power of two and written again with a constant lag $\gamma$, so that
+$t_{k+1}=t_k+\lambda^{(k)}+\gamma$. Call the schedule \emph{clean} if $t_k+f$ is the only field slot at a power-of-two distance before the
+read slot $t_k+f+\lambda^{(k)}$, for all $k$ and $f$. In a schedule that is clean and admissible,
+$E(t_k+f+\lambda^{(k)})=\omega(t_k+f)$ for all values of the bits, provided that nothing else is written. The clock and other
+writes need a separate argument. The second controller uses channels instead of a lag that is not divisible by three
+(\mainref{Section}{sec:hears}), so the following lemma is not used in the article.
+
+\begin{lemma}[reusing a delay]\label{lem:reuse}
+Let $\lambda$ be a power of two, and let $\gamma>0$ with $\gamma\bmod12\in\{1,2,5,7\}$. Let $2\ell\le\lambda$, let $x$ be a multiple of 12 with
+$|x|<\ell$, and let $m$ be an integer with $m\gamma+\ell\le\lambda$.
+\begin{enumerate}[label=(\roman*)]
+\item If $m\ge-1$ and $m(\lambda+\gamma)+x+\lambda$ is a power of two, then $m=0$ and $x=0$.
+\item If $m\ge0$, then $m(\lambda+\gamma)+x$ is not a power of two.
+\end{enumerate}
+Hence, if $G\gamma+\ell\le\lambda$ and $2\ell\le\lambda$, then $G$ consecutive generations at the delay $\lambda$ are clean and admissible.
+\end{lemma}
+\begin{proof}
+For $m=-1$ the number in (i) is $x-\gamma$, whose residue modulo 12 is none of $1,2,4,8$. For $m=0$ it is $\lambda+x$ with
+$|x|<\lambda/2$. Let $m\ge1$. Then $-\lambda/2<m\gamma+x<\lambda$, and the number exceeds $\lambda$. If it is a power of two, it is
+$2^e\lambda$ with $e\ge1$, and $\lambda(2^e-1-m)=m\gamma+x$ gives $m=2^e-1$ and $m\gamma=-x$. Since $m$ is odd, this fails modulo 2 if $\gamma$ is odd
+and modulo 4 if $\gamma\equiv2\pmod{12}$. In (ii) the case $m=0$ is excluded modulo 12. For $m\ge1$ the number exceeds $\lambda/2$, and the same
+comparison gives $m=2^e$ and $2^e\gamma=-x$, which is impossible modulo 3. Two of $G$ generations are at most $G-1$ generations apart,
+which gives the last statement.
+\end{proof}
+
+The lag 42 of \mainref{Section}{sec:sharing} is divisible by three. At a fixed delay it violates (ii), since two fields that are 84 slots
+and two generations apart have the distance $2\lambda$. A lag of 43 slots satisfies the lemma.
+
+\subsection{Lower bounds for the radius}\label{sec:radius}
+
+Let $\mathcal U$ be a fixed Turing machine with two tape symbols and a fixed initial
+state that is universal in the following sense~\cite[Chapter~5]{computability}.
+Start it with an empty left list, a zero under the head and the right list
+\[
+ \langle u,v,n,i\rangle=1^u0\,1^v0\,1^n0\,[i]_n\,1 ,
+\]
+where $0\le i<2^n$ and $[i]_n$ consists of the $n$ binary digits of $i$, least
+significant digit first. Then $\mathcal U$ halts if and only if the program with index
+$u$ halts on the input $(v,n,i)$.
+
+\begin{proposition}[radius of an encoding]\label{prop:radius}
+Let $\zeta$ be a uniform configuration, and let $\mathcal E$ be a total computable map
+from the configurations $z$ of $\mathcal U$ to finite sets of cells. Let
+$\mathcal H$ be a set of configurations of the plane such that, for every $z$,
+the machine $\mathcal U$ halts on $z$ if and only if $\zeta$ with the cells of
+$\mathcal E(z)$ changed belongs to $\mathcal H$. For $k\ge0$ let $R(k)$ be the
+greatest taxicab norm of a cell in the sets $\mathcal E(z)$ with $|z|\le k$.
+\begin{enumerate}[label=(\roman*)]
+\item There is a number $k_{\mathcal E}$ such that
+$\lfloor(k-k_{\mathcal E})/2\rfloor\le1+2R(k)(R(k)+1)$ for all
+$k\ge k_{\mathcal E}$.
+\item If there are $K$ lines $x+y=a$ outside which all sets $\mathcal E(z)$
+agree, then there is a number $k_{\mathcal E}$ such that
+$\lfloor(k-k_{\mathcal E})/2\rfloor\le K(R(k)+1)$ for all
+$k\ge k_{\mathcal E}$.
+\item The map $z\mapsto P_r(\mathcal U,z)$ satisfies the hypothesis of \textup{(ii)}
+with $K=4$, and $R(k)=\Theta(k)$.
+\end{enumerate}
+\end{proposition}
+Thus $R(k)=\Omega(\sqrt k)$ in general and $R(k)=\Omega(k)$ in case (ii). The
+threshold $k_{\mathcal E}$ depends on the encoder, through the index of a
+program that computes it. No computability of $\mathcal H$ is assumed, so the
+observation may depend on the whole orbit.
+\begin{proof}
+We use a bounded form of the first-occurrence argument of Bienvenu, Desfontaines
+and Shen~\cite[Lemma~2.14]{bienvenu}. Let $u$ be the index of a program that, on
+input $(v,n,i)$, computes the set
+$\mathcal E(\langle v,v,n,i\rangle)$ and the sets
+$\mathcal E(\langle v,v,n,j\rangle)$ for $0\le j<i$, and halts if the first
+differs from all others. Otherwise it runs forever. Now take $v=u$, and consider
+the $2^n$ configurations $z_i=\langle u,u,n,i\rangle$. Among all $i$ that give the
+same set, exactly the least one leads to a halt. But whether $\mathcal U$ halts depends
+only on the set. So no two of the sets are equal. All these configurations
+have $|z_i|=2n+k_{\mathcal E}$ with $k_{\mathcal E}=2u+4$.
+
+There are $1+2R(R+1)$ cells of norm at most $R$, and at most $R+1$ of them on a
+line $x+y=a$. Counting the possible sets gives
+$n\le1+2R(R+1)$ with $R=R(2n+k_{\mathcal E})$, and $n\le K(R+1)$ in case (ii).
+Put $n=\lfloor(k-k_{\mathcal E})/2\rfloor$.
+
+For (iii), each lane of the loader occupies two lines $x+y=a$, and nothing else
+depends on $z$. By the exact lengths in Appendix~\ref{app:compiler}, every
+bit of the side lists contributes 28 or 48 bits to the right stack, whereas the
+left stack is fixed. So $28|z|\le b\le C+48|z|$ for a constant $C$.
+\mainref{Proposition}{prop:cost}(iii) gives $R(k)=O(k+1)$. Conversely the enable
+packet starts at distance at least $T_0Q\ge28|z|Q$ from the origin.
+\end{proof}
+
+The square root in (i) cannot be improved without restricting the
+observation. An encoder may write its input along a spiral around the origin,
+with $O(k+1)$ bits at distance $O(\sqrt{k+1})$, and $\mathcal H$ may be the set
+of those configurations whose decoded input leads to a halt.
+
+\input{netlist}
+
+\section{The two controllers}\label{app:controllers}
+
+\subsection{The netlist of the first controller}\label{app:netlist}
+
+The netlist of \mainref{Proposition}{prop:autonomous} has 346 signals $s_0,\ldots,s_{345}$. The signals $s_0=0$ and $s_1=1$ are constant, $s_2,\ldots,s_{28}$ are the
+registers, and $s_{29},s_{30},s_{31}$ are the inputs $e(q)$, $l(q)$ and $V(q)$. The upper part of Table~\ref{tab:netlist} gives the vetoes. The
+outputs are $h(q)=s_{85}$, $\omega(q+1)=s_{345}$ and $\pi(q+1)=s_{42}$. In the next slot each register takes the value of its driver in the lower part,
+where $u_0,\ldots,u_3$ are the binary digits of $u$, beginning with the lowest.
+For example, $s_{32}=\neg s_7\land s_1=\neg p_5$ drives $p_0$. A signal that is used several times is distributed by forks. Their number is the sum of the numbers of uses minus one, and two more
+serve the circulating pulse and the two particles of a write, which gives 315. The command
+\[
+ \code{python3 -B papers/finite-start/controller.py}
+\]
+compares the printed tables with those used in Lean. Independently of Lean, it also evaluates the netlist for all $12\cdot15\cdot2^{17}$ states and
+eight inputs and compares it with \mainref{Definition}{def:controller}.
+
+\subsection{The transition table of the second controller}\label{app:zone}
+
+The controller of \mainref{Proposition}{prop:zone} has the following registers.
+\begin{itemize}
+\item The residue $\chi=q\bmod384$.
+\item A \emph{mode}, one of off, idle, armed, $\mathrm{wait}_1$, $\mathrm{wait}_2$, pending, active, halted.
+\item The residues $g\in\mathbb Z/3$ and $j\in\mathbb Z/4$ of the number $J$ of the current zone.
+\item A counter $\reg n\in\{0,\ldots,17\}$ and a counter $\reg k\in\{0,\ldots,5\}$ for the parking pulses.
+\item The channel $\reg c$ of the current generation, two flags $\reg{stop}$ and $\reg{new}$, and a shift register $\reg r_0,\ldots,\reg r_4$.
+\item The registers of the interpreter from \mainref{Definition}{def:controller}, namely $u$, $\reg{dir}$, $\reg{scan}$, $\reg{seek}$, $\reg{run}$, $\reg{flush}$, $\reg{pad}$,
+$\reg{left}$, $\reg{right}$, $\reg{valid}$, $\reg{first}$, $\reg{carry}$, $\reg{saved}$ and $\reg{hold}$, and a further bit $\reg{late}$.
+\end{itemize}
+In binary these are 50 bits, where $\chi$ is stored as $q\bmod128$ in seven bits and $q\bmod3$ in two. In slot 0 the mode is off, $g$ and $j$ are the residues of $J_0-1$, $u$ and
+$\reg{scan}$ are those of the given frame, and all other registers are zero.
+
+\runin{Transitions.}In slot $q$ put $\beta=\neg V(q)$, and let
+\[
+\begin{gathered}
+ \rho_1=\begin{cases}262\\134\end{cases}\quad
+ \rho_2=\begin{cases}70\\326\end{cases}\quad
+ \rho_3=\begin{cases}259&\text{for odd }j,\\131&\text{for even }j,\end{cases}\\
+ \nu_c=8+3g+192c\quad(c=0,1) .
+\end{gathered}
+\]
+Table~\ref{tab:zone} gives the changes of the mode and of the other control registers. In the two rows that say \emph{start}, let
+$(w,D,u')$ be the instruction for $u$ and $\reg{scan}$. Then $u\gets u'$, $\reg{dir}\gets[D=\mathrm{right}]$, $\reg{carry}\gets w$, $\reg{seek}\gets1$,
+$\reg{hold}\gets0$ and $\reg{late}\gets0$. If there is no instruction, the controller instead emits the halt bit $h(q)=1$ and enters the mode halted. Registers that are not mentioned do not change.
+
+\begin{table}[!ht]
+\centering\small
+\caption{The control part of the second controller. The word \emph{write} means $\omega(q+1)=1$.}\label{tab:zone}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Mode & Condition & Action\\
+\midrule
+off & $e(q)=1$ & mode idle\\
+idle & $\chi\in\{128,256\}$, $\beta=1$ & $g\gets g+1$, $j\gets j+1$, mode armed\\
+armed & $\chi=2$ & write, mode $\mathrm{wait}_1$\\
+$\mathrm{wait}_1$ & $\beta=1$, $\chi=\rho_1$ if $j=1$, $\chi=\rho_2$ if $j\ne1$ & $\reg n\gets17$ if $j=1$, $\reg n\gets5$ if $j\ne1$, mode $\mathrm{wait}_2$\\
+$\mathrm{wait}_2$ & $\beta=1$, $\chi=\rho_1$ & start, $\reg n\gets5$, $\reg c\gets0$, $\reg{stop}\gets0$, $\reg{new}\gets1$, $\reg k\gets0$,\\
+ & & mode pending\\
+ & $\chi=\nu_1$ & write if $\reg n=1$, $\reg n\gets\max(\reg n-1,0)$\\
+pending & $\chi=\nu_{\reg c}$, $\reg n=1$ & write, $\reg n\gets0$, $\reg r\gets0$, mode idle if $\reg k=1$,\\
+ & & mode active if $\reg k\ne1$\\
+ & $\chi=\nu_{\reg c}$, $\reg n\ne1$ & $\reg n\gets\max(\reg n-1,0)$\\
+ & $\chi=5+192\reg c$, $\reg n=1$, $\reg k\in\{1,5\}$ & write (a parking pulse)\\
+ & $\chi=\rho_3$, $\beta=1$ & $\reg{stop}\gets1$\\
+active & $\chi=\nu_{\reg c}+65$ & $(\reg r_0,\ldots,\reg r_4)\gets(\beta,\reg r_0,\ldots,\reg r_3)$\\
+ & $\chi=\nu_{\reg c}+129$, $\beta=\reg r_4=1$ & start, $\reg n\gets5$, $\reg c\gets1-\reg c$, $\reg{new}\gets0$, $\reg k\gets\reg k'$,\\
+ & & mode pending\\
+ & $\chi=\rho_3$, $\beta=1$ & $\reg{stop}\gets1$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In the active mode
+\[
+ \reg k'=\begin{cases}
+ \reg k-1 & \reg k\ne0,\ j=0,\\
+ 1 & \reg k\ne0,\ j\ne0,\\
+ 5 & \reg k=0,\ \reg{stop}=1,\ \reg c=[j=0],\\
+ 0 & \text{otherwise.}
+ \end{cases}
+\]
+In every slot without a start in which
+\[
+ \chi=\begin{cases}
+ 146+3\bigl((g+2)\bmod3\bigr)+128\,[j\text{ odd}] & \reg{new}=1,\\
+ 146+3g+192(1-\reg c) & \reg{new}=0,
+ \end{cases}
+\]
+the registers of the interpreter change as in \mainref{Table}{tab:controller}, and $\reg{late}$ takes the old value of $\reg{hold}$.
+Besides the writes in the table, $\omega(q+1)=1$ if $l(q)=1$ or if $\chi=\nu_{\reg c}+9$ and $\reg{late}=1$. Finally $\pi(q+1)=1$ if and only if $q+1$ is not
+divisible by three.
+
+\input{netlist-zone}
+\subsection{The second controller in one zone}\label{app:follow}
+
+We complete the proof of \mainref{Proposition}{prop:zone}. Let $\omega$ be the history of \mainref{Section}{sec:doubling}, and let the controller
+receive the replies for $\omega$. Since it probes all slots that are not divisible by three, $\beta=E(q)$ in all these slots. All conditions on $\beta$ refer to such
+slots. We use the notation of \mainref{Section}{sec:doubling} for the zone $J$, and $[A]$ is 1 if $A$ holds and 0 otherwise. All congruences are modulo 384. Consider the following statement.
+\begin{quote}
+$(*)$ Shortly before slot $2^J$ the controller is in the mode idle, $g$ and $j$ are the residues of $J-1$, $u$ and $\reg{scan}$ are the state and the
+scanned bit of frame $n$, and the registers $\reg{seek}$, $\reg{run}$, $\reg{flush}$, $\reg{pad}$, $\reg{left}$, $\reg{right}$, $\reg{hold}$ and
+$\reg{late}$ are zero.
+\end{quote}
+For $J=J_0$ and $n=0$ this holds after the enable bit in slot $2^{J_0}-2$, since no register changes before. Let $(*)$ hold for a zone $J$ whose frame $n$ exists. We show that the
+controller makes exactly the writes of this zone. If U15 halts in this zone, the halt bit comes in slot $h_*$ and nothing is written afterwards. Otherwise $(*)$ holds for the next zone. As long as the eight registers in $(*)$ are zero, sample slots
+have no effect on the registers and nothing is written because of $\reg{late}$.
+
+\runin{Idle and armed.}By \mainref{Lemma}{lem:zone-echoes}(i) the next event is the echo in slot $2^J$. It changes $g$ and $j$ to the residues of $J$. Since
+$2^J\equiv\varepsilon_{J+1}=384-\varepsilon_J$, the next slot with $\chi=2$ is $2^J+\varepsilon_J+2$. So the timing pulse is written in slot $\theta$.
+
+\runin{The two waiting modes.}We have $\rho_1\equiv6+\varepsilon_J$, $\rho_2\equiv198+\varepsilon_J$ and $\rho_3\equiv3+\varepsilon_J$. By
+\mainref{Lemma}{lem:zone-echoes}(ii) the mode $\mathrm{wait}_1$ ends in slot $t_1$ and the mode $\mathrm{wait}_2$ in slot $t_2$. In between $\reg n$ counts the slots
+with $\chi=\nu_1=200+3g$. By \mainref{Lemma}{lem:zones}(i), $\mu_{-1}-1$ is such a slot. If $J\not\equiv1\pmod4$, it comes $y-1=1922+3g-\varepsilon_J$ slots after $t_1$. This number lies between $4\cdot384$ and $5\cdot384$, so this is
+the fifth slot of the class. If $J\equiv1\pmod4$, it comes $y+4799=6466+3g$ slots after $t_1$, between $16\cdot384$ and $17\cdot384$, and is the seventeenth. In both cases
+$\reg n=1$ there, and the marker is written in slot $\mu_{-1}$. Afterwards $\reg n=0$, and nothing more is written before $t_2$.
+
+\runin{The start of a generation.}We show by induction on $k\le K_2$ that in slot $h_k$ the controller holds frame $n+k$ and executes its move, and that in the next slot
+\[
+ \reg c=k\bmod2,\qquad \reg{new}=[k=0],\qquad \reg n=5,\qquad \reg k=\reg k^{(k)},
+\]
+where $\reg k^{(k)}$ is defined as follows. It is 0 for $k<K_1$. For $4\mid J$ it is $5,4,3,2,1$ for $k=K_1,\ldots,K_2$, and otherwise it is 5 for $k=K_1$ and 1 for $k=K_2$. If the frame has no instruction, the controller emits the halt bit in
+slot $h_k=h_*$. All stage bits, $\reg{hold}$ and $\reg{late}$ are zero at this time, so nothing is written later. For $k=0$ the claim has just been shown.
+
+\runin{Pending.}The flag $\reg{stop}$ is set to zero in slot $t_2$. It is set to one in slot $\theta'$ and in no other slot by \mainref{Lemma}{lem:zone-echoes}(iii), since the modes pending and active last from
+$t_2$ until after $h_K$. So in slot $h_k$ it is one if and only if $k\ge K$.
+
+The slot $\mu_k-1$ has $\chi=8+3g+192(k\bmod2)=\nu_{\reg c}$. For $k\ge1$ it comes $1599$ slots after $h_k$, and for $k=0$ it comes $y-1$ slots after $t_2$. Both numbers lie between $4\cdot384$ and $5\cdot384$. So
+it is the fifth slot of this class after $h_k$, and the marker is written in slot $\mu_k$. Between the fourth and the fifth slot of the class there is exactly one slot with $\chi=5+192\reg c$, namely
+$\mu_k-4-3g$. So a parking pulse is written in slot $\mu_k-3-3g$ if $\reg k\in\{1,5\}$, that is, for $k\in\{K_1,K_2\}$. After the marker the mode is idle if $k=K_2$, and active otherwise.
+
+\runin{Active.}In slot $\mu_k$ the shift register is empty. The samples with $\chi=\nu_{\reg c}+65=73+3g+192\reg c$ are 384 slots apart, and the last one before a slot $q$ with $\chi=\nu_{\reg c}+129$ is
+in slot $q-64$. So in slot $q$ the bit $\reg r_4$ is $E(q-64-4\cdot384)=E(q-1600)$ if $q-1600>\mu_k$, and 0 otherwise. By \mainref{Lemma}{lem:zone-echoes}(iv) the condition $\beta=\reg r_4=1$ holds for the first
+time in slot $h_{k+1}$. The new value of $\reg c$ is $(k+1)\bmod2$. If $\reg k=0$, the new value of $\reg k$ is 5 if and only if $k+1\ge K$ and $k\bmod2=[4\mid J]$, that is, if $k+1\ge K$ has the parity required of
+$K_1$. This happens first for $k+1=K_1$. From then on $\reg k$ decreases by one in each generation if $4\mid J$, and is 1 in the next one otherwise. So $\reg k=\reg k^{(k+1)}$.
+
+\runin{The interpreter.}Between $h_k$ and the next start, the sample slots are those with $\chi=146+3g_{J-1}+128\,[J\text{ odd}]$ for $k=0$ and $\chi=146+3g+192(1-\reg c)$ for $k\ge1$. These are the classes of the slots $r_k(a)$, and the first sample slot after $h_k$ is
+$r_k(0)$. Let the word of frame $n+k$ have $\ell$ pairs. By \mainref{Lemma}{lem:zone-echoes}(v) the samples in the slots $r_k(a)$ with $a\ge0$ are the fields of this word, followed by a zero and then by arbitrary bits. So the sweep proceeds as in the
+proof of \mainref{Proposition}{prop:serial}. It gives the new scanned bit, field $a$ of the next word is in $\reg{hold}$ after the sample in slot $r_k(a+3)$, and it is in $\reg{late}$ in the slots
+\[
+ r_k(a+4)<q\le r_k(a+5) .
+\]
+This interval contains $q=\mu_k+8+384a$, for which $\chi=\nu_{\reg c}+9$. Indeed $q-r_k(a)$ is $1599$ for $k\ge1$ and $y-4-3g_{J-1}$ for $k=0$, and both numbers lie between $4\cdot384$ and $5\cdot384$. So field $a$ is
+written in slot $\mu_k+9+384a$. Before slot $r_k(4)$ the bit $\reg{late}$ is zero, because the output of the first three samples is zero. After the sample in slot $r_k(3\ell+10)$ the stage bits, $\reg{hold}$ and $\reg{late}$ are zero.
+By \mainref{Lemma}{lem:zones}(iv) this slot comes before $h_{k+1}$, and for $k=K_2$ before $2^{J+1}$. The change of the mode to idle in slot $\mu_{K_2}-1$ does not affect the interpreter.
+
+This completes the induction on $k$. If no frame of the zone lacks an instruction, the controller is idle after $\mu_{K_2}$ and holds frame $n+K_2+1$, and $(*)$ holds for the zone $J+1$. \qed
+
+\subsection{The netlist of the second controller}\label{app:zone-netlist}
+
+The netlist has 784 signals $s_0,\ldots,s_{783}$. The signals $s_0=0$ and $s_1=1$ are constant, $s_2,\ldots,s_{51}$ are the registers, and $s_{52},s_{53},s_{54}$ are the
+inputs $e(q)$, $l(q)$ and $V(q)$. Tables~\ref{tab:zone-netlist} and~\ref{tab:zone-netlist-2} give the vetoes and the drivers. The outputs are $h(q)=s_{415}$, $\omega(q+1)=s_{782}$
+and $\pi(q+1)=s_{783}$. Here $\chi_0,\ldots,\chi_6$ are the binary digits of $\chi\bmod128$, beginning with the lowest, $[\chi\equiv1]$ and $[\chi\equiv2]$ refer to residues modulo
+three, $m_0,m_1,m_2$ are the digits of the number of the mode in the order of the list in Appendix~\ref{app:zone}, where off has the number 0, and $g$, $j$, $\reg n$, $\reg k$ and $u$ are also given by their binary digits. The command
+\[
+ \code{python3 -B papers/finite-start/zone.py}
+\]
+compares the printed tables with those used in Lean. Independently of Lean, it evaluates the netlist for 150\,000 random values of registers and inputs and compares it with Appendix~\ref{app:zone}. It then runs
+the controller on histories that start with $\Omega_0$, and compares its writes with \mainref{Section}{sec:doubling}, zone by zone.
+
+\section{Scope of the verification}\label{sec:supplement-methods}
+
+The statements of this supplement are verified in Lean as follows, with files relative to \code{lean/Strong}.
+\begin{itemize}
+\item Lemma~\ref{lem:strip}: \strongfile{Common/HStrip.lean}: \code{Strip.append}.
+\item Appendix~\ref{app:parallel}: \strongfile{Common/Bank.lean}: \code{read}; \strongfile{Common/Reduction.lean}: \code{consistent}, \code{fires\_at}; \strongfile{Common/FirstHit.lean}: \code{first\_time}.
+\item The bound in Appendix~\ref{app:moves}: \strongfile{Common/SourceTime.lean}: \code{moves}.
+\item Remarks~\ref{prop:storage} and~\ref{rem:rate}: \strongfile{Common/MemoryLower.lean}: \code{decide\_hit}, \code{single\_clock}, \code{write\_bound}.
+\item Proposition~\ref{prop:stride}: \strongfile{Common/SerialStride.lean}: \code{minimum}, \code{minimum\_overlap}, \code{optimal}, \code{overlap\_attained}.
+\item Lemma~\ref{lem:reuse}: \strongfile{Common/DelayReuse.lean}: \code{reuse\_read}, \code{reuse\_write}.
+\item Proposition~\ref{prop:radius}: \strongfile{Common/RadiusLower.lean}: \code{bounds}; \strongfile{Serial/SerialSpace.lean}: \code{required}, \code{any\_space}. The program $u$ of the proof
+is a hypothesis in Lean.
+\item Appendix~\ref{app:follow}: \strongfile{Common/ZoneTheorem.lean}: \code{zone\_controller}.
+\item Appendix~\ref{app:zone-netlist}: \strongfile{Zone/ZoneLogicLatch.lean}: \code{latched}, \code{outs}.
+\end{itemize}
+The limit of the density in Remark~\ref{rem:rate} and the statements of Appendix~\ref{app:compiler} about the lists and the work space are
+proved on paper only. Table~\ref{tab:zone} describes the function \code{Dev.next} in \strongfile{Common/ZoneControl.lean}.
 
 \input{../shared/acknowledgment}
 \input{../shared/article-references}

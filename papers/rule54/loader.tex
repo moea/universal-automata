@@ -1,346 +1,509 @@
-\section{Printing the Rule~54 input in logarithmic space}\label{sec:loader}
+\section{Initial configurations of linear size}\label{sec:loader}
 
-Fix a binary source machine $M$ with $s$ states and initial state $i$.
-The compiler receives an explicit tape word $w$ of length $n$.
-The head scans its first bit. The left list is empty and the right list
-contains all $m=\max(n-1,0)$ remaining bits, including trailing zeros.
-All other cells are zero, as is the entire tape on empty input.
-Thus $M$ sees the same tape on $w$ and $w0$, but the compiler sees
-different lists. In Theorem~\ref{cor:fixed54} we take $M=U$ and
-$w=e(x)$, where the nonblank blocks preserve even a final zero of
-the description $x$.
+Throughout this section $M$ is a binary machine with $s$ states,
+$q_0$ is one of its states and $w$ is an input word of length $n$,
+with $m=\max(n-1,0)$. The instance in which $M$ starts on $w$ from
+$q_0$ (Section~\ref{sec:machines}) has the tape halves $\lambda$ and
+$\rho$ of Lemma~\ref{lem:compiler}, with values $\lv$ and $\rv$. There
+the list $z_L$ is empty and $z_R$ has
+length $m$. The first factor of $\rho$ has between 80 and $480s$ bits,
+and $F_0,F_1,F_2,F_3$ have $8,28,48,68$ bits. Hence
+\begin{equation}\label{eq:nrho}
+             28m+156\ \le n_\rho\le\ 48m+480s+76 .
+\end{equation}
+The
+tag word $\Pi_1(2\lv,2\rv)$ of the original configuration contains
+both values in unary. Since $\rho$ depends on $w$ and ends in one, its length is
+exponential in $n$. We let the tag system compute the part that depends
+on $w$.
 
-Vukovic's unary counter forces an exponentially long middle on his row
-(Proposition~\ref{prop:output}). Our row carries two short streams.
-One supplies the counter digits and the other tells the tag program when
-to release the interpreter.
+\subsection{Building one counter during the computation}\label{sec:construction}
 
-The deterministic transducer has finite control, a read-only input
-with two endmarkers, one blank semi-infinite work tape over a finite
-alphabet and write-only binary output. Each step reads both scanned
-symbols and a work-origin flag, writes one work symbol, moves each
-head at most one cell and emits at most one bit. Count all work cells
-visited, including initial and final positions.
-
-\Needspace{12\baselineskip}
-\begin{theoremx}[logspace input for Rule~54]\label{thm:loader}
-For each $M,i$ a transducer using $O(\log(n+2))$ work cells prints
-three words $a_-,v(w),a_+$ in spatial order and halts on every $w$.
-The nonempty periods $a_-,a_+$ are fixed and the middle has
-$O(n+1)$ bits. On the row
-\[
-                   \cdots a_-a_-\,v(w)\,a_+a_+\cdots
-\]
-the word $\eta$ of Theorem~\ref{thm:word} occurs if and only if $M$
-halts on $w$ from $i$. The same holds for its eight probes $S_8$.
-The tests allow every translation and every nonnegative elementary
-time. On halting there is exactly one pair of time and origin
-for each test, the same pair for both.
+\begin{theoremx}[halting as the occurrence of a fixed word]\label{thm:loader}
+Let $\varpi$ be the word of 304 cells of Definition~\ref{def:short}.
+There are nonempty binary words $a_-,a_+$ such that for every binary
+machine $M$ and each of its states $q_0$ there is a transducer with the
+following properties. On every input $w$ of length $n$ it halts, uses
+$O(\log(n+2))$ work cells and prints three words $a_-$, $v(w)$ and
+$a_+$, where $v(w)$ has $O(n+1)$ bits, such that for the configuration
+$A(w)={}^\omega a_-\,v(w)\,a_+^\omega$ the following hold.
+\begin{enumerate}
+\item The word $\varpi$ occurs in the orbit of $A(w)$ if and only if
+$M$ halts on $w$ from $q_0$.
+\item If $M$ halts on $w$ from $q_0$, then $\varpi$ has exactly one
+match in the orbit of $A(w)$.
+\end{enumerate}
+The constants in the two bounds depend on $M$ and $q_0$, whereas the
+words $\varpi$, $a_-$ and $a_+$ do not.
 \end{theoremx}
 
-Encode each bit $e$ by $0e$ and end each word with a one. Repeat
-$a_-$ up to cell 3, write $v(w)$ from cell 4 and repeat $a_+$ thereafter.
-We call the row \emph{compact} for its linear number of middle bits.
-Constants may depend on $M,i$. Even before framing, the fixed left
-period has $3{,}820{,}719{,}288{,}877{,}056$ bits.
+We call $A(w)$ the \emph{compact configuration} of $M$, $q_0$ and
+$w$. Its left period $a_-$ has $3{,}820{,}700{,}162{,}850{,}816$ bits.
+For the proof we change the tag system of the interpreter in two
+places. The production of $[98]$ is $[4]$ as in the changed program,
+and the tag system builds the right counter of
+$\Pi_1(2\lv,2\rv)$ itself, from the binary expansion of $\rv$. We call
+the letters that do this the \emph{loader} and the part of the
+computation in which they are selected \emph{loading}. The left
+counter is still written in unary. Let $N$ be the least power of two
+with $N\ge n_\rho$, and let $x_1\cdots x_N$ be the binary expansion of
+$\rv$ with $N$ bits, most significant first.
 
-\begin{corollary}[finite input alphabets]
-Rule~54 is Turing universal in Richard's sense~\cite[Definition~1.1]{richard}.
-For every fixed Turing machine on finite words the same two
-unrestricted tests detect halting on a common logspace encoding
-with fixed periods and $O(n+1)$ middle bits for $n$ input symbols.
-\end{corollary}
+\subsubsection*{The schedule of the bits}
+Starting from $r=0$, the loader replaces $r$ by $2r+x_j$ for
+$j=1,\ldots,N$. It finds $x_j$ as the last bit of a first word of $N$
+bits and stops when the last bit of a second word is a one. Between
+two bits it replaces the concatenation of the two words by its
+prefix sums modulo two.
+
+\begin{definition}[prefix sums and streams]\label{def:streams}
+For a binary word $z=z_1\cdots z_k$ let $\pre(z)$ be the word of
+length $k$ whose entry at position $j$ is
+$z_1\oplus\cdots\oplus z_j$. For integers $j,k\ge0$ we write
+$j\preceq k$ if every bit in the binary expansion of $j$ is at most the
+corresponding bit of $k$. Let $N$ be a power of two and $x_1,\ldots,x_N$ bits. The
+\emph{streams} of $x_1\cdots x_N$ are the words $\xi$ and $\zeta$ of
+length $N$ with
+\begin{equation}\label{eq:pascal}
+       \xi_{N-k}=\bigoplus_{j\preceq k} x_{N-j},\qquad
+       \zeta_{N-k}=1\oplus \xi_{N-k}\qquad (0\le k<N).
+\end{equation}
+\end{definition}
+
+\begin{lemma}[schedule]\label{lem:schedule}
+Let $N$ be a power of two and let $\xi,\zeta$ be the streams of
+$x_1\cdots x_N$. For $1\le j\le N$ the entry of $\pre^j(\xi\zeta)$ at
+position $N$ is $x_j$, and its entry at position $2N$ is one if $j=N$
+and zero otherwise.
+\end{lemma}
 \begin{proof}
-Give tape symbols distinct $b$-bit blocks, reserving $0^b$ for
-blank. For instance, $01,10$ distinguish binary inputs from blank,
-even a final zero. Empty input starts on a blank block.
-
-From a block's first bit, finite control reads the symbol and
-returns. Halt on a missing instruction. Otherwise rewrite the block
-and reach the first bit of the required neighbour or the same block
-for a stationary move. Left and right moves suffice, preserving
-alignment and halting. Supply the $bn$ input bits to the printer of
-Theorem~\ref{thm:loader} by rescanning with a logarithmic position counter.
-\end{proof}
-
-\subsection{The cost of the original row}\label{sec:original}
-
-In Cook's Rule~110 compiler one can add states to the source machine
-to write its input~\cite[Section~1.2]{cook09}. Here the source table
-stays fixed. Even moving the cuts cannot make the original row short.
-
-\phantomsection\label{lem:compiler}\begin{compilerlemma}[from Vukovic~\cite{u15compiler}]
-Let $M$ start in state $i$ scanning $\alpha$, with lists $u_L,u_R$ to
-the left and right, nearest bit first. At gap zero the interpreter
-starts in state zero scanning zero. Read both halves outwards from
-the head, least significant bit first. The left half depends only
-on $M$. The right half is
+On the words of length $2N$, regarded as vectors over the field with
+two elements, let $\sh$ be the shift with $(\sh z)_j=z_{j-1}$ and
+$(\sh z)_1=0$. Then $\pre=(I+\sh)^{-1}$. Since $N$ is a power of two
+and $\sh^{2N}=0$, repeated squaring gives
+$\pre^N=(I+\sh^N)^{-1}=I+\sh^N$, and hence
+$\pre^N(\xi\zeta)=\xi\,1^N$. By the theorem of
+Lucas~\cite[Section~XXI]{lucas1878}, of which Fine~\cite{fine47} gives
+a short proof, the
+binomial coefficient $\binom kj$ is odd exactly when $j\preceq k$.
+Hence, for $0\le k<N$,
 \[
- \rho=(01)^{40(6i+\alpha+1)}F_0\,G(u_R)\,F_3\,G(u_L^{\mathrm{rev}}),
- \qquad F_j=(01)^{10j+3}11 ,
+        \pre^{N-k}(\xi\zeta)=(I+\sh)^k(\xi\,1^N)
+                  =\bigoplus_{j\preceq k}\sh^j(\xi\,1^N).
 \]
-where $G$ replaces each bit $b$ by $F_{1+b}$. The interpreter halts
-if and only if $M$ halts on this input.
-\end{compilerlemma}
-\begin{proof}
-Apply Vukovic's halting equivalence~\cite{u15compiler} at gap zero.
-The \href{https://github.com/SpectralOP/rule54/blob/2be37e794e10230edf76c3546af7b595976b7c4c/lean/Rule54Lean/UniversalCheckpoint.lean\#L37-L45}{initial tape}
-puts the program on the left. On the right the
-\href{https://github.com/SpectralOP/rule54/blob/2be37e794e10230edf76c3546af7b595976b7c4c/lean/Rule54Lean/Clockwise.lean\#L179-L185}{compiler}
-places the control, mark, right list, boundary and reversed left list.
-Each state has \href{https://github.com/SpectralOP/rule54/blob/2be37e794e10230edf76c3546af7b595976b7c4c/lean/Rule54Lean/U15Universal.lean\#L9-L12}{six controls},
-starting with the two for scanned bits zero and one in that order. The
-\href{https://github.com/SpectralOP/rule54/blob/2be37e794e10230edf76c3546af7b595976b7c4c/lean/Rule54Lean/U15BiTag.lean\#L10-L17}{frame}
-at index $6i+\alpha$ has $40(6i+\alpha+1)$ zeros. Mark, zero, one
-and boundary have frames $0^{10j+3}11$ for $j=0,1,2,3$ respectively.
-\href{https://github.com/SpectralOP/rule54/blob/2be37e794e10230edf76c3546af7b595976b7c4c/lean/Rule54Lean/U15Print.lean\#L7-L8}{Replacing}
-each zero by $01$ gives $\rho$.
+The entry at position $2N$ is the number of $j\preceq k$ modulo two,
+which is one only for $k=0$. The entry at position $N$ is
+$\bigoplus_{j\preceq k}\xi_{N-j}$, in which $x_{N-j'}$ occurs once for
+each $j$ with $j'\preceq j\preceq k$, that is an even number of times
+if $j'\preceq k$ and $j'\ne k$, and once if $j'=k$. The entry is therefore
+$x_{N-k}$.
 \end{proof}
 
-\begin{proposition}[printed length]\label{prop:output}
-In every presentation of the starting row of Theorem~\ref{thm:E} on
-$w$ by two periodic tails and a finite middle, the middle has
-at least $2^{28m+155}$ cells. This holds for arbitrary cuts, positive
-periods and translations. Even the middle alone cannot be printed in
-deterministic logarithmic space for all inputs.
-\end{proposition}
+\begin{example}\label{ex:1011}
+For $N=4$ and $x_1\cdots x_4=1011$ the streams are $\xi=1101$ and
+$\zeta=0010$. Table~\ref{tab:1011} shows the words $\pre^j(\xi\zeta)$
+and the values of $r$.
+\end{example}
 
+\begin{table}[ht]
+\centering\small
+\caption{The schedule of Example~\ref{ex:1011}. The underlined bits
+are the bits $x_j$ and, in the second half, the bit that ends
+loading.}\label{tab:1011}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Number $j$ of prefix sums &0&1&2&3&4\\\midrule
+First half of $\pre^j(\xi\zeta)$ &1101&100\underline{1}&111\underline{0}&101\underline{1}&110\underline{1}\\
+Second half of $\pre^j(\xi\zeta)$ &0010&110\underline{0}&100\underline{0}&000\underline{0}&111\underline{1}\\
+Value of $r$ &0&1&2&5&11\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection*{The loader}
+Some letters of the tag system of Definition~\ref{def:tag} have the
+same production as another letter. Identifying them makes room for
+the loader.
+
+\begin{table}[ht]
+\centering\small
+\caption{The folding map $f$ and the names of the loader letters. The
+last three letters are used only in
+Proposition~\ref{prop:both}.}\label{tab:fold}
+\begin{tabular}{@{}l*{10}{c}@{}}
+\toprule
+Letter & $\mathtt H$ & $\mathtt Q$ & $\mathtt V$ & $\mathtt U$ & $\mathtt L$ &
+ $\mathtt W$ & $\mathtt A$ & $\mathtt X$ & $\mathtt Z$ & $\mathtt B$\\
+Code $j$ &18&19&20&39&40&46&47&56&57&58\\
+$f(j)$ & 8&9&10&29&30&9&10&49&50&48\\
+\midrule
+Letter & $\mathtt Y$ & $\mathtt S$ & $\mathtt I$ &
+ $\mathtt F$ & $\mathtt R$ & $\mathtt E$ & $\mathtt T$ &
+ $\mathtt{S'}$ & $\mathtt{I'}$ & $\mathtt{F'}$\\
+Code $j$ &59&60&69&70&78&79&80&86&87&125\\
+$f(j)$ &49&50&26&27&68&26&27&9&10&5\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering\small
+\caption{Productions of the loader letters and of the guard in the
+compact program.}\label{tab:loader}
+$\begin{array}{@{}llllll@{}}
+\toprule
+ \mathtt H\mapsto\mathtt{VV} & \mathtt U\mapsto\mathtt{WW} &
+ \mathtt A\mapsto\mathtt{BY} & \mathtt X\mapsto\mathtt{YBZ} &
+ \mathtt S\mapsto\mathtt{IF} & \mathtt R\mapsto\mathtt{TT}\\
+ \mathtt V\mapsto\mathtt{HQ} & \mathtt W\mapsto\mathtt{UL} &
+ \mathtt B\mapsto\mathtt{AZ} & \mathtt Y\mapsto\mathtt{XZ} &
+ \mathtt I\mapsto\mathtt{SZ} & \mathtt T\mapsto\mathtt{RERE}\\
+ \mathtt Q\mapsto[0]\,[1] & \mathtt L\mapsto[2]^2 &
+ \mathtt Z\mapsto\varepsilon & [0]\mapsto[0]^2 &
+ \mathtt F\mapsto\mathtt{SZRE} & \mathtt E\mapsto[3]^2\\
+\bottomrule
+\end{array}$
+\end{table}
+
+\begin{lemma}[folding]\label{lem:folding}
+Let $\pi$ be the tag system of Definition~\ref{def:tag}, and let $f$
+be the map on its letters that is given by Table~\ref{tab:fold}, or by
+its first seventeen columns, and fixes every other letter. Then
+$\pi(f(j))=\pi(j)$ and $f(f(j))=f(j)$ for every letter $j$, the
+letters $0$, $98$, $99$ and $100$ are fixed, and no other letter is
+mapped to $98$. Consequently the tag system $\pi'$ with
+$\pi'(j)=f(\pi(j))$, where $f$ is applied to each letter of a word,
+satisfies $\pi'(f(j))=f(\pi(j))$ for every letter $j$, so that $f$
+maps every step of $\pi$ to a step of $\pi'$.
+\end{lemma}
 \begin{proof}
-Here $u_L$ is empty and $u_R$ has length $m$. The control takes
-80 to $480s$ bits. Since $F_0,F_1,F_2,F_3$ have lengths $8,28,48,68$
-respectively, $n_\rho=|\rho|$ satisfies
+The first four assertions are read off from
+Definition~\ref{def:tag}, the table of the
+interpreter~\suppref{Table}{tab:u15} and Table~\ref{tab:fold}. For
+example $\pi(18)=\pi(8)=[1]\,[2]^2$. They give
+$\pi'(f(j))=f(\pi(f(j)))=f(\pi(j))$.
+\end{proof}
+
+We call $\pi'$, restricted to the letters that $f$ fixes, the
+\emph{folded tag system}. For example $\pi(11)=[18]\,[15]$ becomes
+$\pi'(11)=[8]\,[15]$. The letters that $f$ moves do not occur in its
+productions and are the \emph{loader letters}. We denote them by the
+capital letters of Table~\ref{tab:fold}, in typewriter type.
+
+
+\begin{definition}[compact program and loading words]\label{def:compact}
+The \emph{compact program} is the cyclic program
+(Definition~\ref{def:weighted}) of the tag system that consists of the
+folded tag system for the first seventeen columns of
+Table~\ref{tab:fold}, in which the production $[99]$ of the letter
+$[98]$ is replaced by $[4]$, and of the productions of
+Table~\ref{tab:loader} for the seventeen loader letters. Let $\sigma$
+and $\sigma'$ be the substitutions on binary words with
 \[
-             28m+156\ \le n_\rho\le\ 48m+480s+76 .
+ \sigma(0)=\mathtt{AZ},\qquad\sigma(1)=\mathtt{XZ},\qquad
+ \sigma'(0)=\mathtt{BY},\qquad\sigma'(1)=\mathtt{YBZ}.
 \]
-The first bit is least significant and the last is one, so
-$r_*=\operatorname{value}(\rho)\ge2^{n_\rho-1}$. At two letters per unit
-and 198 bits per letter the queue has $u\ge396\cdot2^{28m+155}$ data
-slots.
+For binary words $\phi,\psi$ of length $N$ and an integer $r\ge0$ the
+\emph{loading word} is
+\[
+ \Lambda(\phi,\psi,r)=\mathtt{HQ}\,(\mathtt{UL})^{\lv}\,[0]^2\,\sigma(\phi)\,
+    \mathtt{SZ}\,(\mathtt{RE})^r\,\sigma(\psi).
+\]
+\end{definition}
 
-With $P,C$ as in Theorem~\ref{thm:E}, cell $z_j=4Pj+2$ is one for
-$1\le j\le u$ since both records start with $\mathtt f$. It is zero
-for $j>u$ and for nonpositive multiples of $C$, since receivers and
-the first subtractor of each cycle start with $\mathtt c$.
-A left tail of period $p$ containing $z_C$ would agree there and
-$4PC$ periods back at $z_{C-Cp}$. A right tail of period $q$ containing
-$z_u$ would agree there and $4P$ periods later at $z_{u+q}$. Both
-are impossible. Hence the middle contains $[z_C,z_u]$, of length
-$4P(u-C)+1\ge2^{28m+155}$. Translation moves both witnesses together.
+The letters $[0]$, $[1]$, $[2]$ and $[3]$ are the guard and the head
+letter and the two counter letters of state zero, so that
+$\Pi_1(2\lv,2\rv)=[1]\,[2]^{2\lv}\,[0]^2\,[3]^{2\rv}$.
 
-A transducer with $Q$ control states, work alphabet size $A$ and
-space bound $S$ has at most $Q(n+2)S A^S$ configurations on a fixed
-input. Unvisited cells stay blank and the output cannot influence a
-transition. Repetition would preclude termination. Thus a halting
-logspace transducer emits only polynomially many bits.
+\begin{lemma}[loading]\label{lem:loading}
+Consider the tag system of the compact program.
+\begin{enumerate}[label=(\alph*),nosep]
+\item Let $\phi,\psi$ be binary words of length $N$ and $r\ge0$, let
+$\phi',\psi'$ be the words of length $N$ with
+$\phi'\psi'=\pre(\phi\psi)$, and let $b$ and $b'$ be the last bits of
+$\phi'$ and $\psi'$. Two sweeps, which we call an \emph{update}, turn
+$\Lambda(\phi,\psi,r)$ into $\Lambda(\phi',\psi',2r+b)$ if $b'=0$, and
+into this word without its first letter if $b'=1$.
+\item Let $\xi,\zeta$ be the streams of the binary expansion
+$x_1\cdots x_N$ of $\rv$. Starting from $\Lambda(\xi,\zeta,0)$, the
+tag system reaches the word $\Pi_1(2\lv,2\rv)$ after $N$ updates and
+one further sweep, the \emph{release sweep}. Every letter selected
+before that is a loader letter or the guard.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) The length of $\Lambda(\phi,\psi,r)$ is even, so the first sweep
+selects the first letter of every pair and yields
+\[
+ \mathtt{VV}\,(\mathtt{WW})^{\lv}\,[0]^2\,\sigma'(\phi)\,
+    \mathtt{IF}\,(\mathtt{TT})^r\,\sigma'(\psi).
+\]
+The words $\sigma'(0)$ and $\sigma'(1)$ have two and three letters,
+so in the second sweep the parity of the number of letters before the
+image of a bit of $\phi\psi$ is the sum modulo two of the preceding
+bits of $\phi\psi$. At even parity the sweep selects $\mathtt B$ from
+$\mathtt{BY}$, and $\mathtt Y$ and $\mathtt Z$ from $\mathtt{YBZ}$,
+which yield $\mathtt{AZ}$ and $\mathtt{XZ}$. At odd parity the two
+outputs are exchanged. The second sweep therefore yields
+$\sigma(\phi')$ and $\sigma(\psi')$ in place of $\sigma'(\phi)$ and
+$\sigma'(\psi)$. At $\mathtt{IF}$ the parity is $b$, so the sweep
+selects $\mathtt I$ or $\mathtt F$ and yields $\mathtt{SZ}$ followed by
+$b$ copies of $\mathtt{RE}$. Each $\mathtt{TT}$ yields two copies at
+either parity, so that $r$ becomes $2r+b$. If $b'=0$ the word has even
+length before the second sweep and the result is
+$\Lambda(\phi',\psi',2r+b)$. If $b'=1$ it has odd length, the last
+step also deletes the first new letter $\mathtt H$, and the result is
+$\Lambda(\phi',\psi',2r+b)$ without its first letter.
+
+(b) By (a), Lemma~\ref{lem:schedule} and induction, after $j<N$
+updates the word is
+$\Lambda(\phi,\psi,\lfloor\rv/2^{N-j}\rfloor)$ with
+$\phi\psi=\pre^j(\xi\zeta)$, because
+$2\lfloor\rv/2^{N-j}\rfloor+x_{j+1}=\lfloor\rv/2^{N-j-1}\rfloor$.
+Update $N$ has $b'=1$ and gives $r=\rv$. The word then consists of
+$\mathtt Q$ followed by pairs. The release sweep selects $\mathtt Q$
+and the second letter of every pair, of which only $\mathtt L$, the
+guard and $\mathtt E$ have nonempty productions.
+\[
+ \underbrace{\mathtt Q\,\mathtt L^{\lv}\,[0]\,\mathtt Z^N\,\mathtt Z\,
+ \mathtt E^{\rv}\,\mathtt Z^N}_{\text{letters selected}}
+ \quad\longmapsto\quad
+ \underbrace{[0]\,[1]\,[2]^{2\lv}\,[0]^2\,[3]^{2\rv}}_
+             {\text{their productions}} .
+\]
+The word has odd length before this sweep, so its last step also
+deletes the new letter $[0]$ before $[1]$, which leaves
+$\Pi_1(2\lv,2\rv)$. All letters selected so far are loader letters or
+the guard.
 \end{proof}
-
-\subsection{Building the counter during the computation}\label{sec:construction}
-
-Cook and Neary~\cite[Lemma~11]{cookneary19} use parity to double
-a counter to a power of two determined by the data \emph{length}.
-Here we need the \emph{value} in unary while preserving the signal at phase~98,
-using 151 letters and emitting at most four per deletion.
 
 \begin{proof}[Proof of Theorem~\ref{thm:loader}]
-By the \hyperref[lem:compiler]{compiler lemma}, the left counter $l$
-is constant as $w$ varies. Print it in unary. For the right counter
-let $N$ be the least power of two at least $n_\rho$. Write $r_*$
-in $N$ bits $b_1\cdots b_N$, most significant first, padding on the
-left with zeros.
+\emph{The halting read.} Productions of the compact program have at most
+four letters, so each appendant ends in one and has weight $1233$,
+and the part of the proof of Lemma~\ref{lem:signal} that relates pairs
+of letters to reads applies during loading and afterwards. We start
+the cyclic tag system on the weighted code of
+$\Lambda(\xi,\zeta,0)$, with $\xi,\zeta$ as in
+Lemma~\ref{lem:loading}(b). During loading there is no halting read, because
+no selected letter is $[98]$. After loading the tag system
+simulates the folded interpreter up to the first halting read, and no
+other letter is folded onto $[98]$ (Lemma~\ref{lem:folding}). As in the
+proof of Lemma~\ref{lem:signal} there is therefore a halting read if and only
+if $M$ halts on $w$ from $q_0$. Folding fixes the letters $0$, $4$,
+$98$, $99$ and $100$ and maps right counter letters to right counter
+letters. The proof of Lemma~\ref{sec:single-signal} therefore applies, and
+there is at most one halting read.
 
-\runin{One stream for digits and one for timing.}Starting from zero,
-update $r\mapsto 2r+b_j$ once per digit. After update $j$ the first
-stream must end in $b_j$. The second must end in one exactly when $j=N$,
-to release the interpreter. Each update takes inclusive prefix XORs
-across the concatenated streams.
+\emph{The layout.} Let $A(w)$ be the initial configuration
+(Definition~\ref{def:layout}) of the compact program and of the
+weighted code of $\Lambda(\xi,\zeta,0)$. The three pads of this code
+contain ones. No production of Table~\ref{tab:loader} begins with
+$[4]$, and no other letter is folded onto $[4]$. As in
+Lemma~\ref{lem:changed} the appendant $\alpha_{98}$ is therefore the
+only one that begins with $00001$. Proposition~\ref{prop:short} applies
+to $A(w)$ and, with the first part of the proof, gives (1) and~(2).
 
-On $2N$ coordinates over $\mathbb F_2$, let $D_0$ shift right one
-place, inserting zero. The prefix operation is $T=(I+D_0)^{-1}$.
-Since $N$ is a power of two and $D_0^{2N}=0$, repeated squaring gives
-$T^N=(I+D_0^N)^{-1}=I+D_0^N$. For initial streams $\xi,\zeta$ of
-length $N$, this leaves $\xi$ unchanged and adds it to $\zeta$.
-Choose $\zeta$ complementary to $\xi$, so $T^N(\xi\zeta)=\xi\,1^N$.
-
-Work back $k$ updates. Write $j\preceq k$ for inclusion of set bits.
-By Lucas's theorem~\cite{lucas}, $\binom{k}{j}$ is odd exactly when
-$j\preceq k$, giving
-\[
-        T^{N-k}(\xi\zeta)=(I+D_0)^k(\xi\,1^N)
-                  =\bigoplus_{j\preceq k}D_0^j(\xi\,1^N)
-                  \qquad (0\le k<N).
-\]
-Coordinate $2N$ counts subsets modulo two, so it is one only for
-$k=0$. To prescribe coordinate $N$, use the Pascal transform modulo two
-\[
-       \xi_{N-k}=\bigoplus_{j\preceq k} b_{N-j},\qquad
-       \zeta_{N-k}=1\oplus \xi_{N-k}\qquad (0\le k<N).
-\]
-Then coordinate $N$ is $\bigoplus_{j\preceq k}\xi_{N-j}=b_{N-k}$.
-Indeed the multiplicity of $b_{N-i}$ counts $i\preceq j\preceq k$,
-even for $i\preceq k$ with $i\ne k$ and one for $i=k$.
-
-For $1011$, read the underlined bits across each row.
-\[
-\begin{array}{c|ccccc}
-\text{updates} &0&1&2&3&4\\ \hline
-\text{digits} &1101&100\underline{1}&111\underline{0}&101\underline{1}&110\underline{1}\\
-\text{timing} &0010&110\underline{0}&100\underline{0}&000\underline{0}&111\underline{1}\\
-r &0&1&2&5&11
-\end{array}
-\]
-
-\runin{The invariant.}After $j<N$ updates the phase is zero and no
-signal has occurred. In the first tag word below the streams satisfy
-$XY=T^j(\xi\zeta)$ and the counter is $r=r_j=\lfloor r_*/2^{N-j}\rfloor$.
-Since $2r_j+b_{j+1}=r_{j+1}$, the last update gives $r_N=r_*$.
-
-\runin{Two sweeps per digit.}Fold seventeen letters onto retained
-letters with identical original productions. This commutes with tag
-steps and only 98 folds to 98
-(\paperlink[5]{rule54/supplement.pdf}{Appendix~B.1}).
-Use the freed letters for the loader. The digits $\mathtt{0,1,2,3}$
-denote the guard, head and two counters in state zero. Including the
-guard, the loader uses these productions.
-\[
-\begin{array}{@{}llllll@{}}
- \mathtt Q\mapsto\mathtt{VV} & \mathtt U\mapsto\mathtt{WW} &
- \mathtt A\mapsto\mathtt{BD} & \mathtt C\mapsto\mathtt{DBZ} &
- \mathtt P\mapsto\mathtt{IF} & \mathtt R\mapsto\mathtt{TT}\\
- \mathtt V\mapsto\mathtt{QJ} & \mathtt W\mapsto\mathtt{UL} &
- \mathtt B\mapsto\mathtt{AZ} & \mathtt D\mapsto\mathtt{CZ} &
- \mathtt I\mapsto\mathtt{PZ} & \mathtt T\mapsto\mathtt{RERE}\\
- \mathtt J\mapsto\mathtt{01} & \mathtt L\mapsto\mathtt{22} &
- \mathtt Z\mapsto\varepsilon & \mathtt 0\mapsto\mathtt{00} &
- \mathtt F\mapsto\mathtt{PZRE} & \mathtt E\mapsto\mathtt{33}
-\end{array}
-\]
-Set $\sigma(0)=\mathtt{AZ}$, $\sigma(1)=\mathtt{CZ}$,
-$\tau(0)=\mathtt{BD}$ and $\tau(1)=\mathtt{DBZ}$, extending by
-concatenation. Start with $X=\xi,Y=\zeta,r=0$. In each update the first
-sweep selects the first of every pair, giving the second word.
-\[
+\emph{\phantomsection\label{sec:cuts}The three words.}
+$\Lambda(\xi,\zeta,0)$ has $4N+2\lv+6$ letters. With its three pads
+the queue has
+\begin{equation}\label{eq:queue}
 \begin{aligned}
- &\mathtt{QJ}\,(\mathtt{UL})^l\,\mathtt{00}\,\sigma(X)\,
-    \mathtt{PZ}\,(\mathtt{RE})^r\,\sigma(Y),\\
- &\mathtt{VV}\,(\mathtt{WW})^l\,\mathtt{00}\,\tau(X)\,
-    \mathtt{IF}\,(\mathtt{TT})^r\,\tau(Y).
+ n_\beta' &= 198(4N+2\lv+6)+3\cdot396=792N+396\lv+2376\\
+    &\le 76{,}032m+396\lv+760{,}320s+123{,}552
 \end{aligned}
-\]
-In sweep two the parity of the length before a
-stream block is the XOR of all preceding bits of $XY$, since the
-blocks have lengths two and three. At even parity $\mathtt{BD}$
-selects $\mathtt B$ and $\mathtt{DBZ}$ selects $\mathtt D$ and
-the silent $\mathtt Z$. These give $\mathtt{AZ}$ and $\mathtt{CZ}$
-respectively. Odd parity exchanges the outputs. Thus each new bit
-is the inclusive prefix XOR, continued across the stream boundary.
+\end{equation}
+bits, by $N\le2n_\rho+1$ and~\eqref{eq:nrho}. The compact program has
+the station count $C=56{,}932{,}869$. Let $a_-$ consist of the $4PC$
+cells of $A(w)$ that end at cell~3, which form one period of the
+program, and $a_+$ of the $4P$ cells of one slot that holds a
+receiver. Let $v(w)$ consist of the cells from 4 to
+$4P(n_\beta'+1)-1$ of $A(w)$, that is of the remaining $4P-4$ cells of
+slot zero and of one slot for each bit of the queue, in reverse order.
+Then $A(w)={}^\omega a_-\,v(w)\,a_+^\omega$ and
+$|v(w)|=4P(n_\beta'+1)-4=O(n+1)$. The words $a_-$ and $a_+$ are
+determined by the compact program and the receiver, and hence do not
+depend on $M$, $q_0$ or $w$.
 
-Let $b,h'$ be the new last bits of the two streams. At $\mathtt{IF}$
-the parity $b$ selects $\mathtt I$ or $\mathtt F$, giving
-$\mathtt{PZ}$ followed by $b$ copies of $\mathtt{RE}$. Each
-$\mathtt{TT}$ gives two copies at either parity. Thus $r$ becomes
-$2r+b$. At $h'=0$ the starting form returns with the new data,
-proving the invariant by induction. At $h'=1$ we have just built $r_*$.
-The old word has odd length, so the last deletion pairs the last old
-letter with the first fresh letter, $\mathtt Q$ of $\mathtt{QJ}$.
-Any intervening pads take 396 reads apiece and preserve the phase
-(Lemma~\ref{lem:signal}).
-
-\runin{Release.}Removing $\mathtt Q$ leaves $\mathtt J$ followed by pairs. Thus the
-release sweep selects $\mathtt J$ and the second letter of every pair.
-Only $\mathtt J,\mathtt L,\mathtt0,\mathtt E$ contribute output.
-\[
- \underbrace{\mathtt J\,\mathtt L^l\,\mathtt0\,\mathtt Z^N\,\mathtt Z\,
- \mathtt E^r\,\mathtt Z^N}_{\text{letters selected in order}}
- \quad\longmapsto\quad
- \underbrace{\mathtt{01}(\mathtt{22})^l\mathtt{00}(\mathtt{33})^r}_
-             {\text{concatenated productions}} .
-\]
-Again the odd length of the old word costs one fresh letter,
-$\mathtt0$ of $\mathtt{01}$. Discarding it leaves $\mathtt1$ at
-phase zero. Erasing pads gives the folded interpreter word
-$\mathtt1(\mathtt{22})^l\mathtt{00}(\mathtt{33})^{r_*}$.
-Only loader letters and the guard have been selected, so no signal
-has occurred.
-
-\runin{Changing the program.}The pair argument of
-Lemma~\ref{lem:signal} applies throughout loading and folded
-interpretation. With unchanged frames and padding and at most four
-letters per production, each appendant still ends in one and has
-weight $1{,}233$. The queue reads one at phase~98 exactly on halting.
-Folding fixes $0,98,99,100$ and their productions, so the
-\hyperref[sec:single-signal]{signal remains unique}.
-
-The three initial pads supply three ones. With pitch $P$ and
-reset $(8,1242)$, Lemma~\ref{lem:geometry} applies. The recurrence in
-Section~\ref{sec:detector} gives $C'=56{,}933{,}154$ and $D'=20{,}864{,}914$.
-The check \repofile{lean/Rule54/logspace.py}{\code{logspace.py}}
-reconstructs both sums and recovers the table for station $K$ in
-Section~\ref{sec:word} at all 396 phases, including the wrap from 395
-to 0. At phase~98 both programs emit just letter 99 with identical
-padding and reset. Thus all 165,819 stations agree through $\ell-2$,
-and the gap and train agree through $h+1$. Hence the
-\hyperref[cor:every-match]{corollary to Theorem~\ref{thm:word}}
-applies throughout the compact orbit. Any match must lie in
-a signalling read, excluding all of loading. On the unique such read
-in a halting run, Lemma~\ref{lem:geometry} again gives exactly one
-crossing at $LP+P/2$.
-
-\runin{\phantomsection\label{sec:cuts}What to print.}The initial queue contains $4N+2l+6$ real frames
-and three padding tokens. Its length in bits is
-\[
-\begin{aligned}
- u' &= 198(4N+2l+6)+3\cdot396=792N+396l+2{,}376\\
-    &\le 76{,}032m+396l+760{,}320s+123{,}552 ,
-\end{aligned}
-\]
-using $N\le2n_\rho+1$ and the bound on $n_\rho$. Cut after cell 3 and before
-$4P(u'+1)$. Read the $4PC'$ cells ending at 3 left to right for the
-left period, and one receiver slot of $4P$ cells for the right.
-The middle contains the remaining $4P-4$ cells of slot zero and
-one slot per bit in reverse queue order. Slot $u'$ holds the queue
-head and the trigger starting at digit $u'P+P/2$. Placing these
-$|v(w)|=4P(u'+1)-4$ bits from cell 4 restores the initial row.
-
-\runin{How large is the constant?}Consider the one-state machine
-that moves right on zero, leaving it unchanged, and halts on one.
-On blank input, compiling this machine directly before substituting $U$
-produces a middle of length strictly between $2^{8105}$ and $2^{8106}$.
-The cost comes from expanding the value of an 8,071-bit left stack in unary.
-\paperlink[6]{rule54/supplement.pdf}{Supplementary Appendix~B.2}
-gives the calculation and sample cells.
-
-\runin{Computing one output bit.}Compute each word's length and any indexed bit.
-Concatenation uses the first length. Reversal and dropping a head just
-reindex. For unequal substitution blocks rescan, summing prefix
-lengths to locate the block and offset.
-
-Double from one to round up $n_\rho$. For $\xi_{N-k}$ scan $j=k,\ldots,0$.
-Include bit $j$ of $\rho$ (zero-based, extended by zeros) in the XOR
-if the bitwise AND of $j,k$ is $j$. Complement for $\zeta$. Substitute
-frame pairs, drop the head and reverse the queue. Replace bits by
-records and append the head's special block. Add the fixed prefix
-and periods and emit the framed result.
-
-For fixed $M,i$ the loops have constant nesting depth, each with an
-index and accumulator bounded by $O(n+1)$. None stores $r_*$.
-Thus $O(\log(n+2))$ work cells suffice even on empty input
-(\paperlink[5]{rule54/supplement.pdf}{Supplementary Appendix~B}).
+\emph{The transducer.} The transducer computes the length of each word
+that occurs in the construction, and its bit with a given index. For a
+concatenation it uses the length of the first word, and for a
+substitution with images of unequal length it rescans the word and
+adds the lengths of the preceding images. It finds $N$ by doubling
+from one. To obtain $\xi_{N-k}$ it adds modulo two, for
+$j=k,\ldots,0$, the bit $x_{N-j}$ whenever the bitwise conjunction
+of $j$ and $k$ equals $j$. This is the bit of $\rho$ with index
+$j$, or zero if $j\ge n_\rho$. For fixed $M$ and $q_0$ these loops are
+nested to a bounded depth, and each uses an index and an accumulator
+bounded by $O(n+1)$. The transducer never stores $\rv$. Hence
+$O(\log(n+2))$ work cells
+suffice~\suppref{Lemma}{lem:worktape}.
 \end{proof}
 
-\Needspace{7\baselineskip}
-\subsection{The time to load a tape}\label{sec:release-time}
-For fixed $M,i$ loading takes $\Theta(r_*)$ tag deletions, exponential
-even for an immediate halt. Release alone processes $r_*$ counter pairs.
-Any deletion-two loader appending at most four letters gains at most
-two per deletion. To reach \emph{this unary representation} of
-$3+2l+2r_*$ letters from $O(n+1)$ it needs $\Omega(r_*)$ tag deletions.
+\subsection{Building both counters}\label{sec:both}
+The constant in $|v(w)|=O(n+1)$ is exponential in the length of
+$\lambda$, because the initial tag word contains $\lv$ in unary. If both
+counters are built from binary expansions, the middle has linear length in
+$|\lambda|$ as well, which matters when the machine is not fixed.
 
-Each discarded frame emits a pad with 93 ones, each yielding another
-such pad when read. The $2N+1$ sweeps through release take
-$\Theta((N+l+1)93^{2N})$ binary queue reads. The gap between banks grows
-by a bounded positive number of slots per read, giving
-$\Theta((N+l+1)^2\,93^{4N})$ elementary Rule~54 steps through release
-(\paperlink[6]{rule54/supplement.pdf}{Supplementary Appendix~B.3}).
-For the fixed recogniser $U$ on $e(x)$, $l$ is constant and
-$N=\Theta(|x|+1)$. Thus loading takes $2^{\Theta(|x|)}$ elementary
-steps. The computation can then run forever.
+\begin{proposition}[a middle that is linear in the tape halves]\label{prop:both}
+There are nonempty binary words $a''_-,a''_+$ such that
+Theorem~\ref{thm:loader} holds with them in place of $a_-,a_+$ and with a
+middle $v''(w)$ of the following length. If $N$ is the least power of two
+with $N\ge|\lambda|+n_\rho$, then
+\[
+ |v''(w)|=4P(1584N+2773)-4
+   \le4P\bigl(152{,}064\,m+3168\,|\lambda|+1{,}520{,}640\,s+245{,}125\bigr).
+\]
+\end{proposition}
+
+We write $A''(w)$ for the configuration. The proof is given
+in~\suppref{Appendix}{app:both}. The initial word has
+four streams of $N$ bits in place of two.
+
+\subsection{Loading and halting time}\label{sec:release-time}
+For either program, loading ends with the release sweep, when the
+frame of the first letter of $\Pi_1(2\lv,2\rv)$ is at the front of the
+queue.
+
+\begin{proposition}[loading and halting time]\label{prop:loading}
+\begin{enumerate}[label=(\alph*)]
+\item For the compact program, loading takes $O(N^2+N\lv+\rv)$ and at
+least $\rv$ steps of the tag system,
+\[
+ \Theta\bigl((N+\lv+1)\,93^{2N}\bigr)\ \text{reads}\qquad\text{and}\qquad
+ \Theta\bigl((N+\lv+1)^2\,93^{4N}\bigr)\ \text{steps of Rule~54}.
+\]
+\item Let $M$ halt on $w$ from $q_0$, and let the interpreter make $k$
+moves from the tape halves $\lambda$ and $\rho$ until it halts. Then
+the halting read in the orbit of $A(w)$ is preceded by
+$\Theta((N+\lv+1)\,93^{2N+2k})$ reads, and the match of $\varpi$ by
+$\Theta((N+\lv+1)^2\,93^{4N+4k})$ steps of Rule~54.
+\item For the program of Proposition~\ref{prop:both}, with $N$ as
+there, the same bounds on reads and on steps of Rule~54 hold with $N+1$
+in place of $N+\lv+1$.
+\item For fixed $M$ and $q_0$, every tag system with deletion number
+two and productions of at most four letters takes $\Omega(\rv)$ steps
+to reach the word $\Pi_1(2\lv,2\rv)$ from a word of $O(n+1)$ letters.
+\end{enumerate}
+The constants in (a) to (c) do not depend on $M$, $q_0$ and $w$.
+\end{proposition}
+
+Reads are
+numerous because every frame that is deleted without being selected
+appends a pad with 93 ones, each of which appends another such pad when
+it is read~\cite[Section~8]{vukovic54}. Two sweeps simulate one move of
+the interpreter, so each move multiplies the number of pads by $93^2$.
+The number $k$ of moves is polynomial in the running time of $M$.
+
+\begin{lemma}[moves of the interpreter]\label{lem:moves}
+Let $M$ have $s$ states and halt on $w$ from $q_0$ after $T$ steps, and let the
+interpreter make $k$ moves from the tape halves $\lambda$ and
+$\rho$ until it halts. Then
+\[
+ T\ \le\ k\ \le\ c\,s^3\,(T+1)^2\,(n+T+1)^4
+\]
+for an absolute constant $c$.
+\end{lemma}
+
+Neary and Woods~\cite[Section~1, Theorems~2.1 and~3.1]{nearywoods} state a
+time overhead of $O(T^6)$ for their own compiler. We derive the lemma for that
+of~\cite{vukovic54} in the same way. This proof and that of the
+proposition are in~\suppref{Appendix}{app:release-cost}.
+
+\begin{corollary}[slowdown]\label{cor:slowdown}
+Let $M$ have $s$ states and halt on $w$ from $q_0$ after $T$ steps. Then the
+match of $\varpi$ in the orbit of $A(w)$, and also that in the orbit of
+$A''(w)$, occurs after at most
+\[
+ 2^{\,c'\,s^3\,(T+1)^2\,(n+T+1)^4}
+\]
+steps of Rule~54, where $c'$ is an absolute constant. For fixed $M$ and
+$q_0$ it occurs after at least $2^{\Omega(n+T+1)}$ steps.
+\end{corollary}
+\begin{proof}
+We have $N\le2(|\lambda|+n_\rho)+1$ for both programs, $|\lambda|=O(s^2)$
+by~\suppref{Appendix}{app:example}, $n_\rho=O(n+s)$ by~\eqref{eq:nrho}
+and $\lv<2^{|\lambda|}$. By Proposition~\ref{prop:loading}(b) and~(c) the
+binary logarithm of the number of steps is therefore $O(n+s^2+k)$, and
+Lemma~\ref{lem:moves} gives the upper bound. Conversely
+$N\ge n_\rho\ge28m+156$ and $k\ge T$, so the number of steps is at least
+$93^{4N+4k}$ times a constant, which is $2^{\Omega(n+T+1)}$.
+\end{proof}
+
+By Proposition~\ref{prop:loading}(d) and
+$\rv\ge2^{n_\rho-1}$, the number of steps of the tag system is
+exponential in $n$ for every loader of this kind, even when $M$ halts at
+once.
+
+\begin{remark}[the two programs in an example]\label{rem:cost}
+Consider the machine with one state that moves right on a zero, which
+it leaves unchanged, and halts on a one, and the empty input. It has
+$|\lambda|=8071$ and $n_\rho=156$~\suppref{Appendix}{app:example}. Its
+compact configuration has a middle of more than $2^{8105}$ and fewer
+than $2^{8106}$ bits, because $\lv$ is written in unary. For the program
+of Proposition~\ref{prop:both}, $N$ grows from $256$ to $16{,}384$ and
+the middle has $1{,}741{,}812{,}511{,}277{,}052$ bits, about
+$2^{50.6}$. By Proposition~\ref{prop:loading}, and ignoring the
+constants, loading then takes about $2^{214{,}290}$ reads in place of
+about $2^{11{,}419}$.
+\end{remark}
+
+\subsection{The tape at the match}\label{sec:output}
+\begin{proposition}[reading the tape]\label{prop:tape}
+There is an algorithm with the following property, which does not depend
+on $M$, $q_0$ or $w$. Let $M$ halt on $w$ from $q_0$, and let $(t,X)$ be
+the match of $\varpi$ in the orbit of $A(w)$. Given $X$ and access to
+the cells of $R^t(A(w))$, the algorithm reads finitely many of them and
+returns the two lists of bits to the left and to the right of the head
+of $M$ when it halts. The same holds for $A''(w)$.
+\end{proposition}
+\begin{proof}
+\emph{The queue.} Let read $i$ be the halting read. By the proof of
+Proposition~\ref{prop:short}, the match falls into the encounter of
+$G_{16}$ with the terminal that begins at cell $X$, in slot
+$L_i-2051$. At this time the train is still intact and lies in the same
+slot. All slots farther east are at rest. From west to east they
+contain the candidate for the fifth bit of $\alpha_{98}$, the records of
+its first four bits, the records of the remaining queue and, after empty
+slots, the receivers. A slot holds $T_2$ or $T_{18}$ at offset 0 or 5,
+nothing, or a receiver, and a few of its digits decide which. The
+algorithm reads the slots eastwards from $X$ up to the first receiver.
+In the order from east to west, the records spell the remaining queue
+followed by $00001$.
+
+\emph{The tag word.} Let $z$ and $z'$ be the left and the right tape
+half of the interpreter when it halts. By the proof of
+Lemma~\ref{lem:signal}, and because folding fixes the letters $0$ and
+$95$ to $100$, the tag word at the halting read is
+\[
+ [98]\,[95]\,\bigl([99]\,[96]\bigr)^{\bar z}\,[0]^2\,
+ \bigl([100]\,[97]\bigr)^{\bar z'} .
+\]
+The halting read removes the one of the frame of $[98]$. The remaining
+queue therefore consists of $99$ zeros and of blocks of $198$ bits, each
+of which is the frame of a letter or one half of a pad. The ones of pads
+have positions greater than $150$ in their blocks, so $\bar z'$ is the
+number of blocks with a one at position $100$. This number determines
+$z'$ up to zeros at its end.
+
+\emph{The tape.} Let $y_L$ and $y_R$ be the lists to the left and to the
+right of the head of $M$ when it halts. In the notation of
+Lemma~\ref{lem:compiler}, the right half of the interpreter is then
+\[
+ z'=110\;1c_1\,1c_2\cdots1c_r\;11\;F(y_R)\,F_3\,F(y_L^{\mathrm{rev}})\,
+    F_0\,01
+\]
+for some bits $c_1,\ldots,c_r$, up to zeros at the end. This is a theorem
+of our formal development (Section~\ref{sec:10}), which carries the
+simulation of~\cite{vukovic54} on to the halting configuration, and
+\cite[Proposition~9.3]{companionFinite} states and proves it in words. The algorithm deletes the first three bits and
+then pairs of bits as long as they begin with a one. The rest begins with
+a zero, and its factors $F_j=(01)^{10j+3}11$ are read off one after the
+other up to the first $F_0$.
+\end{proof}
+
+The scanned bit and the state of $M$ are not returned, and the state is
+in general not determined by the halting configuration of the
+interpreter~\cite[Proposition~9.3]{companionFinite}. This is no
+restriction for a machine that writes its result to one side of the head
+before it halts.

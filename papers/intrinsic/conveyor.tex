@@ -1,0 +1,101 @@
+\subsection{A smaller automaton without sorting}\label{sec:conveyor}
+If only the area per simulated cell matters, the table can be moved past all
+cells of the block. Constructions in one dimension also move the
+transition table past the cells~\cite{albertculik,durandlose}. In this
+subsection commands move east, and all registers are those of
+Table~\ref{tab:conveyor}.
+
+\begin{lemma}[conveyor]\label{lem:conveyor}
+There is a cellular automaton $\mathcal C$ on the von Neumann
+neighbourhood, with the $138{,}240$ states of Table~\ref{tab:conveyor},
+that has the following property. Let $\beta,\zeta\ge1$ with
+$q\le2^\beta$ and $q^5(3\beta+2)<\beta\zeta$. Then $\mathcal C$ has a
+shift-free simulation of the $\beta\zeta\times\zeta$ grouping of every
+rule in $\mathcal V_q$, with blocks of side $\beta\zeta$ and slowdown
+$3\beta\zeta$. Each simulated cell occupies $\beta$ cells of
+$\mathcal C$.
+\end{lemma}
+
+For the least admissible $\zeta$ the slowdown has order $q^5\log q$ and the
+groups have order $q^{10}\log q$ cells.
+
+\begin{table}[htbp]
+\caption{The components of a state of the conveyor automaton
+$\mathcal C$ and its sixty commands. A comparison names a bit for
+$D$ and, for each of $D_{\mathrm w}$, $D_{\mathrm e}$ and $N$, a bit or no
+test.}\label{tab:conveyor}
+\centering\small
+\begin{tabular}{@{}lrl@{}}
+\toprule
+Component & Values & Role\\\midrule
+foot & 2 & set in the last cell of the column of a simulated state\\
+current bit $z$, copied bit $z'$ & $2\cdot2$ & a bit of the state and of its successor\\
+$D$, $N$ & $2\cdot2$ & copies of the column, moving down and up\\
+$D_{\mathrm w}$, $D_{\mathrm e}$ & $2\cdot2$ & copies of the two neighbouring columns, moving down\\
+flag $M$ & 2 & conjunction of the comparisons so far\\
+result $B$ & 3 & a bit of the value, moving up, or none\\
+phase & 3 & at rest, running or waiting\\
+command & 60 & \textsf{idle}, \textsf{start}, \textsf{load}, \textsf{copy}, \textsf{output} of a bit (2)\\
+ & & or a comparison ($2\cdot3^3=54$)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}
+\emph{The rule.} In each step a cell takes the command of its west
+neighbour. If its own command is \textsf{start}, its phase changes from
+rest to running, from running to waiting, and from waiting to rest. In
+the last case also $z\gets z'$ and $z'\gets0$. A cell that is running before the step
+moreover obeys its own command. The registers are $D$, $N$,
+$D_{\mathrm w}$, $D_{\mathrm e}$, $M$ and $B$. They are \emph{cleared} if
+the first five are set to $0$ and $B$ to none.
+\begin{itemize}
+\item \textsf{load}: $D,N\gets z$, and $D_{\mathrm w}$ and
+$D_{\mathrm e}$ take the current bits of the west and the east neighbour,
+$M\gets1$ and $B\gets{}$none.
+\item A comparison: $M$ stays $1$ only if it is $1$ and the present
+contents of $D$, $D_{\mathrm w}$, $D_{\mathrm e}$ and $N$ agree with the
+bits named by the command. At the same time $D$, $D_{\mathrm w}$ and
+$D_{\mathrm e}$ are taken from the cell above and $N$ from the cell
+below, and $B\gets{}$none.
+\item \textsf{output} of a bit: in a foot $B$ becomes this bit if $M=1$ and
+none if $M=0$. Every other cell takes $B$ from the cell below. Further
+$D,N,D_{\mathrm w},D_{\mathrm e}\gets0$.
+\item \textsf{copy}: if $B$ is a bit, $z'\gets B$. Then the registers are
+cleared.
+\item \textsf{idle} and \textsf{start}: the registers are cleared.
+\end{itemize}
+
+\emph{The program.} Each simulated state is written in binary in a
+column of $\beta$ cells, with bit $i$ in row $i$ from the top. Every
+row of a block carries the same periodic stream of $w=\beta\zeta$
+commands. The command \textsf{start} is at the west edge at step $0$ and
+is followed by $3\beta+2$ commands for each of the $q^5$ entries of the
+transition table, and then only by \textsf{idle}. All cells of a column receive
+the same command simultaneously, one step after the column to the west.
+The commands of the entry $(o,\omega,e,n,s)\mapsto z^*$ are \textsf{load},
+$2\beta$ comparisons, the \textsf{output} of the bits $0,\ldots,\beta-1$
+of $z^*$ in this order, and \textsf{copy}. Number the comparisons from $0$.
+Before comparison $j<\beta$, the registers $D$, $D_{\mathrm w}$ and $D_{\mathrm e}$
+of the foot contain bit $\beta-1-j$ of the state itself and of its west
+and east neighbours, and they are tested for the bits of $o$, $\omega$ and $e$.
+Before comparison $\beta+j$, the register $D$ contains bit
+$\beta-1-j$ of the north neighbour and is tested for $n$. Before comparison $1+j$, the
+register $N$ contains bit $j$ of the south neighbour and is tested for
+$s$. All other tests are omitted. After the comparisons $M=1$ in the foot exactly if the five
+states around the cell are the arguments of the entry. In this case
+bit $i$ of $z^*$ has reached row $i$ of the column when \textsf{copy} arrives.
+Exactly one entry has this property, so $z'$ contains the next state
+after the last entry.
+
+\emph{The phases.} Column $x$ of a block, $0\le x<w$, receives
+\textsf{start} at the steps $x$, $x+w$ and $x+2w$ of a round. It begins to run
+at the first, ends its run at the second and replaces its bits at the
+third. It reads the current bits of its neighbours only under
+\textsf{load}, before step $2w$, and no column replaces its bits before
+step $2w$. At step $3w$ the stream is in its initial position, all
+columns are at rest and their registers are cleared. The configuration
+is the encoding of the next simulated configuration. The numbers of values in
+Table~\ref{tab:conveyor} multiply to
+$2^8\cdot3\cdot3\cdot60=138{,}240$.
+\end{proof}

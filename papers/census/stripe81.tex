@@ -1,48 +1,98 @@
-\subsection{The alternating background of rule~131}
-Péter Naszvadi~\cite{naszvadi21} gave a six-lane cylinder running
-Rule~110 in B03/S0V. The suffix V denotes the von Neumann
-neighbourhood~\cite{golly}. We repeat its component on a half-plane,
-with one lane for each integer. Adding three live cells per component
-gives Rule~54 with the same binary input, timing and readout
-(Figure~\ref{fig:stripe81}).
+\subsection{The circuit for rule~131}\label{sec:stripe}
+Rule~131 is B03/S0 in the notation of Section~\ref{sec:2.3}, and its
+uniform configurations alternate between the two states. In a post
+to a forum, which is the only source that we know,
+P\'eter Naszvadi~\cite{naszvadi21post} gave a configuration of this
+rule on a cylinder of six lanes that runs Rule~110; he writes the rule
+as B03/S0V, where the suffix V denotes the von Neumann neighbourhood
+in the notation of the simulator Golly~\cite{golly}. We use his configuration on a half-plane,
+with one lane for each integer, and add three live cells to obtain
+Rule~54. A variant with two added cells, which omits $(40,32)$ and
+uses a third kind of pulse, is described
+in~\cite[Proposition~1]{rule110note}; it is a different simulation
+and is not used here.
 
 \begin{figure}[htbp]
 \centering
-\input{figures/fig-stripe81}
-\caption{One component of rule~131 in Naszvadi's coordinates~\cite{naszvadi21}. The 78 black sites give Rule~110. The binary Rule~54 layout adds the three circled sites. The \paperlink[2]{census/rule110.pdf}{two-addition variant}~\cite[Proposition~1]{rule110note} omits $(40,32)$ and uses a third pulse symbol. At the start of each lane the dashed cut separates the cap on the left from the repeated blocks on the right. Add the input marker only to the cap. Lane indices increase downwards, source indices upwards.}\label{fig:stripe81}
+\scalebox{.93}{\input{figures/fig-stripe81}}
+\caption{The component of Definition~\ref{def:131}, in the
+coordinates $(X',Y')$ of~\cite{naszvadi21post}. The 78 black sites give
+Rule~110, and the three circled sites are added for Rule~54. The
+dashed line separates the cap, on the left, from the repeated
+modules. Lane indices increase downwards and source indices
+upwards.}\label{fig:stripe81}
 \end{figure}
 
-For $k\ge0$ and $j\in\mathbb Z$ translate the component by
-$(128k,64j)$, measuring $X$ rightwards and $Y$ downwards.
-In lane $j$ fill columns $0,1$ from $64j+2$ to $64j+4$, and
-put $a(-j)$ at $(2,64j+3)$. All unmarked sites start dead.
-The change of coordinates
+\begin{table}[htbp]
+\caption{The component of Definition~\ref{def:131}. Each height $Y'$ in
+bold is followed by the values of $X'$. The three sites added for Rule~54
+are in parentheses.}\label{tab:stripe81}
+\centering
+\begin{minipage}{.96\textwidth}\footnotesize
+\input{census-stripe-table}
+\end{minipage}
+\end{table}
+
+\begin{definition}[the circuit for rule~131]\label{def:131}
+Let $(X',Y')$ be coordinates of the plane with $X'$ increasing to the
+right and $Y'$ downwards. The \emph{component} is the set of the 81
+sites listed in Table~\ref{tab:stripe81} and shown in
+Figure~\ref{fig:stripe81}. For a row $a$ the configuration
+$C_a$ for rule~131 has live cells at the translates of the component
+by $(128k,64j)$ for all $k\ge0$ and $j\in\mathbb Z$, and at the sites
+with $X'\in\{0,1\}$ and $64j+2\le Y'\le64j+4$ for all $j$; the site
+$(2,64j+3)$ has the state $a(-j)$, and all other sites are dead. The
+exterior state is $\epsilon=0$. The \emph{module} is the filled rectangle that $C_a$ shows on
+$4\le X'\le131$, $-16\le Y'\le47$, and the \emph{cap} for a bit
+$b$ is the one that it shows on $-124\le X'\le3$,
+$-16\le Y'\le47$ when $a(0)=b$, both in the coordinates
 \[
-                 (x,y)=(Y+16,131-X)
+                 (X,Y)=(Y'+16,\ 131-X'),
 \]
-puts the marker and the first $2\times2$ square in the cap.
-Block zero spans $4\le X\le131$ and $-16\le Y\le47$.
-In figure coordinates~\eqref{eq:read} samples $(128k+4,3-64i)$
-at step $516k+4$. See the \paperlink[2]{census/rule110.pdf}{Rule~110
-note, Section~1.1}, for the timing on the cylinder.
+in which they have width $W=64$ and height $H=128$.
+\end{definition}
 
-\runin{Checking both stripes.}
-Give block row $k$ the signed clock $u=T-516k$. Write $\ell,m,r$
-for the source triple centred at $-j$ in generation $k$. The left
-seam of block $j$ carries $m$ and $r\oplus m$ in opposite directions
-at component columns 20 and 59. The right seam replaces $(r,m)$
-by $(m,\ell)$. The bottom history depends only on $m$. The top
-copies the bottom history for the local output bit at $u-516$.
-Only the output function and the three circled sites differ between
-the two checks.
+The module does not depend on $a$ and the cap depends only on $a(0)$;
+the site $(2,3)$ and the first $2\times2$ square of live cells lie in
+the cap. In the coordinates $(X,Y)$ the configuration $C_a$ is the
+one that Definition~\ref{def:circuit} assembles from this module and
+these caps. In the coordinates of the figure the
+readout~\eqref{eq:read} reads the site $(128k+4,\,3-64i)$ at host
+step $516k+4$. The timing on the
+cylinder is explained in~\cite[Section~1.1]{rule110note}.
 
-For each layout Lean checks the eight triples, two caps and blank
-block through step 534, including both lines of every seam. At
-negative times an unused block alternates between two pictures
-leading to a common picture at zero. From step 528 the prescribed
-seams depend only on parity. The whole framed picture repeats at
-534, so the last six steps repeat indefinitely. The seams therefore
-agree at every clock value, including the transition out of the
-waiting phase. At $u=4$ the bottom cell at offset 19 reads $m$.
-This proves~\eqref{eq:read} with $s=v=0$ for both source rules.
-Complementing gives the two simulations in rule~1775.
+\begin{proposition}[rule~131]\label{prop:131}
+The module and the caps of Definition~\ref{def:131} form a circuit
+for rule~131 with the parameters $W=64$, $H=128$, $G=516$, $d=4$,
+$s=0$, $p=19$ and $\chi=0$. If the three added sites are omitted, the
+identity~\eqref{eq:read} holds with these parameters for the
+generations of $a$ under Rule~110 in place of Rule~54. Both
+statements hold for rule~1775 with complemented states.
+\end{proposition}
+\begin{proof}
+Let $\lambda,\mu,\rho$ be the source triple centred at $-j$ in
+generation $k$, and let $\tau=T-516k$ be the signed local time of
+layer $k$. The history prescribed on the left seam of module $j$
+carries $\mu$ and $\rho\oplus\mu$ in opposite directions at the
+columns 20 and 59 of the component. The right seam has the same
+history with $(\rho,\mu)$ replaced by $(\mu,\lambda)$. The history of
+the bottom seam depends only on $\mu$, and the top seam has the
+history of a bottom seam for the new value of $\mu$ at local time
+$\tau-516$. The checks for Rule~54 and Rule~110 differ only in this
+new value and in the three added sites.
+
+In both cases the module for each of the eight triples, the two caps
+and a waiting module were evolved through local time 534 and compared
+with the prescribed histories on all cells of every seam. This finite
+computation is part of the formal proof (Table~\ref{tab:lean}). At
+negative local times the content of a waiting module alternates
+between two filled rectangles, which lead to the same content at
+local time zero. From local time 528 the prescribed histories depend
+only on the parity of the time, and the content of the framed module
+at 534 repeats that at 528, so that the last six steps repeat
+indefinitely. The seam histories therefore agree at every local time,
+including the end of the waiting, and Lemma~\ref{lem:assembly} gives
+the orbit. At $\tau=4$ the cell in column 19 of the lowest line of
+the module shows $\mu$. Complementing all states gives the statements
+for rule~1775.
+\end{proof}

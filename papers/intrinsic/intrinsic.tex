@@ -1,49 +1,37 @@
 \input{../shared/article-preamble}
 \input{../shared/citation-order}
-\hypersetup{pdftitle={Optimal Costs of Exact Square-Block Simulation and Thirteen Universal Classes of Two-State Isotropic Cellular Automata},pdfauthor={Moe Aboulkheir}}
-\theoremstyle{plain}
-\newtheorem*{seamcriterion}{Seam criterion}
-\newtheorem*{toruslemma}{Finite-torus lemma}
-\newtheorem{typical}{Theorem}
-\renewcommand{\thetypical}{1A}
+\hypersetup{pdftitle={The Cost of Intrinsic Simulation in Two-Dimensional Cellular Automata},pdfauthor={Moe Aboulkheir}}
+\input{results}
 \begin{document}
 % Initialise URL fonts before pdfTeX uses them at smaller sizes in the figures.
 {\small\setbox0=\hbox{\nolinkurl{https://hdl.handle.net}}}
-\title[Optimal Costs of Exact Square-Block Simulation]{Optimal Costs of Exact Square-Block Simulation\\
-and Thirteen Universal Classes\\
-of Two-State Isotropic Cellular Automata}
+\title[The Cost of Intrinsic Simulation]{The Cost of Intrinsic Simulation\\
+in Two-Dimensional Cellular Automata}
 \input{../shared/byline}
-\thanks{Technical supplement \alphabettitle~\cite{alphabetsupp}
-(\alphabetlocation).}
+\thanks{A technical supplement~\cite{alphabetsupp} accompanies this article.}
 
 \begin{abstract}
-In exact square-block simulation each target symbol has a distinct
-block. After a fixed number of ticks the host restores the updated
-encoding in place, including all workspace. Every planar cellular
-automaton universal in this sense
-can simulate any labelled $q$-state cross rule with $O(q^5\log q)$
-host cells per target cell and $O(q^{5/2}\sqrt{\log q})$ ticks per
-step. A cross reads the centre and its four neighbours in order.
-
-Both orders are optimal for almost every table. For $q\ge1024$ a
-single set containing at least a $1-4/q$ fraction of all tables
-forces both lower bounds in every fixed host, even with arbitrary
-delay and drift. A short orbit on a five-site periodic quotient
-typically visits every symbol. Commutation of translated host powers
-then lets us recover the code from seven blocks and the orbit.
-A separate two-block count gives hard targets for every $q\ge4$.
-
-Two balanced lookup tables attain the upper bounds. We implement
-them in thirteen classes of two-state isotropic cross rules up to
-state exchange. Lean~4 checks the bounds, including the exceptional
-fraction, and the universality of these classes.
-
-Every host universal in this sense admits a fixed doubly periodic
-exterior and a fixed square pattern. Given a finite change to the
-exterior, deciding whether the pattern occurs anywhere at any time
-is $\Sigma^0_1$-complete under computable many-one reductions.
-In eleven of the thirteen classes, occurrence is decidable on finite
-changes to either uniform exterior.
+A cellular automaton is intrinsically universal if it simulates every
+cellular automaton of its dimension, each simulated cell being encoded
+as a block of cells. We study the cost of such simulations in the plane
+for simulated automata with $q$ states on the von Neumann
+neighbourhood. If an automaton $F$ can simulate every automaton with one
+square block per state and an encoding that is not shifted, it does so with
+blocks of $O(q^5\log q)$ cells and slowdown $O(q^{5/2}\sqrt{\log q})$,
+where the constants depend only on $F$. Both bounds are optimal, and for
+$q\ge1024$ all but a fraction $4/q$ of the local rules require them in
+every cellular automaton, even with a shift. Such a block holds the
+transition table, but it can serve many cells. If a block may encode a
+rectangle of cells, the same orders of block size and slowdown suffice
+with $O(\log q)$ cells of $F$ per simulated cell. For suitable rules
+block size, slowdown, cells per simulated cell and group size are then
+optimal together, and if many steps are simulated at once, some rules
+still need $\Omega(\sqrt{\log q})$ steps of $F$ for each. We also
+show that 26 two-state isotropic automata, among them Banks' automaton,
+are universal for these simulations. Lean~4 verifies these bounds and
+the universality of the 26 automata. A written proof shows that every
+automaton universal in this sense has a $\Sigma^0_1$-complete problem
+of pattern occurrence on a doubly periodic background.
 \end{abstract}
 \maketitle
 \pdfbookmark[1]{\contentsname}{contents}
@@ -52,358 +40,654 @@ changes to either uniform exterior.
 
 \section{Introduction}\label{sec:1}
 
-A $q$-state cross rule has $q^5$ table entries. Reading the four
-neighbours as one input letter gives a finite-state machine with
-$q$ states and $q^4$ letters. Greenberg's programmable logic array
-attains the optimal worst-case VLSI area $\Theta(q^5\log q)$ for
-these tables~\cite{fostergreenberg}\cite[Section~8.4]{greenberg}.
-Kalachev's planar circuits~\cite{kalachev} fit the lookup in a square
-of area $O(q^5\log q)$ (Section~\ref{sec:11}). His depth counts
-forks and logic elements, with zero delay along straight wires.
-Here a signal spends one tick per edge. Can one fixed cellular
-automaton use the same space to receive inputs from adjoining squares,
-compute the answer and reset every square in time proportional to its
-side? And is this much space necessary when the simulator can choose
-the entire block code, delay and translation afresh for each target?
+A cellular automaton is \emph{intrinsically universal} if it can
+simulate every cellular automaton of the same dimension. Each cell of
+the simulated automaton is encoded as a block of cells of the
+simulator, and a fixed number of steps of the simulator reproduces
+one simulated step on encoded
+configurations~\cite{albertculik,ollinger08,bulking2}. Banks gave a
+two-state automaton of this kind on the von Neumann
+neighbourhood~\cite{banks70,banksthesis}, and the bulking preorders
+classify automata by the simulations they
+admit~\cite{bulking1,bulking2}. These results concern the existence
+of simulations. This paper concerns their cost.
 
-Theorem~\ref{thm:universal-cost} answers both questions affirmatively.
-A block of side $w$ uses $w^2$ host cells per encoded target cell.
-The delay $g$ counts host ticks per simulated step. We exclude the
-cost of constructing or listing the code. Each round must restore the
-prescribed blocks down to the last temporary signal (\emph{exact reset}).
-In every universal host of Definition~\ref{def:1}, all tables for a
-given $q$ can share a block side and a delay, both of order
-$q^{5/2}\sqrt{\log q}$. How often must a simulator pay both costs?
-Theorem~\ref{thm:typical} gives the same orders for almost every
-table, with a common set of hard tables for all hosts.
+Two quantities measure the cost of a simulation. Blocks of side $w$
+use $w^2$ cells of the simulator for each simulated cell. The
+\emph{slowdown} $g$ is the number of steps of the simulator for each
+simulated step. We fix the simulator and ask how both must grow with
+the number $q$ of states of the simulated automaton. We take
+simulated automata on the von Neumann neighbourhood. Their local rule
+has $q^5$ entries of $\log_2 q$ bits each, and the block of a state must
+contain this table in some form. The area of order $q^5\log q$ is
+therefore the size of a block and not a price for each simulated cell,
+since one block can serve many cells (Section~\ref{sec:grouping}).
 
-\runin{Why count two blocks?}Even at fixed delay and translation,
-comparing the $q^{q^5}$ tables with all $2^{qw^2}$ lists of $q$
-binary blocks of side $w$ would only force area of order $q^4\log q$.
-Foster and Greenberg~\cite{fostergreenberg} use one input letter to
-drive a machine through every state. We arrange a similar orbit of
-uniform planes, allowing a different delay and translation for
-each target.
+For circuits this order is classical: in the worst case, the area is
+proportional to the number of bits of the table. Kravtsov~\cite{kravtsov},
+as reported by Kalachev~\cite{kalachev}, realised every Boolean function
+of $n$ variables with $O(2^n)$ cellular elements and showed that some
+need this order. Kramer and van Leeuwen~\cite{kramervanleeuwen} proved
+the same for convex chips in Thompson's VLSI model~\cite{thompson79}, and
+Zhukov~\cite{zhukov} and Kalachev treat functions and operators defined
+on part of the inputs. A rule with $q$ states is
+also a finite-state machine whose letters are the $q^4$ states of the
+neighbours. For such machines the optimal worst-case area is
+$\Theta(q^5\log q)$, by Foster and Greenberg~\cite{fostergreenberg} and
+Greenberg~\cite[Section~8.4]{greenberg}.
 
-Run the host for the chosen delay and undo the translation.
-All such maps commute. If two maps agree on the first transition,
-they agree along the entire orbit. Two symbol blocks therefore
-determine the whole code. Section~\ref{sec:optimal} uses two markers
-to ensure that each code works for at most one target in our family.
+A block simulation demands more than a circuit. A signal in a cellular
+automaton advances only one cell per step.
+A block must receive the states of the four adjacent blocks, compute
+its next state and, after exactly $g$ steps, again be the block of a
+state, with no trace of the computation. Conversely, a lower bound
+must hold for every coding map, slowdown and shift, chosen afresh for
+each simulated automaton. We do not count the cost of constructing or
+listing the coding map.
 
-\runin{Why five sites?}A random orbit of uniform planes typically
-repeats too soon. On the quotient $x+2y\bmod5$ a cross sees all
-five sites. A single orbit can now expose all symbols, and the action
-on all $q^5$ such planes determines the entire rule
-(Section~\ref{sec:typical}).
+\runin{Scope.}The lower bounds are proved for simulated automata on
+the von Neumann neighbourhood and for coding maps that assign one
+block to each state or, in Section~\ref{sec:grouping}, to each
+rectangle of states. They do not cover simulations that encode a state
+differently according to its neighbours. Only two bounds on the slowdown
+cover simulations that rescale the simulated automaton in time
+(Theorem~\ref{thm:grouped-area} and Proposition~\ref{prop:per-step}).
+If a block encodes a rectangle, the lower bounds of order $q^5\log q$ hold
+for rules chosen for this purpose, and we do not know whether they hold
+for almost all rules.
 
-The \hyperref[cor:rectangles]{rectangular corollary} gives the same
-worst-case orders for area and delay under Ollinger's definition,
-which allows rectangular blocks and drift~\cite[Definition~1]{ollinger08}.
+The constants depend on the simulator. For one block per state the upper
+bounds are explicit for the 26 rules of Theorem~\ref{thm:A}. For
+rectangles the constants we obtain are astronomically large, since they
+include the cost of simulating an automaton with about $2^{608}$ states
+(Section~\ref{sec:grouping}). In the lower bounds the constants are
+explicit for every simulator if the hard rule may be chosen after it
+(Proposition~\ref{prop:block-lower}). No computable function of a
+universal automaton $F$ bounds the constant in our upper bound for all
+$F$~\supp[19]{sec:constant}{Appendix~E.2}.
 
-\runin{Two hosts one entry apart.}In Banks' two-state
-automaton~\cite[Chapter~V, p.~21, first display]{banksthesis} a dead
-cell is born with three or four live neighbours. A live cell dies
-exactly when it has two live neighbours at right angles. Killing it
-also for two opposite live neighbours makes the rule invariant under
-all permutations of the four neighbours.
+\runin{Main results.}Definition~\ref{def:1} fixes the notion of
+simulation. Each simulated state has one square block of side $w$,
+and $g$ steps of the simulator $F$ map the encoding of every
+configuration to the encoding of its successor, translated by a
+\emph{shift} $d$. A simulation with $d=0$ is \emph{shift-free}, and
+$F$ is \emph{shift-free universal} if it has a shift-free simulation
+of every planar cellular automaton. Such an $F$ is intrinsically
+universal in the usual sense, which also allows rectangular blocks
+and a shift, but not conversely (Example~\ref{ex:shift}). Throughout,
+\[
+   D_q=q^5\lfloor\log_2 q\rfloor .
+\]
 
-The resulting rule, 3474 in the notation of Section~\ref{sec:2.3}, can
-simulate any planar cellular automaton. Even Banks' signal survives
-if we widen the wire from three cells to four~\cite{wire3312early}.
-Ollinger~\cite[Theorem~4]{ollinger08} already credits Banks with binary
-intrinsic universality on the cross, allowing rectangles and translation.
-Theorem~\ref{thm:A} certifies stationary square codes for 26 of the
-4,096 two-state isotropic cross rules, including 3474 and Banks' rule
-3506. They represent thirteen of the 2,080 classes under state exchange.
-Section~\ref{sec:11} explains the two uses of Banks' name.
-We make no priority claim for individual rules.
+\begin{itemize}
+\item In every shift-free universal $F$, one block side and one
+slowdown of order $\sqrt{D_q}$ suffice for all $q$-state von Neumann
+rules, and for each $q\ge4$ some rule, chosen independently of $F$,
+requires $D_q\le C_F\min\{w^2,g^2\}$ in every simulation, even with a
+shift (Theorem~\ref{thm:universal-cost}). The orders persist for
+rectangular blocks (Corollary~\ref{cor:rectangles}).
+\item For $q\ge1024$ the same lower bounds hold for a fraction at
+least $1-4/q$ of the $q$-state von Neumann rules, in every planar
+cellular automaton (Theorem~\ref{thm:typical}).
+\item If a block encodes a rectangle of simulated cells, the same
+orders of area and slowdown suffice with $O(\log q)$ cells of $F$ per
+simulated cell (Theorem~\ref{thm:grouped}). For suitable rules, chosen
+independently of $F$, every such simulation requires
+$D_q\le C_F\min\{w^2,g^2\}$ (Theorem~\ref{thm:grouped-area}), and the
+area per simulated cell, the area of a block, the slowdown and the size
+of a group are optimal together (Corollary~\ref{cor:group-size}). If $F$
+carries out $T$ steps at once, other rules require $g\ge c_FT\sqrt{\log q}$
+(Proposition~\ref{prop:per-step}).
+\item Of the $4{,}096$ two-state isotropic von Neumann rules, 26 are
+shift-free universal, with explicit block sides and slowdowns
+(Theorems~\ref{thm:A} and~\ref{thm:optimal}). They represent thirteen
+of the $2{,}080$ classes under complementation of the states.
+\item Every shift-free universal automaton has a doubly periodic
+background and a square pattern whose occurrence in the orbit of a
+finite perturbation of the background is $\Sigma^0_1$-complete
+(Proposition~\ref{prop:periodic}).
+\end{itemize}
+Lean~4 checks Theorems~\ref{thm:universal-cost}, \ref{thm:typical},
+\ref{thm:grouped}, \ref{thm:grouped-area} and~\ref{thm:A},
+Corollary~\ref{cor:group-size} and
+Proposition~\ref{prop:per-step}. Corollary~\ref{cor:rectangles} and the
+hardness in Proposition~\ref{prop:periodic} have written proofs only
+(Section~\ref{sec:10}).
 
-\runin{Proof plan.}Sections~\ref{sec:5} and~\ref{sec:6} build the lookup
-in a directed grid $\mathcal X$. For the upper bound $F$ simulates
-$\mathcal X$. For the lower bound $\mathcal X$ simulates $F$, so
-Section~\ref{sec:optimal} need only count codes in $\mathcal X$.
-This proves Theorem~\ref{thm:universal-cost}. Section~\ref{sec:7}
-then implements $\mathcal X$ in a street automaton $U$ and $U$ in
-the thirteen binary representatives by finite certificates.
+\runin{Lower bounds.}The lower bounds are counting arguments in the
+tradition of Shannon~\cite{shannon49}, who showed that almost all
+Boolean functions of $n$ variables need switching circuits with of the
+order of $2^n/n$ elements. Lupanov~\cite{lupanov58} proved the
+matching asymptotic upper bound for circuits of gates. A direct count
+is too weak here. Even at a
+fixed slowdown and shift, comparing the $q^{q^5}$ rules with all
+$2^{qw^2}$ lists of $q$ binary blocks of side $w$ would only force an
+area of order $q^4\log q$. Foster and
+Greenberg~\cite{fostergreenberg} use one input letter to drive a
+machine through every state. We use an orbit of uniform configurations
+in the same way, while allowing each simulated rule its own slowdown
+and shift. Consider the power of the simulator given by the slowdown,
+composed with the translation that undoes the shift. Any two such
+maps commute. If two of them agree on the first transition of the
+orbit, they agree along the entire orbit. Two blocks therefore
+determine the whole coding map. In Section~\ref{sec:optimal} two marker
+states ensure that each coding map serves at most one rule of a large
+family.
 
-\runin{What the exterior supplies.}Encoding the blank symbol tiles
-the plane periodically. Section~\ref{sec:finite} shows how this tiling
-lets a fixed square detect halting on finite disturbances. In 3506,
-for example, confinement makes occurrence decidable on either
-uniform exterior~\cite[Section~10]{companionFinite}.
+A uniform orbit of a random rule typically repeats too soon to visit
+every state. Section~\ref{sec:typical} replaces it by an orbit of
+configurations that are constant on the classes of $x+2y\bmod5$.
+If a block encodes a rectangle, there are too many blocks for such an
+orbit, and a block can be much larger than the slowdown. For
+Theorem~\ref{thm:grouped-area} we use rules whose transition table can be
+recovered from a neighbourhood of side $O(g)$ of a corner of four blocks.
 
-\needspace{10\baselineskip}
-\section{Rules and block simulations}\label{sec:2}
+\runin{Upper bounds.}Sections~\ref{sec:5} and~\ref{sec:6} build the
+lookup in a fixed automaton $\mathcal X$ whose cells apply one of
+thirteen operations to two bits. Two lookup tables share an array
+whose dimensions are balanced, and two diagonal wavefronts deliver
+every pair of signals to its meeting point at the same step. Since two
+universal automata simulate each other, the least costs in them agree up
+to constant factors (Lemma~\ref{lem:composition}). It therefore suffices
+to construct the lookup in $\mathcal X$ and to count coding maps in any one
+universal automaton. Section~\ref{sec:7}
+implements $\mathcal X$ in a second automaton $U$ with two kinds of
+gate, and $U$ in the thirteen two-state classes by finite certificates.
+For groups of cells, Section~\ref{sec:grouping} sorts the requests of
+all cells together with the transition table, in an automaton whose
+number of states does not depend on $q$.
+
+Sections~\ref{sec:3} to~\ref{sec:6} prove the results on costs without
+using the two-state automata of Section~\ref{sec:7}. Of the later
+sections Section~\ref{sec:3} uses only that a shift-free universal
+automaton exists. The proofs in
+Sections~\ref{sec:7} and~\ref{sec:finite} do not use
+Section~\ref{sec:3}, and Section~\ref{sec:finite} is about
+undecidability only.
+
+\runin{Banks' automaton and its neighbour.}In Banks' two-state
+automaton~\cite[Chapter~V]{banksthesis} a dead
+cell becomes live with three or four live neighbours, and a live cell
+dies exactly when it has two live neighbours at right angles. If it
+also dies with two opposite live neighbours, the rule becomes
+invariant under all permutations of the four neighbours. The resulting
+rule is numbered 3474 in Section~\ref{sec:2.3}, and Banks' rule 3506.
+Rule 3474 is shift-free universal, and even Banks' signal survives if
+the wire is widened from three cells to four~\cite{wire3312early}.
+Ollinger~\cite[Theorem~4]{ollinger08} already credits Banks with
+intrinsic universality of a two-state automaton on the von Neumann
+neighbourhood, with rectangular blocks and a shift.
+Theorem~\ref{thm:A} gives shift-free simulations with square blocks
+for both rules. We make no priority claim for individual rules.
+
+\section{Preliminaries}\label{sec:2}
 
 \subsection{Cellular automata}\label{sec:2.1}
 
-A planar cellular automaton has a finite state set $S$, a finite list
-of offsets in $\mathbb Z^2$ (its \emph{neighbourhood}) and a local rule
-mapping the states at those offsets to the next state. Updating all sites
-simultaneously defines the global map $F$ on configurations
-$c\in S^{\mathbb Z^2}$. A configuration is \emph{still} if $F(c)=c$.
-For binary rules 1 is \emph{live} and 0 \emph{dead}.
-We take $x$ increasing eastwards and $y$ southwards. A \emph{cross rule}
-reads five sites in the order centre, west, east, north, south.
+A (two-dimensional) \emph{cellular automaton} has a finite set $S$ of
+\emph{states}, a finite list of offsets in $\mathbb Z^2$, its
+\emph{neighbourhood}, and a \emph{local rule} mapping the states at
+those offsets to a state. A \emph{configuration} is an element
+$c\in S^{\mathbb Z^2}$. Applying the local rule at all cells
+simultaneously defines the \emph{global map} $F$ on configurations.
+We identify an automaton with its global map and call the elements of
+$S$ states or symbols. For $d\in\mathbb Z^2$ the translation $\tau_d$ is
+given by $(\tau_d c)(p+d)=c(p)$. Global maps commute with translations.
+A configuration is \emph{uniform} if it is constant, and it is a
+\emph{fixed point} if $F(c)=c$. The \emph{radius} of an automaton is the largest sup norm
+of its offsets, and its \emph{horizontal radius} the largest absolute
+value of their first coordinates.
 
-\subsection{Intrinsic universality}\label{sec:2.5}
+We take $x$ increasing eastwards and $y$ southwards. The \emph{von
+Neumann neighbourhood} consists of the offsets
+$(0,0),(-1,0),(1,0),(0,-1),(0,1)$, that is, of the centre and its
+west, east, north and south neighbours, in this order.
+For $q\ge1$ a \emph{$q$-state von Neumann rule} is a map
+\[
+  f:\{0,\ldots,q-1\}^5\to\{0,\ldots,q-1\},\qquad
+  (o,\omega,e,n,s)\mapsto f(o,\omega,e,n,s),
+\]
+read as the local rule on this neighbourhood. We write $\mathcal V_q$
+for the set of these $q^{q^5}$ rules and use the same letter for a
+rule and its global map. The $q^5$ values of $f$ are the
+\emph{entries} of its transition table. The states are numbered, so a
+rule may distinguish the four directions, and two rules that differ by
+a renaming of the states are different elements of $\mathcal V_q$.
+Renaming states does not change the costs defined below. For two
+states, $1$ is \emph{live} and $0$ is \emph{dead}.
+
+\subsection{Simulation and universality}\label{sec:2.5}
 
 \begin{definition}[block simulation]\label{def:1}
-Let $F$ and $f$ be global maps on alphabets $A$ and $S$ respectively. Write $Q_w=\{0,\ldots,w-1\}^2$. We say $F$ \emph{simulates} $f$ with block side $w$ and delay $g$ if $w,g$ are positive integers and there is an injection $\phi:S\to A^{Q_w}$ such that
+Let $F$ and $f$ be cellular automata with state sets $A$ and $S$.
+For a positive integer $w$ write $Q_w=\{0,\ldots,w-1\}^2$. Let $w,g$
+be positive integers and $d\in\mathbb Z^2$. We say that $F$
+\emph{simulates} $f$ with \emph{blocks of side} $w$, \emph{slowdown}
+$g$ and \emph{shift} $d$ if there is an injective \emph{coding map}
+$\phi:S\to A^{Q_w}$ such that
 \begin{equation}\label{eq:reset}
- F^g(E(c))=E(f(c))\quad\text{for all }c\in S^{\mathbb Z^2},
+ F^g(E(c))=\tau_d\,E(f(c))\quad\text{for all }c\in S^{\mathbb Z^2},
  \qquad E(c)(wp+u)=\phi(c(p))(u)
 \end{equation}
-for $p\in\mathbb Z^2$ and $u\in Q_w$. A cellular automaton is \emph{intrinsically universal} if it simulates every two-dimensional cellular automaton.
+for $p\in\mathbb Z^2$ and $u\in Q_w$. The simulation is
+\emph{shift-free} if $d=0$. A cellular automaton is \emph{shift-free
+universal} if it has a shift-free simulation of every two-dimensional
+cellular automaton.
 \end{definition}
 
-Iterating~\eqref{eq:reset} gives $F^{gt}E=Ef^t$ for all $t\ge0$.
-In the global simulation of Cotler, Hongler and Hudcová~\cite[Definition~C.4]{cotler},
-every admissible representation of $c$ must yield a representation of
-$f(c)$. Exact reset prescribes $E(f(c))$ itself.
+We call $E$ the \emph{encoding} and $\phi(s)$ the \emph{block} of the
+state $s$. Iterating~\eqref{eq:reset} with $d=0$ gives $F^{gt}E=Ef^t$
+for all $t\ge0$. A simulation with blocks of side $w$ uses $w^2$ cells
+of the simulator for each simulated cell. We call $w^2$ its
+\emph{area}.
+
+\runin{Relation to the standard notions.}A shift-free simulation is
+the context-free simulation of Becker, Maldonado, Ollinger and
+Theyssier~\cite[Definition~3 of the extended version, with context $\{0\}$]{freezing}, here with
+square blocks. They allow blocks of $u\times v$ cells, but this does not
+change which automata are universal. Let $F$ simulate every planar
+automaton without a shift with such blocks, and let $\mathcal X$ be
+shift-free universal (Corollary~\ref{cor:X-universal}). Then $F$
+simulates $\mathcal X$ with blocks of some size $u\times v$. Given a
+global map $f$, let $\tilde f$ have the local rule of $f$ with every
+offset $(a,b)$ replaced by $(va,ub)$. Coding each state by a constant
+block of $v\times u$ cells gives a simulation of $f$ by $\tilde f$ with
+slowdown $1$, and $\mathcal X$ simulates $\tilde f$ with square blocks of
+some side $w$. The composition is a shift-free simulation of $f$ by $F$
+with blocks of side $uvw$. Thus \emph{shift-free universal} means the same
+as \emph{context-free universal}, and all our theorems apply to that
+notion. We keep the former term because the lower bounds also cover
+simulations with a shift, whose encodings are equally free of context.
 
 In the injective bulking preorder both automata may be
-rescaled~\cite{bulking1,bulking2}. Rescaling only the host gives
-\emph{strong simulation}~\cite[Section~2.1]{bulking2}.
-Embedding the target as a subautomaton then gives exact reset.
-In one dimension Delorme et al.~\cite[Theorem~5.1]{bulking2}
-prove that general and strong universality coincide within each of
-the injective and mixed preorders. This identifies the universal
-hosts but leaves open the cost of simulating a given target without
-rescaling it.
+rescaled~\cite[Definition~2.1]{bulking2} (see also~\cite{bulking1}). Rescaling only the simulator gives
+\emph{strong simulation}~\cite[Section~2.1]{bulking2}, and embedding
+the simulated automaton as a subautomaton of the rescaled simulator
+then gives~\eqref{eq:reset}. Ollinger's
+definition~\cite[Definition~1]{ollinger08} allows rectangular blocks
+of $u\times v$ cells and a shift, and we reserve the term
+\emph{intrinsically universal} for an automaton that simulates every
+two-dimensional cellular automaton in that sense. Every shift-free
+universal automaton is intrinsically universal, and
+Example~\ref{ex:shift} shows that the converse fails. The
+condition~\eqref{eq:reset} with square blocks and $d=0$ is not new:
+Salo and Törmä~\cite[p.~131:16]{salotorma22} state the intrinsic
+universality of the Game of Life in exactly this form. In the global
+simulation of Cotler, Hongler and
+Hudcová~\cite[Definition~C.4]{cotler}, every admissible
+representation of $c$ must yield a representation of $f(c)$,
+whereas~\eqref{eq:reset} prescribes $E(f(c))$ itself.
 
-With \emph{drift} $d$ per round we allow $F^g E=\tau_d E f$, where
-$(\tau_d c)(p+d)=c(p)$. Definition~\ref{def:1} takes $d=0$.
-For example, move the output of rule~3506 two columns east after each
-step. Translations commute with the update, so Theorem~\ref{thm:A}
-gives universality with $d=(2g,0)$. But now each site reads strictly
-to its west. Agreement on $x<k$ at time zero therefore implies
-agreement on $x<k+t$ at time $t$. This rules out even a stationary
-simulation of binary identity. Two inputs differing at one site would
-have to restore the same nonempty finite set of disagreements each round.
+In one dimension Delorme et al.~\cite[Theorem~5.1]{bulking2} prove
+that general and strong universality coincide within each of the
+injective and mixed preorders. This identifies the universal automata
+but leaves open the cost of simulating a given automaton without
+rescaling it. Section~\ref{sec:grouping} rescales the simulated
+automaton in space by a rectangle and keeps its time step.
 
-Simulations compose. If $f^{g'}D=Dh$ with side $w'$, then
-$F^{gg'}ED=Ef^{g'}D=EDh$. The composite code has side $ww'$ and
-is injective since differing inner cells give differing outer blocks.
+\begin{lemma}[composition and comparison of costs]\label{lem:composition}
+\textup{(i)} Suppose that $F$ has a shift-free simulation of $F'$ with
+blocks of side $w_1$ and slowdown $g_1$, and that $F'$ simulates $f$ with
+blocks of side $w_2$, slowdown $g_2$ and shift $d$. Then $F$ simulates $f$
+with blocks of side $w_1w_2$, slowdown $g_1g_2$ and shift $w_1d$.
 
-\newcommand{\shortRuleNumbering}{}
-\input{../shared/rule-numbering}
-State exchange in the host gives the code $\iota E$ at unchanged costs.
+\textup{(ii)} Let $F$ and $F'$ be shift-free universal. There is a
+constant $C\ge1$ such that for every $f$ the least block sides of
+simulations of $f$ by $F$ and by $F'$ differ at most by the factor $C$, and
+so do the least slowdowns.
+
+\textup{(iii)} Let $F_0$ be shift-free universal and $F$ arbitrary. There
+is a constant $C\ge1$ such that, if $F$ simulates $f$ with blocks of side
+$w$ and slowdown $g$, then $F_0$ simulates $f$ with blocks of side at most
+$Cw$ and slowdown at most $Cg$. A lower bound on the costs in one
+shift-free universal automaton thus gives one in every cellular automaton.
+\end{lemma}
+\begin{proof}
+For~(i) let $E_1$ and $E_2$ be the two encodings. Then $E_1\tau_d=\tau_{w_1d}E_1$
+and
+\[
+ F^{g_1g_2}E_1E_2=E_1F'^{\,g_2}E_2=E_1\tau_dE_2f=\tau_{w_1d}E_1E_2f.
+\]
+The composite coding map has blocks of side $w_1w_2$. It is injective,
+since distinct blocks of the inner coding map differ in some cell and
+$\phi_1$ is injective. For~(iii) apply~(i) to a shift-free simulation of
+$F$ by $F_0$, whose costs do not depend on $f$. Two applications
+of~(iii) give~(ii).
+\end{proof}
+
+\begin{example}[a shift can be necessary]\label{ex:shift}
+Let $F$ be a shift-free universal automaton on the von Neumann
+neighbourhood, for instance Banks' automaton (Theorem~\ref{thm:A}),
+and let $F'=\tau_{(2,0)}F$, so that $F'$ translates the output of $F$
+by two columns to the east. Translations commute with global maps, so
+a shift-free simulation by $F$ with slowdown $g$ is a simulation by
+$F'$ with shift $(2g,0)$, and $F'$ is intrinsically universal. Each
+cell of $F'$, however, reads only cells strictly to its west. Two
+configurations that agree on $x<x_0$ at time zero therefore agree on
+$x<x_0+t$ at time $t$. This excludes a shift-free simulation by $F'$
+even of the identity on two states: the encodings of two
+configurations that differ in one cell would have to differ in the same
+nonempty finite set of cells after every round.
+\end{example}
+
+\subsection{Costs and conventions}\label{sec:conventions}
+
+Fix a simulator $F$. For a simulated automaton $f$ we minimise the
+block side $w$ and the slowdown $g$ separately over all simulations
+of the kind under consideration. One simulated cell then occupies
+$w^2$ cells of $F$, while a list of the coding map takes $qw^2$
+symbols. Worst-case costs are the maxima of these minima over
+$\mathcal V_q$.
+The symbols $O$, $\Omega$ and $\Theta$ refer to $q\to\infty$. Their
+implied constants may depend on the simulator and on nothing else. A
+constant written $C_F$ or $c_F$ is positive and depends only on $F$. Table~\ref{tab:notation}
+lists the notation used throughout the paper. Other letters are local
+to the subsection or appendix in which they occur. In particular $\beta$,
+$\zeta$ and $M$ have different meanings in different sections.
+
+\begin{table}[htbp]
+\caption{Notation.}\label{tab:notation}
+\centering\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Symbol & Meaning\\\midrule
+$F$, $A$, $R$ & simulator, its state set, a bound on its (horizontal) radius\\
+$f$, $S$, $q$ & simulated automaton, its state set, the number of its states\\
+$\mathcal V_q$ & the $q^{q^5}$ $q$-state von Neumann rules\\
+$(o,\omega,e,n,s)$ & states of the centre and of its west, east, north and south neighbours\\
+$w$, $g$, $d=(d_x,d_y)$ & block side, slowdown and shift of a simulation\\
+$\phi$, $E$, $Q_w$ & coding map, encoding and $\{0,\ldots,w-1\}^2$\\
+$\tau_d$ & translation by $d$\\
+$D_q$ & $q^5\lfloor\log_2 q\rfloor$\\
+$\mathcal X$, $U$ & operation automaton (Definition~\ref{def:X}) and street automaton (Definition~\ref{def:5})\\
+$F_0$, $\mathcal S$ & reference simulator (Section~\ref{sec:statements}) and sorting automaton (Lemma~\ref{lem:mesh})\\
+$k$, $K$ & $\lceil\log_2 q\rceil$ and the number $2k+1$ of rails (Section~\ref{sec:lookup})\\
+$L$, $h$ & side $L_{\rm b}(q)$ of the lookup in intersections and $h=L/2$ (Lemma~\ref{lem:balanced})\\
+$\sigma$, $\Delta_-$, $\Delta_+$ & $h+4q+1$, $t-x-y$ and $t+x+y$ in the lookup (Section~\ref{sec:waves})\\
+$W$, $G$ & tile side and steps per step of $U$ in a two-state simulator (Table~\ref{tab:classes})\\
+$\mathsf{We},\mathsf{Ea},\mathsf{No},\mathsf{So},\ldots$ & bundles of wires in the lookup (Figure~\ref{fig:plan})\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Two-state isotropic rules}\label{sec:2.2}
+
+A von Neumann rule is \emph{isotropic} if it is invariant under the
+rotations and reflections of the neighbourhood.
+
+\begin{proposition}\label{prop:1}
+There are $4{,}096$ two-state isotropic von Neumann rules. They form
+$2{,}080$ classes under complementation of the states.
+\end{proposition}
+\begin{proof}
+Only a count of two live neighbours leaves a choice of arrangement.
+The two neighbours are adjacent (2a) or opposite (2o). Thus each state
+of the centre has six cases $0,1,\mathrm{2a},\mathrm{2o},3,4$, which
+gives twelve independent output bits~\cite[p.~928]{nks}. Complementing
+both states pairs each case with its complement and reverses its
+output. A rule fixed by this operation has one free bit per pair. The
+$2^6=64$ fixed rules each form a class of their own, which gives
+$64+(2^{12}-64)/2=2{,}080$ classes.
+\end{proof}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\textwidth]{../shared/figures/fig-neighbourhoods.pdf}
+\caption{Wolfram's weights, grouped by birth and survival.
+Dark cells are live. The centre is outlined.}\label{fig:1}
+\end{figure}
+
+\phantomsection\label{sec:2.3}%
+We number these rules as Wolfram numbers symmetric five-neighbour
+rules~\cite[p.~928]{nks}. The \emph{birth} cases, listed after B, are
+those in which a dead centre becomes live, and the \emph{survival}
+cases, listed after S, those in which a live centre stays live. The
+number of a rule is the sum of the weights of its cases in
+Figure~\ref{fig:1}. Banks' rule~\cite{banks70} is B34/S012o34, with
+number $128+256+2+16+32+1024+2048=3506$. Removing S2o gives
+$3506-32=3474$ (B34/S0134). Wuensche and Gómez Soto~\cite{isorule}
+order the cases differently.\footnote{The
+\href{https://moea.github.io/universal-automata/\#atlas?wolfram=3506}{rule atlas}
+at \ident{moea.github.io/universal-automata} uses the numbers of
+Figure~\ref{fig:1}. The formal development, its file names and the data
+files number the rules differently. For example, rule 3506 has the
+identifier 3824 there. The
+supplement~\supp[31]{app:verification}{Appendix~H} lists the thirteen
+representatives, and \code{python3 papers/wolfram.py}, followed by rule
+numbers, prints their identifiers.}
+The $2^{10}$ \emph{outer-totalistic} rules treat 2a and 2o alike
+(written 2a2o here). The $2^6$ \emph{totalistic} rules depend only on
+the number of live cells including the centre~\cite{packard}. Golly's
+suffix V denotes the von Neumann neighbourhood~\cite{golly}.
+
+\phantomsection\label{sec:2.4}%
+Write $\iota$ for the complementation of the states of all cells.
+The \emph{complement} $r^*$ of a rule $r$ is the rule that satisfies
+$F_{r^*}^t(\iota c)=\iota F_r^t(c)$ for every configuration $c$ and
+time $t$. A statement about $r$ thus holds for $r^*$ after complementation
+of both the initial configuration and the pattern observed.
+The six pairs of cases are
+\[
+ (\mathrm{B0},\mathrm{S4}),\quad(\mathrm{B1},\mathrm{S3}),\quad
+ (\mathrm{B2a},\mathrm{S2a}),\quad(\mathrm{B2o},\mathrm{S2o}),\quad
+ (\mathrm{B3},\mathrm{S1}),\quad(\mathrm{B4},\mathrm{S0}).
+\]
+For instance $3474^*=3680+8=3688$, since $3506^*=3680$ and removing S2o
+adds B2o. Complementing the simulator turns an encoding $E$ into
+$\iota E$ at unchanged costs.
 
 \section{Optimal simulation costs}\label{sec:3}
 
-\subsection{Worst-case and typical costs}
-Fix a universal host. For each target minimise the block side $w$
-and delay $g$ separately over simulations of Definition~\ref{def:1}.
-One encoded cell occupies $w^2$ host cells, while listing the code
-takes $qw^2$ host symbols. For worst-case costs maximise each minimum
-over \emph{labelled cross rules} $\{0,\ldots,q-1\}^5\to\{0,\ldots,q-1\}$.
-Inputs are ordered, so rules may distinguish directions. Renaming
-symbols leaves both costs unchanged. Put $D_q=q^5\lfloor\log_2 q\rfloor$.
+\subsection{Statements}\label{sec:statements}
 
-\begin{theoremx}[optimal costs in every universal host]\label{thm:universal-cost}
-There are labelled $q$-state cross rules $f_q$, one for each $q\ge4$,
-such that every intrinsically universal host $F$ of Definition~\ref{def:1}
-admits a constant $C_F>0$ with the following properties for all $q\ge4$.
+\begin{theoremx}[worst-case costs]\label{thm:universal-cost}
+Every shift-free universal cellular automaton $F$ admits a constant
+$C_F>0$ with the following two properties for all $q\ge4$.
 \begin{enumerate}[label=\textup{(\roman*)}]
-\item A common block side $w$ and delay $g$ with $w^2,g^2\le C_F D_q$ suffice
-for all labelled $q$-state cross rules without drift. The code may
-depend on the rule.
-\item Every simulation of $f_q$ in $F$, even with drift, satisfies
-$D_q\le C_F\min\{w^2,g^2\}$.
+\item There are a block side $w$ and a slowdown $g$ with
+$w^2,g^2\le C_FD_q$ such that $F$ has a shift-free simulation of every
+rule in $\mathcal V_q$ with blocks of side $w$ and slowdown $g$. The
+coding map depends on the rule.
+\item Every simulation of the rule $f_q$ by $F$, with blocks of side
+$w$, slowdown $g$ and any shift, satisfies $D_q\le C_F\min\{w^2,g^2\}$.
 \end{enumerate}
+Here $(f_q)_{q\ge4}$ is a sequence of rules $f_q\in\mathcal V_q$ that is
+the same for all $F$.
 \end{theoremx}
 
-\begin{typical}[almost all tables]\label{thm:typical}
-There is a family $(G_q)_{q\ge1024}$ with $G_q$ containing at least
-a $1-4/q$ fraction of all labelled $q$-state cross rules. Every
-finite-alphabet planar host $H$ admits a constant $C_H>0$ such that
-for all $q\ge1024$ every simulation of any $f\in G_q$ in $H$,
-even with drift, satisfies $D_q<C_H\min\{w^2,g^2\}$.
-\end{typical}
+\begin{theoremx}[almost all rules]\label{thm:typical}
+There are sets $\mathcal T_q\subseteq\mathcal V_q$, one for each
+$q\ge1024$, with $|\mathcal T_q|\ge(1-4/q)\,|\mathcal V_q|$ and the
+following property. Every two-dimensional cellular automaton $F$
+admits a constant $C_F>0$ such that, for all $q\ge1024$ and all
+$f\in\mathcal T_q$, every simulation of $f$ by $F$ with blocks of
+side $w$, slowdown $g$ and any shift satisfies
+$D_q<C_F\min\{w^2,g^2\}$.
+\end{theoremx}
 
-The sets $G_q$ are chosen before the host. With
-Theorem~\ref{thm:universal-cost}(i) this gives matching orders for
+The sets $\mathcal T_q$ do not depend on the simulator. Together with
+Theorem~\ref{thm:universal-cost}(i), this gives matching orders for
 both minima with probability tending to one under the uniform
-distribution on ordered tables.
+distribution on $\mathcal V_q$.
 
-Only the upper bound requires universality. Both lower bounds use
-one prescribed block per symbol and exact reset after one target step.
-Rescaling the target or retaining auxiliary state would require
-a separate argument. With contextual codes a uniform orbit reveals
-only the blocks for uniform neighbourhoods. Within the class of
-freezing automata, allowing context can even make universality
-possible~\cite[Theorem~1 and Section~3]{freezing}.
+Only the upper bound requires universality. Both lower bounds assume
+one block per state and a simulation of single steps.
+Section~\ref{sec:grouping} treats blocks that encode rectangles of
+cells. If the block of a cell may depend on the states of its
+neighbours, a uniform orbit reveals only the blocks of uniform
+neighbourhoods, and within the class of freezing automata such
+contexts can even make universality
+possible~\cite[Theorem~1 and Section~3 of the extended version]{freezing}.
 
-\begin{corollary}[rectangular blocks with drift]\phantomsection\label{cor:rectangles}
-Allow injective $u\times v$ blocks and a fixed drift per round,
-as in~\cite[Definition~1]{ollinger08}. In every host universal in
-this sense, the worst-case minimum area for labelled $q$-state cross
-rules is $\Theta(D_q)$ host cells per target cell. The worst-case
-minima for the longer side $\max\{u,v\}$ and the delay in host ticks
-per target step are both $\Theta(\sqrt{D_q})$.
+\runin{The reference simulator.}In all lower bounds of this section that
+hold for every $F$, the hard rules are chosen before $F$. By
+Lemma~\ref{lem:composition}(iii) it suffices to prove them for one
+shift-free universal automaton. We fix one and call it $F_0$. For
+instance, $F_0$ can be the automaton $\mathcal X$ of
+Section~\ref{sec:6.1}, whose universality (Corollary~\ref{cor:X-universal})
+is proved without using the present section.
+
+\begin{corollary}[rectangular blocks with a shift]\label{cor:rectangles}
+Let $F$ be intrinsically universal, so that simulations may use
+injective coding maps with blocks of $u\times v$ cells and a
+shift~\cite[Definition~1]{ollinger08}. Then the maximum over
+$f\in\mathcal V_q$ of the least area $uv$ of a simulation of $f$ by $F$
+is $\Theta(D_q)$. The corresponding maxima of the least longer side
+$\max\{u,v\}$ and of the least slowdown are both $\Theta(\sqrt{D_q})$.
 \end{corollary}
-The proof in \paperlink[15]{intrinsic/optimisations.pdf}{Appendix~E}
-gives no corresponding lower bound on the shorter side.
 
-\needspace{11\baselineskip}
-\subsection{A lower bound with unbounded delay}\label{sec:optimal}
+The lower bounds of Theorem~\ref{thm:universal-cost} and of the corollary
+are proved in Section~\ref{sec:optimal} and Theorem~\ref{thm:typical} in
+Section~\ref{sec:typical}. The upper bounds follow from the lookup of
+Sections~\ref{sec:5} and~\ref{sec:6} (Section~\ref{sec:cost-proofs}).
+
+\subsection{A lower bound for arbitrary slowdown}\label{sec:optimal}
 
 \input{lower-bound}
 
-\needspace{7\baselineskip}
-\begin{toruslemma}\phantomsection\label{sec:common-target}
-Given $q\ge4$, one can compute a single marker rule such that every
-simulation in any of the 4,096 binary isotropic cross rules satisfies
-$D_q\le110w^2$ and $w+|d_x|\le g$, even with drift.
-\end{toruslemma}
-\begin{proof}
-Put $b=\max\{w\in\mathbb Z_{\ge0}:110w^2<D_q\}$. For each marker rule,
-host and injective code of side $1\le w\le b$, test the simulation
-equation on the $5\times5$ target torus. A code passes if one shift
-and one positive power work for \emph{all} configurations there.
-On the host torus of side $5w$ try all shifts and stop when a positive
-power repeats as a map.
-
-Every plane simulation passes by periodic extension. We need only
-this implication, since the count bounds even the rules that pass
-on the torus alone. Indeed, the translated powers still commute and
-the uniform orbit still determines the code from two blocks. The
-marker two cells west lies outside the central cross even modulo five,
-so the same two-step witness distinguishes the two orders.
-
-Since $b\ge4$, we have $12+\log_2 b\le b^2$. Across all hosts together,
-the number of rules passing any test is at most
-\[
- 4096\,b\,2^{2b^2}\le2^{3b^2}<2^{7D_q/256}\le q^{(q-2)^5-q}.
-\]
-Choose the lexicographically first member failing every test.
-It forces the area bound, and every marker rule has the propagation
-bound with $R=1$ in these hosts. For example, $D_4=2048$ gives
-$b=4$, so at most $2^{46}$ of the $2^{56}$ marker rules pass.
-The search establishes computability. Already at $q=w=4$ the host
-torus has $2^{400}$ configurations.
-\end{proof}
-
-For one fixed host with $|A|\ge1$, use $C_A$ in place of 110.
-At most $b\,|A|^{2b^2}$ members pass (none if $b=0$).
-
 \input{typical}
+
+\input{grouping}
 
 \section{A directed grid for table lookup}\label{sec:5}
 
-\subsection{The operation automaton \texorpdfstring{$\mathcal X$}{X}}\label{sec:6.1}
-At each intersection of the square grid, a fixed operation reads
-two bits, one from each incoming street, and writes one bit to
-each outgoing street. Each row and column is a one-way street.
-Even rows run east, odd rows west, even columns south and odd
-columns north. At each \emph{tick} every intersection simultaneously
-replaces its displayed bits by applying its operation to the bits
-displayed by its two predecessors. Grouping $2\times2$ intersections
-starting at even coordinates gives a cross automaton $\mathcal X$.
+\subsection{The operation automaton}\label{sec:6.1}
 
-Write $H,V$ for the horizontal and vertical bits. To specify an
-operation use ports $(a,b)=(H,V)$ at even $x+y$ and $(V,H)$ at odd
-$x+y$. The table uses this order for both inputs and outputs.
-Port exchange swaps both inputs and outputs.
-\begin{center}\small
+\begin{definition}[operation automaton $\mathcal X$]\label{def:X}
+Direct the rows and columns of the square grid $\mathbb Z^2$ so that
+even rows run east, odd rows west, even columns south and odd columns
+north. Each point of the grid, called an \emph{intersection}, carries
+a fixed \emph{operation} and two bits, a horizontal bit $\mathrm H$ on
+its row and a vertical bit $\mathrm V$ on its column. At each step
+every intersection replaces its two bits by the result of its
+operation on the bits of its two predecessors, one on its row and one
+on its column. The \emph{ports} of an intersection $(x,y)$ are
+$(a,b)=(\mathrm H,\mathrm V)$ if $x+y$ is even and
+$(a,b)=(\mathrm V,\mathrm H)$ if $x+y$ is odd. An operation is one of
+the seven maps of Table~\ref{tab:operations}, or one of them with the
+two ports exchanged in both the inputs and the outputs. Grouping the
+intersections into $2\times2$ squares with even top left coordinates
+gives a cellular automaton $\mathcal X$ on the von Neumann
+neighbourhood.
+\end{definition}
+
+\begin{table}[htbp]
+\caption{The operations of $\mathcal X$, with inputs and outputs in
+port order $(a,b)$.}\label{tab:operations}
+\centering\small
 \begin{tabular}{@{}lccccccc@{}}
 \toprule
  & cross & fork & and & join & straight & turn & veto \\\midrule
 Outputs & $(a,b)$ & $(a,a)$ & $(a\land b,b)$ & $(a\lor b,0)$ & $(a,0)$ & $(b,0)$ & $(a\land\neg b,b)$ \\
 \bottomrule
 \end{tabular}
-\end{center}
+\end{table}
 
-Only \textbf{cross} is unchanged by port exchange, giving
-$1+2\cdot6=13$ operations. Thus $\mathcal X$ has $(13\cdot4)^4$
-states per cell. An exchanged \textbf{fork} copies $b$.
-A \textbf{veto} preserves $b$ for later tests while suppressing $a$
-if $b=1$. In physical coordinates a subscript on a fork or turn
-will always indicate the \emph{input} used. For example,
-$\mathrm{fork}_V$ sends $(V,V)$ and $\mathrm{turn}_H$ sends $(0,H)$
-in $(H,V)$ order, whatever the parity.
+Only \emph{cross} is unchanged by the exchange of ports, so there are
+$1+2\cdot6=13$ operations and $\mathcal X$ has $(13\cdot4)^4$ states.
+A fork with exchanged ports copies $b$. A \emph{veto} is an and-not
+gate that also passes $b$ on: it keeps $b$ for later tests and
+suppresses $a$ when $b=1$. When coordinates are given, a subscript on
+a fork or a turn names the input used. Thus $\mathrm{fork}_{\mathrm V}$
+outputs $(\mathrm V,\mathrm V)$ and $\mathrm{turn}_{\mathrm H}$ outputs
+$(0,\mathrm H)$, in the order $(\mathrm H,\mathrm V)$ and for either
+parity of $x+y$.
 
 \subsection{Selection by two tables}\label{sec:lookup}
-For a cross rule $f$ on $q\ge2$ states, let $o,\omega,e,n,s$ be the
-centre, west, east, north and south states. We want
-$z'=f(o,\omega,e,n,s)$. Split the centre state into two digits
+Let $f\in\mathcal V_q$ with $q\ge2$, and let $z'=f(o,\omega,e,n,s)$ be
+the value to be computed. We split the state of the centre into two
+digits,
 \[
  o=\ell\alpha+\beta,\qquad
  1\le m\le q,\quad \ell=\lceil q/m\rceil,\quad
  0\le\alpha<m,\quad 0\le\beta<\ell.
 \]
-Each row of table A turns into a column of the lookup array.
-The inputs $(\omega,n,\alpha)$ select one of the $q^2m$ columns.
-In table B, $(e,s,\beta)$ selects one row for each bit position
-and each of its two values, plus a row to start the decoder.
-With $k=\lceil\log_2 q\rceil$ bits this gives $C=2k+1$ rows per
-triple, hence $q^2\ell C$ rows.
+The lookup uses two tables, I and~II, whose rows cross in a common
+array. Each row of table~I becomes a column of this array, and the
+triple $(\omega,n,\alpha)$ selects one of the $q^2m$ columns. In table~II
+the triple $(e,s,\beta)$ selects one row for each bit of the output
+and each of its two values, and one further row that starts the
+decoder. With $k=\lceil\log_2 q\rceil$ bits this gives $K=2k+1$ rows
+per triple, hence $q^2\ell K$ rows.
 
-The two dimensions are therefore $q^2m$ and $q^2\ell C\asymp q^3 C/m$.
-Their product has order $q^5\log q$ for every split. The longer
-dimension determines the side of the smallest enclosing square. Choosing
-$m\asymp\sqrt{qC}$ makes both dimensions of order
+The two dimensions of the array are thus $q^2m$ and
+$q^2\ell K\asymp q^3K/m$. Their product has order $q^5\log q$ for
+every choice of $m$, and the longer one determines the side of the
+smallest enclosing square. With $m\asymp\sqrt{qK}$ both have order
 $q^{5/2}\sqrt{\log q}$. Section~\ref{sec:balanced} gives the exact
-rounding and the space for routing.
+rounding and the room needed for routing.
 
-A \emph{bundle} has one lane per possible value and carries a
-pulse on just the lane for the actual value. The bundles $W,N,E,S$
-carry the four neighbour states. Both $O$ and $J$ carry $o$.
-A row starts by copying the bit on its designated lane.
-To test a bundle, the row uses a veto to block its horizontal
-pulse at each forbidden lane and a crossing elsewhere. Both
-operations preserve the vertical signal. For now assume that both
-inputs to each test arrive together.
+\runin{Bundles and rails.}A \emph{bundle} consists of $q$ parallel
+wires, one for each state, and represents a state by a bit $1$ on the
+wire of that state alone (a one-hot code). A bit $1$ that travels
+along a row or a column is a \emph{pulse}. The bundles
+$\mathsf{We},\mathsf{No},\mathsf{Ea},\mathsf{So}$ carry the states of the four
+neighbours, and $\mathsf{Ce}$ and $\mathsf{Re}$ both carry $o$. A row of a
+table starts with a copy of the bit on one designated wire. It tests a
+bundle by a veto at each wire that must not carry a pulse and a
+crossing at the others. Both operations preserve the vertical bit.
 
-\runin{Output rails.}Each of the $C$ rows selected by the triple
-feeds a separate column, or \emph{rail}. Number bits from zero at
-the least significant end. For output $z$, the rail signals are
+Each of the $K$ rows of table~II selected by the triple feeds a separate
+column, called a \emph{rail}. The rails carry the output in a
+dual-rail code. With bits numbered from zero at the least significant
+end, the signals on the rails for an output $z$ are
 \[
   \rho_{2i+v}(z)=[\text{bit $i$ of $z$ equals $v$}],
   \qquad \rho_{2k}(z)=1 \qquad (0\le i<k,\ v\in\{0,1\}).
 \]
-The complementary rails let a decoder row test either value with
-the same veto operation. To require bit $i$ to equal $v$, veto on
-the rail for $1-v$. The last rail starts every candidate row.
+The complementary rails allow a decoder row to test either value of
+a bit with the same operation: to require that bit $i$ equal $v$, the
+row has a veto on the rail of $1-v$. The last rail starts every decoder
+row.
 
-\begin{lemma}[selection]\label{lem:lookup}
-For fixed $f$ the two tables below, with $q^2m$ columns and
-$q^2\ell C$ rows in their common array, light precisely the rails
-with $\rho_c(z')=1$. Exactly the decoder row for $z'$ survives.
-\end{lemma}
-\begin{proof}
-The tests are deterministic and run in parallel. Subscripts $r,j$
-denote trial values fixed by the row numbers. Every table entry
-is hardwired before the inputs arrive.
-The trial digits range independently over $0\le\alpha_r<m$,
-$0\le\beta_j<\ell$, $0\le c_j<C$ and $0\le\omega_r,n_r,e_j,s_j<q$.
+\runin{The two tables.}Rows are indexed by \emph{trial values}, which
+are fixed by the row number and carry it as a subscript. They range
+independently over $0\le\alpha_r<m$, $0\le\beta_j<\ell$, $0\le c_j<K$
+and $0\le\omega_r,n_r,e_j,s_j<q$.
 \begin{itemize}
-\item A has $q^2m$ rows. Row $r=\omega_r+q(n_r+q\alpha_r)$ starts at
-$W_{\omega_r}$, allows $O_i$ when $\lfloor i/\ell\rfloor=\alpha_r$ and
-$N_i$ when $i=n_r$, then turns north onto $T_r$. Only
-$r_*=\omega+q(n+q\alpha)$ survives.
-\item B has $q^2\ell C$ rows. Row $j=e_j+q(s_j+q(\beta_j+\ell c_j))$
-starts at $S_{s_j}$, tests $E,T,J$ in order and joins at $R_{c_j}$.
-Allow $E_i$ when $i=e_j$ and $J_i$ when $i\bmod\ell=\beta_j$.
-At $T_r$ allow the crossing exactly when $\rho_{c_j}(v_{rj})=1$, where
+\item Table~I has $q^2m$ rows. Row $r=\omega_r+q(n_r+q\alpha_r)$
+starts at $\mathsf{We}_{\omega_r}$, passes $\mathsf{Ce}_i$ only if
+$\lfloor i/\ell\rfloor=\alpha_r$ and $\mathsf{No}_i$ only if $i=n_r$, and
+then turns north onto a column $\mathsf{Tu}_r$.
+\item Table~II has $q^2\ell K$ rows. Row
+$j=e_j+q(s_j+q(\beta_j+\ell c_j))$ starts at $\mathsf{So}_{s_j}$, tests
+$\mathsf{Ea}$, $\mathsf{Tu}$ and $\mathsf{Re}$ in this order and joins rail
+$\mathsf{Ra}_{c_j}$. It passes $\mathsf{Ea}_i$ only if $i=e_j$ and
+$\mathsf{Re}_i$ only if $i\bmod\ell=\beta_j$. It passes a pulse on
+$\mathsf{Tu}_r$ only if $\rho_{c_j}(v_{rj})=1$, where
 \[
  v_{rj}=f\bigl((\ell \alpha_r+\beta_j)\bmod q,\omega_r,e_j,n_r,s_j\bigr).
 \]
+\item For each state $z$ a \emph{decoder row} runs west. It starts
+with $\mathrm{fork}_{\mathrm V}$ at $\mathsf{Ra}_{2k}$, has a veto on
+every rail $\mathsf{Ra}_c$ with $\rho_c(z)=0$ and joins a wire
+$\mathsf{St}_z$.
 \end{itemize}
-Reduction modulo $q$ fills unused entries. For each rail $c$ only
-$j_c=e+q(s+q(\beta+\ell c))$ matches the east, south and remainder inputs.
-Since $\ell\alpha+\beta=o<q$, we have $v_{r_*,j_c}=z'=f(o,\omega,e,n,s)$.
-Thus the pulse on row $j_c$ passes $T_{r_*}$ exactly when
+The reduction modulo $q$ fills the entries that no input uses. Every
+operation is fixed before the inputs arrive.
+
+\begin{lemma}[selection]\label{lem:lookup}
+Let the bundles carry $(o,\omega,e,n,s)$ with $o=\ell\alpha+\beta$,
+and suppose that at every test the pulse on the row and the bit on
+the wire arrive at the same step. Then the rails that receive a pulse
+are precisely the rails $\mathsf{Ra}_c$ with $\rho_c(z')=1$, and the
+decoder row of $z'$ is the only decoder row whose pulse reaches its
+join.
+\end{lemma}
+\begin{proof}
+The tests are deterministic and independent of one another. In table~I
+only the row $r_*=\omega+q(n+q\alpha)$ passes all its tests. For
+each rail $c$, only the row $j_c=e+q(s+q(\beta+\ell c))$ of table~II
+agrees with the east state, the south state and the remainder. Since
+$\ell\alpha+\beta=o<q$, we have $v_{r_*,j_c}=z'$. The pulse on row
+$j_c$ therefore passes $\mathsf{Tu}_{r_*}$ exactly when
 $\rho_c(z')=1$.
 
-\runin{Reading the rails.}Each candidate $z$ has a westward decoder
-row. Start with $\mathrm{fork}_V$ at $R_{2k}$, veto on all $R_c$ with
-$\rho_c(z)=0$ and join at $Z_z$. A wrong candidate encounters a lit rail at the highest
-bit where it differs from $z'$. The correct candidate reaches its
-join. All tests preserve the rails for the rows farther north.
-Figure~\ref{fig:decode} shows two such rows.
+The decoder row of a state $z\ne z'$ meets a rail carrying a pulse at
+the highest bit in which $z$ differs from $z'$, and stops there. The
+decoder row of $z'$ reaches its join. All tests preserve the rails
+for the rows farther north. Figure~\ref{fig:decode} shows two decoder
+rows.
 \end{proof}
 
 \begin{figure}[!htbp]
@@ -416,7 +700,7 @@ Figure~\ref{fig:decode} shows two such rows.
     \draw[very thick,blue!60!black,->] (\c,-.65) -- (\c,1.9);}
   \foreach \y/\z in {0/13,1.25/5}{
     \draw[black!25,->] (10,\y) -- (-1.35,\y);
-    \node[left] at (-1.38,\y) {$Z_{\z}$};
+    \node[left] at (-1.38,\y) {$\mathsf{St}_{\z}$};
     \fill[blue!60!black] (10,\y) circle (2.4pt);}
   \draw[very thick,red!65!black,->] (10,0) -- (-1.35,0);
   \draw[very thick,red!65!black,->] (10,1.25) -- (7.14,1.25);
@@ -426,258 +710,310 @@ Figure~\ref{fig:decode} shows two such rows.
     \draw[fill=white] (\c,1.25) circle (2.35pt);
   \draw[thick,red!65!black] (7,1.03) -- (7,1.47);
   \node[right] at (10.32,0) {passes};
-  \node[right] at (10.32,1.25) {stops at $R_7$};
+  \node[right] at (10.32,1.25) {stops at $\mathsf{Ra}_7$};
   \node[left] at (-.36,2.21) {rail};
 \end{tikzpicture}
-\caption{Two decoder rows for $q=32$. Read left from rail 10.
-For bit $i$, rail $2i$ means zero and rail $2i+1$ means one.
-Circles mark vetoes. For output $13=(01101)_2$, the row for
-$5=(00101)_2$ stops at lit rail 7 (bit three). Spacing is schematic.}
+\caption{Two decoder rows for $q=32$, running west from rail 10.
+For bit $i$, rail $2i$ stands for the value zero and rail $2i+1$ for
+the value one. Circles mark vetoes. For the output $13=(01101)_2$, the
+row of $5=(00101)_2$ stops at rail 7 (bit three), which carries a
+pulse. The spacing is schematic.}
 \label{fig:decode}
 \end{figure}
 
-\begin{center}
-\fbox{\begin{minipage}{.95\linewidth}\small
-\hypertarget{trial-pair}{\textbf{Two trials for the same rail.}} For $q=32$ the choice in
-Lemma~\ref{lem:balanced} gives $m=19$, $\ell=2$ and $C=11$.
-Only 16 quotient indices can be active since
-$\lfloor31/2\rfloor=15$. Consider
-\[
- f(o,\omega,e,n,s)=(o+5+\omega+2e+4n+8s)\bmod32,\qquad
- (o,\omega,e,n,s)=(23,1,2,3,4).
-\]
-The answer is $13$ as in Figure~\ref{fig:decode}. Swapping east and
-west would give $12$. The winning A row is
-$r_*=1+32(3+32\cdot11)=11{,}361$. Rail~7 asks whether bit three is one.
-Two B rows with $(e_j,s_j)=(2,4)$ try both remainders.
-\begin{center}
-\begin{tabular}{@{}cccccc@{}}
-\toprule
-Row $j$ & Trial $\beta_j$ & Trial centre & $v_{r_*,j}$ & $T_{r_*}$ & $J_{23}$\\\midrule
-$14{,}466$ & 0 & 22 & $12=(01100)_2$ & pass & veto\\
-$15{,}490$ & 1 & 23 & $13=(01101)_2$ & pass & pass\\
-\bottomrule
-\end{tabular}
-\end{center}
-Both answers have bit three set. At $J_{23}$ the pulse for remainder
-zero stops because $23\bmod 2=1$. Without this test the same
-trial centre on the row for rail 0 would also light that rail,
-contradicting the low bit of $13$.
-\end{minipage}}
-\end{center}
 
-\section{Routing and exact reset}\label{sec:6}
+\section{Routing and restoration}\label{sec:6}
 \input{balanced}
 
-\phantomsection
-\runin{Nine operations suffice.}\label{sec:nine}%
-Table~\ref{tab:balanced} uses just one port order for veto and one
-for join. Add the crossing and both port orders of fork, turn and
-straight. All nine occur for the binary constant-zero target in
-the \streetlink{original cubic layout of Appendix~B.1}. Its compact
-variant uses only one port order for straight, hence eight operations.
+\phantomsection\label{sec:nine}%
+\begin{remark}[nine operations]\label{rem:nine}
+The balanced layout uses veto and join with one
+order of the ports each, the crossing, and fork, turn and straight
+with both orders. These are nine of the thirteen operations. All nine
+occur for the constant rule $0$ on two states in the cubic layout of
+the supplement~\supp[4]{app:cubic}{Appendix~B.1}. The compact variant
+of that layout uses straight with one order of the ports only, hence
+eight operations.
+\end{remark}
 
-\needspace{10\baselineskip}
-\subsection{From a cross to any finite neighbourhood}\label{sec:radius}
+\subsection{Arbitrary neighbourhoods}\label{sec:radius}
 
-For $q>0$ states and $n_{\rm off}$ offsets $u_1,\ldots,u_{n_{\rm off}}$ put
-$r=\max(\{1\}\cup\{\|u_i\|_1:1\le i\le n_{\rm off}\})$.
-Walk to each $u_i$ horizontally then vertically and wait until step $r$.
-Each displacement $d_{i,t}$ is an axial unit vector or zero.
-
-Phase zero holds the original symbol. The other phases hold $n_{\rm off}$
-registers. Step $t$ reads register $i$ at displacement $d_{i,t}$,
-using the original symbol on the first step. By induction the read
-at $p$ gives
+\begin{proposition}[reduction to the von Neumann neighbourhood]\label{prop:radius}
+Let $f$ be a cellular automaton with $q>0$ states and offsets
+$u_1,\ldots,u_{n_{\rm off}}$, and put
+$\bar r=\max(\{1\}\cup\{\|u_i\|_1:1\le i\le n_{\rm off}\})$. There is a
+von Neumann rule with $q'=q+(\bar r-1)q^{n_{\rm off}}$ states that
+has a shift-free simulation of $f$ with blocks of side $1$ and
+slowdown $\bar r$.
+\end{proposition}
+\begin{proof}
+For each $i$ choose a walk of $\bar r$ steps from the origin to $u_i$
+that moves horizontally, then vertically, and then waits. Each of its
+steps $\delta_{i,t}$ is an axial unit vector or zero. A cell is either
+in phase zero, where it holds a state of $f$, or in one of the phases
+$1,\ldots,\bar r-1$, where it holds $n_{\rm off}$ registers. At step
+$t$ a cell reads register $i$ of the cell at displacement
+$\delta_{i,t}$, and the state itself at the first step. By induction
+on $t$, after $t$ steps register $i$ of the cell $p$ holds
 \[
-                 c\Bigl(p+\sum_{j=1}^{t}d_{i,j}\Bigr).
+                 c\Bigl(p+\sum_{j=1}^{t}\delta_{i,j}\Bigr).
 \]
-Step $r$ applies the target rule to these values and returns to
-phase zero, also for $r=1$ or empty neighbourhoods. With arbitrary
-outputs on inconsistent phases the cross rule has $Q=q+(r-1)q^{n_{\rm off}}$ states.
-For each binary target on the radius-three diamond, a cross rule
-chosen for that target can share registers and use \alphabetlink{37 states}
-in three steps~\cite[Proposition~3]{alphabetsupp}.
-
-For $Q\ge2$, iterating Lemma~\ref{lem:balanced} $r$ times in
-$\mathcal X$ restores the encoding of the new phase-zero symbols.
-For a single symbol use the still plane of crossings with all bits
-zero. An empty alphabet has no configurations. Thus $\mathcal X$ is
-intrinsically universal.
-
-\begin{proof}[Proof of Theorem~\ref{thm:universal-cost}]
-Use $H=\mathcal X$ as the reference host. It is universal and has
-horizontal radius one. Write $A$ for its alphabet.
-
-For $q\ge4$, all $q$-state cross rules ($Q=q$, $r=1$) share
-the stationary costs of Lemma~\ref{lem:balanced}
-\[
- (w_0,g_0)=(L_{\rm b}(q)/2,2L_{\rm b}(q)),\qquad
- L_{\rm b}(q)^2\le3528D_q
-\]
-since $\lfloor\log_2 q\rfloor\ge2$. Thus $w_0^2\le K D_q$ and
-$g_0^2\le K' D_q$ with $K=3528$ and $K'=14112$.
-
-For the upper bound let the universal host $F$ simulate $H$ at
-costs $(s,t)$ without drift. Composition gives costs $(sw_0,tg_0)$
-for every table of the given size in $F$.
-
-For the lower bound choose $f_q$ in $H$ by~\eqref{eq:block-lower}
-before fixing $F$. Now take \emph{any} fixed finite-alphabet planar
-host $F$. Since $H$ is universal, it simulates $F$ at some costs
-$(a,b)$ without drift. Every simulation $(w,g,d)$ of $f_q$ in $F$
-therefore gives one in $H$ at costs $(aw,bg)$ with drift $ad$,
-since a unit shift moves the encoding by $a$ sites. Hence
-\[
- D_q\le C_A a^2 w^2,\qquad a(w+|d_x|)\le bg,\qquad D_q\le C_A b^2g^2.
-\]
-Take $C_F=\max\{Ks^2,K't^2,C_A a^2,C_A b^2\}$.
+At step $\bar r$ the cell applies the local rule of $f$ to these
+values and returns to phase zero. This includes the cases $\bar r=1$
+and $n_{\rm off}=0$. The values of the new rule on neighbourhoods with
+inconsistent phases are arbitrary. The coding map is the inclusion of
+the states of $f$ as the states of phase zero.
 \end{proof}
 
-\section{Binary implementations in thirteen classes}\label{sec:7}
+For a two-state automaton whose offsets have $\ell_1$ norm at most
+three, a von Neumann rule chosen for that automaton can share
+registers and needs only 37 states and three
+steps~\supp[2]{prop:42}{Proposition~A.1}.
 
-\runin{Reading the rule numbers.}Banks' rule~\cite{banks70} is
-B34/S012o34. Its weights in Figure~\ref{fig:1} sum to
-$128+256+2+16+32+1024+2048=3506$. Removing S2o gives
-$3506-32=3474$ (B34/S0134). Under exchange this adds B2o, so
-$3474^*=3680+8=3688$. Wuensche and Gómez Soto~\cite{isorule} use a
-different order.\footnote{The \href{https://moea.github.io/universal-automata/\#atlas?wolfram=3506}{rule atlas}
-uses the numbers in Figure~\ref{fig:1}. For the identifiers used by
-Lean and the data files, run \code{python3 papers/wolfram.py}
-followed by the rule numbers.}
+\begin{corollary}\label{cor:X-universal}
+The automaton $\mathcal X$ is shift-free universal. With the notation
+of Proposition~\ref{prop:radius} and $q'\ge2$, it simulates $f$ with
+blocks of side $L_{\rm b}(q')/2$ and slowdown $2\bar rL_{\rm b}(q')$.
+\end{corollary}
+\begin{proof}
+For $q'\ge2$, applying Lemma~\ref{lem:balanced} $\bar r$ times in
+$\mathcal X$ restores the encoding of the new states of phase zero.
+An automaton with a single state is simulated by the fixed
+point that consists of crossings with all bits zero, and an empty state set
+has no configurations.
+\end{proof}
 
-The $2^{10}$ \emph{outer-totalistic} rules treat 2a and 2o alike
-(written 2a2o here). The $2^6$ \emph{totalistic} rules use only
-the live count including the centre~\cite{packard}.
-Golly's suffix V denotes the cross~\cite{golly}.
+\subsection{Proofs of the upper bounds}\label{sec:cost-proofs}
 
-The implementation has two stages. A street automaton $U$ uses
-only passes and gates to simulate $\mathcal X$. Nine sets of binary
-pictures then implement the tiles of $U$. In the table, a tile
-occupies a square of side $W$, one step of $U$ takes $G$ host ticks
-and wire widths are measured in host cells.
+\begin{proof}[Proof of Theorem~\ref{thm:universal-cost}(i)]
+For $q\ge4$, Lemma~\ref{lem:balanced} gives shift-free simulations of
+all rules in $\mathcal V_q$ by $\mathcal X$ with the same side and
+slowdown
+\[
+ (w_0,g_0)=(L_{\rm b}(q)/2,2L_{\rm b}(q)),\qquad
+ L_{\rm b}(q)^2\le3528D_q ,
+\]
+where the inequality uses $\lfloor\log_2 q\rfloor\ge2$. Thus
+$w_0^2\le3528D_q$ and $g_0^2\le14112D_q$. Let the shift-free universal
+automaton $F$ simulate $\mathcal X$ shift-free with side $w_1$ and
+slowdown $g_1$. By Lemma~\ref{lem:composition}(i), $F$ simulates every
+rule in $\mathcal V_q$ shift-free with side $w_1w_0$ and slowdown
+$g_1g_0$.
+\end{proof}
 
-\needspace{19\baselineskip}
+\begin{proof}[Proof of the upper bounds of Corollary~\ref{cor:rectangles}]
+Compose a fixed simulation of $\mathcal X$ by $F$, with rectangular
+blocks and a shift, with the square blocks of Lemma~\ref{lem:balanced}.
+The result may have a shift.
+\end{proof}
+
+\section{Two-state simulators in thirteen classes}\label{sec:7}
+
+The implementation has two stages. An automaton $U$ with only two
+kinds of gate, the \emph{street automaton}, simulates $\mathcal X$
+(Section~\ref{sec:implementation}). Patterns of two-state cells then
+implement the tiles of $U$ (Section~\ref{sec:seams}).
+
+\subsection{Statements}\label{sec:thirteen}
+
 \begin{theoremx}[thirteen universal classes]\label{thm:A}
-All 26 rules below are intrinsically universal.
+The thirteen two-state isotropic von Neumann rules
+\[
+ 3506,\ 3514,\ 3504,\ 3512,\ 3250,\ 3258,\ 3256,\ 3248,\ 3474,\ 3482,\
+ 474,\ 595,\ 603
+\]
+and their complements
+\[
+ 3680,\ 3648,\ 3936,\ 3904,\ 3682,\ 3650,\ 3906,\ 3938,\ 3688,\ 3656,\
+ 3149,\ 1087,\ 1055
+\]
+are shift-free universal.
+\end{theoremx}
 
-\begin{center}\normalfont\small
+We call the first thirteen rules the \emph{representatives} of their
+classes under complementation. Table~\ref{tab:classes} lists them in
+the notation of Section~\ref{sec:2.2}, together with two numbers $W$
+and $G$ that determine the costs in Theorem~\ref{thm:optimal}. A
+complement has the $W$ and $G$ of its representative.
+
+\begin{table}[htbp]
+\caption{The thirteen representatives of Theorem~\ref{thm:A} and
+their complements. The column \emph{set} numbers the nine sets of tile
+patterns, \emph{signal} names the carrier of a bit, and \emph{wire} is
+the width of the wires in cells. A tile of $U$ occupies a square of side $W$ cells, and
+one step of $U$ takes $G$ steps.}\label{tab:classes}
+\centering\small
 \renewcommand{\arraystretch}{1.06}
 \begin{tabular}{@{}lcllcrrr@{}}
 \toprule
-rule & set & name & signal & wire & $W$ & $G$ & exchange \\\midrule
-\textbf{3506} & 1 & B34/S012o34 & Banks' & 3 & 69 & 87 & 3680 \\
-\textbf{3514} & 1 & B2o34/S012o34 & Banks' & 3 & 69 & 87 & 3648 \\
-\textbf{3504} & 1 & B34/S12o34 & Banks' & 3 & 69 & 87 & 3936 \\
-\textbf{3512} & 1 & B2o34/S12o34 & Banks' & 3 & 69 & 87 & 3904 \\
-\textbf{3250} & 2 & B3/S012o34 & two-phase & 3 & 64 & 80 & 3682 \\
-\textbf{3258} & 3 & B2o3/S012o34 & two-phase & 3 & 64 & 80 & 3650 \\
-\textbf{3256} & 4 & B2o3/S12o34 & two-phase & 3 & 89 & 130 & 3906 \\
-\textbf{3248} & 5 & B3/S12o34 & two-phase & 3 & 71 & 101 & 3938 \\\midrule
-\textbf{3474} & 6 & B34/S0134 & Banks' & 4 & 96 & 121 & 3688 \\
-\textbf{3482} & 6 & B2o34/S0134 & Banks' & 4 & 96 & 121 & 3656 \\\midrule
-\textbf{474} & 7 & B2a2o34/S01 & timed & --- & 640 & 1860 & 3149 \\
-\textbf{595} & 8 & B02a/S012a & particle & --- & 280 & 1128 & 1087 \\
-\textbf{603} & 9 & B02a2o/S012a & particle & --- & 176 & 868 & 1055 \\
+rule & set & name & signal & wire & $W$ & $G$ & complement \\\midrule
+3506 & 1 & B34/S012o34 & Banks' & 3 & 69 & 87 & 3680 \\
+3514 & 1 & B2o34/S012o34 & Banks' & 3 & 69 & 87 & 3648 \\
+3504 & 1 & B34/S12o34 & Banks' & 3 & 69 & 87 & 3936 \\
+3512 & 1 & B2o34/S12o34 & Banks' & 3 & 69 & 87 & 3904 \\
+3250 & 2 & B3/S012o34 & two-phase & 3 & 64 & 80 & 3682 \\
+3258 & 3 & B2o3/S012o34 & two-phase & 3 & 64 & 80 & 3650 \\
+3256 & 4 & B2o3/S12o34 & two-phase & 3 & 89 & 130 & 3906 \\
+3248 & 5 & B3/S12o34 & two-phase & 3 & 71 & 101 & 3938 \\\midrule
+3474 & 6 & B34/S0134 & Banks' & 4 & 96 & 121 & 3688 \\
+3482 & 6 & B2o34/S0134 & Banks' & 4 & 96 & 121 & 3656 \\\midrule
+474 & 7 & B2a2o34/S01 & timed & --- & 640 & 1860 & 3149 \\
+595 & 8 & B02a/S012a & particle & --- & 280 & 1128 & 1087 \\
+603 & 9 & B02a2o/S012a & particle & --- & 176 & 868 & 1055 \\
 \bottomrule
 \end{tabular}
-\end{center}
+\end{table}
+
+In ten classes a bit $1$ is a gap that travels along a wire of live
+cells. Rule 474 encodes a bit by the time at which a particle arrives,
+and rules 595 and 603 by the presence or absence of a particle on an
+alternating background~\supp[13]{sec:still-wires}{Appendix~D}. Rules 3474 and 474 represent the two outer-totalistic
+classes in the table.
+
+\begin{theoremx}[costs in two-state simulators]\label{thm:optimal}
+Let $F$ be one of the $26$ rules of Theorem~\ref{thm:A} and let
+$q\ge2$. Then $F$ has shift-free simulations of all rules in
+$\mathcal V_q$ with the same block side $13WL_{\rm b}(q)$ and the same
+slowdown $42GL_{\rm b}(q)$. Here $L_{\rm b}(q)$ is the number defined
+in Lemma~\ref{lem:balanced}, and $W\le640$ and $G\le1{,}860$ are the
+numbers given in Table~\ref{tab:classes} for the representative of the
+class of $F$. For $q\ge4$ both costs are $O(\sqrt{D_q})$, uniformly
+over the $26$ rules.
 \end{theoremx}
 
-Ten classes use wires. Rule 474 encodes a bit by arrival time.
-Rules 595 and 603 use a particle or its absence on an alternating background.
-Rules 3474 and 474 represent the two outer-totalistic classes in the table.
+These orders are optimal. By Lemma~\ref{sec:common-target}, for each
+$q\ge4$ a single rule in $\mathcal V_q$, computable from $q$, satisfies
+$D_q\le110w^2$ and $w+|d_x|\le g$ in every simulation by any of the
+$4{,}096$ two-state isotropic von Neumann rules. The formal proof
+provides instead one rule for each of the $26$ simulators and each $q$, with
+the same constants.
 
-\begin{theoremx}[costs across binary hosts]\label{thm:optimal}
-For each $q\ge4$ one can compute a labelled $q$-state cross rule
-such that every simulation of it in \emph{any} binary isotropic cross
-rule, even with drift $d$, satisfies
+\subsection{The street automaton}\label{sec:implementation}
+
+\begin{definition}[street automaton $U$]\label{def:5}
+The grid, its directions, the update and the ports $(a,b)$ are those
+of Definition~\ref{def:X}, and $a$ is called the \emph{main} input.
+Each point of the grid, now called a \emph{tile}, has a fixed
+\emph{kind}, pass or gate, and two bits. In port order the new bits of
+a tile are
 \[
-   D_q\le110w^2,\qquad w+|d_x|\le g .
+\text{pass}\quad (0,b) \qquad\qquad
+\text{gate}\quad (\gamma,\gamma),\qquad \gamma=a\land\neg b.
 \]
-In each host of Theorem~\ref{thm:A}, all labelled $q$-state cross rules
-admit stationary simulations with the same block side of $13WL_{\rm b}(q)$
-host cells and the same delay of $42GL_{\rm b}(q)$ host ticks per target step.
-Both are $O(\sqrt{D_q})$ uniformly over the 26 hosts.
-\end{theoremx}
-
-Fix $q\ge4$ and the constant 110. For target $f$ and host $F$ the
-\hyperref[sec:common-target]{finite-torus lemma} on
-page~\pageref{sec:common-target} gives $\exists f\,\forall F$ over
-all 4,096 hosts. Lean gives $\forall F\,\exists f$ over the 26 hosts
-in Table~\ref{tab:optimal}. Lean also proves Theorem~\ref{thm:universal-cost}
-with a common sequence and host-dependent constants.
-
-\phantomsection\label{sec:implementation}
-\begin{definition}[the street automaton $U$]\label{def:5}
-Replace each operation in Section~\ref{sec:6.1} by a tile, keeping
-the street directions, update convention and port order $(a,b)$.
-Call $a$ the \emph{main} input. Each tile has a fixed kind and displays
-one bit on each street. The new bits in port order are
-\[
-\textbf{pass}\quad (0,b) \qquad\qquad
-\textbf{gate}\quad (\gamma,\gamma),\qquad \gamma=a\land\neg b.
-\]
+Grouping the tiles into $2\times2$ squares with even top left
+coordinates gives the cellular automaton $U$ on the von Neumann
+neighbourhood.
 \end{definition}
+
+Figure~\ref{fig:6} shows the orientations of the four tiles of a cell
+and the two kinds of tile. The directions repeat every two tiles, and
+$U$ has $8^4=4{,}096$ states, two kinds and two bits for each tile.
+Each row and each column carries bits in one direction only, like a
+one-way street. A single tile cannot cross two bits, nor turn a bit
+without also sending it straight on. An intersection, a tile or a
+pattern that implements one is \emph{at rest} when both of its bits
+are $0$.
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=.92\textwidth]{figures/fig-streets.pdf}
-\caption{One cell of $U$ with its four tile orientations. Looking along $a$, one sees $b$ entering from the left. Both tile kinds are shown in the top left orientation. The gate exits marked $g$ carry $\gamma$.}\label{fig:6}
+\begin{tikzpicture}[x=1cm,y=-1cm,>=stealth,font=\small,
+  main/.style={blue!65!black,thick},side/.style={red!70!black,thick,dashed},
+  gateout/.style={violet!80!black,thick}]
+  \draw[black!40] (0,0) rectangle (2.6,2.6);
+  \draw[black!40] (1.3,0)--(1.3,2.6) (0,1.3)--(2.6,1.3);
+  \node[above] at (.65,0) {$x=0$};
+  \node[above] at (1.95,0) {$x=1$};
+  \node[left] at (0,.65) {$y=0$};
+  \node[left] at (0,1.95) {$y=1$};
+  \draw[main,->] (.1,.65)--(.58,.65) node[pos=.4,above] {$a$};
+  \draw[side,->] (.65,.1)--(.65,.58) node[pos=.4,right] {$b$};
+  \draw[side,->] (1.4,.65)--(1.88,.65) node[pos=.4,above] {$b$};
+  \draw[main,->] (1.95,1.2)--(1.95,.72) node[pos=.4,left] {$a$};
+  \draw[main,->] (.65,1.4)--(.65,1.88) node[pos=.4,right] {$a$};
+  \draw[side,->] (1.2,1.95)--(.72,1.95) node[pos=.4,below] {$b$};
+  \draw[main,->] (2.5,1.95)--(2.02,1.95) node[pos=.4,above] {$a$};
+  \draw[side,->] (1.95,2.5)--(1.95,2.02) node[pos=.4,left] {$b$};
+  \begin{scope}[shift={(5.2,.55)}]
+    \node at (.75,-1.0) {pass};
+    \draw[black!40] (0,0) rectangle (1.5,1.5);
+    \draw[main] (-.4,.75)--(.4,.75);
+    \fill[blue!65!black] (.4,.75) circle (1.6pt);
+    \draw[side,->] (.75,-.3)--(.75,1.8);
+    \node[left] at (-.4,.75) {$a$};
+    \node[above] at (.75,-.3) {$b$};
+    \node[right] at (1.6,.75) {$0$};
+    \node[below] at (.75,1.8) {$b$};
+  \end{scope}
+  \begin{scope}[shift={(9.0,.55)}]
+    \node at (.75,-1.0) {gate};
+    \draw[black!40] (0,0) rectangle (1.5,1.5);
+    \draw[main] (-.4,.75)--(.75,.75);
+    \draw[side] (.75,-.3)--(.75,.75);
+    \draw[gateout,->] (.75,.75)--(1.9,.75);
+    \draw[gateout,->] (.75,.75)--(.75,1.8);
+    \fill[violet!80!black] (.75,.75) circle (4.2pt);
+    \node[left] at (-.4,.75) {$a$};
+    \node[above] at (.75,-.3) {$b$};
+    \node[right] at (1.9,.75) {$\gamma$};
+    \node[below] at (.75,1.8) {$\gamma$};
+  \end{scope}
+\end{tikzpicture}
+\caption{One cell of $U$ with the orientations of its four tiles, and
+the two kinds of tile in the orientation of the top left tile. Seen
+along the direction of the main input $a$, the input $b$ enters from
+the left. A pass outputs $(0,b)$ and a gate outputs
+$\gamma=a\land\neg b$ at both exits.}\label{fig:6}
 \end{figure}
 
-Directions repeat every two tiles. Updating a $2\times2$ square
-as one cell gives $U$ a von Neumann neighbourhood and $8^4=4{,}096$
-states per cell (two kinds and two bits per tile). A single tile
-cannot cross two bits or turn a bit without also sending it straight on.
-
 \begin{theoremx}[universality of the street automaton]\label{thm:C}
-$U$ is intrinsically universal.
+The automaton $U$ is shift-free universal.
 \end{theoremx}
 
-\needspace{13\baselineskip}
-\phantomsection\label{sec:scales}%
-For a lookup of side $L$ the next two lemmas give the following
-scales. Grouping intersections or tiles two by two preserves time.
-\begin{center}\small
+The proof composes the lookup of Section~\ref{sec:6} with the next
+lemma. For a lookup of side $L$ intersections,
+Table~\ref{sec:scales} gives the resulting block sides and times,
+including those in the two-state simulators of
+Section~\ref{sec:seams}.
+
+\begin{table}[htbp]
+\caption{Block side and time for one step of a simulated von Neumann
+rule, for a lookup of side $L$. Grouping intersections or tiles two by
+two does not change the time.}\label{sec:scales}
+\centering\small
 \begin{tabular}{@{}lrl@{}}
 \toprule
-Unit & Block side & Time for one target cross update \\\midrule
-Intersections & $L$ & $2L$ ticks\\
-Cells of $\mathcal X$ & $L/2$ & $2L$ ticks\\
-Tiles & $13L$ & $42L$ simultaneous updates\\
+Unit & Block side & Time for one simulated step \\\midrule
+Intersections & $L$ & $2L$ steps\\
+Cells of $\mathcal X$ & $L/2$ & $2L$ steps of $\mathcal X$\\
+Tiles & $13L$ & $42L$ steps\\
 Cells of $U$ & $13L/2$ & $42L$ steps of $U$\\
-Host cells & $(L/2)\cdot13\cdot2W=13WL$ & $2L\cdot21\cdot G=42GL$ host ticks\\
+Cells of a two-state simulator & $(L/2)\cdot13\cdot2W=13WL$ & $2L\cdot21\cdot G=42GL$ steps\\
 \bottomrule
 \end{tabular}
-\end{center}
+\end{table}
 
 \begin{lemma}[operation tiles]\label{lem:2}
-A square of $13\times13$ tiles implements any operation of
-Section~\ref{sec:6.1} in any orientation in 21 steps of $U$.
-Thus $U$ simulates $\mathcal X$ with side 13 and delay 21.
+The automaton $U$ has a shift-free simulation of $\mathcal X$ with
+blocks of side $13$ and slowdown $21$. Its coding map replaces each
+intersection by a square of $13\times13$ tiles that depends only on
+the operation of the intersection, on its two bits and on the
+parities of its coordinates.
 \end{lemma}
 
 \begin{figure}[htbp]
 \centering
-\begin{minipage}[c]{.48\linewidth}
+\begin{minipage}[c]{.53\linewidth}
 \centering
-\begin{tikzpicture}[font=\small]
-\node[inner sep=0] (c) {\includegraphics[width=5.85cm]{figures/fig-crossing.pdf}};
-\node[left] at (c.west) {$a$};
-\node[above] at (c.north) {$b$};
-\node[right] at (c.east) {$a$};
-\node[below] at (c.south) {$b$};
-\end{tikzpicture}
+\input{figures/fig-crossing}
 \end{minipage}\hfill
-\begin{minipage}[c]{.48\linewidth}
+\begin{minipage}[c]{.46\linewidth}
 \centering
-\begin{tikzpicture}[x=.45cm,y=-.45cm,>=stealth,font=\small,
+\begin{tikzpicture}[x=.39cm,y=-.39cm,>=stealth,font=\small,
   fromwest/.style={blue!65!black,very thick},
   fromnorth/.style={red!70!black,very thick,dash pattern=on 3pt off 1.5pt},
   invert/.style={circle,fill=white,draw,inner sep=0pt,minimum size=11pt,
     line width=.75pt,font=\scriptsize\bfseries}]
-\draw[black!12,step=.45cm] (0,0) grid (12,12);
+\draw[black!12,step=.39cm] (0,0) grid (12,12);
 \draw[black!30] (-.5,-.5) rectangle (12.5,12.5);
 \draw[fromwest,->] (-.5,6) -- (1,6) -- (1,2) -- (4.3,2);
 \draw[fromwest,->] (4.3,2) -- (8,2) -- (8,6) -- (12.5,6);
@@ -698,99 +1034,148 @@ Thus $U$ simulates $\mathcal X$ with side 13 and delay 21.
 \node[right,red!70!black] at (4,8.5) {$\neg b$};
 \end{tikzpicture}
 \end{minipage}
-\caption{An even--even crossing in $U$. On the left, large dots mark
-gates and small outlined dots mark bits set at rest. The paths on the
-right feed the exits for all four old output pairs. At each circled
-step a gate reads $(1,s)$ in port order and inverts signal $s$.
-Other gates along the route read $(s,0)$. The gate at $(6,2)$ reads
-$(1,b)$ at step 3 and $(\neg a,0)$ at step 11. Both paths recover
-their inputs at step 17 and reach the exits at step 21.}\label{fig:7}
+\caption{The square of a crossing of $\mathcal X$ at even
+coordinates. On the left, the tiles that are gates are shaded. A
+horizontal bar (blue) marks a horizontal bit and a vertical bar (red) a
+vertical bit that is $1$ when the crossing is at rest.
+The paths on the right feed the exits for all four pairs of old
+outputs. At each circled step a gate reads $(1,\epsilon)$ in port
+order and inverts the signal $\epsilon$. The other gates along a path
+read $(\epsilon,0)$. The gate at $(6,2)$ reads $(1,b)$ at step 3 and
+$(\neg a,0)$ at step 11. Both paths recover their inputs at step 17
+and reach the exits at step 21.}\label{fig:7}
 \end{figure}
 
-\begin{proof}[Proof of Lemma~\ref{lem:2}]
-Operation $(X,Y)$ occupies tiles $(13X+i,13Y+j)$ with $0\le i,j<13$.
-The middle streets $13X+6,13Y+6$ have the parities of $X,Y$, so
-directions and port order agree. Check $13\cdot4\cdot16=832$ runs.
-\begin{enumerate}[label=\textup{(\roman*)}]
-\item For each operation and orientation $(X,Y)\bmod2$, read the
-\repofile{lean/Universal/CrossingData.lean}{three supplied masks}
-for gates and the two bit planes at rest. Bit $13j+i$ represents
-$(i,j)$ counting from the top left. Check the 13 gate masks are
-distinct within each orientation.
-\item For old outputs $(p_H,p_V)$ toggle the horizontal rest bit by
-$p_H$ at the middle row exit and the vertical one by $p_V$ at the
-middle column exit. At the main exit toggle the other plane too,
-by the same bit. In Figure~\ref{fig:7} the toggles affect bit 90 of both
-planes at $(12,6)$ and vertical bit 162 at $(6,12)$.
-\item Check that the 26 exits show only $(p_H,p_V)$ on the middle
-streets and zeros elsewhere. For the first update supply each possible
-incoming pair there, with zeros at all other entrances. Supply zeros
-thereafter. Require every exit to be zero at steps 1 through 20.
-\item At step 21 check all exits and both entire bit planes against
-the masks in (ii) with the new outputs computed in port order.
-\end{enumerate}
-The exit checks justify the supplied inputs step by step in any tiling.
-The gate masks and middle exits identify the operation and its bits.
-This gives injectivity and exact reset.
+\begin{proof}
+The proof is a finite verification, carried out in Lean
+(Table~\ref{tab:declarations}). Figure~\ref{fig:7} shows the square of
+a crossing.
+
+The operation at $(X,Y)$ occupies the tiles $(13X+i,13Y+j)$ with
+$0\le i,j<13$. The middle row $13Y+6$ and the middle column $13X+6$
+have the parities of $Y$ and $X$, so the directions and the ports of
+the square agree with those of the operation. For each operation and
+each parity of $(X,Y)$ the data consist of three masks of 169 bits.
+One gives the positions of the gates. The other two give the two bits
+of each tile when the intersection is at rest. Bit $13j+i$ of a mask belongs to the tile
+$(i,j)$, counted from the top left. The 13 gate masks are distinct
+within each parity.
+
+The square for an operation whose two bits are $(p_{\mathrm H},p_{\mathrm V})$
+is obtained from the square at rest as follows. The horizontal bit at
+the exit of the middle row is changed by $p_{\mathrm H}$ and the
+vertical bit at the exit of the middle column by $p_{\mathrm V}$. At
+the exit of the main output the other bit is changed as well, by the
+same amount. In Figure~\ref{fig:7} these changes affect bit 90 of both
+masks, at $(12,6)$, and bit 162 of the vertical mask, at $(6,12)$.
+
+There are $13\cdot4\cdot16=832$ combinations of an operation, a
+parity, a pair of old bits and a pair of incoming bits. For each of
+them the verification establishes three facts. First, the 26 exits of
+the square show $(p_{\mathrm H},p_{\mathrm V})$ on the middle row and
+column and $0$ elsewhere. Secondly, if the incoming bits are supplied
+at the two middle entrances at the first step, and $0$ at all other
+entrances and at all later steps, then every exit is $0$ at steps $1$
+to $20$. Thirdly, at step $21$ all exits and all bits of the square
+are those of the square for the new bits of the operation, computed
+in port order.
+
+By the first two facts, the inputs supplied in these runs are the
+inputs that a square receives from its neighbours in the encoding of
+any configuration, at every step. The third fact then
+gives~\eqref{eq:reset}. The gate masks and the middle exits determine
+the operation and its two bits, so the coding map is injective.
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:C}]
-By Lemma~\ref{lem:2}, $U$ simulates the universal $\mathcal X$.
-For the reduction in Section~\ref{sec:radius} with $Q\ge2$ use
-$L=L_{\rm b}(Q)$. Each cross step takes $2L$ ticks and all $r$ steps
-reuse the same block, giving side $13L/2$ and time $42rL$ in $U$.
+By Lemma~\ref{lem:2}, $U$ simulates $\mathcal X$, which is shift-free
+universal by Corollary~\ref{cor:X-universal}. For the rule of
+Proposition~\ref{prop:radius} with $q'\ge2$ states, let
+$L=L_{\rm b}(q')$. Each of its steps takes $2L$ steps of
+$\mathcal X$ and all $\bar r$ steps use the same blocks. This gives
+blocks of side $13L/2$ and slowdown $42\bar rL$ in $U$.
 \end{proof}
 
-\needspace{14\baselineskip}
-\subsection{Seams and reset}\label{sec:seams}
-\begin{lemma}[binary tiles]\label{lem:5}
-Each representative in Theorem~\ref{thm:A} simulates $U$ with block
-side $2W$ and $G$ host ticks per step of $U$.
+\subsection{Seams}\label{sec:seams}
+\begin{lemma}[two-state tiles]\label{lem:5}
+Each of the thirteen representatives in Theorem~\ref{thm:A} has a
+shift-free simulation of $U$ with blocks of side $2W$ and slowdown
+$G$, where $W$ and $G$ are the numbers given for it in
+Table~\ref{tab:classes}.
 \end{lemma}
 
-Ríos-Wilson and Theyssier~\cite{networks} compose local histories
-in finite automata networks by requiring them to agree on shared
-interfaces. Their gadgets prescribe a trace for each pair of old and
-new interface values~\cite[joint preprint, Lemma~21 and Definition~25]{riosnetworks}.
-Here the two tiles sharing an edge need agree only on the sending
-tile's old bit to select the same history at that edge.
+The proof verifies each tile separately, with prescribed histories on
+its boundary. Ríos-Wilson and Theyssier~\cite{networks} compose local
+histories in finite automata networks by requiring them to agree on
+shared interfaces. Their gadgets prescribe a trace for each pair of
+old and new interface values~\cite[Lemma~21 and Definition~25 of the
+arXiv version]{riosnetworks}. Here the two tiles sharing an edge need
+to agree only on the old bit of the sending tile to select the same
+history at that edge. We call the pair of lines of cells on either
+side of an edge between two tiles a \emph{seam}. A seam is at rest
+when the bit of the sending tile is $0$.
 
-\begin{seamcriterion}
-Fix a host on the cross and positive integers $W,G$.
-For each orientation fix eight distinct $W\times W$ pictures,
-one per kind and displayed bit pair. Fix one family of seam histories
-for all runs. Each history specifies the two lines of $W$ cells
-straddling an edge at times $0,\ldots,G$. Index it by the edge axis,
-the column and row parities of the tile to the right of a vertical
-edge or below a horizontal edge, and the sender's old bit on the
-street crossing that edge.
-
-At each orientation run the host from every picture with each
-incoming bit pair. The incoming bits select the two incoming histories,
-the displayed bits the two outgoing ones. Supply only the outer line
-of each history and update all $W^2$ cells for $G$ ticks. Require each
-inner border to match its prescription at every time, including $0$ and $G$.
-At $G$ require the whole square to show the picture for the same
-kind and the new bits prescribed by $U$. If all $4\cdot8\cdot4=128$ runs pass,
-the host simulates $U$ with block side $2W$ and delay $G$.
-\end{seamcriterion}
+\begin{proposition}[seam criterion]\label{prop:seam}
+Let $F$ be a cellular automaton on the von Neumann neighbourhood and
+let $W,G$ be positive integers. Suppose that the following data are
+given.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item For each of the four parities of the coordinates of a tile,
+eight distinct patterns of $W\times W$ cells, one for each kind and
+each pair of bits of the tile.
+\item A family of \emph{seam histories}. Each history prescribes the
+states of the two lines of $W$ cells on either side of an edge at
+the times $0,\ldots,G$. There is one history for each axis of the
+edge, each pair of parities of the tile to the right of a vertical
+edge or below a horizontal edge, and each value of the bit that the
+sending tile holds, at time $0$, on the row or column crossing the
+edge.
+\end{enumerate}
+For a tile given by its parities, kind and bits, and for a pair of
+incoming bits, consider the run in which $F$ updates the $W^2$ cells of
+the pattern for $G$ steps, while the cells adjacent to the square
+follow the outer lines of four histories: those selected by the
+incoming bits on the two edges through which the tile receives, and
+those selected by the bits of the tile on the other two. Suppose that
+in each of the $4\cdot8\cdot4=128$ runs the cells of the square along
+each edge follow the inner line of the corresponding history at every
+time from $0$ to $G$, and that at time $G$ the square shows the
+pattern of the same kind with the new bits prescribed by $U$. Then
+$F$ has a shift-free simulation of $U$ with blocks of side $2W$ and
+slowdown $G$.
+\end{proposition}
 \begin{proof}
-For any configuration of $U$ choose each run by its tile and the
-outputs of its predecessors. At each edge the sender's output is
-the receiver's input, so both runs use the same history. The inner line computed by
-each supplies exactly the other's outer line. At time zero the
-interiors form the encoded plane.
-If they match the global orbit at step $t<G$, every cell sees the
-cross used in its run. Even a corner reads across only two edges
-and needs no diagonal. Thus the interiors match at $t+1$.
-Reset at $G$ gives the next encoding. Distinct pictures ensure
-injectivity on $2\times2$ groups.
+Given a configuration of $U$, associate with each tile the run
+determined by the tile and by the outputs of its two predecessors. At
+each edge the output of the sender is the input of the receiver, so
+the two runs use the same history. The inner line computed in one run
+is exactly the outer line supplied to the other. At time zero the
+squares form the encoded configuration. If they agree with the orbit
+of $F$ up to a step $t<G$, then every cell sees at step $t$ the
+neighbourhood used in its run. Even a cell in a corner of a square
+reads across two edges only, and no diagonal neighbour. Hence the
+squares agree with the orbit at step $t+1$. At step $G$ they form the
+encoding of the next configuration of $U$. The patterns are distinct,
+which makes the coding map injective on $2\times2$ groups of tiles.
 \end{proof}
 
-The table shows changes from rest on the left seam as a one enters
-the even--even tile in 3506. Frame row zero lies just above the tile,
-so row 26 is tile row $y=25$.
-\begin{center}\small
+\begin{example}[a seam in rule 3506]\label{ex:seam}
+Figure~\ref{fig:seam} lists the cells of the left seam that differ
+from rest when a bit $1$ enters the tile of rule 3506
+at even coordinates. Rows are counted in the \emph{frame}, which
+consists of the tile and the cells adjacent to it. Row zero of the
+frame lies just above the tile, so row 26 is row $y=25$ of the tile. Positions in this $69\times69$
+tile are counted from $(0,0)$ at the top left. The cell $(28,21)$ is
+live in a pass and dead in a gate. The cells $(65,42)$ and $(42,65)$
+hold the horizontal and the vertical output, respectively, and are
+live for $0$ and dead for $1$. The
+supplement~\supp[14]{app:gate-replay}{Appendix~D.1} prints the whole
+gate, so that its run can be repeated from the page. In this run both output cells
+change from live to dead and the kind is unchanged.
+\end{example}
+
+\begin{figure}[htbp]
+\centering\small
 \begin{minipage}{.31\linewidth}\centering
 \begin{tikzpicture}[x=.45cm,y=-.45cm,>=stealth,font=\scriptsize]
 \fill[black!8] (0,0) rectangle (3,3);
@@ -808,609 +1193,662 @@ so row 26 is tile row $y=25$.
 \begin{minipage}{.67\linewidth}\centering
 \begin{tabular}{@{}lcccc@{}}
 \toprule
-Host step & 2 & 3 & 4 & all others \\\midrule
+Step & 2 & 3 & 4 & all others \\\midrule
 Left column & 26 & 27 & --- & --- \\
 Right column & --- & 26 & 27 & --- \\
 \bottomrule
 \end{tabular}
 \end{minipage}
-\end{center}
-
-Within this $69\times69$ tile, count from $(0,0)$ at the top left.
-At $(28,21)$ live means pass and dead means gate. At $(65,42)$ and
-$(42,65)$ read the horizontal and vertical outputs respectively,
-with live for zero and dead for one. Thus the
-\paperlink[11]{intrinsic/optimisations.pdf}{gate replay in Appendix~D.1}
-changes both output cells from live to dead and leaves the kind unchanged.
+\caption{The left seam of Example~\ref{ex:seam}. The table gives the
+rows in which each column of the seam differs from rest at each step
+of rule 3506.}\label{fig:seam}
+\end{figure}
 
 \begin{proof}[Proof of Lemma~\ref{lem:5}]
-Tile $(u,v)$ starts at $(Wu,Wv)$. Put $(i,j)=(u,v)\bmod2$.
-For kind $k$ and displayed bits $(p_H,p_V)$ form the old picture
+The proof applies Proposition~\ref{prop:seam}, whose 128 runs are
+evaluated in Lean for each representative
+(Table~\ref{tab:declarations}). Rules 595 and 603 have an alternating
+background, for which the proposition is formalised separately.
+
+The tile $(u,v)$ occupies the square with top left cell $(Wu,Wv)$.
+Let $(i,j)=(u,v)\bmod2$. For a kind $\kappa$ and bits
+$(p_{\mathrm H},p_{\mathrm V})$ the pattern is the bitwise
+exclusive-or
 \[
-  B\oplus A_{ijk}\oplus p_H H_{ij}\oplus p_V V_{ij}
+  \mathit{bg}\oplus\mathit{rest}_{ij\kappa}\oplus
+  p_{\mathrm H}\,\mathit{hm}_{ij}\oplus p_{\mathrm V}\,\mathit{vm}_{ij}
 \]
-by bitwise exclusive-or of the background (zero if omitted), rest
-mask and selected output masks. Check the eight pictures at each
-orientation are distinct. Three cells distinguish the kind and
-outputs, with the bits complemented in the wire rules.
+of a background (zero if omitted), the pattern of the tile at rest
+and two output masks. The eight patterns for each $(i,j)$ are
+distinct: three cells distinguish the kind and the two bits, with the
+bits complemented in the rules that use wires.
 
-The \repofile{data/README.md}{catalogue} lists the tile drawings.
-For the masks and seam histories use the Lean certificates.
-The wire rules use \code{V0,V1,U0,U1} as in
-\repofile{lean/Universal/Tiles/T3824.lean}{\code{T3824.lean}} (3506).
-Rules 595 and 603 use \code{cols,rows} as in
-\repofile{lean/Universal/Tiles/T461.lean}{\code{T461.lean}} (603).
-Rule 474 uses \code{backV,signalV,backU,signalU} in
-\repofile{lean/Theorem252/Data.lean}{\code{Data.lean}}.
-\paperlink[11]{intrinsic/optimisations.pdf}{Appendix~D} and the
-\repofile{data/replay_tiles.py\#L110}{replay} give the frame conventions.
+For an old pattern and incoming bits
+$(b_{\mathrm H},b_{\mathrm V})$, the bits selecting the histories of
+the left and right seams are $(b_{\mathrm H},p_{\mathrm H})$ when
+$j=0$ and $(p_{\mathrm H},b_{\mathrm H})$ otherwise. Those of the top
+and bottom seams are $(b_{\mathrm V},p_{\mathrm V})$ when $i=0$ and
+$(p_{\mathrm V},b_{\mathrm V})$ otherwise. The left and top seams use
+the parities $(i,j)$, the right seam $(1-i,j)$ and the bottom seam
+$(i,1-j)$. The pattern required at time $G$ is given by the same
+formula with the outputs of Definition~\ref{def:5}.
 
-For every old picture and incoming pair $(b_H,b_V)$, choose left
-and right seam bits $(b_H,p_H)$ when $j=0$ and $(p_H,b_H)$ otherwise.
-Choose top and bottom bits $(b_V,p_V)$ when $i=0$ and $(p_V,b_V)$
-otherwise.
-The left and top seams use $(i,j)$, the right $(1-i,j)$ and the
-bottom $(i,1-j)$. At $G$ use the same mask formula with the outputs
-from Definition~\ref{def:5}.
-
-Lean checks all 128 runs per rule. The runs
+Lean checks all 128 runs for each of the thirteen rules. The runs
 consult every entry except B2o and S0 in set~1 and B2o in set~6.
-The four variants therefore share set~1 and the two share set~6.
+The four rules of set~1 therefore share their patterns, and so do the
+two rules of set~6. The masks and the seam histories are part of the
+formal development, and the
+supplement~\supp[31]{app:verification}{Appendix~H} describes their
+format.
 \end{proof}
 
-Intermediate pictures need not encode tiles.
-\paperlink[7]{intrinsic/optimisations.pdf}{Sections~B.2--B.3 of the
-supplement}~\cite{alphabetsupp} give two shorter tests for universality,
-using 64 runs with one bit per tile or 40 on a checkerboard.
+\begin{remark}\label{rem:shorter-tests}
+The patterns at intermediate times need not encode tiles. The
+supplement~\supp[8]{prop:runs64}{Propositions~B.5 and~B.6} gives two
+shorter sufficient tests for shift-free universality, with 64 runs
+for one bit per tile and with 40 runs on a checkerboard.
+\end{remark}
 
 \subsection{Simulation costs in the thirteen classes}\label{sec:upper}
 \begin{proof}[Proof of Theorems~\ref{thm:A} and~\ref{thm:optimal}]
-Each representative simulates the universal $U$. State exchange
-preserves both costs. With $L=L_{\rm b}(q)$ compose
-Lemmas~\ref{lem:balanced}--\ref{lem:5} at the
-\hyperref[sec:scales]{scales above}.
-For $q\ge4$ use $L^2\le3528D_q$, $W\le640$ and $G\le1{,}860$.
-Conversely, the \hyperref[sec:common-target]{joint lower bound}
-applies to every one of these hosts. In particular, since 3506 is
-universal, we may use the same computable sequence in
-Theorem~\ref{thm:universal-cost} by taking 3506 as the reference
-host in Section~\ref{sec:radius}.
+Each representative simulates $U$ by Lemma~\ref{lem:5}, and $U$ is
+shift-free universal by Theorem~\ref{thm:C}. Complementation preserves
+both costs (Section~\ref{sec:2.4}). With $L=L_{\rm b}(q)$, composing
+Lemmas~\ref{lem:balanced}, \ref{lem:2} and~\ref{lem:5} gives the last
+line of Table~\ref{sec:scales}. For $q\ge4$ we have $L^2\le3528D_q$,
+and $W\le640$ and $G\le1{,}860$ in Table~\ref{tab:classes}.
 \end{proof}
 
-\begin{corollary}[compact cubic layout]\phantomsection\label{cor:compact}
-For $q\ge2$ put $L=16q+8q^3-8$. Every host in Theorem~\ref{thm:A}
-simulates every $q$-state cross rule with block side $w=13WL$ and
-delay $g=42GL$ host ticks per target step.
-For binary cross rules the pair $(w,g)$ is $(78{,}936,321{,}552)$ in 3506 and
-$(732{,}160,6{,}874{,}560)$ in 474, also after state exchange.
+Lemma~\ref{sec:common-target} applies to each of these simulators.
+Since rule 3506 is shift-free universal,
+Theorem~\ref{thm:universal-cost} also holds with the computable
+sequence of Lemma~\ref{sec:common-target}, if rule 3506 is the reference
+simulator in its proof.
+
+\begin{corollary}[compact cubic layout]\label{cor:compact}
+For $q\ge2$ let $L=16q+8q^3-8$. Every rule of Theorem~\ref{thm:A}
+has shift-free simulations of all rules in $\mathcal V_q$ with blocks
+of side $w=13WL$ and slowdown $g=42GL$. For $q=2$ the pair $(w,g)$ is
+$(78{,}936,321{,}552)$ in 3506 and
+$(732{,}160,6{,}874{,}560)$ in 474, and the same for their complements.
 \end{corollary}
 \begin{proof}
-For small alphabets we can omit the decoder and test a proposed
-answer on each B row. The \paperlink[6]{intrinsic/optimisations.pdf}{compact cubic tables of Appendix~B.1}
-of the supplement place the row that clears B between two storage rows.
-The compact layout still takes $2L$ ticks. Apply the
-\hyperref[sec:scales]{same scale table} with $L=16q+8q^3-8$,
-hence $L=88$ for binary targets.
+For small $q$ the decoder can be omitted, and each row of table~II
+tests a proposed value of the output. In the compact cubic tables of
+the supplement~\supp[6]{cor:compact-tables}{Corollary~B.2}, the row
+that stops the wires of table~II lies between two storage rows. This
+layout also takes $2L$ steps, now with $L=16q+8q^3-8$, and
+Table~\ref{sec:scales} applies. For $q=2$ it gives $L=88$.
 \end{proof}
 
-The reduction of Section~\ref{sec:radius} gives $(w,g)=(13WL,42GrL)$ with
-$L=\min\{L_{\rm b}(Q),16Q+8Q^3-8\}$ for $Q\ge2$ and $L=28$
-from the \streetlink{original cubic layout of Lemma~$2'$} for $Q=1$.
+For $2\le q\le22$ this layout is smaller than that of
+Theorem~\ref{thm:optimal}. For $q=2$ the latter has $L=164$.
 
-\needspace{14\baselineskip}
-\subsection{How the tiles carry a bit}\label{sec:still-wires}
+\begin{corollary}[arbitrary neighbourhoods]\label{cor:neighbourhoods}
+Let $f$, $\bar r$ and $q'$ be as in Proposition~\ref{prop:radius}.
+Every rule of Theorem~\ref{thm:A} has a shift-free simulation of $f$
+with blocks of side $13WL$ and slowdown $42G\bar rL$, where
+$L=\min\{L_{\rm b}(q'),16q'+8q'^3-8\}$ if $q'\ge2$ and $L=28$ if
+$q'=1$.
+\end{corollary}
+\begin{proof}
+For $q'\ge2$, compose the simulation of
+Proposition~\ref{prop:radius} with that of Theorem~\ref{thm:optimal}
+or of Corollary~\ref{cor:compact}, by Lemma~\ref{lem:composition}.
+For $q'=1$ the cubic layout of the
+supplement~\supp[4]{lem:wave}{Lemma~B.1} has side $L=28$, and
+Table~\ref{sec:scales} applies.
+\end{proof}
 
-\begin{center}
-\begin{tikzpicture}[x=.32cm,y=-.32cm,>=stealth,font=\small]
-  \node at (4,-1.5) {3506 \quad Gap};
-  \foreach \x in {0,...,7} \foreach \y in {0,1,2}
-    \fill[blue!70!black] (\x,\y+.5) rectangle ++(.9,.9);
-  \foreach \x/\y in {3/1,4/0}
-    \fill[white] (\x,\y+.5) rectangle ++(.9,.9);
-  \draw[thick,->] (2.95,.05)--(5.3,.05);
-  \node at (4,6.1) {Live wire};
-  \begin{scope}[shift={(17,0)}]
-    \node at (2,-1.5) {603 \quad Particle};
-    \foreach \x/\y in {0/1,1/0,1/2,2/1,2/3,3/2,3/4}
-      \fill[blue!70!black] (\x,\y) rectangle ++(.9,.9);
-    \draw[thick,->] (3.5,.5)--(5.3,2.3);
-    \node at (2,6.1) {Deviations at phase zero};
-  \end{scope}
-  \begin{scope}[shift={(29,0)}]
-    \node at (4,-1.5) {474 \quad Arrival time};
-    \foreach \b/\y/\x/\t in {1/.8/1.8/36,0/3.3/8.2/164}{
-      \draw[->] (0,\y)--(10,\y);
-      \node[left] at (0,\y) {bit $\b$};
-      \fill[blue!70!black] (\x,\y) circle (2pt);
-      \node[above,font=\scriptsize] at (\x,\y) {$\t$};}
-    \node at (4,6.1) {Steps to west input};
-  \end{scope}
-\end{tikzpicture}
-\end{center}
-
-In the ten wire rules a one cuts a gap in a live band. A zero
-leaves the wire intact. In 595 and 603 a one moves diagonally by
-one cell on each axis every two steps. A zero leaves the alternating
-background undisturbed.
-
-In 474 a particle arrives for either bit. At the even--even gate,
-the west input $a$ arrives at tick $164-128a$ and the north input
-$b$ at $92-56b$. Only $10$ brings a signal close enough to a clock
-pulse to advance both outputs. They arrive early (one) for $10$
-and late (zero) otherwise. \paperlink[13]{intrinsic/optimisations.pdf}{Appendix~D.3}
-shows the three timing stations and derives the flight times.
-
-\needspace{11\baselineskip}
 \section{Pattern occurrence on periodic and uniform backgrounds}\label{sec:finite}
 
-The block encoding of a blank plane repeats the same picture along
-both axes. Such a plane is \emph{doubly periodic}, with a positive
-period in each coordinate direction. A finite input changes only
-finitely many blocks. Exact reset~\eqref{eq:reset} lets us read
-aligned blocks every $g$ steps, but a search for a pattern can also
-find it between samples or across block boundaries.
-Proposition~\ref{prop:periodic} gives a fixed square for which even
-such a match implies halting.
+The encoding of a uniform configuration repeats one block along both
+axes. Such a configuration is \emph{doubly periodic}: it has a positive
+period in each coordinate direction. A \emph{finite perturbation} of a
+configuration differs from it in finitely many cells. If an input is
+written as a finite perturbation of the simulated configuration, only
+finitely many blocks change. By~\eqref{eq:reset} the blocks can be read
+at their positions every $g$ steps, but a search for a pattern can
+also find it between these steps or across the boundaries of blocks.
 
-The exterior matters. A finite change to a quiescent uniform plane
-has finite support~\cite[p.~104]{ollingerjac}. A finite change to a
-doubly periodic tiling can have infinite support, as when the encoded blank
-block is nonuniform~\cite[before Theorem~4]{ollinger08}.
-The undecidability statements of Ollinger~\cite[Theorem~9]{ollinger08}
-and Ollinger and Richard~\cite[Theorem~11]{fourstates} take a
-\emph{finite configuration} and a pattern as input. If finite support
-is required, intrinsic universality alone cannot imply undecidability
-in the plane (Section~\ref{sec:uniform}).
-Ollinger's talk~\cite{ollingerslides} allows ultimately periodic
-starts. In Life, Goucher's empty blank block preserves finite
-support~\cite[Chapter~12]{johnstongreene}.
+The undecidability of pattern problems for intrinsically universal
+automata is due to Ollinger~\cite[Theorem~9]{ollinger08} and Ollinger
+and Richard~\cite[Theorem~11]{fourstates}. The input there is a finite
+configuration (ultimately periodic in the slides of~\cite{ollinger08},
+see~\cite[p.~25]{ollingerslides}) and a pattern. For configurations of
+finite support the conclusion can fail in the plane
+(Section~\ref{sec:uniform}), so the background matters. In the following
+result the background and the pattern depend on the automaton alone, and
+an occurrence counts at every position and every step. For the rules 595
+and 603 on finite initial configurations, an explicit decoder at the
+first occurrence is given in~\cite[Corollary~9.2]{companionFinite}.
 
-On the line both the start and pattern can vary~\cite[p.~206]{particular},
-or a logspace encoder can choose both tails for a fixed
-word~\cite[Definition~1.1]{richard}. Decoding at first occurrence
-(see~\cite{durandroka} and~\cite[full version, Definition~30]{baburin}) and unbounded growth
-of disagreement~\cite[Section~3.2]{invasion} are separate requirements.
+\subsection{Doubly periodic backgrounds}\label{sec:periodic}
 
-\subsection{A doubly periodic exterior and an unrestricted search}
-
-\begin{proposition}[doubly periodic exterior]\label{prop:periodic}
-For every intrinsically universal $F$ in Definition~\ref{def:1}
-there are a fixed doubly periodic plane $B$ and a fixed square
-pattern $h$ with the following property. Given a finite list of
-site and state pairs overriding $B$ (the first entry at a repeated
-site wins), deciding whether $h$ occurs at any translate at any
-time $t\ge0$ is $\Sigma^0_1$-complete under computable many-one reductions.
+\begin{proposition}[doubly periodic background]\label{prop:periodic}
+For every shift-free universal cellular automaton $F$ there are a
+doubly periodic configuration $c_0$ and a square pattern $\pi$ with
+the following property. Given a finite list of pairs of a cell and a
+state that override $c_0$ (for a repeated cell the first entry
+counts), it is $\Sigma^0_1$-complete under computable many-one
+reductions to decide whether $\pi$ occurs, at some position and some
+time $t\ge0$, in the orbit of the resulting configuration.
 \end{proposition}
-\begin{proof}
-Fix a one-tape Turing machine with a $\Sigma^0_1$-complete
-halting language on finite binary inputs~\cite{computability}.
-Use tape symbols 0 and 1, blank 0, and a computable self-delimiting
-initial word, for example $1^{|x|}0x$ for input $x$. Start its
-unique head at the left end of this word at the origin. On one
-row each site carries a tape bit and either no head or a control
-state. A head writes locally and its destination reads the new
-control from the neighbouring instruction. Resolve conflicting
-arrivals arbitrarily on malformed inputs. Other rows stay blank until halting.
 
-Add two alarm colours. At the first halt remove the unique head
-and issue alarm~0 at its site, with no outgoing head.
-A site seeing an alarm on its closed cross takes the opposite alarm
-colour, overriding the machine rule. Break ties arbitrarily. From one
-alarm the diamond grows one layer per step and alternates colour
-as a whole, yielding arbitrarily large squares of colour~0.
-
-\needspace{6\baselineskip}
-Fix a simulation of this target with side $w$ and time $g$. Let $B$ and $H$ encode the uniform blank and uniform alarm-0 planes. Both have spatial period $w$ along each axis. By reset and injectivity,
-\[
- F^g B=B,\qquad F^{2g}H=H,\qquad F^g H\ne H.
-\]
-Let $R$ be an integer bounding the sup norms of the host offsets. Take for $h$ the restriction of $H$ to $Q_{2Rg+2w}$. After a halt a large enough alarm square contains this pattern in the encoding at a multiple of $g$.
-
-Without a halt only the tape row can differ from blank. At each
-sample the plane therefore agrees with $B$ outside a strip of $w$
-rows. After $u<g$ more steps it agrees with $F^uB$ outside the
-strip enlarged by $Ru$ on both sides.
-
-Suppose nevertheless that $h$ occurs at time $t$.
-Advance $d$ steps to the next multiple of $g$, with $1\le d\le g$.
-\begin{center}
-\begin{minipage}{.41\linewidth}\centering
-\begin{tikzpicture}[x=.73cm,y=-.73cm,font=\small,>=stealth]
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=.64cm,y=-.60cm,font=\small,>=stealth]
   \fill[blue!8] (1,1) rectangle (5,5);
   \fill[orange!19] (-.55,2.55) rectangle (6.3,4.55);
   \draw[black!65,dashed] (0,0) rectangle (6,6);
   \draw[blue!65!black,thick] (1,1) rectangle (5,5);
   \draw[<->] (0,-.32) -- node[above] {$2Rg+2w$} (6,-.32);
   \draw[<->] (1,5.47) -- node[fill=white,inner sep=1pt] {$\ge 2w$} (5,5.47);
-  \draw[<->] (0,1.98) -- (1,1.98) node[midway,above] {$Rd$};
+  \draw[<->] (0,1.98) -- (1,1.98) node[midway,above] {$Rj$};
   \node at (2,3.55) {strip};
   \draw[<->] (6.52,2.55) -- node[right] {$w$} (6.52,4.55);
   \draw[blue!65!black,thick] (3.82,1.78) -- node[right] {$w$} (3.82,3.78);
   \foreach \y in {1.78,3.78} \fill[blue!65!black] (3.82,\y) circle (2.3pt);
 \end{tikzpicture}
-\end{minipage}\hfill
-\begin{minipage}{.57\linewidth}
-At $t+d$ the strip again has height $w$. Inside the dashed
-outline of the original match, remove a
-margin of $Rd$ on each side. By locality the inner square agrees
-with a translate of $F^dH$.
+\caption{The proof of Proposition~\ref{prop:periodic}. Inside an
+occurrence of $\pi$ (dashed) a margin of $Rj$ cells is removed. The
+remaining square has side at least $2w$, so two cells of each residue
+class modulo $w$ lie in one column at distance $w$, and one of them
+lies outside the strip.}\label{fig:strip}
+\end{figure}
 
-Its side is at least $2w$. For every residue pair modulo $w$ we
-can therefore choose two sites in that class, in the same column
-and $w$ rows apart. At least one lies outside the strip.
-\end{minipage}
-\end{center}
-Thus the translate of $F^dH$ agrees with $B$ on every residue pair
-and hence everywhere by periodicity. Since $F$ commutes with translations and
-$F^gB=B$, we have $F^{g+d}H=F^dH$. Applying $F^{g-d}$ gives
-$F^{2g}H=F^gH$, contradicting alternation.
+\begin{proof}
+Fix a Turing machine with one tape whose halting problem on finite
+binary inputs is $\Sigma^0_1$-complete~\cite{computability}. Let its
+tape alphabet be $\{0,1\}$ with blank $0$, and let the input $x$ be
+written as a computable self-delimiting word, for example
+$1^{|x|}0x$, with the head on its first cell at the origin. We
+simulate the machine by a cellular automaton $f$ on one row. Each cell
+of this row holds a tape symbol and either no head or a control state.
+A head writes in its own cell, and the cell to which it moves takes
+the new control state from the instruction of its neighbour.
+Simultaneous arrivals, which occur only on malformed inputs, are
+resolved arbitrarily. All other rows stay blank until the machine
+halts.
 
-The blocks form a fixed finite table, even if known to exist only
-by universality. Compare each input block along the finite tape interval
-with the blank block and output the coordinates and values of differing
-pixels. This computably reduces halting to occurrence.
-For membership, enumerate positions and times together and evaluate
-each finite backward cone.
+The automaton $f$ has two further states, alarm~$0$ and alarm~$1$. At
+the first halt the head is removed and its cell takes alarm~$0$. A
+cell with an alarm in its von Neumann neighbourhood takes the alarm
+opposite to it, whatever the machine prescribes, and ties are broken
+arbitrarily. From one alarm a diamond thus grows by one layer per
+step and alternates between the two alarms as a whole. It contains
+arbitrarily large squares of alarm~$0$.
+
+Fix a shift-free simulation of $f$ by $F$ with blocks of side $w$ and
+slowdown $g$. Let $c_0$ and $c_1$ be the encodings of the uniform
+configurations of the blank state and of alarm~$0$. Both have period
+$w$ along each axis, and by~\eqref{eq:reset} and injectivity
+\[
+ F^g c_0=c_0,\qquad F^{2g}c_1=c_1,\qquad F^g c_1\ne c_1.
+\]
+Let $R$ be an integer bound for the radius of $F$, and let $\pi$ be
+the restriction of $c_1$ to $Q_{2Rg+2w}$. After a halt, at a multiple
+of $g$ steps, a sufficiently large square of alarm~$0$ contains $\pi$
+in its encoding.
+
+Suppose that the machine does not halt. Then only the row of the tape
+can differ from blank, so at each multiple of $g$ the configuration of
+$F$ agrees with $c_0$ outside a strip of $w$ rows. After $i<g$ further
+steps it agrees with $F^ic_0$ outside this strip enlarged by $Ri$ rows
+on both sides. Suppose nevertheless that $\pi$ occurs at some time
+$t$, and let $t+j$ be the next multiple of $g$, with $1\le j\le g$.
+At time $t+j$ the strip again has height $w$. Inside the occurrence
+of $\pi$ we remove a margin of $Rj$ cells on each side
+(Figure~\ref{fig:strip}). By locality the remaining square agrees with
+a translate of $F^jc_1$. Its side is at least $2w$. For each pair of
+residues modulo $w$ it therefore contains two cells of that class in
+one column and $w$ rows apart, and at least one of them lies outside
+the strip. Thus the translate of $F^jc_1$ agrees with $c_0$ on every
+pair of residues, and hence everywhere, since both are periodic. Since
+$F$ commutes with translations and $F^gc_0=c_0$, we obtain
+$F^{g+j}c_1=F^jc_1$. Applying $F^{g-j}$ gives $F^{2g}c_1=F^gc_1$, which
+contradicts $F^{2g}c_1=c_1\ne F^gc_1$.
+
+The blocks form a fixed finite table, even if they are known to exist
+only by universality. The reduction compares the block of each cell
+of the finite interval of the tape with the block of the blank state
+and outputs the positions and states of the cells in which they
+differ. For membership in $\Sigma^0_1$, positions and times are
+enumerated together, and each occurrence depends on a finite backward
+cone.
 \end{proof}
 
-\begin{corollary}[fixed corner]\phantomsection\label{cor:fixed-corner}
-Under Definition~\ref{def:1}, the same $B,h$ as in the proof of
-Proposition~\ref{prop:periodic} give a $\Sigma^0_1$-complete problem
-with the top left corner of $h$ fixed at the origin.
+\begin{corollary}[fixed position]\label{cor:fixed-corner}
+In Proposition~\ref{prop:periodic} the configuration $c_0$ and the
+pattern $\pi$ can be chosen so that the problem remains
+$\Sigma^0_1$-complete when $\pi$ is required to occur with its top
+left corner at the origin.
 \end{corollary}
 \begin{proof}
-Without drift the target blocks meeting that square stay fixed in
-position. After a halt the diamond eventually covers them all and
-shows alarm~0 at every even radius thereafter.
-Thus a halt gives infinitely many matches there. The converse excludes
-all translates. Enumerate times for membership.
+Take $c_0$ and $\pi$ as in the proof of
+Proposition~\ref{prop:periodic}. Without a shift, the blocks of the
+simulated cells that meet the square $Q_{2Rg+2w}$ stay in place. After
+a halt the diamond eventually covers all these cells and shows
+alarm~$0$ at every even radius thereafter, so $\pi$ occurs at the
+origin infinitely often. If the machine does not halt, $\pi$ occurs
+at no position, as shown in that proof. Membership in $\Sigma^0_1$
+follows by enumerating times.
 \end{proof}
 
-The same start also admits an unrestricted four-site test. Choose a
-pixel with distinct colours $a,b$ in the alarm-0 and blank blocks
-respectively. Take $m\ge1$ with $mw\ge w+2R(g-1)$. At radius $2m$,
-read this pixel in block rows $m,2m,3m,4m$ down the column through
-the halt. The first two blocks show alarm~0. The last two are blank,
-since off the tape each row stays blank until the alarm reaches it.
-Without a halt the strip meets at most one probe, so periodicity
-gives at least three equal colours, excluding $a,a,b,b$.
+\begin{remark}[four cells]\label{rem:four-cells}
+For the same initial configurations, four cells suffice at an
+unspecified position. Choose a position in $Q_w$ at which the blocks
+of alarm~$0$ and of the blank state hold distinct states $y_1\ne y_0$,
+and $\delta\ge1$ with $\delta w\ge w+2R(g-1)$. When the diamond has radius
+$2\delta$, consider this position in the blocks of the cells
+$\delta,2\delta,3\delta,4\delta$ rows below the cell of the halt, in its column.
+The first two show alarm~$0$. The last two are blank, since a row
+other than that of the tape stays blank until the alarm reaches it.
+The four cells thus hold $y_1,y_1,y_0,y_0$. Without a halt the enlarged
+strip meets at most one of four cells at these distances, so by
+periodicity at least three of them hold equal states.
+\end{remark}
 
-\needspace{8\baselineskip}
-\runin{Why drift matters.}With drifting rectangles the unrestricted
-conclusion still holds (\paperlink[15]{intrinsic/optimisations.pdf}{Appendix~E}).
-The drifting version of 3506 in Section~\ref{sec:2.5} leaves the centred
-cross family but preserves unrestricted occurrence by translating
-each time slice. At a prescribed position, occurrence of any finite
-pattern is decidable on finite changes to a doubly periodic plane.
-If all changes start in $x\ge k$, check the orbit until $x<k+t$
-covers the pattern. Only the evolving background matters thereafter.
-Check it on its finite torus until a state repeats.
+\begin{remark}[the role of the shift]\label{rem:shift}
+With rectangular blocks and a shift, the conclusion of
+Proposition~\ref{prop:periodic} still
+holds~\supp[19]{prop:rect-occurrence}{Proposition~E.1}. The automaton $F'$
+of Example~\ref{ex:shift} is no
+longer an automaton on the von Neumann neighbourhood, but occurrence
+at an unspecified position is unaffected, since each time slice is
+merely translated. At a prescribed position, in contrast, occurrence
+of any finite pattern is decidable for finite perturbations of a
+doubly periodic configuration. If all perturbed cells lie in
+$x\ge x_0$, then after the time at which the half-plane $x<x_0+t$
+covers the pattern only the orbit of the background matters, and this
+orbit is eventually periodic on a finite torus.
+\end{remark}
 
-\needspace{12\baselineskip}
-\subsection{Uniform exteriors in the thirteen classes}\label{sec:uniform}
+\subsection{Uniform backgrounds in the thirteen classes}\label{sec:uniform}
 
-Only the classes of 595 and 603 in Theorem~\ref{thm:A} admit
-finite-start halting detection~\cite[Definition~1]{companionFinite}.
-We allow the uniform background to evolve (compare~\cite[Definitions~1,
-2 and~6]{imai}). In 595 and 603 one may test the origin at every tick.
-On either uniform exterior, four horizontal probes reading \code{1001}
-anywhere at any sufficiently large fixed odd spacing give a
-$\Sigma^0_1$-complete test. Complement the colours for 1087 and
-1055~\cite[Theorems~1 and~2]{companionFinite}.
+A uniform background does not suffice in general. A finite perturbation
+of a quiescent uniform configuration has finite support, whereas the
+block of a blank state need not be
+uniform~\cite[before Theorem~4]{ollinger08}. In Banks' automaton infinitely
+many live cells are needed to simulate cells that are merely
+quiescent~\cite[p.~26]{banksthesis}. In the Game of
+Life the block of the blank state can be empty~\cite[Chapter~12]{johnstongreene},
+and Salo and Törmä~\cite[p.~131:17]{salotorma22} observe that this is
+what makes reachability between finite configurations
+$\Sigma^0_1$-complete there.
+
+Among the classes of Theorem~\ref{thm:A}, only those of rules 595 and
+603 admit halting detection from finite
+configurations~\cite[Definition~1.1]{companionFinite}. Here the uniform
+background is allowed to evolve
+(compare~\cite[Definitions~1, 2 and~6]{imai}). In rules 595 and 603 it
+suffices to observe the origin at every step. For either uniform
+background, four cells in a row showing the states $1,0,0,1$, at any
+sufficiently large fixed odd spacing and at an unspecified position,
+give a $\Sigma^0_1$-complete problem, and the same holds for their complements 1087
+and 1055~\cite[Theorems~1.2
+and~7.1]{companionFinite}.
 
 \runin{Confinement in the other eleven classes.}Outside the bounding
-rectangle of a finite live set each site sees at most one live
-neighbour. In the ten wire representatives B0 and B1 are off, so
-the rectangle confines the live set for all time. Since S4 and S3
-are on, B0 and B1 are off in the exchanged rules too. This covers
-either uniform exterior by state exchange. In 474 the same rectangle
-argument applies on a dead exterior. The all-live plane becomes
-all-dead in one step, so by locality a finite change to it yields
-a finite live set after that step. Exchange covers 3149.
+rectangle of a finite set of live cells, every cell has at most one
+live neighbour. In the ten representatives with wires the cases B0
+and B1 are absent, so the rectangle confines the live cells for all
+time. Since S4 and S3 are present, B0 and B1 are absent in the
+complements too, which covers both uniform backgrounds. In rule
+474 the same argument applies on the dead background. The uniform
+live configuration becomes dead in one step, so by locality a finite
+perturbation of it has finitely many live cells after that step.
+Complementation covers rule 3149. The rectangle argument goes back to
+Codd~\cite[Proposition~2, p.~21]{codd}, and Banks~\cite[p.~27]{banksthesis}
+gives it as the reason for starting from an infinite configuration.
 
-Choose a rectangle containing all changes from the uniform background
-at times zero and one. Check time zero, then iterate the rectangle
-until a state repeats. At each time only finitely many translates
-of a nonempty finite pattern meet the rectangle. Elsewhere it suffices
-to test the exterior colour. Thus Proposition~\ref{prop:periodic} requires
-a nonuniform exterior in these classes. Decidability extends to
-prescribed affine spacetime grids~\cite[Section~10]{companionFinite}.
+Occurrence of a finite pattern is therefore decidable in these
+classes. A rectangle that contains all cells differing from the
+background at times zero and one is iterated until a configuration
+repeats, and at each time only finitely many translates of a nonempty
+finite pattern meet it. Thus Proposition~\ref{prop:periodic} requires a
+nonuniform background in these classes. Decidability extends to
+occurrence on prescribed affine grids in space and
+time~\cite[Theorem~11.3]{companionFinite}.
 
-\needspace{9\baselineskip}
-\section{Verification and reproduction}\label{sec:10}
+\section{Formal verification and reproducibility}\label{sec:10}
 
-Run \code{lake build Audit} in \code{lean/} with Lean~4.37.1~\cite{lean4}.
-The axiom check allows propositional extensionality, classical choice
-and the quotient axiom. The local \code{papers/proofs.md} lists the checked
-statements and their Lean declarations.
-
-\runin{Simulation and costs.}Lean checks the balanced and both cubic
-layouts, their implementations in $U$ and the binary hosts, exact
-reset and the binary case of~\eqref{eq:block-lower}. The
-\hyperref[cor:compact]{compact layout} uses
-\repofile{lean/Universal/Compact.lean}{eight operations} and gives
-\repofile{lean/Universal/CompactHosts.lean}{explicit costs in all 26 hosts}.
-
-Both proofs of Theorem~\ref{thm:universal-cost} choose the hard
-sequence before fixing the universal host. Section~\ref{sec:radius}
-uses $H=\mathcal X$ as reference host.
-The \repofile{lean/BalancedHosts.lean\#L117}{Lean proof} uses
-$H=3506$ and the \repofile{lean/BalancedHosts.lean\#L59}{per-host bounds}
-of Table~\ref{tab:optimal}, labelled Theorem~3 in the source.
-The \hyperref[sec:common-target]{joint torus argument},
-two-block count for general alphabets in Section~\ref{sec:optimal} and Appendix~E
-have written proofs.
-
-\runin{Typical costs.}In \code{Universal/TypicalLower.lean},
-\code{CA.Typical.binary\_typical} bounds the exceptional set by
-an injection into $4q^{q^5-1}$ indices. For the multiplicity bound,
-Lean classifies points of $S$ by which translated powers mapping $S$
-into itself fix them. Commutation and cancellation show that each
-permutation $Q$ of Section~\ref{sec:typical} preserves these classes.
-One output per class suffices because the difference between two
-powers with the same image is itself among the tests. In \code{BalancedHosts.lean},
-\code{CA.Balanced.typical\_costs} transfers the result from 3506
-to every finite-alphabet host.
+The formal proofs are checked by Lean~4.37.1~\cite{lean4} and depend
+on no axioms other than propositional extensionality, classical choice
+and the quotient axiom. Table~\ref{tab:declarations} names the formal
+statements. The following
+statements have written proofs only: Proposition~\ref{prop:1},
+Corollary~\ref{cor:rectangles},
+Lemma~\ref{sec:common-target}, Proposition~\ref{prop:block-lower} for
+simulators with more than two states, the hardness in
+Proposition~\ref{prop:periodic}, Corollary~\ref{cor:fixed-corner},
+Remarks~\ref{rem:four-cells} and~\ref{rem:shift}, the equivalence of
+shift-free and context-free universality in Section~\ref{sec:2.5}, the
+computability of the rules $\hat f_q$ in Section~\ref{sec:grouping}, the
+explicit costs for arbitrary neighbourhoods in
+Corollaries~\ref{cor:X-universal} and~\ref{cor:neighbourhoods}, and the
+decidability in Section~\ref{sec:uniform}.\footnote{In the directory \ident{lean/} of the repository, the
+command \code{lake build Audit} builds the proofs and prints the
+axioms they use. The file \ident{papers/proofs.md} lists all
+declarations for each result. Comments in the Lean files may refer to
+theorem numbers of earlier versions of this article.}
+In Lean, \ident{CA.IntrinsicallyUniversal} means shift-free universal in the
+sense of Definition~\ref{def:1}.
 
 \begin{table}[htbp]
-\centering\small
-\caption{Bounds checked in Lean for each of the 26 hosts of
-Theorem~\ref{thm:A}. Use the representative's $W,G$ for its exchange
-as well. All upper bounds are stationary.}\label{tab:optimal}
-\begin{tabular}{@{}ll@{}}
+\caption{Results and their formal statements. Files are given
+relative to the directory \ident{lean/}. The data of the squares and
+tiles are listed in the supplement~\supp[36]{tab:sup-declarations}{Appendix~H}.}\label{tab:declarations}
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.235\textwidth}>{\raggedright\arraybackslash}p{.385\textwidth}>{\raggedright\arraybackslash}p{.335\textwidth}@{}}
 \toprule
-Quantifiers & Block side $w$ and delay $g$ per target step\\\midrule
-$q\ge2$, one pair for all tables &
-$w=13WL_{\rm b}(q)$, $g=42GL_{\rm b}(q)$\\
-$q\ge4$, same pair & $w^2\le(13\cdot640)^2\,3528D_q$\\
- & $g^2\le(42\cdot1860)^2\,3528D_q$\\
-$q\ge4$, one table per host and $q$ & $D_q\le110w^2$, $w+|d_x|\le g$, $D_q\le110g^2$\\
-\quad for every simulation with drift & \\
+Result & Declaration & File\\\midrule
+Theorem~\ref{thm:universal-cost} & \ident{CA.Balanced.optimal_costs_in_universal_hosts} & \repofile{lean/BalancedHosts.lean\#L117}{\ident{BalancedHosts.lean}}\\
+Proposition~\ref{prop:block-lower}, $|A|=2$ & \ident{CA.BlockLower.hard_target_drift_sharp_explicit} & \repofile{lean/Universal/BlockSize.lean}{\ident{Universal/BlockSize.lean}}\\
+Theorem~\ref{thm:typical} & \ident{CA.Balanced.typical_costs} & \repofile{lean/BalancedHosts.lean}{\ident{BalancedHosts.lean}}\\
+\quad exceptional rules & \ident{CA.Typical.binary_typical} & \repofile{lean/Universal/TypicalLower.lean}{\ident{Universal/TypicalLower.lean}}\\
+Theorem~\ref{thm:grouped}(i) & \ident{CA.Grouped.grouped_costs} & \repofile{lean/MeshHosts.lean}{\ident{MeshHosts.lean}}\\
+\quad part (ii) & \ident{CA.Grouped.grouped_cells_logarithmic} & \repofile{lean/GroupedHosts.lean}{\ident{GroupedHosts.lean}}\\
+\quad groupings & \ident{CA.TargetGrouping.grouped_area_lower} & \repofile{lean/Universal/TargetGrouping.lean}{\ident{Universal/TargetGrouping.lean}}\\
+Theorem~\ref{thm:grouped-area} & \ident{CA.Grouped.costs_survive_grouping} & \repofile{lean/GroupedHosts.lean}{\ident{GroupedHosts.lean}}\\
+\quad with rule 3506 & \ident{CA.GroupedLower.hard_costs} & \repofile{lean/Universal/GroupedLower.lean}{\ident{Universal/GroupedLower.lean}}\\
+Corollary~\ref{cor:group-size} & \ident{CA.Grouped.grouped_costs_optimal} & \repofile{lean/MeshHosts.lean}{\ident{MeshHosts.lean}}\\
+Proposition~\ref{prop:per-step} & \ident{CA.Layers.slowdown_per_step} & \repofile{lean/Universal/StepLower.lean}{\ident{Universal/StepLower.lean}}\\
+\quad the bounds~\eqref{eq:per-step} & \ident{CA.Layers.apart}, \ident{across} & \repofile{lean/Universal/StepLower.lean}{\ident{Universal/StepLower.lean}}\\
+Lemma~\ref{lem:mesh} & \ident{CA.Mesh.mesh_costs} & \repofile{lean/Universal/MeshCost.lean}{\ident{Universal/MeshCost.lean}}\\
+\quad one round & \ident{CA.Mesh.mesh_round} & \repofile{lean/Universal/MeshSim.lean}{\ident{Universal/MeshSim.lean}}\\
+Lemma~\ref{lem:localisation}, shift & \ident{CA.ReadoutFamily.shift_short} & \repofile{lean/Universal/SlowdownLower.lean}{\ident{Universal/SlowdownLower.lean}}\\
+\quad patterns & \ident{CA.ReadoutFamily.se_same}, \ident{ne_same}, \ident{sw_same} & \repofile{lean/Universal/SlowdownLower.lean}{\ident{Universal/SlowdownLower.lean}}\\
+Lemma~\ref{lem:readout}(i) & \ident{CA.ReadoutFamily.rigid} & \repofile{lean/Universal/SlowdownLower.lean}{\ident{Universal/SlowdownLower.lean}}\\
+\quad part (ii) & \ident{CA.ReadoutFamily.rigid_orbit} & \repofile{lean/Universal/GroupedLower.lean}{\ident{Universal/GroupedLower.lean}}\\
+Lemma~\ref{lem:lookup} & \ident{CA.Balanced.envOf_ok} & \repofile{lean/Universal/BalancedTable.lean}{\ident{Universal/BalancedTable.lean}}\\
+Lemma~\ref{lem:balanced} & \ident{CA.Balanced.planar_vn_exact} & \repofile{lean/Universal/BalancedPlane.lean}{\ident{Universal/BalancedPlane.lean}}\\
+\quad size & \ident{CA.Balanced.side_bound} & \repofile{lean/Universal/BalancedCost.lean}{\ident{Universal/BalancedCost.lean}}\\
+Proposition~\ref{prop:radius} & \ident{CA.Route.runs}, \ident{size} & \repofile{lean/Universal/Radius.lean}{\ident{Universal/Radius.lean}}\\
+Corollaries~\ref{cor:X-universal}, \ref{cor:neighbourhoods} & \ident{CA.universal_of_vn} & \repofile{lean/Universal/Radius.lean}{\ident{Universal/Radius.lean}}\\
+Theorem~\ref{thm:A} & \ident{CA.thirteen_universal_classes} & \repofile{lean/TheoremA.lean}{\ident{TheoremA.lean}}\\
+Theorem~\ref{thm:optimal} & \ident{CA.Balanced.uniform_costs_for_thirteen_classes} & \repofile{lean/BalancedHosts.lean\#L59}{\ident{BalancedHosts.lean}}\\
+Theorem~\ref{thm:C} & \ident{CA.planar_street_universal} & \repofile{lean/Universal/Crossing.lean}{\ident{Universal/Crossing.lean}}\\
+Lemma~\ref{lem:2} & \ident{CA.blocks13_exact} & \repofile{lean/Universal/CrossingBlocks.lean}{\ident{Universal/CrossingBlocks.lean}}\\
+Proposition~\ref{prop:seam} & \ident{CA.TileSet.runs_U} & \repofile{lean/Universal/Tiles.lean}{\ident{Universal/Tiles.lean}}\\
+\quad rules 595 and 603 & \ident{CA.BlinkTiles.runs_U} & \repofile{lean/Universal/BlinkTiles.lean}{\ident{Universal/BlinkTiles.lean}}\\
+Lemma~\ref{lem:5} & \ident{CA.rows_valid} & \repofile{lean/TheoremA.lean}{\ident{TheoremA.lean}}\\
+Corollary~\ref{cor:compact} & \ident{CA.Compact.planar_vn_exact} & \repofile{lean/Universal/Compact.lean}{\ident{Universal/Compact.lean}}\\
+\quad the 26 simulators & \ident{CA.Compact.host_vn_exact} & \repofile{lean/Universal/CompactHosts.lean}{\ident{Universal/CompactHosts.lean}}\\
+Proposition~\ref{prop:periodic} & \ident{CA.Weak.Alarm.periodic} & \repofile{lean/Rule54/UnrestrictedIntrinsic.lean}{\ident{Rule54/UnrestrictedIntrinsic.lean}}\\
+\quad enumerability & \ident{CA.Effective.periodic_re} & \repofile{lean/Computability/Periodic.lean}{\ident{Computability/Periodic.lean}}\\
+\quad four cells, 33 states & & \repofile{lean/Rule54/FourCells.lean}{\ident{Rule54/FourCells.lean}}\\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\needspace{8\baselineskip}
-\runin{Independent checks.}Use Python 3.10 or later with assertions
-enabled. Run these scripts from the repository root with
-\code{python3 -B}. Lean and the scripts use 3824 for rule 3506 and
-252 for rule 474.
-\begin{itemize}
-\item \repofile{data/replay_balanced.py}{\code{data/replay\_balanced.py}}
-checks both outputs at every intersection after one round on a
-$3\times3$ torus of blocks. It tests every central cross for one
-rule each at $q=2,3$. The option \code{-{}-remainder} adds 1,331
-crosses at $q=11$, covering both remainders.
-\item \repofile{data/replay_rotations.py}{\code{data/replay\_rotations.py}}
-checks all 832 runs both for the supplied operations and for rotations
-of the even--even masks. The collections differ in 33 of 52 triples.
-\item \repofile{data/replay_tiles.py}{\code{data/replay\_tiles.py}}
-checks the thirteen representative hosts, including the
-\paperlink[11]{intrinsic/optimisations.pdf}{3506 seam example}.
-The \repofile{data/README.md}{replay guide} locates the station tests.
-\end{itemize}
-The mask checks are independent of the SAT searches~\cite{cadical,pysat}.
 
-\runin{Doubly periodic exterior.}Run \code{python3 -B lean/Rule54/check.py}
-at the root with Lean 4.37.1 and 4.23.0 available. This also checks
-the full Rule~54 simulation. By default the script fetches the pinned
-upstream sources. To use a local copy, append the path to the upstream
-\code{lean/} directory or the corresponding GitHub \code{.tar.gz} archive.
+\runin{Simulation and costs.}In
+Theorems~\ref{thm:universal-cost}, \ref{thm:typical}
+and~\ref{thm:grouped-area} the formal proofs take rule 3506 as the
+reference simulator, so that $k_A=R=1$. Theorem~\ref{thm:grouped-area} then
+rests on the bounds $D_q\le6{,}588{,}344\,w^2$ and
+$D_q\le103{,}665{,}576\,g^2$ in this rule.
 
-For arbitrary host alphabets
-\repofile{lean/Rule54/UnrestrictedIntrinsic.lean}{the alarm proof}
-checks the halting equivalence for a given simulation and hence for
-universal hosts. For finite alphabets the
-\repofile{lean/Computability/README.md}{Mathlib supplement}
-proves computable enumerability. Hardness, the
-\hyperref[cor:fixed-corner]{fixed-corner corollary}, the four-site test
-for the alternating diamond and the separation with drift have written
-proofs. In \repofile{lean/Rule54/FourCells.lean}{\code{FourCells.lean}}
-a separate four-site test uses 33 states and one alarm colour
-spreading along a vertical ray.
+The formal proof of Theorem~\ref{thm:typical} bounds the exceptional set
+by an injection into $4q^{q^5-1}$ indices. The automaton of
+Lemma~\ref{lem:mesh} has in Lean the rule of the
+supplement~\supp[25]{sec:sort-rule}{Appendix~G.3}. In
+Corollary~\ref{cor:group-size}(ii) the formal statement takes $a$ to be
+a natural number.
 
-\needspace{8\baselineskip}
-\runin{The checked target.}For Proposition~\ref{prop:periodic} Lean
-uses the interpreter of Neary and Woods~\cite[Table~16]{nearywoods}
-with a binary machine compiler~\cite{u15compiler}.
-The \paperlink[16]{intrinsic/optimisations.pdf}{supplement} explains
-how a halt triggers the first alarm.
-Two tape symbols, 15 control states or no head, and two alarm
-colours give $2(15+1)+2=34$ states.
-In 3506 the balanced layout for this target has $L=241{,}540$, giving
-block side $w=216{,}661{,}380$ and delay $g=882{,}587{,}160$ host
-ticks per target step. Thus a square of side
-$2g+2w=2{,}198{,}497{,}080$ suffices even at a fixed corner.
+
+\runin{Independent replays.}\phantomsection\label{sec:replays}%
+Programs outside Lean replay parts of the construction: one round of the
+balanced layout, the 832 runs of Lemma~\ref{lem:2}, the runs of
+Lemma~\ref{lem:5} for the thirteen representatives, the sorting automaton,
+and the facts and deductions used for Theorem~\ref{thm:grouped-area}. The
+supplement~\supp[32]{tab:programs}{Table~18} lists them. They do not
+depend on the SAT searches that produced the patterns, for which we
+used CaDiCaL~1.9.5 (see~\cite{cadical} for version~2.0) and
+PySAT~\cite{pysat}.
+
+\runin{Doubly periodic backgrounds.}For simulators with arbitrary
+state sets, Lean proves the equivalence between halting and occurrence
+for a given simulation, and hence for shift-free universal simulators.
+For finite state sets, a development based on
+Mathlib\footnote{Described in \repofile{lean/Computability/README.md}{\ident{lean/Computability/README.md}}.} proves that the
+problem is computably enumerable.
 
 \section{Related work}\label{sec:11}
 
-\runin{Lookup and cost.}One-dimensional approaches include block
-lookup with messengers and cleanup~\cite[pp.~6--9]{albertculik},
-Martin's brick language~\cite{martin} and Boolean circuits with binary
-state codes~\cite{ollinger02}. Martin's delay $O(k\lceil\log k\rceil)$
-uses the number $k$ of states of a one-dimensional target given in
-totalistic form~\cite[Theorem~3.3, p.~13]{martinhdr}. Our parameter
-$q$ counts states of the original cross rule, with $q^5$ ordered
-input tuples.
-Durand-Lose~\cite[preprint,
-pp.~11--14]{durandlose} shifts the table past the input, estimates
-a delay of about $q^3\log q$ for triples and suggests using extra dimensions.
-Our five-input table stays in place. Balancing it reduces the area per
-encoded cell from order $q^6$ to $q^5\log q$ with delay per target
-step proportional to the block side.
-Gács~\cite[Definition~4.22 and Theorem~4.1]{gacs} discusses savings
-when a short program computes the rule efficiently. Our worst-case
-lower bound applies even to codes storing no explicit table.
+\runin{Area of circuits.}For Boolean functions of $n$ variables defined
+only on a set
+$\mathcal D$ of at least $n^2$ inputs, Zhukov~\cite{zhukov} constructs
+cellular circuits of area $O(|\mathcal D|)$ and depth
+$O(\log_2|\mathcal D|)$, which is optimal in order for almost all such
+functions. Kalachev~\cite[Theorem~1, p.~211]{kalachev} implements every
+partial operator $\mathcal D\to\{0,1\}^m$ with $n^2=O(|\mathcal D|)$ in
+area $O(m|\mathcal D|)$ and depth
+$O(\log_2|\mathcal D|+m/\log_2|\mathcal D|)$. With
+$\mu=\lceil\log_2 q\rceil$ bits per state, a rule in $\mathcal V_q$ is
+such an operator with $n=5\mu$, $m=\mu$ and $|\mathcal D|=q^5$, which
+gives area $O(q^5\log q)$ and depth $O(\log q)$. Both sides of the
+circuit constructed in the proof are $O(q^{5/2}\sqrt{\log q})$. When $q$ is a
+power of two, a random rule needs this area with high
+probability~\cite[Proposition~1, p.~212]{kalachev}. The translations
+from the Russian and the specialisation to $\mathcal V_q$ are ours.
 
-Foster and Greenberg~\cite{fostergreenberg}\cite[Theorems~30 and~32]{greenberg}
-fix one input whose transitions visit every state for their area
-lower bound. Our uniform orbit likewise visits every symbol.
-Commutation lets us recover the code from two blocks even when the
-delay and translation vary. For the upper bound,
-Greenberg's programmable logic array~\cite[Section~8.4, pp.~134--135]{greenberg}
-decodes an input letter onto one of $k$ lines. A product term for
-a current state and a next-state bit excludes the letters that give
-zero in that bit. With $s=q$ states and $k=q^4$ letters, the array and its
-input decoder fit in $O(q^5\log q)$ area.
+For finite-state machines, the lower bound of Foster and
+Greenberg~\cite{fostergreenberg} is also given
+in~\cite[Theorems~30 and~32]{greenberg}. A programmable logic
+array~\cite[Section~8.4]{greenberg} gives the upper
+bound also for our $q^4$ letters: it needs one row for each of the $q^5$
+entries and $O(\log q)$ columns. Greenberg~\cite[Section~8.6, p.~138]{greenberg}
+also counts layouts to bound the area required by almost all machines.
+Theorem~\ref{thm:typical} allows the simulation to choose all $q$
+blocks, its slowdown and its shift afresh for each rule.
 
-Kalachev's planar circuits also give the square side bound for lookup.
-In his notation take $m=\lceil\log_2 q\rceil$ bits per symbol.
-The rule is a partial Boolean operator with $n=5m$ input bits and
-$m$ output bits on the set $D$ of $q^5$ valid strings. Since
-$n^2=O(|D|)$, his Theorem~1~\cite{kalachev} gives area $O(m|D|)$
-and depth $O(\log q)$.
-For the dimensions, pad the outputs with zeros to
-$k^2=\lceil\sqrt m\rceil^2$. For large $q$ this is at most
-$\lceil(\log_2|D|)/4\rceil$, so the one-group case $p=1$ of the
-proof~\cite[Fig.~18 and the bounds on $l(Q_f),h(Q_f)$]{kalachev}
-gives both sides $O(\sqrt{k^2|D|})=O(q^{5/2}\sqrt{\log q})$.
-
-Greenberg~\cite[Section~8.6, p.~138]{greenberg} counts small
-layouts to bound the area required by almost all finite-state
-machines. When $q=2^m$, a random table is a uniform Boolean operator
-on $5m$ bits with $m$ outputs. In Kalachev's model its minimum area
-is $\Theta(q^5\log q)$ with high probability~\cite[Theorem~1 and
-Proposition~1]{kalachev}. Theorem~\ref{thm:typical} allows the
-simulator to choose all $q$ blocks, its delay and its drift afresh
-for each table.
-
-Kalachev's depth counts logical elements and forks. A straight wire
-of any length contributes zero~\cite[Section~2.1]{kalachev}.
-Chazelle and Monier~\cite{chazellemonier} charge for wire delay
-with input ports on the boundary. Jin, Williams and
+These models charge less for time than a cellular automaton. In
+Kalachev's a straight wire of any length adds nothing to the
+depth~\cite[p.~209]{kalachev}, and in Thompson's it carries one bit per
+unit of time, whatever its length. Chazelle
+and Monier~\cite{chazellemonier} charge for wire delay with input
+ports on the boundary. Jin, Williams and
 Young~\cite[Section~2 and Theorem~10]{jinwilliamsyoung} allow ports
-throughout the chip. They implement a circuit of size $s$, depth $h$
-and constant fan-in in time $O(h\sqrt s\,\log^d s)$ for a constant
-$d$. Their chips read and print bits at specified ports with no
-reset requirement. In $\mathcal X$ each edge costs one tick and
-the two waves restore the entire updated encoding.
+throughout the chip and implement a circuit of size $\varsigma$ and
+depth $\vartheta$ with constant fan-in in time
+$O(\vartheta\sqrt\varsigma\,\log^{c}\varsigma)$ for a constant $c$.
+Their chips read and print bits at specified ports and need not be
+restored. The balanced layout restores the whole encoding and attains the
+area of these circuits, with a slowdown proportional to the side of the
+block.
+
+\runin{Lookup in cellular automata.}One-dimensional constructions include block
+lookup with messengers and cleanup~\cite[pp.~6--9]{albertculik},
+Martin's brick language~\cite{martin,martinhdr} and Boolean circuits with binary
+state codes~\cite{ollinger02}. Durand-Lose~\cite[pp.~11--14 of the author's
+version]{durandlose} moves the table past the input, estimates
+a slowdown of about $q^3\log q$ for triples and suggests using extra
+dimensions. In the balanced layout the table stays in place. In
+Section~\ref{sec:grouping} its entries and the requests of many cells
+move and meet by sorting. Grouping the simulated automaton is part of
+the bulking preorders~\cite{bulking1,bulking2,ollinger08}.
+Theorems~\ref{thm:grouped} and~\ref{thm:grouped-area} separate the
+costs there. The area per simulated cell falls to order $\log q$ for every
+rule, while for the rules $\hat f_q$ the area of a block and the slowdown
+do not fall.
+Gács~\cite[Definition~4.22 and Theorem~4.1 of the revised version]{gacs} discusses savings
+when a short program computes the rule efficiently. Our worst-case
+lower bound applies even to coding maps that store no explicit table.
 
 Mazoyer and Rapaport's grouping preorder in one dimension
-\cite{mazoyerrapaport} has no maximum. Grouping $m$ cells groups
-$m$ time steps. In Ollinger's real-time formulation
+\cite{mazoyerrapaport}, which groups as many time steps as cells, has
+no maximum. In Ollinger's real-time formulation
 \cite[Proposition~3.2]{ollingerjac} time equals the longest block
-dimension. Our area bound~\eqref{eq:block-lower} allows arbitrary delay.
+dimension. Our area bound~\eqref{eq:block-lower} allows arbitrary slowdown.
 
 \runin{Lower bounds for simulation.}Delorme et al. use a long uniform
 orbit to obstruct surjective simulation~\cite[proof of Theorem~5.2]{bulking2}.
-Here commutation recovers the injective code from two uniform planes.
 For one-dimensional rules given by binary operations, Moore and
 Boykett~\cite[Proposition~4]{mooreboykett} show that if both operations
 have two-sided identities and the rules commute, the operations coincide.
 In Section~\ref{sec:optimal} two markers force commuting members of
-our family to coincide while leaving $(q-2)^5-q$ entries free.
+the family $\mathcal M_q$ to coincide while leaving $(q-2)^5-q$ entries free.
 
 Goles, Meunier, Rapaport and Theyssier~\cite{invasion} give necessary
 conditions for intrinsic universality by bounding the communication
 complexity of dynamical problems as input length grows. We vary the
-target alphabet size and bound the simulator's space and time per
-target cell and step.
+number of simulated states and bound the simulator's space and time per
+simulated cell and step. We have found no earlier lower bound on the
+slowdown of block simulations of cellular automata that grows with the
+number of simulated states. For parallel networks, Koch et
+al.~\cite[Section~2]{koch} bound the slowdown of emulations by distances
+and by congestion. The proof of Proposition~\ref{prop:per-step} combines two
+estimates of these kinds. Meyer auf der Heide, Storch and
+Wanka~\cite{universalnetworks} prove a tradeoff between the size and the
+slowdown of a network that simulates all networks of constant degree on
+a given number of processors.
 
-Ríos-Wilson and Theyssier~\cite[Definitions~5 and~7]{riosnetworks}
+Ríos-Wilson and Theyssier~\cite[Definitions~5 and~7 of the arXiv version]{riosnetworks}
 measure exact block simulations of finite automata networks by node
 count at fixed alphabet, requiring logspace construction for families.
-We fix the infinite host, vary the target alphabet and count host cells
-per encoded target cell and host ticks per target step, excluding
-construction of the code.
+
+In the abstract tile assembly model, intrinsic universality is also
+defined by square blocks, whose side is called the scale factor. The
+universal tile set of Doty et al.~\cite{dotyiu} has scale factor
+$O(\lambda^4\log\lambda)$ for a system with $\lambda$ glues, dominated
+by a lookup table, and they ask for a nontrivial lower
+bound~\cite[Section~3 of the arXiv version]{dotyiu}.
+Theorems~\ref{thm:universal-cost} and~\ref{thm:typical} answer the
+corresponding question for cellular automata in the plane.
 
 \runin{Neighbourhood and symmetry.}Smith~\cite{smith71} studied
-tradeoffs among alphabet, neighbourhood and time, including cross
-simulations taking one step per update after initial encoding
-\cite[author's copy, pp.~10--11]{smithsurvey}.
-Biafore~\cite[Lemma~2.1]{biafore} gathers a square of radius $r$
-with offsets $\{0,1\}^2$ and product states in $2r$ steps with shift
-$(-r,-r)$. Section~\ref{sec:radius} encodes each symbol independently
-and gathers a Manhattan ball of radius $r\ge1$ in $r$ steps without
-drift. Boyer and Theyssier~\cite[Section~5]{boyer} study universality
-for one-dimensional totalistic and outer-totalistic rules as the
-neighbourhood grows. The two outer-totalistic classes in
-Theorem~\ref{thm:A}, represented by 3474 and 474, use the fixed planar cross.
+tradeoffs among alphabet, neighbourhood and time, including simulations on
+the von Neumann neighbourhood that take one step per simulated step
+after an initial encoding
+\cite[pp.~10--11 of the author's copy]{smithsurvey}.
+Biafore~\cite[Lemma~2.1]{biafore} gathers a square of radius $\bar r$
+with offsets $\{0,1\}^2$ and product states in $2\bar r$ steps with
+shift $(-\bar r,-\bar r)$. Proposition~\ref{prop:radius} encodes each
+state independently and gathers the $\ell_1$ ball of radius
+$\bar r\ge1$ in $\bar r$ steps without a shift.
+
+Theyssier~\cite{theyssier05} showed that almost all captive cellular
+automata are intrinsically universal as the number of states grows,
+and Boyer and Theyssier~\cite[Section~5]{boyer} obtain density one in
+families defined by local symmetries, among them one-dimensional
+totalistic and outer-totalistic rules as the neighbourhood grows. For
+the set of all cellular automata the density is open~\cite{boyer}.
+There \emph{almost all} refers to simulators; in
+Theorem~\ref{thm:typical} it refers to simulated rules.
 
 \runin{Reusable gates.}For the distinction between circuits, Turing
 computation and planar simulation see Durand and Róka~\cite{durandroka}
 on Life and the surveys~\cite{circuitreview,mirage}. Goles, Montealegre,
-Perrot and Theyssier~\cite[Lemma~8, Theorem~4 and Proposition~11]{signed}
+Perrot and Theyssier~\cite[Lemma~8, Theorem~4 and Proposition~11 of the preprint]{signed}
 characterise a form of intrinsic universality by repeatable
 \textsc{and} and \textsc{or} blocks. They synchronise by lengthening
-wires and use timing for a crossing. Their code allows several blocks
+wires and use timing for a crossing. Their encoding allows several blocks
 for one state, which can retain traces of earlier rounds.
 Ollinger~\cite[Open Problem~2]{ollinger08} asks whether mixed and
-injective bulking yield the same universal hosts. Our thirteen classes
-satisfy the injective condition.
+injective bulking yield the same universal automata. Our thirteen classes
+satisfy the injective condition. Single-use circuits can suffice for all one-dimensional simulated rules
+while failing intrinsic universality~\cite[Proposition~10 and Theorem~19 of the preprint]{signed}.
 
-Single-use circuits can suffice for all one-dimensional targets
-while failing intrinsic universality~\cite[Proposition~10 and Theorem~19]{signed}.
+\runin{Banks' question.}Banks asks whether there are other two-state
+von Neumann rules that are universal from infinite initial
+configurations, counts the $2^{11}$ isotropic rules with a quiescent
+state, and adds: ``One other has been found.'' The thesis then remarks
+that the same automaton can also be placed inside an infinite region of
+state $1$, and that this does not merely exchange the names of the
+states. It also asks how large the configurations
+are~\cite[p.~47, questions~1 and~4]{banksthesis}. Eleven of the
+representatives in Theorem~\ref{thm:A} are among these $2{,}048$
+rules, and Theorem~\ref{thm:optimal} gives the size of their blocks.
 
-\runin{Banks' question.}Banks asked which other binary cross rules
-allow universal computation from possibly infinite
-starts~\cite[p.~47]{banksthesis}. Requiring a fixed dead plane leaves
-2,048 isotropic rules, including eleven representatives in
-Theorem~\ref{thm:A}.
+The rule of the thesis is 3506~\cite[Chapter~V, p.~21]{banksthesis}. The
+rule listed as \emph{2D: Banks} in the catalogue of Theyssier's software
+ACML~\cite{theyssiercatalogue} is 3474 (B34/S0134), since there a live
+centre with two live neighbours dies whether they are adjacent or
+opposite. The catalogue gives no simulation by blocks.
 
-Two of our rules bear Banks' name. His thesis gives 3506~\cite[Chapter~V,
-p.~21]{banksthesis}. The ACML count in Theyssier's
-\emph{2D: Banks}~\cite{theyssiercatalogue} includes the centre~\cite{acml}.
-At count three a live centre dies for either arrangement of two neighbours.
-Birth occurs at counts three and four, giving 3474 (B34/S0134).
-The catalogue supplies no block construction.
+\runin{Wires.}Banks sketched the simulation for rule
+3506~\cite{banks70,banksthesis,banksmemo}. There the two
+signals of a crossing arrive at different times~\cite[pp.~24--25]{banksthesis}. In
+Figure~\ref{fig:7} the two inputs arrive together and reach the shared
+gate eight steps apart. Banks mentions a second background and
+narrower wires~\cite[pp.~47, 61]{banksthesis} but gives no second
+transition table.
 
-\runin{Wires.}Banks' simulation sketch for 3506~\cite{banks70,banksthesis,banksmemo}
-staggers arrivals at a crossing~\cite[pp.~24--25]{banksthesis}.
-In Figure~\ref{fig:7} the two inputs arrive together and reach
-the shared gate eight steps apart. Banks mentions a second background and narrower wires
-\cite[pp.~47, 61]{banksthesis} but gives no second rule table.
+For rule 3474, Entity Valkyrie~2 reported a signal on a wire of width
+four, and Layz Boi an alternative wire and a turn, in
+2023~\cite{wire3312early}. Layz Boi subsequently described delay
+elements and an and-not gate~\cite{layz3312}. Naszvadi reported
+circuits that simulate the elementary rule 110 in rules 3506 and
+3474~\cite{naszvadi17,naszvadi25}, the latter with a new crossover and
+with splitters credited to Layz Boi~(\cite{naszvadi26} and personal
+communication). These reports are forum posts. We know of no
+published account of them and have not verified the circuits.
+Lemma~\ref{lem:5} verifies the seams and the restoration of our
+$96\times96$ patterns for rule 3474, which were found by SAT search.
 
-For 3474, Entity Valkyrie~2 reported a width-four signal and Layz Boi
-an alternative wire and a turn in 2023~\cite{wire3312early}.
-Layz Boi later posted delays and an \textsc{and-not} gate~\cite{layz3312}.
-Péter Naszvadi reported Rule~110 circuits for 3506 and
-3474~\cite{naszvadi17,naszvadi25}. In January 2026 he credited Layz
-Boi with splitters and described his own \code{P32n}
-crossover~\cite{naszvadi26}. Naszvadi confirmed in personal
-communication that his December 2025 unit cell for 3474 already used
-this crossover. We have not verified those circuits.
-Lemma~\ref{lem:5} checks seams and reset for our $96\times96$
-pictures in 3474, found by SAT search~\cite{cadical,pysat}.
+Ollinger's three-state automaton Cu~\cite{copper,ollinger12} has the
+same symmetries and neighbourhood and builds its crossing from
+exclusive-or gates.
 
-Ollinger's three-state Cu~\cite{copper,ollinger12} has the same
-symmetries and neighbourhood. It uses exclusive-or gates for a
-logical crossing and raises the question of area and travel time.
-
-\runin{Machine-checked simulations.}Coq proofs cover Mazoyer's firing
-squad~\cite{duprat} and simulation of Turing machines~\cite{jabbar}.
-In HOL4, Myreen and Carneiro~\cite[pp.~6--11, 17]{golingol} verify
-Life in Life for all starts, sampling one pixel per
+\runin{Machine-checked simulations.}In HOL4, Myreen and Carneiro~\cite[pp.~6--11, 17]{golingol} verify
+Life in Life for all initial configurations, sampling one cell per
 $3{,}150\times3{,}150$ block. Equation~\eqref{eq:reset} prescribes
-every pixel. Like the seams of Lemma~\ref{lem:5}, their gate
-interfaces hide internal evolution from neighbours.
+every cell.
 
-\needspace{15\baselineskip}
-\section{Open questions}\label{sec:12}
+\section{Open problems}\label{sec:12}
 
-\runin{Smaller blocks.}For binary cross rules in 3506, what is the
-least common side at each allowed delay? Can one attain the minimum
-side and the minimum delay with the same family of codes?
-The \hyperref[cor:compact]{compact layout} gives one feasible pair.
+\runin{Smaller blocks.}For the two-state von Neumann rules simulated
+by rule 3506, what is the least common block side at each admissible
+slowdown? Can the least side and the least slowdown be attained by the
+same family of coding maps? Corollary~\ref{cor:compact} gives one
+feasible pair.
 
-\runin{More rules.}Turning off S0 in 3474 and 3482 gives the
-remaining wide-wire rules with B2a off, 3472 and 3480. For both we
-have found reusable turns but so far no reusable splitter or gate.
-Turning on B2a in these two rules and the ten wire representatives
-gives twelve further candidates. For each, take any still pattern and
-fill the dead cells with four live neighbours. Every edge-connected component
-containing a $2\times2$ square then consists of whole rows or whole
-columns. The components evolve independently for starts supported in
-the filled pattern
-(\paperlink[10]{intrinsic/optimisations.pdf}{Theorem~5 in Appendix~C}).
-Rule~474 also satisfies both restrictions and is universal. Can any
-of the twelve simulate $U$, perhaps within a band or using moving parts?
+\runin{Grouping.}Do the lower bounds of Theorem~\ref{thm:grouped-area}
+hold for almost all rules in $\mathcal V_q$? The proof of
+Theorem~\ref{thm:typical} does not extend. The orbit of a configuration
+with five residues shows all $q$ states but only a few of the
+$q^{n_xn_y}$ rectangles, and it does not determine the coding map. We do
+not even know whether for almost all rules the least slowdown under
+grouping tends to infinity with $q$.
 
-\runin{Totalistic rules.}Rules 474 and 3474 still need the centre
-separately. Is any of the 64 totalistic rules intrinsically universal?
+\runin{Rescaling in time.}Can $T$ steps of every rule in $\mathcal V_q$ be
+simulated in $o(T\sqrt{D_q})$ steps of a fixed automaton, for suitable $T$
+and a suitable grouping? For some rules the time per simulated step is at
+least of order $\max\{\sqrt{\log q},\sqrt{D_q}/T\}$, by
+Theorem~\ref{thm:grouped-area} and Proposition~\ref{prop:per-step}. We have
+no bound on the area in this case. Already for one block per state the
+argument of Section~\ref{sec:optimal} does not cover simulations of a power
+$f^T$, since the orbit of a uniform configuration under $f^T$ may miss
+states and $f^T$ need not determine $f$.
+
+\runin{More rules.}Removing S0 from rules 3474 and 3482 gives rules
+3472 and 3480, the remaining rules with wires of width four and
+without B2a. For both we have found reusable turns but so far no
+reusable splitter or gate. Adding B2a to these two rules and to the
+ten representatives with wires gives twelve further candidates. For
+these twelve rules, every connected part of a fixed point that
+contains a $2\times2$ square consists of whole rows or of whole
+columns, and distinct parts evolve
+independently~\supp[12]{thm:B}{Theorem~C.4}. Rule~474 satisfies the
+hypotheses used in that proof and is nevertheless shift-free
+universal. Can any of the twelve simulate $U$, perhaps within a band
+or with moving parts?
+
+\runin{Totalistic rules.}Is any of the 64 totalistic rules shift-free
+universal?
 
 \input{../shared/acknowledgment}
-Work with Codex during revision led to the two cubic layouts and the balanced layout, the two-block count, the five-site argument for Theorem~\ref{thm:typical}, the finite-torus selection argument, the \repofile{data/synthesize.py}{veto witnesses} of Lemma~\ref{lem:2} and the extended still-wire checks in the supplement.
+Work with Codex during revision led to the two cubic layouts and the
+balanced layout, the count with two blocks, the argument with five
+cells for Theorem~\ref{thm:typical}, the selection on finite tori in
+Lemma~\ref{sec:common-target}, the squares of the two veto operations
+in Lemma~\ref{lem:2} and the extended checks of fixed wires in the
+supplement.
 
 \renewcommand{\bibliofont}{\linespread{.95}\footnotesize}
 \input{../shared/article-references}
+\enlargethispage{2\baselineskip}
 \end{document}

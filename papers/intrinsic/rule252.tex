@@ -1,9 +1,7 @@
-\needspace{15\baselineskip}
-\subsection{Rule 474 carries a bit by its time of arrival}\label{subsec:252}
+\subsection{Time of arrival in rule 474}\label{subsec:252}
 
-A cell flips exactly when at least two neighbours are live. Starting
-with just the even--even sites live, each $2\times2$ block based at
-such a site cycles through
+A cell flips exactly when at least two neighbours are live. If exactly the cells with two even coordinates are live, each
+$2\times2$ block based at such a cell cycles through
 \[
  \begin{pmatrix}1&0\\0&0\end{pmatrix},\quad
  \begin{pmatrix}1&1\\1&0\end{pmatrix},\quad
@@ -12,17 +10,16 @@ such a site cycles through
 \]
 Montealegre and Ríos-Wilson~\cite{majority} encode both bits by arrival
 time to cross signals for majority prediction on a finite torus.
-Here the tile must also reset with matching edge histories every round.
-To replay \repofile{lean/Theorem252/Data.lean}{\code{Data.lean}},
-toggle the rest and output masks against the first background phase.
-Each seam uses the phase at $t\bmod4$ from
-\code{backV} or \code{backU}. Toggle the deviations listed for its
-orientation, bit and time in \code{signalV} or \code{signalU},
-including for bit zero.
+Here the tile must in addition be restored in every round, with
+matching histories on its edges. A seam at time $t$ shows the phase
+$t\bmod4$ of the background, changed in finitely many cells that
+depend on its orientation, on the bit and on $t$. This applies to the
+bit $0$ as well.
 
-\runin{One particle for either bit.}A one arrives earlier than a zero.
+\runin{One particle for either bit.}A bit $1$ arrives earlier than a
+bit $0$.
 At a close encounter a station swaps the arrival times and advances
-both by 56 steps. Only input $10$ brings the particles within 16 steps
+both by 56 steps. Only the inputs $(a,b)=(1,0)$ bring the particles within 16 steps
 at station~2 (Figure~\ref{fig:252}). The advance makes the signal
 coincide with the clock at station~3, so both outputs arrive early.
 The other inputs give two late arrivals. Thus both exits carry
@@ -33,10 +30,10 @@ The pass absorbs $a$ and uses clocks to send $b$ south and zero east.
 
 The south exit inherits the direction of $b$ but the timing of $a$,
 since it feeds a main input. The east exit does the reverse.
-The \hyperref[app:timing]{flight calculation} below gives both exit times.
+The calculation of the flight times below gives both exit times.
 
 For fixed kind, orientation and inputs the four choices of old bits
-give the same picture by step~176. The runs can share the last
+give the same pattern by step~176. The runs can share the last
 $1{,}684$ steps, during which the seams show only the background.
-At step~$1{,}860$ the clocks and hardware are restored and the two
+At step~$1{,}860$ the clocks and the stations are restored and the two
 outgoing particles carry the new bits.

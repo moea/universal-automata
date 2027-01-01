@@ -1,0 +1,57 @@
+% Local conventions of the pattern-occurrence paper and its supplement.
+\usepackage{array}
+\usetikzlibrary{arrows.meta}
+% All numbered statements share one counter, numbered within sections.
+\makeatletter
+\let\lemma\@undefined \let\endlemma\@undefined
+\let\proposition\@undefined \let\endproposition\@undefined
+\let\corollary\@undefined \let\endcorollary\@undefined
+\let\definition\@undefined \let\enddefinition\@undefined
+\let\c@lemma\@undefined \let\c@proposition\@undefined
+\let\c@definition\@undefined
+\makeatother
+\numberwithin{theoremx}{section}
+\theoremstyle{plain}
+\newtheorem{lemma}[theoremx]{Lemma}
+\newtheorem{proposition}[theoremx]{Proposition}
+\newtheorem{corollary}[theoremx]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theoremx]{Definition}
+\newtheorem{example}[theoremx]{Example}
+\newtheorem{remark}[theoremx]{Remark}
+% References between the article and its supplement. Each target is declared
+% once at the head of the citing file, as \suppdef{label}{kind}{number}{page}
+% or \maindef{label}{kind}{number}{page}; papers/census/check_crossrefs.py
+% compares the declarations with the .aux file of the other document.
+\makeatletter
+\newcommand{\census@kind}[1]{\if\relax\detokenize{#1}\relax\else#1~\fi}
+\newcommand{\suppdef}[4]{%
+  \expandafter\gdef\csname supp@#1\endcsname{\paperlink[#4]{census/supplement.pdf}{\census@kind{#2}#3}}%
+  \expandafter\gdef\csname suppn@#1\endcsname{\paperlink[#4]{census/supplement.pdf}{#3}}}
+\newcommand{\supp}[1]{\csname supp@#1\endcsname}
+\newcommand{\suppn}[1]{\csname suppn@#1\endcsname}
+\newcommand{\maindef}[4]{%
+  \expandafter\gdef\csname main@#1\endcsname{\paperlink[#4]{census/census.pdf}{\census@kind{#2}#3 of the article}}%
+  \expandafter\gdef\csname mainn@#1\endcsname{\paperlink[#4]{census/census.pdf}{\census@kind{#2}#3}}}
+\newcommand{\main}[1]{\csname main@#1\endcsname}
+\newcommand{\mainn}[1]{\csname mainn@#1\endcsname}
+\makeatother
+
+% Column words: the letters a, b, A, B, p, s of the data tables are printed as
+% the source bit of the column, that of its right neighbour, their complements,
+% the anticipated birth and the sum of the two bits.
+\makeatletter
+\DeclareRobustCommand{\cw}[1]{\ensuremath{\@tfor\cw@c:=#1\do{\expandafter\cw@map\cw@c}}}
+\newcommand{\cw@map}[1]{%
+  \if a#1\mu\else\if b#1\rho\else\if A#1\bar\mu\else\if B#1\bar\rho\else
+  \if p#1\beta\else\if s#1\partial\else\if 0#1\mathtt0\else\if 1#1\mathtt1\else
+  \if /#1\mathbin{/}\else #1\fi\fi\fi\fi\fi\fi\fi\fi\fi}
+\makeatother
+% The shared preamble sets pages ragged at the bottom. Negative
+% penalties would then break a page early at every heading and list,
+% so they are set to zero here.
+\makeatletter
+\@secpenalty=0 \@beginparpenalty=0 \@endparpenalty=0 \@itempenalty=0
+\makeatother
+% Run-in heads are italic in the article and in the supplement.
+\renewcommand{\runin}[1]{\par\addvspace{.45\baselineskip}\noindent\emph{#1}\hspace{.45em}}

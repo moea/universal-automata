@@ -1,115 +1,267 @@
-\clearpage
-\section{Worked examples in rules 594 and 3506}\label{app:452}
-\subsection{Following a signal in rule 594}
+\section{Worked examples}\label{app:452}
+\subsection{A signal in rule~594}\label{sec:signal594}
 
-\runin{Writing a bit.}Start with any Rule~54 row $a$.
-In rule~594 each column of width 400 has a stack of identical
-$400\times560$ circuits above a cap. To write a one at site $i$,
-change just the cap cell $(10-400i,575)$ from dead to live.
-The rows $A(z)$ and $A(\varepsilon)$ of the
-\paperlink[15]{census/census.pdf}{marked row theorem} agree outside a finite
-interval. Their caps therefore differ on a finite segment of row 575.
+\runin{The input.}Let $a$ be any row of Rule~54. For rule~594 the
+configuration $C_a$ has, for each $j$, a stack of identical
+$400\times560$ modules above a cap. The cap for the bit one differs
+from the cap for zero in one cell, so a one at source site $i$ makes
+the cell $(10-400i,575)$ live. The rows $A(z)$ and $A(\varepsilon)$
+agree outside a finite interval (\main{rem:tails}), and their caps
+therefore differ on a finite part of the line of height 575.
 
-\runin{Reading a bit.}Put $G=1{,}378$, $d=16$, $s=-1$, $p=10$,
-$v=0$ in~\eqref{eq:read}. Read source site $i$ of generation $k$
-at host site $(x,y)$ and step $T$ given by
+\runin{The readout.}In~\eqref{eq:read}, $G=1{,}378$, $d=16$, $s=-1$,
+$p=10$ and $\chi=0$. Source site $i$ of generation $k$ is read at the
+host site $(X,Y)$ at host step $T$ with
 \[
-  (x,y,T)=\bigl(10-400(k+i),\ 559-560k,\ 16+1{,}378k\bigr).
+  (X,Y,T)=\bigl(10-400(k+i),\ 559-560k,\ 16+1{,}378k\bigr).
 \]
-Take just $a(0)=1$ on an otherwise empty row. In block row zero,
-columns $-1,0$ use triples $010,100$ respectively in order $r,m,\ell$.
-They share the seam $V_{10}$. The input appears at $(10,559)$ at
-step 16 and its update at $(-390,-1)$ at step 1,394.
+Let $a$ have a single one, at site zero. In layer zero the modules
+with $j=-1$ and $j=0$ have the triples $(\rho,\mu,\lambda)=(0,1,0)$
+and $(1,0,0)$, and share the seam history
+$\mathcal S^{\mathrm v}_{10}$ (Figure~\ref{fig:seam}). The input is
+read at $(10,559)$ at step 16 and its successor at $(-390,-1)$ at
+step 1,394.
 
-\runin{Checking the four edges.}At rest the two columns $(-1,0)$
-of $V_{rm}$ have live rows $\{431,528\}$ and $\{429,526\}$ respectively.
-If $r=1$ a pulse starts in row 527 at step 62. If $r\ne m$ another
-starts in row 430 at step 569. In each case the pair $00$ becomes
-$01,11,10$ on three successive steps and stays $10$.
-Cap sides are dead. In $D_0$ the live sites are $(9,-1),(11,0)$
-relative to the top left of the lower rectangle. $D_1$ adds $(10,0)$
-from step 15 and $(10,-1)$ at steps 16 and 17 only.
-\paperlink[7]{census/census.pdf}{Section~3.3 of the article} gives the four edges from $V$ and $D$.
-For $010$ the seams settle by step 1,397, yet columns 40 through 42
-in local row 352 still differ between steps 1,397 and 1,399.
-The whole framed block repeats at 1,480 and 1,482.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=2.92cm,y=1.03cm,font=\small,
+    dot/.style={circle,fill=blue!55!black,inner sep=1.55pt}]
+  \fill[blue!4] (0,0) rectangle (2,1.9);
+  \draw[black!55] (0,-.68)--(0,2.48) (2,-.68)--(2,2.48)
+    (1,-.68)--(1,2.48) (0,0)--(2,0) (0,1.9)--(2,1.9);
+  \draw[very thick,blue!55!black] (1,0)--(1,1.9);
+  \node[font=\footnotesize] at (.5,-.37) {$j=-1$, bit 0};
+  \node[font=\footnotesize] at (1.5,-.37) {$j=0$, bit 1};
+  \node at (.43,1.42) {$(0,1,0)$};
+  \node at (1.59,1.42) {$(1,0,0)$};
+  \node[dot,label=right:{$a(0)$}] at (1.10,.23) {};
+  \node[dot,label=right:{$a_1(0)$}] at (.1,2.18) {};
+  \foreach \y in {.55,.97}{
+    \node[dot] at (.96,\y) {};
+    \node[dot] at (1.04,\y) {};
+  }
+  \node at (.43,.76) {$\mathcal S^{\mathrm v}_{10}$};
+  \draw[->,thin] (.65,.76)--(.91,.76);
+\end{tikzpicture}
+\caption{Two adjacent modules of layer zero in rule~594 for a row
+with a single one. The dots mark the sites at which $a(0)$ and
+$a_1(0)$ are read and the two signals on the common
+seam.}\label{fig:seam}
+\end{figure}
 
-\runin{Reading a halt.}On the compiled row, grouped tick $t$ gives
-generation $k=4t$. The grid test therefore reads at host step
-$T=16+5{,}512t$. Require zeros at the three sites obtained by
-substituting $i=x'_j+\delta$ from
-\paperlink[16]{census/census.pdf}{Section~6.2 of the article}.
-For unrestricted occurrence allow every host step and prescribe $\eta_i$ at
-$(10-400i,559)$ for $i\in S_8$.
-The \paperlink[8]{census/census.pdf}{residue test} leaves 5,089
-possible displacements for these mixed data, 51 after requiring a
-live cell at $(200,-512)$ and only $(0,0)$ after another at $(234,-506)$.
-At alignment both colours require clock 16 or 17 in one layer.
-Thus the eight bits come from a single generation, proving halting.
+\runin{The seams.}Before any signal arrives, the two columns $X=-1$
+and $X=0$ of a vertical seam
+$\mathcal S^{\mathrm v}_{\rho\mu}$ have live cells at the heights
+$\{431,528\}$ and $\{429,526\}$. If $\rho=1$ a signal starts at
+height 527 at step 62, and if $\rho\ne\mu$ another starts at height
+430 at step 569. In each case the two cells of that height change
+from $\mathtt{00}$ to $\mathtt{01}$, $\mathtt{11}$ and $\mathtt{10}$
+on three successive steps and then stay $\mathtt{10}$. The sides of
+the caps are dead. In the horizontal seam
+$\mathcal S^{\mathrm h}_0$ the live sites are $(9,-1)$ and $(11,0)$
+relative to the top left corner of the lower module or cap, and
+$\mathcal S^{\mathrm h}_1$ has in addition $(10,0)$ from step 15 on
+and $(10,-1)$ at the steps 16 and 17 only. The four seams of a module
+are obtained from these as in the proof of \main{thm:tower54}. For
+the triple $(0,1,0)$ the seams are constant from step 1,397, yet the
+columns 40 to 42 at height 352 of the module still differ between
+the steps 1,397 and 1,399. The content of the framed module at step
+1,482 repeats that at 1,480.
 
-\runin{Filling the square.}The last offset of $\eta$ is
-$h=v_*+8=2P+39{,}985$ (Section~\ref{sec:direct-index}).
-At a halt use the display in
-\paperlink[17]{census/census.pdf}{Section~6.4 of the article}. Relative to this
-alignment the bottom left corner is $(-400h,559)$ and the side is
-$400(h-\ell+1)=2{,}845{,}670{,}863{,}274{,}000$. Every whole block of the bottom layer is determined by its
-own input at clock 16. Every layer above is
-waiting. Thus the same filling occurs for every halting input.
-Conversely any occurrence includes the ten sites just checked.
+\runin{The halting tests.}On the rows of \main{def:marked},
+tick $t$ is generation $k=4t$, so the grid test reads at host step
+$T=16+5{,}512t$ and requires zeros at the three sites obtained from
+$i=3-4P(D'+jC')+\delta$. The sparse test admits every host step and
+prescribes $\eta_i$ at $(10-400i,559)$ for $i\in S_8$. The
+computation of \main{lem:guarded-rows} leaves 5,089 possible
+translates modulo $(400,560)$ for these sites, 51 after a live cell
+is required at $(200,-512)$, and only $(0,0)$ after another is
+required at $(234,-506)$. At this translate both states can be read
+only at local time 16 or 17 of one layer. The eight bits therefore
+come from a single generation, which proves halting.
 
-\runin{Deleting either guard.}Repeat $\mathtt{100}$ from source site
-zero. The next row is all ones and all later rows are zero, so
-$\mathtt{110}$ never occurs. Read the host sites $(X+10-400i,Y+559)$,
-$i=0,1,2$, and translate the two guards above by $(X,Y)$.
-\begin{center}\small
+\runin{The filled square.}The last offset of $\eta$ is
+$h=2P+39{,}985$. At a halt the square of \main{lem:square-cir} has
+its bottom left corner at $(-400h,559)$ relative to the translate of
+the aligned occurrence and the side
+$400(h-\ell+1)=2{,}845{,}670{,}863{,}274{,}000$. The content of every
+module of its lowest layer is determined by its own input at local
+time 16, and every layer above consists of waiting modules, so its
+states are the same for every halting input. Conversely any
+occurrence of it contains the ten sites of the sparse test. By
+comparison, a mixed word of length eight gives a filled rectangle of
+size $3{,}200\times1{,}120$ and a filled square of side $3{,}200$
+(\main{thm:circuit-patterns}).
+
+\runin{Necessity of both guards.}Let the row repeat $\mathtt{100}$
+from site zero. Its next generation consists of ones and all later
+generations of zeros, so $\mathtt{110}$ never occurs. Consider the
+three sites $(X+10-400i,\,Y+559)$, $i=0,1,2$, and the two guards
+translated by $(X,Y)$. Table~\ref{tab:false} shows two host steps and
+translates at which the three sites show $\mathtt{110}$ and one of
+the two guards is live. Both were found and confirmed by evolving the
+modules with $j=0,1,2$ from time zero, with horizontal period 1,200
+and the one in the cap with $j=0$ only; the higher layers still
+consist of waiting modules at both host steps.
+
+\begin{table}[htbp]
+\caption{False matches of the pattern for $\mathtt{110}$ in rule~594
+when one guard is deleted.}\label{tab:false}
+\centering\small
 \begin{tabular}{@{}rrrccc@{}}
 \toprule
-$X$ & $Y$ & Step $T$ & Data & Guard 1 & Guard 2\\\midrule
+$X$ & $Y$ & Host step $T$ & Three sites & First guard & Second guard\\\midrule
 200 & $-179$ & 405 & $\mathtt{110}$ & 1 & 0\\
 701 & $-183$ & 316 & $\mathtt{110}$ & 0 & 1\\\bottomrule
 \end{tabular}
-\end{center}
-To check both false matches evolve three block columns from time zero
-with horizontal period $1{,}200$ and a signal only in the cap of
-column zero. Higher layers still show the waiting block at both times.
+\end{table}
 
-The replay checks the seams and the counts 5,089, 51 and 1.
-The two deletions use the separate check above. For the replay run
-\mbox{\code{python3 -B lean/Rule54/Circuits/replay\_452.py}}
-from the repository root. File identifier 452 denotes rule~594.
+The seams, the counts 5,089, 51 and 1 and the two false matches are
+reproduced by a program of the repository (Table~\ref{tab:repo}).
 
 \Needspace{17\baselineskip}
-\subsection{Locating the alarm pixel in rule 3506}\label{ex:3506}
-Use the 33-state column alarm of \paperlink[13]{census/census.pdf}{Section~5
-of the article}, with blank labelled 0 and alarm 32. We choose the
-balanced simulation~\cite[Sections~4 and~6]{companionIntrinsic}
-explicitly. Take $q=33$.
-Then $k=6$, $C=13$, $m=21$, $\ell=2$, $M=28{,}314$,
-$h=113{,}786$ and $L=2h=227{,}572$. For $W=69$ and $G=87$ the
-host block side and delay are
+\subsection{The sites of the test for rule~3506}\label{ex:3506}
+Consider the alarm automaton of \main{prop:four}, with its 33 states
+numbered so that the blank is 0 and the alarm is 32, and the
+simulation of~\cite[Sections~4--6]{companionIntrinsic}. For 33
+states the parameters of that paper, in its own notation, are $k=6$,
+$K=13$, $m=21$, $\ell=2$, $M=28{,}314$, $h=113{,}786$ and
+$L=2h=227{,}572$; these letters are not used again. For the tile side
+69 and tile delay 87 of rule~3506 the block side and delay of the
+simulation are
 \[
-  w=13WL=204{,}132{,}084,\qquad g=42GL=831{,}548{,}088.
+  w=13\cdot69\cdot227{,}572=204{,}132{,}084,\qquad
+  g=42\cdot87\cdot227{,}572=831{,}548{,}088.
 \]
-Count columns and rows from zero. The blank storage fork is at
-intersection $(4q-1,h+2)=(131,113788)$. Here the vertical input
-is port $a$, so the fork is \code{forkA}. In its $13\times13$
-square the east exit $(12,6)$ is street tile $(1715,1479250)$. In the
-\repofile{lean/Universal/CrossingData.lean}{operation masks} for
-\code{forkA} at odd column and even row, bit $13\cdot6+12=90$
-is zero in all three masks. Thus the exit is a pass with zero
-outputs at rest. Storing blank toggles the horizontal output there.
-Storing alarm lights a different fork.
+Columns and heights are counted from zero. In that simulation the
+storage fork of the blank state is at the intersection of column
+$4\cdot33-1=131$ and height $113{,}786+2=113{,}788$. Its vertical
+input is the port~a of that paper, so the fork is of type
+\code{forkA}. In its $13\times13$ square of tiles the east exit, in
+column 12 and at height 6, is the tile in column $1{,}715$ and at
+height $1{,}479{,}250$. In the operation masks for \code{forkA} at
+odd column and even height (Table~\ref{tab:repo}), bit
+$13\cdot6+12=90$ is zero in all three masks, so the exit is a pass
+whose outputs are zero when no signal is present. Storing the blank
+state toggles the horizontal output there, while storing the alarm
+uses a different fork.
 
-In the \repofile{lean/Universal/Tiles/T3824.lean}{3506 tile masks}
-at the same parities, bit $26\cdot71+67=1913$ is one in the
-pass and horizontal masks and zero in the vertical mask. Removing
-the frame gives pixel $(66,25)$, dead for blank and live for alarm.
-The block offset is therefore
-\[
- 69(1715,1479250)+(66,25)=(118401,102068275).
-\]
-In the alarm spacing formula take $B=w+2(g-1)=1{,}867{,}228{,}258$.
-Then $\lceil B/w\rceil=10$. Read $\mathtt{1100}$ down a column at
-spacing $D=2{,}041{,}320{,}840$. The square has side
-$3D+1=6{,}123{,}962{,}521$. The Lean theorem gives a witness
-existentially and need not select this pixel or these dimensions.
+In the tile masks for rule~3506 at the same parities
+(Table~\ref{tab:repo}), bit $26\cdot71+67=1{,}913$ is one in the pass
+mask and the horizontal mask and zero in the vertical mask. The
+masks include a border of one cell around the tile, so this is the
+cell of the tile in column 66 and at height 25,
+which is dead for the blank and live for the alarm. Its position in
+the block is therefore column $69\cdot1{,}715+66=118{,}401$ and
+height $69\cdot1{,}479{,}250+25=102{,}068{,}275$. In
+\main{prop:four}, $w+2(g-1)=1{,}867{,}228{,}258$, hence the
+multiplier is $10$. The pattern is $\mathtt{1100}$ down a column at
+spacing $D=2{,}041{,}320{,}840$, and the filled square has side
+$3D+1=6{,}123{,}962{,}521$. The Lean theorem obtains the simulation
+existentially and does not select this position or these dimensions.
+
+\subsection{The dependence on the encoding}\label{sec:interleave}
+This section constructs the automaton used in the proof of
+\main{thm:dependence}. Let $a'$ and $a$ be the rows of period 14 that
+repeat $\mathtt{10010001000000}$ and $\mathtt{10100000100000}$ from site
+zero. Put $y_{2j}=R^j(a')$ and $y_{2j+1}=R^j(a)$ for $j\ge0$, so that
+$R(y_j)=y_{j+2}$. Both rows return after four generations, hence
+$y_{j+8}=y_j$. As in the article, $\underline y$ denotes the
+configuration with the constant columns $\underline y(X,Y)=y(X)$, and
+$f$ applies Rule~54 on every line of the plane.
+
+\begin{lemma}[interleaving]\label{lem:interleave}
+There is a planar cellular automaton with global map $f'$, whose states
+include $0$ and $1$, such that $f'^2(c)=f(c)$ for every configuration
+$c\colon\mathbb Z^2\to\{0,1\}$ and
+$f'(\underline{y_j})=\underline{y_{j+1}}$ for every $j\ge0$.
+\end{lemma}
+\begin{proof}
+Any fourteen consecutive bits of one of the rows $y_0,\ldots,y_7$
+determine the row and, modulo 14, the sites at which they stand; this
+is a comparison of $8\cdot14=112$ words. The states of the automaton
+are the two bits and $2^{15}$ \emph{marks}, each of which holds one bit
+for each of the distances $-13,\ldots,1$; distances are positive to the
+right. A cell reads only its own line and is updated as follows.
+\begin{enumerate}[nosep,label=(\arabic*)]
+\item If there is a mark at one of the distances $-1,\ldots,13$ from
+the cell, the cell becomes the bit that this mark holds for it; if there
+are several, the leftmost one is used.
+\item Otherwise, if the bits at these distances are
+$y_j(i-1),\ldots,y_j(i+13)$ for some $j$ and $i$, the cell becomes
+$y_{j+1}(i)$.
+\item Otherwise the cell becomes the mark that holds the next
+generation of Rule~54 at the distances $-13,\ldots,1$ from it, where
+marks are read as zeros.
+\end{enumerate}
+The second claim of the lemma is rule~(2). Let $c$ be a configuration of
+bits. If rule~(1) applies to a cell in the second step, then the mark
+was written by rule~(3) in the first step and holds the bit of $f(c)$.
+Otherwise rule~(2) was applied in the first step to all fifteen cells at
+the distances $-1,\ldots,13$. Neighbouring cells read fourteen common
+bits, so these cells have the same $j$ and consecutive $i$. With $i$ for
+the given cell, they show $y_{j+1}(i-1),\ldots,y_{j+1}(i+13)$ after the
+first step, and the cell becomes $y_{j+2}(i)=R(y_j)(i)$ in the second.
+This is the bit of $f(c)$, because $c$ shows
+$y_j(i-1),y_j(i),y_j(i+1)$ at the cell and its two neighbours.
+\end{proof}
+
+\begin{proposition}[no obstruction from the encodings used]\label{prop:no-obstruction}
+Let $a$ and $a'$ be rows of Rule~54 and $n\ge0$.
+\begin{enumerate}[nosep,label=(\roman*)]
+\item Let $E_0$ be the map at time zero of the encoding of
+\main{thm:F}, \main{cor:direct-queries} or \main{prop:bands} for a rule
+$r$. If $E_0(a)$ is a translate of $F_r^{\,n}(E_0(a'))$, then $a$ is a
+translate of $R^k(a')$ for some $k\ge0$.
+\item Let $r\in\mathsf{Dir}_{\mathrm b}$ with the encoding and the cut
+height of \main{prop:bands}. If the band $E^{\mathrm b}(a)$ is a
+translate of $F_r^{\,n}(E^{\mathrm b}(a'))$, then $a$ is a translate of
+$R^k(a')$ for some $k\ge0$.
+\item Let $r\in\mathsf{Cir}$ with its circuit, and suppose that $a$ is not
+constant. If $C_a$ is a translate of $F_r^{\,n}(C_{a'})$, then $a$ is a
+translate of $R^k(a')$ for some $k\ge0$.
+\end{enumerate}
+In each case every pattern that occurs in the orbit of $a$ occurs in
+that of $a'$.
+\end{proposition}
+\begin{proof}
+Part~(i), and with it part~(ii), rests on a program.
+
+(i) These are the 296 encodings of \main{thm:F} and four more: the
+checkerboard for rule~604 (\main{rem:mixed}) and the encodings of
+\main{prop:bands} for the rules 1953, 2142 and 2588. Write $n=gk+\theta$
+with $0\le\theta<g$ and $a''=R^k(a')$, so that
+$F_r^{\,n}(E_0(a'))=F_r^{\,\theta}(E_\phi(a''))$ with $\phi=k\bmod2$. We
+admit every row $a''$. Up to the column types and the vertical period
+there are finitely many relative positions of the two configurations,
+$5{,}906$ for all encodings and phases together. For a given position,
+each bit of $a$ is read from one cell, and the $g$ columns of each site
+are compared. This is a condition on windows of $a''$ that reach at most
+three sites to either side. The rows $a''$ that satisfy it at every site
+are the bi-infinite paths of a finite graph. A program
+(Table~\ref{tab:repo}) computes these graphs and finds, for each
+position, one $j$ with $a(i)=a''(i+j)$ along all edges that lie on such
+paths. When it is applied to rule~766 as a simulation of $R^2$, it
+reports the positions that give \main{ex:square}.
+
+(ii) Let $\mathbf 0$ be the row of zeros, $V$ the vertical period, and
+let $c$ and $c_0$ be the translates of $F_r^{\,n}(E_0(a'))$ and
+$F_r^{\,n}(E_0(\mathbf 0))$ by the given translation. By \main{lem:cut}
+the configuration $E^{\mathrm b}(a)$ agrees with $c$ at $V$ consecutive
+heights, the second band, and with $c_0$ at all others. By definition it
+agrees with $E_0(a)$ at the $V$ heights of the first band and with
+$E_0(\mathbf 0)$ at all others. Each of $c$, $c_0$, $E_0(a)$ and
+$E_0(\mathbf 0)$ has vertical period $V$. Every residue class modulo $V$
+contains a height outside both bands, so $c_0=E_0(\mathbf 0)$. Let $Y$ be
+a height of the first band. If it lies in the second, then $E_0(a)$ and
+$c$ agree at $Y$. Otherwise $E_0(a)$ agrees at $Y$ with
+$c_0=E_0(\mathbf 0)$, and the height $Y'\equiv Y\pmod V$ of the second
+band lies outside the first, so that $E_0(\mathbf 0)$ agrees with $c$ at
+$Y'$. By periodicity $E_0(a)$ and $c$ agree at $Y$ in this case as well.
+Hence $E_0(a)=c$, and (i) applies.
+
+(iii) By \main{lem:guarded-rows} the guards match in $F_r^{\,d}(C_a)$ at
+$(0,0)$, and the sampled row there is $a$. Hence they match in
+$F_r^{\,n+d}(C_{a'})$ at some translate with the sampled row $a$, which is
+not constant, and \main{thm:circuit-patterns}(i) gives the claim.
+\end{proof}

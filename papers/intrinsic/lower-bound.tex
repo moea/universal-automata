@@ -1,79 +1,190 @@
-\needspace{8\baselineskip}
-\runin{The bound.}Let $F$ have alphabet $A$ and horizontal radius
-at most $R$. Suppose $F$ simulates every labelled $q$-state cross
-rule, $q\ge4$, allowing each simulation its own drift $d$.
-Put $k_A=\lceil\log_2 |A|\rceil$. One target forces
+Throughout this subsection $F$ is a cellular automaton with state set
+$A$ and horizontal radius at most $R$, and $k_A=\lceil\log_2|A|\rceil$.
+For a state $s$ we write $\underline s$ for the uniform configuration
+with value $s$.
+
+\begin{proposition}[one hard rule]\label{prop:block-lower}
+Let $q\ge4$ and suppose that $F$ simulates every rule in
+$\mathcal V_q$, each with its own shift. Then there is a rule
+$f\in\mathcal V_q$ such that every simulation of $f$ by $F$ with
+blocks of side $w$, slowdown $g$ and shift $d=(d_x,d_y)$ satisfies
 \begin{equation}\label{eq:block-lower}
  ((q-2)^5-q)\lfloor\log_2 q\rfloor
  \le 2k_Aw^2+\lfloor\log_2 w\rfloor\le(2k_A+1)w^2,
- \qquad w+|d_x|\le Rg
+ \qquad w+|d_x|\le Rg .
 \end{equation}
-in every simulation, including the stationary case $d=0$.
+In particular $D_q\le C_Aw^2$ with $C_A=\lceil256(2k_A+1)/7\rceil$,
+which equals $110$ when $|A|=2$.
+\end{proposition}
 
-\runin{A family of incompatible rules.}Use ordinary symbols $0,\ldots,q-3$ and two markers $\#,p$.
-On any cross containing a marker, output $p$ if the west neighbour
-is $\#$ and copy the centre otherwise. Set the $q-2$ uniform ordinary
-crosses so that the uniform planes follow
+The bounds hold in particular for shift-free simulations. The proof
+counts coding maps in a family of rules no two of which commute.
+
+\begin{definition}[marker family]\label{def:markers}
+Let $q\ge4$. Call the states $0,\ldots,q-3$ \emph{ordinary} and the
+two remaining states, written $\#$ and $\natural$, \emph{markers}.
+The \emph{marker family} $\mathcal M_q\subseteq\mathcal V_q$ consists
+of the rules $f$ with the following three properties.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item If one of the five arguments is a marker, then $f$ returns
+$\natural$ when the west neighbour is $\#$, and the state of the centre
+otherwise.
+\item On uniform configurations of ordinary states, $f$ acts as
+$\underline 0\mapsto\underline 1\mapsto\cdots\mapsto\underline{q-3}
+\mapsto\underline\#$.
+\item $f(0,1,0,0,0)=f(0,0,1,0,0)=0$.
+\end{enumerate}
+\end{definition}
+
+By~(i) the uniform orbit continues
+$\underline\#\mapsto\underline\natural\mapsto\underline\natural$.
+Conditions (ii) and (iii) fix $q-2+2=q$ entries on ordinary arguments.
+The remaining $(q-2)^5-q$ entries are arbitrary, so
+$|\mathcal M_q|=q^{(q-2)^5-q}$. Already for $q=4$ there are
+$2^5-4=28$ free entries. Condition~(iii) is used only for the bound
+on $g$.
+
+\begin{lemma}\label{lem:noncommuting}
+No two distinct rules in $\mathcal M_q$ commute.
+\end{lemma}
+\begin{proof}
+Let $f\ne f'$ in $\mathcal M_q$ differ on an entry with ordinary
+arguments. Consider a configuration with these five states around the
+origin and a state $\#$ two cells west of the origin, outside its
+neighbourhood. After either rule the cell immediately west of the
+origin holds $\natural$, by~(i), while the origin holds the value of
+that rule on the chosen entry. At the second step the origin has a
+marker in its neighbourhood, and its west neighbour is $\natural$
+and not $\#$. It therefore keeps its state. Hence $f'f$ and $ff'$
+differ at the origin.
+\end{proof}
+
+\begin{lemma}[two blocks determine the rule]\label{lem:two-blocks}
+Let $f,f'\in\mathcal M_q$. Suppose that $F$ simulates both with blocks
+of the same side, each with its own slowdown and shift, and that the
+two coding maps agree on the states $0$ and $1$. Then $f=f'$.
+\end{lemma}
+\begin{proof}
+Let the simulations have slowdowns $g,g'$, shifts $d,d'$ and encodings
+$E,E'$, and put $P=\tau_{-d}F^g$ and $P'=\tau_{-d'}F^{g'}$. Then
+$PE=Ef$ and $P'E'=E'f'$, and $P$ and $P'$ commute because $F$ commutes
+with translations. The configuration $X=E(\underline 0)=E'(\underline 0)$
+satisfies $PX=E(\underline 1)=E'(\underline 1)=P'X$. Hence
+$P^iX=(P')^iX$ for every $i$, by induction using
+$P^{i+1}X=P^iP'X=P'P^iX$. By Definition~\ref{def:markers} the orbit of
+$\underline 0$ visits every state under both rules, in the same order.
+The block at the origin of $P^iX$ therefore shows that the two coding
+maps agree on every state, so $E=E'$. Now
 \[
-  0\longrightarrow 1\longrightarrow\cdots\longrightarrow q-3
-  \longrightarrow \#\longrightarrow p\longrightarrow p.
+  E f f'=P P'E=P' P E=E f'f ,
 \]
-For the propagation bound, output $0$ on the two crosses with a
-single $1$ immediately east or west of the centre and zeros elsewhere.
-This fixes $q-2+2=q$ ordinary crosses. On each of the remaining
-$(q-2)^5-q$ choose any of the $q$ outputs independently. Already
-at $q=4$ there are $2^5-4=28$ free entries.
+and $ff'=f'f$ since $E$ is injective. Lemma~\ref{lem:noncommuting}
+gives $f=f'$.
+\end{proof}
 
-No two distinct rules in this family commute. Place an ordinary cross
-on which they differ at the origin and a $\#$ two cells west. The
-marker is outside the cross. Either first step puts $p$ immediately
-west of the origin. On the second step the origin sees a marker
-but its west neighbour is $p$, so it copies the first answer. The
-two orders give different answers.
+The markers are needed because the coding map alone does not identify an
+arbitrary simulated rule. For instance, a coding map for the increment
+modulo $q$ in every cell also serves the increment followed by a unit
+translation east, with another shift.
 
-\needspace{8\baselineskip}
-\runin{Why two blocks suffice.}Suppose two simulations in the family
-agree on the side and on the blocks for $0$ and $1$. Their maps
-$P=\tau_{-d}F^g$ and $P'=\tau_{-d'}F^{g'}$ commute because $F$ commutes
-with translations. On the common encoding $X$ of the zero plane,
-$PX=P'X$ is the common encoding of the one plane. Thus $P^iX=(P')^iX$
-for every $i$, by induction using
-$P^{i+1}X=P^iP'X=P'P^iX$. The uniform orbit visits every symbol, so
-reading one aligned block at each step gives equality of the entire
-codes. With this common encoding $E$, the targets $f,f'$ satisfy
+\begin{proof}[Proof of Proposition~\ref{prop:block-lower}]
+By Lemma~\ref{lem:two-blocks} a member of $\mathcal M_q$ with a
+simulation of side $j$ is determined by $j$ and the blocks of $0$
+and $1$, whatever the slowdown and shift. For any integer
+$\bar w\ge1$, at most
+$\sum_{j=1}^{\bar w}|A|^{2j^2}\le\bar w\,2^{2k_A\bar w^2}$ members
+therefore have a simulation of side at most $\bar w$. Let $\bar w$ be
+the largest, over $f\in\mathcal M_q$, of the least side of a
+simulation of $f$. The count then covers all $q^{(q-2)^5-q}$ members.
+Taking logarithms and rounding $\log_2 q$ down makes the left side
+integral, so $\log_2\bar w$ may be rounded down too. As
+$\lfloor\log_2\bar w\rfloor\le\bar w^2$, a rule $f$ attaining
+$\bar w$ satisfies the first part of~\eqref{eq:block-lower}. Finally
+$(q-2)^5-q\ge(q/2)^5-q^5/256=7q^5/256$ gives $D_q\le C_Aw^2$.
+
+The second part of~\eqref{eq:block-lower} holds for every member of
+$\mathcal M_q$. Suppose first that $d_x\le0$. In $\underline 0$ change
+the column immediately east of the origin to $1$. By~(ii) and~(iii)
+the next state of the origin changes from $1$ to $0$. Let $i$ be the
+least column in which the blocks of $0$ and $1$ differ. After $g$
+steps the two encoded configurations differ in column $i+d_x$ of $F$,
+yet initially they differ only in columns $w+i$ and farther east.
+Information travels at most $Rg$ columns in $g$ steps, so
+$Rg\ge w-d_x$. For $d_x>0$ the same argument with the column
+immediately west of the origin and the greatest column in which the
+two blocks differ gives $Rg\ge w+d_x$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:universal-cost}(ii)]
+Let $f_q$ be the rule given by Proposition~\ref{prop:block-lower} for the
+reference simulator $F_0$, with state set $A$ and radius at most $R\ge1$.
+Every simulation of $f_q$ by $F_0$ satisfies $D_q\le C_Aw^2$ and
+$w\le Rg$, hence $D_q\le C_AR^2\min\{w^2,g^2\}$.
+Lemma~\ref{lem:composition}(iii) transfers this bound to every $F$.
+\end{proof}
+
+\begin{proof}[Proof of the lower bounds of Corollary~\ref{cor:rectangles}]
+In the marker family we fix the value
+$0$ also on the two entries with a single $1$ immediately north or
+south of the centre. This leaves $(q-2)^5-q-2=\Theta(q^5)$ free
+entries. Let $A$ be the state set of $F_0$, let $R\ge1$ bound its radius,
+and let $\bar a$ be the largest, over this family, of the least area of a
+simulation by $F_0$. For each shape of the blocks the blocks of $0$ and $1$ again determine the
+member, as in Lemma~\ref{lem:two-blocks}. There are at most $\bar a^2$
+shapes of area at most $\bar a$, so
+$q^{(q-2)^5-q-2}\le\bar a^2|A|^{2\bar a}$. Thus a rule attaining
+$\bar a$ requires $uv=\Omega(D_q)$. Changing an adjacent column or row
+and taking an extreme cell in which the two blocks differ, as in the
+proof of Proposition~\ref{prop:block-lower}, gives $u+|d_x|\le Rg$ and
+$v+|d_y|\le Rg$, so that $Rg\ge\max\{u,v\}\ge\sqrt{uv}$. The bounds pass to
+every $F$ as in Lemma~\ref{lem:composition}: a simulation with blocks of
+$u_1\times v_1$ cells, slowdown $g_1$ and shift $d_1$, composed with one
+with parameters $(u,v,g,d)$, has blocks of $u_1u\times v_1v$ cells,
+slowdown $g_1g$ and shift $g\,d_1+(u_1d_x,v_1d_y)$. The proof gives no
+lower bound on the shorter side.
+\end{proof}
+
+\begin{lemma}[one rule for all two-state isotropic simulators]\label{sec:common-target}
+For every $q\ge4$ there is a rule in $\mathcal M_q$, computable from
+$q$, such that every simulation of it by any of the $4{,}096$
+two-state isotropic von Neumann rules, with blocks of side $w$,
+slowdown $g$ and shift $d$, satisfies $D_q\le110w^2$ and
+$w+|d_x|\le g$.
+\end{lemma}
+\begin{proof}
+Put $\bar w=\max\{w\in\mathbb Z_{\ge0}:110w^2<D_q\}$. Consider a rule
+$f\in\mathcal M_q$, a two-state isotropic rule $F$ and an injective
+coding map of side $w$ with $1\le w\le\bar w$. We say that the coding
+map \emph{passes} if some shift and some positive power of $F$
+satisfy~\eqref{eq:reset} for all configurations of $f$ on the torus of
+$5\times5$ cells. This can be decided on the torus of side $5w$ of
+$F$ by trying all shifts and the successive powers of $F$ until a
+power repeats as a map.
+
+The coding map of a simulation on the plane passes, by restriction to
+periodic configurations. Only this implication is needed, because the
+count bounds even the rules with a coding map that passes on the torus
+alone. Indeed, the translated powers still commute on the torus and
+the uniform orbit still determines the coding map from two blocks. In
+the proof of Lemma~\ref{lem:noncommuting} the marker two cells west of
+the origin lies outside the neighbourhood of the origin even modulo
+five, so the two orders of composition still differ.
+
+Since $\bar w\ge4$, we have $12+\log_2\bar w\le\bar w^2$. For all
+$4{,}096$ simulators together, the number of rules with a passing
+coding map is therefore at most
 \[
-  E f f'=P P'E=P' P E=E f'f .
+ 4096\,\bar w\,2^{2\bar w^2}\le2^{3\bar w^2}<2^{7D_q/256}
+ \le q^{(q-2)^5-q}.
 \]
-Injectivity gives $f f'=f'f$, so $f=f'$. We can therefore omit
-both delay and translation from the count.
+The lexicographically first member of $\mathcal M_q$ without a passing
+coding map satisfies the bound on the area, and every member satisfies
+the bound on $g$ with $R=1$. For example, $D_4=2048$ gives $\bar w=4$,
+so at most $2^{46}$ of the $2^{56}$ members have a passing coding map.
+The search shows only that the rule is computable. Already for
+$q=w=4$ the torus of the simulator has $2^{400}$ configurations.
+\end{proof}
 
-Both ingredients matter. Reading the orbit recovers the code because
-each symbol has a single prescribed block. The code alone need not
-identify a general target. For instance, pointwise increment modulo
-$q$ and increment followed by a unit shift east have the same uniform
-orbit. The same code works for both by changing the drift from $d$
-to $d-(w,0)$. The markers exclude such pairs from our family.
-
-For any integer $b\ge1$, at most
-$\sum_{j=1}^b |A|^{2j^2}\le b\,2^{2k_A b^2}$ members have a
-simulation of side at most $b$. Take $b$ to be the largest minimum
-side in the family. The count now covers all $q^{(q-2)^5-q}$ members.
-Take logarithms and round $\log_2 q$ down. The left side is now
-integral, so we may round $\log_2 b$ down too. Since
-$\lfloor\log_2 b\rfloor\le b^2$, a target attaining $b$ satisfies
-the area bound in~\eqref{eq:block-lower}. As
-$(q-2)^5-q\ge(q/2)^5-q^5/256=7q^5/256$, this gives
-\[
- D_q\le C_A w^2,\qquad C_A=\lceil256(2k_A+1)/7\rceil
- \quad\text{($110$ for binary hosts).}
-\]
-
-\needspace{7\baselineskip}
-\runin{Propagation.}Every member of the family satisfies the second bound. Suppose $d_x\le0$. Change the column immediately
-east of the origin from $0$ to $1$ on the zero plane. The answer at
-the origin changes from $1$ to $0$. Take a leftmost pixel where the
-two symbol blocks differ, say in column $i$. At reset the two runs
-differ in column $i+d_x$ of the host, yet every initial difference
-lies in column $w+i$ or farther east. In $g$ steps information travels
-at most $Rg$ columns, so $Rg\ge w-d_x$. For $d_x>0$ change the western
-column and use a rightmost differing pixel to get $Rg\ge w+d_x$.
+For a single simulator with state set $A$, the same argument with
+$C_A$ in place of $110$ shows that at most $\bar w\,|A|^{2\bar w^2}$
+members have a passing coding map (none if $\bar w=0$).

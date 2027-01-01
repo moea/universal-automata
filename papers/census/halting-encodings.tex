@@ -1,0 +1,187 @@
+\section{Halting on rows that encode inputs}\label{app:halting}
+\main{cor:halting} uses two rows for each input, and the halting state
+occurs in the orbit of the second one for every input. To exclude finite
+sets of patterns one row for each input suffices, if it also carries
+finite runs on many other inputs.
+
+The notation is that of the proof of \main{cor:halting}: $\mathsf M$ is a
+Turing machine, here without any assumption, a track has walls $\#$,
+halting symbols $\blacksquare$ and blanks $\square$, $\operatorname{st}$ is
+its step, $f'(A,B)=(B,\operatorname{st}(A))$, $f=f'\circ f'$,
+$\mathsf o=(\square,\square)$, $\mathsf e=(\blacksquare,\square)$, and
+$A_x$ has a wall at $0$ and the input $x$ from site $1$ on. We also write
+$\square$ for the blank track. For $i\ge0$
+\[
+ f'^{\,2i}(A,B)=(\operatorname{st}^iA,\operatorname{st}^iB),\qquad
+ f'^{\,2i+1}(A,B)=(\operatorname{st}^iB,\operatorname{st}^{i+1}A),
+\]
+so both tracks run independently, and $f'$ exchanges them in every step.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=.5cm,y=.62cm,font=\footnotesize]
+  \draw[black!45] (-16.2,1)--(6.4,1) (-16.2,0)--(6.4,0);
+  \node[anchor=east] at (-16.4,1) {$A_x$};
+  \node[anchor=east] at (-16.4,0) {$B_n$};
+  \fill[blue!12] (0,.72) rectangle (6.4,1.28);
+  \draw[very thick] (0,.66)--(0,1.34);
+  \node at (3.2,1) {run on $x$};
+  \foreach \p/\l/\t in {-15.4/3.6/n-1,-7.4/2.5/1,-3.6/1.6/0}{
+    \fill[blue!12] (\p,-.28) rectangle (\p+\l,.28);
+    \draw[very thick] (\p,-.34)--(\p,.34) (\p+\l,-.34)--(\p+\l,.34);
+    \node at (\p+.5*\l,0) {$x_{\t}$};
+  }
+  \node at (-9.6,0) [fill=white,inner sep=1.5pt] {$\cdots$};
+  \node[below] at (0,-.1) {$0$};
+\end{tikzpicture}
+\caption{The row $r_{x,n}=(A_x,B_n)$, not to scale. Thick bars are
+walls.}\label{fig:gallery}
+\end{figure}
+
+\runin{The rows}(Figure~\ref{fig:gallery}). Let $\Sigma$ be the tape
+alphabet, and number its letters from $0$ to $|\Sigma|-1$. For $u\ge0$ let
+$x_u$ be the input whose letters are the digits of $u$ in base
+$|\Sigma|+1$, lowest first, before the first digit equal to $|\Sigma|$, if
+there is one. The number $0$ has no digits, so $x_0$ is empty. Then
+$|x_u|\le u$, and every input is $x_u$ for infinitely many $u$.
+\emph{Room} $u$ is the track $Z_u$ that agrees with $A_{x_u}$ up to the
+site $|x_u|+u+1$, has a second wall at the next site, and is $\square$
+beyond. The second wall is at most at $2u+2$. For $n\ge0$ the
+\emph{gallery} $B_n$ shows, for each $u<n$, the sites $0,\ldots,3n+2$ of
+$Z_u$ from the site $-(u+1)(3n+3)$ on, and $\square$ at all other sites.
+Put $r_{x,n}=(A_x,B_n)$ and $r_x=r_{x,|x|}$.
+
+A cell $\square$ whose neighbours are $\#$ or $\square$ does not change.
+Hence, for every $i\ge0$:
+\begin{enumerate}[nosep,label=(\alph*)]
+\item $\operatorname{st}^iA_x$ is $\square$ to the west of $0$, and
+$\operatorname{st}^iZ_u$ is $\square$ outside $[0,2u+2]$.
+\item For $u<n$ and $-n\le z<3n+3$ the track $\operatorname{st}^iB_n$
+shows at $-(u+1)(3n+3)+z$ the cell $z$ of $\operatorname{st}^iZ_u$. At
+every site that is not of this form with $0\le z\le2u+2$ it is $\square$,
+in particular on $[-n,\infty)$. Indeed $2u+2\le2n$, so the rooms are more
+than $n$ sites apart.
+\item If $x_u=x$, then $\operatorname{st}^iA_x$ and
+$\operatorname{st}^iZ_u$ agree up to the site $|x|+u+1-i$, since $A_x$
+and $Z_u$ agree up to $|x|+u+1$.
+\end{enumerate}
+
+\begin{lemma}[finite sets of words]\label{lem:gallery}
+Let $\mathcal W$ be a set of words of one length $\kappa$ over the states
+of $f'$. There is an $N$ such that an element of $\mathcal W$ occurs in the
+orbit of $r_{x,n}$ under $f'$ either for all inputs $x$ and all $n\ge N$, or
+for no input $x$ and no $n\ge N$.
+\end{lemma}
+\begin{proof}
+We show:
+\begin{enumerate}[nosep,label=(\alph*),start=4]
+\item If $n\ge\kappa$, every word of length $\kappa$ that occurs in some
+$f'^{\,j}(r_{x,n})$ occurs in $f'^{\,j'}(\square,Z_u)$ for some $j'$ and
+$u$.
+\item Every word of length $\kappa$ that occurs in
+$f'^{\,j}(\square,Z_u)$ occurs in $f'^{\,j}(r_{x,n})$ for all sufficiently
+large $n$ and every $x$.
+\end{enumerate}
+Suppose that an element of $\mathcal W$ occurs in the orbit of $r_{x,n}$
+for some $x$ and some $n\ge\kappa$. By~(d) it occurs in the orbit of some
+$(\square,Z_u)$, and by~(e) there is an $N$ such that it occurs in the
+orbit of $r_{x',n'}$ for all $x'$ and all $n'\ge N$. If there are no such
+$x$ and $n$, take $N=\kappa$.
+
+For~(d), first let the word stand to the west of $0$, where the track of
+$A_x$ is $\square$. If its sites meet the sites $0\le z\le2u+2$ of some
+room~$u$, they are contained in the sites of~(b) for this $u$, since
+$2u+2+\kappa\le3n$, and $j'=j$ serves. Otherwise it is blank, like a
+distant word of $(\square,Z_0)$. Now let one of its sites be $\ge0$. As
+$n\ge\kappa$, it stands in $[-n,\infty)$, where the track of $B_n$ is
+$\square$. Choose $u$ with $x_u=x$ so large that (c) covers its sites for
+all $i\le j$. If $j=2i$, then $f'^{\,j}(r_{x,n})$ shows there
+$(\operatorname{st}^iA_x,\square)=(\operatorname{st}^iZ_u,\square)$, as
+does $f'^{\,2i+1}(\square,Z_u)$; if $j=2i+1$, it shows
+$(\square,\operatorname{st}^{i+1}A_x)
+=(\square,\operatorname{st}^{i+1}Z_u)$, as does
+$f'^{\,2i+2}(\square,Z_u)$.
+
+For~(e), let the word stand on $[z,z+\kappa)$ and take $n>u$ with
+$n\ge-z$ and $n\ge z+\kappa$. By~(b) it also stands on
+$-(u+1)(3n+3)+[z,z+\kappa)$ in $f'^{\,j}(r_{x,n})$, because these sites lie
+to the west of $0$.
+\end{proof}
+
+\begin{theoremx}[halting under two encodings]\label{thm:two-encodings}
+Let $\mathsf M$ be a Turing machine. The rows $r_x$ differ from $\mathsf o$
+at finitely many sites and are computed from $x$ in logarithmic space, and
+$\mathsf e$ occurs in the orbit of $r_x$ under $f$ if and only if
+$\mathsf M$ halts on $x$. For these rows, and for the global map $F$ of any
+intrinsically universal planar cellular automaton, the following hold.
+\begin{enumerate}[nosep,label=(\roman*)]
+\item The four-site pattern of \main{thm:univ-transfer} for $f$ and
+$\mathsf e$ occurs in the orbit of $E(r_x)$ if and only if $\mathsf M$
+halts on $x$.
+\item $F$ block-simulates $\hat f$ with an encoding $E'$ such that every
+finite set of patterns of $F$ occurs in the orbit of $E'(\hat r_x)$ either
+for all but finitely many $x$ or for only finitely many $x$.
+\item If $\mathsf M$ halts on some input, then for every sufficiently long
+$x$ on which $\mathsf M$ does not halt no set of patterns of $F$, finite
+or infinite, has the following property for both $r=r_x$ and $r=f'(r_x)$:
+it occurs in the orbit of $E'(\hat r)$ if and only if $\mathsf e$ occurs in
+that of $r$ under $f$.
+\end{enumerate}
+Here a set of patterns occurs in an orbit if one of its elements does.
+\end{theoremx}
+\begin{proof}
+All positions in $r_x$ have $O(\log(|x|+2))$ bits, so $r_x$ is computed in
+logarithmic space. The first track of $f^k(r_{x,n})$ is
+$\operatorname{st}^kA_x$. It shows $\blacksquare$ for some $k$ if and only
+if $\mathsf M$ halts on $x$, and then at a site $\ge1$, where the second
+track is $\square$ by~(b). This proves the claim on $\mathsf e$ and~(i).
+
+(ii) As in the article, let $F$ block-simulate $\hat f'$ with block side
+$w$, delay $g$ and encoding $E'$; then $E'$ is also the encoding of a block
+simulation of $\hat f$. Let $\Pi$ be a finite set of patterns of $F$. We
+claim that there is a set $\mathcal W$ of words of one length such that,
+for every row $r$ over the states of $f'$,
+\begin{equation}\label{eq:words}
+\begin{gathered}
+\text{an element of $\Pi$ occurs in the orbit of $E'(\hat r)$ under $F$}\\
+\text{if and only if an element of $\mathcal W$ occurs in the orbit of $r$
+under $f'$.}
+\end{gathered}
+\end{equation}
+Write a host step as $T=gj+\theta$ with $0\le\theta<g$ and put
+$r_j=f'^{\,j}(r)$. Then $F^{\,T}(E'(\hat r))=F^{\,\theta}(E'(\hat r_j))$.
+Whether $\pi\in\Pi$ occurs there at the site $(wi+\theta',Y)$ with
+$0\le\theta'<w$ depends only on $\pi$, $\theta$, $\theta'$, $Y$ and the
+word that $r_j$ shows on $[i-d,i+d]$, where $d$ depends only on $\Pi$, $w$,
+$g$ and the neighbourhood of $F$, and not on $i$ or $j$. Let $\mathcal W$
+consist of the words of length $2d+1$ for which there is an occurrence for
+some $\pi$, $\theta$, $\theta'$ and $Y$. This proves~\eqref{eq:words}. By
+Lemma~\ref{lem:gallery} there is an $N$ such that $\Pi$ occurs in the orbit
+of $E'(\hat r_{x,n})$ either for all $x$ and all $n\ge N$, or for no $x$
+and no $n\ge N$. For $n=|x|$ this is~(ii), since there are finitely many
+inputs of each length.
+
+(iii) Let $n=|x|$. Every pattern that occurs in the orbit of
+$E'(\widehat{f'(r_x)})=F^{\,g}(E'(\hat r_x))$ occurs in that of
+$E'(\hat r_x)$. Let $\mathsf M$ halt on $y$. If $n$ is large enough, some
+room $u<n$ with $x_u=y$ contains this run by~(c). Its $\blacksquare$ appears
+on the first track of $f^k(f'(r_x))=(\operatorname{st}^kB_n,
+\operatorname{st}^{k+1}A_x)$ for some $k$, to the west of $0$, where the
+second track is $\square$. So $\mathsf e$ occurs in the orbit of $f'(r_x)$,
+but not in that of $r_x$ if $\mathsf M$ does not halt on $x$.
+\end{proof}
+
+Hence no finite set of patterns detects halting on the configurations
+$E'(\hat r_x)$ if $\mathsf M$ halts on infinitely many inputs and does not
+halt on infinitely many others. If the halting problem of $\mathsf M$ is
+$\Sigma^0_1$-complete, then so is the occurrence of the four-site pattern
+in the orbit of $E(r_x)$ for given $x$, whereas each finite set of patterns
+occurs in the orbit of $E'(\hat r_x)$ for a finite or cofinite set of
+inputs $x$. A test on a grid still detects halting under $E'$:
+$\mathsf M$ halts on $x$ if and only if the block of $\mathsf e$ occurs in
+$F^{2gk}(E'(\hat r_x))$ at $(wi,0)$ for some $i\in\mathbb Z$ and $k\ge0$.
+
+The theorem also holds in the general sense of \main{def:general}, with
+\main{thm:general} in~(i): there $F^{\,gj+\theta}(E'(\hat r))$ is a
+translate of $F^{\,\theta}(E'(\hat r_j))$, and occurrence does not depend
+on the translation.

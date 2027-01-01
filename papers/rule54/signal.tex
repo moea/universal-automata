@@ -1,265 +1,202 @@
-\Needspace{14\baselineskip}
-\section{Which queue read signals a halt?}\label{sec:detector}
+\section{The halting read in the cyclic tag system}\label{sec:detector}
 
-\begin{theoremx}[three-site halting test on a fixed grid in Rule~54]\label{thm:E}
-Let $a$ be the starting row of~\cite{rule54} for a binary Turing
-machine and finite input, with the origin specified below. The machine
-halts exactly when, for some $j\in\mathbb Z$ and $t\in\mathbb N$
-including zero, the three cells
+By Lemma~\ref{lem:compiler} it suffices to detect halting of the
+interpreter. Its only undefined instruction is in state~9 on the
+scanned bit one, the instruction of the state $u_{10}$ on the symbol
+$b$ in~\cite[Table~16]{nearywoods}.\footnote{In the authors' copy
+of~\cite{nearywoods}, Table~16 on its p.~121 leaves the entry for $b$
+blank and the worked account on its p.~123 says $c$. We encode the
+symbol $b$ as $1$ and follow the table of the formal development~\cite{vukovic54},
+whose declarations are listed in~\suppref{Table}{tab:sources}.} We show that the cyclic tag
+system reaches this instruction exactly when it reads a one at
+phase~98, and that it does so at most once. The simulation of the
+interpreter by the tag system and of the tag system by the cyclic tag
+system is that of~\cite[Lemma~6.1 and Proposition~6.2]{vukovic54}. We
+give its proof, because the criterion and its uniqueness, which are new,
+depend on which letters are selected.
+
+\subsection{The tag system of the interpreter}
+We write $[j]$ for the letter with code $j$ and use exponents for
+repetition.
+
+\begin{definition}[tag system of the interpreter~\cite{vukovic54}]\label{def:tag}
+The alphabet is $\{0,\ldots,150\}$. The \emph{guard} $[0]$ has the
+production $\pi(0)=[0]^2$. For a state $q$ of the interpreter put
+$\theta=1+10q$ and $\theta_b=\theta+4+3b$ for $b\in\{0,1\}$. The
+letters $[\theta]$, $[\theta+1]$, $[\theta+2]$ and $[\theta+3]$ are
+the \emph{head letter}, the \emph{left} and the \emph{right counter
+letter} and the \emph{shift letter} of state $q$, and $[\theta_b]$,
+$[\theta_b+1]$, $[\theta_b+2]$ are its head letter and its two counter
+letters of \emph{colour} $b$.
+The productions of the first four letters are
 \[
-    x_j,\qquad x_j+644{,}346,\qquad x_j+684{,}330
+ \pi(\theta+k)=[\theta_1+k]\,[\theta_0+k]\quad(0\le k<3),\qquad
+ \pi(\theta+3)=[\theta+2]^2.
 \]
-are dead in $R^{4t}(a)$. Here $x_j=4P(-D-jC)+3$ with $P,C,D$
-independent of the input and machine.
-\end{theoremx}
+\phantomsection\label{tab:productions}Those of the letters of colour $b$ depend on the instruction of state
+$q$ on the scanned bit $b$. If it writes $b'$, moves right and enters
+the state $q'$, then, with $\theta'=1+10q'$,
+\[
+ \pi(\theta_b)=[\theta']^{2-b}[\theta'+1]^{2b'},\qquad
+ \pi(\theta_b+1)=[\theta'+1]^4,\qquad \pi(\theta_b+2)=[\theta'+2].
+\]
+If it writes $b'$, moves left and enters $q'$, then
+\[
+ \pi(\theta_b)=[\theta'+3]^{2b'}[\theta']^{2-b},\qquad
+ \pi(\theta_b+1)=[\theta'+1],\qquad \pi(\theta_b+2)=[\theta'+2]^4.
+\]
+If it is undefined, then $\pi(\theta_b)=[99]$ and
+$\pi(\theta_b+1)=\pi(\theta_b+2)=\varepsilon$. For integers
+$k,k'\ge0$ we put
+\[
+ \Pi_j(k,k')=[j]\,[j+1]^{k}\,[0]^2\,[j+2]^{k'} ,
+\]
+and call the factors $[j+1]^k$ and $[j+2]^{k'}$ the \emph{left} and
+the \emph{right counter} of this word.
+The interpreter in state $q$, scanning a bit $b$ between tape halves
+$z$ on the left and $z'$ on the right, is \emph{represented} by each
+of the tag words $\Pi_\theta(2\bar z+b,2\bar z')$ and
+$\Pi_\theta(2\bar z,2\bar z'+b)$.
+\end{definition}
 
-\subsection{Why phase 98 signals halting}
-Vukovic's \hyperref[lem:compiler]{compiler lemma}
-(Section~\ref{sec:original}) transfers halting to a fixed 15-state interpreter.
-Its only undefined instruction is at $u_{10}$
-on $b$~\cite[Table~16]{nearywoods}.\footnote{In the authors' copy, Table~16 on p.~121 leaves
-the entry for $b$ blank. The worked account on p.~123 says $c$. We
-encode $b$ as 1 and follow the pinned
-\href{https://github.com/SpectralOP/rule54/blob/2be37e794e10230edf76c3546af7b595976b7c4c/lean/Rule54Lean/SourceMachine.lean\#L98-L112}{\code{SourceMachine.u15}} table.}
-Numbering from zero, we must recognise state~9 scanning one.
-\paperlink[5]{rule54/supplement.pdf}{Supplementary Appendix~B}
-gives the full table.
+Thus each of the first three letters of a state produces its two
+coloured versions, colour one first. The undefined instruction belongs
+to $\theta=91$ and $b=1$. Its head letter of colour one is $[98]$, and
+$\pi(98)=[99]$. We shall see that $[98]$ is selected only after the
+interpreter has halted, so its production can be changed without an
+effect on the simulation. Let $\tilde\pi$ be the tag system that differs
+from $\pi$ only in the production $\tilde\pi(98)=[4]$, where $[4]$ is the
+shift letter of state zero. Section~\ref{sec:short} uses this change to
+make one station of the layout specific to phase~98.
 
-\runin{Why finding the head is insufficient.}A tag step deletes two
-letters and appends the production of the first. In state~9 the head
-$H$ produces $H_1H_0$ on \emph{both} scans. The marker $H_1$ has code
-$5+10\cdot9+3=98$. Watch its position when both tape halves are zero.
-A scanned one adds a counter letter $A$, and the guard $G$ produces
-$GG$. Underline each pair about to be deleted.
+\begin{definition}[original configuration~\cite{vukovic54} and halting read]\label{def:original}
+The \emph{original configuration} of an instance is the initial
+configuration (Definition~\ref{def:layout}) of the cyclic program of
+the tag system of Definition~\ref{def:tag} and of the weighted code
+(Definition~\ref{def:weighted}) of the tag word
+$\Pi_1(2\lv,2\rv)$, which represents the interpreter in state zero,
+scanning zero between the tape halves $\lambda$ and $\rho$ of
+Lemma~\ref{lem:compiler}. We call this cyclic program the
+\emph{program of the interpreter} and the cyclic program of $\tilde\pi$
+the \emph{changed program}. A \emph{halting read} is a read of a
+cyclic tag system that removes a one at phase~98.
+\end{definition}
+
+\begin{example}\label{ex:marker}
+The presence of the letter $[98]$ does not show that the interpreter has
+halted, because the head letter $[91]$ of state~9 produces $[98]\,[95]$
+whatever bit is scanned. Let both tape halves be zero. The pair that
+is about to be deleted is underlined.
 \[
 \begin{array}{rlll}
-\text{scan 0}& \underline{HG}G &\longrightarrow \underline{GH_1}H_0 &\longrightarrow H_0GG,\\
-\text{scan 1}& \underline{HA}GG &\longrightarrow \underline{GG}H_1H_0 &\longrightarrow \underline{H_1H_0}GG.
+\text{scanned bit 0:}& \underline{[91]\,[0]}\,[0] &\longrightarrow\ \underline{[0]\,[98]}\,[95] &\longrightarrow\ [95]\,[0]\,[0],\\
+\text{scanned bit 1:}& \underline{[91]\,[92]}\,[0]\,[0] &\longrightarrow\ \underline{[0]\,[0]}\,[98]\,[95] &\longrightarrow\ \underline{[98]\,[95]}\,[0]\,[0].
 \end{array}
 \]
-In the first row $H_1$ is discarded. In the second it is selected.
+In the first line $[98]$ is deleted as the second letter of a
+pair. In the second line it is the first letter of a pair, and its
+production is applied. In the cyclic program of
+Definition~\ref{def:weighted} the first occurrence gives a one at phase
+$198+98=296$ and the second a one at phase~98.
+\end{example}
 
-The binary queue is a \emph{cyclic tag system}. A 198-bit frame
-represents a letter by a single one at its code, counting from zero.
-Start at phase zero. Each read removes one bit, appends the current
-phase word (the \emph{appendant}) if the bit is one, then advances
-the phase modulo 396. The discarded marker gives a one at phase
-$198+98=296$, the selected marker at 98.
-
-Neary and Woods~\cite[authors' version, Section~3.1, p.~10]{predict110}
-give the halt state a special appendant. Halava~\cite[Section~2.1,
-Lemma~1 and proof, pp.~3--4]{halava} modifies their doubling pass and detects halting by
-reading a one at a distinguished instruction. He excludes a second
-such read while the queue's remaining suffix is consumed.
-Halava assigns empty appendants to unused instructions. Our station
-layout requires every appendant to end in one and have weight 1,233.
-In Vukovic's queue we can exclude a second signal forever and
-recover both the phase and the bit from Rule~54 cells.
-
-\begin{lemma}[signal]\label{lem:signal}
-Every phase word ends in one and has weight 1,233, counting zero
-with weight one and one with weight ten. The queue reads a one
-at phase~98 if and only if the source machine halts.
+\subsection{The halting read}
+\begin{lemma}[halting read]\label{lem:signal}
+Every appendant of the program of the interpreter and of the changed
+program ends in one and has weight $1233$. The cyclic tag system with
+either program, started on the
+queue of the original configuration of an instance, has a halting read if
+and only if the machine of the instance halts.
 \end{lemma}
 
 \begin{proof}
-\emph{Productions.} Write $[j]$ for one letter of code $j$, with
-powers denoting repetition. The guard produces $[0]^2$. In state $i$
-put $a=1+10i$. The head, left counter, right counter and shift have
-codes $a$ through $a+3$ respectively and production map
+\emph{Weights}~\cite[Proposition~6.2]{vukovic54}. By Definition~\ref{def:weighted} an appendant with $k$
+frames ends with a pad, whose last bit is a one. It has
+$198k+396$ bits, of which $k+1+23(4-k)$ are ones, and therefore weight
+$198k+396+9(k+1+23(4-k))=1233$.
+
+\emph{Two sweeps for one instruction}~\cite[Lemma~6.1]{vukovic54}. Let the tag word be
+$\Pi_\theta(2\bar z+b,2\bar z')$ or $\Pi_\theta(2\bar z,2\bar z'+b)$.
+A sweep selects the letters at odd positions
+(Section~\ref{sec:tag}). The head letter is selected first and produces at
+least one letter, so if the word has odd length, the last step of the
+sweep also deletes the first letter produced. A counter letter in
+excess at the end of either counter is not selected. In the
+left counter it changes the parity of all later pairs and leaves the
+number of selected letters unchanged. The first sweep therefore
+selects the head letter, $\bar z$ left counter letters, one guard and
+$\bar z'$ right counter letters. The length of the word is odd exactly when $b=0$, so
+the sweep yields
 \[
- \pi(a+k)=[a+7+k][a+4+k]\quad(0\le k<3),\qquad
- \pi(a+3)=[a+2]^2.
+ [\theta_b]\,[\theta_0]^b\,\bigl([\theta_1+1]\,[\theta_0+1]\bigr)^{\bar z}\,[0]^2\,
+ \bigl([\theta_1+2]\,[\theta_0+2]\bigr)^{\bar z'} .
 \]
-Thus each of the first three letters produces its two coloured
-versions, one first and zero second. For scan $b$ the three
-productions at $a+4+3b$ through $a+6+3b$ are given in order below.
-Write $w$ for the bit written and $j=1+10i'$ for successor state $i'$.
-\begin{center}\small
-\begin{tabular}{@{}lccc@{}}
-\toprule
-Instruction & Head & Left & Right\\\midrule
-Move right & $[j]^{2-b}[j+1]^{2w}$ & $[j+1]^4$ & $[j+2]$\\
-Move left  & $[j+3]^{2w}[j]^{2-b}$ & $[j+1]$ & $[j+2]^4$\\
-Undefined & $[99]$ & $\varepsilon$ & $\varepsilon$\\
-\bottomrule
-\end{tabular}
-\end{center}
+In state~9 the letter $[\theta_1]=[98]$ is thus deleted when $b=0$
+and is the first letter of the next pair when $b=1$, which is the
+undefined case.
 
-\emph{Two sweeps.} Put $P_j(u,v)=[j][j+1]^u[0]^2[j+2]^v$.
-For tape halves $\ell,r$ with nearest bit least significant and
-scanned bit $b$, start with $P_a(2\ell+b,2r)$ or $P_a(2\ell,2r+b)$.
-A sweep selects positions $1,3,5,\ldots$ of the old word. Every
-production goes behind the old letters and the head always emits
-at least one letter. Thus for odd length the last deletion also
-discards the first emitted letter.
-
-An extra counter letter at the end of either run is discarded.
-On the left it flips the parity of each later pair, preserving the
-count. The first sweep selects the head, $\ell$ left letters, one
-guard and $r$ right letters. Write $H_c,L_c,R_c$ for the three letters
-of colour $c$. The length is odd exactly for $b=0$, giving
+Consider a defined instruction. The second sweep selects
+$[\theta_b]$. The prefix $[\theta_b]\,[\theta_0]^b$ has length $1+b$,
+so the sweep selects the first letter of each pair of counter letters if
+$b=1$ and the second if $b=0$, and the two guards do not change the
+parity. It therefore selects counter letters of colour $b$ only, one guard,
+and never $[98]$. By Definition~\ref{def:tag} it yields
 \[
- H_b H_0^b (L_1L_0)^\ell [0]^2 (R_1R_0)^r .
+ \Pi_{\theta'}(4\bar z+2b',\bar z')\quad\text{on a right move},\qquad
+ \Pi_{\theta'}(\bar z,4\bar z'+2b')\quad\text{on a left move}.
 \]
-Thus in state 9 the marker $H_1$ is discarded on zero and heads
-the next pair on one. The latter is precisely the undefined case.
+Indeed the length is again odd exactly when $b=0$, which leaves one of
+the $2-b$ head letters, unless a left move writes a one. In that case the
+word begins with $[\theta'+3]\,[\theta']^2$ or
+$[\theta'+3]^2\,[\theta']$, and one more step selects the shift letter,
+leaves one head letter and appends $[\theta'+2]^2$. The exponent that was not
+multiplied by four, halved, is the value of the new tape half on its
+side, and the remainder is the new scanned bit. The word thus
+represents the next configuration of the interpreter.
 
-For a defined move the second sweep selects $H_b$. The prefix
-$H_bH_0^b$ has length $1+b$, so the sweep takes the first of each
-counter pair for $b=1$ and the second for $b=0$. The two guards
-preserve parity. Thus it selects $L_b,R_b$ and one guard, never the
-marker. The production table gives
-\[
- P_j(4\ell+2w,r)\quad\text{on a right move},\qquad
- P_j(\ell,4r+2w)\quad\text{on a left move}.
-\]
-Indeed, the length is again odd exactly for $b=0$, leaving one of
-the $2-b$ heads unless a left move writes one. Then the prefix is
-$[j+3][j]^2$ or $[j+3]^2[j]$. One more deletion selects the shift,
-leaves one head and appends $[j+2]^2$. Halve the undoubled exponent
-and take the remainder as the new scanned bit
-(\repofile{lean/Rule54/TagDetector.lean}{\code{TagDetector.lean}}).
-For example, state 1 scanning zero writes one and moves right to
-state 2. Then $P_{11}(2,6)$ becomes $P_{21}(6,3)$, giving
-$(\ell',r',b')=(3,1,1)$.
+\emph{From pairs of letters to reads}~\cite[Proposition~6.2]{vukovic54}. Suppose that the phase is zero
+and that the queue is a list of frames and pads which, after the pads
+are erased, spells a tag word $[j]\,[j']\,z$. A pad occupies a whole
+cycle of 396 reads, and its ones are read at phases greater than 150.
+Hence $[j]$ is read from phase zero and $[j']$ from phase 198,
+whatever pads precede or separate them, and only the frame of $[j]$
+can cause a one to be read at phase~98, which it does exactly when
+$j=98$. A letter $[98]$ in the second position is read at phase 296 and
+appends only a pad. The deletion of the pair takes 396 reads, and 396
+more for each pad that precedes or separates the two letters. It
+restores phase zero and leaves a list that spells $z\,\pi(j)$ after
+its pads are erased. The same argument then applies to the next pair.
 
-\emph{From pairs to bits.} Vukovic's
-\href{https://github.com/SpectralOP/rule54/blob/2be37e794e10230edf76c3546af7b595976b7c4c/lean/Rule54Lean/Weighted.lean\#L14-L48}{weighted encoding}
-reserves 151 positions per frame for letters and 47 for padding.
-On reading a one at phase $p$, append the frames of
-$\pi(p)$ for $p<151$ and no real letters for $p\ge151$. In either
-case follow the $j$ appended frames by one padding token, two halves
-of 198 bits each. Put $1+23(4-j)$ ones at the right ends of the
-halves, filling the second up to 47 ones before using the first.
-All other bits are zero. The appendant ends in one and assigning
-weights 1 and 10 to zero and one gives total weight
-\[
- 198j+396+9\bigl(j+1+23(4-j)\bigr)=1{,}233 .
-\]
-The initial tag word is followed by three padding tokens of the
-type for $j=4$.
-
-\emph{Invariant at pair boundaries.} At phase zero take \emph{any}
-finite list of frames and pads that reads $ABw$ after erasing pads.
-Each pad consumes a whole cycle with ones confined to offsets 151
-through 197 in either half. Thus $A$ starts at phase zero and $B$
-at 198, regardless of padding before or between them. Only $A$ can
-signal, exactly for code 98. In particular a discarded $H_1$ at
-phase 296 appends only padding.
-
-With $q$ pads before $A$ or between $A$ and $B$, the deletion takes
-$396(q+1)$ reads. It restores phase zero and leaves a list projecting
-to $w\,\pi(A)$. The argument applies again with any new padding.
-
-Consequently every defined instruction uses a signal-free segment
-of $m>0$ queue reads. If read $n$ removes a one at phase 98, then
-either the current instruction is undefined or $n\ge m$ and we have the same claim
-at its successor with index $n-m$. Induction excludes a spurious hit even
-on an infinite run. Conversely the first undefined instruction exposes the
-marker and the next pair produces the signal, also for an immediate halt.
+\emph{Conclusion.} Each defined instruction of the interpreter thus
+corresponds to a segment of $k>0$ reads that contains no halting read. If
+read $i$ is a halting read, then either the current instruction is
+undefined, or $i\ge k$ and the same statement holds for the successor
+configuration and read $i-k$. By induction there is no halting read in a run
+of the interpreter that does not halt. Conversely the first sweep of
+an undefined instruction places $[98]$ at the front of a pair, and
+the deletion of that pair is a halting read, also when the interpreter halts
+at time zero. Lemma~\ref{lem:compiler} transfers the equivalence to
+the machine of the instance.
 \end{proof}
 
-\runin{\phantomsection\label{sec:single-signal}After the signal.}The
-first undefined instruction gives just one signal. Its second sweep
-selects $[98][99]^\ell[0][100]^r$ from a word of even length.
-Only $[98]$ and the guard emit real letters. After the entire sweep
-the phase is zero and erasing padding leaves $[99][0]^2$.
-Now follow individual 198-bit frames, even if fewer than two real
-letters remain. Every appendant consists of whole frames, so each
-frame, including either half of a pad, starts at phase 0 or 198.
-Ones at offset 99 or at padding offsets 151 through 197 emit only
-padding. A one at offset zero can add only guards and padding.
-Thus no later frame can signal at phase~98.
-
-\Needspace{12\baselineskip}
-\subsection{From a queue read to a train}
-\runin{Origin and units.}Use gap parameter zero in~\cite{rule54},
-without extra padding or translation. Expand hexadecimal digits
-most significant bit first. Consecutive slot origins are one
-\emph{pitch} apart, $P=2^{24}$ digits or $4P$ elementary cells.
-\begin{center}\small
-\begin{tabular}{@{}ll@{}}
-\toprule
-Unit & Conversion\\\midrule
-Digit $x$ & Elementary cells $4x$ through $4x+3$\\
-Slot $k$ & Digits $kP$ through $(k+1)P-1$\\
-Grouped tick $t$ & Elementary step $4t$\\
-Queue read $i$ & One bit at phase $i\bmod396$, variable duration in ticks\\
-Tag deletion & $396(q+1)$ reads for two real letters and $q$ padding tokens\\
-\bottomrule
-\end{tabular}
-\end{center}
-Count reads (\code{visit} in Lean) from zero. A station is a fixed
-pattern that reacts with a passing signal. For an initial queue of
-$N_q$ bits, the trigger starts halfway between the head and the first
-receiver. It travels east to launch the first read westwards.
-\[
- \underbrace{\cdots\quad -1\quad 0}_{\text{program}}
- \quad\longleftarrow\quad
- \underbrace{1\quad\cdots\quad N_q}_{\text{queue, head at right}}
- \quad\longleftarrow\quad
- \underbrace{N_q+1\quad N_q+2\quad\cdots}_{\text{receivers}}
-\]
-
-On reading a bit $x$, a westbound train approaches the first unused
-program station. A one gives 1,250 particles and a zero gives 1,242.
-Grouping four elementary steps into one tick gives a rule of
-radius one digit, since each cell's cone extends four sites each way.
-It fixes the background
-$\mathtt d=1101$. Figure~\ref{fig:crossing} shows the longer train
-arriving at the two probes to the east of the station.
-
-\input{flight}
-
-\runin{Where to look.}Both branches traverse the same stations for
-each appendant. The high branch ($x=1$) keeps the new records and the
-low branch ($x=0$) erases them. Let $S(p)$ count stations used in
-the first $p$ phases of a cycle. Put $C=S(396)=56{,}897{,}671$ and
-$D=S(98)=20{,}829{,}431$. Read $i$ starts with the first unused program station in slot
-\[
- L=-S(i\bmod396)-\lfloor i/396\rfloor C .
-\]
-Every phase uses at least one station, so $L$ belongs to the progression
-$-D-jC$ exactly in phase~98.
-
-Start each phase word at $(d,u)=(8,1242)$. For each appendant bit
-$b$ the incoming train has amplitude $u$ if the queue bit $x$ is
-zero and $u+d$ if it is one. Use $(w_0,\beta_0)=(1,1)$ and
-$(w_1,\beta_1)=(10,4)$. Each bit uses
-\[
- \left\lfloor (u-\beta_b)/3\right\rfloor+2
-  \quad\text{stations. For nonfinal bits set}\quad
-  d'=d+w_b,\qquad u'=1235-d'.
-\]
-The amount $u-\beta_b$ is zero or at least three (Lemma~\ref{lem:geometry}).
-Subtractors take three units each, with any remainder added to the
-last charge. Two further stations hold the candidate record and turn
-the signal back. At the final bit $b=1$, $(d,u)=(1231,4)$, so only
-these two stations remain. The next phase starts afresh at $(8,1242)$.
-Sum over the phase words before $p$ to get $S(p)$.
-
-\runin{Following the selected marker.}In the scan-one example,
-$H_1$ is the first letter of a pair. Its one lies at offset 98,
-so the queue reads it at $i=396j+98$ with $L=-D-jC$. The production
-$98\mapsto99$ gives the padded appendant
-$0^{99}1\,0^{273}1^{23}0^{151}1^{47}$. The first bit costs
-$\lfloor1241/3\rfloor+2=415$ stations and leaves $d'=9$, $u'=1226$.
-The whole batch costs 165,819 stations
-(\repofile{lean/Rule54/phase.py}{\code{phase.py}}). Before consuming any of
-them the train of 1,250 particles crosses the gap east of $L$.
-Half a pitch from the station the eight probes of
-Section~\ref{sec:word} read, from west to east,
-$\underbrace{0}_{\text{program}}\,
-\underbrace{100}_{\text{station}}\,
-\underbrace{10}_{\text{front}}\,
-\underbrace{10}_{\text{rear}}$.
-
-\runin{Initial row.}The program occupies slots $0,-1,-2,\ldots$
-in encounter order, repeating its cycle. Each batch starts with
-the charge-three subtractor $\mathtt{c7c3f77777ef}$. For queue
-$x_1\ldots x_{N_q}$ put $T_{2+16x_j}$ in slot $N_q+1-j$, where
-$T_r=\mathtt{f8}\,\mathtt7^{\,r}\,\mathtt{e1}$. Receivers start
-at slot $N_q+1$ and the trigger at digit $N_qP+P/2$. Fill unused digits
-with $\mathtt d$. \paperlink[1]{rule54/supplement.pdf}{Supplementary
-Appendix~A} gives all station words and the trigger.
+\begin{lemma}[uniqueness of the halting read]\label{sec:single-signal}
+The cyclic tag systems of Lemma~\ref{lem:signal}, started on the queue
+of the original configuration of an instance, have at most one halting read.
+\end{lemma}
+\begin{proof}
+A halting read occurs in the second sweep of the first undefined
+instruction. This sweep selects
+$[98]\,[99]^{\bar z}\,[0]\,[100]^{\bar z'}$ from a word of even
+length, and of these letters only $[98]$ and the guard have nonempty
+productions. After the sweep the phase is zero and, when its pads are
+erased, the queue spells $[99]\,[0]^2$ or, for the changed program,
+$[4]\,[0]^2$. From here on we follow single
+frames, since fewer than two letters may remain between pads. Every
+appendant consists of whole frames and a pad, so each frame, and each half
+of a pad, is read from phase 0 or from phase 198. The ones of a pad lie at
+positions greater than 150. Hence a one is read at phase~98 only in a frame
+of the letter $[98]$. This letter is a head letter, and it is not appended
+again. Indeed $[99]$ has an empty production, guards produce only guards,
+$[4]$ produces $[3]^2$, which are right counter letters, and right counter
+letters with and without a colour produce only right counter letters.
+\end{proof}

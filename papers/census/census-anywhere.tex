@@ -1,149 +1,221 @@
-\subsection{How a guarded line identifies a generation}\label{sec:circuit-guards}
+\section{Guarded readings of circuits}\label{sec:circuit-guards}
+In the orbit of $C_a$ the cells that the readout reads in a layer
+show a generation only at the scheduled host step. At other host
+steps, and at sites that are not aligned with the modules, the host
+shows waiting modules, signals on their way and circuits that have
+been used. This section shows that a few additional sites exclude
+every false reading of a mixed pattern.
 
-For a guard $(x,y,b)$ of
-\paperlink[8]{census/supplement.pdf}{Supplementary Table~6}
-we require colour $b$ at relative position $(x,y-H)$.
-Here $0\le x<W$ and $0\le y<H$. The guards lie in the
-block immediately above the origin block. On still wires there
-are two live guards. In rule~131 we use two further dead ones.
-We first work with the listed representatives.
-
-The idle frame, agreement across seams and recurrence of the framed
-pictures give complete block and cap histories. We use them three ways.
-The possible colours at each site restrict the displacement.
-The readout at each clock then identifies the source row. Finally,
-to fill rectangles we compare entire blocks at the scheduled clock.
-
-\Needspace{10\baselineskip}
-\begin{lemma}[recovering a complete row]\label{lem:guarded-rows}
-For $k\ge0$ and $z\in\mathbb Z$, put
+\begin{definition}[guards and sampled rows]\label{def:guards}
+Let $r\in\mathsf{Cir}$. The \emph{guards} of $r$ are the two sites
+listed for $r$ in Table~\ref{tab:circuits}, translated by $(0,-H)$,
+with the state live, and for rule~131 in addition the sites
+$(57,71-H)$ and $(43,36-H)$ with the state dead. The guards
+\emph{match} in a configuration $c$ at a translate $(X,Y)$ if the
+pattern that they form occurs in $c$ at $(X,Y)$. The \emph{sampled
+row} of $c$ at $(X,Y)$ is the row
 \[
-  T=Gk+d,\qquad (X,Y)=\bigl(W(sk-z),-Hk\bigr).
+ L^{c}_{X,Y}(\delta)=\chi\oplus c(X+p-W\delta,\ Y+H-1),
+ \qquad \delta\in\mathbb Z .
 \]
-At this place and time the guards match and $L_{X,Y}(\delta)=
-a_k(z+\delta)$ for every $\delta\in\mathbb Z$.
-Conversely, at any host step $T\ge0$, a guarded nonconstant
-line forces $W\mid X$, $H\mid Y$ and $Y\le0$.
-The same equality holds for all $\delta$ with
-$k=-Y/H$ and $z=sk-X/W$.
+\end{definition}
+
+The guards lie in the module above the module with $j=k=0$, and the
+sampled row at $(0,0)$ consists of the cells that the readout reads
+in layer zero.
+
+\begin{theoremx}[preserving mixed patterns]\label{thm:circuit-patterns}
+Let $r\in\mathsf{Cir}$ with the circuit of
+Theorem~\ref{thm:tower54}, let $a$ be a row and put
+$c_T=F_r^{\,T}(C_a)$ for $T\ge0$.
+\begin{enumerate}[label=(\roman*),nosep]
+\item If for some $T\ge0$ and some translate $(X,Y)$ the guards
+match in $c_T$ and the sampled row $L^{c_T}_{X,Y}$ is not constant,
+then there are $k\ge0$ and $\zeta\in\mathbb Z$ with
+$L^{c_T}_{X,Y}(\delta)=a_k(\zeta+\delta)$ for all
+$\delta\in\mathbb Z$. Conversely, for all $k\ge0$ and
+$\zeta\in\mathbb Z$ there are $T$ and $(X,Y)$ at which the guards
+match and $L^{c_T}_{X,Y}(\delta)=a_k(\zeta+\delta)$ for all $\delta$.
+\item Let $\pi$ be a mixed pattern with support $I\subseteq\mathbb Z$,
+and let $\pi'$ be the pattern consisting of the state
+$\chi\oplus\pi(i)$ at the site $(p-Wi,\,H-1)$ for each $i\in I$ and of
+the guards. Then $\pi$ occurs in $a_k$ for some $k\ge0$ if and only if
+$\pi'$ occurs in $c_T$ for some $T\ge0$. The pattern $\pi'$ has
+$|I|+4$ sites for rule~131 and $|I|+2$ sites for the other 25 rules.
+\item Let $\omega$ be a mixed word. There is a filled rectangle of
+width $|\omega|W$ and height $2H$, not depending on $a$, which occurs
+in $c_T$ for some $T\ge0$ if and only if $\omega$ occurs in $a_k$ for
+some $k\ge0$. If $|\omega|W\ge2H$ the same holds for a filled square
+of side $|\omega|W$.
+\end{enumerate}
+The same statements hold for $r^*$ with complemented states.
+\end{theoremx}
+
+In~(i) the sampled row may recur long after its scheduled reading. At
+the scheduled reading each source bit determines the whole content of
+its module, which gives~(iii).
+
+\begin{example}[a pattern in rule~594]\label{ex:594-guards}
+Consider the pattern with a one at offset 0 and a zero at offset 7.
+For rule~594, $W=400$, $H=560$, $p=10$ and $\chi=0$, so $\pi'$
+requires the states $1$ and $0$ at $(10,559)$ and $(-2790,559)$ and
+live cells at the guards $(200,-512)$ and $(234,-506)$. If the sites
+$\zeta,\zeta+7$ show $1,0$ in generation $k$, then $\pi'$ occurs at
+the translate $(-400(k+\zeta),\,-560k)$ at host step
+$1{,}378k+16$. Conversely, the requirement that two sites at the same
+position in two modules have different states leaves $5{,}089$ of
+the $400\cdot560=224{,}000$ possible translates modulo $(W,H)$. The
+first guard reduces them to 51 and the second to the translate
+$(0,0)$ alone.
+\end{example}
+
+\begin{lemma}[recovering a complete row]\label{lem:guarded-rows}
+Let $r\in\mathsf{Cir}$ with the circuit of
+Theorem~\ref{thm:tower54}, let $a$ be a row and
+$c_T=F_r^{\,T}(C_a)$. For $k\ge0$ and $\zeta\in\mathbb Z$ put
+\[
+  T=Gk+d,\qquad (X,Y)=\bigl(W(sk-\zeta),\,-Hk\bigr).
+\]
+Then the guards match in $c_T$ at $(X,Y)$ and
+$L^{c_T}_{X,Y}(\delta)=a_k(\zeta+\delta)$ for every
+$\delta\in\mathbb Z$. Conversely, if at some host step $T\ge0$ the
+guards match at $(X,Y)$ and $L^{c_T}_{X,Y}$ is not constant, then
+$W\mid X$, $H\mid Y$ and $Y\le0$, and the same equality holds for all
+$\delta$ with $k=-Y/H$ and $\zeta=sk-X/W$.
 \end{lemma}
 \begin{proof}
-At the stated time~\eqref{eq:read} gives all data.
-The block above has signed local clock $d-G<0$, so the guards
-see the idle picture, in its even phase for rule~131.
-The finite histories verify their colours there.
+The proof uses the complete histories of the modules and caps, which
+follow from the checks in the proof of Theorem~\ref{thm:tower54}. At
+the stated host step, \eqref{eq:read} gives all values of the sampled
+row. The layer above has signed local time $d-G<0$, so the guards lie
+in a waiting module, in its even phase for rule~131, and the content
+of a waiting module has the required states there.
 
-\runin{What can vary at a fixed residue?}For the converse choose
-two unequal samples on the line. They lie in one physical row
-at one residue modulo $(W,H)$. Their host colours must also
-differ. A row belongs entirely to circuit blocks, to caps or
-to the uniform exterior. Group together all times on still wires.
-In rule~131 group times by parity since $G=516$ keeps all
-clocks in phase, including those of waiting blocks.
+\emph{Translates.} For the converse choose two sites of the sampled
+row with different values. They lie on one line of the host and at
+the same position modulo $(W,H)$, and their states differ. A line of
+the host belongs entirely to modules, entirely to caps or entirely to
+the cells below the caps, which have a common state at each host
+step. For the still-wire rules all host steps are treated together.
+For rule~131 they are grouped by parity, because $G=516$ is even and
+all local times, including those of waiting modules, have the parity
+of $T$.
 
-Let $B_b$ contain the residues where colour $b$ appears in any of
-the eight block histories at any time in the group, and $C_b$
-likewise for the two caps. Let $U_b$ be the entire residue rectangle
-if the exterior has colour $b$, empty otherwise. The exterior is
-dead on wires and alternates from dead in 131. Put
+For a state $b$ let $\mathcal M^{\mathrm{mod}}_b$ be the set of
+positions modulo $(W,H)$ at which $b$ appears in the content of a
+module, for one of the eight triples at some local time of the group,
+and $\mathcal M^{\mathrm{cap}}_b$ the corresponding set for the two
+caps. Let $\mathcal M^{\mathrm{low}}_b$ be the set of all positions if
+the cells below the caps have the state $b$ at some host step of the
+group, and empty otherwise; these cells are dead for the still-wire
+rules and alternate, starting dead, for rule~131. Put
 \[
- D=(B_0\cap B_1)\cup(C_0\cap C_1),\qquad
- E_b=B_b\cup C_b\cup U_b .
+ \mathcal M^{\ne}=(\mathcal M^{\mathrm{mod}}_0\cap\mathcal M^{\mathrm{mod}}_1)
+   \cup(\mathcal M^{\mathrm{cap}}_0\cap\mathcal M^{\mathrm{cap}}_1),\qquad
+ \mathcal M_b=\mathcal M^{\mathrm{mod}}_b\cup\mathcal M^{\mathrm{cap}}_b\cup\mathcal M^{\mathrm{low}}_b .
 \]
-The residue $\alpha=(X\bmod W,Y\bmod H)$ must satisfy
+Reduced modulo $(W,H)$, the translate $(X,Y)$ then satisfies
 \[
- \alpha+(p,H-1)\in D,\qquad
- \alpha+(x,y)\in E_b\quad\text{for each guard of colour $b$ at }(x,y-H).
+ (X,Y)+(p,H-1)\in\mathcal M^{\ne},\qquad
+ (X,Y)+\gamma\in\mathcal M_b\quad\text{for each guard at a site $\gamma$ with state $b$.}
 \]
-Allowing each guard its own history, clock and layer type can
-only enlarge the candidate set. To find guards, try pairs of
-live sites in the waiting block. The
-\repofile{lean/Rule54/CircuitMasks.lean}{mask check} intersects the
-sets shifted back by their probe offsets. For example, the successive
-counts in \hyperref[ex:594-guards]{rule~594} come from intersecting
-$D-(10,559)$ with $E_1-(200,48)$ and then $E_1-(234,54)$.
+Allowing each guard its own triple, local time and kind of line can
+only enlarge the set of candidates. These conditions were evaluated
+for all $5{,}234{,}264$ translates modulo $(W,H)$, over all rules and
+groups of host steps. For each rule only the translate $(0,0)$
+satisfies them, and for rule~131 none does at odd host steps. This
+computation is part of the formal proof and is reproduced by a
+separate program (Table~\ref{tab:lean}). The counts of
+Example~\ref{ex:594-guards} arise from intersecting
+$\mathcal M^{\ne}-(10,559)$ with $\mathcal M_1-(200,48)$ and then with
+$\mathcal M_1-(234,54)$.
 
-Of the $5\,234\,264$ cases across all hosts and time groups, only
-$\alpha=(0,0)$ survives for each host, and none survives at odd times in
-rule~131. The \repofile{data/check_circuit_occurrence.py}{finite replay}
-checks the histories, readout and displacements together.
+\emph{Reading a used circuit.} Thus $W\mid X$ and $H\mid Y$, and all
+sites of the sampled row are cells in column $p$ of the lowest line
+of the modules of one layer, of the caps or of the cells below them.
+At every host step that remains possible both caps are dead at this
+position and the cells below them have a common state, so, as two
+sites differ, the line belongs to a layer; let $k\ge0$ be its index.
+Table~\ref{tab:clocks} gives the state of this cell of a module at
+the signed local time $\tau=T-Gk$, for the input bit $b$ of the
+module. It covers all local times: for the still-wire rules the
+content at $T_0+2$ repeats that at $T_0$, and for rule~131 the
+content at 534 repeats that at 528, which preserves parity. At every
+local time outside the second column of the table these cells of the
+layer show a common state. Since two of them differ, all sites of the
+sampled row show their inputs at the same time. Hence $Y=-Hk$, and
+the site for $\delta$ lies in the module with $j=X/W-\delta$. As
+$\chi$ encodes zero,
+\[
+ L^{c_T}_{X,Y}(\delta)=a_k\bigl(sk-(X/W-\delta)\bigr),
+\]
+so one generation and one origin serve the whole sampled row,
+including modules far from the two chosen sites. Both directions are
+part of the formal proof (Table~\ref{tab:lean}).
+\end{proof}
 
-\Needspace{9\baselineskip}
-\runin{Reading a used circuit.}At the surviving displacement all samples
-read the same offset $(p,H-1)$ in one layer. At every allowed
-host step $T$ both cap types are dead there and the exterior is uniform.
-Since we need both colours, the layer has index $k\ge0$.
-At signed time $u=T-Gk$ the histories give the following values
-for input bit $c$.
-\begin{center}\small
+\begin{table}[htbp]
+\caption{State of the cell in column $p$ of the lowest line of a
+module with input bit $b$, at signed local time
+$\tau$.}\label{tab:clocks}
+\centering\small
 \begin{tabular}{@{}lcc@{}}
 \toprule
-Host & Clocks giving $v\oplus c$ & Value at other clocks\\\midrule
-594, 1618 & $u=d,d+1$ & $v$\\
-Other 23 still-wire circuits & $u\ge d$ & $v$\\
-131, even clocks only & $u\ge4$ & $0$\\\bottomrule
+Rule & Local times with state $\chi\oplus b$ & State at other local times\\\midrule
+594, 1618 & $\tau=d,\,d+1$ & $\chi$\\
+Other 23 still-wire rules & $\tau\ge d$ & $\chi$\\
+131, even local times only & $\tau\ge4$ & $0$\\\bottomrule
 \end{tabular}
-\end{center}
-At every other clock the readout is constant across the layer.
-Both colours are required, so all sites of the line report their inputs
-simultaneously. The table covers all time. On wires the picture at
-$L+2$ repeats that at $L$. In rule~131 step 534 repeats step 528,
-preserving parity. Thus the idle pictures and the histories through
-$L+1$ and 533 respectively suffice.
+\end{table}
 
-Inverting the shift now gives $Y=-Hk$ and
-block column $X/W-\delta$ at each offset $\delta$. Removing the
-polarity $v$ gives
-\[
- L_{X,Y}(\delta)=a_k\bigl(sk-(X/W-\delta)\bigr).
-\]
-Thus one $k$ and one origin work on the whole line, even on
-blocks far from the two samples.
-\end{proof}
-
-\Needspace{6\baselineskip}
 \begin{proof}[Proof of Theorem~\ref{thm:circuit-patterns}]
-The lemma proves (i). If a source pattern occurs at $z,k$,
-use the displayed translate and time. Conversely any occurrence
-of the host pattern supplies the guards and two unequal samples,
-so the lemma recovers the entire source pattern at $z,k$.
-Different data offsets give different sites since $W>0$.
-The guards have distinct coordinates and negative heights
-relative to the origin. This proves (ii).
+Part~(i) is Lemma~\ref{lem:guarded-rows}. For~(ii), if $\pi$ occurs
+in $a_k$ at $\zeta$, then $\pi'$ occurs at the host step and translate
+of the lemma. Conversely, an occurrence of $\pi'$ supplies the guards
+and two sites of the sampled row with different values, and the lemma
+recovers all of $\pi$ at one $\zeta$ and one $k$. Different offsets
+$i$ give different sites since $W>0$, and the guards are distinct
+sites that lie above the sites of the sampled row.
 
-\runin{Filling the gaps.}For (iii) let $w$ be a mixed word
-indexed from 0 to $N-1$. Extend it by zeros to a reference row.
-Encode that row, evolve for $d$ host steps and take the entire rectangle
+For~(iii) index $\omega$ from 0 to $|\omega|-1$ and extend it by
+zeros to a row $a^{\omega}$. The filled rectangle is the restriction
+of $F_r^{\,d}(C_{a^\omega})$ to
 \[
- [W(1-N),W)\times[H-h',H),\qquad h'\ge 2H.
+ [W(1-|\omega|),W)\times[-H,H).
 \]
-This fixes its colours independently of the starting row $a$.
-The rectangle contains the $N$ data sites and the guards
-above its rightmost block. Hence any match implies occurrence
-of $w$ by (ii).
+It does not depend on the row $a$ under test. It contains the
+$|\omega|$ sites of $\pi'$ for the pattern $\omega$ and the guards,
+which lie above its rightmost module, so by~(ii) an occurrence of it
+implies an occurrence of $\omega$.
 
-Why does an occurrence of $w$ force this \emph{entire} picture
-even with unknown neighbouring bits? In each layout at clock $d$
-the whole block depends only on its own input. For all eight
-triples on wires, compare the picture with that for the constant
-triple whose three bits equal $r$. In rule~131 compare with
-$(0,m,0)$. The
-\repofile{lean/Rule54/CircuitPictures.lean}{pixel comparisons}
-include every boundary cell, omitting only the exterior frame.
-The binary inputs persist at each generation by the seam induction.
-
-Thus at the translate of Lemma~\ref{lem:guarded-rows} the bottom
-layer contains the prescribed blocks in reverse order. Every layer
-$j\ge1$ above has clock $d-Gj<0$ and shows the same waiting
-picture as in the reference run. In rule~131 all these clocks
-$4-516j$ are even. This includes a partial top layer.
-Take $h'=2H$, or $h'=NW$ for the square when $NW\ge2H$.
-For each exchanged rule complement the entire plane, the polarity
-$v$, the guards and the rectangle. The decoded line is unchanged.
+It remains to show that an occurrence of $\omega$ in some $a_k$
+produces the entire rectangle although the neighbouring bits are
+unknown. At local time $d$ the content of a module depends only on
+its own input: for the still-wire rules the content for each of the
+eight triples equals the content for the constant triple with the
+same $\rho$, and for rule~131 the content equals that for
+$(0,\mu,0)$. These comparisons include every cell of the module and
+omit only its frame. Hence at the host step and translate of
+Lemma~\ref{lem:guarded-rows} the lower half of the rectangle consists
+of the prescribed modules, in reverse order. The layer that lies
+$j\ge1$ layers higher has signed local time $d-Gj<0$ and consists of
+waiting modules, as in the orbit of $C_{a^\omega}$; for rule~131 the
+local times $4-516j$ are all even. The same argument for the
+rectangle $[W(1-|\omega|),W)\times[H-|\omega|W,H)$, whose top layer
+of modules may be cut off, gives the square when $|\omega|W\ge2H$.
+For $r^*$ the configuration, the state $\chi$, the guards and the
+rectangle are complemented, and the sampled row is unchanged. The
+comparison of the contents and parts~(ii) and~(iii) are part of the
+formal proof (Table~\ref{tab:lean}).
 \end{proof}
 
-In rule~594 a mixed word of length eight gives a
-$3{,}200\times1{,}120$ rectangle and a square of side $3{,}200$.
-The residue test alone cannot prove that deleting a guard gives
-a false match. \paperlink[10]{census/supplement.pdf}{Supplementary
-Appendix~F} exhibits one for each deletion.
+\begin{remark}\leavevmode\label{rem:guards-needed}%
+The computation with the sets $\mathcal M$ shows that two guards
+suffice; it cannot show that a guard is necessary. \supp{tab:false}
+exhibits a false match of a three-site pattern for each of the two
+deletions of a guard in rule~594. For rule~131 the live guards suffice
+at even host steps, where the two of them reduce the candidates from
+689 to 20 and then to the translate $(0,0)$. The two dead guards are
+there for the odd host steps, at which all $1{,}612$ candidates pass
+the live guards, 142 also the first dead one, and none both.
+\end{remark}

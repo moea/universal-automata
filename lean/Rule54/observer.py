@@ -52,7 +52,7 @@ WORDS = (S3, "", "f877e1", "f8" + "7"*18 + "e1")
 
 
 def eight():
-    """Section 4. Resolve the train ends, then locate the station."""
+    """Section 8.5. Resolve the train ends, then locate the station."""
     @lru_cache(None)
     def sample(word, t, x):
         if t == 0:
