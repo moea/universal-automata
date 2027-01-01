@@ -7,7 +7,6 @@
 % Initialize the small math fonts used in Figure 2 before pdfTeX expands them.
 {\sbox0{\small $q$}}
 \title[Finite-Start Computation in Isotropic Cellular Automata]{Finite-Start Computation in Two-State Isotropic Cellular Automata on the Square Grid}
-\newcommand{\workingdraft}{1 January 2027}
 \input{../shared/byline}
 \thanks{Technical supplement \finitesupptitle~\cite{finitesupp}.}
 \begin{abstract}
@@ -331,7 +330,7 @@ Both & Turn & 10 & 44 & $c$\\
 \end{tabular}
 \end{table}
 
-A fork copies an input into two directions. For a turn, an input at $(-10,-11)+H$ produces $(10,-9)+YH$ after 44 ticks in either rule. The turn's resting support has rows $\{3\},\{2,4\},\{1,3\},\{0,2,4\},\{1,3\}$, listing the live $x$ coordinates at $y=0,\ldots,4$. \paperlink[7]{finite-start/supplement.pdf}{Appendix~A.6 of the supplement} gives the remaining supports in Table~\ref{tab:gates} and checks a fork with an absorber. Long paths also use delays and phase adjustments. Feedback requires repeatable gates~\cite{mirage}, so the device proofs bound all intermediate pictures against collisions and extend each identity at both ends by free flight.
+A fork copies an input into two directions. For a turn, an input at $(-10,-11)+H$ produces $(10,-9)+YH$ after 44 ticks in either rule. The turn's resting support has rows $\{3\},\{2,4\},\{1,3\},\{0,2,4\},\{1,3\}$, listing the live $x$ coordinates at $y=0,\ldots,4$. \paperlink[8]{finite-start/supplement.pdf}{Appendix~A.6 of the supplement} gives the remaining supports in Table~\ref{tab:gates} and checks a fork with an absorber. Long paths also use delays and phase adjustments. Feedback requires repeatable gates~\cite{mirage}, so the device proofs bound all intermediate pictures against collisions and extend each identity at both ends by free flight.
 
 \subsection{A diagonal that remembers}\label{sec:diagonal}
 
@@ -556,7 +555,7 @@ saved bit to carry. Reverse sides on a left move. After the last
 input pair use three more pair times to finish the pending pair with
 zero lookahead, emit the carry paired with zero and emit the blank.
 The serial layout detects the end by a missing validity bit. The
-\paperlink[8]{finite-start/supplement.pdf}{parallel layout} marks the
+\paperlink[9]{finite-start/supplement.pdf}{parallel layout} marks the
 last pair explicitly.
 
 \needspace{20\baselineskip}
@@ -769,7 +768,7 @@ codewords, concatenating them puts successive pair starts at least
 36 slots apart. Both bounds are attained.
 \end{proposition}
 
-\paperlink[12]{finite-start/supplement.pdf}{Appendix~D.2} proves the
+\paperlink[13]{finite-start/supplement.pdf}{Appendix~D.2} proves the
 bound and shows why clock protection alone permits $d=6$.
 
 \section{Implementing the sweep with 27 registers}\label{sec:controller}
@@ -863,7 +862,7 @@ slot $q$. Each of the 314 vetoes in the
 \repofile{lean/Strong/Serial/LogicTable.lean}{wiring table} takes two
 earlier signals $a,b$ and sets $s_i(q)=s_b(q)\land\neg s_a(q)$.
 Register $j$ takes its next value $s_j(q+1)$ from its driver
-$s_{g_j}(q)$ (\paperlink[6]{finite-start/supplement.pdf}{Appendix~A.5}).
+$s_{g_j}(q)$ (\paperlink[7]{finite-start/supplement.pdf}{Appendix~A.5}).
 Lean \repofile{lean/Strong/Serial/LogicLatch.lean}{expands the driver
 equations} and checks the updates above for every valid register state
 and every choice of the three inputs. Induction from zero registers
@@ -1032,7 +1031,7 @@ gives the values of $C$ and $D$.}\label{fig:route}
 The port hands the reply to the first leg of link 190 at step
 $s=\kappa_q+128$. Write $z$ for the anchor the probe reaches in free
 flight (Figure~\ref{fig:route} and
-\paperlink[6]{finite-start/supplement.pdf}{Appendix~A.5}). Then
+\paperlink[7]{finite-start/supplement.pdf}{Appendix~A.5}). Then
 \[
  O_{\text{memory}}(s)=I_{\text{first leg}}(s)=V(q)(z+YH).
 \]
@@ -1074,7 +1073,7 @@ slot $q$ the input cut is at $g+jQ=e_q-128=\kappa_q+\alpha-128$.
 Direct inputs have $j=q$, hence $g=\alpha-112$. Delayed inputs have
 $j=q-1$ for $q>0$, hence $g=Q+\alpha-112$.
 At $q=0$ delayed register inputs are zero.
-\paperlink[6]{finite-start/supplement.pdf}{Appendix~A.5} traces
+\paperlink[7]{finite-start/supplement.pdf}{Appendix~A.5} traces
 link 382 from signal 32 to $p_0$ across a slot boundary.
 The device calculation, extended by free flight to the cuts, gives
 \eqref{eq:part} for either bit on each port. The resting phase recurs
@@ -1562,7 +1561,7 @@ produces $8\,071$ pairs and $59\,066$ loader sites. The first two
 pairs are $(1,0)$ and $(1,1)$. U15 starts in state~0 scanning zero,
 writes zero and moves right. The first output triple is $101$.
 Marking the scanned cell makes the source halt immediately.
-\paperlink[11]{finite-start/supplement.pdf}{Appendix~C.2} derives
+\paperlink[12]{finite-start/supplement.pdf}{Appendix~C.2} derives
 both loader counts and locates the first differing packet.
 
 \section{Space and radius of the encoding}\label{sec:bounds}
@@ -1590,7 +1589,7 @@ adds constant padding, so $b=O(N^2+L+1)$.
 
 Trace each stack bit back to its source, rescanning as needed. Count
 reversed streams before indexing from the far end. The fixed-depth
-substitutions in \paperlink[10]{finite-start/supplement.pdf}{Appendix~C.1 of the supplement}
+substitutions in \paperlink[11]{finite-start/supplement.pdf}{Appendix~C.1 of the supplement}
 need only a constant number of polynomially bounded counters.
 
 Two counters suffice for the fixed square and the terminal replacement
@@ -1679,7 +1678,7 @@ Take $R=R(L)$ and $n=\lfloor(L-c)/2\rfloor$ for $L\ge c$. This proves both lower
 Compile $U$ into U15. For a fixed source $M$ the program and initial
 control take bounded space. Each side-list bit contributes 28 or 48
 bits to the right stack, which ends in one
-(\paperlink[10]{finite-start/supplement.pdf}{supplement, Appendix~C.1}).
+(\paperlink[12]{finite-start/supplement.pdf}{supplement, Appendix~C.1}).
 Thus $28L\le b\le C_M+48L$ for a machine-dependent constant $C_M$.
 
 On each lane $x+y$ differs by one from the outlet sum. Only four diagonals can therefore vary after terminal replacement and translation. Since $T_0\le4(36b+49)$, Section~\ref{sec:list} gives linear radius. On every input the enable packet due at $2T_0$ starts at least $T_0Q$ sites left of its outlet. The outlet still has negative first coordinate after translation and the terminal change misses the packet. Thus the radius is at least $T_0Q\ge28LQ$.
