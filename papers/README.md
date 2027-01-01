@@ -288,8 +288,8 @@ python3 -B lean/Rule54/printed.py --joint "$BUILD" --mathlib "$MATHLIB" --keep "
 ## Matching the papers to the proofs
 
 The [shared preamble](shared/article-preamble.tex) pins proof and data links to
-[source revision 3d2decc](https://github.com/moea/universal-automata/tree/3d2decc2c614e9f127bb84ee064032ff2a152482).
-Companion links inside the PDFs open the [tagged edition](https://github.com/moea/universal-automata/tree/papers-3d2decc/papers).
+[source revision d12b3bc](https://github.com/moea/universal-automata/tree/d12b3bcc2381fef60b3618d6c6080688a21e9ba2).
+Companion links inside the PDFs open the [tagged edition](https://github.com/moea/universal-automata/tree/papers-d12b3bc/papers).
 The [proof index](proofs.md) links the typeset results to their Lean declarations.
 The [snapshot manifest](manifest.json) and the [type export](declarations.json) were written for
 edition 3d2decc and have not been regenerated for later ones.
