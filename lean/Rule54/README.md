@@ -40,7 +40,7 @@ For finite changes to either uniform exterior, the finite-box argument makes gri
 ### Deciding occurrence on tiled starts
 
 For [1172, 2923, 2726 and 1369](AffineRules.lean) a change at the origin reaches
-`(t,0)` at every tick. [The affine decision lemma](../../papers/census/supplement.pdf#page=12) uses
+`(t,0)` at every tick. [The affine decision lemma](../../papers/census/supplement.pdf#page=13) uses
 binary sections instead of a fixed box. [TiledSections](TiledSections.lean)
 stores one period of each tail along both axes. The [automaton](AffineAutomaton.lean)
 reads the same coordinate and time digits for every prescribed site.

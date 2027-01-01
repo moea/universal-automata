@@ -12,8 +12,13 @@ The same shorter word works for both seeds.
 \begin{proof}
 In either program replace the production $98\mapsto99$ by $98\mapsto4$.
 Only a one at phase~98 uses this production, so queues agree up to
-the first signal. The western bank changes from time zero. The
-recurrence gives 165,534 stations in the batch, 285 fewer.
+the first signal. After the signalling sweep, erasing pads leaves
+$[4][0]^2$. The shift $[4]$ emits $[3]^2$. Guards and counter letters
+produce only guards and counter letters, and folding preserves this set.
+Thus a second signal is impossible.
+
+The western bank changes from time zero. The recurrence gives
+165,534 stations in the batch, 285 fewer.
 The same weights and final bits preserve the route bounds.
 The phase~98 station offset is unchanged, and each cycle is
 285 stations shorter. For the compact program this gives
@@ -26,10 +31,34 @@ seeds on $[\ell',h]$. Only the fixed western period changes in
 \paperlink[12]{rule54/rule54.pdf}{Theorem~4}, preserving the printing bounds.
 \end{proof}
 
-The applications in~\cite{companionCensus} use the original marker. In planar rules~909 and 3186 the
-extra test at $(\ell,1)$ requires zero. At $\ell'\equiv0\bmod4$ it
-would instead read the second cell of column $X$ in
-the staggered layouts of~\cite{circuitsupp}, which is always one at alignment.
+\runin{Two planar tests.}The census~\cite{companionCensus} uses
+the original marker. In planar rules~909 and 3186 the staggered
+columns~\cite{circuitsupp} repeat $XYYX$, displaced by two columns
+at odd steps in 3186. With $a$ the source bit, $b$ its right neighbour
+and capitals their complements, the vertical periods from row zero are
+\[
+ X=\code{a1Ab0BA0aB1b},\qquad Y=\code{A0aB1ba1Ab0B}.
+\]
+The census requires a one at $(\ell,4)$ and a zero at $(0,4)$.
+At alignment $\ell\equiv1\bmod4$ selects $Y$.
+Moving that one to $(\ell',4)$ fails since $\ell'\equiv0\bmod4$
+selects $X$, whose row 4 is zero.
+
+For either marker place the one at $(h,4)$ instead, since
+$h\equiv1\bmod4$. Keep the zero at $(0,4)$ and test the eight
+source bits in row zero, complementing exactly at offsets congruent
+to 1 or 2 modulo four. The new western bit is therefore tested as zero.
+
+Count $x$ from the start of $XYYX$ in the current phase.
+At $y=1,4\bmod6$ the probes at 0 and 12 see equal constants.
+At $y=2,5\bmod6$ the sites $(0,0),(0,4)$ see the same letter.
+Both pairs require opposite colours. At the remaining heights the
+guards read constants, leaving just $(x,y)=(0,0),(0,3),(2,6),(2,9)$
+modulo $(4,12)$. Undoing the complements recovers the eight bits at
+a common source shift of $0,1,0,1$, respectively. Conversely the
+aligned display has $(x,y)=(0,0)$ and gives all ten bits. The local
+script \code{lean/Rule54/observer.py} checks all 48 alignments for
+each marker. The Lean census tables use the original guards.
 
 An \paperlink{census/clock.pdf}{alternative proof with nineteen
 probes} uses a separate background clock. It works with either

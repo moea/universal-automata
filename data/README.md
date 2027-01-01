@@ -11,7 +11,7 @@ The [intrinsic paper](../papers/intrinsic/intrinsic.pdf) uses the tiles below. T
 | [`tiles/252.json`](tiles/252.json) | Intrinsic supplement §D.3, Rule 474 on the four-phase background. [Device coordinates and clock routes](search/rule252/layout.py) · [Certificate generator](search/rule252/generate.py) |
 | [`tiles/453.txt`](tiles/453.txt) | Intrinsic supplement §D.2, Rule 595 on the alternating plane. [Device coordinates and routes](search/layout453.py) · [Interactive local replay](461.html#595) |
 | [`tiles/461.txt`](tiles/461.txt) | Intrinsic supplement §D.2, Rule 603 on the alternating plane. [Interactive local replay](461.html) |
-| [`staggered.csv`](staggered.csv) | [Census Theorem 3](../papers/census/census.pdf#page=9), 146 alternating column witnesses and 21 paired witnesses |
+| [`staggered.csv`](staggered.csv) | [Census Theorem 3](../papers/census/census.pdf#page=10), 146 alternating column witnesses and 21 paired witnesses |
 | [`tiles/tiles_3824.json`](tiles/tiles_3824.json) | Intrinsic supplement §D.1, rules 3506, 3514, 3504 and 3512 |
 | [`tiles/tiles_3792.json`](tiles/tiles_3792.json) | Intrinsic supplement §D.1, rule 3250 |
 | [`tiles/tiles_3800.json`](tiles/tiles_3800.json) | Intrinsic supplement §D.1, rule 3258 |
@@ -93,8 +93,8 @@ In 3250 and 3258 the gates agree but the passes differ at 55 cells and use oppos
 
 **Rule 3474 and earlier circuitry.** The [96 × 96 tile pictures](tiles/tiles_3312.json) were found by SAT, as recorded in [the generated certificate](../lean/Universal/Tiles/T3312.lean#L2). The earlier B34/S0134V devices are relevant precedents. The following source notes preserve the attributions visible in the forum index on 30 December 2026.
 
-- [Layz Boi, 11 February 2025, 11:32 pm](https://conwaylife.com/forums/viewtopic.php?t=2597&start=125) lists “ANOT gate rt:27” and wire delays. [Naszvadi’s post of 27 December 2025](https://conwaylife.com/forums/viewtopic.php?t=2597&start=125#p223249) concerns a Rule 110 unit cell.
-- [Naszvadi, 25 January 2026, 12:09 pm](https://conwaylife.com/forums/viewtopic.php?t=3180&start=450) credits Layz Boi with components including splitters and writes “I just constructed a P32n crossover”. These are reports by the designers. The replay below checks the supplied tile masks.
+- [Layz Boi, 11 February 2025, 11:32 pm](https://conwaylife.com/forums/viewtopic.php?t=2597&start=125#:~:text=Wire%20pieces%20for%20B34%2FS0134V) lists “ANOT gate rt:27” and wire delays. [Naszvadi’s post of 27 December 2025](https://conwaylife.com/forums/viewtopic.php?t=2597&start=125#p223249) concerns a Rule 110 unit cell.
+- [Naszvadi, 25 January 2026, 12:09 pm](https://conwaylife.com/forums/viewtopic.php?t=3180&start=450#:~:text=I%20just%20constructed%20a%20P32n%20crossover) credits Layz Boi with components including splitters and describes his P32n crossover. Naszvadi confirmed in personal communication that the December 2025 unit cell for 3474 already included this crossover. The replay below checks our tile masks.
 
 The census gives the Rule 54 column codes directly. See [the proof notes](../lean/Rule54/README.md#pattern-and-grid) for the same codes as text and their reading coordinates.
 

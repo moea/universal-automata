@@ -121,6 +121,41 @@ def windows():
     assert n+1 == 19  # one additional program bit
 
 
+def staggered_guards(lo, hi, early):
+    """Appendix C. Check all origins of XYYX in rules 909 and 3186.
+
+    Measure x in the current phase, absorbing the two-column displacement
+    of 3186. At an offset, a names that source bit and b the next one.
+    """
+    xcol, ycol = "a1Ab0BA0aB1b", "A0aB1ba1Ab0B"
+    columns = (xcol, ycol, ycol, xcol)
+    lead = 2 * 2**24
+    marked = {lo: 0, 0: 1, 12: 0, 43: 0, lead-4: 1, lead: 0, hi-8: 1, hi: 0}
+    data = [(i, 0, v ^ (i % 4 in (1, 2))) for i, v in marked.items()]
+    # The original western guard at row four fails at the new marker.
+    assert columns[lo % 4][4] == ("0" if early else "1")
+    for guard in ((hi,) if early else (lo, hi)):
+        tests = data + [(0, 4, 0), (guard, 4, 1)]
+        matches = {}
+        for x, y in product(range(4), range(12)):
+            required = {}
+            for i, j, value in tests:
+                symbol = columns[(x+i) % 4][(y+j) % 12]
+                if symbol in "01":
+                    if int(symbol) != value:
+                        break
+                else:
+                    site = i + (symbol.lower() == "b")
+                    bit_required = value ^ symbol.isupper()
+                    if required.setdefault(site, bit_required) != bit_required:
+                        break
+            else:
+                # Compare all eight constraints at a single common shift.
+                matches[x, y] = required
+        right = {i+1: v for i, v in marked.items()}
+        assert matches == {(0, 0): marked, (0, 3): right, (2, 6): marked, (2, 9): right}
+
+
 def bank(early):
     k, j = (2049, 8) if early else (106009, 9)
 
@@ -135,10 +170,18 @@ def bank(early):
         # Every nearer station agrees for these two phases. This is a
         # restriction on prefix tests of the stationary program alone.
         assert next(i for i, (a, b) in enumerate(zip(stream(92), stream(98))) if a != b) == 106008
-    hits = [p for p in range(396) if not bit(next(islice(probe(p), k, k+1)), j)]
+    # Compare the entire station in each phase, including queries that
+    # cross into the next batch. Several station types share the same bit.
+    observed = [next(islice(probe(p), k, k+1)) for p in range(396)]
+    exceptional = {98: "c71f870eee1"} if early else {
+        41: "c7ee1f877e1", 92: "f8" + "7"*18 + "e1", 98: "c71dc77ef"
+    }
+    assert {p: word for p, word in enumerate(observed) if word != S3} == exceptional
+    hits = [p for p, word in enumerate(observed) if not bit(word, j)]
     assert hits == [98]
     lo, hi = -4*k*2**24+j, 4*(2**23+9996)+1
     assert hi-lo+1 == (137539656746 if early else 7114177158185)
+    staggered_guards(lo, hi, early)
     print("Station", k, "bit", j, "clear only at phase 98. Span", hi-lo+1)
 
 
@@ -149,3 +192,4 @@ if __name__ == "__main__":
     windows()
     bank(False)
     bank(True)
+    print("Rules 909 and 3186: checked all 48 alignments for each marker.")

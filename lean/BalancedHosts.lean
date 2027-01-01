@@ -1,5 +1,6 @@
 import TheoremA
 import Universal.BlockSize
+import Universal.TypicalLower
 import Universal.BalancedPlane
 
 /-! Costs of simulating one step of a labelled cross rule. The physical
@@ -161,5 +162,37 @@ theorem optimal_costs_in_universal_hosts :
       Nat.le_trans time (Nat.mul_le_mul_right _ (by unfold C; omega))⟩
 
 #print axioms optimal_costs_in_universal_hosts
+
+/-- **Theorem 1A.** The high-density family is chosen before the host. Only the lower
+bound constant depends on the host. For universal hosts the upper bounds
+are those of optimal_costs_in_universal_hosts. -/
+theorem typical_costs :
+    ∃ good : (q : Nat) → Table q q → Prop,
+      (∀ q, 1024 ≤ q → Typical.AtMost (fun f => ¬good q f) (4 * q^(q^5-1))) ∧
+      ∀ {S : Type} (H : Automaton S), Coded S →
+        ∃ C : Nat, 0 < C ∧ ∀ (q : Nat), 1024 ≤ q → ∀ f, good q f →
+          ∀ (w : Int) (g : Nat) (dx dy : Int), RunsDrift H.step (VN f).step w g dx dy →
+            q^5 * q.log2 < C * w.toNat^2 ∧ q^5 * q.log2 < C * g^2 := by
+  -- The implementation identifier 3824 denotes Wolfram rule 3506.
+  let B := (Rule.ofNat 3824).ca
+  refine ⟨fun _ f => Typical.Hard B 1 f, fun _ hq =>
+    Typical.binary_typical B hq (show ∀ p ∈ vonNeumann, p.1.natAbs ≤ 1 by decide), ?_⟩
+  intro S H code
+  obtain ⟨a, b, outer⟩ := (thirteen_universal_classes 3824 (by decide)).1.simulates_coded H code
+  let C := 10 * a.toNat^2 + 10 * b^2 + 1
+  refine ⟨C, by unfold C; omega, ?_⟩
+  intro q _ f hard w g dx dy run
+  obtain ⟨area, reach⟩ := hard _ _ _ _ (runsDrift_comp outer run)
+  have ha := outer.choose_spec.1
+  have hw := run.choose_spec.1
+  have dist : (a*w).toNat ≤ b*g := by rw [Nat.one_mul] at reach; omega
+  have time := Nat.lt_of_lt_of_le area
+    (Nat.mul_le_mul_left 10 (Nat.pow_le_pow_left dist 2))
+  rw [Int.toNat_mul (by omega) (by omega), Nat.mul_pow, ← Nat.mul_assoc] at area
+  rw [Nat.mul_pow, ← Nat.mul_assoc] at time
+  exact ⟨Nat.lt_of_lt_of_le area (Nat.mul_le_mul_right _ (by unfold C; omega)),
+    Nat.lt_of_lt_of_le time (Nat.mul_le_mul_right _ (by unfold C; omega))⟩
+
+#print axioms typical_costs
 end Balanced
 end CA

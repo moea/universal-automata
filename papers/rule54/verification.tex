@@ -1,54 +1,50 @@
-\needspace{9\baselineskip}
+\Needspace{8\baselineskip}
 \section{Verification, comparisons and open questions}\label{sec:10}
 
-\runin{Collision checks.}In
-\href{https://github.com/SpectralOP/rule54/issues/1}{issue~1},
-cappallo reports a rebuild of revision \code{18b93d3}, independent
-collision checks and 240 single-instruction runs on synthetic queues.
-Vukovic's reply~\cite{rule54reply} describes a separate
-\href{https://github.com/SpectralOP/rule54/blob/716fcc37f624146709fd19ac904a30124b7fa701/KERNEL-AUDIT-NOTES.txt}{kernel-only verification}.
-From Vukovic's two witness files~\cite{rule54} our
-Lean~4~\cite{lean4} \repofile{lean/Rule54/kernel/README.md}{kernel replay}
-reconstructs jumps and checks boundary words by exact base-16
-encoding. Lean \href{https://github.com/SpectralOP/rule54/blob/2be37e794e10230edf76c3546af7b595976b7c4c/lean/Rule54Lean/BulkCases.lean\#L51-L109}{combines}
-28,314 cases in 56 batches with separate proofs for stationary words
-and subtractors to establish \code{Manifest.TransportValid} and
-\code{Manifest.WritersValid}. These support both checkpoint inductions.
-On the original row
-\repofile{lean/Rule54/Complete.lean}{\code{full\_geometry}} applies
-\repofile{lean/Rule54/Physical.lean}{\code{geometry}},
-\repofile{lean/Rule54/Physical.lean}{\code{indexed\_crossing}} locates
-the crossing and \repofile{lean/Rule54/ShortDetector.lean}{\code{eight}}
-checks the unrestricted test. The compact build rechecks
-\code{start\_bits} and \code{physicalSweepExact}.
+\runin{Collision checks.}In \href{https://github.com/SpectralOP/rule54/issues/1}{issue~1},
+cappallo reports independent collision checks and 240 runs on synthetic queues.
+Vukovic~\cite{rule54reply} reports a separate \href{https://github.com/SpectralOP/rule54/blob/716fcc37f624146709fd19ac904a30124b7fa701/KERNEL-AUDIT-NOTES.txt}{kernel verification}.
+Our Lean~4~\cite{lean4} \repofile{lean/Rule54/kernel/README.md}{kernel replay}
+reconstructs jumps from Vukovic's witnesses~\cite{rule54} and checks
+boundary words by exact base-16 encoding.
+Lean \href{https://github.com/SpectralOP/rule54/blob/2be37e794e10230edf76c3546af7b595976b7c4c/lean/Rule54Lean/BulkCases.lean\#L51-L109}{combines}
+28,314 cases in 56 batches with proofs for stationary words
+and subtractors to support both checkpoint inductions.
 
-\runin{Scope of the audits.}The \proofindex{} covers the detector
-(Joint), the original size bound, release without an earlier signal
-(Loader) and the fixed recogniser (Printed). On the same printed row,
+\runin{Scope of the audits.}The \proofindex{} identifies the audit
+for each result. Joint covers the
+\repofile{lean/Rule54/Complete.lean}{orbit between reads},
+the \repofile{lean/Rule54/Physical.lean}{train crossings},
+the \repofile{lean/Rule54/ShortDetector.lean}{unrestricted test}
+and the size bound for the original row. Loader proves that the
+interpreter starts without any earlier signal. Printed verifies the
+fixed recogniser. On each printed row,
 \repofile{lean/Rule54/variants/LoaderAudit.lean}{\code{tape\_both}}
-quantifies time and position independently for the word and the probes.
+proves two equivalences. Halting is equivalent to an occurrence of
+the word and, separately, to a match on the eight probes.
 In the \repofile{lean/Rule54/variants/PlanarAudit.lean}{Planar audit},
 \code{same\_observers} identifies the probes and padded word across
 the two programs. On halting, \code{compact\_display} gives an
 aligned occurrence of the padded word. Python checks design choices
 such as the uniqueness of offset 43 in its search range.
 
-\runin{Written arguments.}For both programs we prove in prose that
-\hyperref[cor:every-match]{every probe match extends to the padded
-word at the same place and time} and that this match is unique.
-Lean checks the geometry for both layouts. Written proofs also cover
-the generality of Lemma~\ref{lem:geometry}, the
-\hyperref[sec:release-time]{three time bounds through release},
-the finite-alphabet extension of Theorem~\ref{thm:loader}, the
-composition with $e(x)$ in Theorem~\ref{thm:marked-row} and the
-completeness argument.
+\runin{Written arguments.}Lean gives a crossing on each read of one.
+We prove uniqueness of this crossing at $LP+P/2$ (Lemma~\ref{lem:geometry})
+and of the \hyperref[sec:single-signal]{signal} in the text.
+The \hyperref[cor:every-match]{corollary} extends each probe match
+to the padded word at the same place and time. Written proofs also
+cover generality of Lemma~\ref{lem:geometry}, the
+\hyperref[sec:release-time]{time bounds}, finite alphabets,
+composition with $e(x)$ and completeness.
 
 \runin{Which parts of the test are fixed?}
 Wolfram~\cite[p.~697]{nks54} asked whether Rule~54 could be universal.
 Mart\'{\i}nez et al.~\cite[Section~2.6]{martinezzenil} reviewed the
 glider evidence. Schüle~\cite[Section~2.2]{schuele} lists Rule~54
 as a candidate for word occurrence with both periods and target supplied.
-In Theorem~\ref{cor:fixed54} only the middle varies across machines and inputs.
+Ollinger~\cite[p.~113]{ollingerjac} distinguishes fixed backgrounds
+from tails encoding the simulated program. In
+Theorem~\ref{cor:fixed54} only the middle varies across machines and inputs.
 
 For Rule~110 Cook proposed detecting a new glider when a tag
 system stops appending symbols~\cite[p.~11]{cook04}. His later
@@ -58,32 +54,36 @@ tails for a fixed cyclic tag program.
 Lindgren and Nordahl~\cite[Section~2]{lindgrennordahl} compare
 finite changes to quiescent and periodic backgrounds.
 
-\runin{What may an observer compute?}Sutner~\cite[pp.~228--229]{sutner}
-asks this question. Delvenne, K\r{u}rka and Blondel~\cite{delvenne}
-use model checking. Baburin et al.~\cite[full version, Appendix~A,
+\runin{Observation.}Sutner~\cite[pp.~228--229]{sutner} asks
+what the observer may compute. Delvenne, K\r{u}rka and
+Blondel~\cite[arXiv version, Section~4, p.~9]{delvenne} ask whether
+some orbit observed through a given clopen partition produces a finite
+word accepted by a given automaton. Here the input specifies one orbit
+and we search all spatial translates of a fixed target.
+Baburin et al.~\cite[full version, Appendix~A,
 Definition~30]{baburin} adapt Durand and Róka's synchronous
 test~\cite{durandroka}, requiring output recovery at the
 \emph{earliest} match. On our compiled rows the first match is
 the only one. It certifies halting without recovering the output.
 
-\runin{Simulation time.}For deletion number two Cocke and
-Minsky~\cite{cockeminsky} proved universality and Woods and
-Neary~\cite[Theorem~1]{woodsneary06} simulated time-$t$ Turing
-computations in $\operatorname{poly}(t)$ tag deletions.
-Using clockwise Turing machines and cyclic tag systems, Neary and
-Woods~\cite[Theorem~1]{predict110} proved Rule~110 prediction
-P-complete for time given in unary.
+\runin{Simulation time.}Cocke and Minsky~\cite{cockeminsky} proved universality
+for deletion number two. Woods and Neary~\cite[Theorem~1]{woodsneary06}
+simulate time-$t$ Turing computations in $\operatorname{poly}(t)$
+tag deletions. Their construction multiplies the alphabet size by the
+number of cyclic appendants~\cite[arXiv version, proof of Theorem~3,
+step~(iii)]{woodsneary06}. Neary and Woods~\cite[Theorem~1]{predict110}
+proved Rule~110 prediction P-complete for time given in unary.
 
-For a fixed source machine, seek a fixed tag program compatible with
-these stations, a logspace printer for $O(n+1)$ middle bits on $n$
-input bits and a fixed decoder for the tape, state and head at each
-step, including zero. Can it reach step $t$ or signal an earlier halt
-in $\operatorname{poly}(n+t)$ tag deletions, including loading?
-A polynomial bound on elementary Rule~54 steps would also require
-control of padding reads (Section~\ref{sec:release-time}).
+For each fixed machine, can a fixed 151-letter tag program on
+these stations reach step $t$ or signal an earlier halt within
+$\operatorname{poly}(n+t)$ deletions, including loading? Allow productions
+of length at most four and a logspace printer for $O(n+1)$ middle bits on
+$n$ input bits. Require a logspace decoder for the state, head and
+tape from the current tag word alone at each simulated step, including
+zero. Polynomial time in Rule~54 would also require control of padding
+reads (Section~\ref{sec:release-time}).
 Without a time bound, can changing only the original seed suffice?
 
-Can Rule~54 recognise halting by a fixed word on starts with only
-finitely many live cells? On the original periodic-tail row, can
-one grid site detect halting? Can fewer than eight sites work
-without the grid?
+Can a fixed word detect halting from finite support in Rule~54?
+On Vukovic's rows, can one grid site suffice, or fewer than eight
+sites without the grid?

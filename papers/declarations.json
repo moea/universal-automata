@@ -1093,6 +1093,11 @@
       },
       {
         "module": "BalancedHosts",
+        "name": "CA.Balanced.typical_costs",
+        "type": "∃ good,\n  (∀ (q : Nat), 1024 ≤ q → CA.Typical.AtMost (fun f => ¬good q f) (4 * q ^ (q ^ 5 - 1))) ∧\n    ∀ {S : Type} (H : CA.Automaton S) (a : CA.Coded S),\n      ∃ C,\n        0 < C ∧\n          ∀ (q : Nat),\n            1024 ≤ q →\n              ∀ (f : CA.BlockLower.Table q q),\n                good q f →\n                  ∀ (w : Int) (g : Nat) (dx dy : Int),\n                    CA.BlockLower.RunsDrift H.step (CA.VN f).step w g dx dy →\n                      q ^ 5 * q.log2 < C * w.toNat ^ 2 ∧ q ^ 5 * q.log2 < C * g ^ 2"
+      },
+      {
+        "module": "BalancedHosts",
         "name": "CA.Balanced.uniform_costs_for_thirteen_classes",
         "type": "∀ {q : Nat},\n  4 ≤ q →\n    ∀ (r : Nat),\n      r ∈ List.flatMap (fun d => [d.rule, d.exchange]) CA.hostCosts →\n        have F := (CA.Rule.ofNat r).ca;\n        (∃ w g,\n            (∀ (f : CA.BlockLower.Table q q), CA.Runs F.step (CA.VN f).step w g) ∧\n              w.toNat ^ 2 ≤ (13 * 640) ^ 2 * (3528 * q ^ 5 * q.log2) ∧\n                g ^ 2 ≤ (42 * 1860) ^ 2 * (3528 * q ^ 5 * q.log2)) ∧\n          ∃ f,\n            ∀ (w : Int) (g : Nat) (dx dy : Int),\n              CA.BlockLower.RunsDrift F.step (CA.VN f).step w g dx dy →\n                q ^ 5 * q.log2 ≤ 110 * w.toNat ^ 2 ∧ w + ↑dx.natAbs ≤ ↑g ∧ q ^ 5 * q.log2 ≤ 110 * g ^ 2"
       },
@@ -1375,6 +1380,11 @@
         "module": "Universal.Tiles",
         "name": "CA.TileSet.runs_U",
         "type": "∀ (T : CA.TileSet) (r : CA.Rule),\n  0 < T.W →\n    0 < T.G →\n      (∀ (k : CA.Planar) (ox oy h v a b : Bool), T.run r k ox oy h v a b = true) →\n        (∀ (ox oy : Bool) (i : Nat), i < 3 → (T.mark ox oy i).fst < T.W ∧ (T.mark ox oy i).snd < T.W) →\n          (∀ (k : CA.Planar) (ox oy h v : Bool), T.scans k ox oy h v = true) →\n            CA.Runs r.ca.step (CA.Street CA.Planar.out).step (2 * ↑T.W) T.G"
+      },
+      {
+        "module": "Universal.TypicalLower",
+        "name": "CA.Typical.binary_typical",
+        "type": "∀ (F : CA.Automaton Bool) {R q : Nat},\n  1024 ≤ q →\n    (∀ (p : Int × Int), p ∈ F.nbhd → p.fst.natAbs ≤ R) →\n      CA.Typical.AtMost (fun f => ¬CA.Typical.Hard F R f) (4 * q ^ (q ^ 5 - 1))"
       },
       {
         "module": "Universal.WaveKinds",

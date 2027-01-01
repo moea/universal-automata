@@ -1,14 +1,16 @@
 \Needspace{12\baselineskip}
 \section{Accounting for every time between reads}\label{sec:geometry}
 
-Boccara et al.~\cite{boccara} and Mart\'{\i}nez et al.~\cite{martinez}
-analyse particles and collisions in Rule~54. Mart\'{\i}nez et
-al.~\cite{martinezlogic} use glider collisions to implement logic
-gates. Redeker~\cite{redeker} classifies pairwise interactions on a
-periodic background. Hanson and Crutchfield~\cite[Sections~3--5]{hanson}
-use finite-state filters to synchronise with that background and
-recognise particles. Here a fixed set of bits must distinguish one
-read throughout an infinite orbit.
+Boccara et al.~\cite{boccara} analyse particles and collisions in
+Rule~54. Mart\'{\i}nez et al.\ give regular expressions for
+gliders~\cite{martinez} and use their collisions to implement logic
+gates~\cite{martinezlogic}. Redeker~\cite{redeker} classifies pairwise
+interactions on a periodic background. Hanson and
+Crutchfield~\cite[Sections~3--5]{hanson} use finite-state filters to
+synchronise with that background and recognise particles.
+Here a fixed set of bits must identify one read. Even if it recognises
+the right particles in flight, we must exclude false positives during
+collisions and between successive grouped ticks.
 
 A \emph{record} is the word $T_2$ or $T_{18}$ for a queue bit 0 or 1,
 placed at a slot origin or five digits east of it. Call a row
@@ -52,8 +54,10 @@ in slot $Q-1$ has just launched the next command. Here $L,Q$ are
 the first unused program and receiver slots. If read
 $i$ removes a one, its final westward flight before the first
 subtraction has a fixed stationary row as in (iii), with $L,Q$ taken
-at $t_i$. At successive ticks in $[t_i,t_{i+1})$ its anchor visits
-every integer from $(L+1)P-200{,}000$ down to $LP+161{,}087$.
+at $t_i$. For each integer $z$ from $LP+161{,}087$ to
+$(L+1)P-200{,}000$, exactly one tick in $[t_i,t_{i+1})$
+has a $B_{1250}$ in flight with anchor $z$. These ticks are
+successive on that final flight, in decreasing order of $z$.
 \end{lemma}
 
 \begin{proof}
@@ -184,7 +188,11 @@ $e+9{,}997+1\le-55{,}508$. The next station is the charge-three
 subtractor at $L$, with entrance $LP+14$. From departure time $t$
 to arrival $t+m$ the anchor is $a-v$ at $t+v$, $0\le v\le m$.
 Since $a\ge(L+1)P-200{,}000$ and $a-m=LP+14$, each required
-anchor $z$ occurs at $t+(a-z)$ in $[t_i,t_{i+1})$.
+anchor $z$ occurs once on this flight, at $t+(a-z)$.
+Every earlier flight of $B_{1250}$ in $[t_i,t_{i+1})$
+ends at a record in a slot $j\ge L+1$, with arrival anchor
+strictly above $(L+1)P$. All later flights in the interval
+carry shorter words. This proves uniqueness within the read.
 
 Each read takes finitely many encounters since the queue and the
 appendant are finite. The head encounter alone takes $65{,}536$

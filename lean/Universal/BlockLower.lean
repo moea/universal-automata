@@ -52,16 +52,16 @@ theorem runsDrift_comp {A B C : Type}
 /-! Counting with the finite encodings of the radius reduction. A source
 code must use every index. An upper bound on the destination suffices. -/
 
-private def Full {X : Type} (a : Coded X) : Prop := ∀ i, a.enc (a.dec i) = i
+def Full {X : Type} (a : Coded X) : Prop := ∀ i, a.enc (a.dec i) = i
 
-private theorem full_prod {X Y : Type} {a : Coded X} {b : Coded Y}
+theorem full_prod {X Y : Type} {a : Coded X} {b : Coded Y}
     (ha : Full a) (hb : Full b) : Full (a.prod b) := by
   intro i
   apply Fin.ext
   unfold Full at ha hb
   simp only [Coded.prod, ha, hb, Nat.mod_add_div]
 
-private theorem full_vector {X : Type} {a : Coded X} (ha : Full a) (n : Nat) :
+theorem full_vector {X : Type} {a : Coded X} (ha : Full a) (n : Nat) :
     Full (a.vector n) := by
   induction n with
   | zero =>
@@ -78,7 +78,7 @@ private theorem full_vector {X : Type} {a : Coded X} (ha : Full a) (n : Nat) :
     simp only [Fin.cases_zero, Fin.cases_succ]
     exact full_prod ih ha i
 
-private theorem count {X Y : Type} {a : Coded X} (ha : Full a) (b : Coded Y)
+theorem count {X Y : Type} {a : Coded X} (ha : Full a) (b : Coded Y)
     (f : X → Y) (inj : Function.Injective f) : a.m ≤ b.m := by
   let g := fun i => b.enc (f (a.dec i))
   have one : Function.Injective g := by
@@ -91,15 +91,15 @@ private theorem count {X Y : Type} {a : Coded X} (ha : Full a) (b : Coded Y)
   have subset : (List.finRange a.m).map g ⊆ List.finRange b.m := fun _ _ => List.mem_finRange _
   simpa only [List.length_map, List.length_finRange] using nodup.length_le_of_subset subset
 
-private def tables (m q : Nat) : Coded (Table m q) :=
+def tables (m q : Nat) : Coded (Table m q) :=
   (((((Coded.fin q).vector m).vector m).vector m).vector m).vector m
 
-private theorem tables_full (m q : Nat) : Full (tables m q) := by
+theorem tables_full (m q : Nat) : Full (tables m q) := by
   unfold tables
   repeat apply full_vector
   exact fun _ => rfl
 
-private theorem tables_size (m q : Nat) : (tables m q).m = q ^ (m^5) := by
+theorem tables_size (m q : Nat) : (tables m q).m = q ^ (m^5) := by
   simp only [tables, Coded.vector_size, Coded.fin, ← Nat.pow_mul, Nat.pow_succ,
     Nat.pow_zero, Nat.one_mul]
 
@@ -119,10 +119,10 @@ side minus one and pad the first two blocks to the common upper bound. -/
 
 variable {q : Nat} {F : Automaton Bool} {f f' : Table q q}
 
-private def shift (dx dy : Int) (c : Config Bool) : Config Bool :=
+def shift (dx dy : Int) (c : Config Bool) : Config Bool :=
   fun x y => c (x+dx) (y+dy)
 
-private theorem iter_shift (F : Automaton Bool) (g : Nat) (dx dy : Int) (c : Config Bool) :
+theorem iter_shift (F : Automaton Bool) (g : Nat) (dx dy : Int) (c : Config Bool) :
     iter F.step g (shift dx dy c) = shift dx dy (iter F.step g c) := by
   induction g generalizing c with
   | zero => rfl
@@ -159,7 +159,7 @@ private def Model.picture (m : Model F f) (hq : 4 ≤ q) {b : Nat} (bound : m.si
   (⟨m.side - 1, by have := m.positive; omega⟩,
     fun s i j => if i.val < m.side ∧ j.val < m.side then m.code ⟨s.val,by omega⟩ i.val j.val else false)
 
-private theorem decode {S T : Type} {w : Int} {φ : T → Config S}
+theorem decode {S T : Type} {w : Int} {φ : T → Config S}
     (hw : 0 < w) (inj : BlockInjective w φ) : Function.Injective (enc w φ) := by
   intro a b h
   funext x y
@@ -365,7 +365,7 @@ private theorem largest {X : Type} (a : Coded X) (x : X) (v : X → Nat) :
 
 /-! The bound uses only the horizontal reach of the host. -/
 
-private theorem cone {R : Nat} (radius : ∀ p ∈ F.nbhd, p.1.natAbs ≤ R) (g : Nat)
+theorem cone {R : Nat} (radius : ∀ p ∈ F.nbhd, p.1.natAbs ≤ R) (g : Nat)
     (c d : Config Bool) (x y : Int)
     (same : ∀ i j : Int, x - ↑(R*g) ≤ i → i ≤ x + ↑(R*g) → c i j = d i j) :
     iter F.step g c x y = iter F.step g d x y := by

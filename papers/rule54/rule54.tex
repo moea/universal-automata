@@ -3,7 +3,10 @@
 \newtheorem*{compilerlemma}{Compiler lemma}
 \hypersetup{pdftitle={A Fixed Halting Word and Linear-Size Inputs for Elementary Rule 54},pdfauthor={Moe Aboulkheir}}
 \begin{document}
+% Initialise the small math fonts before pdfTeX applies expansion.
+{\small\sbox0{$q$}}
 \title[A Fixed Halting Word for Elementary Rule 54]{A Fixed Halting Word and Linear-Size Inputs for Elementary Rule 54}
+\newcommand{\workingdraft}{1 January 2027}
 \input{../shared/byline}
 \thanks{Technical supplement \rulesupptitle~\cite{rule54supp}.}
 
@@ -18,17 +21,17 @@ eight marked sites of the word. They span $7{,}114{,}177{,}158{,}185$
 cells.
 
 Vukovic detects halting by locating and decoding a checkpoint.
-On both the original and the new compiled rows, the probes and word
-match at a unique place and time on halting and never otherwise.
-For an explicit tape word $w$, including any trailing zeros,
-every choice of cuts on his original row
-leaves $2^{\Omega(|w|)}$ middle bits. We change the program to build
-a unary counter during loading. For a fixed recogniser, the printer
-maps an $n$-bit description of a machine and its tape to $O(n+1)$
-middle bits using $O(\log(n+2))$ work cells. Loading takes
-$2^{\Theta(n)}$ elementary Rule~54 steps before the interpreter starts.
-Direct compilation of a one-state machine on blank input can use
-over $2^{8105}$ middle bits.
+We recognise a single queue read from a passing train and the unused
+part of the program. On his rows the word and the eight probes match
+at a unique place and time on halting and never otherwise.
+
+For an explicit tape word $w$, including trailing zeros, every choice
+of cuts on Vukovic's row leaves $2^{\Omega(|w|)}$ middle bits. Our program
+builds the unary counter during loading and preserves the unique signal.
+For a fixed recogniser, the printer maps an $n$-bit description of a
+machine and its tape to $O(n+1)$ middle bits using $O(\log(n+2))$ work
+cells. Loading takes $2^{\Theta(n)}$ elementary Rule~54 steps before
+the interpreter starts.
 Lean~4 checks the collision tables, both occurrence tests and the
 input construction. Section~\ref{sec:10} identifies the written proofs,
 including uniqueness.
@@ -40,11 +43,11 @@ including uniqueness.
 \section{Halting on a fixed background}\label{sec:languages}
 
 On the rows of Vukovic~\cite{rule54}, three zeros at prescribed spacings
-detect halting on a fixed spacetime grid. Without the grid restriction,
-the same three zeros occur after one step even on a nonhalting input. We show how
-eight bits can determine both where and when to look, and how to
-meet Richard's logarithmic-space criterion
-for Turing universality~\cite[Definition~1.1]{richard}.
+detect halting on a fixed spacetime grid. On a nonhalting run they
+already occur off the spatial grid at time zero and on it after one
+step. We show how eight bits determine the alignment and how to
+meet Richard's logarithmic-space criterion for Turing
+universality~\cite[Definition~1.1]{richard}.
 
 Write $R$ for the synchronous rule on $\{0,1\}^{\mathbb Z}$ given by
 \[
@@ -56,10 +59,10 @@ bits at finitely many offsets. It \emph{occurs} if they agree at
 one integer translate in $R^k(a)$ for some $k\ge0$, including time
 zero. A word prescribes every bit of an interval.
 
-\runin{Languages of finite middles.}Fix periodic rows $\lambda,\rho$
+\runin{Languages of finite middles.}Fix periodic rows $\lambda_-,\lambda_+$
 in absolute coordinates. Write the binary word $v$ from cell 4,
-using $\lambda$ at $i<4$ and $\rho$ at $i\ge4+|v|$. The phase of
-$\rho$ stays fixed as the cut moves. The language of a pattern
+using $\lambda_-$ at $i<4$ and $\lambda_+$ at $i\ge4+|v|$. The phase of
+$\lambda_+$ stays fixed as the cut moves. The language of a pattern
 consists of the middles giving an occurrence. Enumerate positive
 instances by increasing bounds on time and translation. Each bit
 at time $k$ depends only on the $2k+1$ initial cells centred there.
@@ -83,7 +86,10 @@ Extra bits, missing fields and out-of-range state numbers are invalid.
 binary machine $U$ that recognises $\mathcal H$ on tapes of the form
 $e(x)=uB(x_1)\cdots B(x_n)$, with a fixed two-block prefix $u$
 and distinct nonblank blocks $B(0),B(1)$ of fixed positive length.
-Section~\ref{sec:compact} describes its search over halting runs.
+The machine enumerates pairs of instances and step bounds. It halts
+if an instance has encoding $x$ and halts within its bound. Thus $U$
+runs forever on malformed strings. Section~\ref{sec:compact}
+implements this search on the block encoding.
 
 \begin{theoremx}[fixed backgrounds and fixed targets]\label{cor:fixed54}
 There are two periodic backgrounds with fixed absolute phases, a word
@@ -98,16 +104,17 @@ for which
  \eta\text{ occurs}\quad\Longleftrightarrow\quad
  \eta|_{S_8}\text{ occurs}.
 \]
-Both tests fail on the rows printed for malformed strings.
+On these printed rows both tests fail for malformed strings.
+For $x\in\mathcal H$ they match at the same unique place and time.
 \end{theoremx}
 
 \begin{proof}
 Apply Theorem~\ref{thm:loader} to $U$ on $e(x)$ for fixed periods,
-$O(|x|+1)$ middle bits and both tests. The left period ends at cell 3 and
+$O(|x|+1)$ middle bits and uniqueness on halting. The left period ends at cell 3 and
 the right starts at a multiple of its length
 (\hyperref[sec:cuts]{Section~\ref*{sec:construction}}),
 fixing both phases. Print just the middle, rescanning $x$ for bits
-of $e(x)$. On malformed descriptions $U$ runs forever.
+of $e(x)$.
 
 For any computably enumerable binary language fix a machine that
 halts exactly on its members presented as $(0x_1)\cdots(0x_n)1$.
@@ -118,8 +125,6 @@ reduction to $\mathcal H$ with $O(n+1)$ output bits. Compose by rescanning.
 Finite cones give membership as above.
 \end{proof}
 
-For $x\in\mathcal H$ the word and its eight probes occur exactly once,
-at the same place and time (Sections~\ref{sec:word}--\ref{sec:loader}).
 We make no uniqueness claim for arbitrary middles.
 
 \runin{From a checkpoint to a word.}Vukovic's Rule~54 simulator~\cite{rule54}
@@ -157,17 +162,18 @@ For the new row $A(e(x))$ we add a loader at the deletion-two stage.
  \xrightarrow{\text{layout}}\ A(e(x)).
 \end{gathered}
 \]
-At one phase a read of the bit~1 signals a halt. The first unused
-program station identifies the phase and a passing train's length gives the bit.
-Section~\ref{sec:geometry} tracks the train between checkpoints.
-Section~\ref{sec:word} recovers the alignment from the bits alone.
+At one phase a read of the bit~1 signals a halt. Four probes at
+the ends of a passing train identify its length, hence the bit.
+Three more locate the first unused program station. The last probe
+reads the phase from a station farther west. We track every flight
+and collision between checkpoints (Section~\ref{sec:geometry}) to
+exclude accidental matches (Section~\ref{sec:word}).
 
 Richard allows input-dependent periods and a machine-dependent
 target~\cite[Definition~1.1]{richard}. Here all three are fixed.
-For fixed $U$ and $n=|x|$, Section~\ref{sec:loader} replaces a counter of
-$2^{\Theta(n)}$ tag letters by two streams, giving $O(n+1)$ middle
-bits. Building the counter takes $2^{\Theta(n)}$ elementary Rule~54
-steps through release. The interpreter may then run forever.
+Section~\ref{sec:loader} replaces an exponentially long unary
+counter in the initial queue by two short streams. The new program
+must both build the counter and avoid signalling during loading.
 
 \input{signal}
 \input{geometry}

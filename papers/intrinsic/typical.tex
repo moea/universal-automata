@@ -1,0 +1,107 @@
+\subsection{Lower bounds for almost all tables}\label{sec:typical}
+
+The marker family occupies only a fraction $q^{(q-2)^5-q-q^5}$ of all
+tables. For a uniformly random rule on a uniform plane each new
+symbol exposes a fresh diagonal entry. Starting at zero, the probability
+of seeing all $q$ symbols before a repeat is only $(q-1)!/q^{q-1}$.
+Instead, colour the plane by $x+2y\bmod5$. Each cross sees every
+residue exactly once. On this quotient a typical orbit visits every
+symbol, and the action on all five-site configurations determines
+the table.
+
+\begin{proof}[Proof of Theorem~\ref{thm:typical}]
+Put $N=q^5$ and $m=\lfloor q^2/4\rfloor$. First fix any binary host $F$
+of horizontal radius at most $R$. We show that at most $4q^{N-1}$ of
+the $q^N$ tables admit a simulation violating either bound
+\[
+  D_q<10w^2, \qquad w+|d_x|\le Rg .
+\]
+
+\runin{Five-site orbits.}For a word $z$ of length five, set
+$c_z(x,y)=z_{x+2y\bmod5}$. A step sends $c_z$ to another such plane.
+At residue $i$ the table query is
+\[
+ (z_i,z_{i-1},z_{i+1},z_{i-2},z_{i+2})
+\]
+with indices modulo five. Two words share a query exactly when
+one is a cyclic rotation of the other. A nonconstant word makes
+five distinct queries since five is prime. Start at $z_0=\mathtt{00001}$,
+which queries all five placements of a single one.
+
+Consider all lists $z_1,\ldots,z_m$ of possible answers, before
+choosing a rule. Discard a list if one of $z_0,\ldots,z_m$ is
+constant, two of them agree up to rotation, or some symbol is absent
+from the $5m$ new positions. The fraction discarded is at most
+\[
+ \frac{mq+5(m+1)m}{q^5}+q(1-1/q)^{5m}\le\frac{2}{q}.
+\]
+For each new word we exclude $q$ constants and five rotations per
+earlier word. There are at most $m(m+1)$ pairs of indices. Each exclusion
+fixes five positions, and $mq+5(m+1)m\le q^4$. For the last term use $5m\ge q^2$,
+$(1-1/q)^q\le1/2$ and $2^q\ge q^2$.
+
+Each retained list specifies exactly $5m$ distinct table entries,
+those queried by $z_0,\ldots,z_{m-1}$. The other entries are free.
+Thus exactly $q^{N-5m}$ tables realise each retained list. These sets
+are disjoint by determinism, so at most $2q^{N-1}$ tables have a
+discarded orbit.
+
+\runin{Seven blocks determine the code given the list.}Record the
+side, the list, the blocks for zero and one and the five blocks of
+the first image. Two simulations with this record agree on the
+encoded start and its first image after undoing drift. As in
+Section~\ref{sec:optimal}, their corrected powers commute, so they
+agree throughout the orbit. Reading an aligned block at an occurrence
+of each symbol recovers the entire code.
+
+\runin{How many tables can share a code?}Fix the code. Let $U$ be
+the $N$ encoded planes $E(c_z)$. A corrected power $P=\tau_{-d}F^g$
+implementing a target maps $U$ into $U$. Its restriction determines the
+table, since the origin reads all $N$ ordered inputs as $z$ varies.
+
+For each attainable image $S=P(U)$ fix a power $P_0$ of least delay
+$g_0$ with that image. Write $d_0$ for its drift. Every power $P$
+with image $S$ factors as
+\[
+   P=Q P_0,\qquad Q=\tau_{d_0-d}F^{g-g_0},\qquad Q(S)=S .
+\]
+Thus the restrictions of the $Q$ to $S$ are commuting permutations.
+For this $S$ fix one representative $x_O$ per orbit $O$ of the group
+they generate. Record two subsets of $U$, namely $S$ and $B=\{Qx_O\}_O$.
+The unique point of $B\cap O$ gives $Qx_O$. As $h$ ranges over the
+group, $Q(hx_O)=h(Qx_O)$ recovers $Q$ throughout $S$. This determines
+$P=QP_0$ on $U$. Hence at most $4^N$ tables share the code, regardless
+of delay or drift.
+
+\runin{Counting small blocks.}Let $b$ be the largest integer with
+$10b^2\le D_q$. Pad each recorded block to side $b$. Counting sides,
+seven blocks, lists and tables per code in that order, we bound the
+number of tables with a retained list and a simulation of side at most $b$ by
+\[
+ b\,2^{7b^2}\,q^{5m}\,4^N
+ \le q^{3+7N/10+5m+N/5}\le q^{N-1}.
+\]
+Indeed $b\le q^3$ and $10b^2\le N\log_2 q$ give
+$2^{7b^2}\le q^{7N/10}$. Also $4^N\le q^{N/5}$ since $q\ge2^{10}$,
+and $4+5m\le N/10$.
+
+\runin{Propagation.}For each setting of the four other inputs,
+ask whether changing the east input from zero to one changes the
+output from zero to one. These $q^4$ pairs of entries are disjoint.
+The fraction of tables with no such witness in at least one of
+the east and west directions is at most
+$2(1-q^{-2})^{q^4}\le 2^{1-q^2}\le 1/q^2$.
+For $d_x\le0$ use an east witness and change only the eastern site.
+As in Section~\ref{sec:optimal}, the leftmost pixel distinguishing the
+two blocks forces $Rg\ge w-d_x$. For positive drift use a west
+witness and the rightmost such pixel. The total exceptional fraction
+is at most $2/q+1/q+1/q^2\le4/q$.
+
+\runin{One family for all hosts.}Take $G_q$ to be the tables
+satisfying both bounds for rule~3506. By Theorem~\ref{thm:A} this
+binary host of radius one simulates any fixed finite-alphabet host
+$H$ with some side $a$ and delay $b'$. A simulation in $H$ of a
+member of $G_q$ therefore gives one in 3506 with side $aw$, delay
+$b'g$ and drift $ad$. Hence $D_q<10a^2w^2$ and
+$a(w+|d_x|)\le b'g$. Take $C_H=10\max\{a^2,(b')^2\}$.
+\end{proof}

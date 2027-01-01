@@ -28,11 +28,11 @@ squares. Write $D=q^5\lfloor\log_2 q\rfloor$.
   every simulation, even allowing a fixed translation $(d_x,d_y)$ per
   round. In particular $D\le110g^2$. These numerical bounds allow the witness to depend on the host.
 
-For the [balanced tables](../../papers/intrinsic/intrinsic.pdf#page=8),
+For the [balanced tables](../../papers/intrinsic/intrinsic.pdf#page=9),
 [`geometry`](BalancedTable.lean) and [`WaveGeometry`](BalancedMacro.lean)
 use the following notation.
 
-| Lean | [Balanced tables, §5](../../papers/intrinsic/intrinsic.pdf#page=8) | Meaning |
+| Lean | [Balanced tables, §5](../../papers/intrinsic/intrinsic.pdf#page=9) | Meaning |
 | --- | --- | --- |
 | `n` | $q$ | Alphabet size |
 | `K` | $2k$ | Index of the unconditional rail, with $C=K+1$ rails in all |
@@ -76,6 +76,33 @@ The [joint bound in §3.2](../../papers/intrinsic/intrinsic.pdf#page=6) gives a
 written counting argument and a finite torus test to compute one hard
 target for all 4,096 binary isotropic cross rules at once.
 
+### Typical costs
+
+[Theorem 1A](../../papers/intrinsic/intrinsic.pdf#page=4) chooses a family
+of sets of hard tables before the host is fixed. For $q\ge1024$ each set
+contains at least a $1-4/q$ fraction of the $q^{q^5}$ labelled cross rules.
+For each finite-alphabet host $H$, every simulation of a table in these sets
+satisfies $D<C_H w^2$ and $D<C_H g^2$, even with drift. Only $C_H$ depends
+on the host. For universal hosts Theorem 1 supplies matching upper bounds.
+
+In [§3.3](../../papers/intrinsic/intrinsic.pdf#page=6),
+[`CA.Typical.binary_typical`](TypicalLower.lean) proves the sharper bounds
+$D<10w^2$ and $w+|d_x|\le Rg$ outside the exceptional set for a fixed
+binary host of horizontal radius at most $R$. The [count](Typical/Count.lean)
+injects the exceptions into a finite type of size $4q^{q^5-1}$, avoiding
+any decision procedure for arbitrary delays.
+
+1. On the [five-site quotient](Typical/Orbit.lean), a typical orbit
+   visits every symbol in $\lfloor q^2/4\rfloor$ steps. The [list count](Typical/Bad.lean)
+   and [extension to tables](Typical/Extension.lean) bound the exceptions.
+2. [Seven blocks and the orbit](Typical/Short.lean) determine the code.
+   [Two subsets of the encoded planes](Typical/Multi.lean) distinguish the
+   possible tables for a fixed code. The [size estimate](Typical/Budget.lean)
+   bounds the number of tables admitting small blocks.
+3. [East and west witnesses](Typical/Speed.lean) force the propagation
+   bound. [`CA.Balanced.typical_costs`](../BalancedHosts.lean) chooses
+   the hard tables of 3506 and transfers both inequalities to every host.
+
 ### Balanced construction
 
 The balanced construction applies for $q\ge2$. The cubic layout in Appendix B
@@ -109,7 +136,7 @@ use $L=16q+8q^3-8$ operations per side. In [Compact.lean](Compact.lean),
 `eight_examples` exhibits all eight in the binary constant-zero layout.
 The two clearing rows share one port order. For binary targets the side
 and delay are 44 and 176 in X, then 572 and 3,696 in U.
-[CompactHosts.lean](CompactHosts.lean) proves the [physical costs](../../papers/intrinsic/intrinsic.pdf#page=17)
+[CompactHosts.lean](CompactHosts.lean) proves the [physical costs](../../papers/intrinsic/intrinsic.pdf#page=18)
 for all 26 hosts, including side 78,936 and delay 321,552 in 3506.
 The worked trace and the smaller-alphabet proofs use the original cubic layout.
 

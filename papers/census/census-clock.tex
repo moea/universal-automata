@@ -1,5 +1,6 @@
 \clearpage
-\section{Reading a bit and a halt in rule 594}\label{app:452}
+\section{Worked examples in rules 594 and 3506}\label{app:452}
+\subsection{Following a signal in rule 594}
 
 \runin{Writing a bit.}Start with any Rule~54 row $a$.
 In rule~594 each column of width 400 has a stack of identical
@@ -15,45 +16,10 @@ at host site $(x,y)$ and step $T$ given by
 \[
   (x,y,T)=\bigl(10-400(k+i),\ 559-560k,\ 16+1{,}378k\bigr).
 \]
-To check one update take $a(0)=1$ and all other bits zero. In block row
-zero, columns $-1,0$ use triples $010,100$ in order $r,m,\ell$.
-The sketch superposes four events from the cap on the right across
-the seam $V_{10}$ to the next layer on the left. Distances are schematic.
-
-\par\smallskip\noindent
-\begin{minipage}{.44\linewidth}\centering
-\begin{tikzpicture}[x=2.55cm,y=1.03cm,font=\small,
-    dot/.style={circle,fill=blue!55!black,inner sep=1.55pt}]
-  \fill[blue!4] (0,0) rectangle (2,1.9);
-  \draw[black!55] (0,-.68)--(0,2.48) (2,-.68)--(2,2.48)
-    (1,-.68)--(1,2.48) (0,0)--(2,0) (0,1.9)--(2,1.9);
-  \draw[very thick,blue!55!black] (1,0)--(1,1.9);
-  \node at (.5,-.37) {Cap 0};
-  \node at (1.54,-.37) {Cap 1};
-  \node at (.43,1.42) {$010$};
-  \node at (1.59,1.42) {$100$};
-  \node[dot,label=right:{$a(0)$}] at (1.10,.23) {};
-  \node[dot,label=right:{$R(a)(0)$}] at (.1,2.18) {};
-  \foreach \y in {.55,.97}{
-    \node[dot] at (.96,\y) {};
-    \node[dot] at (1.04,\y) {};
-  }
-  \node at (.43,.76) {$V_{10}$};
-  \draw[->,thin] (.65,.76)--(.91,.76);
-\end{tikzpicture}
-\end{minipage}\hfill
-\begin{minipage}{.54\linewidth}\small
-\begin{tabular}{@{}rll@{}}
-\toprule
-Step $T$ & Live sites & Event\\\midrule
-16 & $(10,559)$ & Input read\\
-63 & $(-1,527),(0,527)$ & First pulse\\
-570 & $(-1,430),(0,430)$ & Second pulse\\
-1,394 & $(-390,-1)$ & Output read\\
-\bottomrule
-\end{tabular}
-\end{minipage}
-\par\smallskip
+Take just $a(0)=1$ on an otherwise empty row. In block row zero,
+columns $-1,0$ use triples $010,100$ respectively in order $r,m,\ell$.
+They share the seam $V_{10}$. The input appears at $(10,559)$ at
+step 16 and its update at $(-390,-1)$ at step 1,394.
 
 \runin{Checking the four edges.}At rest the two columns $(-1,0)$
 of $V_{rm}$ have live rows $\{431,528\}$ and $\{429,526\}$ respectively.
@@ -93,14 +59,57 @@ Conversely any occurrence includes the ten sites just checked.
 
 \runin{Deleting either guard.}Repeat $\mathtt{100}$ from source site
 zero. The next row is all ones and all later rows are zero, so
-$\mathtt{110}$ never occurs. Yet the three host sites
-$(X+10-400i,Y+559)$, $i=0,1,2$, read $\mathtt{110}$ at
-$(X,Y,T)=(200,-179,405)$ with the first guard live, and at
-$(701,-183,316)$ with the second live. Translate each guard by $(X,Y)$.
-To check, evolve three block columns from time zero with horizontal
-period $1{,}200$ and a signal only in cap zero. Rows above the active
-layer still show the waiting block at both times.
+$\mathtt{110}$ never occurs. Read the host sites $(X+10-400i,Y+559)$,
+$i=0,1,2$, and translate the two guards above by $(X,Y)$.
+\begin{center}\small
+\begin{tabular}{@{}rrrccc@{}}
+\toprule
+$X$ & $Y$ & Step $T$ & Data & Guard 1 & Guard 2\\\midrule
+200 & $-179$ & 405 & $\mathtt{110}$ & 1 & 0\\
+701 & $-183$ & 316 & $\mathtt{110}$ & 0 & 1\\\bottomrule
+\end{tabular}
+\end{center}
+To check both false matches evolve three block columns from time zero
+with horizontal period $1{,}200$ and a signal only in the cap of
+column zero. Higher layers still show the waiting block at both times.
 
-For the seam replay run \code{python3 -B lean/Rule54/Circuits/replay\_452.py}
+The replay checks the seams and the counts 5,089, 51 and 1.
+The two deletions use the separate check above. For the replay run
+\mbox{\code{python3 -B lean/Rule54/Circuits/replay\_452.py}}
 from the repository root. File identifier 452 denotes rule~594.
-\clearpage
+
+\Needspace{17\baselineskip}
+\subsection{Locating the alarm pixel in rule 3506}\label{ex:3506}
+Use the 33-state column alarm of \paperlink[12]{census/census.pdf}{Section~5
+of the article}, with blank labelled 0 and alarm 32. We choose the
+balanced simulation~\cite[Sections~4 and~6]{companionIntrinsic}
+explicitly. Take $q=33$.
+Then $k=6$, $C=13$, $m=21$, $\ell=2$, $M=28{,}314$,
+$h=113{,}786$ and $L=2h=227{,}572$. For $W=69$ and $G=87$ the
+host block side and delay are
+\[
+  w=13WL=204{,}132{,}084,\qquad g=42GL=831{,}548{,}088.
+\]
+Count columns and rows from zero. The blank storage fork is at
+intersection $(4q-1,h+2)=(131,113788)$. Here the vertical input
+is port $a$, so the fork is \code{forkA}. In its $13\times13$
+square the east exit $(12,6)$ is street tile $(1715,1479250)$. In the
+\repofile{lean/Universal/CrossingData.lean}{operation masks} for
+\code{forkA} at odd column and even row, bit $13\cdot6+12=90$
+is zero in all three masks. Thus the exit is a pass with zero
+outputs at rest. Storing blank toggles the horizontal output there.
+Storing alarm lights a different fork.
+
+In the \repofile{lean/Universal/Tiles/T3824.lean}{3506 tile masks}
+at the same parities, bit $26\cdot71+67=1913$ is one in the
+pass and horizontal masks and zero in the vertical mask. Removing
+the frame gives pixel $(66,25)$, dead for blank and live for alarm.
+The block offset is therefore
+\[
+ 69(1715,1479250)+(66,25)=(118401,102068275).
+\]
+In the alarm spacing formula take $B=w+2(g-1)=1{,}867{,}228{,}258$.
+Then $\lceil B/w\rceil=10$. Read $\mathtt{1100}$ down a column at
+spacing $D=2{,}041{,}320{,}840$. The square has side
+$3D+1=6{,}123{,}962{,}521$. The Lean theorem gives a witness
+existentially and need not select this pixel or these dimensions.

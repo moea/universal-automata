@@ -4,37 +4,40 @@
 \theoremstyle{plain}
 \newtheorem*{seamcriterion}{Seam criterion}
 \newtheorem*{toruslemma}{Finite-torus lemma}
+\newtheorem{typical}{Theorem}
+\renewcommand{\thetypical}{1A}
 \begin{document}
 % Initialise URL fonts before pdfTeX uses them at smaller sizes in the figures.
 {\small\setbox0=\hbox{\nolinkurl{https://hdl.handle.net}}}
 \title[Optimal Costs of Exact Square-Block Simulation]{Optimal Costs of Exact Square-Block Simulation\\
 and Thirteen Universal Classes\\
 of Two-State Isotropic Cellular Automata}
+\newcommand{\workingdraft}{1 January 2027}
 \input{../shared/byline}
 \thanks{Technical supplement \alphabettitle~\cite{alphabetsupp}
 (\alphabetlocation).}
 
 \begin{abstract}
-Fix a planar cellular automaton intrinsically universal under stationary,
-injective square-block simulation. Each target symbol has one block.
-A fixed positive number of host ticks restores the entire updated encoding
-in place. For labelled $q$-state cross rules, which read the centre
-and its four nearest neighbours in order, the worst-case minimum area
-is $\Theta(q^5\log q)$ host cells per encoded target cell. The
-worst-case minima for block side in host cells and delay in host ticks
-per simulated step are both $\Theta(q^{5/2}\sqrt{\log q})$.
+In exact square-block simulation each target symbol has a distinct
+block. After a fixed number of ticks the host restores the updated
+encoding in place, including all workspace. Every planar cellular
+automaton universal in this sense
+can simulate any labelled $q$-state cross rule with $O(q^5\log q)$
+host cells per target cell and $O(q^{5/2}\sqrt{\log q})$ ticks per
+step. A cross reads the centre and its four neighbours in order.
 
-One sequence of targets forces these lower bounds in every such host,
-even with unrestricted delay and a fixed translation per round.
-We construct a family of pairwise noncommuting targets. In a fixed
-reference host their shared orbit on uniform planes determines the
-whole code from two symbol blocks. Since translated powers of the host
-commute, each pair of blocks can encode at most one family member.
-Counting pairs bounds the area and signal propagation bounds the time.
-Two balanced lookup tables attain both upper bounds. We implement them
-in thirteen classes of two-state isotropic cross rules up to state
-exchange. Lean~4 checks the asymptotic bounds, the universality of
-these classes and the reset of all workspace.
+Both orders are optimal for almost every table. For $q\ge1024$ a
+single set containing at least a $1-4/q$ fraction of all tables
+forces both lower bounds in every fixed host, even with arbitrary
+delay and drift. A short orbit on a five-site periodic quotient
+typically visits every symbol. Commutation of translated host powers
+then lets us recover the code from seven blocks and the orbit.
+A separate two-block count gives hard targets for every $q\ge4$.
+
+Two balanced lookup tables attain the upper bounds. We implement
+them in thirteen classes of two-state isotropic cross rules up to
+state exchange. Lean~4 checks the bounds, including the exceptional
+fraction, and the universality of these classes.
 
 Every host universal in this sense admits a fixed doubly periodic
 exterior and a fixed square pattern. Given a finite change to the
@@ -71,8 +74,9 @@ cost of constructing or listing the code. Each round must restore the
 prescribed blocks down to the last temporary signal (\emph{exact reset}).
 In every universal host of Definition~\ref{def:1}, all tables for a
 given $q$ can share a block side and a delay, both of order
-$q^{5/2}\sqrt{\log q}$. A single sequence of targets forces both lower
-bounds in every fixed host, with constants depending on the host.
+$q^{5/2}\sqrt{\log q}$. How often must a simulator pay both costs?
+Theorem~\ref{thm:typical} gives the same orders for almost every
+table, with a common set of hard tables for all hosts.
 
 \runin{Why count two blocks?}Even at fixed delay and translation,
 comparing the $q^{q^5}$ tables with all $2^{qw^2}$ lists of $q$
@@ -88,8 +92,14 @@ they agree along the entire orbit. Two symbol blocks therefore
 determine the whole code. Section~\ref{sec:optimal} uses two markers
 to ensure that each code works for at most one target in our family.
 
+\runin{Why five sites?}A random orbit of uniform planes typically
+repeats too soon. On the quotient $x+2y\bmod5$ a cross sees all
+five sites. A single orbit can now expose all symbols, and the action
+on all $q^5$ such planes determines the entire rule
+(Section~\ref{sec:typical}).
+
 The \hyperref[cor:rectangles]{rectangular corollary} gives the same
-orders for area and delay under Ollinger's definition of universality,
+worst-case orders for area and delay under Ollinger's definition,
 which allows rectangular blocks and drift~\cite[Definition~1]{ollinger08}.
 
 \runin{Two hosts one entry apart.}In Banks' two-state
@@ -184,17 +194,14 @@ State exchange in the host gives the code $\iota E$ at unchanged costs.
 
 \section{Optimal simulation costs}\label{sec:3}
 
-\subsection{A common upper bound and a common hard family}
-Fix a universal host. A cost pair $(w,g)$ gives the block side in
-host cells and the delay in host ticks per simulated step. Each
-encoded target cell occupies $w^2$ host cells. Listing all $q$
-codewords would take $qw^2$ host symbols. For each target minimise
-$w$ and $g$ separately over simulations of Definition~\ref{def:1}.
-Maximise each minimum over \emph{labelled cross rules}
-$\{0,\ldots,q-1\}^5\to\{0,\ldots,q-1\}$ with ordered inputs.
-Renaming the symbols just permutes the domain of the block code,
-leaving both costs unchanged. Ordering the neighbours allows the
-target to distinguish directions. Put $D_q=q^5\lfloor\log_2 q\rfloor$.
+\subsection{Worst-case and typical costs}
+Fix a universal host. For each target minimise the block side $w$
+and delay $g$ separately over simulations of Definition~\ref{def:1}.
+One encoded cell occupies $w^2$ host cells, while listing the code
+takes $qw^2$ host symbols. For worst-case costs maximise each minimum
+over \emph{labelled cross rules} $\{0,\ldots,q-1\}^5\to\{0,\ldots,q-1\}$.
+Inputs are ordered, so rules may distinguish directions. Renaming
+symbols leaves both costs unchanged. Put $D_q=q^5\lfloor\log_2 q\rfloor$.
 
 \begin{theoremx}[optimal costs in every universal host]\label{thm:universal-cost}
 There are labelled $q$-state cross rules $f_q$, one for each $q\ge4$,
@@ -209,9 +216,22 @@ $D_q\le C_F\min\{w^2,g^2\}$.
 \end{enumerate}
 \end{theoremx}
 
-Only the upper bound requires universality of $F$. The lower bound
-uses one prescribed block per symbol and exact reset after one target
-step. Rescaling the target or retaining auxiliary state would require
+\begin{typical}[almost all tables]\label{thm:typical}
+There is a family $(G_q)_{q\ge1024}$ with $G_q$ containing at least
+a $1-4/q$ fraction of all labelled $q$-state cross rules. Every
+finite-alphabet planar host $H$ admits a constant $C_H>0$ such that
+for all $q\ge1024$ every simulation of any $f\in G_q$ in $H$,
+even with drift, satisfies $D_q<C_H\min\{w^2,g^2\}$.
+\end{typical}
+
+The sets $G_q$ are chosen before the host. With
+Theorem~\ref{thm:universal-cost}(i) this gives matching orders for
+both minima with probability tending to one under the uniform
+distribution on ordered tables.
+
+Only the upper bound requires universality. Both lower bounds use
+one prescribed block per symbol and exact reset after one target step.
+Rescaling the target or retaining auxiliary state would require
 a separate argument. With contextual codes a uniform orbit reveals
 only the blocks for uniform neighbourhoods. Within the class of
 freezing automata, allowing context can even make universality
@@ -263,11 +283,14 @@ Choose the lexicographically first member failing every test.
 It forces the area bound, and every marker rule has the propagation
 bound with $R=1$ in these hosts. For example, $D_4=2048$ gives
 $b=4$, so at most $2^{46}$ of the $2^{56}$ marker rules pass.
+The search establishes computability. Already at $q=w=4$ the host
+torus has $2^{400}$ configurations.
 \end{proof}
 
 For one fixed host with $|A|\ge1$, use $C_A$ in place of 110.
 At most $b\,|A|^{2b^2}$ members pass (none if $b=0$).
 
+\input{typical}
 
 \section{A directed grid for table lookup}\label{sec:5}
 
@@ -416,7 +439,7 @@ $5=(00101)_2$ stops at lit rail 7 (bit three). Spacing is schematic.}
 
 \begin{center}
 \fbox{\begin{minipage}{.95\linewidth}\small
-\textbf{Two trials for the same rail.} For $q=32$ the choice in
+\hypertarget{trial-pair}{\textbf{Two trials for the same rail.}} For $q=32$ the choice in
 Lemma~\ref{lem:balanced} gives $m=19$, $\ell=2$ and $C=11$.
 Only 16 quotient indices can be active since
 $\lfloor31/2\rfloor=15$. Consider
@@ -579,12 +602,12 @@ host cells and the same delay of $42GL_{\rm b}(q)$ host ticks per target step.
 Both are $O(\sqrt{D_q})$ uniformly over the 26 hosts.
 \end{theoremx}
 
-The \hyperref[sec:common-target]{finite-torus lemma} on
-page~\pageref{sec:common-target} computes one target for all 4,096
-hosts. The Lean bound with constant 110 chooses a target separately
-for each of the 26 hosts in Table~\ref{tab:optimal}. Lean also proves
-Theorem~\ref{thm:universal-cost} with a common sequence and
-host-dependent constants.
+Fix $q\ge4$ and the constant 110. For target $f$ and host $F$ the
+\hyperref[sec:common-target]{finite-torus lemma} on
+page~\pageref{sec:common-target} gives $\exists f\,\forall F$ over
+all 4,096 hosts. Lean gives $\forall F\,\exists f$ over the 26 hosts
+in Table~\ref{tab:optimal}. Lean also proves Theorem~\ref{thm:universal-cost}
+with a common sequence and host-dependent constants.
 
 \phantomsection\label{sec:implementation}
 \begin{definition}[the street automaton $U$]\label{def:5}
@@ -625,7 +648,7 @@ Intersections & $L$ & $2L$ ticks\\
 Cells of $\mathcal X$ & $L/2$ & $2L$ ticks\\
 Tiles & $13L$ & $42L$ simultaneous updates\\
 Cells of $U$ & $13L/2$ & $42L$ steps of $U$\\
-Host cells & $13WL$ & $42GL$ host ticks\\
+Host cells & $(L/2)\cdot13\cdot2W=13WL$ & $2L\cdot21\cdot G=42GL$ host ticks\\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -846,8 +869,7 @@ using 64 runs with one bit per tile or 40 on a checkerboard.
 Each representative simulates the universal $U$. State exchange
 preserves both costs. With $L=L_{\rm b}(q)$ compose
 Lemmas~\ref{lem:balanced}--\ref{lem:5} at the
-\hyperref[sec:scales]{scales above}. A target block has side
-$(L/2)\cdot13\cdot2W=13WL$ and delay $2L\cdot21\cdot G=42GL$.
+\hyperref[sec:scales]{scales above}.
 For $q\ge4$ use $L^2\le3528D_q$, $W\le640$ and $G\le1{,}860$.
 Conversely, the \hyperref[sec:common-target]{joint lower bound}
 applies to every one of these hosts. In particular, since 3506 is
@@ -867,11 +889,9 @@ $(732{,}160,6{,}874{,}560)$ in 474, also after state exchange.
 For small alphabets we can omit the decoder and test a proposed
 answer on each B row. The \paperlink[6]{intrinsic/optimisations.pdf}{compact cubic tables of Appendix~B.1}
 of the supplement place the row that clears B between two storage rows.
-The layout uses $L$ operations per side and $2L$ ticks. Apply the
-\hyperref[sec:scales]{same composition} as above. For $q=2$ we get
-$L=88$, hence side $44$ and time $176$ in $\mathcal X$, then side
-$572$ and time $3{,}696$ in $U$. The binary host costs follow by
-multiplying by $2W$ and $G$ respectively.
+The compact layout still takes $2L$ ticks. Apply the
+\hyperref[sec:scales]{same scale table} with $L=16q+8q^3-8$,
+hence $L=88$ for binary targets.
 \end{proof}
 
 The reduction of Section~\ref{sec:radius} gives $(w,g)=(13WL,42GrL)$ with
@@ -1077,17 +1097,32 @@ We allow the uniform background to evolve (compare~\cite[Definitions~1,
 On either uniform exterior, four horizontal probes reading \code{1001}
 anywhere at any sufficiently large fixed odd spacing give a
 $\Sigma^0_1$-complete test. Complement the colours for 1087 and
-1055~\cite[Theorems~1 and~2]{companionFinite}. In the other eleven
-classes confinement makes occurrence decidable on either uniform
-exterior, even on prescribed affine spacetime grids~\cite[Section~10]{companionFinite}.
-Thus Proposition~\ref{prop:periodic} requires a nonuniform exterior there.
+1055~\cite[Theorems~1 and~2]{companionFinite}.
+
+\runin{Confinement in the other eleven classes.}Outside the bounding
+rectangle of a finite live set each site sees at most one live
+neighbour. In the ten wire representatives B0 and B1 are off, so
+the rectangle confines the live set for all time. Since S4 and S3
+are on, B0 and B1 are off in the exchanged rules too. This covers
+either uniform exterior by state exchange. In 474 the same rectangle
+argument applies on a dead exterior. The all-live plane becomes
+all-dead in one step, so by locality a finite change to it yields
+a finite live set after that step. Exchange covers 3149.
+
+Choose a rectangle containing all changes from the uniform background
+at times zero and one. Check time zero, then iterate the rectangle
+until a state repeats. At each time only finitely many translates
+of a nonempty finite pattern meet the rectangle. Elsewhere it suffices
+to test the exterior colour. Thus Proposition~\ref{prop:periodic} requires
+a nonuniform exterior in these classes. Decidability extends to
+prescribed affine spacetime grids~\cite[Section~10]{companionFinite}.
 
 \needspace{9\baselineskip}
 \section{Verification and reproduction}\label{sec:10}
 
 Run \code{lake build Audit} in \code{lean/} with Lean~4.37.1~\cite{lean4}.
 The axiom check allows propositional extensionality, classical choice
-and the quotient axiom. The \proofindex{} lists the checked
+and the quotient axiom. The local \code{papers/proofs.md} lists the checked
 statements and their Lean declarations.
 
 \runin{Simulation and costs.}Lean checks the balanced and both cubic
@@ -1104,7 +1139,19 @@ The \repofile{lean/BalancedHosts.lean\#L116}{Lean proof} uses
 $H=3506$ and the \repofile{lean/BalancedHosts.lean\#L58}{per-host bounds}
 of Table~\ref{tab:optimal}, labelled Theorem~3 in the source.
 The \hyperref[sec:common-target]{joint torus argument},
-general-alphabet count and Appendix~E have written proofs.
+two-block count for general alphabets in Section~\ref{sec:optimal} and Appendix~E
+have written proofs.
+
+\runin{Typical costs.}In \code{Universal/TypicalLower.lean},
+\code{CA.Typical.binary\_typical} bounds the exceptional set by
+an injection into $4q^{q^5-1}$ indices. For the multiplicity bound,
+Lean classifies points of $S$ by which translated powers mapping $S$
+into itself fix them. Commutation and cancellation show that each
+permutation $Q$ of Section~\ref{sec:typical} preserves these classes.
+One output per class suffices because the difference between two
+powers with the same image is itself among the tests. In \code{BalancedHosts.lean},
+\code{CA.Balanced.typical\_costs} transfers the result from 3506
+to every finite-alphabet host.
 
 \begin{table}[htbp]
 \centering\small
@@ -1124,9 +1171,11 @@ $q\ge4$, one table per host and $q$ & $D_q\le110w^2$, $w+|d_x|\le g$, $D_q\le110
 \end{tabular}
 \end{table}
 
-\runin{Independent checks.}Run these scripts from the repository root
-with \code{python3 -B}. Lean and the scripts use 3824 for rule 3506
-and 252 for rule 474.
+\needspace{8\baselineskip}
+\runin{Independent checks.}Use Python 3.10 or later with assertions
+enabled. Run these scripts from the repository root with
+\code{python3 -B}. Lean and the scripts use 3824 for rule 3506 and
+252 for rule 474.
 \begin{itemize}
 \item \repofile{data/replay_balanced.py}{\code{data/replay\_balanced.py}}
 checks both outputs at every intersection after one round on a
@@ -1144,14 +1193,22 @@ The \repofile{data/README.md}{replay guide} locates the station tests.
 The mask checks are independent of the SAT searches~\cite{cadical,pysat}.
 
 \runin{Doubly periodic exterior.}Run \code{python3 -B lean/Rule54/check.py}
-at the root (Lean 4.23.0). For arbitrary host alphabets
+at the root with Lean 4.37.1 and 4.23.0 available. This also checks
+the full Rule~54 simulation. By default the script fetches the pinned
+upstream sources. To use a local copy, append the path to the upstream
+\code{lean/} directory or the corresponding GitHub \code{.tar.gz} archive.
+
+For arbitrary host alphabets
 \repofile{lean/Rule54/UnrestrictedIntrinsic.lean}{the alarm proof}
 checks the halting equivalence for a given simulation and hence for
 universal hosts. For finite alphabets the
 \repofile{lean/Computability/README.md}{Mathlib supplement}
 proves computable enumerability. Hardness, the
-\hyperref[cor:fixed-corner]{fixed-corner corollary}, the four-site test and the separation
-with drift have written proofs.
+\hyperref[cor:fixed-corner]{fixed-corner corollary}, the four-site test
+for the alternating diamond and the separation with drift have written
+proofs. In \repofile{lean/Rule54/FourCells.lean}{\code{FourCells.lean}}
+a separate four-site test uses 33 states and one alarm colour
+spreading along a vertical ray.
 
 \needspace{8\baselineskip}
 \runin{The checked target.}For Proposition~\ref{prop:periodic} Lean
@@ -1208,6 +1265,15 @@ $k^2=\lceil\sqrt m\rceil^2$. For large $q$ this is at most
 $\lceil(\log_2|D|)/4\rceil$, so the one-group case $p=1$ of the
 proof~\cite[Fig.~18 and the bounds on $l(Q_f),h(Q_f)$]{kalachev}
 gives both sides $O(\sqrt{k^2|D|})=O(q^{5/2}\sqrt{\log q})$.
+
+Greenberg~\cite[Section~8.6, p.~138]{greenberg} counts small
+layouts to bound the area required by almost all finite-state
+machines. When $q=2^m$, a random table is a uniform Boolean operator
+on $5m$ bits with $m$ outputs. In Kalachev's model its minimum area
+is $\Theta(q^5\log q)$ with high probability~\cite[Theorem~1 and
+Proposition~1]{kalachev}. Theorem~\ref{thm:typical} allows the
+simulator to choose all $q$ blocks, its delay and its drift afresh
+for each table.
 
 Kalachev's depth counts logical elements and forks. A straight wire
 of any length contributes zero~\cite[Section~2.1]{kalachev}.
@@ -1298,10 +1364,13 @@ the shared gate eight steps apart. Banks mentions a second background and narrow
 For 3474, Entity Valkyrie~2 reported a width-four signal and Layz Boi
 an alternative wire and a turn in 2023~\cite{wire3312early}.
 Layz Boi later posted delays and an \textsc{and-not} gate~\cite{layz3312}.
-Péter Naszvadi also credits Layz Boi with splitters, describes his
-own crossover~\cite{naszvadi26} and reports Rule~110 circuits for
-3506 and 3474~\cite{naszvadi17,naszvadi25}. We have not verified those
-circuits. Lemma~\ref{lem:5} checks seams and reset for our $96\times96$
+Péter Naszvadi reported Rule~110 circuits for 3506 and
+3474~\cite{naszvadi17,naszvadi25}. In January 2026 he credited Layz
+Boi with splitters and described his own \code{P32n}
+crossover~\cite{naszvadi26}. Naszvadi confirmed in personal
+communication that his December 2025 unit cell for 3474 already used
+this crossover. We have not verified those circuits.
+Lemma~\ref{lem:5} checks seams and reset for our $96\times96$
 pictures in 3474, found by SAT search~\cite{cadical,pysat}.
 
 Ollinger's three-state Cu~\cite{copper,ollinger12} has the same
@@ -1318,24 +1387,6 @@ interfaces hide internal evolution from neighbours.
 
 \needspace{15\baselineskip}
 \section{Open questions}\label{sec:12}
-
-\runin{Typical costs.}For a fixed universal host, do both lower
-bounds of Theorem~\ref{thm:universal-cost} hold with probability
-tending to one for a uniformly random labelled cross rule as
-$q\to\infty$? Greenberg~\cite[Section~8.6, p.~138]{greenberg}
-counts small layouts to bound the area required by almost all finite-state
-machines. For $q=2^m$ the random table is a uniform Boolean operator
-on $5m$ bits with $m$ outputs. In Kalachev's planar circuit model
-its minimum area is $\Theta(q^5\log q)$ with high
-probability~\cite[Theorem~1 and Proposition~1]{kalachev}.
-
-Here the simulator may choose all $q$ symbol blocks. The marker
-family occupies only a fraction $q^{(q-2)^5-q-q^5}$ of the tables.
-Even its uniform orbit is exceptional. Starting at zero, each new
-symbol exposes an independent uniform diagonal entry. The probability
-of visiting all $q$ symbols before the first repeat is therefore
-$(q-1)!/q^{q-1}$. The two-block argument directly recovers only
-the blocks on this orbit.
 
 \runin{Smaller blocks.}For binary cross rules in 3506, what is the
 least common side at each allowed delay? Can one attain the minimum
@@ -1359,7 +1410,8 @@ of the twelve simulate $U$, perhaps within a band or using moving parts?
 separately. Is any of the 64 totalistic rules intrinsically universal?
 
 \input{../shared/acknowledgment}
-Work with Codex during revision led to the two cubic layouts and the balanced layout, the two-block count, the finite-torus selection argument, the \repofile{data/synthesize.py}{veto witnesses} of Lemma~\ref{lem:2} and the extended still-wire checks in the supplement.
+Work with Codex during revision led to the two cubic layouts and the balanced layout, the two-block count, the five-site argument for Theorem~\ref{thm:typical}, the finite-torus selection argument, the \repofile{data/synthesize.py}{veto witnesses} of Lemma~\ref{lem:2} and the extended still-wire checks in the supplement.
 
+\renewcommand{\bibliofont}{\linespread{.95}\footnotesize}
 \input{../shared/article-references}
 \end{document}

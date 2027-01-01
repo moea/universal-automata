@@ -43,8 +43,11 @@ and the decoding instructions in
 \paperlink[4]{census/supplement.pdf}{Supplementary Section~B.2}
 specify the 25 still-wire layouts. They reuse bends and junctions
 from the Rule~110 circuits~\cite[Theorem~1]{rule110note}.
-We check the assembled blocks directly. Only $r,m$ may affect
-the left seam and only $r$ the bottom seam.
+To propose seam histories we evolve a cylinder three blocks wide
+from each triple of cap inputs. In these histories only $r,m$ affect
+the left seam and only $r$ the bottom seam. To justify them on
+arbitrary rows we check each block against the proposed histories
+for all eight triples.
 
 \begin{proof}[Proof of Theorem~\ref{thm:tower54}]
 The alternating construction proves~\eqref{eq:read} for 131.
@@ -75,3 +78,45 @@ therefore gives the orbit of $C(a)$. Induction on $k$ gives
 $c_k(j)=R^k(a)(-k-j)$, proving~\eqref{eq:read} at
 $j=-k-i$ and local time $d$.
 \end{proof}
+
+\Needspace{14\baselineskip}
+\runin{Crossing a seam in rule~594.}Start with a single one at
+source site zero. Moving one block right decreases the source index
+by one. In block row zero, columns $-1,0$ see $010,100$ in order
+$r,m,\ell$. The last two bits of $010$ start $100$, so both blocks
+prescribe the seam $V_{10}$. The sketch superposes the four events.
+
+\par\smallskip\noindent
+\begin{minipage}{.44\linewidth}\centering
+\begin{tikzpicture}[x=2.92cm,y=1.03cm,font=\small,
+    dot/.style={circle,fill=blue!55!black,inner sep=1.55pt}]
+  \fill[blue!4] (0,0) rectangle (2,1.9);
+  \draw[black!55] (0,-.68)--(0,2.48) (2,-.68)--(2,2.48)
+    (1,-.68)--(1,2.48) (0,0)--(2,0) (0,1.9)--(2,1.9);
+  \draw[very thick,blue!55!black] (1,0)--(1,1.9);
+  \node[font=\footnotesize] at (.5,-.37) {Column $-1$, bit 0};
+  \node[font=\footnotesize] at (1.5,-.37) {Column 0, bit 1};
+  \node at (.43,1.42) {$010$};
+  \node at (1.59,1.42) {$100$};
+  \node[dot,label=right:{$a(0)$}] at (1.10,.23) {};
+  \node[dot,label=right:{$R(a)(0)$}] at (.1,2.18) {};
+  \foreach \y in {.55,.97}{
+    \node[dot] at (.96,\y) {};
+    \node[dot] at (1.04,\y) {};
+  }
+  \node at (.43,.76) {$V_{10}$};
+  \draw[->,thin] (.65,.76)--(.91,.76);
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}{.54\linewidth}\small
+\begin{tabular}{@{}rll@{}}
+\toprule
+Step $T$ & Live sites & Event\\\midrule
+16 & $(10,559)$ & Input read\\
+63 & $(-1,527),(0,527)$ & First pulse\\
+570 & $(-1,430),(0,430)$ & Second pulse\\
+1,394 & $(-390,-1)$ & Output read\\
+\bottomrule
+\end{tabular}
+\end{minipage}
+\par\smallskip

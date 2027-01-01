@@ -28,6 +28,7 @@ run_cmd do
     ``CA.Balanced.side_bound, ``CA.Balanced.cost_bound, ``CA.Balanced.envOf_ok,
     ``CA.Balanced.h_step, ``CA.Balanced.v_step, ``CA.Balanced.street_vn_exact, ``CA.Balanced.planar_vn_exact,
     ``CA.Balanced.host_vn_exact, ``CA.Balanced.host_vn_bounds, ``CA.Balanced.uniform_costs_for_thirteen_classes,
+    ``CA.Typical.binary_typical, ``CA.Balanced.typical_costs,
     ``CA.BlockLower.runsDrift_comp, ``CA.Balanced.optimal_costs_in_universal_hosts,
     ``CA.banks_signal_rules, ``CA.wide_signal_rules, ``CA.two_phase_rules,
     ``CA.absorber, ``CA.planar_street_universal, ``CA.planar_binary_exact,

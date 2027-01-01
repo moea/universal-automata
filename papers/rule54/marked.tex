@@ -1,26 +1,21 @@
 
 \section{The marked row for arbitrary descriptions}\label{sec:compact}
-\runin{Fixing the source table.}Enumerate pairs of instances and step
-budgets. Halt when an instance serialises exactly to $x$ and halts
-within budget. This search runs forever on malformed strings and on
-valid descriptions of nonhalting runs.
-
-Give the search the integer with binary expansion $\mathtt1x$, so
-all zeros survive. Mathlib's compiler puts its digits on a stack low
-bit first. Translation to one tape reverses the stack, giving a marked
-separator, the leading one and $x$ in order. Encoding symbols in
-$b$-bit blocks with zero reserved for blank gives a single binary
-machine $U$ and initial state
+\runin{Fixing the source table.}To implement the search of
+Section~\ref{sec:languages}, give the recogniser the integer with
+binary expansion $\mathtt1x$.
+Mathlib's compiler stacks its digits low bit first. Translation
+to one tape reverses the stack, giving a marked separator and
+$\mathtt1x$ in order. Encoding symbols in $b$-bit blocks with zero
+reserved for blank gives $U$ and its initial state
 (\repofile{lean/Computability/Interpreter.lean}{\code{CA.Effective.fixed\_interpreter}}).
-The first two blocks form the prefix $u$ in $e(x)$.
+The separator and leading one give the prefix $u$.
 
-Recognition forces distinct nonblank blocks. The string
-$\mathtt{1001011}$ encodes one state, both instructions missing,
-scanned zero and empty lists. It halts immediately. Seven zeros are
-malformed, so the blocks differ. Appending either bit to the valid
-string makes it malformed. An all-zero block for that bit would leave
-the infinite tape unchanged. We need only the existence of $U$. The
-encoder prints $e(x)$ by substitution, without running the search.
+The string $\mathtt{1001011}$ encodes a one-state machine with no
+instructions, scanning zero between empty lists. It halts immediately.
+Seven zeros are malformed, so the blocks must differ. Appending either
+bit makes $\mathtt{1001011}$ malformed, so neither block can be blank,
+which would leave the tape unchanged. Print $e(x)$ by substitution
+without running the search.
 
 \Needspace{27\baselineskip}
 \begin{theoremx}[marked row]\label{thm:marked-row}
@@ -39,7 +34,6 @@ $4LP$ (Section~\ref{sec:word}), giving (ii). Theorem~\ref{thm:loader}
 gives (iii) even during loading.
 \end{proof}
 
-The two extra bits on the left and one on the right specify every
-triple of offsets $i,i-1,i-2$ or $i-1,i,i+1$ for $\ell\le i\le h$.
-The alignment and these margins let a simulation use the word as a
-prescribed piece of a space-time diagram~\cite{companionCensus}.
+The margins fix the triples $i-2,i-1,i$ and $i-1,i,i+1$ for
+$\ell\le i\le h$. Together with alignment they let a simulation use
+the word as a prescribed piece of a space-time diagram~\cite{companionCensus}.

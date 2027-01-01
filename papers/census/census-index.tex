@@ -101,17 +101,14 @@ For the \hyperref[ex:628]{change of probes when repeating a band} see
 Appendix~\ref{app:cuts}.
 
 \clearpage
-\runin{\phantomsection\label{ex:2588}The nine sites for 2588 and 2846.}The checkerboard of Section~\ref{sec:staggered}
-carries data in every row, so no horizontal cut isolates it.
-Use the height-four code of Table~\ref{tab:cuts} instead. At even host steps read down from row zero.
-The even and odd columns are $\mathtt{0}A\mathtt{10}$ and
-$a\mathtt{110}$, where $a$ is the source bit and $A=1-a$. Keep
-$-1\le y\le2$. At odd steps the columns become $A\mathtt{001}$
-and $\mathtt{1}a\mathtt{01}$. In both phases rows 2 and 3 are
-independent of the source, as are $-2$ and $-1$. The cut therefore
-survives every step. In $S_8$ order take heights \code{01101100}
-and colours \code{00100110}, then add a dead cell at $(\ell,-1)$.
-For 2846 use the same sites with colours \code{11011001} and a live ninth cell.
+\runin{\phantomsection\label{ex:2588}Nine sites for 2588 and 2846.}The
+checkerboard carries data in every row. For 2588 use Table~\ref{tab:cuts}
+and keep $-1\le y\le2$. From row zero the even and odd columns read
+\code{0A10} and \code{a110}, with $a$ the source bit and $A=1-a$.
+At odd steps they become \code{A001} and \code{1a01}. Rows 2 and 3
+and hence $-2,-1$ stay independent of the source, preserving the
+cuts. In $S_8$ order use heights \code{01101100} and colours
+\code{00100110}, plus a zero at $(\ell,-1)$. For 2846 complement all nine bits.
 
 The \repofile{lean/Rule54/SparseCatalogue.lean\#L13-L21}{catalogue}
 selects 43 cuts and 253 periodic codes. Convert with
@@ -151,8 +148,9 @@ cap. A count before \code{.} or \code{\#} repeats that many dead or
 live cells. Thus \code{11.\#} puts a live cell at $x=11$. Pad rows
 to width $W$ and the cap to height $H$ with dead cells. For a one
 cap apply the \code{signal} triples $(y,x,\text{bit})$ in the combined
-picture, counting from zero. In rule~594 the triple $(575,10,1)$ adds a
-live cell at $(10,15)$ within the cap.
+picture, counting from zero. In column zero of rule~594 the record
+$(575,10,1)$ sets global site $(10,575)$ to live. Subtracting the
+block height 560 gives site $(10,15)$ within the cap.
 
 The \repofile{lean/Rule54/Circuits/generate.py\#L31-L103}{decoder}
 uses a \repofile{lean/Rule54/Circuits/films.cpp}{cylinder} three blocks
@@ -168,13 +166,13 @@ The \repofile{lean/Rule54/CircuitMasks.lean}{displacement test}
 uses each rule's own histories. All still wires use two live guards for any mixed query (see the \repofile{lean/Rule54/Circuits/replay_452.py}{594 replay}).
 
 \subsection{The thirteen intrinsic hosts}\label{sec:alarm-index}
-For 474, 595, 603, 3248, 3250, 3256, 3258, 3474, 3482, 3504, 3506,
-3512 and 3514 use the column alarm of \paperlink[12]{census/census.pdf}{Section~5 of the article}.
-Choose a pixel distinguishing the alarm from blank. For block side
-$w$ and delay $g$, the vertical radius is one, so use spacing
-$w\lceil(w+2g-2)/w\rceil$. Read the alarm colour twice, then the
-blank colour twice. The same pixel in three horizontally adjacent
-blocks gives the \paperlink[13]{census/census.pdf}{separate grid test}.
+For entries marked $\ddagger$ use the \paperlink[12]{census/census.pdf}{column alarm}.
+At a pixel distinguishing alarm from blank read each colour twice,
+alarm first, at spacing $w\lceil(w+2g-2)/w\rceil$ for block side $w$
+and delay $g$. Three adjacent blocks give the
+\paperlink[13]{census/census.pdf}{horizontal grid test}.
+Lean obtains the parameters existentially.
+Section~\ref{ex:3506} computes them for Banks' rule~3506.
 
 \runin{Cumulative counts.}We \repofile{lean/Rule54/ObserverCounts.lean}{count}
 classes and rules by the site limit on the sparse test.

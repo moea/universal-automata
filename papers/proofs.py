@@ -263,6 +263,8 @@ RESULTS = {
         ("tab:optimal", "Main", "BalancedHosts", "CA.Balanced.host_vn_bounds"),
         ("thm:universal-cost", "Main", "BalancedHosts", "CA.Balanced.optimal_costs_in_universal_hosts"),
         ("thm:universal-cost", "Main", "Universal/BlockLower", "CA.BlockLower.runsDrift_comp"),
+        ("thm:typical", "Main", "BalancedHosts", "CA.Balanced.typical_costs"),
+        ("sec:typical", "Main", "Universal/TypicalLower", "CA.Typical.binary_typical"),
         ("lem:balanced", "Main", "Universal/BalancedCost", "CA.Balanced.side_bound"),
         ("lem:balanced", "Main", "Universal/BalancedCost", "CA.Balanced.cost_bound"),
         ("lem:lookup", "Main", "Universal/BalancedTable", "CA.Balanced.envOf_ok"),
@@ -349,7 +351,6 @@ RESULTS = {
         ("cor:fixed54", "Loader", "Rule54/variants/LoaderAudit", "Detector.Loader.tape_both"),
         ("cor:fixed54", "Planar", "Rule54/LoaderAlignment", "Compact.Alignment.printed_display"),
         ("cor:fixed54", "Printed", "Computability/Interpreter", "CA.Effective.fixed_interpreter"),
-        ("lem:geometry", "Joint", "Rule54/Physical", "Detector.indexed_crossing"),
         ("thm:E", "Joint", "Rule54/Complete", "Detector.rule54_fixed_grid"),
         ("lem:observe", "Joint", "Rule54/Orbit", "Detector.Bank.detect"),
         ("lem:signal", "Joint", "Rule54/Halting", "Detector.halting_iff"),
@@ -840,7 +841,9 @@ source can run bounded searches using the proposed encoder.""",
 single-diagonal controller. Appendix B gives the nine-diagonal installation.
 Appendix C derives the counts for the one-state compiler example. Appendix D
 proves the finite-memory obstruction and separates the checked burst and
-spacing bounds from the written limiting-density argument.""",
+spacing bounds from the written limiting-density argument. Zero limiting
+density applies to the prescribed reference history. On a halting input,
+the argument for the printed start ends at its first hit.""",
     "intrinsic": """**Main** checks the block simulations, costs and exact reset. Translating
 rule 3506 separates stationary simulation from simulation with drift. The alternative
 [common clock](../lean/Universal/Clock/README.md#routing) requires positive
@@ -867,7 +870,11 @@ forces both lower bounds for all hosts, even with drift and unrestricted delay.
 The paper applies the transfer to the grouped
 [operations](../lean/Universal/Street.lean). The [Lean proof](../lean/BalancedHosts.lean)
 uses rule 3506 as the reference host.
-The count for general alphabets, rectangular bounds and finite search
+For Theorem 1A the [finite count](../lean/Universal/TypicalLower.lean)
+limits the exceptions in any fixed binary host to $4q^{q^5-1}$ tables for
+$q\\ge1024$. The [transfer from 3506](../lean/BalancedHosts.lean) gives one
+family of density at least $1-4/q$ for all finite-alphabet hosts.
+The direct two-block count for general alphabets, rectangular bounds and finite search
 for hard targets on tori are also written arguments.
 See the [intrinsic supplement](#intrinsic-supplement) for smaller alphabets
 and the 64-run and 40-run tile tests.
@@ -910,8 +917,10 @@ combines 28,314 collision cases in 56 batches with separate checks of
 stationary words and subtractors. Lean checks the checkpoint induction
 for the programs and seeds used in these builds. Section 3 proves the
 invariant for every program and queue satisfying the stated hypotheses.
-The [observer replay](../lean/Rule54/observer.py) checks the four train
-offsets and the station probe search over 648 cases in §4.
+The [observer replay](../lean/Rule54/observer.py) checks the entire station
+at index 106,009 in all 396 phases, the four train offsets and the station
+probe search over 648 cases in §4. It also checks the station at index
+2,049 for the shorter marker in Appendix C.
 
 **Loader** and **Combined** check the input encoding of §5. Their
 `tape_both` theorems give one packet for both tests with fixed periods and
@@ -922,17 +931,21 @@ The [checkpoint induction](../lean/Rule54/Physical.lean) locates a crossing
 between successive reads. In the [planar audit](../lean/Rule54/variants/PlanarAudit.lean),
 `same_observers` identifies the two programs' target patterns.
 On a halt, `compact_display` locates the word with both margins on the
-new orbit. The written corollary in §4 proves that every eight-probe
-match extends to the padded word at that place and time, and that a
-halting input gives exactly one match. Section 5 extends the argument
-to the compact program with the same long word.""",
+new orbit. In the paper, Lemma 2 gives the unique crossing within a
+signalling read. The corollary in §4 extends each eight-probe match to
+the padded word at that place and time. The resulting uniqueness in
+Theorems 1 and 4 concerns the printed rows. This part of the proof
+is written.""",
     "rule54-supplement": """[Appendix A](rule54/encounters.tex) gives the collision tables
 and clearances. Appendix B derives the size of the one-state example
 from the [same stack as finite-start](finite-start/supplement.tex)
 and counts tag deletions, queue reads and elementary steps through
 the release sweep. The elementary time bound ends when the interpreter's
 leading frame reaches the head of the queue. Appendix C gives the
-shorter marker checked by **Early** and **Combined**.
+shorter marker checked by **Early** and **Combined**. The change of guard
+for planar rules 909 and 3186 is a written calculation with a
+[48-alignment replay](../lean/Rule54/observer.py). The census
+certificates still use the long marker.
 The [separate clock proof](#separate-clock-for-rule-54) uses nineteen sites.""",
     "census": """Theorem 1 transfers any finite query containing both colours to 26
 circuit layouts and their exchanges. **Joint** recovers a whole source
@@ -948,7 +961,8 @@ and the separate [padded display proof](../lean/Rule54/CircuitSquare.lean).
 For the corollary to Theorem 3, **Occurrence** checks [one probe per site](../lean/Rule54/MixedDirect.lean)
 for every mixed query in 236 direct classes (470 rules). Together with the
 26 circuit classes this gives 262 classes with equivalence for every mixed
-query. In 88 direct classes (176 rules) monochromatic queries work too.
+query, independently of the marked row theorem or any computation in Rule 54.
+In 88 direct classes (176 rules) monochromatic queries work too.
 These direct codes repeat vertically.
 The [bitmap witnesses](../lean/Rule54/SparseCatalogue.lean) use a separate
 choice of layouts, including the paired code for 604. Compare the
@@ -965,6 +979,8 @@ For Proposition 2, [`alarm_witness`](../lean/Rule54/FourCells.lean#L357) and
 [`four_filled`](../lean/Rule54/FourCells.lean#L484) assume intrinsic universality
 and obtain a block side and delay. The written argument applies whenever
 the host simulates the specified 33-state automaton with the given parameters.
+Appendix F of the supplement works out the column alarm in 3506. The
+intrinsic paper uses a separate 34-state construction.
 
 For Theorem 5 the [Rule 54 marked row](#elementary-rule-54) supplies the
 source signal in the 296 direct and 26 circuit classes. The remaining
@@ -1158,7 +1174,7 @@ def generate():
            "from the LaTeX builds of the papers, supplements and notes. Each entry points to a declaration "
            "and the build that audits it. The [declaration export](declarations.json) "
            "gives the defining modules and types read from each Lean environment. "
-           "The [manifest](manifest.json) identifies the sources and toolchains.\n")
+           "The [manifest](manifest.json) identifies the sources and toolchains for the tagged edition.\n")
     yield ("Rule numbers in the papers and audit column follow [Wolfram](README.md#reading-a-rule-number). "
            "Names in Lean and file paths retain their original identifiers. For instance, "
            "`CA.SerialLine.anyTick453` concerns rule 595. "
@@ -1170,6 +1186,14 @@ def generate():
         yield f"## {heading}\n"
         yield f"[Open {Path(doc).name}.pdf]({doc}.pdf) · [TeX source]({doc}.tex)\n"
         yield GUIDES[paper] + "\n"
+        if paper == "census":
+            page = labels["cor:mixed-size"][1]
+            yield ("In each of the thirteen alarm classes, consider finite changes to the doubly "
+                   "periodic blank tiling. A smallest fixed mixed pattern whose unrestricted occurrence "
+                   "problem is $\\Sigma^0_1$-complete under logspace many-one reductions has "
+                   f"[three or four sites]({doc}.pdf#page={page}). "
+                   "The paper derives the lower bound from decidability for mixed pairs and the "
+                   "upper bound from the four-site alarm after a change of reference plane.\n")
         if paper == "supplement":
             number, page = labels["app:452"]
             yield (f"[Appendix {number}]({doc}.pdf#page={page}) follows one input through rule 594. "

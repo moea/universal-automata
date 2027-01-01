@@ -12,7 +12,7 @@ fixes a printer per host and covers every bit string.
 
 **What does linear length buy?** The loader builds the right counter during
 the evolution. The left counter is still unary and depends on the fixed
-machine. For the [one-state machine](../../papers/finite-start/supplement.pdf#page=11)
+machine. For the [one-state machine](../../papers/finite-start/supplement.pdf#page=12)
 with a blank tape, the same 8,071-bit stack used by the finite-start
 loader gives [more than $2^{8105}$ middle cells](../../papers/rule54/implementation.tex).
 This is an example for that machine, before compiling the fixed interpreter.

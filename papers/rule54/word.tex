@@ -1,20 +1,39 @@
 \needspace{10\baselineskip}
 \section{One word anywhere in Rule~54}\label{sec:word}
 
-Without the grid, even an encoded nonhalting machine exhibits the three
-zeros of Theorem~\ref{thm:E} after one step. Inside a station gap the initial background
-$\mathtt{1101}$ becomes $\mathtt{0010}$. Both nonzero offsets are
-$2\bmod4$, so a start at residue one gives three dead cells. The
-slot width of $4P$ cells leaves room in every initial program bank.
+The three probes of Theorem~\ref{thm:E} need both grid restrictions.
+Dropping either gives a match on every row of the theorem, hence a
+false positive on every nonhalting run.
+\begin{itemize}[nosep]
+\item Allow any position but keep the time grid. At time zero start
+at cell 12, the high bit of $\mathtt3$ in the initial
+$\mathtt{c7c3}$ of slot zero. Cells $644{,}358$ and $684{,}342$
+both have residue two in the background $\mathtt{1101}$. All three are zero.
+\item Keep the prescribed position $x_0=-4PD+3$ but allow any time.
+The low bit of $\mathtt c$ in the initial $\mathtt{c7}$ there has
+neighbourhood $\mathtt{000}$. After one step it is zero, and the two
+distant probes read residue one in the new background $\mathtt{0010}$.
+\end{itemize}
 
-Follow the last westward flight before the first subtraction on a
-halting read (Lemma~\ref{lem:geometry}). Measure cell offsets from
-the station origin $X=4LP$. Take the picture when the train anchor reaches digit
-$LP+\Delta$ for $\Delta=P/2$. Moving one digit per grouped tick, it
-reaches $LP+161{,}087$ another 8,227,521 grouped ticks later.
-Theorem~\ref{thm:E} then reads from $x_j=X+3$.
+On a halting read follow the last westward flight before the first
+subtraction (Lemma~\ref{lem:geometry}). The station starts at cell $X=4LP$
+and the train at digit $LP+\Delta$. Count elementary steps from the
+earlier observation. Each grouped tick moves the train one digit west
+in four steps.
+\begin{center}\small
+\begin{tabular}{@{}lrcr@{}}
+\toprule
+Test & Anchor distance $\Delta$ in digits & Origin for offsets & Elapsed steps\\\midrule
+Eight sites & $P/2=8{,}388{,}608$ & $X$ & $0$\\
+Three sites & $161{,}087$ & $x_j=X+3$ & $32{,}910{,}084$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The later test reads cell $X+4\Delta+1$ of the leading digit,
+at offset $4\Delta-2=644{,}346$ from $x_j$.
 
-In the earlier picture the end digits start at cell offsets $4\Delta=2P$
+Return to the earlier observation and set $\Delta=P/2$ for the rest
+of this section. The end digits start at cell offsets $4\Delta=2P$
 and $2P+J$, where $J=4\cdot9{,}996$. Put $K=106{,}009$.
 The word starts at $X+\ell$, where $\ell=-4KP+9$ is the leftmost
 of the eight offsets $S_8$ below. Distances are schematic.
@@ -36,24 +55,17 @@ of the eight offsets $S_8$ below. Distances are schematic.
 \end{tikzpicture}
 \end{center}
 
-Suppose all eight bits match at origin $X$ and elementary time $t$.
-The opposite bits at offsets 0 and 12 and the two pairs at the train
-ends require three departures from the periodic background at grouped
-tick $\lfloor t/4\rfloor$. Their spacing excludes collisions and puts
-the two eastern departures on the long train, proving a read of one.
-The four end probes then give $X+t\equiv0\pmod4$. Under this congruence
-the station probes match only at $X=4LP$ with $4\mid t$.
-The distant bit now identifies phase~98. We look so far west because
-the first 106,008 unused stations agree in phases 92 and 98.
+\runin{Choosing the probes.}To exclude the periodic background, pair
+opposite bits at equal residues modulo four, once at the station
+(offsets 0 and 12) and once at each train end.
 
-\runin{Choosing the probes.}Take opposite bits at equal residues
-modulo four to rule out the periodic background. At the leading
-end, cross from the high bit of $\mathtt d$ to that of $\mathtt1$.
-At the trailing end, pair the second bit of the last $\mathtt1$
-with the only live bit at that residue in the last $\mathtt{11d11}$.
-At the station start with the high bits differing between the
-first and fourth digits. The finite tests below give the remaining
-station offset, 43.
+A match at origin $X$ and time $t$ then requires three departures
+from background at tick $\lfloor t/4\rfloor$. Their spacing excludes
+collisions and puts both eastern departures on the long train, proving a
+read of one. The four end probes give $X+t\equiv0\pmod4$. Adding offset 43
+at the station forces $X=4LP$ and $4\mid t$. The distant bit identifies
+phase~98. We look so far west because phases 92 and 98 agree on
+the first 106,008 unused stations.
 
 \begin{theoremx}[unrestricted occurrence on the original Rule~54 row]\label{thm:word}
 There is a fixed binary word $\eta$ on $[\ell,h]\cap\mathbb Z$, where
@@ -97,8 +109,9 @@ In $\mathtt{c7c3f77777ef}$ offsets $0,12,43$ give the high bits of
 $\mathtt c,\mathtt3$ and low bit of $\mathtt e$, hence $\mathtt{100}$.
 Also $\eta_3\eta_4\eta_5\eta_6=\mathtt{0011}$. The leading probes read the high
 bits of the last background $\mathtt d$ and first train digit
-$\mathtt1$. The trailing probes read the bits of weight four in
-$\mathtt d$ and the final $\mathtt1$ of the last $\mathtt{11d11}$.
+$\mathtt1$. The trailing probes pair the second bit of the final
+$\mathtt1$ with the only live bit at that residue in the last
+$\mathtt{11d11}$, the weight-four bit of $\mathtt d$.
 Both pairs give $\mathtt{10}$.
 
 \runin{Reading the program.}In phase $p$ station $K$ counting west
@@ -119,9 +132,9 @@ For each $0\le p<396$ subtract successive station costs from $K$
 until the next cost exceeds the remainder. Use the remainder to index
 that bit's subtractors, candidate and terminal. At phase boundaries
 retain the counter and reset amplitudes. Two batches suffice even
-from 395 to 0. The finite search in
-\repofile{lean/Rule54/observer.py}{\code{observer.py}} replays this
-test and the two alignment tests below. Thus $\eta_\ell=0$, verifying the last probe.
+from 395 to 0. The local script \code{lean/Rule54/observer.py}
+checks all 396 station words and the two alignment tests below.
+Thus $\eta_\ell=0$, verifying the last probe.
 
 \runin{Finding the train.}Conversely suppose the eight bits match
 at elementary step $t=4u+s$, $0\le s<4$. Look back $s$ steps to
@@ -213,9 +226,9 @@ station through $h+1$, before the next slot. This is precisely the
 picture defining $\widehat\eta$ at $(t,X)$. Restriction gives the
 converse.
 
-On the \hyperref[sec:single-signal]{unique signalling read}, all but
-the last flight of $B_{1250}$ end at records in slots $j\ge L+1$,
-with anchors above $(L+1)P$. The last flight reaches the first
-subtractor, crossing $LP+P/2$ exactly once as the anchor moves west
-one digit per grouped tick. Later trains on this read are shorter.
+The initial trigger is short, and a collision cannot give a match.
+Thus every match lies in the interval of the
+\hyperref[sec:single-signal]{unique signalling read}.
+Lemma~\ref{lem:geometry} gives just one grouped tick in that interval
+with $B_{1250}$ at $LP+P/2$. This fixes both $t$ and $X$.
 \end{proof}

@@ -1,16 +1,19 @@
 \section{Printing the Rule~54 input in logarithmic space}\label{sec:loader}
 
-Vukovic's unary counter forces exponentially many middle bits,
-precluding Richard's logspace encoding~\cite[Definition~1.1]{richard}.
-We print two short streams instead. One supplies digits to build
-the counter, the other tells the tag program when to release the interpreter.
-
 Fix a binary source machine $M$ with $s$ states and initial state $i$.
-On input $w$ of length $n$ the head scans the first bit. The left
-list is empty, the right list holds all $m=\max(n-1,0)$ remaining
-bits including trailing zeros. All other cells are zero, as is the
-entire tape on empty input. Without endmarkers $M$ cannot distinguish
-$\varepsilon$ from $0$ or $w$ from $w0$.
+The compiler receives an explicit tape word $w$ of length $n$.
+The head scans its first bit. The left list is empty and the right list
+contains all $m=\max(n-1,0)$ remaining bits, including trailing zeros.
+All other cells are zero, as is the entire tape on empty input.
+Thus $M$ sees the same tape on $w$ and $w0$, but the compiler sees
+different lists. In Theorem~\ref{cor:fixed54} we take $M=U$ and
+$w=e(x)$, where the nonblank blocks preserve even a final zero of
+the description $x$.
+
+Vukovic's unary counter forces an exponentially long middle on his row
+(Proposition~\ref{prop:output}). Our row carries two short streams.
+One supplies the counter digits and the other tells the tag program when
+to release the interpreter.
 
 The deterministic transducer has finite control, a read-only input
 with two endmarkers, one blank semi-infinite work tape over a finite
@@ -30,7 +33,9 @@ $O(n+1)$ bits. On the row
 \]
 the word $\eta$ of Theorem~\ref{thm:word} occurs if and only if $M$
 halts on $w$ from $i$. The same holds for its eight probes $S_8$.
-Both tests allow every translation and every nonnegative elementary time.
+The tests allow every translation and every nonnegative elementary
+time. On halting there is exactly one pair of time and origin
+for each test, the same pair for both.
 \end{theoremx}
 
 Encode each bit $e$ by $0e$ and end each word with a one. Repeat
@@ -143,17 +148,51 @@ let $N$ be the least power of two at least $n_\rho$. Write $r_*$
 in $N$ bits $b_1\cdots b_N$, most significant first, padding on the
 left with zeros.
 
-\runin{The invariant.}Start with two $N$-bit streams $x,y$. Let $T$
-take inclusive prefix XORs on their concatenation. After $j<N$
-updates we require phase zero, no signal so far and the first tag
-word below with
+\runin{One stream for digits and one for timing.}Starting from zero,
+update $r\mapsto 2r+b_j$ once per digit. After update $j$ the first
+stream must end in $b_j$. The second must end in one exactly when $j=N$,
+to release the interpreter. Each update takes inclusive prefix XORs
+across the concatenated streams.
+
+On $2N$ coordinates over $\mathbb F_2$, let $D_0$ shift right one
+place, inserting zero. The prefix operation is $T=(I+D_0)^{-1}$.
+Since $N$ is a power of two and $D_0^{2N}=0$, repeated squaring gives
+$T^N=(I+D_0^N)^{-1}=I+D_0^N$. For initial streams $\xi,\zeta$ of
+length $N$, this leaves $\xi$ unchanged and adds it to $\zeta$.
+Choose $\zeta$ complementary to $\xi$, so $T^N(\xi\zeta)=\xi\,1^N$.
+
+Work back $k$ updates. Write $j\preceq k$ for inclusion of set bits.
+By Lucas's theorem~\cite{lucas}, $\binom{k}{j}$ is odd exactly when
+$j\preceq k$, giving
 \[
-       XY=T^j(xy),\qquad r=r_j=\lfloor r_*/2^{N-j}\rfloor .
+        T^{N-k}(\xi\zeta)=(I+D_0)^k(\xi\,1^N)
+                  =\bigoplus_{j\preceq k}D_0^j(\xi\,1^N)
+                  \qquad (0\le k<N).
 \]
-Set $r_N=r_*$. The last bits of the updated streams must give the next digit
-$b_{j+1}$ and a release bit. Only update $N$ sets the release bit,
-filling the counter and dropping the initial $\mathtt Q$. One
-further sweep starts the interpreter at phase zero.
+Coordinate $2N$ counts subsets modulo two, so it is one only for
+$k=0$. To prescribe coordinate $N$, use the Pascal transform modulo two
+\[
+       \xi_{N-k}=\bigoplus_{j\preceq k} b_{N-j},\qquad
+       \zeta_{N-k}=1\oplus \xi_{N-k}\qquad (0\le k<N).
+\]
+Then coordinate $N$ is $\bigoplus_{j\preceq k}\xi_{N-j}=b_{N-k}$.
+Indeed the multiplicity of $b_{N-i}$ counts $i\preceq j\preceq k$,
+even for $i\preceq k$ with $i\ne k$ and one for $i=k$.
+
+For $1011$, read the underlined bits across each row.
+\[
+\begin{array}{c|ccccc}
+\text{updates} &0&1&2&3&4\\ \hline
+\text{digits} &1101&100\underline{1}&111\underline{0}&101\underline{1}&110\underline{1}\\
+\text{timing} &0010&110\underline{0}&100\underline{0}&000\underline{0}&111\underline{1}\\
+r &0&1&2&5&11
+\end{array}
+\]
+
+\runin{The invariant.}After $j<N$ updates the phase is zero and no
+signal has occurred. In the first tag word below the streams satisfy
+$XY=T^j(\xi\zeta)$ and the counter is $r=r_j=\lfloor r_*/2^{N-j}\rfloor$.
+Since $2r_j+b_{j+1}=r_{j+1}$, the last update gives $r_N=r_*$.
 
 \runin{Two sweeps per digit.}Fold seventeen letters onto retained
 letters with identical original productions. This commutes with tag
@@ -177,7 +216,7 @@ guard, the loader uses these productions.
 \]
 Set $\sigma(0)=\mathtt{AZ}$, $\sigma(1)=\mathtt{CZ}$,
 $\tau(0)=\mathtt{BD}$ and $\tau(1)=\mathtt{DBZ}$, extending by
-concatenation. Start with $X=x,Y=y,r=0$. In each update the first
+concatenation. Start with $X=\xi,Y=\zeta,r=0$. In each update the first
 sweep selects the first of every pair, giving the second word.
 \[
 \begin{aligned}
@@ -199,9 +238,12 @@ Let $b,h'$ be the new last bits of the two streams. At $\mathtt{IF}$
 the parity $b$ selects $\mathtt I$ or $\mathtt F$, giving
 $\mathtt{PZ}$ followed by $b$ copies of $\mathtt{RE}$. Each
 $\mathtt{TT}$ gives two copies at either parity. Thus $r$ becomes
-$2r+b$. At $h'=0$ the starting form returns with the new data.
-At $h'=1$ the word has odd length, so the last deletion discards
-the leading $\mathtt Q$ of the output (Lemma~\ref{lem:signal}).
+$2r+b$. At $h'=0$ the starting form returns with the new data,
+proving the invariant by induction. At $h'=1$ we have just built $r_*$.
+The old word has odd length, so the last deletion pairs the last old
+letter with the first fresh letter, $\mathtt Q$ of $\mathtt{QJ}$.
+Any intervening pads take 396 reads apiece and preserve the phase
+(Lemma~\ref{lem:signal}).
 
 \runin{Release.}Removing $\mathtt Q$ leaves $\mathtt J$ followed by pairs. Thus the
 release sweep selects $\mathtt J$ and the second letter of every pair.
@@ -213,50 +255,12 @@ Only $\mathtt J,\mathtt L,\mathtt0,\mathtt E$ contribute output.
  \underbrace{\mathtt{01}(\mathtt{22})^l\mathtt{00}(\mathtt{33})^r}_
              {\text{concatenated productions}} .
 \]
-The old word has odd length, so its last letter pairs with the
-fresh $\mathtt0$ of $\mathtt{01}$. Each intervening
-pad takes 396 reads, returning to phase 198 with its ones outside the
-letter codes (Lemma~\ref{lem:signal}). Discarding $\mathtt0$ therefore
-leaves $\mathtt1$ at phase zero. Erasing pads gives the folded interpreter word
-$\mathtt1(\mathtt{22})^l\mathtt{00}(\mathtt{33})^r$.
+Again the odd length of the old word costs one fresh letter,
+$\mathtt0$ of $\mathtt{01}$. Discarding it leaves $\mathtt1$ at
+phase zero. Erasing pads gives the folded interpreter word
+$\mathtt1(\mathtt{22})^l\mathtt{00}(\mathtt{33})^{r_*}$.
 Only loader letters and the guard have been selected, so no signal
 has occurred.
-
-\runin{Choosing the streams.}To produce $b_1\cdots b_N$ and
-$0^{N-1}1$ at the two stream ends, write $j\preceq k$ for inclusion of set bits.
-By Lucas's theorem~\cite{lucas}, $\binom{k}{j}$ is odd exactly when
-$j\preceq k$. Use the Pascal transform modulo two
-\[
-       x_{N-k}=\bigoplus_{j\preceq k} b_{N-j},\qquad
-       y_{N-k}=1\oplus x_{N-k}\qquad (0\le k<N).
-\]
-For the four-digit example $1011$, read the underlined bits across each row.
-\[
-\begin{array}{c|ccccc}
-\text{pairs of sweeps} &0&1&2&3&4\\ \hline
-x &1101&100\underline{1}&111\underline{0}&101\underline{1}&110\underline{1}\\
-y &0010&110\underline{0}&100\underline{0}&000\underline{0}&111\underline{1}\\
-r &0&1&2&5&11
-\end{array}
-\]
-On $2N$ coordinates over $\mathbb F_2$, let $D_0$ shift right one
-place, inserting zero. Inclusive prefix XOR is $T=(I+D_0)^{-1}$.
-Since $D_0^{2N}=0$, repeated squaring gives
-$T^N=(I+D_0^N)^{-1}=I+D_0^N$. The second half becomes $y\oplus x$,
-so taking $y$ to be the complement of $x$ gives $T^N(xy)=x\,1^N$.
-Working back $k$ updates gives
-\[
-        T^{N-k}(xy)=(I+D_0)^k(x\,1^N)
-                  =\bigoplus_{j\preceq k}D_0^j(x\,1^N)
-                  \qquad (0\le k<N).
-\]
-Each set bit $a$ of $k$ contributes a choice of $I,D_0^{2^a}$.
-Coordinate $N$ is $\bigoplus_{j\preceq k}x_{N-j}=b_{N-k}$, since
-the multiplicity of $b_{N-i}$ counts $i\preceq j\preceq k$, even for
-strict subsets and one for $i=k$. Coordinate $2N$ counts subsets
-modulo two, hence equals one only for $k=0$. Since
-$2r_j+b_{j+1}=r_{j+1}$, induction gives the invariant, and update
-$N$ triggers release with $r=r_*$.
 
 \runin{Changing the program.}The pair argument of
 Lemma~\ref{lem:signal} applies throughout loading and folded
@@ -267,19 +271,19 @@ Folding fixes $0,98,99,100$ and their productions, so the
 \hyperref[sec:single-signal]{signal remains unique}.
 
 The three initial pads supply three ones. With pitch $P$ and
-reset $(8,1242)$, Lemma~\ref{lem:geometry} applies. By the recurrence in
-Section~\ref{sec:detector},
-\[
-             C'=56{,}933{,}154,\qquad D'=20{,}864{,}914.
-\]
+reset $(8,1242)$, Lemma~\ref{lem:geometry} applies. The recurrence in
+Section~\ref{sec:detector} gives $C'=56{,}933{,}154$ and $D'=20{,}864{,}914$.
 The check \repofile{lean/Rule54/logspace.py}{\code{logspace.py}}
 reconstructs both sums and recovers the table for station $K$ in
 Section~\ref{sec:word} at all 396 phases, including the wrap from 395
 to 0. At phase~98 both programs emit just letter 99 with identical
 padding and reset. Thus all 165,819 stations agree through $\ell-2$,
-and the gap and train agree through $h+1$. The proofs of
-Theorem~\ref{thm:word} and its \hyperref[cor:every-match]{corollary}
-therefore apply throughout the compact orbit, including loading.
+and the gap and train agree through $h+1$. Hence the
+\hyperref[cor:every-match]{corollary to Theorem~\ref{thm:word}}
+applies throughout the compact orbit. Any match must lie in
+a signalling read, excluding all of loading. On the unique such read
+in a halting run, Lemma~\ref{lem:geometry} again gives exactly one
+crossing at $LP+P/2$.
 
 \runin{\phantomsection\label{sec:cuts}What to print.}The initial queue contains $4N+2l+6$ real frames
 and three padding tokens. Its length in bits is
@@ -293,35 +297,26 @@ using $N\le2n_\rho+1$ and the bound on $n_\rho$. Cut after cell 3 and before
 $4P(u'+1)$. Read the $4PC'$ cells ending at 3 left to right for the
 left period, and one receiver slot of $4P$ cells for the right.
 The middle contains the remaining $4P-4$ cells of slot zero and
-one slot per bit in reverse queue order. The final slot $u'$ holds
-the queue head and the trigger, which starts $P/2$ digits into the
-slot at absolute digit $u'P+P/2$. The middle has $|v(w)|=4P(u'+1)-4$ bits.
-With the middle starting at cell 4 this restores the exact initial row.
-
+one slot per bit in reverse queue order. Slot $u'$ holds the queue
+head and the trigger starting at digit $u'P+P/2$. Placing these
+$|v(w)|=4P(u'+1)-4$ bits from cell 4 restores the initial row.
 
 \runin{How large is the constant?}Consider the one-state machine
 that moves right on zero, leaving it unchanged, and halts on one.
-It runs forever on blank input. Compiling it directly before
-substituting $U$ gives $i=0$, $w=\varepsilon$, $n_\rho=156$ and $N=256$.
-The 4,033-bit program gives a left stack of $2\cdot4033+5=8071$ bits,
-beginning with $\mathtt{1100}$ most significant bit first. Thus
-$12\cdot2^{8067}\le l<13\cdot2^{8067}$. Expanding its value in
-unary gives
-\[
- 2^{8105}<|v(\varepsilon)|=
- 13{,}765{,}974{,}163{,}452+26{,}575{,}110{,}144\,l<2^{8106}.
-\]
+On blank input, compiling this machine directly before substituting $U$
+produces a middle of length strictly between $2^{8105}$ and $2^{8106}$.
+The cost comes from expanding the value of an 8,071-bit left stack in unary.
 \paperlink[6]{rule54/supplement.pdf}{Supplementary Appendix~B.2}
-gives the arithmetic and sample cells.
+gives the calculation and sample cells.
 
 \runin{Computing one output bit.}Compute each word's length and any indexed bit.
 Concatenation uses the first length. Reversal and dropping a head just
 reindex. For unequal substitution blocks rescan, summing prefix
 lengths to locate the block and offset.
 
-Double from one to round up $n_\rho$. For $x_{N-k}$ scan $j=k,\ldots,0$.
+Double from one to round up $n_\rho$. For $\xi_{N-k}$ scan $j=k,\ldots,0$.
 Include bit $j$ of $\rho$ (zero-based, extended by zeros) in the XOR
-if the bitwise AND of $j,k$ is $j$. Complement for $y$. Substitute
+if the bitwise AND of $j,k$ is $j$. Complement for $\zeta$. Substitute
 frame pairs, drop the head and reverse the queue. Replace bits by
 records and append the head's special block. Add the fixed prefix
 and periods and emit the framed result.
@@ -332,7 +327,7 @@ Thus $O(\log(n+2))$ work cells suffice even on empty input
 (\paperlink[5]{rule54/supplement.pdf}{Supplementary Appendix~B}).
 \end{proof}
 
-\needspace{10\baselineskip}
+\Needspace{7\baselineskip}
 \subsection{The time to load a tape}\label{sec:release-time}
 For fixed $M,i$ loading takes $\Theta(r_*)$ tag deletions, exponential
 even for an immediate halt. Release alone processes $r_*$ counter pairs.

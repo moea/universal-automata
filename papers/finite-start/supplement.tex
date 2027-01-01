@@ -1,5 +1,6 @@
 \input{../shared/article-preamble}
 \input{../shared/citation-order}
+\usepackage{upquote}
 \hypersetup{pdftitle={Routing, Encoding and Memory Bounds for Finite-Start Computation},pdfauthor={Moe Aboulkheir}}
 \renewcommand{\thelemma}{S\arabic{lemma}}
 \renewcommand{\theproposition}{S\arabic{proposition}}
@@ -8,6 +9,7 @@
 \renewcommand{\thetable}{S\arabic{table}}
 \begin{document}
 \title[Routing and Memory Bounds for Finite-Start Computation]{Routing, Encoding and Memory Bounds for Finite-Start Computation}
+\newcommand{\workingdraft}{1 January 2027}
 \input{../shared/byline}
 \begin{abstract}
 For the two-state isotropic rules 595 and 603, we give the routes
@@ -32,11 +34,13 @@ numbering local to this supplement.
 \appendix
 \section{Routing and clearance checks}\label{app:routing}
 
-Both panels use spatial scale $S=2^{132}$ and phase spacing
-$P=Q/65536=2^{160}$. We exchange the ports
-of the 595 veto, which takes the positive input first. Two of the 974
-links cross the memory, giving 976 spans. Each link (bus in Lean) has
-two packed delays.
+In each host the single-diagonal panel has 974 links (buses in Lean).
+Two cross the memory, giving 976 spans. Each link has two packed
+delays. We exchange the ports of the 595 veto, which takes the
+positive input first. The parallel design in Appendix~\ref{app:parallel}
+uses the same strips, turns and separation tests with its own route
+tables and a clearance test for each memory line. Both designs use
+spatial scale $S=2^{132}$ and phase spacing $P=Q/65536=2^{160}$.
 
 As in \paperlink[15]{finite-start/finite-start.pdf}{Section~6.3},
 place cuts 128 steps either side of nominal gate entry $e_q=\kappa_q+\alpha$
@@ -365,9 +369,37 @@ Table~\ref{tab:installation} covers each \repofile{lean/Strong/Serial/build.py}{
 From the repository root, retain the build in a new directory
 \code{one} and compare both \code{HTable.lean} files with the regenerated tables.\\
 \code{python3 -B lean/Strong/check.py -{}-serial -{}-keep one}\\
-\code{python3 -B lean/Strong/route\_example.py -{}-serial one}\\
-The second command alone, omitting \code{one}, replays the crossings,
-feedback link 382 and route bounds without comparing tables.
+\code{python3 -B lean/Strong/route\_example.py -{}-serial one}
+
+\needspace{19\baselineskip}
+\runin{Without a retained build.}From the repository root, use Python
+3.10 or later. The first command checks the serial crossings, feedback
+link 382 and guard boxes ($12\,090$ for 595 and $12\,038$ for 603).
+The second regenerates both serial route tables and checks their
+SHA-256 digests against the release manifest.
+{\small
+\begin{verbatim}
+python3 -B lean/Strong/route_example.py --serial
+python3 -B - <<'PY'
+import json, sys
+from hashlib import sha256
+sys.path.insert(0, 'lean/Strong')
+import road
+from Serial import logic
+m = json.load(open('papers/manifest.json'))['generated_module_sha256']
+hosts = (453, 461)
+tables = [road.generate(road.Roads(h, logic.net).spans) for h in hosts]
+digests = [sha256(t.encode()).hexdigest() for t in tables]
+expected = [m[f'Strong/serial/Rule{h}']['HTable'] for h in hosts]
+assert digests == expected
+print(dict(zip(hosts, digests)))
+PY
+\end{verbatim}
+}
+Lean proves the existence of a common spacing threshold for both
+hosts. The explicit spacing $L=2^{180}+1$ uses the route bound of
+Appendix~\ref{app:clearance}. Matching digests identify the tables
+used for that calculation.
 
 \begin{table}[ht]
 \caption{Checks for the single-diagonal installation in each host.}\label{tab:installation}
@@ -436,15 +468,19 @@ Anchor & $(9870,10\,133)$ & $(9996,10\,007)$ & $(10\,003,10\,000)$ & $(10\,126,9
 \bottomrule
 \end{tabular}
 \end{center}
-With $C,D$ from Appendix~\ref{app:clearance}, link 190 uses seven legs
-from $128$ to $C-128$ and nine from $C+128$ to $D-128$. Links 192
-and 194 carry the raw reply $s_{31}$ through two forks to veto
-\code{v187}, which outputs $s_{217}=\neg s_{31}$. The final two
-columns above apply only when $y_1=0$.
+Only $y_1=0$ gives the final two positions. Relative to the write site,
+the first contact of link 190 is $((10\,126,9877),Y,144,31)$.
+With $C,D$ from Appendix~\ref{app:clearance}, it uses seven legs
+from $128$ to $C-128$ and nine from $C+128$ to $D-128$.
 
-In the \repofile{lean/Strong/Serial/logic.py}{indexed circuit},
-\code{v310} drives register \code{hold} on link 963. The register
-retains the sampled bit through the release at \code{v319}.
+The \repofile{lean/Strong/netlist.py}{circuit generator} removes
+unused gates and keeps the original names of the others. The
+\repofile{lean/Strong/Serial/logic.py}{indexed circuit} numbers
+the 314 remaining veto outputs consecutively from 32 to 345.
+Links 192 and 194 carry the raw reply $s_{31}$ through two forks to
+\code{v187}, which outputs $s_{217}=\neg s_{31}$. The output
+$s_{337}$ of \code{v310} drives register \code{hold} on link 963.
+The register retains the bit through release at \code{v319} ($s_{345}$).
 For either value of $y_1$ in \paperlink[10]{finite-start/finite-start.pdf}{Section~4.2},
 the table gives the held bit in each slot $1134\le j\le1138$.
 \begin{center}\small
@@ -458,6 +494,13 @@ $s_{28}(j)$ & $s_{345}(1138)$\\
 \bottomrule
 \end{tabular}
 \end{center}
+For $y_1=1$ the fork at the end of link 971 sends two packets
+along links 972 and 973. At $\kappa_{1139}-128$ their anchors
+relative to the write site are $(-128,129)$ and $(129,-128)$.
+After 124 steps they reach the positions in
+\paperlink[8]{finite-start/finite-start.pdf}{(3)}. Four more steps
+give the mark at $\kappa_{1139}$. For $y_1=0$ both arms stay empty.
+
 On the compiled blank tape of Appendix~\ref{app:example}, the same
 probe route gives $s_{217}=0$ at $C_0+13=4\,194\,317$ while
 waiting and $s_{217}=1$ at $C_0+49$ on the first validity bit.
@@ -656,6 +699,14 @@ through a block or queue symbol to its code and then the source table
 or tape. Each level uses a fixed number of polynomially bounded counters.
 Rescan as needed, returning zero beyond the end.
 
+\runin{Exact width.}Let $h=6p+a$ and let $v$ count the ones in the two
+side lists. After tokenization the initial control costs $80(h+1)$
+bits, the mark and separator cost eight and 68, and a side-list zero
+or one costs 28 or 48. The top bit of each stack is one, so
+\[
+ b=\max\{2|u|+5,\ 80(h+1)+76+28L+20v\}.
+\]
+
 \runin{Printing the list.}Print $W-p$ in the order of
 \paperlink[18]{finite-start/finite-start.pdf}{Section~7.1}, then
 $v-a_r-p$ for each reference site $v$ in order with $v-a_r\notin M_0$.
@@ -731,10 +782,15 @@ For $P=Q,4Q$ the support of $L^{P-4}\delta$ runs from $-P+4$ to $P-4$
 in steps of eight by \paperlink[7]{finite-start/finite-start.pdf}{Section~3.2}.
 The two rows therefore cancel throughout the write neighbourhood.
 
-\runin{Limiting rate.}Both simulations have write density zero.
-From sweep $n$ to the next, at least $2^n$ slots have elapsed, with
-$O(\sum_{j=0}^{n+1}(b+2j))$ writes so far. For fixed input the ratio
-tends to zero even within a burst. A halt leaves only finitely many writes.
+\runin{Limiting rate.}In both layouts the prescribed histories of the
+reference circuit have zero limiting density of writes of one. For an
+infinite run, at any point in sweep $n$ at least $2^n$ slots have elapsed
+and the number of writes so far is $O(\sum_{j=0}^{n+1}(b+2j))$. For fixed
+input the ratio tends to zero even within a burst. In a halting run the
+controller stops writing, so the prescribed history has finite support.
+The bound also holds for the printed start on nonhalting inputs.
+On halting inputs the proof for the printed start ends at the first
+hit and gives no subsequent write bound.
 
 \subsection{Residues of the clock tests}\label{app:residues}
 

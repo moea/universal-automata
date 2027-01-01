@@ -8,6 +8,7 @@
 % Initialise URL fonts before pdfTeX uses them at smaller sizes in the figures.
 {\small\setbox0=\hbox{\nolinkurl{https://hdl.handle.net}}}
 \title[Smaller Alphabets and Tile Sets]{Smaller Alphabets and Tile Sets for Intrinsic Simulation}
+\newcommand{\workingdraft}{1 January 2027}
 \input{../shared/byline}
 \begin{abstract}
 For each binary rule of Manhattan radius at most three, we construct
@@ -308,7 +309,23 @@ the interior. At 87 require \mbox{\code{rest} XOR \code{hm} XOR \code{vm}}.
 output cells $(65,42)$ and $(42,65)$. Both are now dead, encoding $11$.
 Bit 1591 at $(28,21)$ remains dead, identifying the gate.
 
-Junctions reset by step 42 in 3506, 50 in 3248 and 63 in the width-four hosts.
+\needspace{10\baselineskip}
+\runin{After the collision.}Keep the even--even gate and old outputs
+$00$. At tick $t$ compare the whole $W\times W$ tile with \code{rest},
+excluding the frame and counting from $(0,0)$ at the top left.
+Inputs $00,01,11$ leave no differences. For $10$ the signal in
+flight occupies just the sites listed. The full output check is at $G$.
+\begin{center}\small
+\begin{tabular}{@{}llrrl@{}}
+\toprule
+Rule & Masks & $t$ & $G$ & Sites differing from rest for $10$\\\midrule
+3506 & \repofile{lean/Universal/Tiles/T3824.lean}{\code{T3824}} & 42 & 87 & $(37,27),(38,26)$\\
+3248 & \repofile{lean/Universal/Tiles/T3728.lean}{\code{T3728}} & 50 & 101 & $(25,40),(26,39)$\\
+3474, 3482 & \repofile{lean/Universal/Tiles/T3312.lean}{\code{T3312}},
+\repofile{lean/Universal/Tiles/T3320.lean}{\code{T3320}} & 63 & 121 & $(49,43),(50,44),(51,43)$\\
+\bottomrule
+\end{tabular}
+\end{center}
 
 \subsection{Particles on alternating backgrounds}\label{app:alternating}
 \input{particles}
@@ -334,9 +351,19 @@ For column and row parities $00,01,11,10$ rotate clockwise about
 the origin by $0,1,2,3$ quarter turns respectively. The unrotated
 south and east exits are $(0,320)$ and $(320,0)$.
 
-\runin{Flight times in 474.}\phantomsection\label{app:timing}In
-Figure~\ref{fig:252}, count two steps per diagonal unit and 24 extra per
-turn between station marks. The west and north routes to the first
+\runin{Flight times in 474.}\phantomsection\label{app:timing}Figure~\ref{fig:252}
+draws paths to station centres. Measure flights between the entrance
+and exit marks in \repofile{data/search/rule252/layout.py\#L197}{\code{hardware}},
+where $(x,y)=(r-s,r+s)$. For instance the west route of the gate runs
+\[
+\begin{aligned}
+ (r,s)&:\quad (-160,160)\to(-139,160)\to(-139,19),\\
+ (x,y)&:\quad (-320,0)\to(-299,21)\to(-158,-120).
+\end{aligned}
+\]
+The entrance mark is 22 columns west of the first station centre
+$(-136,-120)$. Count two steps per diagonal unit and 24 extra per
+turn. The west and north routes to the first
 gate station take $2(21+141)+24=348$ and $2(96+43+61)+48=448$
 steps. Zeros arrive at $164+348=512$ and $92+448=540$, giving
 offsets $-128a,28-56b$ relative to 512. The next two reference
@@ -348,8 +375,10 @@ arrives at $540+148+1{,}336-128b=1{,}860+164-128b$.
 \needspace{7\baselineskip}
 \runin{Timing stations.}At each numbered station measure times
 by extending free flight to fixed marks. For close arrivals the exit
-times swap and advance by 56 steps. For the eleven pairs used in the two tiles, entrances
-at $t+d_1,t+d_2$ give exits at $t+148$ plus the components of
+times swap and advance by 56 steps. For the eleven pairs used in the
+two tiles, \repofile{data/search/rule252/layout.py\#L110}{\code{junction}}
+checks that entrances at $t+d_1,t+d_2$ give exits at $t+148$
+plus the components of
 \[
  J(d_1,d_2)=
  \begin{cases}
@@ -394,7 +423,8 @@ Three loop back and one leaves for the circuit.
 \input{rectangles}
 
 \section*{Verification}
-Run \code{lake build Audit} in \code{lean/} with Lean~4.37.1.
+With Lean~4.37.1 run \code{lake build Audit} in \code{lean/}.
+
 The \proofindex{} identifies the checks for Propositions~\ref{prop:42}
 and~\ref{prop:targets}, Lemma~\ref{lem:wave}, the 64- and 40-run
 criteria, and the signal and geometry results.
